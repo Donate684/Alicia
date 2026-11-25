@@ -97,6 +97,17 @@ public sealed class LevelScriptManager
         SyncScene(sceneName, sceneData);
         var dict = _byScene[sceneName];
 
+        // If intro FMV (script 10002) already completed in saved state, resume directly with script 5
+        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            dict.TryGetValue(10002, out var fmvScript) &&
+            fmvScript.Properties.TryGetValue("isBeginFMVOver", out var fmvDone) &&
+            IsBoolTrue(fmvDone) &&
+            dict.TryGetValue(5, out var introTl) &&
+            introTl.State == LevelScriptState.Enabled)
+        {
+            introTl.State = LevelScriptState.Active;
+        }
+
         return sceneData.LevelScripts.Select(script =>
         {
             var rt = dict[script.ScriptId];
@@ -122,6 +133,32 @@ public sealed class LevelScriptManager
         foreach (var (k, v) in props)
             rt.Properties[k] = v;
     }
+
+    public List<int> OnPropertyUpdated(
+        string sceneName,
+        int scriptId,
+        Dictionary<string, DynamicParameter> props,
+        SceneData? sceneData)
+    {
+        SyncScene(sceneName, sceneData);
+        var activated = new List<int>();
+
+        // Once prologue intro FMV (10002) finishes, start the White Space awakening timeline (script 5)
+        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            scriptId == 10002 &&
+            props.TryGetValue("isBeginFMVOver", out var fmvOver) &&
+            IsBoolTrue(fmvOver) &&
+            SetState(sceneName, 5, LevelScriptState.Active))
+        {
+            activated.Add(5);
+        }
+
+        return activated;
+    }
+
+    public static bool IsBoolTrue(DynamicParameter param) =>
+        (param.ValueBoolList.Count > 0 && param.ValueBoolList[0])
+        || (param.ValueIntList.Count > 0 && param.ValueIntList[0] != 0);
 
     public bool CommitCacheStep(string sceneName, int scriptId, SceneData? sceneData)
     {
@@ -314,7 +351,7 @@ public sealed class LevelScriptManager
 
     private static LevelScriptState GetInitialState(string sceneName, int scriptId) => (sceneName, scriptId) switch
     {
-        ("map01_dg003", 5) or ("map01_dg003", 19) => LevelScriptState.Active,
+        ("map01_dg003", 10002) or ("map01_dg003", 19) => LevelScriptState.Active,
         ("map01_lv001", 70001) or ("map01_lv001", 70010) or ("map01_lv001", 30018) => LevelScriptState.Active,
         _ => LevelScriptState.Enabled
     };

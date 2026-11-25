@@ -37,6 +37,7 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneUpdateLevelScriptProperty>(ms);
+        OnLog?.Invoke("INFO", "LevelScript", $"UpdateProperty scene={req.SceneName}, script={req.ScriptId}, keys=[{string.Join(',', req.Properties.Keys)}]");
 
         if (!string.Equals(req.SceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
         {
@@ -60,6 +61,9 @@ public sealed partial class GameServer
             Properties = req.Properties,
             ClientOperate = true
         }, ct);
+
+        var activated = interest.LevelScripts.OnPropertyUpdated(req.SceneName, req.ScriptId, req.Properties, sceneData);
+        await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, activated, ct);
 
         await TryDriveQuestProgressionAsync(stream, interest, req.SceneName, req.ScriptId, req.Properties, ct);
     }
@@ -235,9 +239,7 @@ public sealed partial class GameServer
         int advances = 0;
         foreach (var (key, param) in properties)
         {
-            bool isTrue = (param.ValueBoolList.Count > 0 && param.ValueBoolList[0])
-                       || (param.ValueIntList.Count > 0 && param.ValueIntList[0] != 0);
-            if (!isTrue || !IsPrologueProgressionFlag(sceneName, scriptId, key))
+            if (!LevelScriptManager.IsBoolTrue(param) || !IsPrologueProgressionFlag(sceneName, scriptId, key))
                 continue;
 
             if (interest.LevelScripts.TryConsumeProgressionFlag(sceneName, scriptId, key))
