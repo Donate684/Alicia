@@ -39,7 +39,7 @@ public sealed class TableAssetsLoader
         LoadWrapper<ItemTableWrapper, ItemDef>(Path.Combine(tablesDir, "Item.json"), w => w.ItemTable, Items, options, log);
         LoadDirect(Path.Combine(tablesDir, "RewardTable.json"), Rewards, options, log);
         LoadSceneIds(Path.Combine(tablesDir, "StrIdNumTable.json"), log);
-        Missions.LoadFromTablesDir(tablesDir, log);
+        Missions.LoadFromAssetsRoot(root, log);
 
         log?.Invoke("SUCCESS", "Assets", $"Loaded tables: {Characters.Count} chars, {Weapons.Count} weapons, {Equips.Count} equips, {Items.Count} items, {Rewards.Count} rewards, {SceneIds.Count} scenes, {Missions.Count} missions.");
     }

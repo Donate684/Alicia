@@ -1,0 +1,141 @@
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+public sealed partial class LevelScriptManager
+{
+    public (List<int> Activated, ScriptExecutionOutput Effects) ActivateScriptsWithRuntime(
+        string sceneName, IEnumerable<int> scriptIds, SceneData? sceneData)
+    {
+        var effects = new ScriptExecutionOutput();
+        if (sceneData == null) return ([], effects);
+        SyncScene(sceneName, sceneData);
+
+        var activated = new List<int>();
+        foreach (int id in scriptIds.Distinct())
+        {
+            if (!sceneData.ScriptsById.TryGetValue(id, out var script))
+                continue;
+
+            var rt = GetOrCreateRuntime(sceneName, id);
+            LevelScriptGraphExecutor.InitializeBlackboard(script, rt);
+
+            if (SetState(sceneName, id, LevelScriptState.Active))
+            {
+                activated.Add(id);
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart"));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive"));
+            }
+        }
+
+        return (activated, effects);
+    }
+
+    public (List<int> Activated, ScriptExecutionOutput Effects) ActivateProximateScriptsWithRuntime(
+        string sceneName, Vector playerPos, SceneData? sceneData)
+    {
+        var activated = ActivateEligibleProximateScripts(sceneName, playerPos, sceneData);
+        var effects = new ScriptExecutionOutput();
+        if (sceneData == null || activated.Count == 0)
+            return (activated, effects);
+
+        foreach (int id in activated)
+        {
+            if (sceneData.ScriptsById.TryGetValue(id, out var script))
+            {
+                var rt = GetOrCreateRuntime(sceneName, id);
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart"));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive"));
+            }
+        }
+        return (activated, effects);
+    }
+
+    public ScriptExecutionOutput ExecuteOnActiveScripts(
+        string sceneName,
+        SceneData? sceneData,
+        string headerKind,
+        string? eventName = null,
+        string? guideGroupId = null,
+        ulong entityId = 0,
+        bool isMonster = false,
+        string? propertyKey = null,
+        DynamicParameter? newPropertyValue = null)
+    {
+        var effects = new ScriptExecutionOutput();
+        if (sceneData == null || !_byScene.TryGetValue(sceneName, out var dict))
+            return effects;
+
+        foreach (var script in sceneData.LevelScripts)
+        {
+            if (!dict.TryGetValue(script.ScriptId, out var rt) || rt.State != LevelScriptState.Active)
+                continue;
+
+            var outPart = LevelScriptGraphExecutor.ExecuteTrigger(
+                script, rt, headerKind, eventName, guideGroupId, entityId, isMonster, propertyKey, newPropertyValue);
+            MergeOutput(effects, outPart);
+        }
+
+        return effects;
+    }
+
+    public ScriptExecutionOutput ExecuteTriggerOnNewlyActivated(
+        string sceneName,
+        SceneData? sceneData,
+        IEnumerable<int> newlyActivated)
+    {
+        var effects = new ScriptExecutionOutput();
+        if (sceneData == null || !_byScene.TryGetValue(sceneName, out var dict))
+            return effects;
+
+        foreach (int id in newlyActivated)
+        {
+            if (sceneData.ScriptsById.TryGetValue(id, out var script) && dict.TryGetValue(id, out var rt))
+            {
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart"));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive"));
+            }
+        }
+        return effects;
+    }
+
+    public void EnsureActiveScriptGraphsInitialized(string sceneName, SceneData? sceneData)
+    {
+        if (sceneData == null) return;
+        SyncScene(sceneName, sceneData);
+        if (!_byScene.TryGetValue(sceneName, out var dict)) return;
+
+        foreach (var script in sceneData.LevelScripts)
+        {
+            if (dict.TryGetValue(script.ScriptId, out var rt))
+                LevelScriptGraphExecutor.InitializeBlackboard(script, rt);
+        }
+    }
+
+    private static void MergeOutput(ScriptExecutionOutput dst, ScriptExecutionOutput src)
+    {
+        foreach (ulong id in src.ShowEntityIds) dst.ShowEntityIds.Add(id);
+        foreach (ulong id in src.HideEntityIds) dst.HideEntityIds.Add(id);
+
+        foreach (var (sid, props) in src.UpdatedScriptProperties)
+        {
+            if (!dst.UpdatedScriptProperties.TryGetValue(sid, out var map))
+            {
+                map = [];
+                dst.UpdatedScriptProperties[sid] = map;
+            }
+            foreach (var (k, v) in props) map[k] = v;
+        }
+
+        foreach (var (eid, props) in src.UpdatedInteractiveProperties)
+        {
+            if (!dst.UpdatedInteractiveProperties.TryGetValue(eid, out var map))
+            {
+                map = [];
+                dst.UpdatedInteractiveProperties[eid] = map;
+            }
+            foreach (var (k, v) in props) map[k] = v;
+        }
+    }
+}

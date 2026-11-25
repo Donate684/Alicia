@@ -12,10 +12,13 @@ public enum LevelScriptState
     Active = 3
 }
 
-internal sealed class ScriptRuntimeState
+public sealed class ScriptRuntimeState
 {
     public LevelScriptState State { get; set; } = LevelScriptState.Enabled;
     public Dictionary<string, DynamicParameter> Properties { get; set; } = [];
+    public Dictionary<string, DynamicParameter> Blackboard { get; } = [];
+    public Dictionary<string, List<ulong>> EntityLists { get; } = [];
+    public bool BlackboardInitialized { get; set; }
     public uint CommittedCacheSteps { get; set; }
     public HashSet<string> ConsumedProgressionFlags { get; } = new(StringComparer.Ordinal);
     public HashSet<string> ConsumedServerEvents { get; } = new(StringComparer.Ordinal);
@@ -25,7 +28,7 @@ internal sealed class ScriptRuntimeState
 /// Manages per-scene LevelScript state machines, property blackboards, spatial proximity activation,
 /// and quest/dialog/event triggers.
 /// </summary>
-public sealed class LevelScriptManager
+public sealed partial class LevelScriptManager
 {
     private readonly Dictionary<string, Dictionary<int, ScriptRuntimeState>> _byScene = new(StringComparer.OrdinalIgnoreCase);
 
@@ -97,15 +100,17 @@ public sealed class LevelScriptManager
         SyncScene(sceneName, sceneData);
         var dict = _byScene[sceneName];
 
-        // If intro FMV (script 10002) already completed in saved state, resume directly with script 5
+        // If intro FMV (script 10002) already completed in saved state, resume with awakening & dg003 passive scripts
         if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
             dict.TryGetValue(10002, out var fmvScript) &&
             fmvScript.Properties.TryGetValue("isBeginFMVOver", out var fmvDone) &&
-            IsBoolTrue(fmvDone) &&
-            dict.TryGetValue(5, out var introTl) &&
-            introTl.State == LevelScriptState.Enabled)
+            IsBoolTrue(fmvDone))
         {
-            introTl.State = LevelScriptState.Active;
+            foreach (int sid in new[] { 5, 15, 17, 18, 21, 22, 20006 })
+            {
+                if (dict.TryGetValue(sid, out var passive) && passive.State == LevelScriptState.Enabled)
+                    passive.State = LevelScriptState.Active;
+            }
         }
 
         return sceneData.LevelScripts.Select(script =>
@@ -144,13 +149,17 @@ public sealed class LevelScriptManager
         var activated = new List<int>();
 
         // Once prologue intro FMV (10002) finishes, start the White Space awakening timeline (script 5)
+        // and passive level trigger scripts in map01_dg003 that lack explicit spatial Start/Active shapes
         if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
             scriptId == 10002 &&
             props.TryGetValue("isBeginFMVOver", out var fmvOver) &&
-            IsBoolTrue(fmvOver) &&
-            SetState(sceneName, 5, LevelScriptState.Active))
+            IsBoolTrue(fmvOver))
         {
-            activated.Add(5);
+            foreach (int sid in new[] { 5, 15, 17, 18, 21, 22, 20006 })
+            {
+                if (SetState(sceneName, sid, LevelScriptState.Active))
+                    activated.Add(sid);
+            }
         }
 
         return activated;

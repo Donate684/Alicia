@@ -1,0 +1,227 @@
+using System.Text.Json;
+using Alicia.Core.Network.Packets;
+
+namespace Alicia.Server.Game;
+
+public static partial class LevelScriptGraphExecutor
+{
+    private static bool EvalBoolParam(JsonElement el, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g))
+            return EvalBoolGetter(g, rt, getters, ctx);
+
+        if (el.TryGetProperty("path", out var pEl) && pEl.GetString() is string path && !string.IsNullOrEmpty(path))
+        {
+            if (ctx.HeaderLocals.TryGetValue(path, out var localVal) && localVal is bool lb)
+                return lb;
+            var param = ResolveVariable(rt, StripScopePrefix(path));
+            if (param != null)
+                return LevelScriptManager.IsBoolTrue(param);
+        }
+
+        return el.TryGetProperty("constValue", out var cv) && cv.ValueKind == JsonValueKind.True;
+    }
+
+    private static bool EvalBoolGetter(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        string type = ShortType(g);
+        return type switch
+        {
+            "BoolGetter" => g.TryGetProperty("_value", out var v) && EvalBoolParam(v, rt, getters, ctx),
+            "BoolGetterInvert" => g.TryGetProperty("_value", out var vi) && !EvalBoolParam(vi, rt, getters, ctx),
+            "BoolGetterAnd" => g.TryGetProperty("_valueA", out var a) && g.TryGetProperty("_valueB", out var b) &&
+                               EvalBoolParam(a, rt, getters, ctx) && EvalBoolParam(b, rt, getters, ctx),
+            "BoolGetterOr" => g.TryGetProperty("_valueA", out var ao) && g.TryGetProperty("_valueB", out var bo) &&
+                              (EvalBoolParam(ao, rt, getters, ctx) || EvalBoolParam(bo, rt, getters, ctx)),
+            "StringEqual" => string.Equals(
+                ReadStringParam(g, "_valueA", rt, getters, ctx),
+                ReadStringParam(g, "_valueB", rt, getters, ctx),
+                StringComparison.Ordinal),
+            "IntCompare" => EvalIntCompare(g, rt, getters, ctx),
+            "EntityCompare" => EvalEntityCompare(g, rt, getters, ctx),
+            _ => false
+        };
+    }
+
+    private static bool EvalIntCompare(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        long a = g.TryGetProperty("_valueA", out var va) ? EvalIntParam(va, rt, getters, ctx) : 0;
+        long b = g.TryGetProperty("_valueB", out var vb) ? EvalIntParam(vb, rt, getters, ctx) : 0;
+        long cmp = g.TryGetProperty("_comparer", out var c) ? EvalIntParam(c, rt, getters, ctx) : 0;
+        return cmp switch
+        {
+            0 => a == b,
+            1 => a != b,
+            2 => a > b,
+            3 => a >= b,
+            4 => a < b,
+            5 => a <= b,
+            _ => false
+        };
+    }
+
+    private static bool EvalEntityCompare(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        ulong a = ReadEntityIdParam(g, "_valueA", ctx);
+        ulong b = ReadEntityIdParam(g, "_valueB", ctx);
+        long cmp = g.TryGetProperty("_comparer", out var c) ? EvalIntParam(c, rt, getters, ctx) : 0;
+        return cmp == 1 ? a != b : a == b;
+    }
+
+    private static long EvalIntParam(JsonElement el, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g))
+        {
+            string type = ShortType(g);
+            return type switch
+            {
+                "IntGetter" => g.TryGetProperty("_value", out var v) ? EvalIntParam(v, rt, getters, ctx) : 0,
+                "IntGetterPlus" => (g.TryGetProperty("_valueA", out var a) ? EvalIntParam(a, rt, getters, ctx) : 0) +
+                                   (g.TryGetProperty("_valueB", out var b) ? EvalIntParam(b, rt, getters, ctx) : 0),
+                "EntityListGetLength" => g.TryGetProperty("_list", out var lEl) &&
+                                         lEl.TryGetProperty("path", out var lp) &&
+                                         lp.GetString() is string lk &&
+                                         rt.EntityLists.TryGetValue(lk, out var list)
+                    ? list.Count
+                    : 0,
+                _ => 0
+            };
+        }
+
+        if (el.TryGetProperty("path", out var pEl) && pEl.GetString() is string path && !string.IsNullOrEmpty(path))
+        {
+            var param = ResolveVariable(rt, StripScopePrefix(path));
+            if (param != null && param.ValueIntList.Count > 0)
+                return param.ValueIntList[0];
+        }
+
+        return el.TryGetProperty("constValue", out var cv) && cv.ValueKind == JsonValueKind.Number ? cv.GetInt64() : 0;
+    }
+
+    private static string ReadStringParam(JsonElement container, string propName, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        if (!container.TryGetProperty(propName, out var el)) return string.Empty;
+        if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g) &&
+            ShortType(g) == "StringGetter" && g.TryGetProperty("_value", out var gv))
+        {
+            el = gv;
+        }
+        if (el.TryGetProperty("path", out var pEl) && pEl.GetString() is string path)
+        {
+            if (ctx.HeaderLocals.TryGetValue(path, out var lv) && lv is string ls) return ls;
+            var p = ResolveVariable(rt, StripScopePrefix(path));
+            if (p != null && p.ValueStringList.Count > 0) return p.ValueStringList[0];
+        }
+        return el.TryGetProperty("constValue", out var cv) && cv.ValueKind == JsonValueKind.String ? cv.GetString() ?? string.Empty : string.Empty;
+    }
+
+    private static ulong ReadEntityIdParam(JsonElement container, string propName, TriggerContext? ctx = null)
+    {
+        if (!container.TryGetProperty(propName, out var el)) return 0;
+        if (ctx != null && el.TryGetProperty("path", out var pEl) && pEl.GetString() is string path &&
+            ctx.HeaderLocals.TryGetValue(path, out var lv) && lv is ulong lid)
+        {
+            return lid;
+        }
+        if (el.TryGetProperty("constValue", out var cv) && cv.ValueKind == JsonValueKind.Object &&
+            cv.TryGetProperty("logicId", out var lEl) && lEl.TryGetUInt64(out ulong id))
+        {
+            return id;
+        }
+        return 0;
+    }
+
+    private static double ReadFloatParam(JsonElement container, string propName)
+    {
+        if (!container.TryGetProperty(propName, out var el)) return 0;
+        return el.TryGetProperty("constValue", out var cv) && cv.ValueKind == JsonValueKind.Number ? cv.GetDouble() : 0;
+    }
+
+    private static DynamicParameter? ResolveVariable(ScriptRuntimeState rt, string key)
+    {
+        if (string.IsNullOrEmpty(key)) return null;
+        if (rt.Properties.TryGetValue(key, out var p)) return p;
+        return rt.Blackboard.GetValueOrDefault(key);
+    }
+
+    private static long ReadVariableInt(ScriptRuntimeState rt, JsonElement keyEl)
+    {
+        string path = keyEl.TryGetProperty("path", out var p) ? p.GetString() ?? string.Empty : string.Empty;
+        string name = StripScopePrefix(path);
+        var val = ResolveVariable(rt, name);
+        return val != null && val.ValueIntList.Count > 0 ? val.ValueIntList[0] : 0;
+    }
+
+    private static void WriteVariable(
+        int scriptId, ScriptRuntimeState rt, JsonElement keyEl, DynamicParameter value, bool preferBlackboard, ScriptExecutionOutput output)
+    {
+        string rawPath = keyEl.TryGetProperty("path", out var p) ? p.GetString() ?? string.Empty : string.Empty;
+        bool explicitPublic = rawPath.StartsWith("self_bb.", StringComparison.Ordinal);
+        string name = StripScopePrefix(rawPath);
+        if (string.IsNullOrEmpty(name)) return;
+
+        if (explicitPublic || (!preferBlackboard && rt.Properties.ContainsKey(name)))
+        {
+            rt.Properties[name] = value;
+            if (!output.UpdatedScriptProperties.TryGetValue(scriptId, out var dict))
+            {
+                dict = [];
+                output.UpdatedScriptProperties[scriptId] = dict;
+            }
+            dict[name] = value;
+        }
+        else
+        {
+            rt.Blackboard[name] = value;
+        }
+    }
+
+    private static string StripScopePrefix(string path) =>
+        path.StartsWith("self_bb.", StringComparison.Ordinal) ? path["self_bb.".Length..] : path;
+
+    private static string ShortType(JsonElement el)
+    {
+        if (!el.TryGetProperty("$type", out var tEl) || tEl.GetString() is not string full) return string.Empty;
+        int comma = full.IndexOf(',', StringComparison.Ordinal);
+        string typeName = comma >= 0 ? full[..comma] : full;
+        int dot = typeName.LastIndexOf('.');
+        return dot >= 0 ? typeName[(dot + 1)..] : typeName;
+    }
+
+    private static Dictionary<int, JsonElement> IndexById(JsonElement arr, string primaryKey, string? fallbackKey = null)
+    {
+        var map = new Dictionary<int, JsonElement>();
+        foreach (var item in arr.EnumerateArray())
+        {
+            if (item.TryGetProperty(primaryKey, out var idEl) && idEl.ValueKind == JsonValueKind.Number)
+                map[idEl.GetInt32()] = item;
+            else if (fallbackKey != null && item.TryGetProperty(fallbackKey, out var fbEl) && fbEl.ValueKind == JsonValueKind.Number)
+                map[fbEl.GetInt32()] = item;
+        }
+        return map;
+    }
+
+    private static DynamicParameter ParseBlackboardParam(int realType, JsonElement vEl)
+    {
+        var param = new DynamicParameter { RealType = realType };
+        if (!vEl.TryGetProperty("valueArray", out var vArr) || vArr.ValueKind != JsonValueKind.Array)
+            return param;
+
+        if (realType == 1)
+        {
+            param.ValueType = 1;
+            foreach (var item in vArr.EnumerateArray())
+                param.ValueBoolList.Add(item.TryGetProperty("valueBit64", out var b) && b.GetInt64() != 0);
+        }
+        else
+        {
+            param.ValueType = 3;
+            foreach (var item in vArr.EnumerateArray())
+                param.ValueIntList.Add(item.TryGetProperty("valueBit64", out var b) ? b.GetInt64() : 0);
+        }
+        return param;
+    }
+
+    private static DynamicParameter MakeBoolParam(bool v) => new() { ValueType = 1, RealType = 1, ValueBoolList = [v] };
+    private static DynamicParameter MakeIntParam(long v) => new() { ValueType = 3, RealType = 3, ValueIntList = [v] };
+}

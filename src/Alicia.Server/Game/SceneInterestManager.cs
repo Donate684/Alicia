@@ -19,6 +19,8 @@ public sealed class SceneInterestManager
 
     private readonly Dictionary<ulong, (int EntityType, LvVector3 Position)> _visible = [];
     private readonly HashSet<ulong> _deadEntities = [];
+    private readonly HashSet<ulong> _revealedHiddenEntities = [];
+    private readonly Dictionary<ulong, Dictionary<string, DynamicParameter>> _interactiveProps = [];
     private Vector _lastSweepPos = new();
     private bool _hasSwept;
 
@@ -152,6 +154,112 @@ public sealed class SceneInterestManager
         _deadEntities.Add(id);
     }
 
+    public bool IsEntityRevealed(ulong id) => _revealedHiddenEntities.Contains(id);
+
+    public void MarkEntitiesRevealed(IEnumerable<ulong> entityIds)
+    {
+        foreach (ulong id in entityIds)
+        {
+            if (id != 0) _revealedHiddenEntities.Add(id);
+        }
+    }
+
+    public ScObjectEnterView? RevealEntities(SceneData? scene, IEnumerable<ulong> entityIds)
+    {
+        if (scene == null) return null;
+
+        var monsters = new List<SceneMonster>();
+        var interactives = new List<SceneInteractive>();
+        var npcs = new List<SceneNpc>();
+
+        foreach (ulong id in entityIds)
+        {
+            if (id == 0) continue;
+            _revealedHiddenEntities.Add(id);
+            if (_deadEntities.Contains(id) || _visible.ContainsKey(id))
+                continue;
+
+            if (scene.EnemiesById.TryGetValue(id, out var enemy))
+            {
+                _visible[id] = (enemy.EntityType, enemy.Position);
+                monsters.Add(ToSceneMonster(enemy));
+            }
+            else if (scene.InteractivesById.TryGetValue(id, out var inter))
+            {
+                _visible[id] = (inter.EntityType, inter.Position);
+                interactives.Add(ToSceneInteractive(inter));
+            }
+            else if (scene.NpcsById.TryGetValue(id, out var npc))
+            {
+                _visible[id] = (npc.EntityType, npc.Position);
+                npcs.Add(ToSceneNpc(npc));
+            }
+        }
+
+        if (monsters.Count == 0 && interactives.Count == 0 && npcs.Count == 0)
+            return null;
+
+        return new ScObjectEnterView
+        {
+            SceneName = CurrentScene,
+            SceneId = CurrentSceneId,
+            Detail = new SceneObjectDetailContainer
+            {
+                MonsterList = monsters,
+                InteractiveList = interactives,
+                NpcList = npcs
+            },
+            HasExtraObject = false
+        };
+    }
+
+    public ScObjectLeaveView? HideEntities(IEnumerable<ulong> entityIds)
+    {
+        var leaveList = new List<LeaveObjectInfo>();
+        foreach (ulong id in entityIds)
+        {
+            _revealedHiddenEntities.Remove(id);
+            if (_visible.Remove(id, out var info))
+            {
+                leaveList.Add(new LeaveObjectInfo { ObjType = info.EntityType, ObjId = id });
+            }
+        }
+
+        if (leaveList.Count == 0)
+            return null;
+
+        return new ScObjectLeaveView
+        {
+            SceneName = CurrentScene,
+            SceneId = CurrentSceneId,
+            ObjList = leaveList
+        };
+    }
+
+    public IReadOnlyDictionary<string, DynamicParameter> UpdateInteractiveProperties(
+        ulong entityId,
+        IReadOnlyDictionary<string, DynamicParameter> delta)
+    {
+        if (!_interactiveProps.TryGetValue(entityId, out var dict))
+        {
+            dict = [];
+            _interactiveProps[entityId] = dict;
+        }
+        foreach (var (k, v) in delta)
+            dict[k] = v;
+        return dict;
+    }
+
+    public bool TryGetInteractiveBool(ulong entityId, string key, out bool value)
+    {
+        value = false;
+        if (!_interactiveProps.TryGetValue(entityId, out var dict) || !dict.TryGetValue(key, out var p))
+            return false;
+        if (p.ValueBoolList.Count > 0) { value = p.ValueBoolList[0]; return true; }
+        if (p.ValueIntList.Count > 0) { value = p.ValueIntList[0] != 0; return true; }
+        return false;
+    }
+
     public (List<SceneMonster> Monsters, List<SceneInteractive> Interactives) InitializeScene(
         SceneData? scene, string sceneName, ulong sceneId, Vector spawnPos, Vector spawnRot, bool resetDead = true)
     {
@@ -161,7 +269,11 @@ public sealed class SceneInterestManager
         Rotation = spawnRot;
         _visible.Clear();
         if (resetDead)
+        {
             _deadEntities.Clear();
+            _revealedHiddenEntities.Clear();
+            _interactiveProps.Clear();
+        }
         _lastSweepPos = new Vector(spawnPos.X, spawnPos.Y, spawnPos.Z);
         _hasSwept = true;
 
@@ -174,6 +286,8 @@ public sealed class SceneInterestManager
         {
             if (_deadEntities.Contains(enemy.LevelLogicId))
                 continue;
+            if (enemy.DefaultHide && !_revealedHiddenEntities.Contains(enemy.LevelLogicId))
+                continue;
 
             if (DistanceSq(enemy.Position, spawnPos) > EnterRadiusSq)
                 continue;
@@ -184,6 +298,14 @@ public sealed class SceneInterestManager
 
         foreach (var item in scene.Interactives)
         {
+            if (item.Properties.Count > 0 && !_interactiveProps.ContainsKey(item.LevelLogicId))
+                _interactiveProps[item.LevelLogicId] = ConvertInteractiveProperties(item.Properties);
+
+            if (_deadEntities.Contains(item.LevelLogicId))
+                continue;
+            if (item.DefaultHide && !_revealedHiddenEntities.Contains(item.LevelLogicId))
+                continue;
+
             if (DistanceSq(item.Position, spawnPos) > EnterRadiusSq)
                 continue;
 
@@ -232,6 +354,8 @@ public sealed class SceneInterestManager
         {
             if (_deadEntities.Contains(enemy.LevelLogicId) || _visible.ContainsKey(enemy.LevelLogicId))
                 continue;
+            if (enemy.DefaultHide && !_revealedHiddenEntities.Contains(enemy.LevelLogicId))
+                continue;
 
             if (DistanceSq(enemy.Position, newPos) <= EnterRadiusSq)
             {
@@ -242,7 +366,9 @@ public sealed class SceneInterestManager
 
         foreach (var item in scene.Interactives)
         {
-            if (_visible.ContainsKey(item.LevelLogicId))
+            if (_deadEntities.Contains(item.LevelLogicId) || _visible.ContainsKey(item.LevelLogicId))
+                continue;
+            if (item.DefaultHide && !_revealedHiddenEntities.Contains(item.LevelLogicId))
                 continue;
 
             if (DistanceSq(item.Position, newPos) <= EnterRadiusSq)
@@ -286,7 +412,8 @@ public sealed class SceneInterestManager
             TemplateId = enemy.EntityDataIdKey,
             Position = new Vector(enemy.Position.X, enemy.Position.Y, enemy.Position.Z),
             Rotation = new Vector(enemy.Rotation.X, enemy.Rotation.Y, enemy.Rotation.Z),
-            Type = enemy.EntityType
+            Type = enemy.EntityType,
+            BelongLevelScriptId = enemy.BelongLevelScriptId
         }
     };
 
@@ -298,7 +425,21 @@ public sealed class SceneInterestManager
             TemplateId = item.EntityDataIdKey,
             Position = new Vector(item.Position.X, item.Position.Y, item.Position.Z),
             Rotation = new Vector(item.Rotation.X, item.Rotation.Y, item.Rotation.Z),
-            Type = item.EntityType
+            Type = item.EntityType,
+            BelongLevelScriptId = item.BelongLevelScriptId
+        }
+    };
+
+    private static SceneNpc ToSceneNpc(LvNpc npc) => new()
+    {
+        CommonInfo = new SceneObjectCommonInfo
+        {
+            Id = npc.LevelLogicId,
+            TemplateId = npc.EntityDataIdKey,
+            Position = new Vector(npc.Position.X, npc.Position.Y, npc.Position.Z),
+            Rotation = new Vector(npc.Rotation.X, npc.Rotation.Y, npc.Rotation.Z),
+            Type = npc.EntityType,
+            BelongLevelScriptId = npc.BelongLevelScriptId
         }
     };
 
@@ -316,5 +457,33 @@ public sealed class SceneInterestManager
         float dy = a.Y - b.Y;
         float dz = a.Z - b.Z;
         return dx * dx + dy * dy + dz * dz;
+    }
+
+    private static Dictionary<string, DynamicParameter> ConvertInteractiveProperties(List<LvProperty> props)
+    {
+        var map = new Dictionary<string, DynamicParameter>(StringComparer.Ordinal);
+        foreach (var prop in props)
+        {
+            if (string.IsNullOrEmpty(prop.Key) || prop.Value == null) continue;
+            var arr = prop.Value.ValueArray;
+            var p = new DynamicParameter { RealType = prop.Value.Type };
+            if (prop.Value.Type == 7)
+            {
+                p.ValueType = 7;
+                p.ValueStringList.AddRange(arr.Select(x => x.ValueString ?? string.Empty));
+            }
+            else if (prop.Value.Type == 1)
+            {
+                p.ValueType = 1;
+                p.ValueBoolList.AddRange(arr.Select(x => x.ValueBit64 != 0));
+            }
+            else
+            {
+                p.ValueType = 3;
+                p.ValueIntList.AddRange(arr.Select(x => x.ValueBit64));
+            }
+            map[prop.Key] = p;
+        }
+        return map;
     }
 }

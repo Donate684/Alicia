@@ -26,9 +26,10 @@ public sealed partial class GameServer
         var sceneData = _levelData.GetScene(req.SceneName);
         if (interest.LevelScripts.SetClientActive(req.SceneName, req.ScriptId, req.IsActive, sceneData))
         {
-            var notify = interest.LevelScripts.BuildStateNotify(req.SceneName, req.ScriptId);
-            if (notify != null)
-                await SendPacketAsync(stream, CmdId.ScSceneLevelScriptStateNotify, Interlocked.Increment(ref _serverNotifySeqId), notify, ct);
+            var effects = req.IsActive
+                ? interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, [req.ScriptId])
+                : null;
+            await ApplyScriptEffectsAsync(stream, interest, req.SceneName, [req.ScriptId], effects, ct);
         }
     }
 
@@ -63,9 +64,16 @@ public sealed partial class GameServer
         }, ct);
 
         var activated = interest.LevelScripts.OnPropertyUpdated(req.SceneName, req.ScriptId, req.Properties, sceneData);
-        await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, activated, ct);
+        var propEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, activated);
+        await ApplyScriptEffectsAsync(stream, interest, req.SceneName, activated, propEffects, ct);
 
-        await TryDriveQuestProgressionAsync(stream, interest, req.SceneName, req.ScriptId, req.Properties, ct);
+        var update = interest.Missions.EvaluatePropertyConditions(
+            req.SceneName, req.ScriptId, req.Properties, _tables.Missions, BuildRoleBaseInfo(interest));
+        if (update.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
     }
 
     private async Task HandleLevelScriptEventTriggerAsync(
@@ -84,13 +92,28 @@ public sealed partial class GameServer
         var sceneData = _levelData.GetScene(req.SceneName);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
+        var activeEvEffects = interest.LevelScripts.ExecuteOnActiveScripts(
+            req.SceneName, sceneData, "OnCustomEvent", eventName: req.EventName);
+
         var toNotify = new HashSet<int>();
         foreach (int id in interest.LevelScripts.OnCustomEvent(req.SceneName, req.EventName, sceneData)) toNotify.Add(id);
         foreach (int id in interest.LevelScripts.ActivateEligibleProximateScripts(req.SceneName, interest.Position, sceneData)) toNotify.Add(id);
         foreach (int id in interest.LevelScripts.ActivateServerTriggeredScripts(req.SceneName, sceneData)) toNotify.Add(id);
 
-        await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, toNotify, ct);
-        await TryDriveQuestProgressionAsync(stream, interest, req.SceneName, req.ScriptId, req.Properties, ct);
+        var newEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, toNotify);
+        await ApplyScriptEffectsAsync(stream, interest, req.SceneName, toNotify, activeEvEffects, ct);
+        await ApplyScriptEffectsAsync(stream, interest, req.SceneName, [], newEffects, ct);
+
+        if (req.Properties.Count > 0)
+        {
+            var propUpdate = interest.Missions.EvaluatePropertyConditions(
+                req.SceneName, req.ScriptId, req.Properties, _tables.Missions, BuildRoleBaseInfo(interest));
+            if (propUpdate.HasAnyChange)
+            {
+                await DispatchMissionUpdateNotificationsAsync(stream, interest, propUpdate, sendReplyAsNotify: true, ct);
+                PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            }
+        }
 
         await SendPacketAsync(stream, CmdId.ScSceneLevelScriptEventTrigger, head.UpSeqId, new ScSceneLevelScriptEventTrigger(), ct);
     }
@@ -190,8 +213,19 @@ public sealed partial class GameServer
         OnLog?.Invoke("INFO", "Dialog", $"Finished dialog '{req.DialogId}' (trunks={req.TrunkIdList.Count})");
 
         var sceneData = _levelData.GetScene(interest.CurrentScene);
+        var activeEffects = interest.LevelScripts.ExecuteOnActiveScripts(interest.CurrentScene, sceneData, "OnServerDialogExit");
         var activated = interest.LevelScripts.OnDialogFinished(interest.CurrentScene, sceneData);
-        await NotifyActivatedScriptsAsync(stream, interest, interest.CurrentScene, activated, ct);
+        var newEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(interest.CurrentScene, sceneData, activated);
+
+        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, activeEffects, ct);
+        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], newEffects, ct);
+
+        var dlgUpdate = interest.Missions.EvaluateDialogConditions(req.DialogId, _tables.Missions, BuildRoleBaseInfo(interest));
+        if (dlgUpdate.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(stream, interest, dlgUpdate, sendReplyAsNotify: true, ct);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
 
         await SendPacketAsync(stream, CmdId.ScFinishDialog, head.UpSeqId, new ScFinishDialog
         {
@@ -208,8 +242,19 @@ public sealed partial class GameServer
         interest.Missions.MarkGuideGroupCompleted(req.GuideGroupId);
 
         var sceneData = _levelData.GetScene(interest.CurrentScene);
+        var activeEffects = interest.LevelScripts.ExecuteOnActiveScripts(
+            interest.CurrentScene, sceneData, "OnGuideGroupComplete", guideGroupId: req.GuideGroupId);
         var activated = interest.LevelScripts.OnGuideGroupCompleted(interest.CurrentScene, sceneData);
-        await NotifyActivatedScriptsAsync(stream, interest, interest.CurrentScene, activated, ct);
+        var newEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(interest.CurrentScene, sceneData, activated);
+
+        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, activeEffects, ct);
+        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], newEffects, ct);
+
+        var guideUpdate = interest.Missions.EvaluateGuideConditions(req.GuideGroupId, _tables.Missions, BuildRoleBaseInfo(interest));
+        if (guideUpdate.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(stream, interest, guideUpdate, sendReplyAsNotify: true, ct);
+        }
 
         await SendPacketAsync(stream, CmdId.ScCompleteGuideGroup, head.UpSeqId,
             new ScCompleteGuideGroup { GuideGroupId = req.GuideGroupId }, ct);
@@ -228,36 +273,120 @@ public sealed partial class GameServer
         PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
     }
 
-    private async Task TryDriveQuestProgressionAsync(
+    private async Task ProcessInteractivePropertyChangedAsync(
+        NetworkStream stream, SceneInterestManager interest, string sceneName, ulong entityId,
+        Dictionary<string, DynamicParameter> props, CancellationToken ct)
+    {
+        var sceneData = _levelData.GetScene(sceneName);
+        foreach (var (key, val) in props)
+        {
+            var effects = interest.LevelScripts.ExecuteOnActiveScripts(
+                sceneName, sceneData, "OnPropertyChanged", entityId: entityId, propertyKey: key, newPropertyValue: val);
+            await ApplyScriptEffectsAsync(stream, interest, sceneName, [], effects, ct);
+        }
+
+        var fullProps = interest.UpdateInteractiveProperties(entityId, props);
+        var update = interest.Missions.EvaluateInteractiveConditions(
+            sceneName, entityId, fullProps, _tables.Missions, BuildRoleBaseInfo(interest));
+        if (update.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
+    }
+
+    private async Task ApplyScriptEffectsAsync(
         NetworkStream stream,
         SceneInterestManager interest,
         string sceneName,
-        int scriptId,
-        Dictionary<string, DynamicParameter> properties,
+        IEnumerable<int> activatedScripts,
+        ScriptExecutionOutput? effects,
         CancellationToken ct)
     {
-        int advances = 0;
-        foreach (var (key, param) in properties)
-        {
-            if (!LevelScriptManager.IsBoolTrue(param) || !IsPrologueProgressionFlag(sceneName, scriptId, key))
-                continue;
+        await NotifyActivatedScriptsAsync(stream, interest, sceneName, activatedScripts, ct);
+        if (effects == null) return;
 
-            if (interest.LevelScripts.TryConsumeProgressionFlag(sceneName, scriptId, key))
+        var sceneData = _levelData.GetScene(sceneName);
+        if (effects.HideEntityIds.Count > 0)
+        {
+            var leave = interest.HideEntities(effects.HideEntityIds);
+            if (leave != null)
+                await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), leave, ct);
+        }
+
+        if (effects.ShowEntityIds.Count > 0)
+        {
+            var enter = interest.RevealEntities(sceneData, effects.ShowEntityIds);
+            if (enter != null)
             {
-                advances++;
-                OnLog?.Invoke("SUCCESS", "Prologue", $"Progression flag triggered: {sceneName}::{scriptId}::{key}");
+                await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
+                OnLog?.Invoke("INFO", "LevelScript", $"Revealed +{enter.Detail?.MonsterList.Count ?? 0} enemies, +{enter.Detail?.InteractiveList.Count ?? 0} interactives in '{sceneName}'.");
             }
         }
 
-        if (advances == 0) return;
-
         var roleInfo = BuildRoleBaseInfo(interest);
-        for (int i = 0; i < advances; i++)
+        foreach (var (eid, iProps) in effects.UpdatedInteractiveProperties)
         {
-            var update = interest.Missions.AdvanceTrackedQuestStep(_tables.Missions, roleInfo);
-            await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
+            interest.UpdateInteractiveProperties(eid, iProps);
+            await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScSceneUpdateInteractiveProperty { SceneName = sceneName, Id = eid, Properties = iProps, ClientOperate = false }, ct);
+
+            var iUp = interest.Missions.EvaluateInteractiveConditions(sceneName, eid, iProps, _tables.Missions, roleInfo);
+            if (iUp.HasAnyChange)
+            {
+                await DispatchMissionUpdateNotificationsAsync(stream, interest, iUp, sendReplyAsNotify: true, ct);
+                PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            }
         }
-        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+
+        foreach (var (sid, sProps) in effects.UpdatedScriptProperties)
+        {
+            await SendPacketAsync(stream, CmdId.ScSceneUpdateLevelScriptProperty, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScSceneUpdateLevelScriptProperty { SceneName = sceneName, ScriptId = sid, Properties = sProps, ClientOperate = false }, ct);
+
+            var pUp = interest.Missions.EvaluatePropertyConditions(sceneName, sid, sProps, _tables.Missions, roleInfo);
+            if (pUp.HasAnyChange)
+            {
+                await DispatchMissionUpdateNotificationsAsync(stream, interest, pUp, sendReplyAsNotify: true, ct);
+                PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            }
+        }
+    }
+
+    private async Task SyncActiveQuestRequirementsAsync(
+        NetworkStream stream, SceneInterestManager interest, string sceneName, CancellationToken ct)
+    {
+        var sceneData = _levelData.GetScene(sceneName);
+        if (sceneData == null) return;
+
+        var reqAreaIds = interest.Missions.GetRequiredMissionAreaIds(_tables.Missions, sceneName);
+        var revealIds = new List<ulong>();
+        foreach (string areaId in reqAreaIds)
+        {
+            var inter = sceneData.FindInteractiveByMissionArea(areaId);
+            if (inter != null) revealIds.Add(inter.LevelLogicId);
+        }
+
+        if (revealIds.Count > 0)
+        {
+            var enter = interest.RevealEntities(sceneData, revealIds);
+            if (enter != null)
+            {
+                await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
+                OnLog?.Invoke("INFO", "Mission", $"Revealed mission area entity [{string.Join(',', revealIds)}] for active quest.");
+            }
+        }
+
+        var reqScripts = interest.Missions.GetRequiredActiveScriptIds(_tables.Missions, sceneName);
+        if (reqScripts.Count > 0)
+        {
+            var (activated, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData);
+            if (activated.Count > 0 || effects.ShowEntityIds.Count > 0 || effects.UpdatedScriptProperties.Count > 0)
+            {
+                OnLog?.Invoke("INFO", "Mission", $"Activated quest-linked LevelScripts [{string.Join(',', activated)}] in '{sceneName}'.");
+                await ApplyScriptEffectsAsync(stream, interest, sceneName, activated, effects, ct);
+            }
+        }
     }
 
     private async Task DispatchMissionUpdateNotificationsAsync(
@@ -271,22 +400,31 @@ public sealed partial class GameServer
             await SendPacketAsync(stream, CmdId.ScQuestObjectivesUpdate, Interlocked.Increment(ref _serverNotifySeqId), update.ReplyObjectiveUpdate, ct);
 
         var sceneData = _levelData.GetScene(interest.CurrentScene);
+        bool questActivated = false;
         foreach (var st in update.StateUpdates)
         {
             await SendPacketAsync(stream, CmdId.ScQuestStateUpdate, Interlocked.Increment(ref _serverNotifySeqId), st, ct);
+            if (st.QuestState == 2) questActivated = true;
             var activated = interest.LevelScripts.OnQuestStateChanged(interest.CurrentScene, st.QuestId, st.QuestState, sceneData);
-            await NotifyActivatedScriptsAsync(stream, interest, interest.CurrentScene, activated, ct);
+            var effects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(interest.CurrentScene, sceneData, activated);
+            await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, effects, ct);
         }
 
         foreach (var ms in update.MissionUpdates)
         {
             await SendPacketAsync(stream, CmdId.ScMissionStateUpdate, Interlocked.Increment(ref _serverNotifySeqId), ms, ct);
             var activated = interest.LevelScripts.OnMissionStateChanged(interest.CurrentScene, ms.MissionId, ms.MissionState, sceneData);
-            await NotifyActivatedScriptsAsync(stream, interest, interest.CurrentScene, activated, ct);
+            var effects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(interest.CurrentScene, sceneData, activated);
+            await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, effects, ct);
         }
 
         foreach (var obj in update.NotifyObjectiveUpdates)
             await SendPacketAsync(stream, CmdId.ScQuestObjectivesUpdate, Interlocked.Increment(ref _serverNotifySeqId), obj, ct);
+
+        if (questActivated)
+        {
+            await SyncActiveQuestRequirementsAsync(stream, interest, interest.CurrentScene, ct);
+        }
     }
 
     private async Task NotifyActivatedScriptsAsync(
@@ -312,24 +450,4 @@ public sealed partial class GameServer
         SceneName = interest.CurrentScene,
         ServerTs = (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
     };
-
-    private static bool IsPrologueProgressionFlag(string scene, int scriptId, string key) =>
-        (scene, scriptId, key) switch
-        {
-            ("map01_dg003", 5, "isFMVOver")
-            or ("map01_dg003", 5, "isTimelineOver")
-            or ("map01_dg003", 5, "isWalkLimitFinish")
-            or ("map01_dg003", 5, "isRunLimitFinish")
-            or ("map01_dg003", 10, "isPreBattleOver")
-            or ("map01_dg003", 14, "is_spot_interacted")
-            or ("map01_dg003", 15, "isBombVistaOver")
-            or ("map01_dg003", 17, "isTreasureVistaOver")
-            or ("map01_dg003", 17, "is_G_Jump_Over")
-            or ("map01_dg003", 18, "isPatriotVistaOver")
-            or ("map01_dg003", 19, "is_barrierwal_interacted")
-            or ("map01_dg003", 19, "isFogChangeOver")
-            or ("map01_dg003", 19, "isCemeteryVistaOver")
-            or ("map01_dg003", 21, "isTowerVistaOver") => true,
-            _ => false
-        };
 }

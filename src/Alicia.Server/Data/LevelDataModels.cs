@@ -82,6 +82,9 @@ public class LvEntityBase
     [JsonPropertyName("defaultHide")]
     public bool DefaultHide { get; set; }
 
+    [JsonPropertyName("belongLevelScriptId")]
+    public int BelongLevelScriptId { get; set; }
+
     [JsonPropertyName("position")]
     public LvVector3 Position { get; set; } = new();
 
@@ -145,4 +148,37 @@ public sealed class SceneData
     public List<LvInteractive> Interactives { get; } = [];
     public List<LvNpc> Npcs { get; } = [];
     public List<LvLevelScript> LevelScripts { get; } = [];
+
+    public Dictionary<ulong, LvEnemy> EnemiesById { get; } = [];
+    public Dictionary<ulong, LvInteractive> InteractivesById { get; } = [];
+    public Dictionary<ulong, LvNpc> NpcsById { get; } = [];
+    public Dictionary<int, LvLevelScript> ScriptsById { get; } = [];
+
+    public void RebuildIndexes()
+    {
+        EnemiesById.Clear();
+        foreach (var e in Enemies) EnemiesById[e.LevelLogicId] = e;
+        InteractivesById.Clear();
+        foreach (var i in Interactives) InteractivesById[i.LevelLogicId] = i;
+        NpcsById.Clear();
+        foreach (var n in Npcs) NpcsById[n.LevelLogicId] = n;
+        ScriptsById.Clear();
+        foreach (var s in LevelScripts) ScriptsById[s.ScriptId] = s;
+    }
+
+    public LvInteractive? FindInteractiveByMissionArea(string areaId)
+    {
+        if (string.IsNullOrEmpty(areaId)) return null;
+        foreach (var item in Interactives)
+        {
+            foreach (var p in item.Properties)
+            {
+                if (p.Key == "mission_area_uid" &&
+                    p.Value?.ValueArray.FirstOrDefault()?.ValueString is string s &&
+                    string.Equals(s, areaId, StringComparison.Ordinal))
+                    return item;
+            }
+        }
+        return null;
+    }
 }

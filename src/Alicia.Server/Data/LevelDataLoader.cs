@@ -40,11 +40,12 @@ public sealed class LevelDataLoader
                     _scenes[file.SceneId] = scene;
                 }
 
-                // Skip defaultHide enemies (revealed dynamically by level scripts)
-                scene.Enemies.AddRange(file.Enemies.Where(e => !e.DefaultHide));
-                scene.Interactives.AddRange(file.Interactives.Where(i => !i.DefaultHide));
-                scene.Npcs.AddRange(file.Npcs.Where(n => !n.DefaultHide));
+                // Retain defaultHide entities so LevelScript actions (ShowEntity/ShowEntityList) can reveal them dynamically
+                scene.Enemies.AddRange(file.Enemies);
+                scene.Interactives.AddRange(file.Interactives);
+                scene.Npcs.AddRange(file.Npcs);
                 scene.LevelScripts.AddRange(file.LevelScripts);
+                scene.RebuildIndexes();
                 fileCount++;
             }
             catch (Exception ex)

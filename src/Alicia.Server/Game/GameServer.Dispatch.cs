@@ -110,7 +110,7 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsSceneUpdateInteractiveProperty:
-                await HandleUpdateInteractivePropertyAsync(stream, bodyBuf, head, ct);
+                await HandleUpdateInteractivePropertyAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
             case CmdId.CsSceneTeleport:
@@ -250,6 +250,13 @@ public sealed partial class GameServer
             {
                 ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
                 await SendPacketAsync(stream, CmdId.ScObjectLeaveView, seq, leaveView, ct);
+            }
+
+            var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(
+                interest.CurrentScene, pos, sceneData);
+            if (proxActivated.Count > 0 || proxEffects.ShowEntityIds.Count > 0 || proxEffects.HideEntityIds.Count > 0)
+            {
+                await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, proxActivated, proxEffects, ct);
             }
         }
 

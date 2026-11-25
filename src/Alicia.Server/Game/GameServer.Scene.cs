@@ -29,6 +29,7 @@ public sealed partial class GameServer
         if (sceneId == 0) sceneId = interest.CurrentSceneId;
 
         var sceneData = _levelData.GetScene(sceneName);
+        PrepareSceneForActiveQuests(sceneName, sceneData, interest);
         var (monsters, interactives) = interest.InitializeScene(sceneData, sceneName, sceneId, spawnPos, spawnRot, resetDead: false);
         var sceneChars = CreateSceneCharacters(interest.TeamChars, spawnPos, spawnRot);
         var levelScripts = interest.LevelScripts.PackedLevelScripts(sceneName, sceneData);
@@ -132,4 +133,27 @@ public sealed partial class GameServer
         Level = 1,
         Name = "Player"
     };
+
+    private void PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
+    {
+        if (sceneData == null) return;
+        interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
+
+        var revealIds = new List<ulong>();
+        foreach (string areaId in interest.Missions.GetRequiredMissionAreaIds(_tables.Missions, sceneName))
+        {
+            var inter = sceneData.FindInteractiveByMissionArea(areaId);
+            if (inter != null) revealIds.Add(inter.LevelLogicId);
+        }
+
+        var reqScripts = interest.Missions.GetRequiredActiveScriptIds(_tables.Missions, sceneName);
+        if (reqScripts.Count > 0)
+        {
+            var (_, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData);
+            revealIds.AddRange(effects.ShowEntityIds);
+        }
+
+        if (revealIds.Count > 0)
+            interest.MarkEntitiesRevealed(revealIds);
+    }
 }

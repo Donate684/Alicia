@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
 using ProtoBuf;
 
 namespace Alicia.Server.Game;
@@ -31,6 +32,20 @@ public sealed partial class GameServer
             Id = req.Id,
             Reason = 1 // Dead
         }, ct);
+
+        var sceneData = _levelData.GetScene(interest.CurrentScene);
+        var dieEffects = interest.LevelScripts.ExecuteOnActiveScripts(
+            interest.CurrentScene, sceneData, "OnAnyEntityDie", entityId: req.Id, isMonster: true);
+        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], dieEffects, ct);
+
+        var roleInfo = BuildRoleBaseInfo(interest);
+        var killUpdate = interest.Missions.EvaluateEnemyKilledConditions(
+            interest.CurrentScene, req.Id, _tables.Missions, roleInfo);
+        if (killUpdate.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(stream, interest, killUpdate, sendReplyAsNotify: true, ct);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
     }
 
     private async Task HandleKillCharAsync(
@@ -159,6 +174,7 @@ public sealed partial class GameServer
 
         if (req.Properties.Count > 0)
         {
+            interest.UpdateInteractiveProperties(req.Id, req.Properties);
             ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
             await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, seq, new ScSceneUpdateInteractiveProperty
             {
@@ -170,24 +186,35 @@ public sealed partial class GameServer
         }
 
         await SendPacketAsync(stream, CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger(), ct);
+
+        if (req.Properties.Count > 0)
+        {
+            await ProcessInteractivePropertyChangedAsync(stream, interest, scene, req.Id, req.Properties, ct);
+        }
     }
 
     private async Task HandleUpdateInteractivePropertyAsync(
         NetworkStream stream,
         byte[] bodyBuf,
         CsHead head,
+        SceneInterestManager interest,
         CancellationToken ct)
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneUpdateInteractiveProperty>(bodyMs);
 
+        string scene = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
+        interest.UpdateInteractiveProperties(req.Id, req.Properties);
+
         await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, head.UpSeqId, new ScSceneUpdateInteractiveProperty
         {
-            SceneName = req.SceneName,
+            SceneName = scene,
             Id = req.Id,
             Properties = req.Properties,
             ClientOperate = true
         }, ct);
+
+        await ProcessInteractivePropertyChangedAsync(stream, interest, scene, req.Id, req.Properties, ct);
     }
 
     private async Task HandleSceneTeleportAsync(
