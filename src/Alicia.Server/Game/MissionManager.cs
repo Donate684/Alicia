@@ -168,14 +168,17 @@ public sealed class MissionManager
         {
             var qDef = FindQuestDef(q.QuestId, catalog);
             if (qDef == null) continue;
+            if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(q.QuestId, "mission_mai_e0m1_q#17", StringComparison.Ordinal))
+            {
+                ids.Add(13); // Tower interior teleport & spline sequence leading to Area_GuidePost_09
+            }
+
             foreach (var obj in qDef.Objectives)
             {
                 if (obj.Condition?.ScriptId is int sid &&
                     string.Equals(obj.Condition.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
                 {
-                    // Script 20006 triggers the same ending cutscenes/FMVs via entity 20012; do not double-fire 10001
-                    if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) && sid == 10001)
-                        continue;
                     ids.Add(sid);
                 }
             }

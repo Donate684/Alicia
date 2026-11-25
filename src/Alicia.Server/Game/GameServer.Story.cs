@@ -431,6 +431,19 @@ public sealed partial class GameServer
         }
 
         var reqScripts = interest.Missions.GetRequiredActiveScriptIds(_tables.Missions, sceneName);
+        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) && reqScripts.Contains(10001))
+        {
+            var p20006 = interest.LevelScripts.GetProperty(sceneName, 20006, "isOver");
+            if (p20006 != null && LevelScriptManager.IsBoolTrue(p20006))
+            {
+                reqScripts.Remove(10001);
+            }
+            else
+            {
+                var disabled = interest.LevelScripts.DeactivateScripts(sceneName, [20006]);
+                await NotifyActivatedScriptsAsync(stream, interest, sceneName, disabled, ct);
+            }
+        }
         if (reqScripts.Count > 0)
         {
             var (activated, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData);

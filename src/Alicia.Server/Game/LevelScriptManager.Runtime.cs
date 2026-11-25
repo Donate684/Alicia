@@ -112,11 +112,12 @@ public sealed partial class LevelScriptManager
             if (!dict.TryGetValue(script.ScriptId, out var rt)) continue;
             LevelScriptGraphExecutor.InitializeBlackboard(script, rt);
 
-            // Run OnScriptStart once for scripts that spawn in Active state (e.g. script 19 enables barrier 107)
+            // Run OnScriptStart & OnScriptActive once for scripts that spawn in Active state (e.g. 19->107, 20006->20012)
             if (rt.State == LevelScriptState.Active && !rt.InitialStartExecuted && script.ScriptId != 10002)
             {
                 rt.InitialStartExecuted = true;
                 MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart"));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive"));
             }
         }
         return effects;
