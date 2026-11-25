@@ -24,6 +24,11 @@ public sealed partial class GameServer
         var scriptsSave = Data.PlayerSaveManager.LoadLevelScripts(req.Uid);
         interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables);
 
+        if (EnsurePrologueSpawnConsistency(interest))
+        {
+            Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
+        }
+
         if (isNewPlayer)
         {
             OnLog?.Invoke("INFO", "Prologue", $"Brand-new profile '{req.Uid}': starting from zero in '{interest.CurrentScene}' with [{string.Join(", ", interest.TeamChars)}].");

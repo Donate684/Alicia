@@ -199,7 +199,7 @@ public sealed class SceneInterestManager
             else if (scene.InteractivesById.TryGetValue(id, out var inter))
             {
                 if (inter.Properties.Count > 0 && !_interactiveProps.ContainsKey(id))
-                    _interactiveProps[id] = ConvertInteractiveProperties(inter.Properties);
+                    _interactiveProps[id] = LevelScriptManager.ConvertProperties(inter.Properties);
                 _visible[id] = (inter.EntityType, inter.Position);
                 interactives.Add(ToSceneInteractive(inter));
             }
@@ -313,7 +313,7 @@ public sealed class SceneInterestManager
         foreach (var item in scene.Interactives)
         {
             if (item.Properties.Count > 0 && !_interactiveProps.ContainsKey(item.LevelLogicId))
-                _interactiveProps[item.LevelLogicId] = ConvertInteractiveProperties(item.Properties);
+                _interactiveProps[item.LevelLogicId] = LevelScriptManager.ConvertProperties(item.Properties);
 
             if (_deadEntities.Contains(item.LevelLogicId))
                 continue;
@@ -447,7 +447,7 @@ public sealed class SceneInterestManager
         OriginId = item.LevelLogicId,
         Properties = _interactiveProps.TryGetValue(item.LevelLogicId, out var props)
             ? new Dictionary<string, DynamicParameter>(props)
-            : ConvertInteractiveProperties(item.Properties)
+            : LevelScriptManager.ConvertProperties(item.Properties)
     };
 
     private static SceneNpc ToSceneNpc(LvNpc npc) => new()
@@ -477,33 +477,5 @@ public sealed class SceneInterestManager
         float dy = a.Y - b.Y;
         float dz = a.Z - b.Z;
         return dx * dx + dy * dy + dz * dz;
-    }
-
-    private static Dictionary<string, DynamicParameter> ConvertInteractiveProperties(List<LvProperty> props)
-    {
-        var map = new Dictionary<string, DynamicParameter>(StringComparer.Ordinal);
-        foreach (var prop in props)
-        {
-            if (string.IsNullOrEmpty(prop.Key) || prop.Value == null) continue;
-            var arr = prop.Value.ValueArray;
-            var p = new DynamicParameter { RealType = prop.Value.Type };
-            if (prop.Value.Type == 7)
-            {
-                p.ValueType = 7;
-                p.ValueStringList.AddRange(arr.Select(x => x.ValueString ?? string.Empty));
-            }
-            else if (prop.Value.Type == 1)
-            {
-                p.ValueType = 1;
-                p.ValueBoolList.AddRange(arr.Select(x => x.ValueBit64 != 0));
-            }
-            else
-            {
-                p.ValueType = 3;
-                p.ValueIntList.AddRange(arr.Select(x => x.ValueBit64));
-            }
-            map[prop.Key] = p;
-        }
-        return map;
     }
 }

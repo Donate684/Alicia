@@ -22,14 +22,14 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsSceneLoadFinish>(bodyMs);
         OnLog?.Invoke("SUCCESS", "Scene", $"Client scene load finish: '{req.SceneName}'");
 
-        var spawnPos = interest.Position;
-        var spawnRot = interest.Rotation;
         string sceneName = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
         ulong sceneId = _tables.GetSceneId(sceneName);
         if (sceneId == 0) sceneId = interest.CurrentSceneId;
 
         var sceneData = _levelData.GetScene(sceneName);
-        PrepareSceneForActiveQuests(sceneName, sceneData, interest);
+        bool activateTowerCutinAfterLoad = PrepareSceneForActiveQuests(sceneName, sceneData, interest);
+        var spawnPos = interest.Position;
+        var spawnRot = interest.Rotation;
         var (monsters, interactives) = interest.InitializeScene(sceneData, sceneName, sceneId, spawnPos, spawnRot, resetDead: false);
         var sceneChars = CreateSceneCharacters(interest.TeamChars, spawnPos, spawnRot);
         var levelScripts = interest.LevelScripts.PackedLevelScripts(sceneName, sceneData);
@@ -87,6 +87,16 @@ public sealed partial class GameServer
         };
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, selfScene, ct);
 
+        if (activateTowerCutinAfterLoad && sceneData != null)
+        {
+            var (activated, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, [13], sceneData);
+            if (activated.Count > 0)
+            {
+                OnLog?.Invoke("INFO", "Mission", $"Activated prologue tower script [13] in '{sceneName}' after spawn recovery.");
+                await ApplyScriptEffectsAsync(stream, interest, sceneName, activated, effects, ct);
+            }
+        }
+
         OnLog?.Invoke("SUCCESS", "Scene", $"World spawned into '{sceneName}' (Id={sceneId}) at ({spawnPos.X:F1}, {spawnPos.Y:F1}, {spawnPos.Z:F1}) with {sceneChars.Count} operator(s), {monsters.Count} enemies, {interactives.Count} interactives, {levelScripts.Count} levelScript(s).");
     }
 
@@ -134,9 +144,31 @@ public sealed partial class GameServer
         Name = "Player"
     };
 
-    private void PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
+    private static bool EnsurePrologueSpawnConsistency(SceneInterestManager interest)
     {
-        if (sceneData == null) return;
+        if (!string.Equals(interest.CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase) ||
+            !interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
+        {
+            return false;
+        }
+
+        const float towerX = 596.0f;
+        const float towerY = 10.0f;
+        const float towerZ = 1163.0f;
+        float dx = interest.Position.X - towerX;
+        float dy = interest.Position.Y - towerY;
+        float dz = interest.Position.Z - towerZ;
+        if (dx * dx + dy * dy + dz * dz <= 60.0f * 60.0f && interest.Position.Y >= 5.0f)
+            return false;
+
+        interest.Position = new Vector(towerX, towerY, towerZ);
+        interest.Rotation = new Vector(0.0f, -105.0f, 0.0f);
+        return true;
+    }
+
+    private bool PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
+    {
+        if (sceneData == null) return false;
 
         // If player is past q#13 in prologue, ensure barrier/arena scripts 19 & 10000 stay disabled so exit trigger 189 does not loop teleport
         if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
@@ -147,6 +179,18 @@ public sealed partial class GameServer
              interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17")))
         {
             interest.LevelScripts.DeactivateScripts(sceneName, [19, 10000]);
+        }
+
+        bool activateTowerCutinAfterLoad = false;
+        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
+        {
+            if (EnsurePrologueSpawnConsistency(interest))
+                Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+
+            // Keep script 13 Enabled in ScSelfSceneInfo so post-load ScSceneLevelScriptStateNotify fires OnScriptStart (InnerTower env + camera)
+            interest.LevelScripts.SetClientActive(sceneName, 13, false, sceneData);
+            activateTowerCutinAfterLoad = true;
         }
 
         var initEffects = interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
@@ -161,6 +205,8 @@ public sealed partial class GameServer
         }
 
         var reqScripts = interest.Missions.GetRequiredActiveScriptIds(_tables.Missions, sceneName);
+        if (activateTowerCutinAfterLoad)
+            reqScripts.Remove(13);
         if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) && reqScripts.Contains(10001))
         {
             var p20006 = interest.LevelScripts.GetProperty(sceneName, 20006, "isOver");
@@ -179,5 +225,7 @@ public sealed partial class GameServer
 
         if (revealIds.Count > 0)
             interest.MarkEntitiesRevealed(revealIds);
+
+        return activateTowerCutinAfterLoad;
     }
 }
