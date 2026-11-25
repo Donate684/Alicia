@@ -64,40 +64,48 @@ This project strictly adheres to the modern C# / Avalonia engineering principles
      * `SubmitEtherCount` (tag 2) = `int`
      * `UnlockAreaInfo` (tag 3) = `List<AreaUnlockInfo>`
   5. **`ScSelfSceneInfo` Requirements:**
-     * Must include `Detail.CharList` populated with the 4 squad operators.
-     * Must include `UnlockArea = [ SceneName ]` (e.g. `["map01_lv001"]`).
+     * Must include `Detail.CharList` populated with active team operators.
+     * Must include `UnlockArea = [ SceneName ]` (e.g. `["map01_dg003"]` or `["map01_lv001"]`).
      * Must include `SelfInfoReason = 0` (`EnterScene`).
      * Must include `Empty = new SceneImplEmpty()` (tag 12).
      * Must include `RevivalMode = 0` (tag 13).
+  6. **`SceneMonster`, `SceneInteractive`, and `DynamicParameter` Serialization:**
+     * `SceneMonster` MUST include `OriginId` (tag 2) and `Level` (tag 3).
+     * `SceneInteractive` MUST include `OriginId` (tag 2) and `Properties` (tag 4).
+     * **STRICT PROHIBITION:** Never write custom/partial `LvProperty` converters for interactives! Always reuse `LevelScriptManager.ConvertProperties` so `Vector3` (`type=11 -> ValueType=6, ValueFloatList[3]`), `Float` (`type=5 -> ValueType=5, ValueFloatList[1]`), and `Vector3List` (`type=12 -> ValueType=6`) serialize into the exact `ValueFloatList` field. Mismatches crash `GameplayNetwork._Handle_ObjectEnterView -> ParamVariableExtensions.ToVariable` with `ArgumentOutOfRangeException`.
 
-### 2.3. Scene Load & Login Handshake Sequences
+### 2.3. Scene Load, Prologue & Login Handshake Sequences
 1. **Login Handshake Sequence (`SendLoginSequenceAsync`):**
    * Step 1: `ScSyncBaseData` (CmdId: 2)
    * Step 2: `ScSyncWallet` (CmdId: 70)
    * Step 3: `ScItemBagSync` (CmdId: 100) — GridLimit = 30
-   * Step 4: `ScSyncCharBagInfo` (CmdId: 60) — 4 characters with full `SkillInfo` and `MemberInfo`
+   * Step 4: `ScSyncCharBagInfo` (CmdId: 60) — active squad (`chr_0003_endmin` in Prologue; 4 operators in Free-Roam) with full `SkillInfo` and `MemberInfo`
    * Step 5: `ScSyncAllUnlock` (CmdId: 160)
    * Step 6: `ScSyncAllGuide` (CmdId: 140)
-   * Step 7: `ScSyncAllMission` (CmdId: 110)
-   * Step 8: `ScSyncAttr` (CmdId: 150) & `ScCharSyncStatus` (CmdId: 87) for all 4 operators
+   * Step 7: `ScSyncAllMission` (CmdId: 110) — real catalog missions/quests (`missions_catalog.json`)
+   * Step 8: `ScSyncAttr` (CmdId: 150) & `ScCharSyncStatus` (CmdId: 87) for all owned operators
    * Step 9: `ScFactorySyncContext` (CmdId: 201)
    * Step 10: `ScSyncAllBitset` (CmdId: 165)
    * Step 11: `ScSyncAllMail` (CmdId: 400) — empty list `[]`. Do NOT send duplicate `ScNewMailNotify` on login to prevent dictionary key collision in Unity's `MailSystem`.
    * Step 12: `ScSyncAllRoleScene` (CmdId: 20)
-   * Step 13: `ScEnterSceneNotify` (CmdId: 24) with spawn coordinates `(469.0, 107.11, 217.83)`
-2. **Scene Load Finish Sequence (`CsSceneLoadFinish` -> CmdId 88):**
-   * **Phase 1:** Server notification `ScObjectEnterView` (CmdId: 21) with `CharList` (squad operators named `"Player"`).
-   * **Phase 2:** Server notification `ScSyncAttr` (CmdId: 150) with full stat list (Level, HP, Atk, Def, Speed) for characters 1..4.
-   * **Phase 3:** Server notification `ScCharSyncStatus` (CmdId: 87) with `BattleInfo` for characters 1..4.
-   * **Phase 4:** RPC Response `ScSelfSceneInfo` (CmdId: 25) carrying the request's original `head.UpSeqId`.
-3. **Sub-Packet Framing (`CsMergeMsg` -> CmdId 500):**
-   * When client merges multiple sub-commands into a single packet, unpack sub-frames using `[subHeadLen: u8][subBodyLen: u16le]` and dispatch iteratively.
+   * Step 13: `ScEnterSceneNotify` (CmdId: 24) — new accounts start in `map01_dg003` (`SceneId=11`) at `(825.11, 14.602, 421.61)`; Free-Roam / completed Prologue spawns in `map01_lv001` (`SceneId=21`) at `(469.0, 107.11, 217.83)`.
+2. **Prologue (`map01_dg003`) -> Free-Roam (`map01_lv001`) Cutoff (TAlpha 0.1.4 Client Limitation):**
+   * *Endfield TAlpha 0.1.4* client bundles omit the InnerTower geometry/NavMesh at `(596.0, 10.0, 1163.0)` targeted by `Script 13` / `mission_mai_e0m1_q#17`.
+   * Do NOT activate `Script 13`. When `is_FMV02_End=true` completes `q#99` (or when loading a save on `q#17` / `PosY < -50`), complete `mission_mai_e0m1` (`MissionState = 3`) and transition seamlessly to `map01_lv001` via `TransitionPrologueToFreeroamAsync`.
+3. **Scene Load Finish Sequence (`CsSceneLoadFinish` -> CmdId 88):**
+   * **Phase 1:** `PrepareSceneForActiveQuests` initializes active `LevelScript` graphs, mission areas, and disables stale prologue blocker scripts (`19`, `10000` past `q#13`; `20006` vs `10001`).
+   * **Phase 2:** Server notification `ScObjectEnterView` (CmdId: 21) with `CharList`, visible `MonsterList`, and `InteractiveList`.
+   * **Phase 3:** Server notifications `ScSyncAttr` (CmdId: 150) & `ScCharSyncStatus` (CmdId: 87) for characters 1..N.
+   * **Phase 4:** RPC Response `ScSelfSceneInfo` (CmdId: 25) carrying `head.UpSeqId`, `LevelScripts`, `UnlockArea = [sceneName]`, `Empty`, `RevivalMode = 0`.
+4. **Sub-Packet Framing (`CsMergeMsg` -> CmdId 500) & Dynamic Monster Spawning (`CsSceneCreateEntity` -> CmdId 92):**
+   * Unpack `CsMergeMsg` sub-frames using `[subHeadLen: u8][subBodyLen: u16le]` and dispatch iteratively.
+   * For `CsSceneCreateEntity` matching `SceneData.EnemiesById`, register via `TryRegisterExternalMonsterSpawn` (tracking wave `enemyCount`) and push `ScObjectEnterView`.
 
 ### 2.4. Universal State Storage ("One State = One File")
 - ⚠️ **ATOMIC, CLEAN CONFIGURATION PERSISTENCE:**
   - Window metrics, positions, and user settings are persisted in `%APPDATA%\Alicia\window_state.json` via `WindowStateManager`.
-  - Never dump disparate state into a single monolithic config blob.
-  - Safe, atomic write pattern: serialize to memory, write atomically, handle missing or corrupt files gracefully with defaults.
+  - Per-UID player saves live in `%APPDATA%\Alicia\saves\<uid>\` (`world.json`, `inventory.json`, `missions.json`, `level_scripts.json`) managed by `PlayerSaveManager`.
+  - Safe, atomic write pattern: serialize to temp `.tmp` and `File.Move(..., overwrite: true)`.
 
 ### 2.5. AI & LLM Ergonomics ("Goldilocks Zone" 150 – 400 Lines per File)
 - ⚠️ **MANDATORY FILE SIZING & SINGLE RESPONSIBILITY PRINCIPLE (SRP):**
@@ -127,6 +135,12 @@ This project strictly adheres to the modern C# / Avalonia engineering principles
 Alicia/
 │
 ├── Alicia.slnx                           # Modern XML solution definition (.NET 11)
+├── assets/
+│   ├── config/
+│   │   ├── missions_catalog.json         # 164 missions & 1,147 quests decoded from VFS
+│   │   ├── dialog/                       # 494 DialogTree JSONs
+│   │   └── level_data/                   # 91 scene *_lv_data*.json files (22 scenes)
+│   └── tables/                           # 91 SparkBuffer JSON tables (Char, Weapon, Scene, etc.)
 │
 └── src/
     ├── Alicia.Core/                     # Shared protocol contracts, framing & interfaces
@@ -137,16 +151,35 @@ Alicia/
     │   │   ├── PacketSniffItem.cs       # Packet inspector model
     │   │   └── Packets/
     │   │       ├── CsHead.cs            # Protobuf request/response header
-    │   │       ├── GamePackets.cs       # Scene, character, factory, movement & sync packets
-    │   │       └── LoginPackets.cs      # Login handshake contracts
+    │   │       ├── GamePackets.cs       # Scene, entity, combat, factory, movement & sync packets
+    │   │       ├── LoginPackets.cs      # Login handshake contracts
+    │   │       └── StoryPackets.cs      # LevelScript, mission, quest, dialog & guide packets
     │   └── Server/
     │       └── IServerHost.cs           # Host contract for dynamic server loading
     │
     ├── Alicia.Server/                   # High-performance server implementation
     │   ├── Config/
     │   │   └── ConfigServer.cs          # HTTP Remote Config server (port 21041)
+    │   ├── Data/
+    │   │   ├── LevelDataLoader.cs       # Loads all *_lv_data*.json scenes
+    │   │   ├── LevelDataModels.cs       # SceneData, LvShape, entity & property models
+    │   │   ├── MissionConfigLoader.cs   # Loads missions_catalog.json & fallback tables
+    │   │   ├── PlayerSaveManager.cs     # Atomic per-UID save persistence
+    │   │   └── TableAssetsLoader.cs     # Loads SparkBuffer game tables
     │   ├── Game/
-    │   │   └── GameServer.cs            # TCP Game server & packet dispatcher (port 1337)
+    │   │   ├── GameServer.cs            # TCP listener, session loop & asset bootstrap
+    │   │   ├── GameServer.Combat.cs     # Combat, entity spawn/kill, triggers & teleports
+    │   │   ├── GameServer.Dispatch.cs   # Command routing, CsMergeMsg & movement/AOI
+    │   │   ├── GameServer.Gm.cs         # GM console command processor
+    │   │   ├── GameServer.Login.cs      # Auth & login handshake sequence
+    │   │   ├── GameServer.Scene.cs      # Scene load finish & prologue->freeroam transition
+    │   │   ├── GameServer.Story.cs      # LevelScript, quest, dialog & guide handlers
+    │   │   ├── LevelScriptGraphExecutor.cs         # Universal LevelScript action executor
+    │   │   ├── LevelScriptGraphExecutor.Getters.cs # Condition/getter evaluator & blackboard
+    │   │   ├── LevelScriptManager.cs               # Scene script state & property conversion
+    │   │   ├── LevelScriptManager.Runtime.cs       # Runtime triggers & wave spawn tracking
+    │   │   ├── MissionManager.cs                   # Quest state machine & condition evaluation
+    │   │   └── SceneInterestManager.cs             # AOI spatial streaming & player state
     │   ├── HotReload/
     │   │   ├── HotReloadEngine.cs       # Server cluster lifecycle controller
     │   │   └── NonLockingAssemblyLoader.cs # Collectible AssemblyLoadContext
@@ -173,10 +206,17 @@ Alicia/
 
 ## 4. Verification & Operational Commands
 
-* **Build Solution (Debug, .NET 11):**
+* **Build Server While App Is Running:**
+  When `Alicia.App.exe` is running and only `Alicia.Server` changed, build `Alicia.Server.csproj` directly (full `Alicia.slnx` fails to overwrite the running `Alicia.App.exe`):
+  ```powershell
+  dotnet build Alicia\src\Alicia.Server\Alicia.Server.csproj -c Debug
+  ```
+* **Build Full Solution (when `Alicia.App.exe` is closed):**
   ```powershell
   dotnet build Alicia\Alicia.slnx -c Debug
   ```
+* **Windows PowerShell 5.1 Note:**
+  Do not chain commands with `&&` in PowerShell 5.1 (use `;` and `$LASTEXITCODE -eq 0`), and note `rg` / `python` are not installed on `PATH` — use PowerShell (`Select-String`, `Get-ChildItem`) or `.NET` tooling.
 * **Launch Server Application:**
   ```powershell
   .\START_ALICIA.bat
