@@ -193,7 +193,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SendCommand()
+    private async System.Threading.Tasks.Task SendCommand()
     {
         if (string.IsNullOrWhiteSpace(CommandInput)) return;
 
@@ -201,11 +201,7 @@ public partial class MainWindowViewModel : ObservableObject
         AddLog("INPUT", "GM", $"> {cmd}");
         CommandInput = string.Empty;
 
-        if (cmd.Equals("help", StringComparison.OrdinalIgnoreCase))
-        {
-            AddLog("INFO", "GM", "Available commands: help, tp <scene> <x> <y> <z>, spawn <id>, give <item>, heal, reload, cls");
-        }
-        else if (cmd.Equals("reload", StringComparison.OrdinalIgnoreCase))
+        if (cmd.Equals("reload", StringComparison.OrdinalIgnoreCase))
         {
             TriggerHotReload();
         }
@@ -215,7 +211,8 @@ public partial class MainWindowViewModel : ObservableObject
         }
         else
         {
-            AddLog("INFO", "GM", $"Executed GM command: {cmd}");
+            string result = await _serverManager.ExecuteGmCommandAsync(cmd);
+            AddLog("INFO", "GM", result);
         }
     }
 

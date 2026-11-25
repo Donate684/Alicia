@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -18,6 +19,7 @@ public sealed partial class GameServer : IDisposable
     private CancellationTokenSource? _cts;
     private Task? _listenTask;
     private readonly LevelDataLoader _levelData = new();
+    private readonly ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)> _sessions = new();
 
     public event Action<string, string, string>? OnLog;
     public event Action<int>? OnPlayerCountChanged;
@@ -88,6 +90,7 @@ public sealed partial class GameServer : IDisposable
         OnLog?.Invoke("SUCCESS", "Session", $"Client connected: {endpoint}");
 
         using var stream = client.GetStream();
+        _sessions[endpoint] = (stream, interest);
         byte[] lenBuffer = new byte[3];
 
         try
@@ -126,6 +129,7 @@ public sealed partial class GameServer : IDisposable
         }
         finally
         {
+            _sessions.TryRemove(endpoint, out _);
             Interlocked.Decrement(ref _activePlayers);
             OnPlayerCountChanged?.Invoke(_activePlayers);
             OnLog?.Invoke("INFO", "Session", $"Session closed: {endpoint}");

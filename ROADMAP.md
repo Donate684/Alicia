@@ -32,7 +32,7 @@ Goal: Port the proven sandbox foundation from `Server Rust` using `assets/tables
    - [x] Handle `CsSceneInteractiveEventTrigger`, `CsSceneUpdateInteractiveProperty`, `CsSceneTeleport`.
    - [x] Handle `CsCharBagSetTeamLeader`, `CsCharBagSetCurrTeamIndex`, `CsCharSetBattleInfo`.
 5. **GM Console & Persistence:**
-   - [ ] Wire Alicia GUI GM command input (`tp`, `heal`, `give`, `spawn`, `unlock`) to active sessions.
+   - [x] Wire Alicia GUI GM command input (`tp`, `heal`, `spawn`, `pos`, `unlock`, `help`) to active sessions.
    - [ ] Atomic per-subsystem state persistence ("One State = One File") in `%APPDATA%\Alicia\saves\`.
 
 ---

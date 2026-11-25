@@ -47,6 +47,14 @@ public class DynamicServerManager : IDisposable
         _currentHost.Start(configPort, gamePort);
     }
 
+    public System.Threading.Tasks.Task<string> ExecuteGmCommandAsync(string command)
+    {
+        if (_currentHost == null || !_currentHost.IsRunning)
+            return System.Threading.Tasks.Task.FromResult("Server is not running.");
+
+        return _currentHost.ExecuteGmCommandAsync(command);
+    }
+
     public void StopAndUnload()
     {
         if (_currentHost != null)

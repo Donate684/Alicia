@@ -13,6 +13,8 @@ public interface IServerHost : IDisposable
     bool IsRunning { get; }
     void Start(int configPort, int gamePort);
 
+    Task<string> ExecuteGmCommandAsync(string command);
+
     [SuppressMessage("Naming", "CA1716:Identifiers should not match keywords")]
     void Stop();
 }

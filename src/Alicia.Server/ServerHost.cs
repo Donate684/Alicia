@@ -32,6 +32,9 @@ public class ServerHost : IServerHost
         IsRunning = true;
     }
 
+    public System.Threading.Tasks.Task<string> ExecuteGmCommandAsync(string command) =>
+        _game.ExecuteGmCommandAsync(command);
+
     public void Stop()
     {
         _config.Stop();
