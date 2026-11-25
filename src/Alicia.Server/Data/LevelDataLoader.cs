@@ -1,0 +1,77 @@
+using System.Text.Json;
+
+namespace Alicia.Server.Data;
+
+/// <summary>
+/// Loads and merges *lv_data*.json files from the assets/config/level_data directory.
+/// </summary>
+public sealed class LevelDataLoader
+{
+    private readonly Dictionary<string, SceneData> _scenes = new(StringComparer.OrdinalIgnoreCase);
+
+    public IReadOnlyDictionary<string, SceneData> Scenes => _scenes;
+
+    public void LoadFromAssets(string? assetsRoot = null, Action<string, string, string>? log = null)
+    {
+        string root = assetsRoot ?? ResolveAssetsRoot();
+        string levelDataDir = Path.Combine(root, "config", "level_data");
+
+        if (!Directory.Exists(levelDataDir))
+        {
+            log?.Invoke("WARN", "Assets", $"level_data directory not found at '{levelDataDir}'.");
+            return;
+        }
+
+        int fileCount = 0;
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+        foreach (string filePath in Directory.EnumerateFiles(levelDataDir, "*lv_data*.json"))
+        {
+            try
+            {
+                string json = File.ReadAllText(filePath);
+                var file = JsonSerializer.Deserialize<LvDataFile>(json, options);
+                if (file == null || string.IsNullOrWhiteSpace(file.SceneId))
+                    continue;
+
+                if (!_scenes.TryGetValue(file.SceneId, out var scene))
+                {
+                    scene = new SceneData { SceneId = file.SceneId };
+                    _scenes[file.SceneId] = scene;
+                }
+
+                // Skip defaultHide enemies (revealed dynamically by level scripts)
+                scene.Enemies.AddRange(file.Enemies.Where(e => !e.DefaultHide));
+                scene.Interactives.AddRange(file.Interactives.Where(i => !i.DefaultHide));
+                scene.Npcs.AddRange(file.Npcs.Where(n => !n.DefaultHide));
+                fileCount++;
+            }
+            catch (Exception ex)
+            {
+                log?.Invoke("WARN", "Assets", $"Failed to parse '{Path.GetFileName(filePath)}': {ex.Message}");
+            }
+        }
+
+        int totalEnemies = _scenes.Values.Sum(s => s.Enemies.Count);
+        int totalInteractives = _scenes.Values.Sum(s => s.Interactives.Count);
+        log?.Invoke("SUCCESS", "Assets", $"Loaded {fileCount} level_data file(s) across {_scenes.Count} scene(s): {totalEnemies} enemies, {totalInteractives} interactives.");
+    }
+
+    public SceneData? GetScene(string sceneId) =>
+        _scenes.TryGetValue(sceneId, out var scene) ? scene : null;
+
+    private static string ResolveAssetsRoot()
+    {
+        string baseDir = AppContext.BaseDirectory;
+        string? current = baseDir;
+        for (int i = 0; i < 6 && current != null; i++)
+        {
+            string candidate = Path.Combine(current, "assets");
+            if (Directory.Exists(candidate))
+                return candidate;
+            current = Directory.GetParent(current)?.FullName;
+        }
+
+        return Path.Combine(Directory.GetCurrentDirectory(), "Alicia", "assets");
+    }
+}

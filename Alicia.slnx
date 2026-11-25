@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Alicia.Core/Alicia.Core.csproj" />
+    <Project Path="src/Alicia.Server/Alicia.Server.csproj" />
+    <Project Path="src/Alicia.App/Alicia.App.csproj" />
+  </Folder>
+</Solution>

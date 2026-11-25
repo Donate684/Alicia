@@ -1,0 +1,118 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <!-- ═══ LIGHT THEME (DEFAULT) — Crisp White & Modern Fluent Glass ═══ -->
+        <ResourceDictionary x:Key="Light">
+            <!-- Base surfaces -->
+            <SolidColorBrush x:Key="AppBase"                  Color="#F5F6FA"/>
+            <SolidColorBrush x:Key="LayerFillColorDefault"    Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="PanelBg"                  Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="ToolbarBg"                Color="#EDEDF2"/>
+            <SolidColorBrush x:Key="TitleBarBg"               Color="#FFFFFF"/>
+
+            <!-- Cards -->
+            <SolidColorBrush x:Key="CardBackgroundFillDefault"    Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="CardBackgroundFillSecondary"  Color="#F8F9FC"/>
+            <SolidColorBrush x:Key="GlassSurface"                 Color="#F0F2F8"/>
+            <SolidColorBrush x:Key="ContentSurfaceFill"           Color="#FFFFFF"/>
+
+            <!-- Borders -->
+            <SolidColorBrush x:Key="CardStrokeColorDefault"       Color="#E2E4EB"/>
+            <SolidColorBrush x:Key="CardStrokeBright"             Color="#D2D6E4"/>
+            <SolidColorBrush x:Key="DividerStrokeColorDefault"    Color="#E5E8F0"/>
+            <SolidColorBrush x:Key="SubtleFillColorSecondary"     Color="#0F000000"/>
+            <SolidColorBrush x:Key="SubtleFillColorTertiary"      Color="#18000000"/>
+
+            <!-- Interaction -->
+            <SolidColorBrush x:Key="NavItemHoverColor"            Color="#0A000000"/>
+            <SolidColorBrush x:Key="CardHoverFillColor"           Color="#08000000"/>
+
+            <!-- Accent -->
+            <SolidColorBrush x:Key="AccentBlue"                   Color="#2563EB"/>
+            <SolidColorBrush x:Key="AccentPurple"                 Color="#7C3AED"/>
+            <SolidColorBrush x:Key="AccentBlueSubtle"             Color="#182563EB"/>
+            <SolidColorBrush x:Key="AccentGreen"                  Color="#059669"/>
+            <SolidColorBrush x:Key="AccentGreenSubtle"            Color="#18059669"/>
+            <SolidColorBrush x:Key="DangerRed"                    Color="#DC2626"/>
+            <SolidColorBrush x:Key="DangerRedSubtle"              Color="#18DC2626"/>
+            <SolidColorBrush x:Key="WarnYellow"                   Color="#D97706"/>
+            <SolidColorBrush x:Key="WarnYellowSubtle"             Color="#18D97706"/>
+
+            <!-- Text -->
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush"    Color="#0F172A"/>
+            <SolidColorBrush x:Key="TextMuted"                    Color="#64748B"/>
+            <SolidColorBrush x:Key="TextDim"                      Color="#475569"/>
+
+            <!-- Input fields -->
+            <SolidColorBrush x:Key="InputFieldBackground"         Color="#F8FAFC"/>
+
+            <!-- Terminal / Logs area -->
+            <SolidColorBrush x:Key="TerminalBg"                   Color="#0F172A"/>
+            <SolidColorBrush x:Key="TerminalText"                 Color="#F8FAFC"/>
+
+            <!-- Scrollbar -->
+            <SolidColorBrush x:Key="ScrollBarTrackFill"           Color="#0A000000"/>
+            <SolidColorBrush x:Key="ScrollBarTrackFillHover"      Color="#14000000"/>
+            <SolidColorBrush x:Key="ScrollBarThumbFill"           Color="#94A3B8"/>
+            <SolidColorBrush x:Key="ScrollBarThumbFillHover"      Color="#64748B"/>
+            <SolidColorBrush x:Key="ScrollBarThumbFillPressed"    Color="#475569"/>
+        </ResourceDictionary>
+
+        <!-- ═══ DARK THEME ═══ -->
+        <ResourceDictionary x:Key="Dark">
+            <!-- Base surfaces -->
+            <SolidColorBrush x:Key="AppBase"                  Color="#E8121216"/>
+            <SolidColorBrush x:Key="LayerFillColorDefault"    Color="#1C1C24"/>
+            <SolidColorBrush x:Key="PanelBg"                  Color="#181820"/>
+            <SolidColorBrush x:Key="ToolbarBg"                Color="#101018"/>
+            <SolidColorBrush x:Key="TitleBarBg"               Color="#0C0C12"/>
+
+            <!-- Glass cards -->
+            <SolidColorBrush x:Key="CardBackgroundFillDefault"    Color="#0DFFFFFF"/>
+            <SolidColorBrush x:Key="CardBackgroundFillSecondary"  Color="#08FFFFFF"/>
+            <SolidColorBrush x:Key="GlassSurface"                 Color="#14FFFFFF"/>
+            <SolidColorBrush x:Key="ContentSurfaceFill"           Color="#0AFFFFFF"/>
+
+            <!-- Borders & dividers -->
+            <SolidColorBrush x:Key="CardStrokeColorDefault"       Color="#18FFFFFF"/>
+            <SolidColorBrush x:Key="CardStrokeBright"             Color="#25FFFFFF"/>
+            <SolidColorBrush x:Key="DividerStrokeColorDefault"    Color="#12FFFFFF"/>
+            <SolidColorBrush x:Key="SubtleFillColorSecondary"     Color="#0AFFFFFF"/>
+            <SolidColorBrush x:Key="SubtleFillColorTertiary"      Color="#06FFFFFF"/>
+
+            <!-- Interaction states -->
+            <SolidColorBrush x:Key="NavItemHoverColor"            Color="#18FFFFFF"/>
+            <SolidColorBrush x:Key="CardHoverFillColor"           Color="#18FFFFFF"/>
+
+            <!-- Accent colors -->
+            <SolidColorBrush x:Key="AccentBlue"                   Color="#4F87FF"/>
+            <SolidColorBrush x:Key="AccentPurple"                 Color="#A855F7"/>
+            <SolidColorBrush x:Key="AccentBlueSubtle"             Color="#1A4F87FF"/>
+            <SolidColorBrush x:Key="AccentGreen"                  Color="#00D68F"/>
+            <SolidColorBrush x:Key="AccentGreenSubtle"            Color="#1A00D68F"/>
+            <SolidColorBrush x:Key="DangerRed"                    Color="#FF5757"/>
+            <SolidColorBrush x:Key="DangerRedSubtle"              Color="#1AFF5757"/>
+            <SolidColorBrush x:Key="WarnYellow"                   Color="#FFAA00"/>
+            <SolidColorBrush x:Key="WarnYellowSubtle"             Color="#1AFFAA00"/>
+
+            <!-- Text -->
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush"    Color="#E8E8F0"/>
+            <SolidColorBrush x:Key="TextMuted"                    Color="#606070"/>
+            <SolidColorBrush x:Key="TextDim"                      Color="#70708A"/>
+
+            <!-- Input fields -->
+            <SolidColorBrush x:Key="InputFieldBackground"         Color="#10FFFFFF"/>
+
+            <!-- Terminal / Logs area -->
+            <SolidColorBrush x:Key="TerminalBg"                   Color="#0A0A10"/>
+            <SolidColorBrush x:Key="TerminalText"                 Color="#E8E8F0"/>
+
+            <!-- Scrollbar -->
+            <SolidColorBrush x:Key="ScrollBarTrackFill"           Color="#08FFFFFF"/>
+            <SolidColorBrush x:Key="ScrollBarTrackFillHover"      Color="#14FFFFFF"/>
+            <SolidColorBrush x:Key="ScrollBarThumbFill"           Color="#40A0A0B0"/>
+            <SolidColorBrush x:Key="ScrollBarThumbFillHover"      Color="#70B0B0C0"/>
+            <SolidColorBrush x:Key="ScrollBarThumbFillPressed"    Color="#A0C0C0D0"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

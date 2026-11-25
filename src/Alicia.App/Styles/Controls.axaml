@@ -1,0 +1,143 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ═══ Window base ═══ -->
+    <Style Selector="Window">
+        <Setter Property="TransparencyBackgroundFallback" Value="Transparent"/>
+        <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI, Inter, -apple-system, sans-serif"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+    </Style>
+
+    <!-- ═══ DataGrid Compact Headers & Rows ═══ -->
+    <Style Selector="DataGridColumnHeader">
+        <Setter Property="Padding" Value="6,4"/>
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="DataGridCell">
+        <Setter Property="Padding" Value="6,2"/>
+    </Style>
+
+    <!-- ═══ Glass Cards ═══ -->
+    <Style Selector="Border.Card">
+        <Setter Property="Background"      Value="{DynamicResource CardBackgroundFillDefault}"/>
+        <Setter Property="BorderBrush"     Value="{DynamicResource CardStrokeColorDefault}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius"    Value="6"/>
+        <Setter Property="Padding"         Value="10,8"/>
+    </Style>
+
+    <Style Selector="Border.GlassCard">
+        <Setter Property="Background"      Value="{DynamicResource GlassSurface}"/>
+        <Setter Property="BorderBrush"     Value="{DynamicResource CardStrokeBright}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius"    Value="6"/>
+        <Setter Property="Padding"         Value="10,8"/>
+    </Style>
+
+    <!-- ═══ Action Buttons ═══ -->
+    <Style Selector="Button.AccentButton">
+        <Setter Property="Background"      Value="{DynamicResource AccentBlue}"/>
+        <Setter Property="Foreground"      Value="White"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius"    Value="5"/>
+        <Setter Property="Padding"         Value="10,5"/>
+        <Setter Property="FontWeight"      Value="SemiBold"/>
+        <Setter Property="FontSize"        Value="11.5"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+    </Style>
+    <Style Selector="Button.AccentButton:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#3D77F0"/>
+    </Style>
+
+    <Style Selector="Button.SuccessButton">
+        <Setter Property="Background"      Value="{DynamicResource AccentGreen}"/>
+        <Setter Property="Foreground"      Value="#051E14"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius"    Value="5"/>
+        <Setter Property="Padding"         Value="10,5"/>
+        <Setter Property="FontWeight"      Value="SemiBold"/>
+        <Setter Property="FontSize"        Value="11.5"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+    </Style>
+    <Style Selector="Button.SuccessButton:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#00F0A0"/>
+    </Style>
+
+    <Style Selector="Button.DangerButton">
+        <Setter Property="Background"      Value="{DynamicResource DangerRedSubtle}"/>
+        <Setter Property="Foreground"      Value="{DynamicResource DangerRed}"/>
+        <Setter Property="BorderBrush"     Value="{DynamicResource DangerRed}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius"    Value="5"/>
+        <Setter Property="Padding"         Value="10,5"/>
+        <Setter Property="FontWeight"      Value="SemiBold"/>
+        <Setter Property="FontSize"        Value="11.5"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.IconButton">
+        <Setter Property="Background"       Value="Transparent"/>
+        <Setter Property="BorderThickness"  Value="0"/>
+        <Setter Property="Padding"          Value="4"/>
+        <Setter Property="CornerRadius"     Value="4"/>
+        <Setter Property="Cursor"           Value="Hand"/>
+        <Setter Property="Foreground"       Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+    </Style>
+    <Style Selector="Button.IconButton:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource NavItemHoverColor}"/>
+    </Style>
+
+    <!-- ═══ Badges & Pills ═══ -->
+    <Style Selector="Border.BadgeSuccess">
+        <Setter Property="Background"      Value="{DynamicResource AccentGreenSubtle}"/>
+        <Setter Property="BorderBrush"     Value="{DynamicResource AccentGreen}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius"    Value="10"/>
+        <Setter Property="Padding"         Value="6,1"/>
+    </Style>
+
+    <Style Selector="Border.BadgeDanger">
+        <Setter Property="Background"      Value="{DynamicResource DangerRedSubtle}"/>
+        <Setter Property="BorderBrush"     Value="{DynamicResource DangerRed}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius"    Value="10"/>
+        <Setter Property="Padding"         Value="6,1"/>
+    </Style>
+
+    <!-- ═══ Nav Item Radio Buttons ═══ -->
+    <Style Selector="RadioButton.NavTab">
+        <Setter Property="Background"       Value="Transparent"/>
+        <Setter Property="BorderThickness"  Value="0"/>
+        <Setter Property="Padding"          Value="8,6"/>
+        <Setter Property="CornerRadius"     Value="5"/>
+        <Setter Property="Cursor"           Value="Hand"/>
+        <Setter Property="Foreground"       Value="{DynamicResource TextDim}"/>
+        <Setter Property="FontWeight"       Value="Medium"/>
+        <Setter Property="FontSize"         Value="11.5"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.NavTab:pointerover">
+        <Setter Property="Background" Value="{DynamicResource NavItemHoverColor}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+    </Style>
+    <Style Selector="RadioButton.NavTab:checked">
+        <Setter Property="Background" Value="{DynamicResource AccentBlueSubtle}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+</Styles>
