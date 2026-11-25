@@ -323,6 +323,21 @@ public class ScObjectEnterView
     [ProtoMember(11)] public bool HasExtraObject { get; set; } = false;
 }
 
+[ProtoContract]
+public class LeaveObjectInfo
+{
+    [ProtoMember(1)] public int ObjType { get; set; }
+    [ProtoMember(2)] public ulong ObjId { get; set; }
+}
+
+[ProtoContract]
+public class ScObjectLeaveView
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = "map01_lv001";
+    [ProtoMember(2)] public ulong SceneId { get; set; } = 21;
+    [ProtoMember(3)] public List<LeaveObjectInfo> ObjList { get; set; } = [];
+}
+
 // ── Movement Packets ──
 
 [ProtoContract]
@@ -561,6 +576,77 @@ public class CsCharSetBattleInfo
 [ProtoContract]
 public class CsSceneInteractiveEventTrigger
 {
-    [ProtoMember(1)] public ulong ObjId { get; set; }
-    [ProtoMember(2)] public int EventId { get; set; }
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong Id { get; set; }
+    [ProtoMember(3)] public string EventName { get; set; } = string.Empty;
+    [ProtoMember(4)] public Dictionary<string, DynamicParameter> Properties { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScSceneInteractiveEventTrigger { }
+
+[ProtoContract]
+public class CsSceneUpdateInteractiveProperty
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong Id { get; set; }
+    [ProtoMember(3)] public Dictionary<string, DynamicParameter> Properties { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScSceneUpdateInteractiveProperty
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong Id { get; set; }
+    [ProtoMember(3)] public Dictionary<string, DynamicParameter> Properties { get; set; } = [];
+    [ProtoMember(4)] public bool ClientOperate { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneKillMonster
+{
+    [ProtoMember(1)] public ulong Id { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneKillChar
+{
+    [ProtoMember(1)] public ulong Id { get; set; }
+}
+
+[ProtoContract]
+public class ScSceneDestroyEntity
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong Id { get; set; }
+    [ProtoMember(3)] public int Reason { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneRest { }
+
+[ProtoContract]
+public class CsSceneRevival { }
+
+[ProtoContract]
+public class ScSceneRevival { }
+
+[ProtoContract]
+public class CsSceneTeleport
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public Vector? Position { get; set; }
+    [ProtoMember(3)] public Vector? Rotation { get; set; }
+    [ProtoMember(4)] public int TeleportReason { get; set; }
+}
+
+[ProtoContract]
+public class ScSceneTeleport
+{
+    [ProtoMember(1)] public List<ulong> ObjIdList { get; set; } = [];
+    [ProtoMember(2)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(3)] public Vector? Position { get; set; }
+    [ProtoMember(4)] public Vector? Rotation { get; set; }
+    [ProtoMember(5)] public uint ServerTime { get; set; }
+    [ProtoMember(6)] public int TeleportReason { get; set; }
 }

@@ -1,0 +1,209 @@
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+/// <summary>
+/// Manages per-session player position and spatial entity visibility (AOI streaming)
+/// with enter/leave hysteresis to prevent flickering at range boundaries.
+/// </summary>
+public sealed class SceneInterestManager
+{
+    private const float EnterRadius = 80.0f;
+    private const float LeaveRadius = 120.0f;
+    private const float MinSweepMoveDelta = 3.0f;
+
+    private const float EnterRadiusSq = EnterRadius * EnterRadius;
+    private const float LeaveRadiusSq = LeaveRadius * LeaveRadius;
+    private const float MinSweepMoveDeltaSq = MinSweepMoveDelta * MinSweepMoveDelta;
+
+    private readonly Dictionary<ulong, (int EntityType, LvVector3 Position)> _visible = [];
+    private readonly HashSet<ulong> _deadEntities = [];
+    private Vector _lastSweepPos = new();
+    private bool _hasSwept;
+
+    public string CurrentScene { get; private set; } = "map01_lv001";
+    public ulong CurrentSceneId { get; private set; } = 21;
+    public ulong LeaderObjId { get; set; } = 1;
+    public Vector Position { get; set; } = new(469.0f, 107.11f, 217.83f);
+    public Vector Rotation { get; set; } = new(0.0f, 60.0f, 0.0f);
+    public Dictionary<ulong, (double Hp, float Sp, bool IsDead)> CharStates { get; } = new()
+    {
+        [1] = (1500.0, 0.0f, false),
+        [2] = (1500.0, 0.0f, false),
+        [3] = (1500.0, 0.0f, false),
+        [4] = (1500.0, 0.0f, false)
+    };
+
+    public void MarkEntityKilled(ulong id)
+    {
+        _visible.Remove(id);
+        _deadEntities.Add(id);
+    }
+
+    public (List<SceneMonster> Monsters, List<SceneInteractive> Interactives) InitializeScene(
+        SceneData? scene, string sceneName, ulong sceneId, Vector spawnPos, Vector spawnRot, bool resetDead = true)
+    {
+        CurrentScene = sceneName;
+        CurrentSceneId = sceneId;
+        Position = spawnPos;
+        Rotation = spawnRot;
+        _visible.Clear();
+        if (resetDead)
+            _deadEntities.Clear();
+        _lastSweepPos = new Vector(spawnPos.X, spawnPos.Y, spawnPos.Z);
+        _hasSwept = true;
+
+        var monsters = new List<SceneMonster>();
+        var interactives = new List<SceneInteractive>();
+        if (scene == null)
+            return (monsters, interactives);
+
+        foreach (var enemy in scene.Enemies)
+        {
+            if (_deadEntities.Contains(enemy.LevelLogicId))
+                continue;
+
+            if (DistanceSq(enemy.Position, spawnPos) > EnterRadiusSq)
+                continue;
+
+            _visible[enemy.LevelLogicId] = (enemy.EntityType, enemy.Position);
+            monsters.Add(ToSceneMonster(enemy));
+        }
+
+        foreach (var item in scene.Interactives)
+        {
+            if (DistanceSq(item.Position, spawnPos) > EnterRadiusSq)
+                continue;
+
+            _visible[item.LevelLogicId] = (item.EntityType, item.Position);
+            interactives.Add(ToSceneInteractive(item));
+        }
+
+        return (monsters, interactives);
+    }
+
+    public (ScObjectEnterView? EnterView, ScObjectLeaveView? LeaveView) UpdatePosition(
+        SceneData? scene, Vector newPos, Vector? newRot)
+    {
+        Position = newPos;
+        if (newRot != null)
+            Rotation = newRot;
+
+        if (scene == null)
+            return (null, null);
+
+        if (_hasSwept && DistanceSq(newPos, _lastSweepPos) < MinSweepMoveDeltaSq)
+            return (null, null);
+
+        _lastSweepPos = new Vector(newPos.X, newPos.Y, newPos.Z);
+        _hasSwept = true;
+
+        var leaveList = new List<LeaveObjectInfo>();
+        var toRemove = new List<ulong>();
+
+        foreach (var (id, info) in _visible)
+        {
+            if (DistanceSq(info.Position, newPos) > LeaveRadiusSq)
+            {
+                toRemove.Add(id);
+                leaveList.Add(new LeaveObjectInfo { ObjType = info.EntityType, ObjId = id });
+            }
+        }
+
+        foreach (ulong id in toRemove)
+            _visible.Remove(id);
+
+        var enterMonsters = new List<SceneMonster>();
+        var enterInteractives = new List<SceneInteractive>();
+
+        foreach (var enemy in scene.Enemies)
+        {
+            if (_deadEntities.Contains(enemy.LevelLogicId) || _visible.ContainsKey(enemy.LevelLogicId))
+                continue;
+
+            if (DistanceSq(enemy.Position, newPos) <= EnterRadiusSq)
+            {
+                _visible[enemy.LevelLogicId] = (enemy.EntityType, enemy.Position);
+                enterMonsters.Add(ToSceneMonster(enemy));
+            }
+        }
+
+        foreach (var item in scene.Interactives)
+        {
+            if (_visible.ContainsKey(item.LevelLogicId))
+                continue;
+
+            if (DistanceSq(item.Position, newPos) <= EnterRadiusSq)
+            {
+                _visible[item.LevelLogicId] = (item.EntityType, item.Position);
+                enterInteractives.Add(ToSceneInteractive(item));
+            }
+        }
+
+        ScObjectEnterView? enterView = enterMonsters.Count > 0 || enterInteractives.Count > 0
+            ? new ScObjectEnterView
+            {
+                SceneName = CurrentScene,
+                SceneId = CurrentSceneId,
+                Detail = new SceneObjectDetailContainer
+                {
+                    MonsterList = enterMonsters,
+                    InteractiveList = enterInteractives
+                },
+                HasExtraObject = false
+            }
+            : null;
+
+        ScObjectLeaveView? leaveView = leaveList.Count > 0
+            ? new ScObjectLeaveView
+            {
+                SceneName = CurrentScene,
+                SceneId = CurrentSceneId,
+                ObjList = leaveList
+            }
+            : null;
+
+        return (enterView, leaveView);
+    }
+
+    private static SceneMonster ToSceneMonster(LvEnemy enemy) => new()
+    {
+        CommonInfo = new SceneObjectCommonInfo
+        {
+            Id = enemy.LevelLogicId,
+            TemplateId = enemy.EntityDataIdKey,
+            Position = new Vector(enemy.Position.X, enemy.Position.Y, enemy.Position.Z),
+            Rotation = new Vector(enemy.Rotation.X, enemy.Rotation.Y, enemy.Rotation.Z),
+            Type = enemy.EntityType
+        }
+    };
+
+    private static SceneInteractive ToSceneInteractive(LvInteractive item) => new()
+    {
+        CommonInfo = new SceneObjectCommonInfo
+        {
+            Id = item.LevelLogicId,
+            TemplateId = item.EntityDataIdKey,
+            Position = new Vector(item.Position.X, item.Position.Y, item.Position.Z),
+            Rotation = new Vector(item.Rotation.X, item.Rotation.Y, item.Rotation.Z),
+            Type = item.EntityType
+        }
+    };
+
+    private static float DistanceSq(LvVector3 a, Vector b)
+    {
+        float dx = a.X - b.X;
+        float dy = a.Y - b.Y;
+        float dz = a.Z - b.Z;
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    private static float DistanceSq(Vector a, Vector b)
+    {
+        float dx = a.X - b.X;
+        float dy = a.Y - b.Y;
+        float dz = a.Z - b.Z;
+        return dx * dx + dy * dy + dz * dz;
+    }
+}

@@ -13,7 +13,14 @@ public sealed partial class GameServer
 {
     private ulong _serverNotifySeqId = 5000;
 
-    private async Task DispatchCommandAsync(NetworkStream stream, int cmdId, byte[] bodyBuf, CsHead head, string endpoint, CancellationToken ct)
+    private async Task DispatchCommandAsync(
+        NetworkStream stream,
+        int cmdId,
+        byte[] bodyBuf,
+        CsHead head,
+        string endpoint,
+        SceneInterestManager interest,
+        CancellationToken ct)
     {
         var cmdEnum = Enum.IsDefined(typeof(CmdId), cmdId) ? ((CmdId)cmdId).ToString() : $"Cmd_{cmdId}";
         string hexSnippet = BitConverter.ToString(bodyBuf, 0, Math.Min(bodyBuf.Length, 16)).Replace("-", " ");
@@ -21,7 +28,7 @@ public sealed partial class GameServer
         switch ((CmdId)cmdId)
         {
             case CmdId.CsMergeMsg:
-                await HandleMergeMsgAsync(stream, bodyBuf, endpoint, ct);
+                await HandleMergeMsgAsync(stream, bodyBuf, endpoint, interest, ct);
                 break;
 
             case CmdId.CsLogin:
@@ -29,11 +36,11 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsSceneLoadFinish:
-                await HandleSceneLoadFinishAsync(stream, bodyBuf, head, ct);
+                await HandleSceneLoadFinishAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
             case CmdId.CsMoveObjectMove:
-                await HandleMoveObjectMoveAsync(stream, bodyBuf, head, ct);
+                await HandleMoveObjectMoveAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
             case CmdId.CsPing:
@@ -56,6 +63,7 @@ public sealed partial class GameServer
             {
                 using var bodyMs = new MemoryStream(bodyBuf);
                 var req = Serializer.Deserialize<CsCharBagSetTeamLeader>(bodyMs);
+                interest.LeaderObjId = req.LeaderId;
                 OnLog?.Invoke("INFO", "Team", $"Switch team leader: Team={req.TeamIndex}, LeaderId={req.LeaderId}");
                 await SendPacketAsync(stream, CmdId.ScCharBagSetTeamLeader, head.UpSeqId, new ScCharBagSetTeamLeader
                 {
@@ -78,16 +86,36 @@ public sealed partial class GameServer
             }
 
             case CmdId.CsCharSetBattleInfo:
-                // Character battle info update (HP, ultimate energy)
+                HandleBattleInfo(bodyBuf, interest);
+                break;
+
+            case CmdId.CsSceneKillMonster:
+                await HandleKillMonsterAsync(stream, bodyBuf, interest, ct);
+                break;
+
+            case CmdId.CsSceneKillChar:
+                await HandleKillCharAsync(stream, bodyBuf, interest, ct);
+                break;
+
+            case CmdId.CsSceneRest:
+                await HandleRestAsync(stream, interest, ct);
+                break;
+
+            case CmdId.CsSceneRevival:
+                await HandleRevivalAsync(stream, head, interest, ct);
                 break;
 
             case CmdId.CsSceneInteractiveEventTrigger:
-            {
-                using var bodyMs = new MemoryStream(bodyBuf);
-                var req = Serializer.Deserialize<CsSceneInteractiveEventTrigger>(bodyMs);
-                OnLog?.Invoke("INFO", "Scene", $"Interactive event trigger: ObjId={req.ObjId}, EventId={req.EventId}");
+                await HandleInteractiveTriggerAsync(stream, bodyBuf, head, interest, ct);
                 break;
-            }
+
+            case CmdId.CsSceneUpdateInteractiveProperty:
+                await HandleUpdateInteractivePropertyAsync(stream, bodyBuf, head, ct);
+                break;
+
+            case CmdId.CsSceneTeleport:
+                await HandleSceneTeleportAsync(stream, bodyBuf, head, interest, ct);
+                break;
 
             default:
                 OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}) Hex: {hexSnippet}");
@@ -95,7 +123,12 @@ public sealed partial class GameServer
         }
     }
 
-    private async Task HandleMergeMsgAsync(NetworkStream stream, byte[] bodyBuf, string endpoint, CancellationToken ct)
+    private async Task HandleMergeMsgAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        string endpoint,
+        SceneInterestManager interest,
+        CancellationToken ct)
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsMergeMsg>(bodyMs);
@@ -131,16 +164,46 @@ public sealed partial class GameServer
             string subHex = BitConverter.ToString(subBodyBuf, 0, Math.Min(subBodyBuf.Length, 16)).Replace("-", " ");
             SniffPacket("IN", subHead.MsgId, subCmdEnum, subHead.UpSeqId, subBodyLen, subHex, $"Unbundled from CsMergeMsg ({endpoint})");
 
-            await DispatchCommandAsync(stream, subHead.MsgId, subBodyBuf, subHead, endpoint, ct);
+            await DispatchCommandAsync(stream, subHead.MsgId, subBodyBuf, subHead, endpoint, interest, ct);
         }
 
         OnLog?.Invoke("INFO", "Merge", $"Unbundled and processed {count} sub-packet(s) from CsMergeMsg.");
     }
 
-    private async Task HandleMoveObjectMoveAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, CancellationToken ct)
+    private async Task HandleMoveObjectMoveAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsMoveObjectMove>(bodyMs);
+
+        var leaderMove = req.MoveInfo.Find(m => m.ObjId == interest.LeaderObjId)
+                         ?? (req.MoveInfo.Count > 0 ? req.MoveInfo[0] : null);
+
+        if (leaderMove?.MotionInfo?.Position is { } pos && IsFinite(pos))
+        {
+            var rot = leaderMove.MotionInfo.Rotation;
+            var sceneData = _levelData.GetScene(interest.CurrentScene);
+            var (enterView, leaveView) = interest.UpdatePosition(sceneData, pos, rot);
+
+            if (enterView != null)
+            {
+                ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
+                await SendPacketAsync(stream, CmdId.ScObjectEnterView, seq, enterView, ct);
+                int mCount = enterView.Detail?.MonsterList.Count ?? 0;
+                int iCount = enterView.Detail?.InteractiveList.Count ?? 0;
+                OnLog?.Invoke("INFO", "AOI", $"Streamed in +{mCount} enemies, +{iCount} interactives near ({pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}).");
+            }
+
+            if (leaveView != null)
+            {
+                ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
+                await SendPacketAsync(stream, CmdId.ScObjectLeaveView, seq, leaveView, ct);
+            }
+        }
 
         await SendPacketAsync(stream, CmdId.ScMoveObjectMove, head.UpSeqId, new ScMoveObjectMove
         {
@@ -148,6 +211,9 @@ public sealed partial class GameServer
             ServerNotify = true
         }, ct);
     }
+
+    private static bool IsFinite(Vector v) =>
+        float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
 
     private async Task HandlePingAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, CancellationToken ct)
     {

@@ -84,6 +84,7 @@ public sealed partial class GameServer : IDisposable
         OnPlayerCountChanged?.Invoke(_activePlayers);
 
         var endpoint = client.Client.RemoteEndPoint?.ToString() ?? "Unknown";
+        var interest = new SceneInterestManager();
         OnLog?.Invoke("SUCCESS", "Session", $"Client connected: {endpoint}");
 
         using var stream = client.GetStream();
@@ -116,7 +117,7 @@ public sealed partial class GameServer : IDisposable
                 string hexSnippet = BitConverter.ToString(bodyBuf, 0, Math.Min(bodyBuf.Length, 16)).Replace("-", " ");
 
                 SniffPacket("IN", cmdId, cmdEnum, head.UpSeqId, bodyLen, hexSnippet, $"Received from {endpoint}");
-                await DispatchCommandAsync(stream, cmdId, bodyBuf, head, endpoint, ct);
+                await DispatchCommandAsync(stream, cmdId, bodyBuf, head, endpoint, interest, ct);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

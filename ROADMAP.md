@@ -19,18 +19,18 @@ This document tracks the strategic roadmap for bringing *Arknights: Endfield (Al
 Goal: Port the proven sandbox foundation from `Server Rust` using `assets/tables/*.json` and `assets/config/level_data/*.json`, while adhering to Sonoko engineering standards (150–400 lines/file, SRP).
 
 1. **Architecture Refactoring (Goldilocks Zone):**
-   - [ ] Split `GameServer.cs` (756 lines) into focused handlers (`LoginHandler`, `SceneHandler`, `PlayerHandler`, `GmHandler`).
+   - [x] Split `GameServer.cs` (756 lines) into focused handlers (`GameServer.Dispatch.cs`, `GameServer.Login.cs`, `GameServer.Scene.cs`, `GameServer.Combat.cs`).
 2. **Asset & LevelData Loaders (`Alicia.Server/Data/`):**
-   - [ ] Load `assets/config/level_data/*_lv_data*.json` (enemies, interactives, NPCs, levelScripts, factoryRegions).
+   - [x] Load `assets/config/level_data/*_lv_data*.json` (enemies, interactives, NPCs).
    - [ ] Load core JSON tables (`Character.json`, `Weapon.json`, `Equip.json`, `Item.json`, `RewardTable.json`).
 3. **World Streaming & Movement:**
-   - [ ] Track player position & rotation on `CsMoveObjectMove`.
-   - [ ] Stream nearby entities (`ScObjectEnterView` / `ScObjectLeaveView`) using spatial distance checks.
-   - [ ] Spawn resident interactives (teleports, campfires, doors, chests) on scene load.
+   - [x] Track player position & rotation on `CsMoveObjectMove`.
+   - [x] Stream nearby entities (`ScObjectEnterView` / `ScObjectLeaveView`) using spatial distance checks (`SceneInterestManager`).
+   - [x] Spawn resident/nearby interactives and enemies on scene load.
 4. **Combat, Progression & Interactives:**
-   - [ ] Handle `CsSceneKillMonster` (despawn + respawn timer + rewards).
-   - [ ] Handle `CsSceneInteractiveEventTrigger` (chests, campfires, teleports).
-   - [ ] Handle `CsCharBagSetTeamLeader`, `CsCharBagSetCurrTeamIndex`, `CsCharSetBattleInfo`.
+   - [x] Handle `CsSceneKillMonster` / `CsSceneKillChar` (`ScSceneDestroyEntity`), `CsSceneRest`, `CsSceneRevival`.
+   - [x] Handle `CsSceneInteractiveEventTrigger`, `CsSceneUpdateInteractiveProperty`, `CsSceneTeleport`.
+   - [x] Handle `CsCharBagSetTeamLeader`, `CsCharBagSetCurrTeamIndex`, `CsCharSetBattleInfo`.
 5. **GM Console & Persistence:**
    - [ ] Wire Alicia GUI GM command input (`tp`, `heal`, `give`, `spawn`, `unlock`) to active sessions.
    - [ ] Atomic per-subsystem state persistence ("One State = One File") in `%APPDATA%\Alicia\saves\`.

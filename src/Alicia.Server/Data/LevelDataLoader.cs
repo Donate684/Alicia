@@ -62,14 +62,27 @@ public sealed class LevelDataLoader
 
     private static string ResolveAssetsRoot()
     {
-        string baseDir = AppContext.BaseDirectory;
-        string? current = baseDir;
-        for (int i = 0; i < 6 && current != null; i++)
+        string?[] startDirs =
+        [
+            AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+            Directory.GetCurrentDirectory().TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+        ];
+
+        foreach (string? start in startDirs)
         {
-            string candidate = Path.Combine(current, "assets");
-            if (Directory.Exists(candidate))
-                return candidate;
-            current = Directory.GetParent(current)?.FullName;
+            string? current = start;
+            for (int i = 0; i < 8 && current != null; i++)
+            {
+                string direct = Path.Combine(current, "assets");
+                if (Directory.Exists(Path.Combine(direct, "config", "level_data")))
+                    return direct;
+
+                string nested = Path.Combine(current, "Alicia", "assets");
+                if (Directory.Exists(Path.Combine(nested, "config", "level_data")))
+                    return nested;
+
+                current = Directory.GetParent(current)?.FullName;
+            }
         }
 
         return Path.Combine(Directory.GetCurrentDirectory(), "Alicia", "assets");

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Sockets;
@@ -6,16 +5,18 @@ using System.Threading;
 using System.Threading.Tasks;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
-using Alicia.Server.Data;
 using ProtoBuf;
 
 namespace Alicia.Server.Game;
 
 public sealed partial class GameServer
 {
-    private const float InitialSpawnRadius = 80.0f;
-
-    private async Task HandleSceneLoadFinishAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, CancellationToken ct)
+    private async Task HandleSceneLoadFinishAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneLoadFinish>(bodyMs);
@@ -25,8 +26,7 @@ public sealed partial class GameServer
         var spawnRot = new Vector(0.0f, 60.0f, 0.0f);
 
         var sceneData = _levelData.GetScene(req.SceneName);
-        var monsters = sceneData != null ? BuildNearbyMonsters(sceneData, spawnPos, InitialSpawnRadius) : [];
-        var interactives = sceneData != null ? BuildNearbyInteractives(sceneData, spawnPos, InitialSpawnRadius) : [];
+        var (monsters, interactives) = interest.InitializeScene(sceneData, req.SceneName, 21, spawnPos, spawnRot);
 
         // 1. Push ScObjectEnterView with 4 active character entities + nearby world entities
         var enterView = new ScObjectEnterView
@@ -81,66 +81,6 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, selfScene, ct);
 
         OnLog?.Invoke("SUCCESS", "Scene", $"World spawned into '{req.SceneName}' at ({spawnPos.X:F1}, {spawnPos.Y:F1}, {spawnPos.Z:F1}) with 4 operators, {monsters.Count} enemies, {interactives.Count} interactives.");
-    }
-
-    private static List<SceneMonster> BuildNearbyMonsters(SceneData scene, Vector center, float radius)
-    {
-        float radiusSq = radius * radius;
-        var list = new List<SceneMonster>();
-
-        foreach (var enemy in scene.Enemies)
-        {
-            if (DistanceSq(enemy.Position, center) > radiusSq)
-                continue;
-
-            list.Add(new SceneMonster
-            {
-                CommonInfo = new SceneObjectCommonInfo
-                {
-                    Id = enemy.LevelLogicId,
-                    TemplateId = enemy.EntityDataIdKey,
-                    Position = new Vector(enemy.Position.X, enemy.Position.Y, enemy.Position.Z),
-                    Rotation = new Vector(enemy.Rotation.X, enemy.Rotation.Y, enemy.Rotation.Z),
-                    Type = enemy.EntityType
-                }
-            });
-        }
-
-        return list;
-    }
-
-    private static List<SceneInteractive> BuildNearbyInteractives(SceneData scene, Vector center, float radius)
-    {
-        float radiusSq = radius * radius;
-        var list = new List<SceneInteractive>();
-
-        foreach (var item in scene.Interactives)
-        {
-            if (DistanceSq(item.Position, center) > radiusSq)
-                continue;
-
-            list.Add(new SceneInteractive
-            {
-                CommonInfo = new SceneObjectCommonInfo
-                {
-                    Id = item.LevelLogicId,
-                    TemplateId = item.EntityDataIdKey,
-                    Position = new Vector(item.Position.X, item.Position.Y, item.Position.Z),
-                    Rotation = new Vector(item.Rotation.X, item.Rotation.Y, item.Rotation.Z),
-                    Type = item.EntityType
-                }
-            });
-        }
-
-        return list;
-    }
-
-    private static float DistanceSq(LvVector3 a, Vector b)
-    {
-        float dx = a.X - b.X;
-        float dy = a.Y - b.Y;
-        float dz = a.Z - b.Z;
-        return dx * dx + dy * dy + dz * dz;
     }
 
     private static List<AttrInfo> CreateDefaultAttributes() =>
