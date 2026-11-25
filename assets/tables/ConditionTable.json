@@ -1,0 +1,897 @@
+{
+  "child_cond_blocLevel_01": {
+    "compareOperator": 0,
+    "conditionId": "child_cond_blocLevel_01",
+    "conditionType": 14,
+    "desc": {
+      "id": "5738B3238715C870",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "kernel_union_bloc01"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "child_cond_blocLevel_02": {
+    "compareOperator": 0,
+    "conditionId": "child_cond_blocLevel_02",
+    "conditionType": 14,
+    "desc": {
+      "id": "65EFE31CCD58A918",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "kernel_union_bloc01"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 2,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "child_cond_bloc_exp_full1": {
+    "compareOperator": 0,
+    "conditionId": "child_cond_bloc_exp_full1",
+    "conditionType": 15,
+    "desc": {
+      "id": "463D52867816224B",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "kernel_union_bloc01"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "child_cond_bloc_exp_full2": {
+    "compareOperator": 0,
+    "conditionId": "child_cond_bloc_exp_full2",
+    "conditionType": 15,
+    "desc": {
+      "id": "CFFD98729F696D6F",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "kernel_union_bloc01"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "child_cond_bloc_upgradeMisson1_on": {
+    "compareOperator": 0,
+    "conditionId": "child_cond_bloc_upgradeMisson1_on",
+    "conditionType": 5,
+    "desc": {
+      "id": "968FC0C8410E72AC",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "questms_bloc_upgradeTo2_1"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "child_cond_bloc_upgradeMisson2_on": {
+    "compareOperator": 0,
+    "conditionId": "child_cond_bloc_upgradeMisson2_on",
+    "conditionType": 5,
+    "desc": {
+      "id": "6EAE5BDADFBF9B26",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "questms_bloc_upgradeTo3_1"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "child_cond_bloc_upgradeTo2_moonEnough": {
+    "compareOperator": 3,
+    "conditionId": "child_cond_bloc_upgradeTo2_moonEnough",
+    "conditionType": 107,
+    "desc": {
+      "id": "E8F0055825506141",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "item_collection_instance"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 10,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "child_cond_bloc_upgradeTo2_msOn": {
+    "compareOperator": 0,
+    "conditionId": "child_cond_bloc_upgradeTo2_msOn",
+    "conditionType": 5,
+    "desc": {
+      "id": "09800FEDDAC2E00D",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "questms_bloc_upgradeTo2_3"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "child_cond_bloc_upgradeTo3_moonEnough": {
+    "compareOperator": 3,
+    "conditionId": "child_cond_bloc_upgradeTo3_moonEnough",
+    "conditionType": 107,
+    "desc": {
+      "id": "A73FDC644585A562",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "item_collection_instance"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 20,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "child_cond_bloc_upgradeTo3_msOn": {
+    "compareOperator": 0,
+    "conditionId": "child_cond_bloc_upgradeTo3_msOn",
+    "conditionType": 5,
+    "desc": {
+      "id": "0696BF5F69887966",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "questms_bloc_upgradeTo3_3"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_bloc_upgradeTo2_finished": {
+    "compareOperator": 3,
+    "conditionId": "cond_bloc_upgradeTo2_finished",
+    "conditionType": 0,
+    "desc": {
+      "id": "97D81494E28E4D8B",
+      "text": ""
+    },
+    "parameters": [],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [
+      1,
+      2
+    ],
+    "subConditionIds": [
+      "child_cond_bloc_upgradeTo2_msOn",
+      "child_cond_bloc_upgradeTo2_moonEnough"
+    ]
+  },
+  "cond_bloc_upgradeTo3_finished": {
+    "compareOperator": 3,
+    "conditionId": "cond_bloc_upgradeTo3_finished",
+    "conditionType": 0,
+    "desc": {
+      "id": "F39D8F31E9FADE31",
+      "text": ""
+    },
+    "parameters": [],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [
+      1,
+      2
+    ],
+    "subConditionIds": [
+      "child_cond_bloc_upgradeTo3_msOn",
+      "child_cond_bloc_upgradeTo3_moonEnough"
+    ]
+  },
+  "cond_finish_quest_factory_4": {
+    "compareOperator": 0,
+    "conditionId": "cond_finish_quest_factory_4",
+    "conditionType": 3,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "quest_factory_4"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_finish_quest_factory_9": {
+    "compareOperator": 0,
+    "conditionId": "cond_finish_quest_factory_9",
+    "conditionType": 3,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "quest_factory_9"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_get_trash1": {
+    "compareOperator": 3,
+    "conditionId": "cond_get_trash1",
+    "conditionType": 107,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "item_trash_gold_1_1"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_get_trash2": {
+    "compareOperator": 3,
+    "conditionId": "cond_get_trash2",
+    "conditionType": 107,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "item_trash_gold_1_2"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_get_trash3": {
+    "compareOperator": 3,
+    "conditionId": "cond_get_trash3",
+    "conditionType": 107,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "item_trash_gold_1_3"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_get_trash4": {
+    "compareOperator": 3,
+    "conditionId": "cond_get_trash4",
+    "conditionType": 107,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "item_trash_gold_1_4"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_has_rubbish": {
+    "compareOperator": 0,
+    "conditionId": "cond_has_rubbish",
+    "conditionType": 16,
+    "desc": {
+      "id": "C402A77D4270F73F",
+      "text": ""
+    },
+    "parameters": [],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_not_has_rubbish": {
+    "compareOperator": 0,
+    "conditionId": "cond_not_has_rubbish",
+    "conditionType": 16,
+    "desc": {
+      "id": "A76615278A23DCCF",
+      "text": ""
+    },
+    "parameters": [],
+    "progressToCompare": 0,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_quest_first_meet_terminal_1": {
+    "compareOperator": 0,
+    "conditionId": "cond_quest_first_meet_terminal_1",
+    "conditionType": 8,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv001_area_guide_2"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      },
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv001"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_quest_first_talk_to_bloc_1": {
+    "compareOperator": 3,
+    "conditionId": "cond_quest_first_talk_to_bloc_1",
+    "conditionType": 100,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "dlg_g_union_unlock_7"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_quest_get_trash": {
+    "compareOperator": 3,
+    "conditionId": "cond_quest_get_trash",
+    "conditionType": 0,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "subConditionIds": [
+      "cond_get_trash1",
+      "cond_get_trash2",
+      "cond_get_trash3",
+      "cond_get_trash4"
+    ]
+  },
+  "cond_quest_hidden_fac_1": {
+    "compareOperator": 0,
+    "conditionId": "cond_quest_hidden_fac_1",
+    "conditionType": 8,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv002_area_fac_01"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      },
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv002"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_quest_hidden_fac_2": {
+    "compareOperator": 0,
+    "conditionId": "cond_quest_hidden_fac_2",
+    "conditionType": 8,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv002_area_fac_02"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      },
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv002"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_quest_ms02_01sp_00": {
+    "compareOperator": 0,
+    "conditionId": "cond_quest_ms02_01sp_00",
+    "conditionType": 5,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "quest_ms02_01_02c"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_quest_ms02_01sp_01": {
+    "compareOperator": 0,
+    "conditionId": "cond_quest_ms02_01sp_01",
+    "conditionType": 8,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv002_area_07"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      },
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv002"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_quest_tips_des_obj_01": {
+    "compareOperator": 0,
+    "conditionId": "cond_quest_tips_des_obj_01",
+    "conditionType": 8,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv001_area_guide_1"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      },
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv001"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_quest_tips_interrupt": {
+    "compareOperator": 0,
+    "conditionId": "cond_quest_tips_interrupt",
+    "conditionType": 8,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv002_area_guid_01"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      },
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "map01_lv002"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_ready_to_learn_bloc": {
+    "compareOperator": 0,
+    "conditionId": "cond_ready_to_learn_bloc",
+    "conditionType": 5,
+    "desc": {
+      "id": "88F2F7735763A514",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "questms_bloc_startup"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_ready_to_upgradeTo_lv02": {
+    "compareOperator": 3,
+    "conditionId": "cond_ready_to_upgradeTo_lv02",
+    "conditionType": 0,
+    "desc": {
+      "id": "B4C1FBE3B6A360F2",
+      "text": ""
+    },
+    "parameters": [],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [
+      1,
+      2,
+      3
+    ],
+    "subConditionIds": [
+      "child_cond_blocLevel_01",
+      "child_cond_bloc_exp_full1",
+      "child_cond_bloc_upgradeMisson1_on"
+    ]
+  },
+  "cond_ready_to_upgradeTo_lv03": {
+    "compareOperator": 3,
+    "conditionId": "cond_ready_to_upgradeTo_lv03",
+    "conditionType": 0,
+    "desc": {
+      "id": "575F688342479B17",
+      "text": ""
+    },
+    "parameters": [],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [
+      1,
+      2,
+      3
+    ],
+    "subConditionIds": [
+      "child_cond_blocLevel_02",
+      "child_cond_bloc_exp_full2",
+      "child_cond_bloc_upgradeMisson2_on"
+    ]
+  },
+  "cond_unlock_bloc": {
+    "compareOperator": 0,
+    "conditionId": "cond_unlock_bloc",
+    "conditionType": 3,
+    "desc": {
+      "id": "E508FCB3581C8BCC",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "questgroup_bloc_startup"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "cond_unlock_bloc_all_func": {
+    "compareOperator": 0,
+    "conditionId": "cond_unlock_bloc_all_func",
+    "conditionType": 6,
+    "desc": {
+      "id": "57EAD8E7E9D973B4",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "quest_factory_12_1"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 1,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  },
+  "test1_hide_target": {
+    "compareOperator": 3,
+    "conditionId": "test1_hide_target",
+    "conditionType": 1,
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "parameters": [
+      {
+        "realType": 0,
+        "valueBoolList": null,
+        "valueFloatList": null,
+        "valueIntList": null,
+        "valueStringList": [
+          "eny_0001_agscout"
+        ],
+        "valueType": 0,
+        "valueVector3": null
+      }
+    ],
+    "progressToCompare": 2,
+    "subConditionIdLogics": [],
+    "subConditionIds": []
+  }
+}

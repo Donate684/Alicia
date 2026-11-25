@@ -1,0 +1,386 @@
+{
+  "MovementDev": {
+    "configPath": "MovementDev/MovementDev",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "MovementDev",
+    "name": "MovementDev",
+    "regionName": "",
+    "showName": {
+      "id": "ACF285D3D5669391",
+      "text": ""
+    }
+  },
+  "ld_BingganTest_lv000_BGlv00": {
+    "configPath": "ld_BingganTest_lv000_BGlv00/ld_BingganTest_lv000_BGlv00",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "ld_BingganTest_lv000_BGlv00",
+    "regionName": "",
+    "showName": {
+      "id": "8C70AB79179B189A",
+      "text": ""
+    }
+  },
+  "ld_LevelTest_Luli": {
+    "configPath": "ld_LevelTest_Luli/ld_LevelTest_Luli",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "ld_LevelTest_Luli",
+    "regionName": "",
+    "showName": {
+      "id": "99096852BF28F776",
+      "text": ""
+    }
+  },
+  "ld_arcade01": {
+    "configPath": "ld_arcade01/ld_arcade01",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "ld_arcade01",
+    "regionName": "",
+    "showName": {
+      "id": "77D74D755BC23566",
+      "text": ""
+    }
+  },
+  "ld_enemytest01": {
+    "configPath": "ld_enemytest01/ld_enemytest01",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "ld_enemytest01",
+    "regionName": "",
+    "showName": {
+      "id": "C99506568EC57073",
+      "text": ""
+    }
+  },
+  "ld_guiderecord": {
+    "configPath": "ld_guiderecord/ld_guiderecord",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "ld_guiderecord",
+    "regionName": "",
+    "showName": {
+      "id": "FCEE4575F2B0E987",
+      "text": ""
+    }
+  },
+  "ld_guidetest": {
+    "configPath": "ld_guidetest/ld_guidetest",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "ld_guidetest",
+    "regionName": "",
+    "showName": {
+      "id": "EE8080B675DBC852",
+      "text": ""
+    }
+  },
+  "ld_prototype_yukikaze": {
+    "configPath": "ld_prototype_yukikaze/ld_prototype_yukikaze",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "map01_lv003",
+    "name": "ld_prototype_yukikaze",
+    "regionName": "",
+    "showName": {
+      "id": "3E3C557028118A28",
+      "text": ""
+    }
+  },
+  "ld_prototyping_only": {
+    "configPath": "ld_prototyping_only/ld_prototyping_only",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "ld_prototyping_only",
+    "regionName": "",
+    "showName": {
+      "id": "3A23BA895A78085B",
+      "text": ""
+    }
+  },
+  "ld_tasktest01": {
+    "configPath": "ld_tasktest01/ld_tasktest01",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "ld_tasktest01",
+    "regionName": "",
+    "showName": {
+      "id": "ED74D22C07FF86B3",
+      "text": ""
+    }
+  },
+  "map01_dg001": {
+    "configPath": "map01_dg001/map01_dg001",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "map01_dg001",
+    "regionName": "",
+    "showName": {
+      "id": "4A05FAE199581766",
+      "text": ""
+    }
+  },
+  "map01_dg002": {
+    "configPath": "DevOnly/map01_dg002/map01_dg002",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "map01_dg002",
+    "regionName": "",
+    "showName": {
+      "id": "4E81AACD4DBC2E26",
+      "text": ""
+    }
+  },
+  "map01_dg003": {
+    "configPath": "map01_dg003/map01_dg003",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "map01_dg003",
+    "regionName": "",
+    "showName": {
+      "id": "B23DCBB46984CC0F",
+      "text": ""
+    }
+  },
+  "map01_dg004": {
+    "configPath": "map01_dg004/map01_dg004",
+    "facArea": "",
+    "levelType": 1,
+    "mapName": "",
+    "name": "map01_dg004",
+    "regionName": "",
+    "showName": {
+      "id": "A8BD70C22C9B036B",
+      "text": ""
+    }
+  },
+  "map01_dg005": {
+    "configPath": "map01_dg005/map01_dg005",
+    "facArea": "",
+    "levelType": 1,
+    "mapName": "",
+    "name": "map01_dg005",
+    "regionName": "",
+    "showName": {
+      "id": "FC0875E9D6D4DB11",
+      "text": ""
+    }
+  },
+  "map01_dg006": {
+    "configPath": "map01_dg006/map01_dg006",
+    "facArea": "",
+    "levelType": 1,
+    "mapName": "",
+    "name": "map01_dg006",
+    "regionName": "",
+    "showName": {
+      "id": "0B223FFC67B94346",
+      "text": ""
+    }
+  },
+  "map01_dg007": {
+    "configPath": "DevOnly/map01_dg007/map01_dg007",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "map01_dg007",
+    "regionName": "",
+    "showName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "map01_dg008": {
+    "configPath": "DevOnly/map01_dg008/map01_dg008",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "map01_dg008",
+    "regionName": "",
+    "showName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "map01_dg009": {
+    "configPath": "map01_dg009/map01_dg009",
+    "facArea": "",
+    "levelType": 1,
+    "mapName": "",
+    "name": "map01_dg009",
+    "regionName": "",
+    "showName": {
+      "id": "078045D4E5A05F40",
+      "text": ""
+    }
+  },
+  "map01_dg010": {
+    "configPath": "map01_dg010/map01_dg010",
+    "facArea": "",
+    "levelType": 1,
+    "mapName": "",
+    "name": "map01_dg010",
+    "regionName": "",
+    "showName": {
+      "id": "F07DF14F82C9A8A1",
+      "text": ""
+    }
+  },
+  "map01_dg011": {
+    "configPath": "map01_dg011/map01_dg011",
+    "facArea": "",
+    "levelType": 1,
+    "mapName": "",
+    "name": "map01_dg011",
+    "regionName": "",
+    "showName": {
+      "id": "F8E4B494D58B84A7",
+      "text": ""
+    }
+  },
+  "map01_dg012": {
+    "configPath": "DevOnly/map01_dg012/map01_dg012",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "map01_dg012",
+    "regionName": "",
+    "showName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "map01_dg013": {
+    "configPath": "DevOnly/map01_dg013/map01_dg013",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "map01_dg013",
+    "regionName": "",
+    "showName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "map01_lv000": {
+    "configPath": "map01_lv000/map01_lv000",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "map01_lv000",
+    "regionName": "",
+    "showName": {
+      "id": "5B48B97AC894874D",
+      "text": ""
+    }
+  },
+  "map01_lv001": {
+    "configPath": "map01_lv001/map01_lv001",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "map01_lv001",
+    "name": "map01_lv001",
+    "regionName": "RegionInfo_map01_lv001",
+    "showName": {
+      "id": "4972F450BF9D1D39",
+      "text": ""
+    }
+  },
+  "map01_lv002": {
+    "configPath": "map01_lv002/map01_lv002",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "map01_lv002",
+    "name": "map01_lv002",
+    "regionName": "RegionInfo_map01_lv002",
+    "showName": {
+      "id": "CBD352A4E5FF731D",
+      "text": ""
+    }
+  },
+  "map01_lv003": {
+    "configPath": "map01_lv003/map01_lv003",
+    "facArea": "FacArea_map01_lv003",
+    "levelType": 0,
+    "mapName": "map01_lv003",
+    "name": "map01_lv003",
+    "regionName": "RegionInfo_map01_lv003",
+    "showName": {
+      "id": "FC74FA62213820E2",
+      "text": ""
+    }
+  },
+  "map01_lv005": {
+    "configPath": "map01_lv005/map01_lv005",
+    "facArea": "FacArea_map01_lv005",
+    "levelType": 0,
+    "mapName": "map01_lv005",
+    "name": "map01_lv005",
+    "regionName": "RegionInfo_map01_lv005",
+    "showName": {
+      "id": "17FD8AC9A3FD7285",
+      "text": ""
+    }
+  },
+  "map01_lv006": {
+    "configPath": "map01_lv006/map01_lv006",
+    "facArea": "FacArea_map01_lv006",
+    "levelType": 0,
+    "mapName": "map01_lv006",
+    "name": "map01_lv006",
+    "regionName": "RegionInfo_map01_lv006",
+    "showName": {
+      "id": "A8C66DA29766FEE3",
+      "text": ""
+    }
+  },
+  "map01_lv007": {
+    "configPath": "map01_lv007/map01_lv007",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "map01_lv007",
+    "regionName": "",
+    "showName": {
+      "id": "DD598A1194C50C84",
+      "text": ""
+    }
+  },
+  "testbed_interactive": {
+    "configPath": "testbed_interactive/testbed_interactive",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "testbed_interactive",
+    "regionName": "",
+    "showName": {
+      "id": "341CCBDB1D5DE7FC",
+      "text": ""
+    }
+  },
+  "testbed_npc": {
+    "configPath": "testbed_npc/testbed_npc",
+    "facArea": "",
+    "levelType": 0,
+    "mapName": "",
+    "name": "testbed_npc",
+    "regionName": "",
+    "showName": {
+      "id": "8A1E49958751E75F",
+      "text": ""
+    }
+  }
+}

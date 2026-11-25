@@ -1,0 +1,29 @@
+{
+  "collection": {
+    "categoryId": "collection",
+    "name": {
+      "id": "8589AA08FEEEC25A",
+      "text": ""
+    },
+    "order": 3,
+    "tabIcon": "icon_tab_collection_nml"
+  },
+  "literature": {
+    "categoryId": "literature",
+    "name": {
+      "id": "B6F92D6DA9060C75",
+      "text": ""
+    },
+    "order": 1,
+    "tabIcon": "icon_tab_text_nml"
+  },
+  "message": {
+    "categoryId": "message",
+    "name": {
+      "id": "F294F490096931CC",
+      "text": ""
+    },
+    "order": 2,
+    "tabIcon": "icon_tab_document_nml"
+  }
+}

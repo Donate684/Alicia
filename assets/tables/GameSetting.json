@@ -1,0 +1,684 @@
+{
+  "settingIdTable": {
+    "account_goto_account_center": "gameSetting_account",
+    "account_goto_customer_service_center": "gameSetting_customer_service",
+    "audio_global": "gameSetting_audio",
+    "audio_language": "gameSetting_audio",
+    "audio_music": "gameSetting_audio",
+    "audio_sfx": "gameSetting_audio",
+    "audio_voice": "gameSetting_audio",
+    "video_frame_rate": "gameSetting_video",
+    "video_quality": "gameSetting_video",
+    "video_resolution": "gameSetting_video",
+    "video_screen_mode": "gameSetting_video"
+  },
+  "settingTabTable": {
+    "gameSetting_account": {
+      "tabIcon": "account",
+      "tabId": "gameSetting_account",
+      "tabItems": {
+        "account_goto_account_center": {
+          "buttonGetStateFunction": "ButtonGetAccountCenterState",
+          "buttonIcon": "button_link",
+          "buttonOnClickFunction": "ButtonOnAccountCenterClick",
+          "buttonText": {
+            "id": "B5695DDC28706EBC",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "",
+          "dropdownOptionTextList": [],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "account_goto_account_center",
+          "settingItemType": 2,
+          "settingSortOrder": 1,
+          "settingTabId": "gameSetting_account",
+          "settingText": {
+            "id": "CE442515D6842086",
+            "text": ""
+          },
+          "sliderIconList": null,
+          "sliderIconRangeList": null,
+          "sliderMaxValue": 1.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "",
+          "sliderValueSetFunction": "",
+          "sliderWholeNumbers": false
+        }
+      },
+      "tabSortOrder": 3,
+      "tabText": {
+        "id": "41A693FC5ADD8ADB",
+        "text": ""
+      }
+    },
+    "gameSetting_audio": {
+      "tabIcon": "audio",
+      "tabId": "gameSetting_audio",
+      "tabItems": {
+        "audio_global": {
+          "buttonGetStateFunction": "",
+          "buttonIcon": "",
+          "buttonOnClickFunction": "",
+          "buttonText": {
+            "id": "",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "",
+          "dropdownOptionTextList": [],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "audio_global",
+          "settingItemType": 1,
+          "settingSortOrder": 1,
+          "settingTabId": "gameSetting_audio",
+          "settingText": {
+            "id": "1F3B3430B448FEF2",
+            "text": ""
+          },
+          "sliderIconList": [
+            "audio_mute",
+            "audio_normal"
+          ],
+          "sliderIconRangeList": [
+            0.0,
+            10.0
+          ],
+          "sliderMaxValue": 10.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "SliderGetGlobalVolume",
+          "sliderValueSetFunction": "SliderSetGlobalVolume",
+          "sliderWholeNumbers": true
+        },
+        "audio_language": {
+          "buttonGetStateFunction": "",
+          "buttonIcon": "",
+          "buttonOnClickFunction": "",
+          "buttonText": {
+            "id": "",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "DropdownOnSelectAudioLanguage",
+          "dropdownOptionTextList": [
+            {
+              "id": "AD9385EAF655AA47",
+              "text": ""
+            },
+            {
+              "id": "F0FCDF118BE1C3E8",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            }
+          ],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "audio_language",
+          "settingItemType": 0,
+          "settingSortOrder": 5,
+          "settingTabId": "gameSetting_audio",
+          "settingText": {
+            "id": "C4268F082B59E833",
+            "text": ""
+          },
+          "sliderIconList": null,
+          "sliderIconRangeList": null,
+          "sliderMaxValue": 1.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "",
+          "sliderValueSetFunction": "",
+          "sliderWholeNumbers": false
+        },
+        "audio_music": {
+          "buttonGetStateFunction": "",
+          "buttonIcon": "",
+          "buttonOnClickFunction": "",
+          "buttonText": {
+            "id": "",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "",
+          "dropdownOptionTextList": [],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "audio_music",
+          "settingItemType": 1,
+          "settingSortOrder": 3,
+          "settingTabId": "gameSetting_audio",
+          "settingText": {
+            "id": "0553CFD10F0FD829",
+            "text": ""
+          },
+          "sliderIconList": [
+            "audio_mute",
+            "audio_normal"
+          ],
+          "sliderIconRangeList": [
+            0.0,
+            10.0
+          ],
+          "sliderMaxValue": 10.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "SliderGetMusicVolume",
+          "sliderValueSetFunction": "SliderSetMusicVolume",
+          "sliderWholeNumbers": true
+        },
+        "audio_sfx": {
+          "buttonGetStateFunction": "",
+          "buttonIcon": "",
+          "buttonOnClickFunction": "",
+          "buttonText": {
+            "id": "",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "",
+          "dropdownOptionTextList": [],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "audio_sfx",
+          "settingItemType": 1,
+          "settingSortOrder": 4,
+          "settingTabId": "gameSetting_audio",
+          "settingText": {
+            "id": "482D3C925D688ECC",
+            "text": ""
+          },
+          "sliderIconList": [
+            "audio_mute",
+            "audio_normal"
+          ],
+          "sliderIconRangeList": [
+            0.0,
+            10.0
+          ],
+          "sliderMaxValue": 10.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "SliderGetSfxVolume",
+          "sliderValueSetFunction": "SliderSetSfxVolume",
+          "sliderWholeNumbers": true
+        },
+        "audio_voice": {
+          "buttonGetStateFunction": "",
+          "buttonIcon": "",
+          "buttonOnClickFunction": "",
+          "buttonText": {
+            "id": "",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "",
+          "dropdownOptionTextList": [],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "audio_voice",
+          "settingItemType": 1,
+          "settingSortOrder": 2,
+          "settingTabId": "gameSetting_audio",
+          "settingText": {
+            "id": "B6CAB2D767EE65F9",
+            "text": ""
+          },
+          "sliderIconList": [
+            "audio_mute",
+            "audio_normal"
+          ],
+          "sliderIconRangeList": [
+            0.0,
+            10.0
+          ],
+          "sliderMaxValue": 10.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "SliderGetVoiceVolume",
+          "sliderValueSetFunction": "SliderSetVoiceVolume",
+          "sliderWholeNumbers": true
+        }
+      },
+      "tabSortOrder": 2,
+      "tabText": {
+        "id": "7D20DE24FBF87CAD",
+        "text": ""
+      }
+    },
+    "gameSetting_controller": {
+      "tabIcon": "controller",
+      "tabId": "gameSetting_controller",
+      "tabItems": {},
+      "tabSortOrder": 5,
+      "tabText": {
+        "id": "718F3FE783D4BAE2",
+        "text": ""
+      }
+    },
+    "gameSetting_customer_service": {
+      "tabIcon": "customer_service",
+      "tabId": "gameSetting_customer_service",
+      "tabItems": {
+        "account_goto_customer_service_center": {
+          "buttonGetStateFunction": "ButtonGetCustomerServiceCenterState",
+          "buttonIcon": "button_link",
+          "buttonOnClickFunction": "ButtonOnCustomerServiceCenterClick",
+          "buttonText": {
+            "id": "66047065487F729B",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "",
+          "dropdownOptionTextList": [],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "account_goto_customer_service_center",
+          "settingItemType": 2,
+          "settingSortOrder": 1,
+          "settingTabId": "gameSetting_customer_service",
+          "settingText": {
+            "id": "6BDA381238E7AC94",
+            "text": ""
+          },
+          "sliderIconList": null,
+          "sliderIconRangeList": null,
+          "sliderMaxValue": 1.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "",
+          "sliderValueSetFunction": "",
+          "sliderWholeNumbers": false
+        }
+      },
+      "tabSortOrder": 4,
+      "tabText": {
+        "id": "947124A023BEB7F5",
+        "text": ""
+      }
+    },
+    "gameSetting_video": {
+      "tabIcon": "video",
+      "tabId": "gameSetting_video",
+      "tabItems": {
+        "video_frame_rate": {
+          "buttonGetStateFunction": "",
+          "buttonIcon": "",
+          "buttonOnClickFunction": "",
+          "buttonText": {
+            "id": "",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "DropdownOnSelectVideoFrameRate",
+          "dropdownOptionTextList": [
+            {
+              "id": "C6A3844418671FEE",
+              "text": ""
+            },
+            {
+              "id": "74ABA6DB4783465C",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            }
+          ],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "video_frame_rate",
+          "settingItemType": 0,
+          "settingSortOrder": 4,
+          "settingTabId": "gameSetting_video",
+          "settingText": {
+            "id": "1A64CA143EDE0FEC",
+            "text": ""
+          },
+          "sliderIconList": null,
+          "sliderIconRangeList": null,
+          "sliderMaxValue": 1.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "",
+          "sliderValueSetFunction": "",
+          "sliderWholeNumbers": false
+        },
+        "video_quality": {
+          "buttonGetStateFunction": "",
+          "buttonIcon": "",
+          "buttonOnClickFunction": "",
+          "buttonText": {
+            "id": "",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "DropdownOnSelectVideoQuality",
+          "dropdownOptionTextList": [
+            {
+              "id": "1B49A1B23C7894B0",
+              "text": ""
+            },
+            {
+              "id": "D61A6908C73F3AF2",
+              "text": ""
+            },
+            {
+              "id": "E2FFC5375BAE7522",
+              "text": ""
+            },
+            {
+              "id": "BBAAE4ADA11B25B2",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            }
+          ],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "video_quality",
+          "settingItemType": 0,
+          "settingSortOrder": 1,
+          "settingTabId": "gameSetting_video",
+          "settingText": {
+            "id": "1A407377DF149790",
+            "text": ""
+          },
+          "sliderIconList": null,
+          "sliderIconRangeList": null,
+          "sliderMaxValue": 1.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "",
+          "sliderValueSetFunction": "",
+          "sliderWholeNumbers": false
+        },
+        "video_resolution": {
+          "buttonGetStateFunction": "",
+          "buttonIcon": "",
+          "buttonOnClickFunction": "",
+          "buttonText": {
+            "id": "",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "DropdownGetIndexVideoResolution",
+          "dropdownOptionSelectFunction": "DropdownOnSelectVideoResolution",
+          "dropdownOptionTextList": [
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            }
+          ],
+          "dropdownOptionTextListGetFunction": "DropdownGetVideoResolutionTextList",
+          "isDefaultValueValid": true,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              1.0
+            ],
+            "valueIntList": [
+              1
+            ],
+            "valueStringList": [
+              "1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "video_resolution",
+          "settingItemType": 0,
+          "settingSortOrder": 3,
+          "settingTabId": "gameSetting_video",
+          "settingText": {
+            "id": "8F6061A97CEBF93E",
+            "text": ""
+          },
+          "sliderIconList": null,
+          "sliderIconRangeList": null,
+          "sliderMaxValue": 1.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "",
+          "sliderValueSetFunction": "",
+          "sliderWholeNumbers": false
+        },
+        "video_screen_mode": {
+          "buttonGetStateFunction": "",
+          "buttonIcon": "",
+          "buttonOnClickFunction": "",
+          "buttonText": {
+            "id": "",
+            "text": ""
+          },
+          "dropdownOptionGetFunction": "",
+          "dropdownOptionSelectFunction": "DropdownOnSelectVideoScreenMode",
+          "dropdownOptionTextList": [
+            {
+              "id": "18C9DE1DE2F025D4",
+              "text": ""
+            },
+            {
+              "id": "4ABD8287717B1EA6",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            },
+            {
+              "id": "",
+              "text": ""
+            }
+          ],
+          "dropdownOptionTextListGetFunction": "",
+          "isDefaultValueValid": false,
+          "settingDefaultValue": {
+            "realType": 0,
+            "valueBoolList": null,
+            "valueFloatList": [
+              -1.0
+            ],
+            "valueIntList": [
+              -1
+            ],
+            "valueStringList": [
+              "-1"
+            ],
+            "valueType": 0,
+            "valueVector3": null
+          },
+          "settingId": "video_screen_mode",
+          "settingItemType": 0,
+          "settingSortOrder": 2,
+          "settingTabId": "gameSetting_video",
+          "settingText": {
+            "id": "518B18DCEACA5DFA",
+            "text": ""
+          },
+          "sliderIconList": null,
+          "sliderIconRangeList": null,
+          "sliderMaxValue": 1.0,
+          "sliderMinValue": 0.0,
+          "sliderValueGetFunction": "",
+          "sliderValueSetFunction": "",
+          "sliderWholeNumbers": false
+        }
+      },
+      "tabSortOrder": 1,
+      "tabText": {
+        "id": "E0348355E28D1251",
+        "text": ""
+      }
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "map01_lv001": {
+    "itemList": [
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 0,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_coin",
+        "infoLabel": {
+          "id": "A42CE3D51AB11866",
+          "text": ""
+        },
+        "itemId": "item_collection_ether",
+        "maxCount": 31,
+        "sceneId": "map01_lv001"
+      },
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 10,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_moon",
+        "infoLabel": {
+          "id": "A2A3DDE8119DA9CD",
+          "text": ""
+        },
+        "itemId": "item_collection_instance",
+        "maxCount": 3,
+        "sceneId": "map01_lv001"
+      }
+    ]
+  },
+  "map01_lv002": {
+    "itemList": [
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 0,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_coin",
+        "infoLabel": {
+          "id": "F7E14DF7890304F4",
+          "text": ""
+        },
+        "itemId": "item_collection_ether",
+        "maxCount": 17,
+        "sceneId": "map01_lv002"
+      },
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 10,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_moon",
+        "infoLabel": {
+          "id": "18B72A33A6621F4F",
+          "text": ""
+        },
+        "itemId": "item_collection_instance",
+        "maxCount": 2,
+        "sceneId": "map01_lv002"
+      }
+    ]
+  },
+  "map01_lv003": {
+    "itemList": [
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 0,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_coin",
+        "infoLabel": {
+          "id": "CBC5BFD4D000CBDB",
+          "text": ""
+        },
+        "itemId": "item_collection_ether",
+        "maxCount": 14,
+        "sceneId": "map01_lv003"
+      },
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 10,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_moon",
+        "infoLabel": {
+          "id": "A0B8EE699FD76242",
+          "text": ""
+        },
+        "itemId": "item_collection_instance",
+        "maxCount": 3,
+        "sceneId": "map01_lv003"
+      }
+    ]
+  },
+  "map01_lv005": {
+    "itemList": [
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 0,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_coin",
+        "infoLabel": {
+          "id": "0B9E1417D1E75DD0",
+          "text": ""
+        },
+        "itemId": "item_collection_ether",
+        "maxCount": 17,
+        "sceneId": "map01_lv005"
+      },
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 10,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_moon",
+        "infoLabel": {
+          "id": "8BA06AE6A51F62F4",
+          "text": ""
+        },
+        "itemId": "item_collection_instance",
+        "maxCount": 7,
+        "sceneId": "map01_lv005"
+      }
+    ]
+  },
+  "map01_lv006": {
+    "itemList": [
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 0,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_coin",
+        "infoLabel": {
+          "id": "24AF4BDC32719E28",
+          "text": ""
+        },
+        "itemId": "item_collection_ether",
+        "maxCount": 31,
+        "sceneId": "map01_lv006"
+      },
+      {
+        "convertRequiredCount": -1,
+        "convertTargetItemId": "",
+        "extraBandwidthCapacity": 10,
+        "extraBuildingNumLimit": 0,
+        "hasConvertRule": false,
+        "imagePath": "item_moon",
+        "infoLabel": {
+          "id": "F2FF76B50F640416",
+          "text": ""
+        },
+        "itemId": "item_collection_instance",
+        "maxCount": 5,
+        "sceneId": "map01_lv006"
+      }
+    ]
+  }
+}

@@ -1,0 +1,561 @@
+{
+  "1": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "A9C45EEC81483ADA",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 1,
+        "name": {
+          "id": "88CAD2EBFA48BA9C",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 6,
+        "name": {
+          "id": "F9D6C6452D8FD5C3",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 5,
+        "name": {
+          "id": "C5FEFB9071E155A7",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 3,
+        "name": {
+          "id": "62F76554F207A0F2",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 7,
+        "name": {
+          "id": "F47D94C05BB5EF6F",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      }
+    ]
+  },
+  "10": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "96527925873439A5",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "64A570B9BF07BAF4",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 6,
+        "name": {
+          "id": "071AFDA49848C8FD",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 5,
+        "name": {
+          "id": "6145E32E56BA4DBB",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 3,
+        "name": {
+          "id": "09B679BE2F86C3E1",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 7,
+        "name": {
+          "id": "3B1BE76768B9D1D0",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      }
+    ]
+  },
+  "15": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "D758CA48F4F0EF8C",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      }
+    ]
+  },
+  "16": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "EE54FA6C4AF2D68B",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "F4649916788620ED",
+          "text": ""
+        },
+        "showDiffFromDefault": true,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 6,
+        "name": {
+          "id": "34B581D220C29F54",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      }
+    ]
+  },
+  "2": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "249B11D5E203C4DE",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 1,
+        "name": {
+          "id": "C5AD9D626EEAC1EF",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 6,
+        "name": {
+          "id": "FFBC79868C9F18CF",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 5,
+        "name": {
+          "id": "38663942428E1280",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 3,
+        "name": {
+          "id": "8BEB6CB00FCD1AC1",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 7,
+        "name": {
+          "id": "3E402D00A3AE54FB",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      }
+    ]
+  },
+  "3": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "1984AAB7F3332700",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "240720745B92900A",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 6,
+        "name": {
+          "id": "99F616CF3BD1CE07",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 5,
+        "name": {
+          "id": "BE45A7263D6DF3D3",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 3,
+        "name": {
+          "id": "02149ADC977D3686",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 7,
+        "name": {
+          "id": "4F0B3AB3794F2C2E",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      }
+    ]
+  },
+  "33": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "9238E5DDD8998F8C",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "868C4373C288C8DB",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 6,
+        "name": {
+          "id": "1B18071DE31249F1",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 3,
+        "name": {
+          "id": "CFA64132047967D2",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 7,
+        "name": {
+          "id": "38BC66AB25143DB5",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      }
+    ]
+  },
+  "4": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "1DA73963F65074BB",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "2CD92A8518C779CF",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      }
+    ]
+  },
+  "5": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "51606C9076BF3E52",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "BA9B03F7FE24C765",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      }
+    ]
+  },
+  "6": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "69C5BB674AFECFE9",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "D6C4801754C56984",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      }
+    ]
+  },
+  "7": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "7F654D549FF0D892",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "B429A808810EA687",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      }
+    ]
+  },
+  "8": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "E783FAB5C9A226B0",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": false
+      }
+    ]
+  },
+  "9": {
+    "list": [
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 0,
+        "name": {
+          "id": "1A5CE6338BACFB26",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 6,
+        "name": {
+          "id": "1140A14F2755DA99",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 5,
+        "name": {
+          "id": "993D0CC6E74C31C4",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 3,
+        "name": {
+          "id": "EB8226C0431E9996",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      },
+      {
+        "attributeHint": {
+          "id": "",
+          "text": ""
+        },
+        "attributeModifier": 7,
+        "name": {
+          "id": "4C017790E13B496A",
+          "text": ""
+        },
+        "showDiffFromDefault": false,
+        "showPercent": true
+      }
+    ]
+  }
+}

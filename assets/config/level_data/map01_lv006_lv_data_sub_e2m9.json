@@ -1,0 +1,452 @@
+{
+  "sceneId": "map01_lv006",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 120005,
+      "entityType": 32,
+      "entityDataIdKey": "int_barriervolume_invisible",
+      "defaultHide": true,
+      "position": {
+        "x": 424.33,
+        "y": 61.39383,
+        "z": 518.33
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 275.547424,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 15.0000038,
+        "y": 20.0,
+        "z": 10.0000029
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "duration",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1056964608
+              }
+            ]
+          }
+        },
+        {
+          "key": "text",
+          "value": {
+            "type": 28,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        },
+        {
+          "key": "radio_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "radio_e2m9q3"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 120006,
+      "entityType": 32,
+      "entityDataIdKey": "int_barriervolume_invisible",
+      "defaultHide": true,
+      "position": {
+        "x": 479.22,
+        "y": 62.41,
+        "z": 517.9
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 259.800751,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 15.0000029,
+        "y": 20.0,
+        "z": 10.0000019
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "duration",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1056964608
+              }
+            ]
+          }
+        },
+        {
+          "key": "text",
+          "value": {
+            "type": 28,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        },
+        {
+          "key": "radio_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "radio_e2m9q3"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 120011,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 462.43,
+        "y": 63.8,
+        "z": 514.66
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 346.523071,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "pelicaTalk"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1097859072
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 120012,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 431.44,
+        "y": 61.0262451,
+        "z": 518.23
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 278.972748,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.99999994,
+        "y": 1.0,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "chenTalk"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1084227584
+                },
+                {
+                  "valueBit64": 1097859072
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [
+    {
+      "levelLogicId": 120001,
+      "entityType": 256,
+      "entityDataIdKey": "npc_0012_chen_g01_i002",
+      "defaultHide": true,
+      "position": {
+        "x": 436.59,
+        "y": 61.0262451,
+        "z": 517.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 118.349449,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "npcId": "npc_0012_chen_g01_i002",
+      "templateDataId": null,
+      "doPatrol": false,
+      "patrolId": 0,
+      "playMontage": true,
+      "defaultMontage": {
+        "subTags": [],
+        "tagId": -1061488169
+      },
+      "disableEmotion": false,
+      "defaultEmotion": {
+        "subTags": [
+          "FacialMorph",
+          "Emotion",
+          "normal01"
+        ],
+        "tagId": 0
+      },
+      "lookAt": true,
+      "hideHeadLabel": false
+    },
+    {
+      "levelLogicId": 120002,
+      "entityType": 256,
+      "entityDataIdKey": "npc_0004_perlica_g01_i001",
+      "defaultHide": true,
+      "position": {
+        "x": 460.93,
+        "y": 60.7939644,
+        "z": 510.53
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 266.662476,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "npcId": "npc_0004_perlica_g01_i001",
+      "templateDataId": null,
+      "doPatrol": false,
+      "patrolId": 0,
+      "playMontage": true,
+      "defaultMontage": {
+        "subTags": [],
+        "tagId": 32021846
+      },
+      "disableEmotion": false,
+      "defaultEmotion": {
+        "subTags": [
+          "FacialMorph",
+          "Emotion",
+          "normal01"
+        ],
+        "tagId": 0
+      },
+      "lookAt": true,
+      "hideHeadLabel": false
+    }
+  ],
+  "levelScripts": [
+    {
+      "scriptId": 120001,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnServerDialogExit, Gameplay.Beyond\",\"_dialogId\":{\"paramTarget\":0,\"path\":\"$0@_dialogId\"},\"_nextID\":2,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnServerDialogExit, Gameplay.Beyond\",\"_dialogId\":{\"paramTarget\":0,\"path\":\"$10@_dialogId\"},\"_nextID\":12,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":21,\"_ID\":20}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":1},\"_onTrueID\":3,\"_onFalseID\":0,\"_nextID\":-1,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":9},\"_onTrueID\":4,\"_onFalseID\":0,\"_nextID\":-1,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.5},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.0},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":0.0},\"_waitHide\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":5,\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":120001}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":6,\"_ID\":5,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":120002}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":7,\"_ID\":6,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.0},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.5},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":0.0},\"_waitHide\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":11},\"_onTrueID\":13,\"_onFalseID\":0,\"_nextID\":-1,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":19},\"_onTrueID\":14,\"_onFalseID\":0,\"_nextID\":-1,\"_ID\":13},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.5},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.0},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":0.0},\"_waitHide\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":15,\"_ID\":14},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":120001}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":16,\"_ID\":15,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":120002}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":17,\"_ID\":16,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.0},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.5},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":0.0},\"_waitHide\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":17},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":24},\"_onTrueID\":22,\"_onFalseID\":0,\"_nextID\":-1,\"_ID\":21},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":120001}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":23,\"_ID\":22,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":120002}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":23,\"_dontLogWarning\":true}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.StringEqual, Gameplay.Beyond\",\"_valueA\":{\"paramSource\":1,\"constValue\":null,\"path\":\"$0@_dialogId\"},\"_valueB\":{\"paramSource\":0,\"constValue\":\"dlg_e2m9q2\"},\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.GetConditionResult, Gameplay.Beyond\",\"_condition\":{\"$type\":\"Beyond.Gameplay.CheckTalkFinish, Gameplay.Beyond\",\"_dialogId\":{\"paramSource\":0,\"constValue\":\"dlg_e2m9q2\"},\"_trunkId\":{\"paramSource\":0,\"constValue\":\"dlg_e2m9q2_002\"},\"uniqueId\":\"6cacd095\",\"detail\":null},\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.StringEqual, Gameplay.Beyond\",\"_valueA\":{\"paramSource\":1,\"constValue\":null,\"path\":\"$10@_dialogId\"},\"_valueB\":{\"paramSource\":0,\"constValue\":\"dlg_e2m9q1\"},\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.GetConditionResult, Gameplay.Beyond\",\"_condition\":{\"$type\":\"Beyond.Gameplay.CheckTalkFinish, Gameplay.Beyond\",\"_dialogId\":{\"paramSource\":0,\"constValue\":\"dlg_e2m9q1\"},\"_trunkId\":{\"paramSource\":0,\"constValue\":\"dlg_e2m9q1_002\"},\"uniqueId\":\"5325caae\",\"detail\":null},\"_ID\":19},{\"$type\":\"Beyond.Gameplay.Actions.CheckMissionOrQuestIsComplete, Gameplay.Beyond\",\"_isQuest\":{\"paramSource\":0,\"constValue\":false},\"_missionId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m9\"},\"_ID\":24}]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 451.77,
+            "y": 60.464386,
+            "z": 513.37
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 90.0
+        }
+      ],
+      "startShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 451.77,
+            "y": 60.464386,
+            "z": 513.37
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 15.0
+        }
+      ],
+      "properties": []
+    }
+  ],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

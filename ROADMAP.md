@@ -37,10 +37,12 @@ Goal: Port the proven sandbox foundation from `Server Rust` using `assets/tables
 
 ---
 
-## Phase 3: Client VFS Extraction & Missing Data
+## Phase 3: Client VFS Extraction & Missing Data — COMPLETED
 Goal: Obtain the missing map data (e.g., prologue `map01_dg003`, `map01_lv002`) and quest/dialog definitions.
-- [ ] Unpack/inspect client bundles (`Client/Endfield_TAlpha_Data/StreamingAssets/VFS/*.chk`, `*.blc`).
-- [ ] Extract `*_lv_data.json` for all scenes and mission/quest/dialog tables.
+- [x] Extracted TAlpha VFS ChaCha20 key from live `Endfield_TAlpha.exe` process memory via `KeyDumper` (`794D5CBBE31842269875585EAD1CD5F3AA6FFCDFE5214FFD80893EE67E558F86`).
+- [x] Decrypted all 8 VFS `.blc` manifests (`9,976` entries) & `main.json` (`20,577` assets across `9,877` `.ab` bundles) using `ArknightsEndfieldCB1` bundle loader.
+- [x] Extracted 94 `*_lv_data*.json` files across 22 scenes (`405` enemies, `2,581` interactives) into `Alicia/assets/config/level_data/`.
+- [x] Decoded all 91 SparkBuffer `TableCfg` tables into `Alicia/assets/tables/*.json`, 494 `DialogTree` JSONs into `Alicia/assets/config/dialog/`, and 354 plaintext Lua scripts.
 
 ---
 

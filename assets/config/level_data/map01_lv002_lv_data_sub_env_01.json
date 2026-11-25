@@ -1,0 +1,2636 @@
+{
+  "sceneId": "map01_lv002",
+  "enemies": [
+    {
+      "levelLogicId": 50037,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0030_lbmob2",
+      "defaultHide": true,
+      "position": {
+        "x": 254.075668,
+        "y": 45.7662354,
+        "z": 265.686035
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 247.365051,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 2,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": -2.39402771,
+              "y": 0.0178070068,
+              "z": -1.03744507
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 1,
+                "duration": 2.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          },
+          {
+            "actionType": 1,
+            "position": {
+              "x": -8.292252,
+              "y": -0.09157181,
+              "z": -1.23803711
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 1,
+                "duration": 2.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 23,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 50039,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0029_lbmob",
+      "defaultHide": true,
+      "position": {
+        "x": 255.397156,
+        "y": 45.68322,
+        "z": 267.579681
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 243.996155,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 2,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": -2.28344727,
+              "y": 0.100631714,
+              "z": -0.478210449
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 1,
+                "duration": 2.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          },
+          {
+            "actionType": 1,
+            "position": {
+              "x": -5.172806,
+              "y": 0.164447784,
+              "z": -0.6108093
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 1,
+                "duration": 2.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 23,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 50044,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0015_mimicw2",
+      "defaultHide": true,
+      "position": {
+        "x": 186.5,
+        "y": 28.1342182,
+        "z": 150.63
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 0,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 23,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 50057,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0029_lbmob",
+      "defaultHide": true,
+      "position": {
+        "x": 256.900635,
+        "y": 45.6746635,
+        "z": 264.984955
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 253.211548,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 2,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": -2.161499,
+              "y": 0.095085144,
+              "z": -0.809265137
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 1,
+                "duration": 2.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          },
+          {
+            "actionType": 1,
+            "position": {
+              "x": -5.766388,
+              "y": 0.102489471,
+              "z": -1.0730896
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 1,
+                "duration": 2.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 23,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 50058,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0033_lbhunt",
+      "defaultHide": true,
+      "position": {
+        "x": 256.563843,
+        "y": 45.6746674,
+        "z": 274.110718
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 243.996155,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 2,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 23,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 50059,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0033_lbhunt",
+      "defaultHide": true,
+      "position": {
+        "x": 253.795,
+        "y": 45.6746635,
+        "z": 276.9844
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 233.841522,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 2,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 23,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    }
+  ],
+  "interactives": [
+    {
+      "levelLogicId": 50000,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 259.228,
+        "y": 27.327,
+        "z": 9.117
+      },
+      "rotation": {
+        "x": 358.375549,
+        "y": 193.55574,
+        "z": 0.470921
+      },
+      "scale": {
+        "x": 1.00000048,
+        "y": 1.0,
+        "z": 1.00000048
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "dialog_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "dlg_lv002_Dn1"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_poster_002_1"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_A4paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50001,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 120.833,
+        "y": 32.473,
+        "z": 130.28
+      },
+      "rotation": {
+        "x": 11.3782864,
+        "y": 326.358368,
+        "z": 351.904358
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_book_002_1"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_book_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50003,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 245.882,
+        "y": 33.8291,
+        "z": 142.186
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_radio_3"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_audiotape_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50004,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 268.695,
+        "y": 36.611,
+        "z": 133.37
+      },
+      "rotation": {
+        "x": 346.178345,
+        "y": 84.29752,
+        "z": 356.99826
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_1_3"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_book_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50010,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 158.036,
+        "y": 31.834,
+        "z": 218.675
+      },
+      "rotation": {
+        "x": -6.40330256E-07,
+        "y": 259.438324,
+        "z": 4.61220837
+      },
+      "scale": {
+        "x": 0.9999998,
+        "y": 0.99999994,
+        "z": 0.9999999
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_3_4"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_message_002_4"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_A4paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50016,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 136.69,
+        "y": 33.816,
+        "z": 175.86
+      },
+      "rotation": {
+        "x": 354.383118,
+        "y": 330.543762,
+        "z": 356.416138
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "dialog_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "dlg_lv002_Dn8"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "radius",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1082130432
+                }
+              ]
+            }
+          }
+        ],
+        "DynamicModel": [
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50017,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 194.7,
+        "y": 32.91,
+        "z": 177.03
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "dialog_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "dlg_lv002_Dn4"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "radius",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1077936128
+                }
+              ]
+            }
+          }
+        ],
+        "DynamicModel": [
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50022,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 133.011,
+        "y": 38.325,
+        "z": 253.594
+      },
+      "rotation": {
+        "x": 70.3046646,
+        "y": 304.632233,
+        "z": 48.7231331
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.00000012,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_2"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "radius",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1069547520
+                }
+              ]
+            }
+          }
+        ],
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_OnwallA4paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50024,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 109.991,
+        "y": 32.19543,
+        "z": 140.5664
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_3_1"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_message_002_1"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_A4paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50025,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 151.376,
+        "y": 30.616,
+        "z": 172.841
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 15.4601126
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.00000012,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_3_2"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_message_002_2"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_A4paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50026,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 152.792587,
+        "y": 34.391,
+        "z": 154.2336
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_3_3"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_message_002_3"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_A4paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50027,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 189.35,
+        "y": 38.871,
+        "z": 131.091
+      },
+      "rotation": {
+        "x": 8.614525,
+        "y": 3.913908,
+        "z": 19.5890179
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 0.99999994,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_11"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_A4paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50028,
+      "entityType": 32,
+      "entityDataIdKey": "int_terminal_reading",
+      "defaultHide": false,
+      "position": {
+        "x": 403.94,
+        "y": 60.316,
+        "z": 284.49
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 214.716049,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000048,
+        "y": 1.0,
+        "z": 1.00000048
+      },
+      "properties": [
+        {
+          "key": "terminal_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "term_002_1"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 1060320051
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1065353216
+                },
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 1065353216
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50030,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 402.552,
+        "y": 72.3669052,
+        "z": 364.887
+      },
+      "rotation": {
+        "x": 354.288666,
+        "y": 314.0284,
+        "z": 6.435247E-07
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 0.99999994,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_12"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_A4paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50031,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 420.698,
+        "y": 72.991,
+        "z": 318.191
+      },
+      "rotation": {
+        "x": 272.236755,
+        "y": 316.6251,
+        "z": 109.669617
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_15"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "radius",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1072064102
+                }
+              ]
+            }
+          }
+        ],
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_A4paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50033,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 419.185,
+        "y": 71.87,
+        "z": 320.966
+      },
+      "rotation": {
+        "x": 355.214,
+        "y": 30.7425613,
+        "z": 358.968628
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 0.99999994,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_13_1"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_magazine_002_1"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50034,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 312.512,
+        "y": 47.224,
+        "z": 309.03
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 284.817444,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "reading_pop_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "text_env_nar_lv002_13_2"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_magazine_002_2"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_paper_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50045,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": false,
+      "position": {
+        "x": 96.62,
+        "y": 35.23,
+        "z": 283.36
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 47.8937874,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 4.0,
+        "y": 3.0,
+        "z": 3.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "ma_msc_e1m2_001"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50046,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": false,
+      "position": {
+        "x": 83.99,
+        "y": 31.31,
+        "z": 301.48
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 47.8937874,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 8.0,
+        "y": 3.0,
+        "z": 7.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "ma_msc_e1m2_002"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50047,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_narrative_uber",
+      "defaultHide": false,
+      "position": {
+        "x": 129.501,
+        "y": 38.392,
+        "z": 267.389862
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 304.33606,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_collectable",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "prts_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "nar_col_book_1_2"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_trigger_dnarrative_book_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50054,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area",
+      "defaultHide": true,
+      "position": {
+        "x": 404.86,
+        "y": 27.74,
+        "z": 15.43
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "area_sid_e2m11_3"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50055,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area",
+      "defaultHide": true,
+      "position": {
+        "x": 201.953,
+        "y": 30.62687,
+        "z": 120.2
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "area_sid_e2m11_4"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50056,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area",
+      "defaultHide": true,
+      "position": {
+        "x": 164.51,
+        "y": 39.26,
+        "z": 251.08
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "area_sid_e2m11_5"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [
+    {
+      "levelLogicId": 50042,
+      "entityType": 256,
+      "entityDataIdKey": "npc_0043_scout_g01_i007",
+      "defaultHide": true,
+      "position": {
+        "x": 121.112549,
+        "y": 31.15437,
+        "z": 136.364868
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 41.26019,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "npcId": "npc_0043_scout_g01_i007",
+      "templateDataId": null,
+      "doPatrol": false,
+      "patrolId": 0,
+      "playMontage": false,
+      "defaultMontage": {
+        "subTags": [],
+        "tagId": 0
+      },
+      "disableEmotion": false,
+      "defaultEmotion": {
+        "subTags": [
+          "FacialMorph",
+          "Emotion",
+          "normal01"
+        ],
+        "tagId": 0
+      },
+      "lookAt": true,
+      "hideHeadLabel": false
+    },
+    {
+      "levelLogicId": 50043,
+      "entityType": 256,
+      "entityDataIdKey": "npc_0038_male_g01_i004",
+      "defaultHide": true,
+      "position": {
+        "x": 316.100647,
+        "y": 33.2744637,
+        "z": 125.76561
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "npcId": "npc_0038_male_g01_i004",
+      "templateDataId": null,
+      "doPatrol": false,
+      "patrolId": 0,
+      "playMontage": false,
+      "defaultMontage": {
+        "subTags": [],
+        "tagId": 0
+      },
+      "disableEmotion": false,
+      "defaultEmotion": {
+        "subTags": [
+          "FacialMorph",
+          "Emotion",
+          "normal01"
+        ],
+        "tagId": 0
+      },
+      "lookAt": true,
+      "hideHeadLabel": false
+    },
+    {
+      "levelLogicId": 50048,
+      "entityType": 256,
+      "entityDataIdKey": "npc_0014_wolfgd_g01_i003",
+      "defaultHide": true,
+      "position": {
+        "x": 245.47998,
+        "y": 45.7196655,
+        "z": 294.08
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 83.15653,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "npcId": "npc_0014_wolfgd_g01_i003",
+      "templateDataId": null,
+      "doPatrol": false,
+      "patrolId": 0,
+      "playMontage": true,
+      "defaultMontage": {
+        "subTags": [],
+        "tagId": 1824157536
+      },
+      "disableEmotion": false,
+      "defaultEmotion": {
+        "subTags": [
+          "FacialMorph",
+          "Emotion",
+          "normal01"
+        ],
+        "tagId": 0
+      },
+      "lookAt": true,
+      "hideHeadLabel": false
+    }
+  ],
+  "levelScripts": [
+    {
+      "scriptId": 50000,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_collectable\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$0@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$0@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":50000}},\"_validate\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_collectable\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$3@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$3@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":50001}},\"_validate\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":3}],\"actionList\":[],\"getterList\":[]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [],
+      "startShapeList": [
+        {
+          "type": 0,
+          "offset": {
+            "x": 252.045685,
+            "y": 26.9123917,
+            "z": 3.636609
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 15.0
+        }
+      ],
+      "properties": []
+    }
+  ],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

@@ -1,0 +1,1132 @@
+{
+  "envTalkDie1": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalkDie1",
+        "index": 1,
+        "npcId": "npc_0039_refugee_g01_i001",
+        "text": {
+          "id": "2C635C1E11D1AD41",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalkDie1",
+        "index": 2,
+        "npcId": "npc_0039_refugee_g01_i001",
+        "text": {
+          "id": "325362652B841FA7",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalkDie1"
+  },
+  "envTalkDior1": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 3.0,
+        "envTalkId": "envTalkDior1",
+        "index": 1,
+        "npcId": "npc_2004_Male01_g01_i002",
+        "text": {
+          "id": "F2DE7B905A9337C6",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalkDior1",
+        "index": 2,
+        "npcId": "npc_2004_Male01_g01_i002",
+        "text": {
+          "id": "0E1448DB56B02E07",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalkDior1",
+        "index": 3,
+        "npcId": "npc_2004_Male01_g01_i002",
+        "text": {
+          "id": "A82DAA4B3FEC1405",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalkDior1"
+  },
+  "envTalkLu1": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalkLu1",
+        "index": 1,
+        "npcId": "npc_0040_refugee_g01_i001",
+        "text": {
+          "id": "A7605461C6494342",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalkLu1",
+        "index": 2,
+        "npcId": "npc_0040_refugee_g01_i001",
+        "text": {
+          "id": "31B5C2D12A66FFE8",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalkLu1"
+  },
+  "envTalkLuDie1": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 3.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 1,
+        "npcId": "npc_0040_refugee_g01_i001",
+        "text": {
+          "id": "7B7C9C5F2FBE45C4",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 2,
+        "npcId": "npc_0039_refugee_g01_i001",
+        "text": {
+          "id": "DC75637B427E0AFE",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 3,
+        "npcId": "npc_0040_refugee_g01_i001",
+        "text": {
+          "id": "3DB9216D404230C0",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 4,
+        "npcId": "npc_0039_refugee_g01_i001",
+        "text": {
+          "id": "B33584CA572C5FBA",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 3.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 5,
+        "npcId": "npc_0040_refugee_g01_i001",
+        "text": {
+          "id": "CA1BC7CFE63F2214",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 6,
+        "npcId": "npc_0039_refugee_g01_i001",
+        "text": {
+          "id": "2E3289A4A64D37F0",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 7,
+        "npcId": "npc_0040_refugee_g01_i001",
+        "text": {
+          "id": "EB1FCAF00FADD902",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 8,
+        "npcId": "npc_0040_refugee_g01_i001",
+        "text": {
+          "id": "7A737EC20F3DA3BC",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 9,
+        "npcId": "npc_0039_refugee_g01_i001",
+        "text": {
+          "id": "53DEE35CE22B4D12",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 10,
+        "npcId": "npc_0040_refugee_g01_i001",
+        "text": {
+          "id": "551D67FAF2EA915E",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 7.0,
+        "envTalkId": "envTalkLuDie1",
+        "index": 11,
+        "npcId": "npc_0040_refugee_g01_i001",
+        "text": {
+          "id": "271C8A4FE2708B37",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalkLuDie1"
+  },
+  "envTalkTest1": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "chrbark_join_01",
+        "duration": 2.0,
+        "envTalkId": "envTalkTest1",
+        "index": 1,
+        "npcId": "testonly_npc_2018_arknight_g01_i001",
+        "text": {
+          "id": "653E0C77F7119E9F",
+          "text": ""
+        }
+      },
+      {
+        "audio": "chrbark_join_02",
+        "duration": 3.0,
+        "envTalkId": "envTalkTest1",
+        "index": 1,
+        "npcId": "testonly_npc_2005_Male01_g01_i002",
+        "text": {
+          "id": "E28B6343F8E4C2F1",
+          "text": ""
+        }
+      },
+      {
+        "audio": "chrbark_join_03",
+        "duration": 4.0,
+        "envTalkId": "envTalkTest1",
+        "index": 2,
+        "npcId": "testonly_npc_0033_aji_g01_i001",
+        "text": {
+          "id": "",
+          "text": ""
+        }
+      },
+      {
+        "audio": "chrbark_switch_01",
+        "duration": 5.0,
+        "envTalkId": "envTalkTest1",
+        "index": 3,
+        "npcId": "testonly_npc_2018_arknight_g01_i001",
+        "text": {
+          "id": "F2853C9E57B78FEC",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalkTest1"
+  },
+  "envTalkTest2": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "chrbark_switch_02",
+        "duration": 6.0,
+        "envTalkId": "envTalkTest2",
+        "index": 1,
+        "npcId": "testonly_npc_2018_arknight_g01_i001",
+        "text": {
+          "id": "1472185B07DB22AE",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalkTest2"
+  },
+  "envTalkTest3": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "chrbark_squad_01",
+        "duration": 6.0,
+        "envTalkId": "envTalkTest3",
+        "index": 1,
+        "npcId": "testonly_npc_0005_shawna_g01_i001",
+        "text": {
+          "id": "E4BCD873CC813F08",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalkTest3"
+  },
+  "envTalk_Ankh_01": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 7.0,
+        "envTalkId": "envTalk_Ankh_01",
+        "index": 1,
+        "npcId": "npc_3010_female01_g01_i001",
+        "text": {
+          "id": "A298E91DFEF1B63A",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Ankh_01"
+  },
+  "envTalk_Ankh_02": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_Ankh_02",
+        "index": 1,
+        "npcId": "npc_3010_female01_g01_i001",
+        "text": {
+          "id": "F9B7452E6B9ACF51",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Ankh_02"
+  },
+  "envTalk_Ankh_03": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_Ankh_03",
+        "index": 1,
+        "npcId": "npc_3010_female01_g01_i001",
+        "text": {
+          "id": "88030A45F9EB9EC2",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Ankh_03"
+  },
+  "envTalk_Ankh_04": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_Ankh_04",
+        "index": 1,
+        "npcId": "npc_3010_female01_g01_i001",
+        "text": {
+          "id": "A92B13229555D4CD",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Ankh_04"
+  },
+  "envTalk_Chaucer_01": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_Chaucer_01",
+        "index": 1,
+        "npcId": "npc_2018_Male01_g02_i001",
+        "text": {
+          "id": "9C5714ED6B1F2DCF",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Chaucer_01"
+  },
+  "envTalk_Chaucer_02": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_Chaucer_02",
+        "index": 1,
+        "npcId": "npc_2018_Male01_g02_i001",
+        "text": {
+          "id": "40937C9771180227",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Chaucer_02"
+  },
+  "envTalk_Chaucer_03": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_Chaucer_03",
+        "index": 1,
+        "npcId": "npc_2018_Male01_g02_i001",
+        "text": {
+          "id": "726B8F4D5495779C",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Chaucer_03"
+  },
+  "envTalk_Chaucer_04": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_Chaucer_04",
+        "index": 1,
+        "npcId": "npc_2018_Male01_g02_i001",
+        "text": {
+          "id": "FA05F1F9D741027E",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Chaucer_04"
+  },
+  "envTalk_Chaucer_05": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_Chaucer_05",
+        "index": 1,
+        "npcId": "npc_0005_arknight_g01_i002",
+        "text": {
+          "id": "825A21FF295FFC85",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_Chaucer_05",
+        "index": 2,
+        "npcId": "npc_0005_arknight_g01_i002",
+        "text": {
+          "id": "F44127AD74634ECC",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_Chaucer_05",
+        "index": 3,
+        "npcId": "npc_0005_arknight_g01_i002",
+        "text": {
+          "id": "7502F7F56E209896",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Chaucer_05"
+  },
+  "envTalk_Cherry_01": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_Cherry_01",
+        "index": 1,
+        "npcId": "npc_3011_female01_g01_i001",
+        "text": {
+          "id": "EFF258E76E40840A",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Cherry_01"
+  },
+  "envTalk_Cherry_02": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 7.0,
+        "envTalkId": "envTalk_Cherry_02",
+        "index": 1,
+        "npcId": "npc_3011_female01_g01_i001",
+        "text": {
+          "id": "72028EA15FC24F80",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Cherry_02"
+  },
+  "envTalk_Cherry_03": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_Cherry_03",
+        "index": 1,
+        "npcId": "npc_3011_female01_g01_i001",
+        "text": {
+          "id": "29115BEB5667674C",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Cherry_03"
+  },
+  "envTalk_Fedir_01": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_Fedir_01",
+        "index": 1,
+        "npcId": "npc_2005_Male01_g01_i004",
+        "text": {
+          "id": "E656D1F3678AACFF",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Fedir_01"
+  },
+  "envTalk_Fedir_02": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_Fedir_02",
+        "index": 1,
+        "npcId": "npc_2005_Male01_g01_i003",
+        "text": {
+          "id": "8657AFAFEC2D2D63",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Fedir_02"
+  },
+  "envTalk_Gustaf_01": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_Gustaf_01",
+        "index": 1,
+        "npcId": "npc_2035_male01_g01_i001",
+        "text": {
+          "id": "4037C381D2DCB449",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Gustaf_01"
+  },
+  "envTalk_Gustaf_02": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_Gustaf_02",
+        "index": 1,
+        "npcId": "npc_2035_male01_g01_i001",
+        "text": {
+          "id": "6F2F9091950CBD7C",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Gustaf_02"
+  },
+  "envTalk_Gustaf_03": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 7.0,
+        "envTalkId": "envTalk_Gustaf_03",
+        "index": 1,
+        "npcId": "npc_2035_male01_g01_i001",
+        "text": {
+          "id": "AFF080AD17C14A6A",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Gustaf_03"
+  },
+  "envTalk_Sickle_01": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_Sickle_01",
+        "index": 1,
+        "npcId": "npc_2037_male01_g01_i001",
+        "text": {
+          "id": "5CA8684ACEC5CCA3",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 7.0,
+        "envTalkId": "envTalk_Sickle_01",
+        "index": 2,
+        "npcId": "npc_2038_male01_g01_i001",
+        "text": {
+          "id": "AC40B9AC9095BAFC",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Sickle_01"
+  },
+  "envTalk_Sickle_02": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_Sickle_02",
+        "index": 1,
+        "npcId": "npc_2038_male01_g01_i001",
+        "text": {
+          "id": "8759B042E8DD3DB6",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_Sickle_02",
+        "index": 2,
+        "npcId": "npc_2037_male01_g01_i001",
+        "text": {
+          "id": "47D0BDDBFD0248DF",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Sickle_02"
+  },
+  "envTalk_Sickle_03": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_Sickle_03",
+        "index": 1,
+        "npcId": "npc_2037_male01_g01_i001",
+        "text": {
+          "id": "50885FC63A727357",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_Sickle_03",
+        "index": 2,
+        "npcId": "npc_2037_male01_g01_i001",
+        "text": {
+          "id": "CF2350C429C35800",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_Sickle_03",
+        "index": 3,
+        "npcId": "npc_2038_male01_g01_i001",
+        "text": {
+          "id": "9462A48265F32B60",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_Sickle_03"
+  },
+  "envTalk_StrangeBox_01": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_StrangeBox_01",
+        "index": 1,
+        "npcId": "npc_0029_e2m2_StrangeBox_01_0",
+        "text": {
+          "id": "A81FF03AA6C7F6E3",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_StrangeBox_01"
+  },
+  "envTalk_StrangeBox_02": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_StrangeBox_02",
+        "index": 1,
+        "npcId": "npc_0029_e2m2_StrangeBox_01_0",
+        "text": {
+          "id": "BBF565DDAD035447",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_StrangeBox_02"
+  },
+  "envTalk_hawthrone_01": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_hawthrone_01",
+        "index": 1,
+        "npcId": "npc_2013_hawthrone_g01_i002",
+        "text": {
+          "id": "778B4F6619021AB3",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 6.0,
+        "envTalkId": "envTalk_hawthrone_01",
+        "index": 2,
+        "npcId": "npc_2013_hawthrone_g01_i002",
+        "text": {
+          "id": "E1F0887DBDFECE38",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_hawthrone_01"
+  },
+  "envTalk_kai_01": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_01",
+        "index": 1,
+        "npcId": "npc_2001_e2m2_g01_i001",
+        "text": {
+          "id": "D3FB6516B3C2DD09",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_01",
+        "index": 2,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "1F48DE936D1D4725",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_kai_01",
+        "index": 3,
+        "npcId": "npc_2001_e2m2_g01_i001",
+        "text": {
+          "id": "847083DE7B1A648A",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_kai_01"
+  },
+  "envTalk_kai_02": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_02",
+        "index": 1,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "1897CAC7A6706AEC",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 3.0,
+        "envTalkId": "envTalk_kai_02",
+        "index": 2,
+        "npcId": "npc_2001_e2m2_g01_i001",
+        "text": {
+          "id": "F3504F84EA111BD5",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_02",
+        "index": 3,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "8B4614218B59034B",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_kai_02",
+        "index": 4,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "3A2593511F3385A9",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_02",
+        "index": 5,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "576808B4164A7862",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_02",
+        "index": 6,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "60CB2834C1B35B1A",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_02",
+        "index": 7,
+        "npcId": "npc_2001_e2m2_g01_i001",
+        "text": {
+          "id": "27B163ED6F9807E9",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_kai_02"
+  },
+  "envTalk_kai_03": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_03",
+        "index": 1,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "3260430E9B8B8FBA",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_kai_03",
+        "index": 2,
+        "npcId": "npc_2001_e2m2_g01_i001",
+        "text": {
+          "id": "07E5F2B589A6CF71",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_kai_03",
+        "index": 3,
+        "npcId": "npc_2001_e2m2_g01_i001",
+        "text": {
+          "id": "EE14E73D365CD289",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_03",
+        "index": 4,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "339B717933DA5932",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_kai_03",
+        "index": 5,
+        "npcId": "npc_2001_e2m2_g01_i001",
+        "text": {
+          "id": "316C375B1B883FD4",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_kai_03"
+  },
+  "envTalk_kai_04": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 3.0,
+        "envTalkId": "envTalk_kai_04",
+        "index": 1,
+        "npcId": "npc_2001_e2m2_g01_i001",
+        "text": {
+          "id": "B3F6335048BC6279",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_kai_04",
+        "index": 2,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "0206A13FD28D3F04",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_kai_04",
+        "index": 3,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "E05992443D6682EF",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_kai_04",
+        "index": 4,
+        "npcId": "npc_2001_e2m2_g01_i001",
+        "text": {
+          "id": "3527874F64F8A5CF",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_kai_04",
+        "index": 5,
+        "npcId": "npc_2002_e2m2_g01_i002",
+        "text": {
+          "id": "F667AB916765C496",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_kai_04"
+  },
+  "envTalk_rescued_01": {
+    "envTalkCd": 5.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_rescued_01",
+        "index": 1,
+        "npcId": "npc_0001_NPC_g01_i002",
+        "text": {
+          "id": "63B7760D55F043A3",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_rescued_01",
+        "index": 2,
+        "npcId": "npc_0001_NPC_g01_i003",
+        "text": {
+          "id": "0794291F60F0A36A",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_rescued_01",
+        "index": 3,
+        "npcId": "npc_0001_NPC_g01_i004",
+        "text": {
+          "id": "2EACB3DF71A1349C",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_rescued_01",
+        "index": 4,
+        "npcId": "npc_0001_NPC_g01_i002",
+        "text": {
+          "id": "5F1D3C6E317136E9",
+          "text": ""
+        }
+      },
+      {
+        "audio": "",
+        "duration": 5.0,
+        "envTalkId": "envTalk_rescued_01",
+        "index": 5,
+        "npcId": "npc_0001_NPC_g01_i003",
+        "text": {
+          "id": "7078CF4AB1346598",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_rescued_01"
+  },
+  "envTalk_tracer_01": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_tracer_01",
+        "index": 1,
+        "npcId": "npc_2001_arknight_g01_i001",
+        "text": {
+          "id": "7FF913ED57A06F1C",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_tracer_01"
+  },
+  "envTalk_tracer_02": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_tracer_02",
+        "index": 1,
+        "npcId": "npc_2001_arknight_g01_i001",
+        "text": {
+          "id": "6776820965CB8720",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_tracer_02"
+  },
+  "envTalk_tracer_03": {
+    "envTalkCd": 10.0,
+    "envTalkDataList": [
+      {
+        "audio": "",
+        "duration": 8.0,
+        "envTalkId": "envTalk_tracer_03",
+        "index": 1,
+        "npcId": "npc_2001_arknight_g01_i001",
+        "text": {
+          "id": "2611A3B89E652429",
+          "text": ""
+        }
+      }
+    ],
+    "envTalkId": "envTalk_tracer_03"
+  }
+}

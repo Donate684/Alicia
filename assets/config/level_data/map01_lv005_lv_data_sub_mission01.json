@@ -1,0 +1,19 @@
+{
+  "sceneId": "map01_lv005",
+  "enemies": [],
+  "interactives": [],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

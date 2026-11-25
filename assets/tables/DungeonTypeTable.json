@@ -1,0 +1,12 @@
+{
+  "challenge": {
+    "canReChallenge": false,
+    "dungeonType": "challenge",
+    "onceReward": true
+  },
+  "resource": {
+    "canReChallenge": true,
+    "dungeonType": "resource",
+    "onceReward": false
+  }
+}

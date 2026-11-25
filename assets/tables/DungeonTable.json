@@ -1,0 +1,1776 @@
+{
+  "dung01_challenge01": {
+    "costStamina": 0,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "96CE957EFDE76D2C",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "0763917201332C56",
+      "text": ""
+    },
+    "dungeonId": "dung01_challenge01",
+    "dungeonName": {
+      "id": "1B8D53B3925DC912",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0007_mimicw",
+      "eny_0024_aghornb2",
+      "eny_0021_agmelee"
+    ],
+    "enemyLevels": [
+      60,
+      55,
+      53
+    ],
+    "featureDesc": {
+      "id": "AE36C4FC43776F74",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv003_4",
+    "probRewardItemIds": [
+      "item_diamond",
+      "item_unit_t4_parts_body_02",
+      "item_unit_t4_parts_body_03",
+      "item_unit_t4_suit_05_body_01",
+      "item_unit_t4_suit_01_body_01",
+      "item_unit_t4_suit_10_body_02",
+      "item_unit_t4_suit_08_body_01",
+      "item_unit_t4_suit_04_body_01",
+      "item_unit_t4_parts_hand_02",
+      "item_unit_t4_parts_hand_04",
+      "item_unit_t4_suit_06_hand_01",
+      "item_unit_t4_suit_02_hand_01",
+      "item_unit_t4_suit_10_hand_02",
+      "item_unit_t4_suit_09_hand_01",
+      "item_unit_t4_suit_07_hand_01",
+      "item_unit_t4_parts_edc_01",
+      "item_unit_t4_parts_edc_02",
+      "item_unit_t4_parts_edc_03",
+      "item_unit_t4_suit_05_edc_01",
+      "item_unit_t4_suit_06_edc_02",
+      "item_unit_t4_suit_07_edc_01"
+    ],
+    "rewardId": "reward_dung_challenge01",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "mission_mai_e2m8",
+        "unlockType": "CompleteMission"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "A57D0652C44AEE75",
+      "text": ""
+    }
+  },
+  "dung01_challenge02": {
+    "costStamina": 0,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "979D2D619D72227B",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "8AAE60078206BBA8",
+      "text": ""
+    },
+    "dungeonId": "dung01_challenge02",
+    "dungeonName": {
+      "id": "B9BF329A68414F19",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange"
+    ],
+    "enemyLevels": [
+      53,
+      53,
+      53
+    ],
+    "featureDesc": {
+      "id": "BB21453C6EDF469E",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv005_4",
+    "probRewardItemIds": [
+      "item_diamond",
+      "item_unit_t4_parts_body_02",
+      "item_unit_t4_parts_body_03",
+      "item_unit_t4_suit_05_body_01",
+      "item_unit_t4_suit_01_body_01",
+      "item_unit_t4_suit_10_body_02",
+      "item_unit_t4_suit_08_body_01",
+      "item_unit_t4_suit_04_body_01",
+      "item_unit_t4_parts_hand_02",
+      "item_unit_t4_parts_hand_04",
+      "item_unit_t4_suit_06_hand_01",
+      "item_unit_t4_suit_02_hand_01",
+      "item_unit_t4_suit_10_hand_02",
+      "item_unit_t4_suit_09_hand_01",
+      "item_unit_t4_suit_07_hand_01",
+      "item_unit_t4_parts_edc_01",
+      "item_unit_t4_parts_edc_02",
+      "item_unit_t4_parts_edc_03",
+      "item_unit_t4_suit_05_edc_01",
+      "item_unit_t4_suit_06_edc_02",
+      "item_unit_t4_suit_07_edc_01"
+    ],
+    "rewardId": "reward_dung_challenge02",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "mission_mai_e2m8",
+        "unlockType": "CompleteMission"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "C7B17309E1C83121",
+      "text": ""
+    }
+  },
+  "dung01_challenge03": {
+    "costStamina": 0,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "5F3AF0DDFB46740D",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "F4008BAFDB22B0E1",
+      "text": ""
+    },
+    "dungeonId": "dung01_challenge03",
+    "dungeonName": {
+      "id": "B42F095CDF16B0D2",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0040_ergori",
+      "eny_0042_erhedge"
+    ],
+    "enemyLevels": [
+      65,
+      57
+    ],
+    "featureDesc": {
+      "id": "6FC43A36B8647DD7",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv006_6",
+    "probRewardItemIds": [
+      "item_diamond",
+      "item_unit_t4_parts_body_02",
+      "item_unit_t4_parts_body_03",
+      "item_unit_t4_suit_05_body_01",
+      "item_unit_t4_suit_01_body_01",
+      "item_unit_t4_suit_10_body_02",
+      "item_unit_t4_suit_08_body_01",
+      "item_unit_t4_suit_04_body_01",
+      "item_unit_t4_parts_hand_02",
+      "item_unit_t4_parts_hand_04",
+      "item_unit_t4_suit_06_hand_01",
+      "item_unit_t4_suit_02_hand_01",
+      "item_unit_t4_suit_10_hand_02",
+      "item_unit_t4_suit_09_hand_01",
+      "item_unit_t4_suit_07_hand_01",
+      "item_unit_t4_parts_edc_01",
+      "item_unit_t4_parts_edc_02",
+      "item_unit_t4_parts_edc_03",
+      "item_unit_t4_suit_05_edc_01",
+      "item_unit_t4_suit_06_edc_02",
+      "item_unit_t4_suit_07_edc_01"
+    ],
+    "rewardId": "reward_dung_challenge03",
+    "sceneId": "map01_dg010",
+    "unlockConditions": [
+      {
+        "unlockArg": "mission_mai_e2m8",
+        "unlockType": "CompleteMission"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "8D1AC1ACCD220202",
+      "text": ""
+    }
+  },
+  "dung01_charbreak01": {
+    "costStamina": 20,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "9C46BBAECA5E17F5",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "A427217FD93052D4",
+      "text": ""
+    },
+    "dungeonId": "dung01_charbreak01",
+    "dungeonName": {
+      "id": "E1043F74BC07FBB0",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb"
+    ],
+    "enemyLevels": [
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "featureDesc": {
+      "id": "DDA6F4ECFB6605F4",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv002_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_stageup_20",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_charbreak02": {
+    "costStamina": 30,
+    "difficulty": 2,
+    "difficultyDesc": {
+      "id": "FA9ADB43A52512B6",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "0047891A09BA4579",
+      "text": ""
+    },
+    "dungeonId": "dung01_charbreak02",
+    "dungeonName": {
+      "id": "76A59532DD1A38D6",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb"
+    ],
+    "enemyLevels": [
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "featureDesc": {
+      "id": "C0F0FBA2926445DB",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv002_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_stageup_30",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_charbreak01",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "E87310C2A4351241",
+      "text": ""
+    }
+  },
+  "dung01_charbreak03": {
+    "costStamina": 40,
+    "difficulty": 3,
+    "difficultyDesc": {
+      "id": "1F84BCA427167F1B",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "0DEC9FC7B4E391DC",
+      "text": ""
+    },
+    "dungeonId": "dung01_charbreak03",
+    "dungeonName": {
+      "id": "4F1B3CF631B21731",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb"
+    ],
+    "enemyLevels": [
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    "featureDesc": {
+      "id": "43AB948F249F4FE3",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv002_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_stageup_40",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_charbreak02",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "67AC056299F4E586",
+      "text": ""
+    }
+  },
+  "dung01_charbreak04": {
+    "costStamina": 50,
+    "difficulty": 4,
+    "difficultyDesc": {
+      "id": "B66AE8634E480933",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "FA4593BC8012BB63",
+      "text": ""
+    },
+    "dungeonId": "dung01_charbreak04",
+    "dungeonName": {
+      "id": "69AE0FF5112B25FC",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb"
+    ],
+    "enemyLevels": [
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "featureDesc": {
+      "id": "047FCA4B5145348A",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv006_2",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_stageup_50",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_charbreak03",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "B4A113A767A836C1",
+      "text": ""
+    }
+  },
+  "dung01_embedding": {
+    "costStamina": 50,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "EFF3333BD9361353",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "6A7C5D1B749B9A0C",
+      "text": ""
+    },
+    "dungeonId": "dung01_embedding",
+    "dungeonName": {
+      "id": "E1A12D0756CCD9F4",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0019_lbtough2"
+    ],
+    "enemyLevels": [
+      50
+    ],
+    "featureDesc": {
+      "id": "90B797991F5E3ABB",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv006_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_gem_upgrade",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_exp01": {
+    "costStamina": 20,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "5F918E268A821606",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "4729B90A723F121C",
+      "text": ""
+    },
+    "dungeonId": "dung01_exp01",
+    "dungeonName": {
+      "id": "795AA4F1F1CFE886",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0030_lbmob2",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      15,
+      15
+    ],
+    "featureDesc": {
+      "id": "6A3068F60FE92243",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_exp_20",
+    "sceneId": "map01_dg010",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_exp02": {
+    "costStamina": 30,
+    "difficulty": 2,
+    "difficultyDesc": {
+      "id": "B32EAA72668A14CE",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "037328B94C583FFA",
+      "text": ""
+    },
+    "dungeonId": "dung01_exp02",
+    "dungeonName": {
+      "id": "32B921C134890AD5",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0030_lbmob2",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      25,
+      25
+    ],
+    "featureDesc": {
+      "id": "8DFE5A4D6B014E70",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_exp_30",
+    "sceneId": "map01_dg010",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_exp01",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "4E3B0C7E8CE4BDA8",
+      "text": ""
+    }
+  },
+  "dung01_exp03": {
+    "costStamina": 40,
+    "difficulty": 3,
+    "difficultyDesc": {
+      "id": "66D179A575C97086",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "77B09855A4D6538D",
+      "text": ""
+    },
+    "dungeonId": "dung01_exp03",
+    "dungeonName": {
+      "id": "418E508D187BA3D4",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0030_lbmob2",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      35,
+      35
+    ],
+    "featureDesc": {
+      "id": "639C2E2E204E326F",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_exp_40",
+    "sceneId": "map01_dg010",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_exp02",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "EF7668399B9D53D5",
+      "text": ""
+    }
+  },
+  "dung01_exp04": {
+    "costStamina": 50,
+    "difficulty": 4,
+    "difficultyDesc": {
+      "id": "6D46D7270B69576F",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "7925E94DE83E8324",
+      "text": ""
+    },
+    "dungeonId": "dung01_exp04",
+    "dungeonName": {
+      "id": "D03B1A3F0C75C37E",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0030_lbmob2",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      45,
+      45
+    ],
+    "featureDesc": {
+      "id": "F26C21B72D5DF59A",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv005_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_exp_50",
+    "sceneId": "map01_dg010",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_exp03",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "19B49F0B91CA52C4",
+      "text": ""
+    }
+  },
+  "dung01_gold01": {
+    "costStamina": 20,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "1A7A9230670DCCBD",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "1504F556DCA427E0",
+      "text": ""
+    },
+    "dungeonId": "dung01_gold01",
+    "dungeonName": {
+      "id": "A8BB72BD367B78F8",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0029_lbmob",
+      "eny_0030_lbmob2",
+      "eny_0033_lbhunt",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      15,
+      15,
+      15,
+      15
+    ],
+    "featureDesc": {
+      "id": "10108A051AC86FE1",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv003_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_gold_20",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_gold02": {
+    "costStamina": 30,
+    "difficulty": 2,
+    "difficultyDesc": {
+      "id": "86E798AE76AF56BB",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "1B85A1BAEBB34107",
+      "text": ""
+    },
+    "dungeonId": "dung01_gold02",
+    "dungeonName": {
+      "id": "316BF4855DF25943",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0029_lbmob",
+      "eny_0030_lbmob2",
+      "eny_0033_lbhunt",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "featureDesc": {
+      "id": "031497BC276A34A6",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv003_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_gold_30",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_gold01",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "97EAED673D016421",
+      "text": ""
+    }
+  },
+  "dung01_gold03": {
+    "costStamina": 40,
+    "difficulty": 3,
+    "difficultyDesc": {
+      "id": "A502309D0B452640",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "22C316CBCF3C94C0",
+      "text": ""
+    },
+    "dungeonId": "dung01_gold03",
+    "dungeonName": {
+      "id": "FB5DC72B1AD9F229",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0029_lbmob",
+      "eny_0030_lbmob2",
+      "eny_0033_lbhunt",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "featureDesc": {
+      "id": "22F5D0CBD8A4A0D4",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv003_1",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_gold_40",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_gold02",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "EA05CB428BA0E020",
+      "text": ""
+    }
+  },
+  "dung01_gold04": {
+    "costStamina": 50,
+    "difficulty": 4,
+    "difficultyDesc": {
+      "id": "9B051FE683BEDFEF",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "B895A049C43500C0",
+      "text": ""
+    },
+    "dungeonId": "dung01_gold04",
+    "dungeonName": {
+      "id": "2BEC8D1E5D31598F",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0029_lbmob",
+      "eny_0030_lbmob2",
+      "eny_0033_lbhunt",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      45,
+      45,
+      45,
+      45
+    ],
+    "featureDesc": {
+      "id": "E958AB7922A2E80D",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv006_4",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_gold_50",
+    "sceneId": "map01_dg009",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_gold03",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "C64FF4C45E10A927",
+      "text": ""
+    }
+  },
+  "dung01_puzzle01": {
+    "costStamina": 0,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "C181D28EB001A036",
+      "text": ""
+    },
+    "dungeonId": "dung01_puzzle01",
+    "dungeonName": {
+      "id": "DB587A5007BCD120",
+      "text": ""
+    },
+    "dungeonType": "challenge",
+    "enemyIds": [],
+    "enemyLevels": [],
+    "featureDesc": {
+      "id": "2B63DF546A4E0DCF",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_4",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung01_puzzle01",
+    "sceneId": "map01_dg005",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_puzzle02": {
+    "costStamina": 0,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "AAFB25F307492750",
+      "text": ""
+    },
+    "dungeonId": "dung01_puzzle02",
+    "dungeonName": {
+      "id": "6433ECBE8F123898",
+      "text": ""
+    },
+    "dungeonType": "challenge",
+    "enemyIds": [],
+    "enemyLevels": [],
+    "featureDesc": {
+      "id": "758A08A1C797EDBB",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv003_3",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung01_puzzle02",
+    "sceneId": "map01_dg004",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_puzzle03": {
+    "costStamina": 0,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "021D435C877CFBC4",
+      "text": ""
+    },
+    "dungeonId": "dung01_puzzle03",
+    "dungeonName": {
+      "id": "B109D96312CFF687",
+      "text": ""
+    },
+    "dungeonType": "challenge",
+    "enemyIds": [],
+    "enemyLevels": [],
+    "featureDesc": {
+      "id": "A0D06C924761DD28",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv005_3",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung01_puzzle03",
+    "sceneId": "map01_dg006",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_skill01": {
+    "costStamina": 20,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "93CE324EA937068E",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "0C2D20773C0CB868",
+      "text": ""
+    },
+    "dungeonId": "dung01_skill01",
+    "dungeonName": {
+      "id": "819C0420B44B763E",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0029_lbmob",
+      "eny_0030_lbmob2",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      15,
+      15,
+      15
+    ],
+    "featureDesc": {
+      "id": "FC018402DC48F2B4",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv003_2",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_skillup_20",
+    "sceneId": "map01_dg010",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_skill02": {
+    "costStamina": 30,
+    "difficulty": 2,
+    "difficultyDesc": {
+      "id": "A743B3A0643EC365",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "BF34F0B168DDF652",
+      "text": ""
+    },
+    "dungeonId": "dung01_skill02",
+    "dungeonName": {
+      "id": "CC62B18A2BA6B448",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0029_lbmob",
+      "eny_0030_lbmob2",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      25,
+      25,
+      25
+    ],
+    "featureDesc": {
+      "id": "F0794620E09C722C",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv003_2",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_skillup_30",
+    "sceneId": "map01_dg010",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_skill01",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "291A4B1F015BE215",
+      "text": ""
+    }
+  },
+  "dung01_skill03": {
+    "costStamina": 40,
+    "difficulty": 3,
+    "difficultyDesc": {
+      "id": "B9B161632A29CD7F",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "C312435B2608364E",
+      "text": ""
+    },
+    "dungeonId": "dung01_skill03",
+    "dungeonName": {
+      "id": "873CF8FA05613451",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0029_lbmob",
+      "eny_0030_lbmob2",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      35,
+      35,
+      35
+    ],
+    "featureDesc": {
+      "id": "5227D6AF77AC5CB7",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv003_2",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_skillup_40",
+    "sceneId": "map01_dg010",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_skill02",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "D66531A7F239C23D",
+      "text": ""
+    }
+  },
+  "dung01_skill04": {
+    "costStamina": 50,
+    "difficulty": 4,
+    "difficultyDesc": {
+      "id": "802086641C954F26",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "28FC30F5EAE5D2ED",
+      "text": ""
+    },
+    "dungeonId": "dung01_skill04",
+    "dungeonName": {
+      "id": "014B5303828E188A",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0029_lbmob",
+      "eny_0030_lbmob2",
+      "eny_0034_lbhunt2"
+    ],
+    "enemyLevels": [
+      45,
+      45,
+      45
+    ],
+    "featureDesc": {
+      "id": "756106056CCBB6B9",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv006_5",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_skillup_50",
+    "sceneId": "map01_dg010",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_skill03",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "76AFCB079522EB08",
+      "text": ""
+    }
+  },
+  "dung01_wpbreak01": {
+    "costStamina": 20,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "78EB95BBE99A9C30",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "298FE9C6CAA9CC6F",
+      "text": ""
+    },
+    "dungeonId": "dung01_wpbreak01",
+    "dungeonName": {
+      "id": "7C64131CD36792B2",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb"
+    ],
+    "enemyLevels": [
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "featureDesc": {
+      "id": "9B78670985FE1444",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_3",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_breakthrough_20",
+    "sceneId": "map01_dg011",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_wpbreak02": {
+    "costStamina": 30,
+    "difficulty": 2,
+    "difficultyDesc": {
+      "id": "ACA8FC2126538615",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "D8295667781B9FCF",
+      "text": ""
+    },
+    "dungeonId": "dung01_wpbreak02",
+    "dungeonName": {
+      "id": "67F4986503D71C74",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb"
+    ],
+    "enemyLevels": [
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "featureDesc": {
+      "id": "E632AE7406336B3B",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_3",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_breakthrough_30",
+    "sceneId": "map01_dg011",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_wpbreak01",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "AFCB1A613F692E7C",
+      "text": ""
+    }
+  },
+  "dung01_wpbreak03": {
+    "costStamina": 40,
+    "difficulty": 3,
+    "difficultyDesc": {
+      "id": "6C9B40072F4BE4CF",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "C5DC48261BCA8BBB",
+      "text": ""
+    },
+    "dungeonId": "dung01_wpbreak03",
+    "dungeonName": {
+      "id": "F08CD5132D5D4BC7",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb"
+    ],
+    "enemyLevels": [
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    "featureDesc": {
+      "id": "54B3438DD70384D9",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_3",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_breakthrough_40",
+    "sceneId": "map01_dg011",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_wpbreak02",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "007DEB8CE4A87050",
+      "text": ""
+    }
+  },
+  "dung01_wpbreak04": {
+    "costStamina": 50,
+    "difficulty": 4,
+    "difficultyDesc": {
+      "id": "CC330173388BC9F2",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "71809DE94CCB8EE2",
+      "text": ""
+    },
+    "dungeonId": "dung01_wpbreak04",
+    "dungeonName": {
+      "id": "5726E71992648549",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb"
+    ],
+    "enemyLevels": [
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "featureDesc": {
+      "id": "BC1D680389E0680D",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv006_3",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_breakthrough_50",
+    "sceneId": "map01_dg011",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_wpbreak03",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "4B39019C692E4740",
+      "text": ""
+    }
+  },
+  "dung01_wpexp01": {
+    "costStamina": 20,
+    "difficulty": 1,
+    "difficultyDesc": {
+      "id": "D34778CB0DE4A6F0",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "AC883D58F0C4AD84",
+      "text": ""
+    },
+    "dungeonId": "dung01_wpexp01",
+    "dungeonName": {
+      "id": "74436E9C4797C962",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb",
+      "eny_0027_agscorp",
+      "eny_0039_agcanno_dung01"
+    ],
+    "enemyLevels": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "featureDesc": {
+      "id": "CC2E615191E8DB08",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_2",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_weapon_upgrade_20",
+    "sceneId": "map01_dg011",
+    "unlockConditions": [
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "dung01_wpexp02": {
+    "costStamina": 30,
+    "difficulty": 2,
+    "difficultyDesc": {
+      "id": "135EE54D2628B59E",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "60AE0542E9E34F7A",
+      "text": ""
+    },
+    "dungeonId": "dung01_wpexp02",
+    "dungeonName": {
+      "id": "70D8780800AD3BA3",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb",
+      "eny_0027_agscorp",
+      "eny_0039_agcanno_dung01"
+    ],
+    "enemyLevels": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "featureDesc": {
+      "id": "060411523597DC1A",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_2",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_weapon_upgrade_30",
+    "sceneId": "map01_dg011",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_wpexp01",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "82B8DCF21C5532F9",
+      "text": ""
+    }
+  },
+  "dung01_wpexp03": {
+    "costStamina": 40,
+    "difficulty": 3,
+    "difficultyDesc": {
+      "id": "0F44899E723C33EF",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "E0624F212647B9E4",
+      "text": ""
+    },
+    "dungeonId": "dung01_wpexp03",
+    "dungeonName": {
+      "id": "5CD798A6C1C9F30F",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb",
+      "eny_0027_agscorp",
+      "eny_0039_agcanno_dung01"
+    ],
+    "enemyLevels": [
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    "featureDesc": {
+      "id": "DD6DA1E906A17AEF",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv001_2",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_weapon_upgrade_40",
+    "sceneId": "map01_dg011",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_wpexp02",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "5FE848454582DE9A",
+      "text": ""
+    }
+  },
+  "dung01_wpexp04": {
+    "costStamina": 50,
+    "difficulty": 4,
+    "difficultyDesc": {
+      "id": "0B7F1CD2B9A9BDCE",
+      "text": ""
+    },
+    "dungeonDesc": {
+      "id": "ADA32583307BCAB2",
+      "text": ""
+    },
+    "dungeonId": "dung01_wpexp04",
+    "dungeonName": {
+      "id": "4FF70B35A080CE8C",
+      "text": ""
+    },
+    "dungeonType": "resource",
+    "enemyIds": [
+      "eny_0021_agmelee",
+      "eny_0022_agmelee2",
+      "eny_0025_agrange",
+      "eny_0026_agrange2",
+      "eny_0023_aghornb",
+      "eny_0027_agscorp",
+      "eny_0039_agcanno_dung01"
+    ],
+    "enemyLevels": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "featureDesc": {
+      "id": "0FD8052F73097A93",
+      "text": ""
+    },
+    "markInstId": "dgpoint_lv005_2",
+    "probRewardItemIds": [],
+    "rewardId": "reward_dung_weapon_upgrade_50",
+    "sceneId": "map01_dg011",
+    "unlockConditions": [
+      {
+        "unlockArg": "dung01_wpexp03",
+        "unlockType": "PassDungeon"
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      },
+      {
+        "unlockArg": "",
+        "unlockType": ""
+      }
+    ],
+    "unlockText": {
+      "id": "3AEECBB68C1692C1",
+      "text": ""
+    }
+  }
+}

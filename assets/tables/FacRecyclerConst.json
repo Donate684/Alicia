@@ -1,5 +1,5 @@
 {
-  "recTempStorageLength": 10,
   "recBasicGenerateTime": 1800,
-  "recRoundNeedValue": 100
+  "recRoundNeedValue": 100,
+  "recTempStorageLength": 10
 }

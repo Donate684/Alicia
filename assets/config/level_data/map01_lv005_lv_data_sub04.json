@@ -1,0 +1,1427 @@
+{
+  "sceneId": "map01_lv005",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 60015,
+      "entityType": 32,
+      "entityDataIdKey": "int_interact_bomb_spawner",
+      "defaultHide": false,
+      "position": {
+        "x": 531.800049,
+        "y": 89.247,
+        "z": 274.11
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "cooldown",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1086324736
+              }
+            ]
+          }
+        },
+        {
+          "key": "radius",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1106247680
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60016,
+      "entityType": 32,
+      "entityDataIdKey": "int_interact_bomb_spawner",
+      "defaultHide": false,
+      "position": {
+        "x": 528.050049,
+        "y": 89.237,
+        "z": 271.71
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "cooldown",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1086324736
+              }
+            ]
+          }
+        },
+        {
+          "key": "radius",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1106247680
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60018,
+      "entityType": 32,
+      "entityDataIdKey": "int_interact_bomb_spawner",
+      "defaultHide": false,
+      "position": {
+        "x": 547.9247,
+        "y": 91.99,
+        "z": 302.621368
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 87.84367,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "cooldown",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1086324736
+              }
+            ]
+          }
+        },
+        {
+          "key": "radius",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1106247680
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60022,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_ewire_dynamic",
+      "defaultHide": false,
+      "position": {
+        "x": 544.61,
+        "y": 89.28,
+        "z": 275.64
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60097
+                }
+              ]
+            }
+          }
+        ],
+        "WireModel": [
+          {
+            "key": "path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/int_ewire_dynamic#60022"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60031,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_moon",
+      "defaultHide": false,
+      "position": {
+        "x": 562.310059,
+        "y": 95.384,
+        "z": 296.74
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 316.446625,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60046,
+      "entityType": 32,
+      "entityDataIdKey": "int_edoor_experbase_v1",
+      "defaultHide": false,
+      "position": {
+        "x": 547.930054,
+        "y": 91.98,
+        "z": 289.45
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 52.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60047,
+      "entityType": 32,
+      "entityDataIdKey": "int_edoor_experbase_v1",
+      "defaultHide": false,
+      "position": {
+        "x": 539.5,
+        "y": 91.96,
+        "z": 300.01
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 51.17,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60057,
+      "entityType": 32,
+      "entityDataIdKey": "int_edoor_experbase_v1",
+      "defaultHide": false,
+      "position": {
+        "x": 559.839966,
+        "y": 95.31,
+        "z": 302.87
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 321.5,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60075,
+      "entityType": 32,
+      "entityDataIdKey": "int_interact_bomb_spawner",
+      "defaultHide": false,
+      "position": {
+        "x": 546.1752,
+        "y": 91.9751053,
+        "z": 305.0434
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "cooldown",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1086324736
+              }
+            ]
+          }
+        },
+        {
+          "key": "radius",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1106247680
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60078,
+      "entityType": 32,
+      "entityDataIdKey": "int_interact_bomb_spawner",
+      "defaultHide": false,
+      "position": {
+        "x": 546.060059,
+        "y": 89.241,
+        "z": 277.96
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "cooldown",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1086324736
+              }
+            ]
+          }
+        },
+        {
+          "key": "radius",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1106247680
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60080,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_ewire_dynamic",
+      "defaultHide": false,
+      "position": {
+        "x": 513.791,
+        "y": 89.314,
+        "z": 287.6
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60100
+                }
+              ]
+            }
+          }
+        ],
+        "WireModel": [
+          {
+            "key": "path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/int_ewire_dynamic#60080"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60081,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_ewire_dynamic",
+      "defaultHide": false,
+      "position": {
+        "x": 520.979,
+        "y": 89.3177,
+        "z": 277.365
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60099
+                }
+              ]
+            }
+          }
+        ],
+        "WireModel": [
+          {
+            "key": "path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/int_ewire_dynamic#60081"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60089,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_attacked_auto",
+      "defaultHide": false,
+      "position": {
+        "x": 554.796,
+        "y": 92.06,
+        "z": 294.196
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 318.864441,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "power_generated",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 200
+                }
+              ]
+            }
+          },
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60057
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60090,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_attacked_auto",
+      "defaultHide": false,
+      "position": {
+        "x": 564.550049,
+        "y": 89.28,
+        "z": 275.15
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 233.091125,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.9999999,
+        "y": 1.0,
+        "z": 0.9999999
+      },
+      "properties": [
+        {
+          "key": "count_down",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1076677837
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "power_generated",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 100
+                }
+              ]
+            }
+          },
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60098
+                },
+                {
+                  "valueBit64": 60122
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60091,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_attacked_auto",
+      "defaultHide": false,
+      "position": {
+        "x": 513.53,
+        "y": 89.359,
+        "z": 287.41
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 322.308563,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "count_down",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1082130432
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "power_generated",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 200
+                }
+              ]
+            }
+          },
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60080
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60092,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_attacked_auto",
+      "defaultHide": false,
+      "position": {
+        "x": 526.540039,
+        "y": 97.011,
+        "z": 300.63
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 322.6067,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "power_generated",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 100
+                }
+              ]
+            }
+          },
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60047
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60093,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_attacked_auto",
+      "defaultHide": false,
+      "position": {
+        "x": 520.77,
+        "y": 89.31,
+        "z": 277.64
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 54.2587051,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "count_down",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1082130432
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "power_generated",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 100
+                }
+              ]
+            }
+          },
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60081
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60094,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_attacked_auto",
+      "defaultHide": false,
+      "position": {
+        "x": 562.379,
+        "y": 89.363,
+        "z": 289.808
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 140.439575,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "count_down",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1075838976
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "power_generated",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 100
+                }
+              ]
+            }
+          },
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60022
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60096,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_attacked_auto",
+      "defaultHide": false,
+      "position": {
+        "x": 542.621948,
+        "y": 91.91,
+        "z": 289.682
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.207336,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "power_generated",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 100
+                }
+              ]
+            }
+          },
+          {
+            "key": "connected_node_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 60046
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60097,
+      "entityType": 32,
+      "entityDataIdKey": "int_edoor_experbase_v1",
+      "defaultHide": false,
+      "position": {
+        "x": 545.87,
+        "y": 89.29,
+        "z": 273.8
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 51.17,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60098,
+      "entityType": 32,
+      "entityDataIdKey": "int_edoor_experbase_v1",
+      "defaultHide": false,
+      "position": {
+        "x": 564.420044,
+        "y": 89.4,
+        "z": 281.66
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 141.37,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.9999999,
+        "y": 1.0,
+        "z": 0.9999999
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60099,
+      "entityType": 32,
+      "entityDataIdKey": "int_edoor_experbase_v1",
+      "defaultHide": false,
+      "position": {
+        "x": 532.800049,
+        "y": 89.3,
+        "z": 281.43
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 140.93,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60100,
+      "entityType": 32,
+      "entityDataIdKey": "int_edoor_experbase_v1",
+      "defaultHide": false,
+      "position": {
+        "x": 521.790039,
+        "y": 93.14,
+        "z": 295.37
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 142.45,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60102,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 571.568848,
+        "y": 89.58,
+        "z": 280.543152
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 49.9599953,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60103,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 573.562866,
+        "y": 89.58,
+        "z": 278.2479
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 229.389984,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60104,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 569.7029,
+        "y": 89.58,
+        "z": 282.841461
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 231.23999,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000036,
+        "y": 1.0,
+        "z": 1.00000036
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60108,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 554.2246,
+        "y": 92.3100052,
+        "z": 309.997925
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 140.086426,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.9999997,
+        "y": 1.0,
+        "z": 0.9999997
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60109,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 551.8943,
+        "y": 92.3100052,
+        "z": 307.983368
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.516418,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60110,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 556.4927,
+        "y": 92.3100052,
+        "z": 311.7909
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 321.366425,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60111,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 554.8894,
+        "y": 91.86,
+        "z": 297.077179
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 321.366425,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60112,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 553.474731,
+        "y": 91.86,
+        "z": 292.9082
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 231.966431,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.999999762,
+        "y": 1.0,
+        "z": 0.999999762
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60113,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 552.5884,
+        "y": 91.86,
+        "z": 295.152283
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 140.086426,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.9999997,
+        "y": 1.0,
+        "z": 0.9999997
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60116,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 555.4054,
+        "y": 91.86,
+        "z": 291.6289
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 140.086426,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.9999997,
+        "y": 1.0,
+        "z": 0.9999997
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60117,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 557.7064,
+        "y": 91.86,
+        "z": 293.5538
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 321.366425,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60121,
+      "entityType": 32,
+      "entityDataIdKey": "int_destructible_rock3",
+      "defaultHide": false,
+      "position": {
+        "x": 517.39,
+        "y": 89.6,
+        "z": 292.87
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 231.240021,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60122,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_ewire_dynamic",
+      "defaultHide": false,
+      "position": {
+        "x": 564.378052,
+        "y": 89.28,
+        "z": 275.389
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 273.597229,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [],
+      "componentProperties": {
+        "WireModel": [
+          {
+            "key": "path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/int_ewire_dynamic#60122"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60123,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 564.160034,
+        "y": 89.44,
+        "z": 275.48
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 50.73313,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "ma_gpl_e1m5_01"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 60124,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_high",
+      "defaultHide": false,
+      "position": {
+        "x": 542.532,
+        "y": 91.90096,
+        "z": 286.692
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 76.20448,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_60124"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 60125,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_high",
+      "defaultHide": false,
+      "position": {
+        "x": 519.188,
+        "y": 89.34358,
+        "z": 298.708
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 77.701355,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_60125"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

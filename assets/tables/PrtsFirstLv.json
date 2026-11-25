@@ -1,0 +1,520 @@
+{
+  "book_1": {
+    "categoryId": "literature",
+    "firstLvId": "book_1",
+    "icon": "prts_read_oldBook",
+    "name": {
+      "id": "4246C4AD88CF94A0",
+      "text": ""
+    },
+    "order": 1,
+    "subName": {
+      "id": "F0077AAC5CDB0338",
+      "text": ""
+    }
+  },
+  "book_2": {
+    "categoryId": "literature",
+    "firstLvId": "book_2",
+    "icon": "prts_read_pad",
+    "name": {
+      "id": "279AD34609F99CC6",
+      "text": ""
+    },
+    "order": 3,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "book_3": {
+    "categoryId": "literature",
+    "firstLvId": "book_3",
+    "icon": "prts_read_oldBook",
+    "name": {
+      "id": "6079C3D798623EB7",
+      "text": ""
+    },
+    "order": 4,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "book_magazine": {
+    "categoryId": "literature",
+    "firstLvId": "book_magazine",
+    "icon": "prts_read_news",
+    "name": {
+      "id": "B38E8F92E5ABF13E",
+      "text": ""
+    },
+    "order": 5,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "book_magazine_2": {
+    "categoryId": "literature",
+    "firstLvId": "book_magazine_2",
+    "icon": "prts_read_news",
+    "name": {
+      "id": "042FF5BD8937692C",
+      "text": ""
+    },
+    "order": 6,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "book_magazine_3": {
+    "categoryId": "literature",
+    "firstLvId": "book_magazine_3",
+    "icon": "prts_read_news",
+    "name": {
+      "id": "9CE9C28D756471D7",
+      "text": ""
+    },
+    "order": 7,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "book_test": {
+    "categoryId": "literature",
+    "firstLvId": "book_test",
+    "icon": "prts_read_oldBook",
+    "name": {
+      "id": "A6808083C4607AF1",
+      "text": ""
+    },
+    "order": 2,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_1": {
+    "categoryId": "collection",
+    "firstLvId": "collection_1",
+    "icon": "prts_collection_1",
+    "name": {
+      "id": "CE0060400E4E378D",
+      "text": ""
+    },
+    "order": 1,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_10": {
+    "categoryId": "collection",
+    "firstLvId": "collection_10",
+    "icon": "prts_collection_10",
+    "name": {
+      "id": "E3616830E033AFCB",
+      "text": ""
+    },
+    "order": 10,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_2": {
+    "categoryId": "collection",
+    "firstLvId": "collection_2",
+    "icon": "prts_collection_2",
+    "name": {
+      "id": "7976D3094C7DE59A",
+      "text": ""
+    },
+    "order": 2,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_3": {
+    "categoryId": "collection",
+    "firstLvId": "collection_3",
+    "icon": "prts_collection_3",
+    "name": {
+      "id": "B8D9AD062A774C49",
+      "text": ""
+    },
+    "order": 3,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_4": {
+    "categoryId": "collection",
+    "firstLvId": "collection_4",
+    "icon": "prts_collection_4",
+    "name": {
+      "id": "2F4F9C3EB46C4330",
+      "text": ""
+    },
+    "order": 4,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_5": {
+    "categoryId": "collection",
+    "firstLvId": "collection_5",
+    "icon": "prts_collection_5",
+    "name": {
+      "id": "EB4FBEC467CD6751",
+      "text": ""
+    },
+    "order": 5,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_6": {
+    "categoryId": "collection",
+    "firstLvId": "collection_6",
+    "icon": "prts_collection_6",
+    "name": {
+      "id": "F9E0D05D04DDA5C2",
+      "text": ""
+    },
+    "order": 6,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_7": {
+    "categoryId": "collection",
+    "firstLvId": "collection_7",
+    "icon": "prts_collection_7",
+    "name": {
+      "id": "87678486AF3FCC4A",
+      "text": ""
+    },
+    "order": 7,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_8": {
+    "categoryId": "collection",
+    "firstLvId": "collection_8",
+    "icon": "prts_collection_8",
+    "name": {
+      "id": "6047FE6B9C694551",
+      "text": ""
+    },
+    "order": 8,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "collection_9": {
+    "categoryId": "collection",
+    "firstLvId": "collection_9",
+    "icon": "prts_collection_9",
+    "name": {
+      "id": "9ECD65F626CB868A",
+      "text": ""
+    },
+    "order": 9,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "doc_endField": {
+    "categoryId": "",
+    "firstLvId": "doc_endField",
+    "icon": "prts_archive_Endfiled",
+    "name": {
+      "id": "BBB515CDC61AB3DD",
+      "text": ""
+    },
+    "order": 2,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "doc_news": {
+    "categoryId": "",
+    "firstLvId": "doc_news",
+    "icon": "prts_archive_universal",
+    "name": {
+      "id": "F28FCEF2475CAAE7",
+      "text": ""
+    },
+    "order": 5,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "doc_organization": {
+    "categoryId": "",
+    "firstLvId": "doc_organization",
+    "icon": "prts_archive_universal",
+    "name": {
+      "id": "43EFB5DD08C5E4E6",
+      "text": ""
+    },
+    "order": 3,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "doc_rhodesIsland": {
+    "categoryId": "",
+    "firstLvId": "doc_rhodesIsland",
+    "icon": "prts_read_document",
+    "name": {
+      "id": "EE84BDD9C0DB0B52",
+      "text": ""
+    },
+    "order": 4,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "doc_talos": {
+    "categoryId": "",
+    "firstLvId": "doc_talos",
+    "icon": "prts_archive_affairs",
+    "name": {
+      "id": "5810E10032C8C695",
+      "text": ""
+    },
+    "order": 1,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "media": {
+    "categoryId": "",
+    "firstLvId": "media",
+    "icon": "prts_listen_phonecall",
+    "name": {
+      "id": "72A73E1F8067B716",
+      "text": ""
+    },
+    "order": 1,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_1": {
+    "categoryId": "message",
+    "firstLvId": "message_1",
+    "icon": "prts_read_note",
+    "name": {
+      "id": "6EB0FE347CEB2E4D",
+      "text": ""
+    },
+    "order": 2,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_10": {
+    "categoryId": "message",
+    "firstLvId": "message_10",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "D1E8AD5D22F77980",
+      "text": ""
+    },
+    "order": 10,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_11": {
+    "categoryId": "message",
+    "firstLvId": "message_11",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "CBAB2D0817C7F51F",
+      "text": ""
+    },
+    "order": 11,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_12": {
+    "categoryId": "message",
+    "firstLvId": "message_12",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "D9C207F10C96CBF2",
+      "text": ""
+    },
+    "order": 12,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_13": {
+    "categoryId": "message",
+    "firstLvId": "message_13",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "FC45919FE4B4A056",
+      "text": ""
+    },
+    "order": 13,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_2": {
+    "categoryId": "message",
+    "firstLvId": "message_2",
+    "icon": "prts_read_note",
+    "name": {
+      "id": "B059043C1F5BFF56",
+      "text": ""
+    },
+    "order": 3,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_3": {
+    "categoryId": "message",
+    "firstLvId": "message_3",
+    "icon": "prts_read_note",
+    "name": {
+      "id": "CAB6A30E705E3CE6",
+      "text": ""
+    },
+    "order": 4,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_4": {
+    "categoryId": "message",
+    "firstLvId": "message_4",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "51264E4551F477B9",
+      "text": ""
+    },
+    "order": 4,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_5": {
+    "categoryId": "message",
+    "firstLvId": "message_5",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "FD194A5825F91928",
+      "text": ""
+    },
+    "order": 5,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_6": {
+    "categoryId": "message",
+    "firstLvId": "message_6",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "C80730DE40B8612A",
+      "text": ""
+    },
+    "order": 6,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_7": {
+    "categoryId": "message",
+    "firstLvId": "message_7",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "8264D9CC257A5E11",
+      "text": ""
+    },
+    "order": 7,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_8": {
+    "categoryId": "message",
+    "firstLvId": "message_8",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "180F8E453E240546",
+      "text": ""
+    },
+    "order": 8,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_9": {
+    "categoryId": "message",
+    "firstLvId": "message_9",
+    "icon": "prts_read_notebook",
+    "name": {
+      "id": "4337C6C387F3A72B",
+      "text": ""
+    },
+    "order": 9,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "message_e1m3": {
+    "categoryId": "message",
+    "firstLvId": "message_e1m3",
+    "icon": "prts_read_note",
+    "name": {
+      "id": "FBCBEC727D7A5821",
+      "text": ""
+    },
+    "order": 1,
+    "subName": {
+      "id": "",
+      "text": ""
+    }
+  }
+}

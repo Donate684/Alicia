@@ -1,0 +1,14 @@
+{
+  "cinematicUIShowTime": 5.0,
+  "dialogBlackScreenTime": 0.5,
+  "dialogByeIconType": 7,
+  "dialogNpcTurnToPlayerMinAngle": 20.0,
+  "dialogTrunkAudioWaitTime": 0.699999988079071,
+  "dialogTrunkDisableTime": 1.0,
+  "dialogTrunkMaxDuration": 25.0,
+  "dialogTrunkNormalDuration": 7.0,
+  "envTalkTriggerDistance": 5.0,
+  "radioAudioWaitTime": 0.5,
+  "radioMaxWaitTime": 15.0,
+  "radioMinWaitTime": 5.0
+}

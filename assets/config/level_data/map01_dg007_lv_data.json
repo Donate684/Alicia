@@ -1,0 +1,2534 @@
+{
+  "sceneId": "map01_dg007",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 61,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_moon",
+      "defaultHide": false,
+      "position": {
+        "x": -12.3157444,
+        "y": 96.0545044,
+        "z": -43.2153625
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_vertical",
+      "defaultHide": false,
+      "position": {
+        "x": 23.4281864,
+        "y": 93.80573,
+        "z": -41.7449074
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1101004800
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 30,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_vertical",
+      "defaultHide": false,
+      "position": {
+        "x": -33.86632,
+        "y": 90.03178,
+        "z": 19.4557419
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1106247680
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 64,
+      "entityType": 32,
+      "entityDataIdKey": "int_attacked_WaveCore_test_1",
+      "defaultHide": false,
+      "position": {
+        "x": -31.8191452,
+        "y": 104.584923,
+        "z": 8.564935
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "OK_3"
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_on",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 35,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_vertical",
+      "defaultHide": false,
+      "position": {
+        "x": -11.7498245,
+        "y": 97.79,
+        "z": -68.43681
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1092616192
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 65,
+      "entityType": 32,
+      "entityDataIdKey": "int_attacked_WaveCore_test_1",
+      "defaultHide": false,
+      "position": {
+        "x": 7.59,
+        "y": 102.277145,
+        "z": -68.84
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "OK_2"
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_on",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": -16.79,
+        "y": 121.76,
+        "z": 11.93
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -1048161812
+              },
+              {
+                "valueBit64": 1123255583
+              },
+              {
+                "valueBit64": 1094639944
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 54,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": -42.9,
+        "y": 100.01,
+        "z": -20.51
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -1037875282
+              },
+              {
+                "valueBit64": 1120404767
+              },
+              {
+                "valueBit64": -1046211461
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 46,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": 22.89,
+        "y": 99.09,
+        "z": 5.49
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1102519992
+              },
+              {
+                "valueBit64": 1120284180
+              },
+              {
+                "valueBit64": 1085255188
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 68,
+      "entityType": 32,
+      "entityDataIdKey": "int_lifter_2f_18m",
+      "defaultHide": false,
+      "position": {
+        "x": 0.0,
+        "y": 100.24,
+        "z": 11.07
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "current_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "position_list",
+          "value": {
+            "type": 12,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 1120434913
+              },
+              {
+                "valueBit64": 1093738168
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 1122664448
+              },
+              {
+                "valueBit64": 1093738168
+              }
+            ]
+          }
+        },
+        {
+          "key": "available_list",
+          "value": {
+            "type": 4,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 45,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": -34.8,
+        "y": 121.44,
+        "z": -9.66
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -1039453389
+              },
+              {
+                "valueBit64": 1123213640
+              },
+              {
+                "valueBit64": -1055223972
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 15,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_high",
+      "defaultHide": false,
+      "position": {
+        "x": 0.69,
+        "y": 98.79,
+        "z": -13.74
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 63,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": 0.63,
+        "y": 106.23,
+        "z": -13.57
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1059145646
+              },
+              {
+                "valueBit64": 1121220035
+              },
+              {
+                "valueBit64": -1051124040
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 52,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": -33.33,
+        "y": 100.01,
+        "z": -34.89
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -1039838740
+              },
+              {
+                "valueBit64": 1120404767
+              },
+              {
+                "valueBit64": -1039429796
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 33,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_vertical",
+      "defaultHide": false,
+      "position": {
+        "x": -32.68,
+        "y": 96.22,
+        "z": -46.85
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1092616192
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 58,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": -21.04,
+        "y": 98.11,
+        "z": -61.09
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -1045933588
+              },
+              {
+                "valueBit64": 1120155730
+              },
+              {
+                "valueBit64": -1032561623
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 48,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": 29.66,
+        "y": 105.37,
+        "z": -45.92
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1106069422
+              },
+              {
+                "valueBit64": 1121107313
+              },
+              {
+                "valueBit64": -1036538348
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 31,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_vertical",
+      "defaultHide": false,
+      "position": {
+        "x": 38.0970039,
+        "y": 93.80573,
+        "z": -44.2711563
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1101004800
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 47,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": 29.85,
+        "y": 99.5,
+        "z": -22.09
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1106169037
+              },
+              {
+                "valueBit64": 1120337920
+              },
+              {
+                "valueBit64": -1045383086
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 39,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_moon",
+      "defaultHide": false,
+      "position": {
+        "x": 23.0862865,
+        "y": 93.54472,
+        "z": -50.9429436
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 51,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_trigger",
+      "defaultHide": false,
+      "position": {
+        "x": 2.1,
+        "y": 69.3,
+        "z": -16.8
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1128792064
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1128792064
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 56,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": 3.45,
+        "y": 105.64,
+        "z": 6.35
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 33.2527466,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1079823565
+              },
+              {
+                "valueBit64": 1121142702
+              },
+              {
+                "valueBit64": 1087058739
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 41,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_vertical",
+      "defaultHide": false,
+      "position": {
+        "x": -33.95209,
+        "y": 120.983009,
+        "z": -22.65522
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1090519040
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 36,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_vertical",
+      "defaultHide": false,
+      "position": {
+        "x": 3.1,
+        "y": 97.82764,
+        "z": -54.15
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1092616192
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 43,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": -34.25,
+        "y": 120.983009,
+        "z": -57.67
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -1039597568
+              },
+              {
+                "valueBit64": 1123153741
+              },
+              {
+                "valueBit64": -1033458156
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 66,
+      "entityType": 32,
+      "entityDataIdKey": "int_attacked_WaveCore_test_1",
+      "defaultHide": false,
+      "position": {
+        "x": -44.12,
+        "y": 97.1443939,
+        "z": -49.75
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "OK_1"
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_on",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 57,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": 0.82,
+        "y": 113.57,
+        "z": -60.88
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1062333317
+              },
+              {
+                "valueBit64": 1122182103
+              },
+              {
+                "valueBit64": -1032616673
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 49,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": -25.85,
+        "y": 96.75,
+        "z": -46.7
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -1043411763
+              },
+              {
+                "valueBit64": 1119977472
+              },
+              {
+                "valueBit64": -1036333875
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 55,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": -13.28,
+        "y": 101.01,
+        "z": 11.07
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -1051428127
+              },
+              {
+                "valueBit64": 1120535839
+              },
+              {
+                "valueBit64": 1093738168
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 44,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_point",
+      "defaultHide": false,
+      "position": {
+        "x": -34.56,
+        "y": 120.983009,
+        "z": -26.92
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -1039516303
+              },
+              {
+                "valueBit64": 1123153741
+              },
+              {
+                "valueBit64": -1042850775
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 42
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 62,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_trigger",
+      "defaultHide": false,
+      "position": {
+        "x": -30.9,
+        "y": 115.8,
+        "z": -31.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1109393408
+                },
+                {
+                  "valueBit64": 1084227584
+                },
+                {
+                  "valueBit64": 1125515264
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 42,
+      "belongLevelScriptId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_save_group",
+      "defaultHide": false,
+      "position": {
+        "x": 0.9548874,
+        "y": 112.492165,
+        "z": -25.51043
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [
+    {
+      "scriptId": 1,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[{\"key\":\"saveGroupId\",\"value\":{\"type\":13,\"valueArray\":[{\"valueBit64\":42,\"valueString\":\"\"}]}},{\"key\":\"OKsign\",\"value\":{\"type\":3,\"valueArray\":[{\"valueBit64\":0,\"valueString\":\"\"}]}}]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnLeaderEnterTrigger, Gameplay.Beyond\",\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":51}},\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnCustomEvent, Gameplay.Beyond\",\"_eventKey\":{\"paramSource\":0,\"constValue\":\"a\"},\"_nextID\":2,\"_ID\":6},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnLeaderEnterTrigger, Gameplay.Beyond\",\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":51}},\"_nextID\":9,\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":16,\"_ID\":15},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnBBVariableChanged, Gameplay.Beyond\",\"_key\":{\"paramSource\":0,\"constValue\":\"OKsign\"},\"_value\":{\"paramTarget\":0,\"path\":\"$23@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$23@_oldValue\"},\"_triggerTarget\":0,\"_nextID\":25,\"_ID\":23},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnCustomEvent, Gameplay.Beyond\",\"_eventKey\":{\"paramSource\":0,\"constValue\":\"OK_1\"},\"_nextID\":18,\"_ID\":33},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnCustomEvent, Gameplay.Beyond\",\"_eventKey\":{\"paramSource\":0,\"constValue\":\"OK_3\"},\"_nextID\":22,\"_ID\":34},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnCustomEvent, Gameplay.Beyond\",\"_eventKey\":{\"paramSource\":0,\"constValue\":\"OK_1\"},\"_nextID\":20,\"_ID\":35}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"\"},\"_duration\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":2,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.5},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.5},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":0.0},\"_waitHide\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":3,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":0.5},\"_nextID\":4,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.TeleportToPosition, Gameplay.Beyond\",\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_position\":{\"paramSource\":-1,\"constValue\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"path\":\"_result\",\"idRef\":5},\"_eulerAngles\":{\"paramSource\":-1,\"constValue\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"path\":\"_result\",\"idRef\":7},\"_nextID\":-1,\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"\"},\"_duration\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":10,\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.5},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.5},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":0.0},\"_waitHide\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":0.5},\"_nextID\":12,\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.TeleportToPosition, Gameplay.Beyond\",\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_position\":{\"paramSource\":-1,\"constValue\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"path\":\"_result\",\"idRef\":13},\"_eulerAngles\":{\"paramSource\":-1,\"constValue\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"path\":\"_result\",\"idRef\":14},\"_nextID\":-1,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.PlayEffectOnTarget, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":63}},\"_effectKey\":{\"paramSource\":0,\"constValue\":\"P_char_energy_ball_01_Test\"},\"_mountPoint\":{\"paramSource\":0,\"constValue\":null},\"_effectSaveId\":{\"paramTarget\":0,\"path\":\"$16@_effectSaveId\"},\"_nextID\":-1,\"_ID\":16},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":true,\"path\":\"_result\",\"idRef\":24},\"_onTrueID\":26,\"_onFalseID\":27,\"_nextID\":-1,\"_ID\":25},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"\"},\"_duration\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":-1,\"_ID\":26},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":true,\"path\":\"_result\",\"idRef\":31},\"_onTrueID\":28,\"_onFalseID\":29,\"_nextID\":-1,\"_ID\":27},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"\"},\"_duration\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":-1,\"_ID\":28},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":true,\"path\":\"_result\",\"idRef\":32},\"_onTrueID\":30,\"_onFalseID\":0,\"_nextID\":-1,\"_ID\":29},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"\"},\"_duration\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":-1,\"_ID\":30},{\"$type\":\"Beyond.Gameplay.Actions.BlackboardSetInt, Gameplay.Beyond\",\"_key\":{\"paramSource\":1,\"constValue\":0,\"path\":\"OKsign\"},\"_value\":{\"paramSource\":-1,\"constValue\":0,\"path\":\"_result\",\"idRef\":17},\"_nextID\":-1,\"_ID\":18},{\"$type\":\"Beyond.Gameplay.Actions.BlackboardSetInt, Gameplay.Beyond\",\"_key\":{\"paramSource\":1,\"constValue\":0,\"path\":\"OKsign\"},\"_value\":{\"paramSource\":-1,\"constValue\":0,\"path\":\"_result\",\"idRef\":21},\"_nextID\":-1,\"_ID\":22},{\"$type\":\"Beyond.Gameplay.Actions.BlackboardSetInt, Gameplay.Beyond\",\"_key\":{\"paramSource\":1,\"constValue\":0,\"path\":\"OKsign\"},\"_value\":{\"paramSource\":-1,\"constValue\":0,\"path\":\"_result\",\"idRef\":19},\"_nextID\":-1,\"_ID\":20}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.GetTargetPropertyVector3, Gameplay.Beyond\",\"_target\":{\"paramSource\":1,\"constValue\":{\"logicId\":0},\"path\":\"saveGroupId\"},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"position\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.GetTargetPropertyVector3, Gameplay.Beyond\",\"_target\":{\"paramSource\":1,\"constValue\":{\"logicId\":0},\"path\":\"saveGroupId\"},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"rotation\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.GetTargetPropertyVector3, Gameplay.Beyond\",\"_target\":{\"paramSource\":1,\"constValue\":{\"logicId\":0},\"path\":\"saveGroupId\"},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"position\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_ID\":13},{\"$type\":\"Beyond.Gameplay.Actions.GetTargetPropertyVector3, Gameplay.Beyond\",\"_target\":{\"paramSource\":1,\"constValue\":{\"logicId\":0},\"path\":\"saveGroupId\"},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"rotation\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_ID\":14},{\"$type\":\"Beyond.Gameplay.Actions.IntCompare, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":3},\"_valueA\":{\"paramSource\":1,\"constValue\":0,\"path\":\"$23@_value\"},\"_valueB\":{\"paramSource\":0,\"constValue\":3},\"_ID\":24},{\"$type\":\"Beyond.Gameplay.Actions.IntCompare, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":3},\"_valueA\":{\"paramSource\":1,\"constValue\":0,\"path\":\"$23@_value\"},\"_valueB\":{\"paramSource\":0,\"constValue\":2},\"_ID\":31},{\"$type\":\"Beyond.Gameplay.Actions.IntCompare, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":3},\"_valueA\":{\"paramSource\":1,\"constValue\":0,\"path\":\"$23@_value\"},\"_valueB\":{\"paramSource\":0,\"constValue\":1},\"_ID\":32},{\"$type\":\"Beyond.Gameplay.Actions.IntGetterPlus, Gameplay.Beyond\",\"_valueA\":{\"paramSource\":0,\"constValue\":1},\"_valueB\":{\"paramSource\":1,\"constValue\":0,\"path\":\"OKsign\"},\"_ID\":17},{\"$type\":\"Beyond.Gameplay.Actions.IntGetterPlus, Gameplay.Beyond\",\"_valueA\":{\"paramSource\":0,\"constValue\":1},\"_valueB\":{\"paramSource\":1,\"constValue\":0,\"path\":\"OKsign\"},\"_ID\":21},{\"$type\":\"Beyond.Gameplay.Actions.IntGetterPlus, Gameplay.Beyond\",\"_valueA\":{\"paramSource\":0,\"constValue\":1},\"_valueB\":{\"paramSource\":1,\"constValue\":0,\"path\":\"OKsign\"},\"_ID\":19}]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 15.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 0.69,
+            "y": 98.79,
+            "z": -13.74
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 23.4281864,
+            "y": 93.80573,
+            "z": -41.7449074
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -33.86632,
+            "y": 90.03178,
+            "z": 19.4557419
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 38.0970039,
+            "y": 93.80573,
+            "z": -44.2711563
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -32.68,
+            "y": 96.22,
+            "z": -46.85
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 3.1,
+            "y": 97.82764,
+            "z": -54.15
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -33.95209,
+            "y": 120.983009,
+            "z": -22.65522
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 23.0862865,
+            "y": 93.54472,
+            "z": -50.9429436
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -12.3157444,
+            "y": 96.0545044,
+            "z": -43.2153625
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -11.7498245,
+            "y": 97.79,
+            "z": -68.43681
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 0.9548874,
+            "y": 112.492165,
+            "z": -25.51043
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -34.25,
+            "y": 120.983009,
+            "z": -57.67
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -34.56,
+            "y": 120.983009,
+            "z": -26.92
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -34.8,
+            "y": 121.44,
+            "z": -9.66
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -16.79,
+            "y": 121.76,
+            "z": 11.93
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 22.89,
+            "y": 99.09,
+            "z": 5.49
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 29.85,
+            "y": 99.5,
+            "z": -22.09
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 29.66,
+            "y": 105.37,
+            "z": -45.92
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -25.85,
+            "y": 96.75,
+            "z": -46.7
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -33.33,
+            "y": 100.01,
+            "z": -34.89
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -42.9,
+            "y": 100.01,
+            "z": -20.51
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -13.28,
+            "y": 101.01,
+            "z": 11.07
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 3.45,
+            "y": 105.64,
+            "z": 6.35
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 0.82,
+            "y": 113.57,
+            "z": -60.88
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -21.04,
+            "y": 98.11,
+            "z": -61.09
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 2.1,
+            "y": 69.3,
+            "z": -16.8
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 0.63,
+            "y": 106.23,
+            "z": -13.57
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": -30.9,
+            "y": 115.8,
+            "z": -31.5
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        }
+      ],
+      "startShapeList": [],
+      "properties": []
+    }
+  ],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

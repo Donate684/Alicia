@@ -1,0 +1,67 @@
+{
+  "sceneId": "map01_lv006",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 50000,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_volume",
+      "defaultHide": false,
+      "position": {
+        "x": 699.88,
+        "y": 67.65,
+        "z": 150.14
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [
+    {
+      "scriptId": 50000,
+      "managedByServer": true,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptEnd, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":6,\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnLeaderEnterTrigger, Gameplay.Beyond\",\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":20581}},\"_nextID\":8,\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnLeaderEnterTrigger, Gameplay.Beyond\",\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":20939}},\"_nextID\":17,\"_ID\":16},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnLeaderEnterTrigger, Gameplay.Beyond\",\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":20957}},\"_nextID\":-1,\"_ID\":34},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond\",\"_questId\":{\"paramTarget\":0,\"path\":\"$36@_questId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$36@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$36@_newState\"},\"_nextID\":-1,\"_ID\":36}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"启用脚本StartPart_LevelScript #20019；并进行初始化\"},\"_duration\":{\"paramSource\":0,\"constValue\":3.0},\"_nextID\":2,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"一段悠扬慢节奏的音乐\"},\"_duration\":{\"paramSource\":0,\"constValue\":30.0},\"_nextID\":3,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.ShowEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":20939}},\"_sceneId\":{\"paramSource\":2,\"path\":\"current_scene_id\"},\"_nextID\":4,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.ShowEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":20581}},\"_sceneId\":{\"paramSource\":2,\"path\":\"current_scene_id\"},\"_nextID\":-1,\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"关闭脚本StartPart_LevelScript #20019；\"},\"_duration\":{\"paramSource\":0,\"constValue\":-1.0},\"_nextID\":-1,\"_ID\":6},{\"$type\":\"Beyond.Gameplay.Actions.PlayRadio, Gameplay.Beyond\",\"_radioId\":{\"paramSource\":0,\"constValue\":\"radio_e1m5q1_2\"},\"_nextID\":9,\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":3.0},\"_nextID\":10,\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"展示006 Vista，并进入对话\"},\"_duration\":{\"paramSource\":0,\"constValue\":3.0},\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.BlendIntoCameraNoReturn, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":20936}},\"_blendTime\":{\"paramSource\":0,\"constValue\":3.0},\"_nextID\":12,\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.StartDialogAction, Gameplay.Beyond\",\"_shouldWaitForFinish\":{\"paramSource\":0,\"constValue\":true},\"_dialogId\":{\"paramSource\":0,\"constValue\":\"dlg_test\"},\"_nextID\":13,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":1.0},\"_nextID\":14,\"_ID\":13},{\"$type\":\"Beyond.Gameplay.Actions.BlendOutFromCamera, Gameplay.Beyond\",\"_blendTime\":{\"paramSource\":0,\"constValue\":1.0},\"_nextID\":15,\"_ID\":14},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":20581}},\"_sceneId\":{\"paramSource\":2,\"path\":\"current_scene_id\"},\"_nextID\":-1,\"_ID\":15},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"【播放Dialogue占位】\"},\"_duration\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":18,\"_ID\":17},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":19,\"_ID\":18},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.5},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.5},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":0.5},\"_nextID\":20,\"_ID\":19},{\"$type\":\"Beyond.Gameplay.Actions.PlayRadio, Gameplay.Beyond\",\"_radioId\":{\"paramSource\":0,\"constValue\":\"radio_e2m5q1_01\"},\"_nextID\":21,\"_ID\":20},{\"$type\":\"Beyond.Gameplay.Actions.BlendToCamera, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":20954}},\"_blendTime\":{\"paramSource\":0,\"constValue\":5.0},\"_durationTime\":{\"paramSource\":0,\"constValue\":1.0},\"_nextID\":22,\"_ID\":21},{\"$type\":\"Beyond.Gameplay.Actions.SetCharacterGait, Gameplay.Beyond\",\"_character\":{\"paramSource\":-1,\"path\":\"_result\",\"idRef\":31},\"_gait\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":23,\"_ID\":22},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":10.0},\"_nextID\":24,\"_ID\":23},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast_DevOnly, Gameplay.Beyond\",\"_info\":{\"paramSource\":0,\"constValue\":\"Dialogue结束\"},\"_duration\":{\"paramSource\":0,\"constValue\":-1.0},\"_nextID\":25,\"_ID\":24},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.5},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.5},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":0.5},\"_nextID\":26,\"_ID\":25},{\"$type\":\"Beyond.Gameplay.Actions.RestoreCharacterGait, Gameplay.Beyond\",\"_character\":{\"paramSource\":-1,\"path\":\"_result\",\"idRef\":32},\"_nextID\":27,\"_ID\":26},{\"$type\":\"Beyond.Gameplay.Actions.PlayRadio, Gameplay.Beyond\",\"_radioId\":{\"paramSource\":0,\"constValue\":\"radio_e2m5q2_01\"},\"_nextID\":28,\"_ID\":27},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":20939}},\"_sceneId\":{\"paramSource\":2,\"path\":\"current_scene_id\"},\"_nextID\":-1,\"_ID\":28}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.GetMainCharacter, Gameplay.Beyond\",\"_ID\":31},{\"$type\":\"Beyond.Gameplay.Actions.GetMainCharacter, Gameplay.Beyond\",\"_ID\":32}]}}",
+      "triggerShape": 0,
+      "triggerCenter": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "triggerEulerAngles": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "triggerSize": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "triggerRadius": 0.0,
+      "autoEnable": true
+    }
+  ],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoint": [],
+  "splines": [],
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

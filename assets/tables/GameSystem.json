@@ -1,0 +1,112 @@
+{
+  "gameSystemConfigTable": {
+    "system_char_formation": {
+      "systemDesc": {
+        "id": "B1E1FF95DEFFC97E",
+        "text": ""
+      },
+      "systemIcon": "btn_formation",
+      "systemId": "system_char_formation",
+      "systemName": {
+        "id": "D501DA6A900FB401",
+        "text": ""
+      }
+    },
+    "system_character": {
+      "systemDesc": {
+        "id": "F0B6536071DB811A",
+        "text": ""
+      },
+      "systemIcon": "btn_character",
+      "systemId": "system_character",
+      "systemName": {
+        "id": "300A882F5B39FDE2",
+        "text": ""
+      }
+    },
+    "system_employee": {
+      "systemDesc": {
+        "id": "5DCA92D2FBDC0203",
+        "text": ""
+      },
+      "systemIcon": "btn_employee",
+      "systemId": "system_employee",
+      "systemName": {
+        "id": "1609DB8597ED4CE9",
+        "text": ""
+      }
+    },
+    "system_hub_data": {
+      "systemDesc": {
+        "id": "523EC2179C174E24",
+        "text": ""
+      },
+      "systemIcon": "btn_hubdata",
+      "systemId": "system_hub_data",
+      "systemName": {
+        "id": "5A2A681EC6BFD9D8",
+        "text": ""
+      }
+    },
+    "system_inventory": {
+      "systemDesc": {
+        "id": "0D679BC496908D62",
+        "text": ""
+      },
+      "systemIcon": "btn_backpack",
+      "systemId": "system_inventory",
+      "systemName": {
+        "id": "C13B55DFCE74036B",
+        "text": ""
+      }
+    },
+    "system_mission": {
+      "systemDesc": {
+        "id": "343E80B450EC5045",
+        "text": ""
+      },
+      "systemIcon": "btn_mission",
+      "systemId": "system_mission",
+      "systemName": {
+        "id": "048A7FCB1AB85C71",
+        "text": ""
+      }
+    },
+    "system_tech_tree": {
+      "systemDesc": {
+        "id": "23166C3D56276963",
+        "text": ""
+      },
+      "systemIcon": "btn_techtree",
+      "systemId": "system_tech_tree",
+      "systemName": {
+        "id": "1895E3E69DBBCA04",
+        "text": ""
+      }
+    },
+    "system_valuable_depot": {
+      "systemDesc": {
+        "id": "C6835F8EBAA17BF9",
+        "text": ""
+      },
+      "systemIcon": "btn_valuabledepot",
+      "systemId": "system_valuable_depot",
+      "systemName": {
+        "id": "D4FB552896D8A3FE",
+        "text": ""
+      }
+    },
+    "system_wiki": {
+      "systemDesc": {
+        "id": "7BF09B8ADC9D8632",
+        "text": ""
+      },
+      "systemIcon": "btn_wiki",
+      "systemId": "system_wiki",
+      "systemName": {
+        "id": "BC9DA20479CF6BEA",
+        "text": ""
+      }
+    }
+  }
+}

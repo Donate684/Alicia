@@ -1,0 +1,6368 @@
+{
+  "sceneId": "map01_lv005",
+  "enemies": [
+    {
+      "levelLogicId": 40016,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 700.9651,
+        "y": 130.060791,
+        "z": 428.166748
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 145.234924,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 1,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40017,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 699.2803,
+        "y": 130.060791,
+        "z": 426.405029
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 122.988632,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40018,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0035_lbhunt3",
+      "defaultHide": false,
+      "position": {
+        "x": 691.5305,
+        "y": 130.060791,
+        "z": 417.3651
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 224.78981,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40038,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 719.957153,
+        "y": 130.0718,
+        "z": 439.959961
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 187.613571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40040,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 721.6626,
+        "y": 130.47934,
+        "z": 433.889282
+      },
+      "rotation": {
+        "x": 357.543579,
+        "y": 33.8173637,
+        "z": 0.5751476
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40041,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 723.5469,
+        "y": 130.47934,
+        "z": 435.6327
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40061,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 693.4597,
+        "y": 130.060791,
+        "z": 415.557373
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 256.196045,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 1,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40063,
+      "belongLevelScriptId": 40000,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0018_lbtough_quest01",
+      "defaultHide": false,
+      "position": {
+        "x": 693.0574,
+        "y": 130.092346,
+        "z": 485.678284
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 17.5242767,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "EnemyInfiniteSight",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40087,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 691.0405,
+        "y": 130.120071,
+        "z": 409.486816
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 327.3187,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40154,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 676.324,
+        "y": 116.554764,
+        "z": 470.572876
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 315.199951,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 2,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": -2.958496,
+              "y": -0.105270386,
+              "z": 2.44485474
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 1,
+                "duration": 2.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40157,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 673.676,
+        "y": 116.554764,
+        "z": 469.5963
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 315.199951,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 2,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": -2.2789917,
+              "y": -0.105270386,
+              "z": 2.46698
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 1,
+                "duration": 2.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40158,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0031_lbmob3",
+      "defaultHide": false,
+      "position": {
+        "x": 673.1542,
+        "y": 116.554764,
+        "z": 466.7633
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 315.199951,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 1,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": -2.52801514,
+              "y": -0.105270386,
+              "z": 2.671814
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 1,
+                "duration": 2.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40202,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0021_agmelee",
+      "defaultHide": false,
+      "position": {
+        "x": 562.5963,
+        "y": 89.122406,
+        "z": 346.7694
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 355.8721,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40203,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0021_agmelee",
+      "defaultHide": false,
+      "position": {
+        "x": 567.2954,
+        "y": 87.56942,
+        "z": 345.216553
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 344.02655,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40204,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0021_agmelee",
+      "defaultHide": false,
+      "position": {
+        "x": 564.147949,
+        "y": 88.57291,
+        "z": 349.31897
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 344.698425,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40205,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0021_agmelee",
+      "defaultHide": false,
+      "position": {
+        "x": 480.310669,
+        "y": 89.935936,
+        "z": 326.680054
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 282.396362,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": false,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40206,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0021_agmelee",
+      "defaultHide": false,
+      "position": {
+        "x": 478.057129,
+        "y": 89.979866,
+        "z": 322.53772
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": false,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40207,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0021_agmelee",
+      "defaultHide": false,
+      "position": {
+        "x": 475.696777,
+        "y": 89.9131546,
+        "z": 320.397827
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 351.003876,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": false,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40210,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0021_agmelee",
+      "defaultHide": false,
+      "position": {
+        "x": 476.2135,
+        "y": 89.4136353,
+        "z": 334.786865
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 92.7187958,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 2,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40211,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0021_agmelee",
+      "defaultHide": false,
+      "position": {
+        "x": 479.783447,
+        "y": 89.8038,
+        "z": 338.9469
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 145.486481,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 2,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40268,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0035_lbhunt3",
+      "defaultHide": false,
+      "position": {
+        "x": 670.8856,
+        "y": 116.4824,
+        "z": 426.1654
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 327.1414,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40277,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0026_agrange2",
+      "defaultHide": false,
+      "position": {
+        "x": 687.2329,
+        "y": 116.531776,
+        "z": 442.590332
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 77.3648453,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40278,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0026_agrange2",
+      "defaultHide": false,
+      "position": {
+        "x": 684.6212,
+        "y": 116.531776,
+        "z": 445.589966
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 77.3648453,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40279,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0026_agrange2",
+      "defaultHide": false,
+      "position": {
+        "x": 685.369141,
+        "y": 116.531776,
+        "z": 457.687866
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 130.672989,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40280,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0026_agrange2",
+      "defaultHide": false,
+      "position": {
+        "x": 687.35144,
+        "y": 116.531776,
+        "z": 459.770142
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 130.672989,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40281,
+      "belongLevelScriptId": 40007,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0020_lbtough3",
+      "defaultHide": true,
+      "position": {
+        "x": 727.2278,
+        "y": 116.52578,
+        "z": 455.033752
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 227.111343,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": true,
+        "bornPositionWaitDuration": 2.0,
+        "actions": [],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40305,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0015_mimicw2",
+      "defaultHide": false,
+      "position": {
+        "x": 537.87915,
+        "y": 89.7891541,
+        "z": 377.659668
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 253.147171,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40307,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0025_agrange",
+      "defaultHide": false,
+      "position": {
+        "x": 573.5481,
+        "y": 88.85416,
+        "z": 353.734619
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 256.885773,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": true,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40315,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0034_lbhunt2",
+      "defaultHide": true,
+      "position": {
+        "x": 636.6395,
+        "y": 95.6431961,
+        "z": 330.3954
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 299.9557,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40316,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0019_lbtough2",
+      "defaultHide": true,
+      "position": {
+        "x": 636.3353,
+        "y": 95.73674,
+        "z": 334.1222
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 231.57254,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40318,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0019_lbtough2",
+      "defaultHide": true,
+      "position": {
+        "x": 708.4877,
+        "y": 116.406128,
+        "z": 381.840942
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 338.7864,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40319,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0030_lbmob2",
+      "defaultHide": true,
+      "position": {
+        "x": 702.813965,
+        "y": 116.406067,
+        "z": 382.074463
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 31.08844,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": false,
+      "level": 40,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    },
+    {
+      "levelLogicId": 40324,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0025_agrange",
+      "defaultHide": false,
+      "position": {
+        "x": 571.284058,
+        "y": 88.96838,
+        "z": 356.6969
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 240.394028,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": {
+        "id": 0,
+        "worldOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "loop": 0,
+        "snap": 1,
+        "inLocalSpace": true,
+        "addBornPositionAsCheckpoint": false,
+        "bornPositionWaitDuration": 0.0,
+        "actions": [
+          {
+            "actionType": 1,
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "subPositions": [],
+            "subActions": [
+              {
+                "type": 4,
+                "duration": 0.0,
+                "rotationY": 0.0,
+                "animName": "",
+                "animKeyTag": {
+                  "subTags": [],
+                  "tagId": 0
+                },
+                "animMaskType": 0,
+                "actionEndType": 0,
+                "waitTime": 0.0,
+                "subActionData": null
+              }
+            ]
+          }
+        ],
+        "lead": false,
+        "waitDistance": 0.0,
+        "runningRadius": 0.0,
+        "coolDownBetweenWalkAndStop": 1.0,
+        "moveStyleWithoutLead": 0,
+        "isUseCatmull": false
+      },
+      "respawnable": true,
+      "level": 36,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    }
+  ],
+  "interactives": [
+    {
+      "levelLogicId": 40068,
+      "entityType": 32,
+      "entityDataIdKey": "int_switch_doorunion",
+      "defaultHide": false,
+      "position": {
+        "x": 680.789551,
+        "y": 130.105774,
+        "z": 473.412
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 46.4939156,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40152
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_do_once",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": -1082130432
+                }
+              ]
+            }
+          },
+          {
+            "key": "radius",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1073741824
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40077,
+      "entityType": 32,
+      "entityDataIdKey": "int_indoor1_union",
+      "defaultHide": false,
+      "position": {
+        "x": 729.025146,
+        "y": 130.105789,
+        "z": 450.5099
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 315.302734,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40078,
+      "entityType": 32,
+      "entityDataIdKey": "int_secretdoor_union",
+      "defaultHide": false,
+      "position": {
+        "x": 719.362549,
+        "y": 130.105789,
+        "z": 461.3352
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 224.520752,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.15430069,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40104,
+      "belongLevelScriptId": 40005,
+      "entityType": 32,
+      "entityDataIdKey": "int_switch_union",
+      "defaultHide": false,
+      "position": {
+        "x": 665.869,
+        "y": 131.780258,
+        "z": 475.924927
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 47.3599968,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40243
+              }
+            ]
+          }
+        },
+        {
+          "key": "event_key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "ON_GO_ON"
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_do_once",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40118,
+      "entityType": 32,
+      "entityDataIdKey": "int_indoor1_union",
+      "defaultHide": false,
+      "position": {
+        "x": 697.949951,
+        "y": 116.500046,
+        "z": 428.310181
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 44.73765,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.78850031,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40119,
+      "entityType": 32,
+      "entityDataIdKey": "int_indoor1_union",
+      "defaultHide": false,
+      "position": {
+        "x": 660.1338,
+        "y": 116.499596,
+        "z": 457.35498
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 225.541779,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000072,
+        "y": 1.0,
+        "z": 1.00000072
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40137,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_normal",
+      "defaultHide": false,
+      "position": {
+        "x": 651.175049,
+        "y": 116.48,
+        "z": 414.635
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 223.069778,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000072,
+        "y": 1.0,
+        "z": 1.00000072
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40137"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40141,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_coin",
+      "defaultHide": false,
+      "position": {
+        "x": 696.80835,
+        "y": 116.613022,
+        "z": 408.996826
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "info",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "获得了 醚质 Æther"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40152,
+      "entityType": 32,
+      "entityDataIdKey": "int_indoor1_union",
+      "defaultHide": false,
+      "position": {
+        "x": 679.6566,
+        "y": 129.980011,
+        "z": 476.417236
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 45.5308723,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.2893002,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40153,
+      "entityType": 32,
+      "entityDataIdKey": "int_switch_doorunion",
+      "defaultHide": false,
+      "position": {
+        "x": 658.6709,
+        "y": 116.449486,
+        "z": 460.1283
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 225.248077,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40119
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_do_once",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": -1082130432
+                }
+              ]
+            }
+          },
+          {
+            "key": "radius",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1073741824
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40160,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_normal",
+      "defaultHide": false,
+      "position": {
+        "x": 660.3462,
+        "y": 116.49675,
+        "z": 447.4972
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40160"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40161,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_normal",
+      "defaultHide": false,
+      "position": {
+        "x": 693.575439,
+        "y": 116.566025,
+        "z": 477.159668
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 13.7900543,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40161"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40165,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_high",
+      "defaultHide": false,
+      "position": {
+        "x": 430.367554,
+        "y": 93.328,
+        "z": 356.768433
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 73.4831,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40165"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40166,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_normal",
+      "defaultHide": false,
+      "position": {
+        "x": 478.000122,
+        "y": 89.74725,
+        "z": 337.456177
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 208.567978,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40166"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40195,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_coin_puzzle",
+      "defaultHide": false,
+      "position": {
+        "x": 751.6023,
+        "y": 116.34,
+        "z": 444.096069
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [],
+      "componentProperties": {
+        "CoinPuzzle": [
+          {
+            "key": "spline_id",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 40000
+                }
+              ]
+            }
+          },
+          {
+            "key": "movable",
+            "value": {
+              "type": 1,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "radius",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1090519040
+                }
+              ]
+            }
+          },
+          {
+            "key": "speed_list",
+            "value": {
+              "type": 6,
+              "valueArray": [
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1094713344
+                }
+              ]
+            }
+          },
+          {
+            "key": "wait_for_nearby_list",
+            "value": {
+              "type": 2,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                },
+                {
+                  "valueBit64": 1
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 1
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "wait_time_list",
+            "value": {
+              "type": 6,
+              "valueArray": [
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "use_smooth_speed_list",
+            "value": {
+              "type": 2,
+              "valueArray": [
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40196,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_coin",
+      "defaultHide": false,
+      "position": {
+        "x": 544.5021,
+        "y": 89.7283554,
+        "z": 382.529053
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "info",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "获得了 醚质 Æther"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40208,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_coin",
+      "defaultHide": false,
+      "position": {
+        "x": 487.1355,
+        "y": 90.75546,
+        "z": 334.175171
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "info",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "获得了 醚质 Æther"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40216,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_coin_puzzle",
+      "defaultHide": false,
+      "position": {
+        "x": 680.7621,
+        "y": 116.405815,
+        "z": 384.64856
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [],
+      "componentProperties": {
+        "CoinPuzzle": [
+          {
+            "key": "spline_id",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 40001
+                }
+              ]
+            }
+          },
+          {
+            "key": "camouflage",
+            "value": {
+              "type": 1,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "movable",
+            "value": {
+              "type": 1,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "radius",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1084227584
+                }
+              ]
+            }
+          },
+          {
+            "key": "speed_list",
+            "value": {
+              "type": 6,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          },
+          {
+            "key": "wait_for_nearby_list",
+            "value": {
+              "type": 2,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 1
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 1
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "wait_time_list",
+            "value": {
+              "type": 6,
+              "valueArray": [
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "use_smooth_speed_list",
+            "value": {
+              "type": 2,
+              "valueArray": [
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40233,
+      "belongLevelScriptId": 40005,
+      "entityType": 32,
+      "entityDataIdKey": "int_switch_union",
+      "defaultHide": false,
+      "position": {
+        "x": 662.126,
+        "y": 132.310257,
+        "z": 445.290527
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 221.769974,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.9999999,
+        "y": 1.0,
+        "z": 0.9999999
+      },
+      "properties": [
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40263
+              }
+            ]
+          }
+        },
+        {
+          "key": "event_key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "ON_GO_ON"
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_do_once",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40237,
+      "entityType": 32,
+      "entityDataIdKey": "int_campfire",
+      "defaultHide": false,
+      "position": {
+        "x": 451.759277,
+        "y": 86.86102,
+        "z": 335.9867
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 126.976746,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.000001,
+        "y": 1.0,
+        "z": 1.000001
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1138705840
+              },
+              {
+                "valueBit64": 1118681304
+              },
+              {
+                "valueBit64": 1134856124
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 1108600877
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mark_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "camp_lv005_40237"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40238,
+      "entityType": 32,
+      "entityDataIdKey": "int_campfire",
+      "defaultHide": false,
+      "position": {
+        "x": 638.4514,
+        "y": 104.480255,
+        "z": 532.0492
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 160.169678,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1142825092
+              },
+              {
+                "valueBit64": 1120772845
+              },
+              {
+                "valueBit64": 1141140580
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 1116493534
+              },
+              {
+                "valueBit64": -2147483648
+              }
+            ]
+          }
+        },
+        {
+          "key": "mark_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "camp_lv005_40238"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40239,
+      "entityType": 32,
+      "entityDataIdKey": "int_campfire",
+      "defaultHide": false,
+      "position": {
+        "x": 820.154663,
+        "y": 100.440254,
+        "z": 420.4901
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 184.693924,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.9999999,
+        "y": 1.0,
+        "z": 0.9999999
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1145757922
+              },
+              {
+                "valueBit64": 1120461161
+              },
+              {
+                "valueBit64": 1137875336
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 1119707980
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mark_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "camp_lv005_40239"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40243,
+      "belongLevelScriptId": 40005,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_movingplatform",
+      "defaultHide": false,
+      "position": {
+        "x": 652.6975,
+        "y": 133.050262,
+        "z": 457.295532
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 44.9431763,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "max_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "current_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "position_list",
+          "value": {
+            "type": 12,
+            "valueArray": [
+              {
+                "valueBit64": 1143155876
+              },
+              {
+                "valueBit64": 1124435903
+              },
+              {
+                "valueBit64": 1139058132
+              },
+              {
+                "valueBit64": 1143338508
+              },
+              {
+                "valueBit64": 1124435903
+              },
+              {
+                "valueBit64": 1139424122
+              },
+              {
+                "valueBit64": 1143450418
+              },
+              {
+                "valueBit64": 1124435903
+              },
+              {
+                "valueBit64": 1139200752
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40247,
+      "belongLevelScriptId": 40006,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_movingplatform",
+      "defaultHide": false,
+      "position": {
+        "x": 698.128662,
+        "y": 118.870255,
+        "z": 445.2882
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 44.3397751,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "max_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "current_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "position_list",
+          "value": {
+            "type": 12,
+            "valueArray": [
+              {
+                "valueBit64": 1143900220
+              },
+              {
+                "valueBit64": 1122939733
+              },
+              {
+                "valueBit64": 1138664676
+              },
+              {
+                "valueBit64": 1143793956
+              },
+              {
+                "valueBit64": 1122939733
+              },
+              {
+                "valueBit64": 1138447192
+              },
+              {
+                "valueBit64": 1143590646
+              },
+              {
+                "valueBit64": 1122939733
+              },
+              {
+                "valueBit64": 1138844540
+              }
+            ]
+          }
+        },
+        {
+          "key": "move_speed",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1073741824
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40252,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_core",
+      "defaultHide": false,
+      "position": {
+        "x": 691.176,
+        "y": 118.402252,
+        "z": 452.161255
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": [
+              {
+                "valueBit64": 40258
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40253,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_core",
+      "defaultHide": false,
+      "position": {
+        "x": 711.437256,
+        "y": 133.954712,
+        "z": 438.136353
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": [
+              {
+                "valueBit64": 40257
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40257,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud",
+      "defaultHide": false,
+      "position": {
+        "x": 703.0138,
+        "y": 128.520264,
+        "z": 447.5199
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 302.726349,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": []
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40253
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "MudComponent": [
+          {
+            "key": "data_key",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/int_dynamic_mud#40257_oct"
+                }
+              ]
+            }
+          },
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/P_int_dynamic_mud#40257"
+                }
+              ]
+            }
+          },
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -1085737868
+                },
+                {
+                  "valueBit64": 1083892272
+                },
+                {
+                  "valueBit64": -1073559215
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1101995685
+                },
+                {
+                  "valueBit64": 1089164896
+                },
+                {
+                  "valueBit64": 1099095093
+                }
+              ]
+            }
+          },
+          {
+            "key": "use_condition",
+            "value": {
+              "type": 1,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "key",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1097859072
+                }
+              ]
+            }
+          }
+        ],
+        "Observer": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -1085737868
+                },
+                {
+                  "valueBit64": 1083892272
+                },
+                {
+                  "valueBit64": -1073559215
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1103938368
+                },
+                {
+                  "valueBit64": 1092326304
+                },
+                {
+                  "valueBit64": 1106610304
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40258,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud",
+      "defaultHide": false,
+      "position": {
+        "x": 699.9708,
+        "y": 120.264557,
+        "z": 437.5111
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": []
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40252
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "MudComponent": [
+          {
+            "key": "data_key",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/int_dynamic_mud#40258_oct"
+                }
+              ]
+            }
+          },
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/P_int_dynamic_mud#40258"
+                }
+              ]
+            }
+          },
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1083791936
+                },
+                {
+                  "valueBit64": 1078537808
+                },
+                {
+                  "valueBit64": 1090536669
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1110049541
+                },
+                {
+                  "valueBit64": 1095055768
+                },
+                {
+                  "valueBit64": 1106650794
+                }
+              ]
+            }
+          },
+          {
+            "key": "use_condition",
+            "value": {
+              "type": 1,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "key",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1106247680
+                }
+              ]
+            }
+          }
+        ],
+        "Observer": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1083791936
+                },
+                {
+                  "valueBit64": 1078537808
+                },
+                {
+                  "valueBit64": 1090536669
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1112615264
+                },
+                {
+                  "valueBit64": 1099042392
+                },
+                {
+                  "valueBit64": 1112287552
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40259,
+      "belongLevelScriptId": 40006,
+      "entityType": 32,
+      "entityDataIdKey": "int_switch_union",
+      "defaultHide": false,
+      "position": {
+        "x": 678.3895,
+        "y": 117.880257,
+        "z": 442.71582
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40247
+              }
+            ]
+          }
+        },
+        {
+          "key": "event_key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "ON_GO_ON"
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_do_once",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40260,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud",
+      "defaultHide": false,
+      "position": {
+        "x": 670.3762,
+        "y": 115.842819,
+        "z": 414.89502
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": []
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40261
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "MudComponent": [
+          {
+            "key": "data_key",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/int_dynamic_mud#40260_oct"
+                }
+              ]
+            }
+          },
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/P_int_dynamic_mud#40260"
+                }
+              ]
+            }
+          },
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -1093643476
+                },
+                {
+                  "valueBit64": 1077621904
+                },
+                {
+                  "valueBit64": 1077946873
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1093469494
+                },
+                {
+                  "valueBit64": 1092878248
+                },
+                {
+                  "valueBit64": 1098910317
+                }
+              ]
+            }
+          }
+        ],
+        "Observer": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -1093643476
+                },
+                {
+                  "valueBit64": 1077621904
+                },
+                {
+                  "valueBit64": 1077946873
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1100287424
+                },
+                {
+                  "valueBit64": 1092878240
+                },
+                {
+                  "valueBit64": 1100578656
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40261,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_core",
+      "defaultHide": false,
+      "position": {
+        "x": 672.256348,
+        "y": 117.081253,
+        "z": 416.84375
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": []
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40263,
+      "belongLevelScriptId": 40005,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_movingplatform",
+      "defaultHide": false,
+      "position": {
+        "x": 654.2798,
+        "y": 133.050262,
+        "z": 443.664368
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 315.769775,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "max_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "position_list",
+          "value": {
+            "type": 12,
+            "valueArray": [
+              {
+                "valueBit64": 1143181800
+              },
+              {
+                "valueBit64": 1124435903
+              },
+              {
+                "valueBit64": 1138611466
+              },
+              {
+                "valueBit64": 1143114256
+              },
+              {
+                "valueBit64": 1124435903
+              },
+              {
+                "valueBit64": 1138750226
+              },
+              {
+                "valueBit64": 1143058396
+              },
+              {
+                "valueBit64": 1124435903
+              },
+              {
+                "valueBit64": 1138864994
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40264,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud",
+      "defaultHide": false,
+      "position": {
+        "x": 573.4811,
+        "y": 88.62626,
+        "z": 290.057251
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": []
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40265
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "MudComponent": [
+          {
+            "key": "data_key",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/int_dynamic_mud#40264_oct"
+                }
+              ]
+            }
+          },
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "map01_lv005/P_int_dynamic_mud#40264"
+                }
+              ]
+            }
+          },
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1076040036
+                },
+                {
+                  "valueBit64": 1075841248
+                },
+                {
+                  "valueBit64": -1100793022
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1097959586
+                },
+                {
+                  "valueBit64": 1090564592
+                },
+                {
+                  "valueBit64": 1096907916
+                }
+              ]
+            }
+          }
+        ],
+        "Observer": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1076040036
+                },
+                {
+                  "valueBit64": 1075841248
+                },
+                {
+                  "valueBit64": -1100793022
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1101337216
+                },
+                {
+                  "valueBit64": 1098173232
+                },
+                {
+                  "valueBit64": 1101280960
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40265,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_core",
+      "defaultHide": false,
+      "position": {
+        "x": 580.652466,
+        "y": 92.04626,
+        "z": 293.541016
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": [
+              {
+                "valueBit64": 40264
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40266,
+      "entityType": 32,
+      "entityDataIdKey": "int_switch_doorunion",
+      "defaultHide": false,
+      "position": {
+        "x": 699.2683,
+        "y": 116.4824,
+        "z": 425.685669
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 43.2545166,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000036,
+        "y": 1.0,
+        "z": 1.00000036
+      },
+      "properties": [
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40118
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40267,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_group_router",
+      "defaultHide": false,
+      "position": {
+        "x": 722.5835,
+        "y": 130.085785,
+        "z": 456.909058
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": [
+              {
+                "valueBit64": 40078
+              },
+              {
+                "valueBit64": 40077
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40274,
+      "belongLevelScriptId": 40000,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_battle",
+      "defaultHide": false,
+      "position": {
+        "x": 690.7178,
+        "y": 128.56,
+        "z": 490.1228
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 47.2345657,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 2.0,
+        "z": 3.80420017
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40275,
+      "belongLevelScriptId": 40000,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_battle",
+      "defaultHide": false,
+      "position": {
+        "x": 695.8274,
+        "y": 128.56,
+        "z": 487.3994
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 137.234573,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 2.0,
+        "z": 10.9378672
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40276,
+      "belongLevelScriptId": 40000,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_battle",
+      "defaultHide": false,
+      "position": {
+        "x": 695.652344,
+        "y": 128.56,
+        "z": 479.787964
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 47.2345657,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 2.0,
+        "z": 10.5932779
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40282,
+      "belongLevelScriptId": 40000,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_group_router",
+      "defaultHide": false,
+      "position": {
+        "x": 688.6937,
+        "y": 130.0924,
+        "z": 491.0547
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.99999994,
+        "y": 1.0,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": [
+              {
+                "valueBit64": 40272
+              },
+              {
+                "valueBit64": 40274
+              },
+              {
+                "valueBit64": 40275
+              },
+              {
+                "valueBit64": 40276
+              },
+              {
+                "valueBit64": 40287
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40288,
+      "belongLevelScriptId": 40000,
+      "entityType": 32,
+      "entityDataIdKey": "int_switch_union",
+      "defaultHide": false,
+      "position": {
+        "x": 704.52,
+        "y": 131.86,
+        "z": 481.5105
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 228.04,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40282
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_do_once",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40289,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_high",
+      "defaultHide": false,
+      "position": {
+        "x": 738.9148,
+        "y": 130.473923,
+        "z": 451.872925
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 316.9399,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40289"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40290,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_normal",
+      "defaultHide": false,
+      "position": {
+        "x": 645.7136,
+        "y": 102.393478,
+        "z": 345.5077
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 283.626465,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40290"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40291,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_low",
+      "defaultHide": false,
+      "position": {
+        "x": 712.48,
+        "y": 116.52578,
+        "z": 459.7279
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 133.107819,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000072,
+        "y": 1.0,
+        "z": 1.00000072
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40291"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40293,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_moon",
+      "defaultHide": false,
+      "position": {
+        "x": 671.948,
+        "y": 134.62027,
+        "z": 459.281372
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 293.000031,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40294,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_moon",
+      "defaultHide": false,
+      "position": {
+        "x": 692.047,
+        "y": 116.435287,
+        "z": 395.613647
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 314.000031,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40295,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_coin",
+      "defaultHide": false,
+      "position": {
+        "x": 641.023438,
+        "y": 95.62536,
+        "z": 330.954834
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "info",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "获得了 醚质 Æther"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40296,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_essential",
+      "defaultHide": false,
+      "position": {
+        "x": 669.4448,
+        "y": 116.4824,
+        "z": 439.335938
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 337.000031,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40296"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40297,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_essential",
+      "defaultHide": false,
+      "position": {
+        "x": 711.715942,
+        "y": 118.621178,
+        "z": 468.462524
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40297"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40298,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_essential",
+      "defaultHide": false,
+      "position": {
+        "x": 683.261,
+        "y": 144.784424,
+        "z": 448.122681
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40298"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40299,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_essential",
+      "defaultHide": false,
+      "position": {
+        "x": 676.4862,
+        "y": 116.872742,
+        "z": 447.031
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40299"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40300,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_essential",
+      "defaultHide": false,
+      "position": {
+        "x": 643.282,
+        "y": 114.089569,
+        "z": 412.4547
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40300"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40301,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_essential",
+      "defaultHide": false,
+      "position": {
+        "x": 619.466431,
+        "y": 96.5822144,
+        "z": 337.341064
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 2.48601842,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40301"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40302,
+      "entityType": 32,
+      "entityDataIdKey": "int_console_union",
+      "defaultHide": false,
+      "position": {
+        "x": 728.216553,
+        "y": 130.085785,
+        "z": 441.537
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 225.170059,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000048,
+        "y": 1.0,
+        "z": 1.00000048
+      },
+      "properties": [
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 40077
+              }
+            ]
+          }
+        },
+        {
+          "key": "event_key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "ON_OPEN"
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_do_once",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40309,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_invisible_wpower",
+      "defaultHide": false,
+      "position": {
+        "x": 699.099365,
+        "y": 116.4824,
+        "z": 425.609
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 48.2367859,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 1073741824
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40310,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_normal",
+      "defaultHide": false,
+      "position": {
+        "x": 702.042358,
+        "y": 116.485779,
+        "z": 416.937134
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.0095,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40310"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40320,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_coin",
+      "defaultHide": false,
+      "position": {
+        "x": 691.6887,
+        "y": 125.150253,
+        "z": 447.797974
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "info",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "获得了 醚质 Æther"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40321,
+      "belongLevelScriptId": 40007,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_battle",
+      "defaultHide": false,
+      "position": {
+        "x": 715.6699,
+        "y": 116.52578,
+        "z": 436.74
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 315.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.391,
+        "z": 12.1042385
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40322,
+      "belongLevelScriptId": 40007,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_battle",
+      "defaultHide": false,
+      "position": {
+        "x": 720.981934,
+        "y": 116.52578,
+        "z": 462.6715
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 44.9999962,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.391,
+        "z": 12.1042433
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40323,
+      "belongLevelScriptId": 40007,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_battle",
+      "defaultHide": false,
+      "position": {
+        "x": 740.830566,
+        "y": 116.52578,
+        "z": 450.940674
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 4.051013,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.391,
+        "z": 7.04963
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40326,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_high",
+      "defaultHide": false,
+      "position": {
+        "x": 691.400146,
+        "y": 130.470535,
+        "z": 479.370239
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 316.9399,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "key",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "reward_map01_lv005_int_40326"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 40327,
+      "entityType": 32,
+      "entityDataIdKey": "int_barriervolume_invisible",
+      "defaultHide": false,
+      "position": {
+        "x": 697.57,
+        "y": 130.02005,
+        "z": 445.37
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 316.207672,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 6.600953,
+        "y": 3.91974688,
+        "z": 4.12271166
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "duration",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1050253722
+              }
+            ]
+          }
+        },
+        {
+          "key": "radio_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "radio_e2m3q7"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [
+    {
+      "scriptId": 40000,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[{\"key\":\"buff\",\"value\":{\"type\":32,\"valueArray\":[]}}]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$0@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$0@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":40288}},\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":29,\"_ID\":28},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptEnd, Gameplay.Beyond\",\"_reasonFilter\":{\"paramSource\":0,\"constValue\":0},\"_triggerTarget\":0,\"_nextID\":36,\"_ID\":35},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnEntityStart, Gameplay.Beyond\",\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":40063}},\"_nextID\":40,\"_ID\":39}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":1,\"constValue\":false,\"path\":\"$0@_value\"},\"_onTrueID\":2,\"_onFalseID\":0,\"_nextID\":-1,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.Split, Gameplay.Beyond\",\"_idList\":[9,8,3],\"_nextID\":-1,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.SetInt, Gameplay.Beyond\",\"_key\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.Finish\"},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":-1,\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.BlendToCamera, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":40006}},\"_blendTime\":{\"paramSource\":0,\"constValue\":0.3},\"_durationTime\":{\"paramSource\":0,\"constValue\":0.8},\"_nextID\":-1,\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40274}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":4,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40275}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":5,\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40276}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":6,\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.FinishBuff, Gameplay.Beyond\",\"_buff\":{\"paramSource\":1,\"constValue\":{\"obj\":null,\"cachedUid\":0},\"path\":\"buff\"},\"_nextID\":7,\"_ID\":6,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetForceInFight, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40063}},\"_forceInFight\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.SwitchInt, Gameplay.Beyond\",\"_value\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.Finish\"},\"_caseValueList\":[0,1,2],\"_caseIDList\":[13,14,12],\"_defaultID\":0,\"_nextID\":-1,\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.TriggerServerEvent, Gameplay.Beyond\",\"_eventName\":{\"paramSource\":0,\"constValue\":\"Reset\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":13},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40288}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":15,\"_ID\":14},{\"$type\":\"Beyond.Gameplay.Actions.TriggerServerEvent, Gameplay.Beyond\",\"_eventName\":{\"paramSource\":0,\"constValue\":\"Suicide\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40274}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":16,\"_ID\":15},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40275}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":17,\"_ID\":16},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40276}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":17},{\"$type\":\"Beyond.Gameplay.Actions.SwitchInt, Gameplay.Beyond\",\"_value\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.Finish\"},\"_caseValueList\":[1,2],\"_caseIDList\":[31,30],\"_defaultID\":0,\"_nextID\":-1,\"_ID\":29},{\"$type\":\"Beyond.Gameplay.Actions.FinishBuff, Gameplay.Beyond\",\"_buff\":{\"paramSource\":1,\"constValue\":{\"obj\":null,\"cachedUid\":0},\"path\":\"buff\"},\"_nextID\":32,\"_ID\":31,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.TriggerServerEvent, Gameplay.Beyond\",\"_eventName\":{\"paramSource\":0,\"constValue\":\"Suicide\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":30},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetForceInFight, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40063}},\"_forceInFight\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":32},{\"$type\":\"Beyond.Gameplay.Actions.SwitchInt, Gameplay.Beyond\",\"_value\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.Finish\"},\"_caseValueList\":[0,1],\"_caseIDList\":[37,37],\"_defaultID\":0,\"_nextID\":-1,\"_ID\":36},{\"$type\":\"Beyond.Gameplay.Actions.TriggerServerEvent, Gameplay.Beyond\",\"_eventName\":{\"paramSource\":0,\"constValue\":\"Reset\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":37},{\"$type\":\"Beyond.Gameplay.Actions.SwitchInt, Gameplay.Beyond\",\"_value\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.Finish\"},\"_caseValueList\":[0],\"_caseIDList\":[41],\"_defaultID\":0,\"_nextID\":-1,\"_ID\":40},{\"$type\":\"Beyond.Gameplay.Actions.FinishBuff, Gameplay.Beyond\",\"_buff\":{\"paramSource\":1,\"constValue\":{\"obj\":null,\"cachedUid\":0},\"path\":\"buff\"},\"_nextID\":42,\"_ID\":41,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.AddBuffToTarget, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40063}},\"_source\":{\"paramSource\":0,\"constValue\":{\"logicId\":40063}},\"_buffId\":{\"paramSource\":0,\"constValue\":\"buff_common_invincible\"},\"_useBlackboard\":{\"paramSource\":0,\"constValue\":false},\"_blackboardKey\":{\"paramSource\":0,\"constValue\":\"blackboard\"},\"_buff\":{\"paramTarget\":1,\"path\":\"buff\"},\"_nextID\":-1,\"_ID\":42}],\"getterList\":[]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 692.1699,
+            "y": 129.13,
+            "z": 485.030029
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 318.154877,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 90.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 704.52,
+            "y": 131.86,
+            "z": 481.5105
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 690.7178,
+            "y": 128.56,
+            "z": 490.1228
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 695.8274,
+            "y": 128.56,
+            "z": 487.3994
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 695.652344,
+            "y": 128.56,
+            "z": 479.787964
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 688.6937,
+            "y": 130.0924,
+            "z": 491.0547
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 693.0574,
+            "y": 130.092346,
+            "z": 485.678284
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        }
+      ],
+      "startShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 692.1699,
+            "y": 129.13,
+            "z": 485.030029
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 318.154877,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 15.0
+        }
+      ],
+      "properties": [
+        {
+          "key": "Finish",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        },
+        {
+          "key": "inFight",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "scriptId": 40001,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$0@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$0@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":40302}},\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":10,\"_ID\":9}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.SetMoveAxisLimit, Gameplay.Beyond\",\"_limitX\":{\"paramSource\":0,\"constValue\":true},\"_rangeX\":{\"paramSource\":0,\"constValue\":{\"x\":0.0,\"y\":0.0}},\"_limitY\":{\"paramSource\":0,\"constValue\":true},\"_rangeY\":{\"paramSource\":0,\"constValue\":{\"x\":0.0,\"y\":0.0}},\"_nextID\":2,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.PlayAudiAtPosition, Gameplay.Beyond\",\"_key\":{\"paramSource\":0,\"constValue\":\"au_int_secretdoor_open\"},\"_position\":{\"paramSource\":0,\"constValue\":{\"x\":722.3,\"y\":130.1,\"z\":464.3}},\"_nextID\":3,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.PlayCutsceneAction, Gameplay.Beyond\",\"_shouldWaitForFinish\":{\"paramSource\":0,\"constValue\":false},\"_cutsceneId\":{\"paramSource\":0,\"constValue\":\"Map01_lv005_Gate01\"},\"_nextID\":4,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.EntityMoveToWithSpeed, Gameplay.Beyond\",\"_entity\":{\"paramSource\":0,\"constValue\":{\"logicId\":40078}},\"_endPos\":{\"paramSource\":0,\"constValue\":{\"x\":722.3,\"y\":130.1,\"z\":464.3}},\"_speed\":{\"paramSource\":0,\"constValue\":1.0},\"_nextID\":5,\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.SetEntityPosition, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40078}},\"_position\":{\"paramSource\":0,\"constValue\":{\"x\":722.3,\"y\":130.1,\"z\":464.3}},\"_nextID\":6,\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"GroupA\"},\"_visible\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":7,\"_ID\":6},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"GroupB\"},\"_visible\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":8,\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.SetMoveAxisLimit, Gameplay.Beyond\",\"_limitX\":{\"paramSource\":0,\"constValue\":false},\"_rangeX\":{\"paramSource\":0,\"constValue\":{\"x\":0.0,\"y\":0.0}},\"_limitY\":{\"paramSource\":0,\"constValue\":false},\"_rangeY\":{\"paramSource\":0,\"constValue\":{\"x\":0.0,\"y\":0.0}},\"_nextID\":-1,\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":12},\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.SetEntityPosition, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40078}},\"_position\":{\"paramSource\":0,\"constValue\":{\"x\":722.3,\"y\":130.1,\"z\":464.3}},\"_nextID\":-1,\"_ID\":11}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.GetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40302}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_ID\":12}]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 731.3225,
+            "y": 130.085785,
+            "z": 444.165161
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 90.0
+        }
+      ],
+      "startShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 731.3225,
+            "y": 130.085785,
+            "z": 444.165161
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 15.0
+        }
+      ],
+      "properties": [
+        {
+          "key": "secretdoor",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "scriptId": 40003,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnUIInteract, Gameplay.Beyond\",\"_optionIndexFilter\":null,\"_optionIndex\":{\"paramTarget\":0,\"path\":\"$7@_optionIndex\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":40309}},\"_nextID\":8,\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":10,\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond\",\"_questId\":{\"paramTarget\":0,\"path\":\"$15@_questId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$15@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$15@_newState\"},\"_filtedQuestId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m3_q22\"},\"_filtedNewState\":{\"paramSource\":0,\"constValue\":3},\"_nextID\":10,\"_filterMode\":true,\"_ID\":15},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":18,\"_ID\":17},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond\",\"_questId\":{\"paramTarget\":0,\"path\":\"$26@_questId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$26@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$26@_newState\"},\"_filtedQuestId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m3_q7\"},\"_filtedNewState\":{\"paramSource\":0,\"constValue\":2},\"_nextID\":27,\"_filterMode\":true,\"_ID\":26},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond\",\"_questId\":{\"paramTarget\":0,\"path\":\"$28@_questId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$28@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$28@_newState\"},\"_filtedQuestId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m3_q8\"},\"_filtedNewState\":{\"paramSource\":0,\"constValue\":3},\"_nextID\":29,\"_filterMode\":true,\"_ID\":28}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":16},\"_onTrueID\":2,\"_onFalseID\":5,\"_nextID\":-1,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"GroupA\"},\"_visible\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":3,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"GroupA\"},\"_visible\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":6,\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"GroupB\"},\"_visible\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":4,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"GroupB\"},\"_visible\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":6},{\"$type\":\"Beyond.Gameplay.Actions.SetEntityPosition, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40078}},\"_position\":{\"paramSource\":0,\"constValue\":{\"x\":722.3,\"y\":130.1,\"z\":464.3}},\"_nextID\":-1,\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.ShowUIToast, Gameplay.Beyond\",\"_langKey\":{\"paramSource\":0,\"constValue\":{\"key\":\"scene_map01_lv005_sub01_tips_1\"}},\"_toastType\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":-1,\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":14},\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40266}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":12,\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40309}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":23},\"_onTrueID\":19,\"_onFalseID\":20,\"_nextID\":-1,\"_ID\":18},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40327}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":19},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40327}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":20},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40327}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":27},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40327}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":29}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.GetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40302}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_ID\":16},{\"$type\":\"Beyond.Gameplay.Actions.CompareQuestState, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":0},\"_valueA\":{\"paramSource\":-1,\"constValue\":0,\"path\":\"_result\",\"idRef\":13},\"_valueB\":{\"paramSource\":0,\"constValue\":3},\"_ID\":14},{\"$type\":\"Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond\",\"_questId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m3_q22\"},\"_ID\":13},{\"$type\":\"Beyond.Gameplay.Actions.BoolGetterOr, Gameplay.Beyond\",\"_valueA\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":22},\"_valueB\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":25},\"_ID\":23},{\"$type\":\"Beyond.Gameplay.Actions.CompareQuestState, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":0},\"_valueA\":{\"paramSource\":-1,\"constValue\":0,\"path\":\"_result\",\"idRef\":21},\"_valueB\":{\"paramSource\":0,\"constValue\":2},\"_ID\":22},{\"$type\":\"Beyond.Gameplay.Actions.CompareQuestState, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":0},\"_valueA\":{\"paramSource\":-1,\"constValue\":0,\"path\":\"_result\",\"idRef\":24},\"_valueB\":{\"paramSource\":0,\"constValue\":2},\"_ID\":25},{\"$type\":\"Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond\",\"_questId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m3_q7\"},\"_ID\":21},{\"$type\":\"Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond\",\"_questId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m3_q8\"},\"_ID\":24}]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [],
+      "startShapeList": [],
+      "properties": [
+        {
+          "key": "secretdoor",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "scriptId": 40004,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnEntityDie, Gameplay.Beyond\",\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":40253}},\"_nextID\":1,\"_ID\":0}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.PlayCutsceneAction, Gameplay.Beyond\",\"_shouldWaitForFinish\":{\"paramSource\":0,\"constValue\":true},\"_cutsceneId\":{\"paramSource\":0,\"constValue\":\"Map01_lv005_Mud01\"},\"_nextID\":2,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.1},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.3},\"_isBlock\":{\"paramSource\":0,\"constValue\":false},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":0.5},\"_waitHide\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":2}],\"getterList\":[]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 1,
+          "offset": {
+            "x": 709.6599,
+            "y": 130.105789,
+            "z": 446.36
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 314.5619,
+            "z": 0.0
+          },
+          "size": {
+            "x": 20.0,
+            "y": 10.0,
+            "z": 30.0
+          },
+          "radius": 80.0
+        }
+      ],
+      "startShapeList": [
+        {
+          "type": 1,
+          "offset": {
+            "x": 709.6599,
+            "y": 130.105789,
+            "z": 446.36
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 314.5619,
+            "z": 0.0
+          },
+          "size": {
+            "x": 20.0,
+            "y": 10.0,
+            "z": 30.0
+          },
+          "radius": 5.0
+        }
+      ],
+      "properties": []
+    },
+    {
+      "scriptId": 40005,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":1,\"_ID\":0}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.ResetEntityList, Gameplay.Beyond\",\"_targetList\":{\"paramSource\":0,\"constValue\":[{\"logicId\":40243},{\"logicId\":40104},{\"logicId\":40263},{\"logicId\":40233}]},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":1}],\"getterList\":[]}}",
+      "resetModeWhenActive": 1,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 1,
+          "offset": {
+            "x": 678.9777,
+            "y": 130.927612,
+            "z": 477.943268
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 45.9109879,
+            "z": 0.0
+          },
+          "size": {
+            "x": 40.0,
+            "y": 20.0,
+            "z": 100.0
+          },
+          "radius": 90.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 652.6975,
+            "y": 133.050262,
+            "z": 457.295532
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 665.869,
+            "y": 131.780258,
+            "z": 475.924927
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 654.2798,
+            "y": 133.050262,
+            "z": 443.664368
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 662.126,
+            "y": 132.310257,
+            "z": 445.290527
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        }
+      ],
+      "startShapeList": [
+        {
+          "type": 1,
+          "offset": {
+            "x": 678.9777,
+            "y": 130.927612,
+            "z": 477.943268
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 45.9109879,
+            "z": 0.0
+          },
+          "size": {
+            "x": 40.0,
+            "y": 20.0,
+            "z": 100.0
+          },
+          "radius": 15.0
+        }
+      ],
+      "properties": []
+    },
+    {
+      "scriptId": 40006,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$0@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$0@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":40259}},\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":3,\"_ID\":2}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.BlendToCamera, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":40005}},\"_blendTime\":{\"paramSource\":0,\"constValue\":0.5},\"_durationTime\":{\"paramSource\":0,\"constValue\":3.0},\"_nextID\":-1,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.ResetEntityList, Gameplay.Beyond\",\"_targetList\":{\"paramSource\":0,\"constValue\":[{\"logicId\":40247},{\"logicId\":40259}]},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":3}],\"getterList\":[]}}",
+      "resetModeWhenActive": 1,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 687.4448,
+            "y": 116.531776,
+            "z": 453.0387
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 100.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 698.128662,
+            "y": 118.870255,
+            "z": 445.2882
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 678.3895,
+            "y": 117.880257,
+            "z": 442.71582
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        }
+      ],
+      "startShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 687.4448,
+            "y": 116.531776,
+            "z": 453.0387
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 25.0
+        }
+      ],
+      "properties": []
+    },
+    {
+      "scriptId": 40007,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnAnyEntityDie, Gameplay.Beyond\",\"_entity\":{\"paramTarget\":0,\"path\":\"$0@_entity\"},\"_isMonster\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnAnyEntityDie, Gameplay.Beyond\",\"_entity\":{\"paramTarget\":0,\"path\":\"$5@_entity\"},\"_isMonster\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":8,\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnBattleSignal, Gameplay.Beyond\",\"_signalId\":{\"paramSource\":0,\"constValue\":\"PlayBgm\"},\"_floatValue\":{\"paramTarget\":0,\"path\":\"$10@_floatValue\"},\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnAnyEntityDie, Gameplay.Beyond\",\"_entity\":{\"paramTarget\":0,\"path\":\"$12@_entity\"},\"_isMonster\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":13,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":19,\"_ID\":18},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnCustomEvent, Gameplay.Beyond\",\"_eventKey\":{\"paramSource\":0,\"constValue\":\"bossPlay\"},\"_triggerTarget\":0,\"_nextID\":28,\"_ID\":27},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyKey\":{\"paramSource\":0,\"constValue\":\"playComplete\"},\"_value\":{\"paramTarget\":0,\"path\":\"$42@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$42@_oldValue\"},\"_triggerTarget\":0,\"_nextID\":43,\"_ID\":42},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnCustomEvent, Gameplay.Beyond\",\"_eventKey\":{\"paramSource\":0,\"constValue\":\"setWall\"},\"_triggerTarget\":0,\"_nextID\":43,\"_ID\":46},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptEnd, Gameplay.Beyond\",\"_reasonFilter\":{\"paramSource\":0,\"constValue\":0},\"_triggerTarget\":0,\"_nextID\":48,\"_ID\":47},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnSpecificEntityDie, Gameplay.Beyond\",\"_filterEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":40281}},\"_entity\":{\"paramTarget\":0,\"path\":\"$51@_entity\"},\"_nextID\":48,\"_ID\":51},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnSquadInFightChanged, Gameplay.Beyond\",\"_inFight\":{\"paramTarget\":0,\"path\":\"$54@_inFight\"},\"_validate\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":53},\"_nextID\":55,\"_ID\":54},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond\",\"_questId\":{\"paramTarget\":0,\"path\":\"$58@_questId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$58@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$58@_newState\"},\"_filtedQuestId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m3_q25\"},\"_filtedNewState\":{\"paramSource\":0,\"constValue\":2},\"_nextID\":59,\"_filterMode\":true,\"_ID\":58}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":4},\"_nextID\":2,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.ResetEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40281}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":3,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.ShowEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40281}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.CheckBool, Gameplay.Beyond\",\"_comparer\":0,\"_valueA\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":7},\"_valueB\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":9,\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.PlayAudio, Gameplay.Beyond\",\"_key\":{\"paramSource\":0,\"constValue\":\"au_music_005_boss_ending\"},\"_audioPlayingId\":{\"paramTarget\":0,\"path\":\"$9@_audioPlayingId\"},\"_nextID\":-1,\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.PlayAudio, Gameplay.Beyond\",\"_key\":{\"paramSource\":0,\"constValue\":\"au_music_005_boss_pre_end\"},\"_audioPlayingId\":{\"paramTarget\":0,\"path\":\"$11@_audioPlayingId\"},\"_nextID\":-1,\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":15},\"_nextID\":14,\"_ID\":13},{\"$type\":\"Beyond.Gameplay.Actions.PlayAudio, Gameplay.Beyond\",\"_key\":{\"paramSource\":0,\"constValue\":\"au_music_005_boss_defeat_player\"},\"_audioPlayingId\":{\"paramTarget\":0,\"path\":\"$14@_audioPlayingId\"},\"_nextID\":-1,\"_ID\":14},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":4,\"constValue\":false,\"path\":\"self_bb.fightComplete\"},\"_onTrueID\":20,\"_onFalseID\":21,\"_nextID\":-1,\"_ID\":19},{\"$type\":\"Beyond.Gameplay.Actions.TriggerServerEvent, Gameplay.Beyond\",\"_eventName\":{\"paramSource\":0,\"constValue\":\"finish\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":20},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":4,\"constValue\":false,\"path\":\"self_bb.playComplete\"},\"_onTrueID\":23,\"_onFalseID\":22,\"_nextID\":-1,\"_ID\":21},{\"$type\":\"Beyond.Gameplay.Actions.ResetEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40281}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":24,\"_ID\":23},{\"$type\":\"Beyond.Gameplay.Actions.RaiseScriptEvent, Gameplay.Beyond\",\"_contextKey\":{\"paramSource\":0,\"constValue\":\"event_context\"},\"_withEmptyContext\":{\"paramSource\":0,\"constValue\":true},\"_eventKey\":{\"paramSource\":0,\"constValue\":\"bossPlay\"},\"_sender\":{\"paramSource\":2,\"constValue\":{\"scriptId\":0},\"path\":\"self\"},\"_receiver\":{\"paramSource\":2,\"constValue\":{\"scriptId\":0},\"path\":\"self\"},\"_nextID\":-1,\"_ID\":22},{\"$type\":\"Beyond.Gameplay.Actions.ShowEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40281}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":25,\"_ID\":24},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetForceInFight, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40281}},\"_forceInFight\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":26,\"_ID\":25},{\"$type\":\"Beyond.Gameplay.Actions.RaiseScriptEvent, Gameplay.Beyond\",\"_contextKey\":{\"paramSource\":0,\"constValue\":\"event_context\"},\"_withEmptyContext\":{\"paramSource\":0,\"constValue\":true},\"_eventKey\":{\"paramSource\":0,\"constValue\":\"setWall\"},\"_sender\":{\"paramSource\":2,\"constValue\":{\"scriptId\":0},\"path\":\"self\"},\"_receiver\":{\"paramSource\":2,\"constValue\":{\"scriptId\":0},\"path\":\"self\"},\"_nextID\":-1,\"_ID\":26},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":52},\"_nextID\":29,\"_ID\":28},{\"$type\":\"Beyond.Gameplay.Actions.Split, Gameplay.Beyond\",\"_idList\":[39,30],\"_nextID\":-1,\"_ID\":29},{\"$type\":\"Beyond.Gameplay.Actions.TeleportToPosition, Gameplay.Beyond\",\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_position\":{\"paramSource\":0,\"constValue\":{\"x\":722.27,\"y\":116.54,\"z\":446.25}},\"_eulerAngles\":{\"paramSource\":0,\"constValue\":{\"x\":0.0,\"y\":37.85,\"z\":0.0}},\"_nextID\":-1,\"_ID\":39},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":31,\"_ID\":30},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":32,\"_ID\":31},{\"$type\":\"Beyond.Gameplay.Actions.Split, Gameplay.Beyond\",\"_idList\":[33],\"_nextID\":-1,\"_ID\":32},{\"$type\":\"Beyond.Gameplay.Actions.PlayCutsceneAction, Gameplay.Beyond\",\"_shouldWaitForFinish\":{\"paramSource\":0,\"constValue\":true},\"_cutsceneId\":{\"paramSource\":0,\"constValue\":\"dlg_e2m3_Timeline_001\"},\"_nextID\":34,\"_ID\":33},{\"$type\":\"Beyond.Gameplay.Actions.ShowEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40281}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":35,\"_ID\":34},{\"$type\":\"Beyond.Gameplay.Actions.SetBool, Gameplay.Beyond\",\"_key\":{\"paramSource\":4,\"constValue\":false,\"path\":\"self_bb.playComplete\"},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":36,\"_ID\":35},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":37,\"_ID\":36},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":38,\"_ID\":37},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetForceInFight, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40281}},\"_forceInFight\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":38},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40321}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":44,\"_ID\":43},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40322}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":45,\"_ID\":44},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40323}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":45},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40321}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":49,\"_ID\":48},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40322}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":50,\"_ID\":49},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":40323}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":50},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":1,\"constValue\":false,\"path\":\"$54@_inFight\"},\"_onTrueID\":56,\"_onFalseID\":0,\"_nextID\":-1,\"_ID\":55},{\"$type\":\"Beyond.Gameplay.Actions.WaitForOneFrame, Gameplay.Beyond\",\"_nextID\":57,\"_ID\":56},{\"$type\":\"Beyond.Gameplay.Actions.PlayAudio, Gameplay.Beyond\",\"_key\":{\"paramSource\":0,\"constValue\":\"au_music_005_boss_main_loop\"},\"_audioPlayingId\":{\"paramTarget\":0,\"path\":\"$57@_audioPlayingId\"},\"_nextID\":-1,\"_ID\":57},{\"$type\":\"Beyond.Gameplay.Actions.RaiseScriptEvent, Gameplay.Beyond\",\"_contextKey\":{\"paramSource\":0,\"constValue\":\"event_context\"},\"_withEmptyContext\":{\"paramSource\":0,\"constValue\":true},\"_eventKey\":{\"paramSource\":0,\"constValue\":\"bossPlay\"},\"_sender\":{\"paramSource\":2,\"constValue\":{\"scriptId\":0},\"path\":\"self\"},\"_receiver\":{\"paramSource\":2,\"constValue\":{\"scriptId\":0},\"path\":\"self\"},\"_nextID\":-1,\"_ID\":59}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.GetCurSquadAllDead, Gameplay.Beyond\",\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.StringEqual, Gameplay.Beyond\",\"_valueA\":{\"paramSource\":-1,\"constValue\":null,\"path\":\"_result\",\"idRef\":6},\"_valueB\":{\"paramSource\":0,\"constValue\":\"40281\"},\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.EntityToString, Gameplay.Beyond\",\"_value\":{\"paramSource\":1,\"constValue\":{\"logicId\":0},\"path\":\"$5@_entity\"},\"_ID\":6},{\"$type\":\"Beyond.Gameplay.Actions.GetCurSquadAllDead, Gameplay.Beyond\",\"_ID\":15},{\"$type\":\"Beyond.Gameplay.Actions.CheckMissionOrQuestIsProcessing, Gameplay.Beyond\",\"_isQuest\":{\"paramSource\":0,\"constValue\":true},\"_missionId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m3_q25\"},\"_ID\":52},{\"$type\":\"Beyond.Gameplay.Actions.CheckMissionOrQuestIsProcessing, Gameplay.Beyond\",\"_isQuest\":{\"paramSource\":0,\"constValue\":true},\"_missionId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m3_q25\"},\"_ID\":53}]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 1,
+          "offset": {
+            "x": 726.25,
+            "y": 112.560944,
+            "z": 455.650024
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 315.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 40.0,
+            "y": 20.0,
+            "z": 30.0
+          },
+          "radius": 85.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 715.6699,
+            "y": 116.52578,
+            "z": 436.74
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 720.981934,
+            "y": 116.52578,
+            "z": 462.6715
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 740.830566,
+            "y": 116.52578,
+            "z": 450.940674
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 727.2278,
+            "y": 116.52578,
+            "z": 455.033752
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        }
+      ],
+      "startShapeList": [
+        {
+          "type": 1,
+          "offset": {
+            "x": 726.25,
+            "y": 112.560944,
+            "z": 455.650024
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 315.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 40.0,
+            "y": 20.0,
+            "z": 30.0
+          },
+          "radius": 10.0
+        }
+      ],
+      "properties": [
+        {
+          "key": "playComplete",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        },
+        {
+          "key": "fightComplete",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [
+    {
+      "cameraId": 40001,
+      "position": {
+        "x": 734.819336,
+        "y": 133.980713,
+        "z": 441.81897
+      },
+      "rotation": {
+        "x": 13.16616,
+        "y": 316.679443,
+        "z": 0.104277439
+      },
+      "fov": 40.0
+    },
+    {
+      "cameraId": 40002,
+      "position": {
+        "x": 723.8784,
+        "y": 133.959473,
+        "z": 456.003784
+      },
+      "rotation": {
+        "x": 6.978121,
+        "y": 315.8082,
+        "z": 0.100219861
+      },
+      "fov": 40.0
+    },
+    {
+      "cameraId": 40003,
+      "position": {
+        "x": 715.620239,
+        "y": 134.755219,
+        "z": 436.160767
+      },
+      "rotation": {
+        "x": 6.46244574,
+        "y": 340.415833,
+        "z": 0.08149766
+      },
+      "fov": 40.0
+    },
+    {
+      "cameraId": 40004,
+      "position": {
+        "x": 710.610962,
+        "y": 133.700317,
+        "z": 448.8485
+      },
+      "rotation": {
+        "x": 9.212641,
+        "y": 250.1791,
+        "z": 0.08256455
+      },
+      "fov": 40.0
+    },
+    {
+      "cameraId": 40005,
+      "position": {
+        "x": 682.069,
+        "y": 121.319366,
+        "z": 447.20752
+      },
+      "rotation": {
+        "x": 6.978322,
+        "y": 104.667549,
+        "z": 0.117279604
+      },
+      "fov": 40.0
+    },
+    {
+      "cameraId": 40006,
+      "position": {
+        "x": 703.3142,
+        "y": 133.437958,
+        "z": 484.528564
+      },
+      "rotation": {
+        "x": 16.8805714,
+        "y": 264.6629,
+        "z": 359.988251
+      },
+      "fov": 40.0
+    }
+  ],
+  "focusPoints": [],
+  "splines": [
+    {
+      "splineId": 40000,
+      "position": {
+        "x": 751.6023,
+        "y": 116.34,
+        "z": 444.096069
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "closed": false,
+      "knots": [
+        {
+          "Position": {
+            "x": -0.275085449,
+            "y": 0.159751892,
+            "z": -0.193618774
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.5877766
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.5877766
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.2518802,
+              "y": -0.5614894,
+              "z": -0.07846899,
+              "w": 0.7843014
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -5.21960449,
+            "y": 3.0,
+            "z": 1.23216248
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.91700292
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.466476
+          },
+          "Rotation": {
+            "value": {
+              "x": 0.0543913357,
+              "y": -0.44516775,
+              "z": -0.165901124,
+              "w": 0.878262
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -11.9529419,
+            "y": 0.789749146,
+            "z": 6.79161072
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.56658864
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.42001319
+          },
+          "Rotation": {
+            "value": {
+              "x": 0.0772175938,
+              "y": -0.6369354,
+              "z": 0.08596287,
+              "w": 0.762208
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -19.47522,
+            "y": -0.450248718,
+            "z": 4.34147644
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.73486257
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 3.04795861
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.0312059335,
+              "y": 0.735463,
+              "z": -0.03393204,
+              "w": -0.6759948
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -29.3161621,
+            "y": -0.6908264,
+            "z": 5.765274
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.78615165
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.08511782
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.004250189,
+              "y": 0.723852754,
+              "z": -0.0044591655,
+              "w": -0.6899269
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -34.7277832,
+            "y": -0.6908264,
+            "z": 4.443283
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.768933
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.70037413
+          },
+          "Rotation": {
+            "value": {
+              "x": 0.0115025174,
+              "y": 0.8530062,
+              "z": 0.0189972688,
+              "w": -0.521428049
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -38.6228027,
+            "y": -0.2465744,
+            "z": 1.10768127
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.6586504
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.7371788
+          },
+          "Rotation": {
+            "value": {
+              "x": 0.005419745,
+              "y": 0.9647341,
+              "z": 0.021187732,
+              "w": -0.2623165
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -39.7481079,
+            "y": -0.267356873,
+            "z": -4.425247
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.63725293
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.125526
+          },
+          "Rotation": {
+            "value": {
+              "x": -5.35949839E-05,
+              "y": 0.902050555,
+              "z": -0.000273892627,
+              "w": -0.4316301
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -49.2633057,
+            "y": -0.240249634,
+            "z": -4.294388
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.46099734
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 4.61352062
+          },
+          "Rotation": {
+            "value": {
+              "x": 0.0108693307,
+              "y": 0.8005846,
+              "z": 0.0148494877,
+              "w": -0.5989372
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -63.3115234,
+            "y": 0.899749756,
+            "z": -13.6361847
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -5.656485
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 6.45936775
+          },
+          "Rotation": {
+            "value": {
+              "x": 0.0022447207,
+              "y": 0.7889008,
+              "z": 0.00262766681,
+              "w": -0.6145109
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -85.23572,
+            "y": -0.3002472,
+            "z": -11.6125336
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.20500684
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.20500684
+          },
+          "Rotation": {
+            "value": {
+              "x": 0.0193160251,
+              "y": -0.673601747,
+              "z": 0.0192162041,
+              "w": 0.7385922
+            }
+          }
+        }
+      ]
+    },
+    {
+      "splineId": 40001,
+      "position": {
+        "x": 680.7621,
+        "y": 116.405815,
+        "z": 384.64856
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 319.34,
+        "z": 0.0
+      },
+      "closed": false,
+      "knots": [
+        {
+          "Position": {
+            "x": 2.95751953,
+            "y": 1.08409882,
+            "z": 3.446518
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.4600267
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.4600267
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.498924673,
+              "y": 0.348865449,
+              "z": 0.1598277,
+              "w": 0.777060032
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": 4.71801758,
+            "y": 5.16410065,
+            "z": 4.63676453
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.54734528
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.89863443
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.204881757,
+              "y": 0.329991668,
+              "z": 0.06277531,
+              "w": 0.9193412
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": 13.0574951,
+            "y": 1.2940979,
+            "z": 17.90651
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.25747156
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.61256981
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.1426233,
+              "y": 0.0768887848,
+              "z": -0.692019165,
+              "w": 0.703460157
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": 13.223877,
+            "y": 2.92410278,
+            "z": 21.5074
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.63515592
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 3.078715
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.06309887,
+              "y": -0.04056987,
+              "z": -0.022482479,
+              "w": 0.9969289
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": 10.5557861,
+            "y": 0.5440979,
+            "z": 35.06865
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.60916948
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.709606
+          },
+          "Rotation": {
+            "value": {
+              "x": 0.0650509,
+              "y": -0.30819422,
+              "z": -0.08311489,
+              "w": 0.9454504
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": 3.61206055,
+            "y": 0.8640976,
+            "z": 38.8326569
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.70718169
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.955376
+          },
+          "Rotation": {
+            "value": {
+              "x": 6.746178E-06,
+              "y": -0.4354189,
+              "z": -0.000717938936,
+              "w": 0.900227666
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -2.651123,
+            "y": 0.494102478,
+            "z": 45.86003
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.78258634
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.50369573
+          },
+          "Rotation": {
+            "value": {
+              "x": 0.00786681753,
+              "y": -0.18264623,
+              "z": -0.000226831224,
+              "w": 0.983147144
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": -2.7052002,
+            "y": 0.5741043,
+            "z": 53.4862823
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -2.571601
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 3.265802
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.00373996259,
+              "y": 0.215578809,
+              "z": -0.0045275595,
+              "w": 0.976468742
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": 6.74591064,
+            "y": 0.5641022,
+            "z": 61.35875
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -4.01422548
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 4.415184
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.008198921,
+              "y": 0.253729254,
+              "z": 0.00402756734,
+              "w": 0.967232168
+            }
+          }
+        },
+        {
+          "Position": {
+            "x": 8.96264648,
+            "y": 1.07419586,
+            "z": 76.06419
+          },
+          "TangentIn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.488033
+          },
+          "TangentOut": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.488033
+          },
+          "Rotation": {
+            "value": {
+              "x": -0.008011358,
+              "y": 0.07623782,
+              "z": 0.120818496,
+              "w": 0.9897103
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

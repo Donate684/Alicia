@@ -1,0 +1,17 @@
+{
+  "cd_buff_item": {
+    "cd": 0.5099999904632568,
+    "cdConditionMask": 1,
+    "id": "cd_buff_item"
+  },
+  "cd_heal_item": {
+    "cd": 12.0,
+    "cdConditionMask": 1,
+    "id": "cd_heal_item"
+  },
+  "cd_revive_item": {
+    "cd": 60.0,
+    "cdConditionMask": 1,
+    "id": "cd_revive_item"
+  }
+}

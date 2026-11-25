@@ -1,0 +1,81 @@
+{
+  "RepairBuildingTable": {
+    "repair_power_pole_2_1": {
+      "buildingId": "power_pole_2",
+      "costItems": [
+        {
+          "count": 5,
+          "id": "item_crystal_powder"
+        }
+      ],
+      "id": "repair_power_pole_2_1",
+      "levelId": "map01_lv005"
+    },
+    "repair_power_pole_2_2": {
+      "buildingId": "power_pole_2",
+      "costItems": [
+        {
+          "count": 5,
+          "id": "item_crystal_powder"
+        }
+      ],
+      "id": "repair_power_pole_2_2",
+      "levelId": "map01_lv005"
+    },
+    "repair_power_pole_2_3": {
+      "buildingId": "power_pole_2",
+      "costItems": [
+        {
+          "count": 5,
+          "id": "item_crystal_powder"
+        }
+      ],
+      "id": "repair_power_pole_2_3",
+      "levelId": "map01_lv005"
+    },
+    "repair_power_pole_2_4": {
+      "buildingId": "power_pole_2",
+      "costItems": [
+        {
+          "count": 5,
+          "id": "item_crystal_powder"
+        }
+      ],
+      "id": "repair_power_pole_2_4",
+      "levelId": "map01_lv005"
+    },
+    "repair_power_pole_2_5": {
+      "buildingId": "power_pole_2",
+      "costItems": [
+        {
+          "count": 5,
+          "id": "item_crystal_powder"
+        }
+      ],
+      "id": "repair_power_pole_2_5",
+      "levelId": "map01_lv005"
+    },
+    "repair_sp_hub_1_1": {
+      "buildingId": "sp_hub_1",
+      "costItems": [
+        {
+          "count": 1,
+          "id": "item_hub_key"
+        }
+      ],
+      "id": "repair_sp_hub_1_1",
+      "levelId": "map01_lv001"
+    },
+    "repair_sp_proc_sta_1_1": {
+      "buildingId": "sp_proc_sta_1",
+      "costItems": [
+        {
+          "count": 5,
+          "id": "item_crystal_powder"
+        }
+      ],
+      "id": "repair_sp_proc_sta_1_1",
+      "levelId": "map01_lv001"
+    }
+  }
+}

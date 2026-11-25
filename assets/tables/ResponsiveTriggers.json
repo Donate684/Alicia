@@ -1,0 +1,434 @@
+{
+  "1": {
+    "triggerTypes": {
+      "VO_ACTION_DASH": {
+        "cdTime": 3.0,
+        "eventTemplate": "chr_extrsour_default",
+        "isInterruptable": false,
+        "priority": 40,
+        "probability": 1.0
+      },
+      "VO_ACTION_JUMP": {
+        "cdTime": 5.0,
+        "eventTemplate": "chr_extrsour_default",
+        "isInterruptable": false,
+        "priority": 40,
+        "probability": 0.4000000059604645
+      },
+      "VO_ACTION_LAND": {
+        "cdTime": 3.0,
+        "eventTemplate": "chr_extrsour_default",
+        "isInterruptable": false,
+        "priority": 40,
+        "probability": 0.3499999940395355
+      },
+      "VO_ACTION_ROLL": {
+        "cdTime": 3.0,
+        "eventTemplate": "chr_extrsour_default",
+        "isInterruptable": false,
+        "priority": 40,
+        "probability": 1.0
+      },
+      "VO_ACTION_RUNNING": {
+        "cdTime": 5.0,
+        "eventTemplate": "chr_extrsour_default",
+        "isInterruptable": false,
+        "priority": 30,
+        "probability": 1.0
+      },
+      "VO_ACTION_THROW": {
+        "cdTime": 2.0,
+        "eventTemplate": "chr_extrsour_default",
+        "isInterruptable": false,
+        "priority": 45,
+        "probability": 1.0
+      },
+      "VO_CHAR_HEAL": {
+        "cdTime": 10.0,
+        "eventTemplate": "chr_extrsour_explore_default",
+        "isInterruptable": false,
+        "priority": 60,
+        "probability": 1.0
+      },
+      "VO_COMBAT_ATK": {
+        "cdTime": 0.25,
+        "eventTemplate": "chr_extrsour_combat_attack",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 0.6499999761581421
+      },
+      "VO_COMBAT_ATK_EXTRA": {
+        "cdTime": 2.0,
+        "eventTemplate": "chr_extrsour_combat_attack",
+        "isInterruptable": true,
+        "priority": 55,
+        "probability": 1.0
+      },
+      "VO_COMBAT_ATK_RANG": {
+        "cdTime": 1.5,
+        "eventTemplate": "chr_extrsour_combat_attack",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 0.3499999940395355
+      },
+      "VO_COMBAT_DEAD": {
+        "cdTime": 0.0,
+        "eventTemplate": "chr_extrsour_combat_dead",
+        "isInterruptable": true,
+        "priority": 95,
+        "probability": 1.0
+      },
+      "VO_COMBAT_END": {
+        "cdTime": 15.0,
+        "eventTemplate": "chr_extrsour_combat_default",
+        "isInterruptable": false,
+        "priority": 55,
+        "probability": 1.0
+      },
+      "VO_COMBAT_HOLD": {
+        "cdTime": 5.0,
+        "eventTemplate": "chr_extrsour_combat_skill",
+        "isInterruptable": false,
+        "priority": 75,
+        "probability": 1.0
+      },
+      "VO_COMBAT_HURT": {
+        "cdTime": 4.0,
+        "eventTemplate": "chr_extrsour_combat_default",
+        "isInterruptable": false,
+        "priority": 40,
+        "probability": 0.4000000059604645
+      },
+      "VO_COMBAT_HURT_LOWHP": {
+        "cdTime": 0.0,
+        "eventTemplate": "chr_extrsour_combat_hurt",
+        "isInterruptable": false,
+        "priority": 80,
+        "probability": 1.0
+      },
+      "VO_COMBAT_HURT_STUN": {
+        "cdTime": 2.0,
+        "eventTemplate": "chr_extrsour_combat_default",
+        "isInterruptable": true,
+        "priority": 90,
+        "probability": 1.0
+      },
+      "VO_COMBAT_KILL": {
+        "cdTime": 7.0,
+        "eventTemplate": "chr_extrsour_combat_default",
+        "isInterruptable": true,
+        "priority": 60,
+        "probability": 1.0
+      },
+      "VO_COMBAT_MAINCHAR_CHANGED": {
+        "cdTime": 2.0,
+        "eventTemplate": "chr_extrsour_combat_default",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 1.0
+      },
+      "VO_COMBAT_SKILL": {
+        "cdTime": 5.0,
+        "eventTemplate": "chr_extrsour_combat_skill",
+        "isInterruptable": false,
+        "priority": 80,
+        "probability": 1.0
+      },
+      "VO_COMBAT_SKILL_NORM": {
+        "cdTime": 3.0,
+        "eventTemplate": "chr_extrsour_combat_skill",
+        "isInterruptable": true,
+        "priority": 80,
+        "probability": 1.0
+      },
+      "VO_COMBAT_SKILL_ULT": {
+        "cdTime": 0.0,
+        "eventTemplate": "chr_extrsour_combat_skill_ult",
+        "isInterruptable": true,
+        "priority": 90,
+        "probability": 1.0
+      },
+      "VO_COMBAT_START": {
+        "cdTime": 15.0,
+        "eventTemplate": "chr_extrsour_combat_default",
+        "isInterruptable": true,
+        "priority": 55,
+        "probability": 1.0
+      },
+      "VO_EXP_ALERT": {
+        "cdTime": 2.0,
+        "eventTemplate": "chr_extrsour_explore_default",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 1.0
+      },
+      "VO_EXP_FINDTREASURE": {
+        "cdTime": 45.0,
+        "eventTemplate": "chr_extrsour_explore_default",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 0.75
+      },
+      "VO_EXP_IDLE": {
+        "cdTime": 60.0,
+        "eventTemplate": "chr_extrsour_explore_idletalk",
+        "isInterruptable": false,
+        "priority": 30,
+        "probability": 1.0
+      },
+      "VO_EXP_INDANGER": {
+        "cdTime": 25.0,
+        "eventTemplate": "chr_extrsour_explore_default",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 1.0
+      },
+      "VO_EXP_LOC": {
+        "cdTime": 10.0,
+        "eventTemplate": "chr_extrsour_explore_default",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 1.0
+      },
+      "VO_FAC_ACTIVE": {
+        "cdTime": 5.0,
+        "eventTemplate": "chr_extrsour_factory_default",
+        "isInterruptable": false,
+        "priority": 60,
+        "probability": 1.0
+      },
+      "VO_FAC_ASSIGN": {
+        "cdTime": 5.0,
+        "eventTemplate": "chr_extrsour_factory_assign",
+        "isInterruptable": false,
+        "priority": 70,
+        "probability": 1.0
+      },
+      "VO_FAC_COLLECT": {
+        "cdTime": 15.0,
+        "eventTemplate": "chr_extrsour_factory_collec",
+        "isInterruptable": false,
+        "priority": 60,
+        "probability": 1.0
+      },
+      "VO_FAC_INSTALL": {
+        "cdTime": 15.0,
+        "eventTemplate": "chr_extrsour_factory_install",
+        "isInterruptable": false,
+        "priority": 60,
+        "probability": 0.75
+      },
+      "VO_FAC_LOWPWR": {
+        "cdTime": 45.0,
+        "eventTemplate": "chr_extrsour_factory_lowpwr",
+        "isInterruptable": false,
+        "priority": 60,
+        "probability": 1.0
+      },
+      "VO_FAC_SHUTDOWN": {
+        "cdTime": 15.0,
+        "eventTemplate": "chr_extrsour_factory_shund",
+        "isInterruptable": false,
+        "priority": 40,
+        "probability": 1.0
+      },
+      "VO_INT_PICK": {
+        "cdTime": 15.0,
+        "eventTemplate": "chr_extrsour_explore_interact",
+        "isInterruptable": false,
+        "priority": 45,
+        "probability": 1.0
+      },
+      "VO_INT_REST": {
+        "cdTime": 5.0,
+        "eventTemplate": "chr_extrsour_explore_interact",
+        "isInterruptable": false,
+        "priority": 45,
+        "probability": 1.0
+      },
+      "VO_INT_TREASURE": {
+        "cdTime": 10.0,
+        "eventTemplate": "chr_extrsour_explore_interact",
+        "isInterruptable": false,
+        "priority": 60,
+        "probability": 1.0
+      },
+      "VO_RADIOTALKK": {
+        "cdTime": 0.0,
+        "eventTemplate": "chr_extrsour_default",
+        "isInterruptable": true,
+        "priority": 99,
+        "probability": 1.0
+      },
+      "VO_SYSTEM_ANNOUNCE": {
+        "cdTime": 0.0,
+        "eventTemplate": "chr_extrsour_sysannuc_default",
+        "isInterruptable": false,
+        "priority": 70,
+        "probability": 1.0
+      }
+    }
+  },
+  "2": {
+    "triggerTypes": {
+      "VO_COMBAT_ALARM": {
+        "cdTime": 5.0,
+        "eventTemplate": "boss_extrsour_combat_alarm",
+        "isInterruptable": false,
+        "priority": 70,
+        "probability": 1.0
+      },
+      "VO_COMBAT_ANNOUNCE": {
+        "cdTime": 0.0,
+        "eventTemplate": "boss_extrsour_combat_announce",
+        "isInterruptable": true,
+        "priority": 90,
+        "probability": 1.0
+      },
+      "VO_COMBAT_ATK": {
+        "cdTime": 0.5,
+        "eventTemplate": "boss_extrsour_combat_atttack",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 0.6499999761581421
+      },
+      "VO_COMBAT_DEAD": {
+        "cdTime": 2.0,
+        "eventTemplate": "boss_extrsour_combat_dead",
+        "isInterruptable": true,
+        "priority": 95,
+        "probability": 1.0
+      },
+      "VO_COMBAT_END_FLEE": {
+        "cdTime": 10.0,
+        "eventTemplate": "boss_extrsour_combat_laugh",
+        "isInterruptable": false,
+        "priority": 70,
+        "probability": 1.0
+      },
+      "VO_COMBAT_FIGHTING": {
+        "cdTime": 18.0,
+        "eventTemplate": "boss_extrsour_combat_laugh",
+        "isInterruptable": false,
+        "priority": 80,
+        "probability": 0.30000001192092896
+      },
+      "VO_COMBAT_HURT": {
+        "cdTime": 2.0,
+        "eventTemplate": "boss_extrsour_combat_default",
+        "isInterruptable": false,
+        "priority": 40,
+        "probability": 1.0
+      },
+      "VO_COMBAT_HURT_STUN": {
+        "cdTime": 0.0,
+        "eventTemplate": "boss_extrsour_combat_default",
+        "isInterruptable": true,
+        "priority": 90,
+        "probability": 1.0
+      },
+      "VO_COMBAT_KILL": {
+        "cdTime": 5.0,
+        "eventTemplate": "boss_extrsour_combat_laugh",
+        "isInterruptable": false,
+        "priority": 70,
+        "probability": 1.0
+      },
+      "VO_COMBAT_SKILL": {
+        "cdTime": 0.0,
+        "eventTemplate": "boss_extrsour_combat_skill",
+        "isInterruptable": true,
+        "priority": 80,
+        "probability": 1.0
+      },
+      "VO_COMBAT_START": {
+        "cdTime": 30.0,
+        "eventTemplate": "boss_extrsour_combat_battlestart",
+        "isInterruptable": true,
+        "priority": 80,
+        "probability": 1.0
+      },
+      "VO_COMMON_LAUGH": {
+        "cdTime": 2.0,
+        "eventTemplate": "boss_extrsour_common_default",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 1.0
+      }
+    }
+  },
+  "3": {
+    "triggerTypes": {
+      "VO_COMBAT_ALARM": {
+        "cdTime": 5.0,
+        "eventTemplate": "enemy_extrsour_combat_alarm",
+        "isInterruptable": false,
+        "priority": 70,
+        "probability": 1.0
+      },
+      "VO_COMBAT_ATK": {
+        "cdTime": 1.5,
+        "eventTemplate": "enemy_extrsour_combat_attack",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 0.6499999761581421
+      },
+      "VO_COMBAT_DEAD": {
+        "cdTime": 2.0,
+        "eventTemplate": "enemy_extrsour_combat_dead",
+        "isInterruptable": true,
+        "priority": 95,
+        "probability": 0.5
+      },
+      "VO_COMBAT_END_FLEE": {
+        "cdTime": 10.0,
+        "eventTemplate": "enemy_extrsour_combat_flee",
+        "isInterruptable": false,
+        "priority": 70,
+        "probability": 1.0
+      },
+      "VO_COMBAT_FIGHTING": {
+        "cdTime": 5.0,
+        "eventTemplate": "enemy_extrsour_combat_laugh",
+        "isInterruptable": false,
+        "priority": 60,
+        "probability": 0.6000000238418579
+      },
+      "VO_COMBAT_HURT": {
+        "cdTime": 2.0,
+        "eventTemplate": "enemy_extrsour_combat_hurt",
+        "isInterruptable": false,
+        "priority": 40,
+        "probability": 1.0
+      },
+      "VO_COMBAT_HURT_STUN": {
+        "cdTime": 0.0,
+        "eventTemplate": "enemy_extrsour_combat_hurt",
+        "isInterruptable": true,
+        "priority": 90,
+        "probability": 1.0
+      },
+      "VO_COMBAT_SKILL": {
+        "cdTime": 0.0,
+        "eventTemplate": "enemy_extrsour_combat_skill",
+        "isInterruptable": false,
+        "priority": 80,
+        "probability": 1.0
+      },
+      "VO_COMBAT_START": {
+        "cdTime": 5.0,
+        "eventTemplate": "enemy_extrsour_combat_battlestart",
+        "isInterruptable": true,
+        "priority": 80,
+        "probability": 1.0
+      },
+      "VO_COMMON_LAUGH": {
+        "cdTime": 2.0,
+        "eventTemplate": "enemy_extrsour_combat_laugh",
+        "isInterruptable": false,
+        "priority": 50,
+        "probability": 1.0
+      }
+    }
+  }
+}

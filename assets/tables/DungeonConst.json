@@ -1,0 +1,8 @@
+{
+  "apRecoverValue": 40,
+  "initStaminaLimit": 160,
+  "maxStaminaLimit": 300,
+  "recoverApItemId": "item_ap_supply_nlt",
+  "staminaRecoverDuration": 540,
+  "staminaRecoverValue": 1
+}

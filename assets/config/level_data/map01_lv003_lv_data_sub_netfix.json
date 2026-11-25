@@ -1,0 +1,272 @@
+{
+  "sceneId": "map01_lv003",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 50002,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 407.04,
+        "y": 98.5,
+        "z": 327.62
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 225.042,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.8000003,
+        "y": 1.0,
+        "z": 1.00000036
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e2m1_q#12"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50003,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 398.21,
+        "y": 104.99,
+        "z": 302.85
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 225.042,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.52000016,
+        "y": 1.0,
+        "z": 1.00000036
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e2m1_q#13a"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50000,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 272.15,
+        "y": 127.44,
+        "z": 340.56
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e2m1_q#1"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50006,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 486.29,
+        "y": 138.34,
+        "z": 325.95
+      },
+      "rotation": {
+        "x": -5.34801757E-07,
+        "y": 89.9447,
+        "z": 5.16140353E-10
+      },
+      "scale": {
+        "x": 0.4500001,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e2m1_q#19"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50005,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 469.65,
+        "y": 115.99,
+        "z": 274.29
+      },
+      "rotation": {
+        "x": -5.34801757E-07,
+        "y": 89.9447,
+        "z": 5.16140353E-10
+      },
+      "scale": {
+        "x": 1.27000022,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e2m1_q#16"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50001,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 333.98,
+        "y": 110.86,
+        "z": 385.49
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 145.8296,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.8000003,
+        "y": 1.0,
+        "z": 1.00000048
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e2m1_q#7"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50004,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 442.68,
+        "y": 117.81,
+        "z": 334.8
+      },
+      "rotation": {
+        "x": 5.45341949E-09,
+        "y": 359.415741,
+        "z": 5.347742E-07
+      },
+      "scale": {
+        "x": 0.2,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e2m1_q#14"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

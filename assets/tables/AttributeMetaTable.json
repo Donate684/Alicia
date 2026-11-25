@@ -1,0 +1,354 @@
+{
+  "0": {
+    "attributeType": 0,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "1": {
+    "attributeType": 1,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "10": {
+    "attributeType": 10,
+    "defaultValue": 0.5,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "11": {
+    "attributeType": 11,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "12": {
+    "attributeType": 12,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "13": {
+    "attributeType": 13,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "14": {
+    "attributeType": 14,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "15": {
+    "attributeType": 15,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "16": {
+    "attributeType": 16,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "17": {
+    "attributeType": 17,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "18": {
+    "attributeType": 18,
+    "defaultValue": 360.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "19": {
+    "attributeType": 19,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "2": {
+    "attributeType": 2,
+    "defaultValue": 10.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "20": {
+    "attributeType": 20,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "21": {
+    "attributeType": 21,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "22": {
+    "attributeType": 22,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "23": {
+    "attributeType": 23,
+    "defaultValue": 10.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "24": {
+    "attributeType": 24,
+    "defaultValue": 10.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "25": {
+    "attributeType": 25,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "26": {
+    "attributeType": 26,
+    "defaultValue": 10.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "27": {
+    "attributeType": 27,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "28": {
+    "attributeType": 28,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "29": {
+    "attributeType": 29,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "3": {
+    "attributeType": 3,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "30": {
+    "attributeType": 30,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "31": {
+    "attributeType": 31,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "32": {
+    "attributeType": 32,
+    "defaultValue": 0.0,
+    "hasMaxValue": true,
+    "hasMinValue": true,
+    "maxValue": 1.0,
+    "minValue": 0.0
+  },
+  "33": {
+    "attributeType": 33,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "34": {
+    "attributeType": 34,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "35": {
+    "attributeType": 35,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "36": {
+    "attributeType": 36,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "37": {
+    "attributeType": 37,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "38": {
+    "attributeType": 38,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "39": {
+    "attributeType": 39,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "4": {
+    "attributeType": 4,
+    "defaultValue": 0.0,
+    "hasMaxValue": true,
+    "hasMinValue": true,
+    "maxValue": 1.0,
+    "minValue": 0.0
+  },
+  "40": {
+    "attributeType": 40,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "41": {
+    "attributeType": 41,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "42": {
+    "attributeType": 42,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": true,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "43": {
+    "attributeType": 43,
+    "defaultValue": 0.0,
+    "hasMaxValue": true,
+    "hasMinValue": true,
+    "maxValue": 1.0,
+    "minValue": 0.0
+  },
+  "5": {
+    "attributeType": 5,
+    "defaultValue": 0.0,
+    "hasMaxValue": true,
+    "hasMinValue": true,
+    "maxValue": 1.0,
+    "minValue": 0.0
+  },
+  "6": {
+    "attributeType": 6,
+    "defaultValue": 0.0,
+    "hasMaxValue": true,
+    "hasMinValue": true,
+    "maxValue": 1.0,
+    "minValue": 0.0
+  },
+  "7": {
+    "attributeType": 7,
+    "defaultValue": 0.0,
+    "hasMaxValue": true,
+    "hasMinValue": true,
+    "maxValue": 1.0,
+    "minValue": 0.0
+  },
+  "8": {
+    "attributeType": 8,
+    "defaultValue": 1.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  },
+  "9": {
+    "attributeType": 9,
+    "defaultValue": 0.0,
+    "hasMaxValue": false,
+    "hasMinValue": false,
+    "maxValue": 0.0,
+    "minValue": 0.0
+  }
+}

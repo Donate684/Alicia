@@ -1,0 +1,527 @@
+{
+  "sceneId": "未在关卡表中配置",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 763,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_adv_w20m_h15m",
+      "defaultHide": true,
+      "position": {
+        "x": -6.81,
+        "y": 2.95,
+        "z": -53.29
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 284.6478,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 766,
+      "entityType": 32,
+      "entityDataIdKey": "int_campfire",
+      "defaultHide": false,
+      "position": {
+        "x": 19.86,
+        "y": -0.06,
+        "z": 60.84
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 89.3,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1100986933
+              },
+              {
+                "valueBit64": -1116355953
+              },
+              {
+                "valueBit64": 1112583869
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 1135847014
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 762,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_adv_w20m_h15m",
+      "defaultHide": true,
+      "position": {
+        "x": 8.98,
+        "y": 1.38,
+        "z": 79.24
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 237.885071,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 2,
+      "entityType": 32,
+      "entityDataIdKey": "int_teleport_zone",
+      "defaultHide": false,
+      "position": {
+        "x": 7.39,
+        "y": 3.40823984,
+        "z": 81.33
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 329.0856,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.99999994,
+        "y": 1.0,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "scene_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "map01_lv001"
+              }
+            ]
+          }
+        },
+        {
+          "key": "target_logic_id",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 688
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 3,
+      "entityType": 32,
+      "entityDataIdKey": "int_test_trigger_area_once",
+      "defaultHide": false,
+      "position": {
+        "x": 9.895149,
+        "y": 2.693995,
+        "z": 77.827
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 171.848282,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [
+    {
+      "levelLogicId": 1,
+      "entityType": 128,
+      "entityDataIdKey": "factory_region",
+      "defaultHide": false,
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "regionId": "region_101",
+      "buildableRange": [
+        {
+          "rangeX": 0,
+          "rangeY": 20,
+          "rangeW": 24,
+          "rangeH": 28,
+          "regionLevel": 1,
+          "initialMaskValue": 0,
+          "preMasks": [],
+          "postMaks": []
+        },
+        {
+          "rangeX": 0,
+          "rangeY": 0,
+          "rangeW": 24,
+          "rangeH": 20,
+          "regionLevel": 2,
+          "initialMaskValue": 0,
+          "preMasks": [],
+          "postMaks": []
+        },
+        {
+          "rangeX": 24,
+          "rangeY": 0,
+          "rangeW": 24,
+          "rangeH": 48,
+          "regionLevel": 3,
+          "initialMaskValue": 0,
+          "preMasks": [],
+          "postMaks": []
+        }
+      ],
+      "mines": [
+        {
+          "protoId": "originium_mine_04",
+          "trans": {
+            "position": {
+              "x": 4,
+              "y": 44
+            },
+            "face": 1
+          }
+        },
+        {
+          "protoId": "quartz_mine_02",
+          "trans": {
+            "position": {
+              "x": 9,
+              "y": 43
+            },
+            "face": 1
+          }
+        },
+        {
+          "protoId": "originium_mine_03",
+          "trans": {
+            "position": {
+              "x": 16,
+              "y": 45
+            },
+            "face": 1
+          }
+        },
+        {
+          "protoId": "originium_mine_02",
+          "trans": {
+            "position": {
+              "x": 21,
+              "y": 44
+            },
+            "face": 1
+          }
+        },
+        {
+          "protoId": "quartz_mine_01",
+          "trans": {
+            "position": {
+              "x": 27,
+              "y": 45
+            },
+            "face": 1
+          }
+        },
+        {
+          "protoId": "iron_mine_01",
+          "trans": {
+            "position": {
+              "x": 33,
+              "y": 44
+            },
+            "face": 1
+          }
+        },
+        {
+          "protoId": "iron_mine_02",
+          "trans": {
+            "position": {
+              "x": 40,
+              "y": 45
+            },
+            "face": 1
+          }
+        },
+        {
+          "protoId": "originium_mine_01",
+          "trans": {
+            "position": {
+              "x": 45,
+              "y": 44
+            },
+            "face": 1
+          }
+        }
+      ],
+      "initialBuildings": [
+        {
+          "buildingDataId": "power_pole_1",
+          "trans": {
+            "position": {
+              "x": 35,
+              "y": 30
+            },
+            "face": 1
+          },
+          "broken": false,
+          "repairRequireItems": []
+        },
+        {
+          "buildingDataId": "tools_assebling_mc_1",
+          "trans": {
+            "position": {
+              "x": 26,
+              "y": 26
+            },
+            "face": 1
+          },
+          "broken": false,
+          "repairRequireItems": []
+        },
+        {
+          "buildingDataId": "winder_1",
+          "trans": {
+            "position": {
+              "x": 17,
+              "y": 25
+            },
+            "face": 2
+          },
+          "broken": false,
+          "repairRequireItems": []
+        },
+        {
+          "buildingDataId": "tools_assebling_mc_1",
+          "trans": {
+            "position": {
+              "x": 27,
+              "y": 15
+            },
+            "face": 3
+          },
+          "broken": false,
+          "repairRequireItems": []
+        }
+      ],
+      "initialBelts": [
+        {
+          "beltId": "grid_belt_01",
+          "gridPath": {
+            "initialFace": 0,
+            "startPoint": {
+              "x": 6,
+              "y": 7
+            },
+            "segments": [
+              {
+                "x": 1,
+                "y": 20
+              },
+              {
+                "x": 0,
+                "y": 3
+              },
+              {
+                "x": 1,
+                "y": 6
+              },
+              {
+                "x": 0,
+                "y": 10
+              }
+            ]
+          }
+        },
+        {
+          "beltId": "grid_belt_02",
+          "gridPath": {
+            "initialFace": 0,
+            "startPoint": {
+              "x": 8,
+              "y": 35
+            },
+            "segments": [
+              {
+                "x": 1,
+                "y": 8
+              },
+              {
+                "x": 0,
+                "y": 5
+              },
+              {
+                "x": 1,
+                "y": 4
+              },
+              {
+                "x": 2,
+                "y": 17
+              }
+            ]
+          }
+        }
+      ],
+      "roads": [
+        {
+          "initialFace": -1,
+          "startPoint": {
+            "x": -1,
+            "y": 48
+          },
+          "segments": [
+            {
+              "x": 2,
+              "y": 49
+            },
+            {
+              "x": 1,
+              "y": 49
+            }
+          ]
+        }
+      ],
+      "isMainRegion": false,
+      "powerStorageCapacity": 10000000
+    }
+  ],
+  "npcs": [
+    {
+      "levelLogicId": 767,
+      "entityType": 256,
+      "entityDataIdKey": "npc_01fac_A",
+      "defaultHide": false,
+      "position": {
+        "x": 0.489997864,
+        "y": 0.264299124,
+        "z": 56.1199951
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 162.404938,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "npcId": "npc_01fac_A",
+      "templateDataId": null,
+      "doPatrol": false,
+      "patrolId": 0
+    },
+    {
+      "levelLogicId": 768,
+      "entityType": 256,
+      "entityDataIdKey": "npc_01fac_terminal",
+      "defaultHide": false,
+      "position": {
+        "x": 30.4220276,
+        "y": -0.03125,
+        "z": 53.9778748
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 87.4848557,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "npcId": "npc_01fac_terminal",
+      "templateDataId": null,
+      "doPatrol": false,
+      "patrolId": 0
+    }
+  ],
+  "cameraPoses": [],
+  "levelScripts": [],
+  "patrols": [],
+  "enemyGroup": []
+}

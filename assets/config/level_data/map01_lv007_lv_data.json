@@ -1,0 +1,3319 @@
+{
+  "sceneId": "map01_lv007",
+  "enemies": [
+    {
+      "levelLogicId": 64,
+      "entityType": 16,
+      "entityDataIdKey": "eny_0007_mimicw",
+      "defaultHide": false,
+      "position": {
+        "x": 101.9301,
+        "y": 31.8700466,
+        "z": 342.4703
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 149.66011,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "patrolData": null,
+      "respawnable": true,
+      "level": 1,
+      "overrideAIConfig": "",
+      "aiBlackboard": null,
+      "enemyGroupId": 0
+    }
+  ],
+  "interactives": [
+    {
+      "levelLogicId": 21,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 254.05,
+        "y": -5.75,
+        "z": 81.13
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 15.479,
+        "y": 2.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 74,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_free",
+      "defaultHide": false,
+      "position": {
+        "x": 137.6,
+        "y": 25.9699955,
+        "z": 215.23
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 241.90123,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.99999994,
+        "y": 1.0,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1086324736
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 94,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 291.82,
+        "y": -5.09,
+        "z": 47.75
+      },
+      "rotation": {
+        "x": 2.899039,
+        "y": -2.67146145E-08,
+        "z": 357.760956
+      },
+      "scale": {
+        "x": 9.999999,
+        "y": 1.0,
+        "z": 5.00000048
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 113,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 264.23,
+        "y": 36.6480865,
+        "z": 255.12
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 7.7081666,
+        "y": 0.770816565,
+        "z": 7.7081666
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 85,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_high",
+      "defaultHide": false,
+      "position": {
+        "x": 139.749863,
+        "y": 10.0597382,
+        "z": 206.400574
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 272.511871,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 119,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 253.33,
+        "y": -4.75,
+        "z": 58.88
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 0.2,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 51,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 149.13,
+        "y": 34.13,
+        "z": 357.78
+      },
+      "rotation": {
+        "x": 353.274658,
+        "y": 311.4626,
+        "z": 22.1409454
+      },
+      "scale": {
+        "x": 10.000001,
+        "y": 3.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 22,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 286.2,
+        "y": -4.95,
+        "z": 74.04
+      },
+      "rotation": {
+        "x": 2.899039,
+        "y": -2.67146145E-08,
+        "z": 357.760956
+      },
+      "scale": {
+        "x": 9.999999,
+        "y": 1.0,
+        "z": 10.000001
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 117,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 100.91,
+        "y": 15.151165,
+        "z": 206.37
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 9,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 249.32,
+        "y": -5.04,
+        "z": 121.33
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 0.5,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 5,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 284.33,
+        "y": -4.92,
+        "z": 102.29
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 15,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 226.94,
+        "y": -3.85,
+        "z": 119.88
+      },
+      "rotation": {
+        "x": 6.583802,
+        "y": 328.416077,
+        "z": 358.270477
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 3.0,
+        "z": 8.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 1,
+      "entityType": 32,
+      "entityDataIdKey": "int_campfire",
+      "defaultHide": false,
+      "position": {
+        "x": 161.006958,
+        "y": 10.0560942,
+        "z": 183.435318
+      },
+      "rotation": {
+        "x": 4.395798,
+        "y": 90.08343,
+        "z": 1.17218244
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1126236680
+              },
+              {
+                "valueBit64": 1092860442
+              },
+              {
+                "valueBit64": 1127138402
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1066768661
+              },
+              {
+                "valueBit64": 1135869742
+              },
+              {
+                "valueBit64": 1135725880
+              }
+            ]
+          }
+        },
+        {
+          "key": "mark_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 27,
+      "entityType": 32,
+      "entityDataIdKey": "int_forklift_fork",
+      "defaultHide": false,
+      "position": {
+        "x": 114.025963,
+        "y": 15.0839014,
+        "z": 219.622238
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": []
+          }
+        }
+      ],
+      "componentProperties": {
+        "KeepRelativeOffset": [
+          {
+            "key": "value_bool",
+            "value": {
+              "type": 1,
+              "valueArray": [
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 95,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 262.52,
+        "y": -4.78,
+        "z": 71.1
+      },
+      "rotation": {
+        "x": 2.899039,
+        "y": -2.67146145E-08,
+        "z": 357.760956
+      },
+      "scale": {
+        "x": 9.999999,
+        "y": 1.0,
+        "z": 10.000001
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 29,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_wall",
+      "defaultHide": false,
+      "position": {
+        "x": 174.77,
+        "y": 6.0,
+        "z": 98.19
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 5.0,
+        "z": 14.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 115,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 115.026024,
+        "y": 15.1217,
+        "z": 167.664825
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 110,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 203.26,
+        "y": 36.6480865,
+        "z": 264.04
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 7.7081666,
+        "y": 0.770816565,
+        "z": 7.7081666
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 112,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 215.19,
+        "y": 36.627037,
+        "z": 289.21
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 11.3194427,
+        "y": 1.13194418,
+        "z": 11.3194427
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 111,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 208.029984,
+        "y": 36.6480865,
+        "z": 272.139984
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 7.7081666,
+        "y": 0.770816565,
+        "z": 7.7081666
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 106,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 287.78,
+        "y": 44.46,
+        "z": 360.48
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 7.7081666,
+        "y": 0.770816565,
+        "z": 7.7081666
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 99,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_normal",
+      "defaultHide": false,
+      "position": {
+        "x": 103.0,
+        "y": 25.8952446,
+        "z": 186.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 16,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 205.86,
+        "y": -4.37,
+        "z": 108.59
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 100,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_coin",
+      "defaultHide": false,
+      "position": {
+        "x": 185.65,
+        "y": 18.5,
+        "z": 162.25
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "info",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "获得了 醚质 Æther"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 108,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 293.99,
+        "y": 36.627037,
+        "z": 326.75
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 11.3194427,
+        "y": 1.13194418,
+        "z": 11.3194427
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 101,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 195.644241,
+        "y": 36.62702,
+        "z": 328.542
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 16.01,
+        "y": 1.601,
+        "z": 16.01
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 103,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 247.82,
+        "y": 44.46,
+        "z": 359.46
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 7.7081666,
+        "y": 0.770816565,
+        "z": 7.7081666
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 105,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 292.13,
+        "y": 44.46,
+        "z": 351.42
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 11.3194427,
+        "y": 1.13194418,
+        "z": 11.3194427
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 19,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 230.14,
+        "y": -4.46,
+        "z": 91.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 0.2,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 83,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 259.52,
+        "y": -5.04,
+        "z": 124.06
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 50,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 141.97,
+        "y": 34.83,
+        "z": 364.32
+      },
+      "rotation": {
+        "x": 2.131289,
+        "y": 315.051422,
+        "z": 21.9966221
+      },
+      "scale": {
+        "x": 9.999998,
+        "y": 3.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 59,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 139.53,
+        "y": 9.680046,
+        "z": 209.27
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 29.2598,
+        "y": 1.20762,
+        "z": 20.6133976
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 31,
+      "entityType": 32,
+      "entityDataIdKey": "int_collection_coin",
+      "defaultHide": false,
+      "position": {
+        "x": 154.240845,
+        "y": 6.86647224,
+        "z": 96.48858
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "info",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "获得了 醚质 Æther"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 55,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_free",
+      "defaultHide": false,
+      "position": {
+        "x": 118.366493,
+        "y": 24.7173367,
+        "z": 239.597336
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 191.993179,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.99999994,
+        "y": 1.0,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1086324736
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 46,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 118.95,
+        "y": 34.25,
+        "z": 394.33
+      },
+      "rotation": {
+        "x": 4.6601367,
+        "y": 338.2596,
+        "z": 11.5159273
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": 10.000001
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 7,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 293.46,
+        "y": -4.46,
+        "z": 100.64
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 0.2,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 47,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 122.94,
+        "y": 33.88,
+        "z": 385.31
+      },
+      "rotation": {
+        "x": 358.5235,
+        "y": 335.82196,
+        "z": 21.63544
+      },
+      "scale": {
+        "x": 10.000001,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 24,
+      "entityType": 32,
+      "entityDataIdKey": "int_forklift",
+      "defaultHide": false,
+      "position": {
+        "x": 110.775963,
+        "y": 15.0939026,
+        "z": 219.622238
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_on",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "target",
+          "value": {
+            "type": 13,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "start_pos",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1078984704
+              },
+              {
+                "valueBit64": 1050253722
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "end_pos",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1078984704
+              },
+              {
+                "valueBit64": 1075000115
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 102,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 240.12,
+        "y": 44.46,
+        "z": 355.389984
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 7.7081666,
+        "y": 0.770816565,
+        "z": 7.7081666
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 54,
+      "entityType": 32,
+      "entityDataIdKey": "int_jumpmachine_free",
+      "defaultHide": false,
+      "position": {
+        "x": 106.22,
+        "y": 18.5459156,
+        "z": 225.429977
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 60.13331,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1086324736
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 20,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 215.0,
+        "y": -4.46,
+        "z": 90.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 0.2,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 120,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_normal",
+      "defaultHide": false,
+      "position": {
+        "x": 172.362244,
+        "y": 26.3021755,
+        "z": 139.722229
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 329.267517,
+        "z": 16.7690086
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 93,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 286.98,
+        "y": -4.78,
+        "z": 40.62
+      },
+      "rotation": {
+        "x": 2.899039,
+        "y": -2.67146145E-08,
+        "z": 357.760956
+      },
+      "scale": {
+        "x": 9.999999,
+        "y": 1.0,
+        "z": 10.000001
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 49,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 134.81,
+        "y": 34.42,
+        "z": 371.49
+      },
+      "rotation": {
+        "x": 2.131289,
+        "y": 315.051422,
+        "z": 20.7441044
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.00000012,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 10,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 276.63,
+        "y": -4.46,
+        "z": 120.219994
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 0.2,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 6,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 290.0,
+        "y": -4.92,
+        "z": 92.3
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 116,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 97.26576,
+        "y": 15.151165,
+        "z": 196.242966
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 45,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 115.92,
+        "y": 33.58,
+        "z": 403.41
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 12.4112892
+      },
+      "scale": {
+        "x": 10.000001,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 48,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 127.71,
+        "y": 34.05,
+        "z": 378.6
+      },
+      "rotation": {
+        "x": 2.131289,
+        "y": 315.051422,
+        "z": 20.7441044
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.00000012,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 32,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_normal",
+      "defaultHide": false,
+      "position": {
+        "x": 153.589432,
+        "y": 14.9648342,
+        "z": 119.507126
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 114,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 204.33,
+        "y": 36.627037,
+        "z": 316.76
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 7.7081666,
+        "y": 0.770816565,
+        "z": 7.7081666
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 104,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 284.2,
+        "y": 44.46,
+        "z": 341.87
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 7.7081666,
+        "y": 0.770816565,
+        "z": 7.7081666
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 118,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 121.1,
+        "y": 14.66,
+        "z": 200.03
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 346.2727,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.000001,
+        "y": 1.0,
+        "z": 10.000001
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 30,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_core",
+      "defaultHide": false,
+      "position": {
+        "x": 174.18,
+        "y": 7.0,
+        "z": 98.43
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": [
+              {
+                "valueBit64": 29
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 92,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 293.58,
+        "y": -5.53,
+        "z": 60.45
+      },
+      "rotation": {
+        "x": 2.899039,
+        "y": -2.67146145E-08,
+        "z": 357.760956
+      },
+      "scale": {
+        "x": 9.999999,
+        "y": 1.0,
+        "z": 10.000001
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 23,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 247.63,
+        "y": -3.85,
+        "z": 53.86
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 0.2,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 58,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_core",
+      "defaultHide": false,
+      "position": {
+        "x": 138.45108,
+        "y": 30.52,
+        "z": 207.997543
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "target_list",
+          "value": {
+            "type": 14,
+            "valueArray": [
+              {
+                "valueBit64": 59
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 4,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 263.4,
+        "y": -3.99,
+        "z": 86.46
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 2.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 18,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 201.9,
+        "y": 0.04,
+        "z": 91.41
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 2.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 109,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 278.723,
+        "y": 36.64797,
+        "z": 288.308
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 7.7081666,
+        "y": 0.770816565,
+        "z": 7.7081666
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 25,
+      "entityType": 32,
+      "entityDataIdKey": "int_forklift_box",
+      "defaultHide": false,
+      "position": {
+        "x": 114.275963,
+        "y": 15.2839022,
+        "z": 219.622238
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 3,
+      "entityType": 32,
+      "entityDataIdKey": "int_mud_carpet",
+      "defaultHide": false,
+      "position": {
+        "x": 263.81,
+        "y": -5.19,
+        "z": 97.38
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": 10.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "euler_angles",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 84,
+      "entityType": 32,
+      "entityDataIdKey": "int_trchest_common_low",
+      "defaultHide": false,
+      "position": {
+        "x": 254.3231,
+        "y": 0.763241768,
+        "z": 104.737991
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

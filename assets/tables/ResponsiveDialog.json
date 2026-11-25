@@ -1,0 +1,6347 @@
+{
+  "chr_0003_endmin": {
+    "triggers": {
+      "action_dash": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_action_dash_start_sv"
+        ],
+        "triggerType": "VO_ACTION_DASH",
+        "weight": []
+      },
+      "action_jump_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_action_jump_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_jump_running": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_action_jump_running_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_land_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_action_land_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_LAND",
+        "weight": []
+      },
+      "action_throw": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_action_throw"
+        ],
+        "triggerType": "VO_ACTION_THROW",
+        "weight": []
+      },
+      "chrbark_join": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_chrbark_join_01",
+          "chr_0003_endmin_chrbark_join_02",
+          "chr_0003_endmin_chrbark_join_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_loginslogan": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_squad": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_switch": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_chrbark_switch_01",
+          "chr_0003_endmin_chrbark_switch_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_gear": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_chrup_gear_01",
+          "chr_0003_endmin_chrup_gear_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_level": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_chrup_level_01",
+          "chr_0003_endmin_chrup_level_02",
+          "chr_0003_endmin_chrup_level_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lower": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_chrup_promt_lower"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_chrup_promt_lv01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_chrup_promt_lv04"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_skill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_chrup_skill_01",
+          "chr_0003_endmin_chrup_skill_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_attack01_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_attack02_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_attack03_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_attack04_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_extra": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_extra_attack_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_dead_02",
+          "chr_0003_endmin_combat_dead_03",
+          "chr_0003_endmin_combat_dead_01"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_hurt_01",
+          "chr_0003_endmin_combat_hurt_02",
+          "chr_0003_endmin_combat_hurt_03",
+          "chr_0003_endmin_combat_hurt_sv_nor"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_hurt_heavy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_hurt_sv_heavy"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_lowhp": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_hurt_lowhp_01",
+          "chr_0003_endmin_combat_hurt_lowhp_02",
+          "chr_0003_endmin_combat_hurt_lowhp_03"
+        ],
+        "triggerType": "VO_COMBAT_HURT_LOWHP",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_hurt_sv_stun"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_intobattle_01",
+          "chr_0003_endmin_combat_intobattle_02",
+          "chr_0003_endmin_combat_intobattle_03"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_intobattle_enyag_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_intobattle_enylb_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_kill_01",
+          "chr_0003_endmin_combat_kill_02",
+          "chr_0003_endmin_combat_kill_03"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_kill_enyag_01",
+          "chr_0003_endmin_combat_kill_enyag_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_kill_enylb_01",
+          "chr_0003_endmin_combat_kill_enylb_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_outbattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_outbattle_01",
+          "chr_0003_endmin_combat_outbattle_02",
+          "chr_0003_endmin_combat_outbattle_03"
+        ],
+        "triggerType": "VO_COMBAT_END",
+        "weight": []
+      },
+      "combat_skill_hold": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_skill_hold_01",
+          "chr_0003_endmin_combat_skill_hold_02",
+          "chr_0003_endmin_combat_skill_hold_03"
+        ],
+        "triggerType": "VO_COMBAT_HOLD",
+        "weight": []
+      },
+      "combat_skill_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_skill_nor_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_NORM",
+        "weight": []
+      },
+      "combat_skill_ultimate": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_combat_skill_ultimate_01",
+          "chr_0003_endmin_combat_skill_ultimate_02",
+          "chr_0003_endmin_combat_skill_ultimate_03"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_ULT",
+        "weight": []
+      },
+      "explore_finddanger": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_explore_finddanger_01",
+          "chr_0003_endmin_explore_finddanger_02",
+          "chr_0003_endmin_explore_finddanger_03"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_explore_finddanger_enyag_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_explore_finddanger_enylb_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_findtreasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_explore_findtreasure_01",
+          "chr_0003_endmin_explore_findtreasure_02",
+          "chr_0003_endmin_explore_findtreasure_03"
+        ],
+        "triggerType": "VO_EXP_FINDTREASURE",
+        "weight": []
+      },
+      "explore_idle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_explore_idle_01",
+          "chr_0003_endmin_explore_idle_02",
+          "chr_0003_endmin_explore_idle_03",
+          "chr_0003_endmin_explore_idle_04",
+          "chr_0003_endmin_explore_idle_05"
+        ],
+        "triggerType": "VO_EXP_IDLE",
+        "weight": []
+      },
+      "explore_loc_hq": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_explore_loc_hq_01",
+          "chr_0003_endmin_explore_loc_hq_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_openair": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_explore_loc_openair_01",
+          "chr_0003_endmin_explore_loc_openair_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_orgi": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_explore_loc_orgi_01",
+          "chr_0003_endmin_explore_loc_orgi_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "factory_assign": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_factory_assign_01",
+          "chr_0003_endmin_factory_assign_02"
+        ],
+        "triggerType": "VO_FAC_ASSIGN",
+        "weight": []
+      },
+      "factory_produc_colloct": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_factory_produc_colloct_01",
+          "chr_0003_endmin_factory_produc_colloct_02"
+        ],
+        "triggerType": "VO_FAC_COLLECT",
+        "weight": []
+      },
+      "factory_unit_deploy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_factory_unit_deploy_01",
+          "chr_0003_endmin_factory_unit_deploy_02"
+        ],
+        "triggerType": "VO_FAC_INSTALL",
+        "weight": []
+      },
+      "factory_unit_lowpwr": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_factory_unit_lowpwr_01",
+          "chr_0003_endmin_factory_unit_lowpwr_02"
+        ],
+        "triggerType": "VO_FAC_LOWPWR",
+        "weight": []
+      },
+      "factory_unit_shutdn": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_factory_unit_shutdn_02",
+          "chr_0003_endmin_factory_unit_shutdn_01"
+        ],
+        "triggerType": "VO_FAC_SHUTDOWN",
+        "weight": []
+      },
+      "hp_gain": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_hp_gain_01",
+          "chr_0003_endmin_hp_gain_02",
+          "chr_0003_endmin_hp_gain_03"
+        ],
+        "triggerType": "VO_CHAR_HEAL",
+        "weight": []
+      },
+      "interact_pickupItem": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_interact_pickupitem_01",
+          "chr_0003_endmin_interact_pickupitem_02",
+          "chr_0003_endmin_interact_pickupitem_03"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_brnew": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_interact_pickupitem_brnew_01",
+          "chr_0003_endmin_interact_pickupitem_brnew_02"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_valub": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_interact_pickupitem_valub_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_rest": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_interact_rest_01",
+          "chr_0003_endmin_interact_rest_02",
+          "chr_0003_endmin_interact_rest_03"
+        ],
+        "triggerType": "VO_INT_REST",
+        "weight": []
+      },
+      "interact_treasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0003_endmin_interact_treasure_01",
+          "chr_0003_endmin_interact_treasure_02",
+          "chr_0003_endmin_interact_treasure_03"
+        ],
+        "triggerType": "VO_INT_TREASURE",
+        "weight": []
+      }
+    }
+  },
+  "chr_0004_pelica": {
+    "triggers": {
+      "action_dash": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_action_dash_start_sv"
+        ],
+        "triggerType": "VO_ACTION_DASH",
+        "weight": []
+      },
+      "action_jump_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_action_jump_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_jump_running": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_action_jump_running_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_land_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_action_land_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_LAND",
+        "weight": []
+      },
+      "action_throw": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_action_throw"
+        ],
+        "triggerType": "VO_ACTION_THROW",
+        "weight": []
+      },
+      "chrbark_Introduce": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_introduce_01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_join": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_chrbark_join_01",
+          "chr_0004_pelica_chrbark_join_02",
+          "chr_0004_pelica_chrbark_join_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_loginslogan": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_squad": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_chrbark_squad_01",
+          "chr_0004_pelica_chrbark_squad_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_switch": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_chrbark_switch_01",
+          "chr_0004_pelica_chrbark_switch_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_gear": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_chrup_gear_01",
+          "chr_0004_pelica_chrup_gear_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_level": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_chrup_level_01",
+          "chr_0004_pelica_chrup_level_02",
+          "chr_0004_pelica_chrup_level_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lower": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_chrup_promt_lower"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_chrup_promt_lv01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_chrup_promt_lv04"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_skill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_chrup_skill_01",
+          "chr_0004_pelica_chrup_skill_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_attackrg01_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_attackrg02_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_attackrg03_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_attackrg04_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack_extra": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_extra_attack"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_attack_rise_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_attackrg01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_attackrg01_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attackrg02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_attackrg02_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attackrg03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_attackrg03_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_dead_01",
+          "chr_0004_pelica_combat_dead_02",
+          "chr_0004_pelica_combat_dead_03"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_hurt_01",
+          "chr_0004_pelica_combat_hurt_02",
+          "chr_0004_pelica_combat_hurt_03",
+          "chr_0004_pelica_combat_hurt_sv_nor"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_hurt_heavy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_hurt_sv_heavy"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_lowhp": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_hurt_lowhp_01",
+          "chr_0004_pelica_combat_hurt_lowhp_02",
+          "chr_0004_pelica_combat_hurt_lowhp_03"
+        ],
+        "triggerType": "VO_COMBAT_HURT_LOWHP",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_hurt_sv_stun"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_intobattle_01",
+          "chr_0004_pelica_combat_intobattle_02",
+          "chr_0004_pelica_combat_intobattle_03"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_intobattle_enyag_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_intobattle_enylb_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_kill_01",
+          "chr_0004_pelica_combat_kill_02",
+          "chr_0004_pelica_combat_kill_03"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_kill_enyag_01",
+          "chr_0004_pelica_combat_kill_enyag_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_kill_enylb_01",
+          "chr_0004_pelica_combat_kill_enylb_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_outbattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_outbattle_01",
+          "chr_0004_pelica_combat_outbattle_02",
+          "chr_0004_pelica_combat_outbattle_03"
+        ],
+        "triggerType": "VO_COMBAT_END",
+        "weight": []
+      },
+      "combat_skill_hold": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_skill_hold_01",
+          "chr_0004_pelica_combat_skill_hold_02",
+          "chr_0004_pelica_combat_skill_hold_03"
+        ],
+        "triggerType": "VO_COMBAT_HOLD",
+        "weight": []
+      },
+      "combat_skill_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_skill_nor_01",
+          "chr_0004_pelica_combat_skill_nor_02",
+          "chr_0004_pelica_combat_skill_nor_03",
+          "chr_0004_pelica_combat_skill_nor_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_NORM",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill_ultimate": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_combat_skill_ultimate_01",
+          "chr_0004_pelica_combat_skill_ultimate_02",
+          "chr_0004_pelica_combat_skill_ultimate_03"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_ULT",
+        "weight": []
+      },
+      "explore_finddanger": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_explore_finddanger_01",
+          "chr_0004_pelica_explore_finddanger_02",
+          "chr_0004_pelica_explore_finddanger_03"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_explore_finddanger_enyag_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_explore_finddanger_enylb_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_findtreasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_explore_findtreasure_01",
+          "chr_0004_pelica_explore_findtreasure_02",
+          "chr_0004_pelica_explore_findtreasure_03"
+        ],
+        "triggerType": "VO_EXP_FINDTREASURE",
+        "weight": []
+      },
+      "explore_idle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_explore_idle_01",
+          "chr_0004_pelica_explore_idle_02",
+          "chr_0004_pelica_explore_idle_03",
+          "chr_0004_pelica_explore_idle_04"
+        ],
+        "triggerType": "VO_EXP_IDLE",
+        "weight": []
+      },
+      "explore_loc_hq": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_explore_loc_hq_01",
+          "chr_0004_pelica_explore_loc_hq_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_openair": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_explore_loc_openair_01",
+          "chr_0004_pelica_explore_loc_openair_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_orgi": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_explore_loc_orgi_01",
+          "chr_0004_pelica_explore_loc_orgi_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "factory_assign": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_factory_assign_01",
+          "chr_0004_pelica_factory_assign_02"
+        ],
+        "triggerType": "VO_FAC_ASSIGN",
+        "weight": []
+      },
+      "factory_produc_colloct": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_factory_produc_colloct_01",
+          "chr_0004_pelica_factory_produc_colloct_02"
+        ],
+        "triggerType": "VO_FAC_COLLECT",
+        "weight": []
+      },
+      "factory_unit_deploy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_factory_unit_deploy_01",
+          "chr_0004_pelica_factory_unit_deploy_02"
+        ],
+        "triggerType": "VO_FAC_INSTALL",
+        "weight": []
+      },
+      "factory_unit_lowpwr": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_factory_unit_lowpwr_01",
+          "chr_0004_pelica_factory_unit_lowpwr_02"
+        ],
+        "triggerType": "VO_FAC_LOWPWR",
+        "weight": []
+      },
+      "factory_unit_shutdn": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_factory_unit_shutdn_01",
+          "chr_0004_pelica_factory_unit_shutdn_02"
+        ],
+        "triggerType": "VO_FAC_SHUTDOWN",
+        "weight": []
+      },
+      "hp_gain": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_hp_gain_01",
+          "chr_0004_pelica_hp_gain_02",
+          "chr_0004_pelica_hp_gain_03"
+        ],
+        "triggerType": "VO_CHAR_HEAL",
+        "weight": []
+      },
+      "interact_pickupItem": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_interact_pickupitem_01",
+          "chr_0004_pelica_interact_pickupitem_02",
+          "chr_0004_pelica_interact_pickupitem_03"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_brnew": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_interact_pickupitem_brnew_01",
+          "chr_0004_pelica_interact_pickupitem_brnew_02"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_valub": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_interact_pickupitem_valub_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_rest": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_interact_rest_01",
+          "chr_0004_pelica_interact_rest_02",
+          "chr_0004_pelica_interact_rest_03"
+        ],
+        "triggerType": "VO_INT_REST",
+        "weight": []
+      },
+      "interact_treasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_interact_treasure_01",
+          "chr_0004_pelica_interact_treasure_02",
+          "chr_0004_pelica_interact_treasure_03"
+        ],
+        "triggerType": "VO_INT_TREASURE",
+        "weight": []
+      },
+      "mainpage": {
+        "delay": 0.0,
+        "response": [
+          "chr_0004_pelica_mainpage"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      }
+    }
+  },
+  "chr_0005_chen": {
+    "triggers": {
+      "action_dash": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_action_dash_start_sv"
+        ],
+        "triggerType": "VO_ACTION_DASH",
+        "weight": []
+      },
+      "action_jump_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_action_jump_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_jump_running": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_action_jump_running_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_land_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_action_land_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_LAND",
+        "weight": []
+      },
+      "action_throw": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_action_throw"
+        ],
+        "triggerType": "VO_ACTION_THROW",
+        "weight": []
+      },
+      "chrbark_Introduce": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_introduce_01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_join": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_chrbark_join_01",
+          "chr_0005_chen_chrbark_join_02",
+          "chr_0005_chen_chrbark_join_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_loginslogan": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_squad": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_chrbark_squad_01",
+          "chr_0005_chen_chrbark_squad_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_switch": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_chrbark_switch_01",
+          "chr_0005_chen_chrbark_switch_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_gear": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_chrup_gear_01",
+          "chr_0005_chen_chrup_gear_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_level": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_chrup_level_01",
+          "chr_0005_chen_chrup_level_02",
+          "chr_0005_chen_chrup_level_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lower": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_chrup_promt_lower"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_chrup_promt_lv01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_chrup_promt_lv04"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_skill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_chrup_skill_01",
+          "chr_0005_chen_chrup_skill_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_attack01_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_attack02_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_attack03_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_extra": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_extra_attack_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_dead_02",
+          "chr_0005_chen_combat_dead_03",
+          "chr_0005_chen_combat_dead_01"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_hurt_03",
+          "chr_0005_chen_combat_hurt_01",
+          "chr_0005_chen_combat_hurt_02",
+          "chr_0005_chen_combat_hurt_sv_nor"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_hurt_heavy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_hurt_sv_heavy"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_lowhp": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_hurt_lowhp_03",
+          "chr_0005_chen_combat_hurt_lowhp_01",
+          "chr_0005_chen_combat_hurt_lowhp_02"
+        ],
+        "triggerType": "VO_COMBAT_HURT_LOWHP",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_hurt_sv_stun"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_intobattle_02",
+          "chr_0005_chen_combat_intobattle_03",
+          "chr_0005_chen_combat_intobattle_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_intobattle_enyag_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_intobattle_enylb_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_kill_03",
+          "chr_0005_chen_combat_kill_01",
+          "chr_0005_chen_combat_kill_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_kill_enyag_01",
+          "chr_0005_chen_combat_kill_enyag_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_kill_enylb_01",
+          "chr_0005_chen_combat_kill_enylb_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_outbattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_outbattle_03",
+          "chr_0005_chen_combat_outbattle_01",
+          "chr_0005_chen_combat_outbattle_02"
+        ],
+        "triggerType": "VO_COMBAT_END",
+        "weight": []
+      },
+      "combat_skill_hold": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_skill_hold_03",
+          "chr_0005_chen_combat_skill_hold_01",
+          "chr_0005_chen_combat_skill_hold_02"
+        ],
+        "triggerType": "VO_COMBAT_HOLD",
+        "weight": []
+      },
+      "combat_skill_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_skill_nor_01",
+          "chr_0005_chen_combat_skill_nor_02",
+          "chr_0005_chen_combat_skill_nor_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_NORM",
+        "weight": [
+          50,
+          50,
+          25
+        ]
+      },
+      "combat_skill_ultimate": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_combat_skill_ultimate_01"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_ULT",
+        "weight": []
+      },
+      "explore_finddanger": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_explore_finddanger_01",
+          "chr_0005_chen_explore_finddanger_02",
+          "chr_0005_chen_explore_finddanger_03"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_explore_finddanger_enyag_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_explore_finddanger_enylb_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_findtreasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_explore_findtreasure_01",
+          "chr_0005_chen_explore_findtreasure_02",
+          "chr_0005_chen_explore_findtreasure_03"
+        ],
+        "triggerType": "VO_EXP_FINDTREASURE",
+        "weight": []
+      },
+      "explore_idle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_explore_idle_04",
+          "chr_0005_chen_explore_idle_01",
+          "chr_0005_chen_explore_idle_02",
+          "chr_0005_chen_explore_idle_03"
+        ],
+        "triggerType": "VO_EXP_IDLE",
+        "weight": []
+      },
+      "explore_loc_hq": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_explore_loc_hq_02",
+          "chr_0005_chen_explore_loc_hq_01"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_openair": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_explore_loc_openair_01",
+          "chr_0005_chen_explore_loc_openair_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_orgi": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_explore_loc_orgi_02",
+          "chr_0005_chen_explore_loc_orgi_01"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "factory_assign": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_factory_assign_02",
+          "chr_0005_chen_factory_assign_01"
+        ],
+        "triggerType": "VO_FAC_ASSIGN",
+        "weight": []
+      },
+      "factory_produc_colloct": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_factory_produc_colloct_02",
+          "chr_0005_chen_factory_produc_colloct_01"
+        ],
+        "triggerType": "VO_FAC_COLLECT",
+        "weight": []
+      },
+      "factory_unit_deploy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_factory_unit_deploy_01",
+          "chr_0005_chen_factory_unit_deploy_02"
+        ],
+        "triggerType": "VO_FAC_INSTALL",
+        "weight": []
+      },
+      "factory_unit_lowpwr": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_factory_unit_lowpwr_02",
+          "chr_0005_chen_factory_unit_lowpwr_01"
+        ],
+        "triggerType": "VO_FAC_LOWPWR",
+        "weight": []
+      },
+      "factory_unit_shutdn": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_factory_unit_shutdn_02",
+          "chr_0005_chen_factory_unit_shutdn_01"
+        ],
+        "triggerType": "VO_FAC_SHUTDOWN",
+        "weight": []
+      },
+      "hp_gain": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_hp_gain_03",
+          "chr_0005_chen_hp_gain_01",
+          "chr_0005_chen_hp_gain_02"
+        ],
+        "triggerType": "VO_CHAR_HEAL",
+        "weight": []
+      },
+      "interact_pickupItem": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_interact_pickupitem_03",
+          "chr_0005_chen_interact_pickupitem_01",
+          "chr_0005_chen_interact_pickupitem_02"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_brnew": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_interact_pickupitem_brnew_02",
+          "chr_0005_chen_interact_pickupitem_brnew_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_valub": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_interact_pickupitem_valub_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_rest": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_interact_rest_03",
+          "chr_0005_chen_interact_rest_01",
+          "chr_0005_chen_interact_rest_02"
+        ],
+        "triggerType": "VO_INT_REST",
+        "weight": []
+      },
+      "interact_treasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0005_chen_interact_treasure_02",
+          "chr_0005_chen_interact_treasure_03",
+          "chr_0005_chen_interact_treasure_01"
+        ],
+        "triggerType": "VO_INT_TREASURE",
+        "weight": []
+      }
+    }
+  },
+  "chr_0006_wolfgd": {
+    "triggers": {
+      "action_dash": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_action_dash_start_sv"
+        ],
+        "triggerType": "VO_ACTION_DASH",
+        "weight": []
+      },
+      "action_jump_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_action_jump_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_jump_running": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_action_jump_running_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_land_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_action_land_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_LAND",
+        "weight": []
+      },
+      "action_throw": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_action_throw"
+        ],
+        "triggerType": "VO_ACTION_THROW",
+        "weight": []
+      },
+      "chrbark_Introduce": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_introduce_01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_join": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_chrbark_join_01",
+          "chr_0006_wolfgd_chrbark_join_02",
+          "chr_0006_wolfgd_chrbark_join_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_loginslogan": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_squad": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_chrbark_squad_01",
+          "chr_0006_wolfgd_chrbark_squad_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_switch": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_chrbark_switch_01",
+          "chr_0006_wolfgd_chrbark_switch_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_gear": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_chrup_gear_01",
+          "chr_0006_wolfgd_chrup_gear_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_level": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_chrup_level_01",
+          "chr_0006_wolfgd_chrup_level_02",
+          "chr_0006_wolfgd_chrup_level_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lower": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_chrup_promt_lower"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_chrup_promt_lv01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_chrup_promt_lv04"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_skill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_chrup_skill_01",
+          "chr_0006_wolfgd_chrup_skill_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_attack01"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_attack02"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_attack03"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_attack04"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_extra": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_extra_attack"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_dead_03",
+          "chr_0006_wolfgd_combat_dead_01",
+          "chr_0006_wolfgd_combat_dead_02"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_hurt_03",
+          "chr_0006_wolfgd_combat_hurt_01",
+          "chr_0006_wolfgd_combat_hurt_02",
+          "chr_0006_wolfgd_combat_hurt_sv_nor"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_hurt_heavy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_hurt_sv_heavy"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_lowhp": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_hurt_lowhp_01",
+          "chr_0006_wolfgd_combat_hurt_lowhp_02",
+          "chr_0006_wolfgd_combat_hurt_lowhp_03"
+        ],
+        "triggerType": "VO_COMBAT_HURT_LOWHP",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_hurt_sv_stun"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_intobattle_03",
+          "chr_0006_wolfgd_combat_intobattle_01",
+          "chr_0006_wolfgd_combat_intobattle_02"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_intobattle_enyag_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_intobattle_enylb_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_kill_01",
+          "chr_0006_wolfgd_combat_kill_02",
+          "chr_0006_wolfgd_combat_kill_03"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_kill_enyag_01",
+          "chr_0006_wolfgd_combat_kill_enyag_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_kill_enylb_01",
+          "chr_0006_wolfgd_combat_kill_enylb_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_outbattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_outbattle_01",
+          "chr_0006_wolfgd_combat_outbattle_02",
+          "chr_0006_wolfgd_combat_outbattle_03"
+        ],
+        "triggerType": "VO_COMBAT_END",
+        "weight": []
+      },
+      "combat_skill_hold": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_skill_hold_03",
+          "chr_0006_wolfgd_combat_skill_hold_01",
+          "chr_0006_wolfgd_combat_skill_hold_02"
+        ],
+        "triggerType": "VO_COMBAT_HOLD",
+        "weight": []
+      },
+      "combat_skill_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_skill_nor_01",
+          "chr_0006_wolfgd_combat_skill_nor_02",
+          "chr_0006_wolfgd_combat_skill_nor_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_NORM",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill_ultimate": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_combat_skill_ultimate_01",
+          "chr_0006_wolfgd_combat_skill_ultimate_02",
+          "chr_0006_wolfgd_combat_skill_ultimate_03"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_ULT",
+        "weight": []
+      },
+      "explore_finddanger": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_explore_finddanger_01",
+          "chr_0006_wolfgd_explore_finddanger_02",
+          "chr_0006_wolfgd_explore_finddanger_03"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_explore_finddanger_enyag_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_explore_finddanger_enylb_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_findtreasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_explore_findtreasure_01",
+          "chr_0006_wolfgd_explore_findtreasure_02",
+          "chr_0006_wolfgd_explore_findtreasure_03"
+        ],
+        "triggerType": "VO_EXP_FINDTREASURE",
+        "weight": []
+      },
+      "explore_idle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_explore_idle_01",
+          "chr_0006_wolfgd_explore_idle_02",
+          "chr_0006_wolfgd_explore_idle_03",
+          "chr_0006_wolfgd_explore_idle_04"
+        ],
+        "triggerType": "VO_EXP_IDLE",
+        "weight": []
+      },
+      "explore_loc_hq": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_explore_loc_hq_01",
+          "chr_0006_wolfgd_explore_loc_hq_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_openair": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_explore_loc_openair_01",
+          "chr_0006_wolfgd_explore_loc_openair_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_orgi": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_explore_loc_orgi_01",
+          "chr_0006_wolfgd_explore_loc_orgi_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "factory_assign": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_factory_assign_01",
+          "chr_0006_wolfgd_factory_assign_02"
+        ],
+        "triggerType": "VO_FAC_ASSIGN",
+        "weight": []
+      },
+      "factory_produc_colloct": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_factory_produc_colloct_01",
+          "chr_0006_wolfgd_factory_produc_colloct_02"
+        ],
+        "triggerType": "VO_FAC_COLLECT",
+        "weight": []
+      },
+      "factory_unit_deploy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_factory_unit_deploy_01",
+          "chr_0006_wolfgd_factory_unit_deploy_02"
+        ],
+        "triggerType": "VO_FAC_INSTALL",
+        "weight": []
+      },
+      "factory_unit_lowpwr": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_factory_unit_lowpwr_01",
+          "chr_0006_wolfgd_factory_unit_lowpwr_02"
+        ],
+        "triggerType": "VO_FAC_LOWPWR",
+        "weight": []
+      },
+      "factory_unit_shutdn": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_factory_unit_shutdn_01",
+          "chr_0006_wolfgd_factory_unit_shutdn_02"
+        ],
+        "triggerType": "VO_FAC_SHUTDOWN",
+        "weight": []
+      },
+      "hp_gain": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_hp_gain_01",
+          "chr_0006_wolfgd_hp_gain_02",
+          "chr_0006_wolfgd_hp_gain_03"
+        ],
+        "triggerType": "VO_CHAR_HEAL",
+        "weight": []
+      },
+      "interact_pickupItem": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_interact_pickupitem_01",
+          "chr_0006_wolfgd_interact_pickupitem_02",
+          "chr_0006_wolfgd_interact_pickupitem_03"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_brnew": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_interact_pickupitem_brnew_01",
+          "chr_0006_wolfgd_interact_pickupitem_brnew_02"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_valub": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_interact_pickupitem_valub_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_rest": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_interact_rest_01",
+          "chr_0006_wolfgd_interact_rest_02",
+          "chr_0006_wolfgd_interact_rest_03"
+        ],
+        "triggerType": "VO_INT_REST",
+        "weight": []
+      },
+      "interact_treasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0006_wolfgd_interact_treasure_01",
+          "chr_0006_wolfgd_interact_treasure_02",
+          "chr_0006_wolfgd_interact_treasure_03"
+        ],
+        "triggerType": "VO_INT_TREASURE",
+        "weight": []
+      }
+    }
+  },
+  "chr_0008_kholec": {
+    "triggers": {
+      "action_dash": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_action_dash_start_sv"
+        ],
+        "triggerType": "VO_ACTION_DASH",
+        "weight": []
+      },
+      "action_jump_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_action_jump_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_jump_running": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_action_jump_running_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_land_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_action_land_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_LAND",
+        "weight": []
+      },
+      "action_throw": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_action_throw"
+        ],
+        "triggerType": "VO_ACTION_THROW",
+        "weight": []
+      },
+      "chrbark_Introduce": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_introduce_01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_join": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_chrbark_join_01",
+          "chr_0008_kholec_chrbark_join_02",
+          "chr_0008_kholec_chrbark_join_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_loginslogan": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_squad": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_chrbark_squad_01",
+          "chr_0008_kholec_chrbark_squad_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_switch": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_chrbark_switch_01",
+          "chr_0008_kholec_chrbark_switch_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_gear": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_chrup_gear_01",
+          "chr_0008_kholec_chrup_gear_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_level": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_chrup_level_01",
+          "chr_0008_kholec_chrup_level_02",
+          "chr_0008_kholec_chrup_level_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lower": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_chrup_promt_lower"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_chrup_promt_lv01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_chrup_promt_lv04"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_skill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_chrup_skill_01",
+          "chr_0008_kholec_chrup_skill_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_attack01_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_attack02_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_attack03_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_extra": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_extra_attack_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_dead_01",
+          "chr_0008_kholec_combat_dead_02",
+          "chr_0008_kholec_combat_dead_03"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_hurt_01",
+          "chr_0008_kholec_combat_hurt_02",
+          "chr_0008_kholec_combat_hurt_03",
+          "chr_0008_kholec_combat_hurt_sv_nor"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_hurt_heavy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_hurt_sv_heavy"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_lowhp": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_hurt_lowhp_01",
+          "chr_0008_kholec_combat_hurt_lowhp_02",
+          "chr_0008_kholec_combat_hurt_lowhp_03"
+        ],
+        "triggerType": "VO_COMBAT_HURT_LOWHP",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_hurt_sv_stun"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_intobattle_01",
+          "chr_0008_kholec_combat_intobattle_02",
+          "chr_0008_kholec_combat_intobattle_03"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_intobattle_enyag_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_intobattle_enylb_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_kill_01",
+          "chr_0008_kholec_combat_kill_02",
+          "chr_0008_kholec_combat_kill_03"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_kill_enyag_01",
+          "chr_0008_kholec_combat_kill_enyag_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_kill_enylb_01",
+          "chr_0008_kholec_combat_kill_enylb_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_outbattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_outbattle_01",
+          "chr_0008_kholec_combat_outbattle_02",
+          "chr_0008_kholec_combat_outbattle_03"
+        ],
+        "triggerType": "VO_COMBAT_END",
+        "weight": []
+      },
+      "combat_skill_hold": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_skill_hold_01",
+          "chr_0008_kholec_combat_skill_hold_02",
+          "chr_0008_kholec_combat_skill_hold_03"
+        ],
+        "triggerType": "VO_COMBAT_HOLD",
+        "weight": []
+      },
+      "combat_skill_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_skill_nor_01",
+          "chr_0008_kholec_combat_skill_nor_02",
+          "chr_0008_kholec_combat_skill_nor_03",
+          "chr_0008_kholec_combat_skill_nor_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_NORM",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill_ultimate": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_combat_skill_ultimate_01",
+          "chr_0008_kholec_combat_skill_ultimate_02",
+          "chr_0008_kholec_combat_skill_ultimate_03"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_ULT",
+        "weight": []
+      },
+      "explore_finddanger": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_explore_finddanger_01",
+          "chr_0008_kholec_explore_finddanger_02",
+          "chr_0008_kholec_explore_finddanger_03"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_explore_finddanger_enyag_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_explore_finddanger_enylb_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_findtreasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_explore_findtreasure_01",
+          "chr_0008_kholec_explore_findtreasure_02",
+          "chr_0008_kholec_explore_findtreasure_03"
+        ],
+        "triggerType": "VO_EXP_FINDTREASURE",
+        "weight": []
+      },
+      "explore_idle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_explore_idle_01",
+          "chr_0008_kholec_explore_idle_02",
+          "chr_0008_kholec_explore_idle_03",
+          "chr_0008_kholec_explore_idle_04"
+        ],
+        "triggerType": "VO_EXP_IDLE",
+        "weight": []
+      },
+      "explore_loc_hq": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_explore_loc_hq_01",
+          "chr_0008_kholec_explore_loc_hq_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_openair": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_explore_loc_openair_01",
+          "chr_0008_kholec_explore_loc_openair_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_orgi": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_explore_loc_orgi_01",
+          "chr_0008_kholec_explore_loc_orgi_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "factory_assign": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_factory_assign_01",
+          "chr_0008_kholec_factory_assign_02"
+        ],
+        "triggerType": "VO_FAC_ASSIGN",
+        "weight": []
+      },
+      "factory_produc_colloct": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_factory_produc_colloct_01",
+          "chr_0008_kholec_factory_produc_colloct_02"
+        ],
+        "triggerType": "VO_FAC_COLLECT",
+        "weight": []
+      },
+      "factory_unit_deploy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_factory_unit_deploy_01",
+          "chr_0008_kholec_factory_unit_deploy_02"
+        ],
+        "triggerType": "VO_FAC_INSTALL",
+        "weight": []
+      },
+      "factory_unit_lowpwr": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_factory_unit_lowpwr_01",
+          "chr_0008_kholec_factory_unit_lowpwr_02"
+        ],
+        "triggerType": "VO_FAC_LOWPWR",
+        "weight": []
+      },
+      "factory_unit_shutdn": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_factory_unit_shutdn_01",
+          "chr_0008_kholec_factory_unit_shutdn_02"
+        ],
+        "triggerType": "VO_FAC_SHUTDOWN",
+        "weight": []
+      },
+      "hp_gain": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_hp_gain_01",
+          "chr_0008_kholec_hp_gain_02",
+          "chr_0008_kholec_hp_gain_03"
+        ],
+        "triggerType": "VO_CHAR_HEAL",
+        "weight": []
+      },
+      "interact_pickupItem": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_interact_pickupitem_01",
+          "chr_0008_kholec_interact_pickupitem_02",
+          "chr_0008_kholec_interact_pickupitem_03"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_brnew": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_interact_pickupitem_brnew_01",
+          "chr_0008_kholec_interact_pickupitem_brnew_02"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_valub": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_interact_pickupitem_valub_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_rest": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_interact_rest_01",
+          "chr_0008_kholec_interact_rest_02",
+          "chr_0008_kholec_interact_rest_03"
+        ],
+        "triggerType": "VO_INT_REST",
+        "weight": []
+      },
+      "interact_treasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0008_kholec_interact_treasure_01",
+          "chr_0008_kholec_interact_treasure_02",
+          "chr_0008_kholec_interact_treasure_03"
+        ],
+        "triggerType": "VO_INT_TREASURE",
+        "weight": []
+      }
+    }
+  },
+  "chr_0009_azrila": {
+    "triggers": {
+      "action_dash": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_action_dash_start_sv"
+        ],
+        "triggerType": "VO_ACTION_DASH",
+        "weight": []
+      },
+      "action_jump_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_action_jump_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_jump_running": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_action_jump_running_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_land_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_action_land_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_LAND",
+        "weight": []
+      },
+      "action_throw": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_action_throw"
+        ],
+        "triggerType": "VO_ACTION_THROW",
+        "weight": []
+      },
+      "chrbark_Introduce": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_introduce_01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_join": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_chrbark_join_01",
+          "chr_0009_azrila_chrbark_join_02",
+          "chr_0009_azrila_chrbark_join_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_loginslogan": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_squad": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_chrbark_squad_01",
+          "chr_0009_azrila_chrbark_squad_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_switch": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_chrbark_switch_01",
+          "chr_0009_azrila_chrbark_switch_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_gear": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_chrup_gear_01",
+          "chr_0009_azrila_chrup_gear_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_level": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_chrup_level_01",
+          "chr_0009_azrila_chrup_level_02",
+          "chr_0009_azrila_chrup_level_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lower": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_chrup_promt_lower"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_chrup_promt_lv01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_chrup_promt_lv04"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_skill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_chrup_skill_01",
+          "chr_0009_azrila_chrup_skill_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_attack01"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_attack02"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_attack03"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_extra": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_extra_attack"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_dead_01",
+          "chr_0009_azrila_combat_dead_02",
+          "chr_0009_azrila_combat_dead_03"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_hurt_01",
+          "chr_0009_azrila_combat_hurt_02",
+          "chr_0009_azrila_combat_hurt_03",
+          "chr_0009_azrila_combat_hurt_sv_nor"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_hurt_heavy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_hurt_sv_heavy"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_lowhp": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_hurt_lowhp_01",
+          "chr_0009_azrila_combat_hurt_lowhp_02",
+          "chr_0009_azrila_combat_hurt_lowhp_03"
+        ],
+        "triggerType": "VO_COMBAT_HURT_LOWHP",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_hurt_sv_stun"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_intobattle_01",
+          "chr_0009_azrila_combat_intobattle_02",
+          "chr_0009_azrila_combat_intobattle_03"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_intobattle_enyag_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_intobattle_enylb_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_kill_01",
+          "chr_0009_azrila_combat_kill_02",
+          "chr_0009_azrila_combat_kill_03"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_kill_enyag_01",
+          "chr_0009_azrila_combat_kill_enyag_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_kill_enylb_01",
+          "chr_0009_azrila_combat_kill_enylb_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_outbattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_outbattle_01",
+          "chr_0009_azrila_combat_outbattle_02",
+          "chr_0009_azrila_combat_outbattle_03"
+        ],
+        "triggerType": "VO_COMBAT_END",
+        "weight": []
+      },
+      "combat_skill_hold": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_skill_hold_01",
+          "chr_0009_azrila_combat_skill_hold_02",
+          "chr_0009_azrila_combat_skill_hold_03"
+        ],
+        "triggerType": "VO_COMBAT_HOLD",
+        "weight": []
+      },
+      "combat_skill_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_skill_nor_01",
+          "chr_0009_azrila_combat_skill_nor_02",
+          "chr_0009_azrila_combat_skill_nor_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_NORM",
+        "weight": [
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_skill_ultimate": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_combat_skill_ultimate_01",
+          "chr_0009_azrila_combat_skill_ultimate_02",
+          "chr_0009_azrila_combat_skill_ultimate_03"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_ULT",
+        "weight": []
+      },
+      "explore_finddanger": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_explore_finddanger_01",
+          "chr_0009_azrila_explore_finddanger_02",
+          "chr_0009_azrila_explore_finddanger_03"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_explore_finddanger_enyag_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_explore_finddanger_enylb_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_findtreasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_explore_findtreasure_01",
+          "chr_0009_azrila_explore_findtreasure_02",
+          "chr_0009_azrila_explore_findtreasure_03"
+        ],
+        "triggerType": "VO_EXP_FINDTREASURE",
+        "weight": []
+      },
+      "explore_idle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_explore_idle_01",
+          "chr_0009_azrila_explore_idle_02",
+          "chr_0009_azrila_explore_idle_03",
+          "chr_0009_azrila_explore_idle_04"
+        ],
+        "triggerType": "VO_EXP_IDLE",
+        "weight": []
+      },
+      "explore_loc_hq": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_explore_loc_hq_01",
+          "chr_0009_azrila_explore_loc_hq_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_openair": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_explore_loc_openair_01",
+          "chr_0009_azrila_explore_loc_openair_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_orgi": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_explore_loc_orgi_01",
+          "chr_0009_azrila_explore_loc_orgi_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "factory_assign": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_factory_assign_01",
+          "chr_0009_azrila_factory_assign_02"
+        ],
+        "triggerType": "VO_FAC_ASSIGN",
+        "weight": []
+      },
+      "factory_produc_colloct": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_factory_produc_colloct_01",
+          "chr_0009_azrila_factory_produc_colloct_02"
+        ],
+        "triggerType": "VO_FAC_COLLECT",
+        "weight": []
+      },
+      "factory_unit_deploy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_factory_unit_deploy_01",
+          "chr_0009_azrila_factory_unit_deploy_02"
+        ],
+        "triggerType": "VO_FAC_INSTALL",
+        "weight": []
+      },
+      "factory_unit_lowpwr": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_factory_unit_lowpwr_01",
+          "chr_0009_azrila_factory_unit_lowpwr_02"
+        ],
+        "triggerType": "VO_FAC_LOWPWR",
+        "weight": []
+      },
+      "factory_unit_shutdn": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_factory_unit_shutdn_01",
+          "chr_0009_azrila_factory_unit_shutdn_02"
+        ],
+        "triggerType": "VO_FAC_SHUTDOWN",
+        "weight": []
+      },
+      "hp_gain": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_hp_gain_01",
+          "chr_0009_azrila_hp_gain_02",
+          "chr_0009_azrila_hp_gain_03"
+        ],
+        "triggerType": "VO_CHAR_HEAL",
+        "weight": []
+      },
+      "interact_pickupItem": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_interact_pickupitem_01",
+          "chr_0009_azrila_interact_pickupitem_02",
+          "chr_0009_azrila_interact_pickupitem_03"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_brnew": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_interact_pickupitem_brnew_01",
+          "chr_0009_azrila_interact_pickupitem_brnew_02"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_valub": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_interact_pickupitem_valub_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_rest": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_interact_rest_01",
+          "chr_0009_azrila_interact_rest_02",
+          "chr_0009_azrila_interact_rest_03"
+        ],
+        "triggerType": "VO_INT_REST",
+        "weight": []
+      },
+      "interact_treasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0009_azrila_interact_treasure_01",
+          "chr_0009_azrila_interact_treasure_02",
+          "chr_0009_azrila_interact_treasure_03"
+        ],
+        "triggerType": "VO_INT_TREASURE",
+        "weight": []
+      }
+    }
+  },
+  "chr_0011_seraph": {
+    "triggers": {
+      "None": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_mainpage"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "action_dash": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_action_dash_start_sv"
+        ],
+        "triggerType": "VO_ACTION_DASH",
+        "weight": []
+      },
+      "action_jump_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_action_jump_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_jump_running": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_action_jump_running_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_land_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_action_land_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_LAND",
+        "weight": []
+      },
+      "action_throw": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_action_throw"
+        ],
+        "triggerType": "VO_ACTION_THROW",
+        "weight": []
+      },
+      "chrbark_Introduce": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_introduce_01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_join": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_chrbark_join_01",
+          "chr_0011_seraph_chrbark_join_02",
+          "chr_0011_seraph_chrbark_join_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_loginslogan": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_squad": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_chrbark_squad_01",
+          "chr_0011_seraph_chrbark_squad_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_switch": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_chrbark_switch_01",
+          "chr_0011_seraph_chrbark_switch_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_gear": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_chrup_gear_01",
+          "chr_0011_seraph_chrup_gear_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_level": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_chrup_level_01",
+          "chr_0011_seraph_chrup_level_02",
+          "chr_0011_seraph_chrup_level_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lower": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_chrup_promt_lower"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_chrup_promt_lv01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_chrup_promt_lv04"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_skill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_chrup_skill_01",
+          "chr_0011_seraph_chrup_skill_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_attackrg01"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_attackrg02"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_attackrg03"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack_extra": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_extra_attack"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_attackrg01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_attackrg01"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attackrg02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_attackrg02"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attackrg03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_attackrg03"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_dead_01",
+          "chr_0011_seraph_combat_dead_02",
+          "chr_0011_seraph_combat_dead_03"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_hurt_01",
+          "chr_0011_seraph_combat_hurt_02",
+          "chr_0011_seraph_combat_hurt_03",
+          "chr_0011_seraph_combat_hurt_sv_nor"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_hurt_heavy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_hurt_sv_heavy"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_lowhp": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_hurt_lowhp_01",
+          "chr_0011_seraph_combat_hurt_lowhp_02",
+          "chr_0011_seraph_combat_hurt_lowhp_03"
+        ],
+        "triggerType": "VO_COMBAT_HURT_LOWHP",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_hurt_sv_stun"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_intobattle_01",
+          "chr_0011_seraph_combat_intobattle_02",
+          "chr_0011_seraph_combat_intobattle_03"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_intobattle_enyag_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_intobattle_enylb_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_kill_01",
+          "chr_0011_seraph_combat_kill_02",
+          "chr_0011_seraph_combat_kill_03"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_kill_enyag_01",
+          "chr_0011_seraph_combat_kill_enyag_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_kill_enylb_01",
+          "chr_0011_seraph_combat_kill_enylb_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_outbattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_outbattle_01",
+          "chr_0011_seraph_combat_outbattle_02",
+          "chr_0011_seraph_combat_outbattle_03"
+        ],
+        "triggerType": "VO_COMBAT_END",
+        "weight": []
+      },
+      "combat_skill_hold": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_skill_hold_01",
+          "chr_0011_seraph_combat_skill_hold_02",
+          "chr_0011_seraph_combat_skill_hold_03"
+        ],
+        "triggerType": "VO_COMBAT_HOLD",
+        "weight": []
+      },
+      "combat_skill_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_skill_nor_01",
+          "chr_0011_seraph_combat_skill_nor_02",
+          "chr_0011_seraph_combat_skill_nor_03",
+          "chr_0011_seraph_combat_skill_nor_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_NORM",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill_ultimate": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_combat_skill_ultimate_01",
+          "chr_0011_seraph_combat_skill_ultimate_02",
+          "chr_0011_seraph_combat_skill_ultimate_03"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_ULT",
+        "weight": []
+      },
+      "explore_finddanger": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_explore_finddanger_01",
+          "chr_0011_seraph_explore_finddanger_02",
+          "chr_0011_seraph_explore_finddanger_03"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_explore_finddanger_enyag_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_explore_finddanger_enylb_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_findtreasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_explore_findtreasure_01",
+          "chr_0011_seraph_explore_findtreasure_02",
+          "chr_0011_seraph_explore_findtreasure_03"
+        ],
+        "triggerType": "VO_EXP_FINDTREASURE",
+        "weight": []
+      },
+      "explore_idle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_explore_idle_01",
+          "chr_0011_seraph_explore_idle_02",
+          "chr_0011_seraph_explore_idle_03",
+          "chr_0011_seraph_explore_idle_04"
+        ],
+        "triggerType": "VO_EXP_IDLE",
+        "weight": []
+      },
+      "explore_loc_hq": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_explore_loc_hq_01",
+          "chr_0011_seraph_explore_loc_hq_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_openair": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_explore_loc_openair_01",
+          "chr_0011_seraph_explore_loc_openair_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_orgi": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_explore_loc_orgi_01",
+          "chr_0011_seraph_explore_loc_orgi_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "factory_assign": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_factory_assign_01",
+          "chr_0011_seraph_factory_assign_02"
+        ],
+        "triggerType": "VO_FAC_ASSIGN",
+        "weight": []
+      },
+      "factory_produc_colloct": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_factory_produc_colloct_01",
+          "chr_0011_seraph_factory_produc_colloct_02"
+        ],
+        "triggerType": "VO_FAC_COLLECT",
+        "weight": []
+      },
+      "factory_unit_deploy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_factory_unit_deploy_01",
+          "chr_0011_seraph_factory_unit_deploy_02"
+        ],
+        "triggerType": "VO_FAC_INSTALL",
+        "weight": []
+      },
+      "factory_unit_lowpwr": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_factory_unit_lowpwr_01",
+          "chr_0011_seraph_factory_unit_lowpwr_02"
+        ],
+        "triggerType": "VO_FAC_LOWPWR",
+        "weight": []
+      },
+      "factory_unit_shutdn": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_factory_unit_shutdn_01",
+          "chr_0011_seraph_factory_unit_shutdn_02"
+        ],
+        "triggerType": "VO_FAC_SHUTDOWN",
+        "weight": []
+      },
+      "hp_gain": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_hp_gain_01",
+          "chr_0011_seraph_hp_gain_02",
+          "chr_0011_seraph_hp_gain_03"
+        ],
+        "triggerType": "VO_CHAR_HEAL",
+        "weight": []
+      },
+      "interact_pickupItem": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_interact_pickupitem_01",
+          "chr_0011_seraph_interact_pickupitem_02",
+          "chr_0011_seraph_interact_pickupitem_03"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_brnew": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_interact_pickupitem_brnew_01",
+          "chr_0011_seraph_interact_pickupitem_brnew_02"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_valub": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_interact_pickupitem_valub_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_rest": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_interact_rest_01",
+          "chr_0011_seraph_interact_rest_02",
+          "chr_0011_seraph_interact_rest_03"
+        ],
+        "triggerType": "VO_INT_REST",
+        "weight": []
+      },
+      "interact_treasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0011_seraph_interact_treasure_01",
+          "chr_0011_seraph_interact_treasure_02",
+          "chr_0011_seraph_interact_treasure_03"
+        ],
+        "triggerType": "VO_INT_TREASURE",
+        "weight": []
+      }
+    }
+  },
+  "chr_0012_avywen": {
+    "triggers": {
+      "action_dash": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_action_dash_start_sv"
+        ],
+        "triggerType": "VO_ACTION_DASH",
+        "weight": []
+      },
+      "action_jump_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_action_jump_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_jump_running": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_action_jump_running_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_land_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_action_land_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_LAND",
+        "weight": []
+      },
+      "action_throw": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_action_throw"
+        ],
+        "triggerType": "VO_ACTION_THROW",
+        "weight": []
+      },
+      "chrbark_Introduce": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_introduce_01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_join": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_chrbark_join_01",
+          "chr_0012_avywen_chrbark_join_02",
+          "chr_0012_avywen_chrbark_join_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_loginslogan": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_squad": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_chrbark_squad_01",
+          "chr_0012_avywen_chrbark_squad_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_switch": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_chrbark_switch_01",
+          "chr_0012_avywen_chrbark_switch_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_gear": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_chrup_gear_01",
+          "chr_0012_avywen_chrup_gear_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_level": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_chrup_level_01",
+          "chr_0012_avywen_chrup_level_02",
+          "chr_0012_avywen_chrup_level_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lower": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_chrup_promt_lower"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_chrup_promt_lv01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_chrup_promt_lv04"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_skill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_chrup_skill_01",
+          "chr_0012_avywen_chrup_skill_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_attack01_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_attack02_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_attack03_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_attack04_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_extra": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_extra_attack_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_dead_01",
+          "chr_0012_avywen_combat_dead_02",
+          "chr_0012_avywen_combat_dead_03"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_hurt_01",
+          "chr_0012_avywen_combat_hurt_03",
+          "chr_0012_avywen_combat_hurt_02",
+          "chr_0012_avywen_combat_hurt_sv_nor"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_hurt_heavy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_hurt_sv_heavy"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_lowhp": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_hurt_lowhp_01",
+          "chr_0012_avywen_combat_hurt_lowhp_02",
+          "chr_0012_avywen_combat_hurt_lowhp_03"
+        ],
+        "triggerType": "VO_COMBAT_HURT_LOWHP",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_hurt_sv_stun"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_intobattle_03",
+          "chr_0012_avywen_combat_intobattle_01",
+          "chr_0012_avywen_combat_intobattle_02"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_intobattle_enyag_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_intobattle_enylb_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_kill_01",
+          "chr_0012_avywen_combat_kill_02",
+          "chr_0012_avywen_combat_kill_03"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_kill_enyag_01",
+          "chr_0012_avywen_combat_kill_enyag_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_kill_enylb_01",
+          "chr_0012_avywen_combat_kill_enylb_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_outbattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_outbattle_01",
+          "chr_0012_avywen_combat_outbattle_02",
+          "chr_0012_avywen_combat_outbattle_03"
+        ],
+        "triggerType": "VO_COMBAT_END",
+        "weight": []
+      },
+      "combat_skill_hold": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_skill_hold_03",
+          "chr_0012_avywen_combat_skill_hold_01",
+          "chr_0012_avywen_combat_skill_hold_02"
+        ],
+        "triggerType": "VO_COMBAT_HOLD",
+        "weight": []
+      },
+      "combat_skill_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_skill_nor_01",
+          "chr_0012_avywen_combat_skill_nor_02",
+          "chr_0012_avywen_combat_skill_nor_03",
+          "chr_0012_avywen_combat_skill_nor_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_NORM",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill_ultimate": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_combat_skill_ultimate_01",
+          "chr_0012_avywen_combat_skill_ultimate_02",
+          "chr_0012_avywen_combat_skill_ultimate_03"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_ULT",
+        "weight": []
+      },
+      "explore_finddanger": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_explore_finddanger_01",
+          "chr_0012_avywen_explore_finddanger_02",
+          "chr_0012_avywen_explore_finddanger_03"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_explore_finddanger_enyag_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_explore_finddanger_enylb_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_findtreasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_explore_findtreasure_01",
+          "chr_0012_avywen_explore_findtreasure_02",
+          "chr_0012_avywen_explore_findtreasure_03"
+        ],
+        "triggerType": "VO_EXP_FINDTREASURE",
+        "weight": []
+      },
+      "explore_idle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_explore_idle_01",
+          "chr_0012_avywen_explore_idle_02",
+          "chr_0012_avywen_explore_idle_03",
+          "chr_0012_avywen_explore_idle_04"
+        ],
+        "triggerType": "VO_EXP_IDLE",
+        "weight": []
+      },
+      "explore_loc_hq": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_explore_loc_hq_01",
+          "chr_0012_avywen_explore_loc_hq_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_openair": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_explore_loc_openair_01",
+          "chr_0012_avywen_explore_loc_openair_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_orgi": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_explore_loc_orgi_01",
+          "chr_0012_avywen_explore_loc_orgi_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "factory_assign": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_factory_assign_01",
+          "chr_0012_avywen_factory_assign_02"
+        ],
+        "triggerType": "VO_FAC_ASSIGN",
+        "weight": []
+      },
+      "factory_produc_colloct": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_factory_produc_colloct_01",
+          "chr_0012_avywen_factory_produc_colloct_02"
+        ],
+        "triggerType": "VO_FAC_COLLECT",
+        "weight": []
+      },
+      "factory_unit_deploy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_factory_unit_deploy_01",
+          "chr_0012_avywen_factory_unit_deploy_02"
+        ],
+        "triggerType": "VO_FAC_INSTALL",
+        "weight": []
+      },
+      "factory_unit_lowpwr": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_factory_unit_lowpwr_01",
+          "chr_0012_avywen_factory_unit_lowpwr_02"
+        ],
+        "triggerType": "VO_FAC_LOWPWR",
+        "weight": []
+      },
+      "factory_unit_shutdn": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_factory_unit_shutdn_01",
+          "chr_0012_avywen_factory_unit_shutdn_02"
+        ],
+        "triggerType": "VO_FAC_SHUTDOWN",
+        "weight": []
+      },
+      "hp_gain": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_hp_gain_01",
+          "chr_0012_avywen_hp_gain_02",
+          "chr_0012_avywen_hp_gain_03"
+        ],
+        "triggerType": "VO_CHAR_HEAL",
+        "weight": []
+      },
+      "interact_pickupItem": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_interact_pickupitem_01",
+          "chr_0012_avywen_interact_pickupitem_02",
+          "chr_0012_avywen_interact_pickupitem_03"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_brnew": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_interact_pickupitem_brnew_01",
+          "chr_0012_avywen_interact_pickupitem_brnew_02"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_valub": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_interact_pickupitem_valub_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_rest": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_interact_rest_01",
+          "chr_0012_avywen_interact_rest_02",
+          "chr_0012_avywen_interact_rest_03"
+        ],
+        "triggerType": "VO_INT_REST",
+        "weight": []
+      },
+      "interact_treasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0012_avywen_interact_treasure_01",
+          "chr_0012_avywen_interact_treasure_02",
+          "chr_0012_avywen_interact_treasure_03"
+        ],
+        "triggerType": "VO_INT_TREASURE",
+        "weight": []
+      }
+    }
+  },
+  "chr_0013_aglina": {
+    "triggers": {
+      "action_dash": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_action_dash_start_sv"
+        ],
+        "triggerType": "VO_ACTION_DASH",
+        "weight": []
+      },
+      "action_jump_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_action_jump_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_jump_running": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_action_jump_running_sv"
+        ],
+        "triggerType": "VO_ACTION_JUMP",
+        "weight": []
+      },
+      "action_land_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_action_land_nor_sv"
+        ],
+        "triggerType": "VO_ACTION_LAND",
+        "weight": []
+      },
+      "action_throw": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_action_throw"
+        ],
+        "triggerType": "VO_ACTION_THROW",
+        "weight": []
+      },
+      "chrbark_Introduce": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_introduce_01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_join": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_chrbark_join_01",
+          "chr_0013_aglina_chrbark_join_02",
+          "chr_0013_aglina_chrbark_join_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_loginslogan": {
+        "delay": 0.0,
+        "response": [],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_squad": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_chrbark_squad_01",
+          "chr_0013_aglina_chrbark_squad_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrbark_switch": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_chrbark_switch_01",
+          "chr_0013_aglina_chrbark_switch_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_gear": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_chrup_gear_01",
+          "chr_0013_aglina_chrup_gear_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_level": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_chrup_level_01",
+          "chr_0013_aglina_chrup_level_02",
+          "chr_0013_aglina_chrup_level_03"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lower": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_chrup_promt_lower"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_chrup_promt_lv01"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_promt_lv04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_chrup_promt_lv04"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "chrup_skill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_chrup_skill_01",
+          "chr_0013_aglina_chrup_skill_02"
+        ],
+        "triggerType": "VO_SYSTEM_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_attackrg01_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_attackrg02_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack03": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_attackrg03_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack04": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_attackrg04_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_RANG",
+        "weight": []
+      },
+      "combat_attack_extra": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_extra_attack_sv"
+        ],
+        "triggerType": "VO_COMBAT_ATK_EXTRA",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_dead_01",
+          "chr_0013_aglina_combat_dead_02",
+          "chr_0013_aglina_combat_dead_03"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_hurt_01",
+          "chr_0013_aglina_combat_hurt_02",
+          "chr_0013_aglina_combat_hurt_03",
+          "chr_0013_aglina_combat_hurt_sv_nor"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_hurt_heavy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_hurt_sv_heavy"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_lowhp": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_hurt_lowhp_01",
+          "chr_0013_aglina_combat_hurt_lowhp_02",
+          "chr_0013_aglina_combat_hurt_lowhp_03"
+        ],
+        "triggerType": "VO_COMBAT_HURT_LOWHP",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_hurt_sv_stun"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_intobattle_01",
+          "chr_0013_aglina_combat_intobattle_02",
+          "chr_0013_aglina_combat_intobattle_03"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_intobattle_enyag_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_intobattle_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_intobattle_enylb_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_kill_01",
+          "chr_0013_aglina_combat_kill_02",
+          "chr_0013_aglina_combat_kill_03"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_kill_enyag_01",
+          "chr_0013_aglina_combat_kill_enyag_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_kill_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_kill_enylb_01",
+          "chr_0013_aglina_combat_kill_enylb_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_outbattle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_outbattle_01",
+          "chr_0013_aglina_combat_outbattle_02",
+          "chr_0013_aglina_combat_outbattle_03"
+        ],
+        "triggerType": "VO_COMBAT_END",
+        "weight": []
+      },
+      "combat_skill_hold": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_skill_hold_01",
+          "chr_0013_aglina_combat_skill_hold_02",
+          "chr_0013_aglina_combat_skill_hold_03"
+        ],
+        "triggerType": "VO_COMBAT_HOLD",
+        "weight": []
+      },
+      "combat_skill_nor": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_skill_nor_01",
+          "chr_0013_aglina_combat_skill_nor_02",
+          "chr_0013_aglina_combat_skill_nor_03",
+          "chr_0013_aglina_combat_skill_nor_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_NORM",
+        "weight": [
+          25,
+          25,
+          25,
+          100
+        ]
+      },
+      "combat_skill_ultimate": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_combat_skill_ultimate_01",
+          "chr_0013_aglina_combat_skill_ultimate_02",
+          "chr_0013_aglina_combat_skill_ultimate_03"
+        ],
+        "triggerType": "VO_COMBAT_SKILL_ULT",
+        "weight": []
+      },
+      "explore_finddanger": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_explore_finddanger_01",
+          "chr_0013_aglina_explore_finddanger_02",
+          "chr_0013_aglina_explore_finddanger_03"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enyag": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_explore_finddanger_enyag_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_finddanger_enylb": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_explore_finddanger_enylb_01"
+        ],
+        "triggerType": "VO_EXP_INDANGER",
+        "weight": []
+      },
+      "explore_findtreasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_explore_findtreasure_01",
+          "chr_0013_aglina_explore_findtreasure_02",
+          "chr_0013_aglina_explore_findtreasure_03"
+        ],
+        "triggerType": "VO_EXP_FINDTREASURE",
+        "weight": []
+      },
+      "explore_idle": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_explore_idle_01",
+          "chr_0013_aglina_explore_idle_02",
+          "chr_0013_aglina_explore_idle_03",
+          "chr_0013_aglina_explore_idle_04"
+        ],
+        "triggerType": "VO_EXP_IDLE",
+        "weight": []
+      },
+      "explore_loc_hq": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_explore_loc_hq_01",
+          "chr_0013_aglina_explore_loc_hq_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_openair": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_explore_loc_openair_01",
+          "chr_0013_aglina_explore_loc_openair_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "explore_loc_orgi": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_explore_loc_orgi_01",
+          "chr_0013_aglina_explore_loc_orgi_02"
+        ],
+        "triggerType": "VO_EXP_LOC",
+        "weight": []
+      },
+      "factory_assign": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_factory_assign_01",
+          "chr_0013_aglina_factory_assign_02"
+        ],
+        "triggerType": "VO_FAC_ASSIGN",
+        "weight": []
+      },
+      "factory_produc_colloct": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_factory_produc_colloct_01",
+          "chr_0013_aglina_factory_produc_colloct_02"
+        ],
+        "triggerType": "VO_FAC_COLLECT",
+        "weight": []
+      },
+      "factory_unit_deploy": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_factory_unit_deploy_01",
+          "chr_0013_aglina_factory_unit_deploy_02"
+        ],
+        "triggerType": "VO_FAC_INSTALL",
+        "weight": []
+      },
+      "factory_unit_lowpwr": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_factory_unit_lowpwr_01",
+          "chr_0013_aglina_factory_unit_lowpwr_02"
+        ],
+        "triggerType": "VO_FAC_LOWPWR",
+        "weight": []
+      },
+      "factory_unit_shutdn": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_factory_unit_shutdn_01",
+          "chr_0013_aglina_factory_unit_shutdn_02"
+        ],
+        "triggerType": "VO_FAC_SHUTDOWN",
+        "weight": []
+      },
+      "hp_gain": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_hp_gain_01",
+          "chr_0013_aglina_hp_gain_02",
+          "chr_0013_aglina_hp_gain_03"
+        ],
+        "triggerType": "VO_CHAR_HEAL",
+        "weight": []
+      },
+      "interact_pickupItem": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_interact_pickupitem_01",
+          "chr_0013_aglina_interact_pickupitem_02",
+          "chr_0013_aglina_interact_pickupitem_03"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_brnew": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_interact_pickupitem_brnew_01",
+          "chr_0013_aglina_interact_pickupitem_brnew_02"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_pickupItem_valub": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_interact_pickupitem_valub_01"
+        ],
+        "triggerType": "VO_INT_PICK",
+        "weight": []
+      },
+      "interact_rest": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_interact_rest_01",
+          "chr_0013_aglina_interact_rest_02",
+          "chr_0013_aglina_interact_rest_03"
+        ],
+        "triggerType": "VO_INT_REST",
+        "weight": []
+      },
+      "interact_treasure": {
+        "delay": 0.0,
+        "response": [
+          "chr_0013_aglina_interact_treasure_01",
+          "chr_0013_aglina_interact_treasure_02",
+          "chr_0013_aglina_interact_treasure_03"
+        ],
+        "triggerType": "VO_INT_TREASURE",
+        "weight": []
+      }
+    }
+  },
+  "eny_0017_dexasco": {
+    "triggers": {
+      "announ_special01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_announ_jump_01"
+        ],
+        "triggerType": "VO_COMBAT_ANNOUNCE",
+        "weight": []
+      },
+      "announ_stage02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_announ_stage02"
+        ],
+        "triggerType": "VO_COMBAT_ANNOUNCE",
+        "weight": []
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_attack_sv_rise"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_fighting_01",
+          "eny_0017_dexasco_combat_fighting_02",
+          "eny_0017_dexasco_combat_fighting_03"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_intobattle_01"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": []
+      },
+      "combat_kill": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_kill_01",
+          "eny_0017_dexasco_combat_kill_02"
+        ],
+        "triggerType": "VO_COMBAT_KILL",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_skill01_01",
+          "eny_0017_dexasco_combat_skill01_02"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_skill02_01",
+          "eny_0017_dexasco_combat_skill02_02"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill02_hit": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_skill02_hit_01",
+          "eny_0017_dexasco_combat_skill02_hit_02"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill03": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_skill03_01"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill04": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_skill04_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill05": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_skill05_01",
+          "eny_0017_dexasco_combat_skill05_02"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill06": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_skill06_01",
+          "eny_0017_dexasco_combat_skill06_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50
+        ]
+      },
+      "combat_skill07": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_skill07"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill_jumpback": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_combat_skill_jumpback_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "common_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_0017_dexasco_common_laugh_a",
+          "eny_0017_dexasco_common_laugh_b",
+          "eny_0017_dexasco_common_laugh_c"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      }
+    }
+  },
+  "eny_0018_lbtough": {
+    "triggers": {
+      "combat_alarm": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_alarm_01",
+          "eny_0018_lbtough_combat_alarm_02",
+          "eny_0018_lbtough_combat_alarm_03",
+          "eny_0018_lbtough_combat_alarm_sv"
+        ],
+        "triggerType": "VO_COMBAT_ALARM",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_attack01"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_attack02"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_attack_sv_rise"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_dead_01",
+          "eny_0018_lbtough_combat_dead_02",
+          "eny_0018_lbtough_combat_dead_sv"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_intobattle_01",
+          "eny_0018_lbtough_combat_intobattle_02",
+          "eny_0018_lbtough_combat_intobattle_03",
+          "eny_0018_lbtough_combat_intobattle_sv"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      },
+      "combat_outbattle_flee": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_outbattle_flee_01",
+          "eny_0018_lbtough_combat_outbattle_flee_02",
+          "eny_0018_lbtough_combat_outbattle_flee_03"
+        ],
+        "triggerType": "VO_COMBAT_END_FLEE",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill01_01",
+          "eny_0018_lbtough_combat_skill01_02",
+          "eny_0018_lbtough_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill01_fast": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill01_fast_01",
+          "eny_0018_lbtough_combat_skill01_fast_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50
+        ]
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill02_01",
+          "eny_0018_lbtough_combat_skill02_02",
+          "eny_0018_lbtough_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill03": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill03_01",
+          "eny_0018_lbtough_combat_skill03_02",
+          "eny_0018_lbtough_combat_skill03_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill03_fast": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill03_fast_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill04": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill04_01",
+          "eny_0018_lbtough_combat_skill04_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50100
+        ]
+      },
+      "combat_skill05": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill05_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill06": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill06_01",
+          "eny_0018_lbtough_combat_skill06_02",
+          "eny_0018_lbtough_combat_skill06_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill06_explo": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill06_explo_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      }
+    }
+  },
+  "eny_0019_lbtough2": {
+    "triggers": {
+      "combat_alarm": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_alarm_01",
+          "eny_0018_lbtough_combat_alarm_02",
+          "eny_0018_lbtough_combat_alarm_03",
+          "eny_0018_lbtough_combat_alarm_sv"
+        ],
+        "triggerType": "VO_COMBAT_ALARM",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_attack01"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_attack02"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_attack_sv_rise"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_dead_01",
+          "eny_0018_lbtough_combat_dead_02",
+          "eny_0018_lbtough_combat_dead_sv"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_intobattle_01",
+          "eny_0018_lbtough_combat_intobattle_02",
+          "eny_0018_lbtough_combat_intobattle_03",
+          "eny_0018_lbtough_combat_intobattle_sv"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      },
+      "combat_outbattle_flee": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_outbattle_flee_01",
+          "eny_0018_lbtough_combat_outbattle_flee_02",
+          "eny_0018_lbtough_combat_outbattle_flee_03"
+        ],
+        "triggerType": "VO_COMBAT_END_FLEE",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill01_01",
+          "eny_0018_lbtough_combat_skill01_02",
+          "eny_0018_lbtough_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill01_fast": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill01_fast_01",
+          "eny_0018_lbtough_combat_skill01_fast_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50
+        ]
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill02_01",
+          "eny_0018_lbtough_combat_skill02_02",
+          "eny_0018_lbtough_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill03": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill03_01",
+          "eny_0018_lbtough_combat_skill03_02",
+          "eny_0018_lbtough_combat_skill03_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill03_fast": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill03_fast_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill04": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill04_01",
+          "eny_0018_lbtough_combat_skill04_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50100
+        ]
+      },
+      "combat_skill05": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill05_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill06": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill06_01",
+          "eny_0018_lbtough_combat_skill06_02",
+          "eny_0018_lbtough_combat_skill06_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill06_explo": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill06_explo_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      }
+    }
+  },
+  "eny_0020_lbtough3": {
+    "triggers": {
+      "combat_alarm": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_alarm_01",
+          "eny_0018_lbtough_combat_alarm_02",
+          "eny_0018_lbtough_combat_alarm_03",
+          "eny_0018_lbtough_combat_alarm_sv"
+        ],
+        "triggerType": "VO_COMBAT_ALARM",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_attack01"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_attack02"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_attack_sv_rise"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_dead_01",
+          "eny_0018_lbtough_combat_dead_02",
+          "eny_0018_lbtough_combat_dead_sv"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_intobattle_01",
+          "eny_0018_lbtough_combat_intobattle_02",
+          "eny_0018_lbtough_combat_intobattle_03",
+          "eny_0018_lbtough_combat_intobattle_sv"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      },
+      "combat_outbattle_flee": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_outbattle_flee_01",
+          "eny_0018_lbtough_combat_outbattle_flee_02",
+          "eny_0018_lbtough_combat_outbattle_flee_03"
+        ],
+        "triggerType": "VO_COMBAT_END_FLEE",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill01_01",
+          "eny_0018_lbtough_combat_skill01_02",
+          "eny_0018_lbtough_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill01_fast": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill01_fast_01",
+          "eny_0018_lbtough_combat_skill01_fast_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50
+        ]
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill02_01",
+          "eny_0018_lbtough_combat_skill02_02",
+          "eny_0018_lbtough_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill03": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill03_01",
+          "eny_0018_lbtough_combat_skill03_02",
+          "eny_0018_lbtough_combat_skill03_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill03_fast": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill03_fast_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill04": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill04_01",
+          "eny_0018_lbtough_combat_skill04_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50100
+        ]
+      },
+      "combat_skill05": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill05_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill06": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill06_01",
+          "eny_0018_lbtough_combat_skill06_02",
+          "eny_0018_lbtough_combat_skill06_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill06_explo": {
+        "delay": 0.0,
+        "response": [
+          "eny_0018_lbtough_combat_skill06_explo_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      }
+    }
+  },
+  "eny_0029_lbmob": {
+    "triggers": {
+      "combat_alarm": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_alarm_01",
+          "eny_lb_combat_alarm_02",
+          "eny_lb_combat_alarm_03",
+          "eny_lb_combat_alarm_04",
+          "eny_lb_combat_alarm_sv"
+        ],
+        "triggerType": "VO_COMBAT_ALARM",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_attack01"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_attack02"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_attack_rise"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_dead_01",
+          "eny_lb_combat_dead_02",
+          "eny_lb_combat_dead_03",
+          "eny_lb_combat_dead_sv"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_knockdown": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_knockdown_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_intobattle_01",
+          "eny_lb_combat_intobattle_02",
+          "eny_lb_combat_intobattle_04",
+          "eny_lb_combat_intobattle_05",
+          "eny_lb_combat_intobattle_03",
+          "eny_lb_combat_intobattle_sv"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      },
+      "combat_outbattle_flee": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_outbattle_flee_01",
+          "eny_lb_combat_outbattle_flee_02",
+          "eny_lb_combat_outbattle_flee_03",
+          "eny_lb_combat_outbattle_flee_04"
+        ],
+        "triggerType": "VO_COMBAT_END_FLEE",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill01_01",
+          "eny_0029_lbmob_combat_skill01_02",
+          "eny_0029_lbmob_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill01_strike": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill02_01",
+          "eny_0029_lbmob_combat_skill02_02",
+          "eny_0029_lbmob_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill02_strike": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      }
+    }
+  },
+  "eny_0030_lbmob2": {
+    "triggers": {
+      "combat_alarm": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_alarm_01",
+          "eny_lb_combat_alarm_02",
+          "eny_lb_combat_alarm_03",
+          "eny_lb_combat_alarm_04",
+          "eny_lb_combat_alarm_sv"
+        ],
+        "triggerType": "VO_COMBAT_ALARM",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_attack01"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_attack02"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_attack_rise"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_dead_01",
+          "eny_lb_combat_dead_02",
+          "eny_lb_combat_dead_03",
+          "eny_lb_combat_dead_sv"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_knockdown": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_knockdown_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_intobattle_01",
+          "eny_lb_combat_intobattle_02",
+          "eny_lb_combat_intobattle_04",
+          "eny_lb_combat_intobattle_05",
+          "eny_lb_combat_intobattle_03",
+          "eny_lb_combat_intobattle_sv"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      },
+      "combat_outbattle_flee": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_outbattle_flee_01",
+          "eny_lb_combat_outbattle_flee_02",
+          "eny_lb_combat_outbattle_flee_03",
+          "eny_lb_combat_outbattle_flee_04"
+        ],
+        "triggerType": "VO_COMBAT_END_FLEE",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill01_01",
+          "eny_0029_lbmob_combat_skill01_02",
+          "eny_0029_lbmob_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill01_strike": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill02_01",
+          "eny_0029_lbmob_combat_skill02_02",
+          "eny_0029_lbmob_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill02_strike": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      }
+    }
+  },
+  "eny_0031_lbmob3": {
+    "triggers": {
+      "combat_alarm": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_alarm_01",
+          "eny_lb_combat_alarm_02",
+          "eny_lb_combat_alarm_03",
+          "eny_lb_combat_alarm_04",
+          "eny_lb_combat_alarm_sv"
+        ],
+        "triggerType": "VO_COMBAT_ALARM",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_attack01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_attack01"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_attack02"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_attack_rise"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_dead_01",
+          "eny_lb_combat_dead_02",
+          "eny_lb_combat_dead_03",
+          "eny_lb_combat_dead_sv"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_knockdown": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_knockdown_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_intobattle_01",
+          "eny_lb_combat_intobattle_02",
+          "eny_lb_combat_intobattle_04",
+          "eny_lb_combat_intobattle_05",
+          "eny_lb_combat_intobattle_03",
+          "eny_lb_combat_intobattle_sv"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      },
+      "combat_outbattle_flee": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_outbattle_flee_01",
+          "eny_lb_combat_outbattle_flee_02",
+          "eny_lb_combat_outbattle_flee_03",
+          "eny_lb_combat_outbattle_flee_04"
+        ],
+        "triggerType": "VO_COMBAT_END_FLEE",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill01_01",
+          "eny_0029_lbmob_combat_skill01_02",
+          "eny_0029_lbmob_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill01_strike": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill02_01",
+          "eny_0029_lbmob_combat_skill02_02",
+          "eny_0029_lbmob_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_skill02_strike": {
+        "delay": 0.0,
+        "response": [
+          "eny_0029_lbmob_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": []
+      }
+    }
+  },
+  "eny_0033_lbhunt": {
+    "triggers": {
+      "combat_alarm": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_alarm_01",
+          "eny_lb_combat_alarm_02",
+          "eny_lb_combat_alarm_03",
+          "eny_lb_combat_alarm_04",
+          "eny_lb_combat_alarm_sv"
+        ],
+        "triggerType": "VO_COMBAT_ALARM",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_attack_sv_rise"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_dead_01",
+          "eny_lb_combat_dead_02",
+          "eny_lb_combat_dead_03",
+          "eny_lb_combat_dead_sv"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_knockdown": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_knockdown_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_intobattle_01",
+          "eny_lb_combat_intobattle_02",
+          "eny_lb_combat_intobattle_04",
+          "eny_lb_combat_intobattle_05",
+          "eny_lb_combat_intobattle_03",
+          "eny_lb_combat_intobattle_sv"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      },
+      "combat_outbattle_flee": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_outbattle_flee_01",
+          "eny_lb_combat_outbattle_flee_02",
+          "eny_lb_combat_outbattle_flee_03",
+          "eny_lb_combat_outbattle_flee_04"
+        ],
+        "triggerType": "VO_COMBAT_END_FLEE",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0033_lbhunt_combat_skill01_01",
+          "eny_0033_lbhunt_combat_skill01_02",
+          "eny_0033_lbhunt_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          50
+        ]
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0033_lbhunt_combat_skill02_01",
+          "eny_0033_lbhunt_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          100,
+          50
+        ]
+      }
+    }
+  },
+  "eny_0034_lbhunt2": {
+    "triggers": {
+      "combat_alarm": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_alarm_01",
+          "eny_lb_combat_alarm_02",
+          "eny_lb_combat_alarm_03",
+          "eny_lb_combat_alarm_04",
+          "eny_lb_combat_alarm_sv"
+        ],
+        "triggerType": "VO_COMBAT_ALARM",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_attack_sv_rise"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_dead_01",
+          "eny_lb_combat_dead_02",
+          "eny_lb_combat_dead_03",
+          "eny_lb_combat_dead_sv"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": [
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_knockdown": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_knockdown_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_intobattle_01",
+          "eny_lb_combat_intobattle_02",
+          "eny_lb_combat_intobattle_04",
+          "eny_lb_combat_intobattle_05",
+          "eny_lb_combat_intobattle_03",
+          "eny_lb_combat_intobattle_sv"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      },
+      "combat_outbattle_flee": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_outbattle_flee_01",
+          "eny_lb_combat_outbattle_flee_02",
+          "eny_lb_combat_outbattle_flee_03",
+          "eny_lb_combat_outbattle_flee_04"
+        ],
+        "triggerType": "VO_COMBAT_END_FLEE",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0033_lbhunt_combat_skill01_01",
+          "eny_0033_lbhunt_combat_skill01_02",
+          "eny_0033_lbhunt_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          50
+        ]
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0033_lbhunt_combat_skill02_01",
+          "eny_0033_lbhunt_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          100,
+          50
+        ]
+      }
+    }
+  },
+  "eny_0035_lbhunt3": {
+    "triggers": {
+      "combat_alarm": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_alarm_01",
+          "eny_lb_combat_alarm_02",
+          "eny_lb_combat_alarm_03",
+          "eny_lb_combat_alarm_04",
+          "eny_lb_combat_alarm_sv"
+        ],
+        "triggerType": "VO_COMBAT_ALARM",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_attack_rise": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_attack_sv_rise"
+        ],
+        "triggerType": "VO_COMBAT_ATK",
+        "weight": []
+      },
+      "combat_dead": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_dead_01",
+          "eny_lb_combat_dead_02",
+          "eny_lb_combat_dead_03",
+          "eny_lb_combat_dead_sv"
+        ],
+        "triggerType": "VO_COMBAT_DEAD",
+        "weight": [
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_fighting": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMBAT_FIGHTING",
+        "weight": []
+      },
+      "combat_hurt": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT",
+        "weight": []
+      },
+      "combat_hurt_knockdown": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_knockdown_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_hurt_stun": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_hurt_stun_sv"
+        ],
+        "triggerType": "VO_COMBAT_HURT_STUN",
+        "weight": []
+      },
+      "combat_intobattle": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_intobattle_01",
+          "eny_lb_combat_intobattle_02",
+          "eny_lb_combat_intobattle_04",
+          "eny_lb_combat_intobattle_05",
+          "eny_lb_combat_intobattle_03",
+          "eny_lb_combat_intobattle_sv"
+        ],
+        "triggerType": "VO_COMBAT_START",
+        "weight": [
+          50,
+          50,
+          50,
+          50,
+          50,
+          100
+        ]
+      },
+      "combat_laugh": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_laugh_sv"
+        ],
+        "triggerType": "VO_COMMON_LAUGH",
+        "weight": []
+      },
+      "combat_outbattle_flee": {
+        "delay": 0.0,
+        "response": [
+          "eny_lb_combat_outbattle_flee_01",
+          "eny_lb_combat_outbattle_flee_02",
+          "eny_lb_combat_outbattle_flee_03",
+          "eny_lb_combat_outbattle_flee_04"
+        ],
+        "triggerType": "VO_COMBAT_END_FLEE",
+        "weight": []
+      },
+      "combat_skill01": {
+        "delay": 0.0,
+        "response": [
+          "eny_0033_lbhunt_combat_skill01_01",
+          "eny_0033_lbhunt_combat_skill01_02",
+          "eny_0033_lbhunt_combat_skill01_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          50,
+          50,
+          50
+        ]
+      },
+      "combat_skill02": {
+        "delay": 0.0,
+        "response": [
+          "eny_0033_lbhunt_combat_skill02_01",
+          "eny_0033_lbhunt_combat_skill02_sv"
+        ],
+        "triggerType": "VO_COMBAT_SKILL",
+        "weight": [
+          100,
+          50
+        ]
+      }
+    }
+  }
+}

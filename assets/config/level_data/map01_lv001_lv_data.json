@@ -1,0 +1,610 @@
+{
+  "sceneId": "map01_lv001",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 61,
+      "entityType": 32,
+      "entityDataIdKey": "int_campfire",
+      "defaultHide": false,
+      "position": {
+        "x": 196.09,
+        "y": 101.04,
+        "z": 251.52
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 43.7100029,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1128946538
+              },
+              {
+                "valueBit64": 1120539771
+              },
+              {
+                "valueBit64": 1131775850
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 1134353121
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mark_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "camp_lv001_61"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 246,
+      "entityType": 32,
+      "entityDataIdKey": "int_campfire",
+      "defaultHide": false,
+      "position": {
+        "x": 449.0,
+        "y": 107.0,
+        "z": 217.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1139070403
+              },
+              {
+                "valueBit64": 1121320960
+              },
+              {
+                "valueBit64": 1129938944
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 1132920832
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mark_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "camp_lv001_246"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 1287,
+      "entityType": 32,
+      "entityDataIdKey": "int_deadzone",
+      "defaultHide": false,
+      "position": {
+        "x": 430.1,
+        "y": 91.6,
+        "z": 528.9
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 16.9306259,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1137187132
+              },
+              {
+                "valueBit64": 1123326362
+              },
+              {
+                "valueBit64": 1140811834
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 1099395564
+              },
+              {
+                "valueBit64": -2147483648
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1120403456
+                },
+                {
+                  "valueBit64": 1101004800
+                },
+                {
+                  "valueBit64": 1120403456
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 1288,
+      "entityType": 32,
+      "entityDataIdKey": "int_deadzone",
+      "defaultHide": false,
+      "position": {
+        "x": 335.0,
+        "y": 85.1,
+        "z": 536.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 16.9306259,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.93327045
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1135050752
+              },
+              {
+                "valueBit64": 1118450483
+              },
+              {
+                "valueBit64": 1141243904
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 1099395564
+              },
+              {
+                "valueBit64": -2147483648
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1120403456
+                },
+                {
+                  "valueBit64": 1106247680
+                },
+                {
+                  "valueBit64": 1120403456
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 1296,
+      "entityType": 32,
+      "entityDataIdKey": "int_deadzone",
+      "defaultHide": false,
+      "position": {
+        "x": 507.385376,
+        "y": 89.0383453,
+        "z": 383.2762
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1140583043
+              },
+              {
+                "valueBit64": 1120580406
+              },
+              {
+                "valueBit64": 1137121914
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1109393408
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1106247680
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 1297,
+      "entityType": 32,
+      "entityDataIdKey": "int_deadzone",
+      "defaultHide": false,
+      "position": {
+        "x": 473.53,
+        "y": 87.14,
+        "z": 428.6501
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.4466,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "position",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 1139601017
+              },
+              {
+                "valueBit64": 1120580407
+              },
+              {
+                "valueBit64": 1137760002
+              }
+            ]
+          }
+        },
+        {
+          "key": "rotation",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": -2147483648
+              },
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1109393408
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1106247680
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 1298,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_adv",
+      "defaultHide": false,
+      "position": {
+        "x": 262.29,
+        "y": 99.0353851,
+        "z": 182.63
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 22.2447567,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.5426,
+        "z": 31.64835
+      },
+      "properties": [
+        {
+          "key": "is_enabled",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [
+    {
+      "scriptId": 4,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptEnd, Gameplay.Beyond\",\"_reasonFilter\":{\"paramSource\":0,\"constValue\":0},\"_triggerTarget\":0,\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":3,\"_ID\":2}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.ChangeEnvironment, Gameplay.Beyond\",\"_id\":{\"paramSource\":0,\"constValue\":\"lv001_damage_to_ori\"},\"_operation\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":-1,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.ChangeEnvironment, Gameplay.Beyond\",\"_id\":{\"paramSource\":0,\"constValue\":\"lv001_damage_to_ori\"},\"_operation\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":-1,\"_ID\":3}],\"getterList\":[]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 1,
+          "offset": {
+            "x": 362.759766,
+            "y": 115.212769,
+            "z": 318.9875
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.1959211,
+            "z": 0.0
+          },
+          "size": {
+            "x": 100.0,
+            "y": 100.0,
+            "z": 100.0
+          },
+          "radius": 75.0
+        },
+        {
+          "type": 1,
+          "offset": {
+            "x": 213.0,
+            "y": 115.212769,
+            "z": 389.5
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.1959211,
+            "z": 0.0
+          },
+          "size": {
+            "x": 350.0,
+            "y": 100.0,
+            "z": 300.0
+          },
+          "radius": 275.0
+        }
+      ],
+      "startShapeList": [
+        {
+          "type": 1,
+          "offset": {
+            "x": 362.759766,
+            "y": 115.212769,
+            "z": 318.9875
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.1959211,
+            "z": 0.0
+          },
+          "size": {
+            "x": 100.0,
+            "y": 100.0,
+            "z": 100.0
+          },
+          "radius": 0.0
+        },
+        {
+          "type": 1,
+          "offset": {
+            "x": 213.0,
+            "y": 115.212769,
+            "z": 389.5
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.1959211,
+            "z": 0.0
+          },
+          "size": {
+            "x": 350.0,
+            "y": 100.0,
+            "z": 300.0
+          },
+          "radius": 200.0
+        }
+      ],
+      "properties": []
+    },
+    {
+      "scriptId": 5,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond\",\"_questId\":{\"paramTarget\":0,\"path\":\"$5@_questId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$5@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$5@_newState\"},\"_filtedQuestId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e1m4_q#13\"},\"_filtedNewState\":{\"paramSource\":0,\"constValue\":3},\"_nextID\":6,\"_filterMode\":true,\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnMissionStateChanged, Gameplay.Beyond\",\"_missionId\":{\"paramTarget\":0,\"path\":\"$18@_missionId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$18@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$18@_newState\"},\"_succeedId\":{\"paramTarget\":0,\"path\":\"$18@_succeedId\"},\"_filtedMissionId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e1m3\"},\"_filtedNewState\":{\"paramSource\":0,\"constValue\":3},\"_filtedSucceedId\":{\"paramSource\":0,\"constValue\":-2},\"_nextID\":11,\"_filterMode\":true,\"_ID\":18},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$19@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$19@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":70743}},\"_nextID\":20,\"_ID\":19},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":25,\"_ID\":24},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond\",\"_questId\":{\"paramTarget\":0,\"path\":\"$27@_questId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$27@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$27@_newState\"},\"_filtedQuestId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e1m8_q#b56dc3\"},\"_filtedNewState\":{\"paramSource\":0,\"constValue\":3},\"_nextID\":26,\"_filterMode\":true,\"_ID\":27},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnServerDialogExit, Gameplay.Beyond\",\"_dialogId\":{\"paramTarget\":0,\"path\":\"$30@_dialogId\"},\"_nextID\":32,\"_filterMode\":true,\"_ID\":30},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnServerDialogExit, Gameplay.Beyond\",\"_dialogId\":{\"paramTarget\":0,\"path\":\"$40@_dialogId\"},\"_nextID\":42,\"_filterMode\":true,\"_ID\":40},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":51,\"_ID\":50},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":62,\"_ID\":61},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnMissionStateChanged, Gameplay.Beyond\",\"_missionId\":{\"paramTarget\":0,\"path\":\"$64@_missionId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$64@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$64@_newState\"},\"_succeedId\":{\"paramTarget\":0,\"path\":\"$64@_succeedId\"},\"_filtedMissionId\":{\"paramSource\":0,\"constValue\":\"mission_sid_e1m1\"},\"_filtedNewState\":{\"paramSource\":0,\"constValue\":2},\"_filtedSucceedId\":{\"paramSource\":0,\"constValue\":-2},\"_nextID\":65,\"_filterMode\":true,\"_ID\":64},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":67,\"_ID\":66},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond\",\"_questId\":{\"paramTarget\":0,\"path\":\"$69@_questId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$69@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$69@_newState\"},\"_filtedQuestId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m1_q#003\"},\"_filtedNewState\":{\"paramSource\":0,\"constValue\":3},\"_nextID\":70,\"_filterMode\":true,\"_ID\":69}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":9},\"_onTrueID\":3,\"_onFalseID\":2,\"_nextID\":-1,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"GroupCar\"},\"_visible\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":4,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"GroupCar\"},\"_visible\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":70793}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":4,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"GroupCar\"},\"_visible\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":7,\"_ID\":6},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":70793}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":14},\"_nextID\":12,\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.TriggerServerEvent, Gameplay.Beyond\",\"_eventName\":{\"paramSource\":0,\"constValue\":\"MoveSneak\"},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":1,\"constValue\":false,\"path\":\"$19@_value\"},\"_nextID\":21,\"_ID\":20},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":70463}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_enabled\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":22,\"_ID\":21},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":5.0},\"_nextID\":23,\"_ID\":22},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":70463}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":1},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":23,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":29},\"_nextID\":26,\"_ID\":25},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":70706}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":1},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":26,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":31},\"_nextID\":33,\"_ID\":32},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":34,\"_ID\":33},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":35,\"_ID\":34},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.6},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.3},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":1.0},\"_waitHide\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":36,\"_ID\":35},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":60019}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":37,\"_ID\":36},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":0.7},\"_nextID\":38,\"_ID\":37},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":39,\"_ID\":38},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":39},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":41},\"_nextID\":43,\"_ID\":42},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":44,\"_ID\":43},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":45,\"_ID\":44},{\"$type\":\"Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond\",\"_fadeInTime\":{\"paramSource\":0,\"constValue\":0.6},\"_fadeOutTime\":{\"paramSource\":0,\"constValue\":0.3},\"_isBlock\":{\"paramSource\":0,\"constValue\":true},\"_isBlack\":{\"paramSource\":0,\"constValue\":true},\"_fadeWaitTime\":{\"paramSource\":0,\"constValue\":1.0},\"_waitHide\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":46,\"_ID\":45},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":60019}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":47,\"_ID\":46},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":0.7},\"_nextID\":48,\"_ID\":47},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":49,\"_ID\":48},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":49},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":73},\"_onTrueID\":52,\"_onFalseID\":58,\"_nextID\":-1,\"_ID\":51},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"Grouprailcar02\"},\"_visible\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":53,\"_ID\":52},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"Grouprailcar02\"},\"_visible\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":59,\"_ID\":58},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"Grouprailcar01\"},\"_visible\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":54,\"_ID\":53},{\"$type\":\"Beyond.Gameplay.Actions.ShowSceneDecoration, Gameplay.Beyond\",\"_groupName\":{\"paramSource\":0,\"constValue\":\"Grouprailcar01\"},\"_visible\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":60,\"_ID\":59},{\"$type\":\"Beyond.Gameplay.Actions.SetEntityPosition, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":30278}},\"_position\":{\"paramSource\":0,\"constValue\":{\"x\":249.96,\"y\":102.56,\"z\":185.22}},\"_nextID\":55,\"_ID\":54},{\"$type\":\"Beyond.Gameplay.Actions.SetEntityPosition, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":30278}},\"_position\":{\"paramSource\":0,\"constValue\":{\"x\":256.11,\"y\":102.67,\"z\":178.46}},\"_nextID\":-1,\"_ID\":60},{\"$type\":\"Beyond.Gameplay.Actions.Split, Gameplay.Beyond\",\"_idList\":[56,57],\"_nextID\":-1,\"_ID\":55},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":30412}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":56,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.HideEntity, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1298}},\"_sceneId\":{\"paramSource\":2,\"constValue\":null,\"path\":\"current_scene_id\"},\"_reason\":{\"paramSource\":0,\"constValue\":0},\"_waitForCallback\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":57,\"_dontLogWarning\":true},{\"$type\":\"Beyond.Gameplay.Actions.BoolCompare, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":0},\"_valueA\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":63},\"_valueB\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":23,\"_ID\":62},{\"$type\":\"Beyond.Gameplay.Actions.SetEntityPosition, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":30278}},\"_position\":{\"paramSource\":0,\"constValue\":{\"x\":256.11,\"y\":102.67,\"z\":178.46}},\"_nextID\":-1,\"_ID\":65},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":71},\"_nextID\":68,\"_ID\":67},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":70792}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_opened\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":68},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":70792}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_opened\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":70}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.CompareQuestState, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":0},\"_valueA\":{\"paramSource\":-1,\"constValue\":0,\"path\":\"_result\",\"idRef\":8},\"_valueB\":{\"paramSource\":0,\"constValue\":3},\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond\",\"_questId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e1m4_q#13\"},\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.CompareMissionState, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":0},\"_valueA\":{\"paramSource\":-1,\"constValue\":0,\"path\":\"_result\",\"idRef\":13},\"_valueB\":{\"paramSource\":0,\"constValue\":3},\"_ID\":14},{\"$type\":\"Beyond.Gameplay.Actions.GetMissionState, Gameplay.Beyond\",\"_missionId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e1m3\"},\"_ID\":13},{\"$type\":\"Beyond.Gameplay.Actions.CompareQuestState, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":0},\"_valueA\":{\"paramSource\":-1,\"constValue\":0,\"path\":\"_result\",\"idRef\":28},\"_valueB\":{\"paramSource\":0,\"constValue\":3},\"_ID\":29},{\"$type\":\"Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond\",\"_questId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e1m8_q#b56dc3\"},\"_ID\":28},{\"$type\":\"Beyond.Gameplay.Actions.StringEqual, Gameplay.Beyond\",\"_valueA\":{\"paramSource\":1,\"constValue\":null,\"path\":\"$30@_dialogId\"},\"_valueB\":{\"paramSource\":0,\"constValue\":\"dlg_side1m1q1\"},\"_ID\":31},{\"$type\":\"Beyond.Gameplay.Actions.StringEqual, Gameplay.Beyond\",\"_valueA\":{\"paramSource\":1,\"constValue\":null,\"path\":\"$40@_dialogId\"},\"_valueB\":{\"paramSource\":0,\"constValue\":\"dlg_side1m1q2\"},\"_ID\":41},{\"$type\":\"Beyond.Gameplay.Actions.BooleanCompare, Gameplay.Beyond\",\"_comparer\":{\"paramSource\":0,\"constValue\":0},\"_valueA\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":72},\"_valueB\":{\"paramSource\":0,\"constValue\":true},\"_ID\":73},{\"$type\":\"Beyond.Gameplay.Actions.GetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":30277}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_ID\":72},{\"$type\":\"Beyond.Gameplay.Actions.GetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":70743}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_ID\":63},{\"$type\":\"Beyond.Gameplay.Actions.CheckMissionOrQuestIsComplete, Gameplay.Beyond\",\"_isQuest\":{\"paramSource\":0,\"constValue\":true},\"_missionId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m1_q#003\"},\"_ID\":71}]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [],
+      "startShapeList": [],
+      "properties": []
+    }
+  ],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

@@ -1,0 +1,7658 @@
+{
+  "npc_0000_dummy_male01_test_1": {
+    "dataKey": "npc_0000_dummy_male01",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "24DFD21A10205E4B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E3AA703DBE88EA60",
+      "text": ""
+    },
+    "npcGroupId": "npc_0000_dummy_male01_test",
+    "npcId": "npc_0000_dummy_male01_test_1",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_dummy_test_1": {
+    "dataKey": "npc_0000_dummy",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "0836942C346CD4FA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "CFA3D5BF3A24EFAB",
+      "text": ""
+    },
+    "npcGroupId": "npc_0000_dummy_test",
+    "npcId": "npc_0000_dummy_test_1",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_ms01_C": {
+    "dataKey": "npc_0023",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "EF8A65E4BE43D2F1",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B49FA43582AEE8C2",
+      "text": ""
+    },
+    "npcGroupId": "npc_0023_papa_quest",
+    "npcId": "npc_0000_ms01_C",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_ms01_D": {
+    "dataKey": "npc_0026",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "E29D7677F8563019",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "5DAE23BB943C9476",
+      "text": ""
+    },
+    "npcGroupId": "npc_0026_qinze_quest",
+    "npcId": "npc_0000_ms01_D",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_pelica_g01_i001": {
+    "dataKey": "npc_5004_phantp",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8DD8C782EDB249A8",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "4D59130D421C1F5F",
+      "text": ""
+    },
+    "npcGroupId": "npc_5004_perlica_quest",
+    "npcId": "npc_0000_pelica_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_pelica_g01_i002": {
+    "dataKey": "npc_5004_phantp",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8DD8C782EDB249A8",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D8F0CBD4157B0EA5",
+      "text": ""
+    },
+    "npcGroupId": "npc_5004_perlica_quest",
+    "npcId": "npc_0000_pelica_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_pelica_g01_i003": {
+    "dataKey": "npc_5004_phantp",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8DD8C782EDB249A8",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "FC085CA5B71F85C3",
+      "text": ""
+    },
+    "npcGroupId": "npc_5004_perlica_quest",
+    "npcId": "npc_0000_pelica_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_pelica_g01_i004": {
+    "dataKey": "npc_5004_phantp",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8DD8C782EDB249A8",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "CE8088E13DB073D6",
+      "text": ""
+    },
+    "npcGroupId": "npc_5004_perlica_quest",
+    "npcId": "npc_0000_pelica_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_pelica_g01_i005": {
+    "dataKey": "npc_5004_phantp",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8DD8C782EDB249A8",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "F0DD6777BDC631CD",
+      "text": ""
+    },
+    "npcGroupId": "npc_5004_perlica_quest",
+    "npcId": "npc_0000_pelica_g01_i005",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_pelica_g01_i006": {
+    "dataKey": "npc_5004_phantp",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8DD8C782EDB249A8",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "EF4C447022CCDDFD",
+      "text": ""
+    },
+    "npcGroupId": "npc_5004_perlica_quest",
+    "npcId": "npc_0000_pelica_g01_i006",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_NPC_g01_i001": {
+    "dataKey": "npc_2047",
+    "dialogSelector": "slctr_npc_0001_NPC_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "4BDED267C4426BF2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "F1C4424DF86378D7",
+      "text": ""
+    },
+    "npcGroupId": "npc_2047_James_g01",
+    "npcId": "npc_0001_NPC_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_NPC_g01_i002": {
+    "dataKey": "npc_3016",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalk_rescued_01"
+    ],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "E1C608A2886FF9FA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "597AFD5261822B1F",
+      "text": ""
+    },
+    "npcGroupId": "npc_3016_Nya_g01",
+    "npcId": "npc_0001_NPC_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_NPC_g01_i003": {
+    "dataKey": "npc_2048",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "1283D2FEF5A7EA00",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "492FA008D09DE6FC",
+      "text": ""
+    },
+    "npcGroupId": "npc_2048_Albert_g01",
+    "npcId": "npc_0001_NPC_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_NPC_g01_i004": {
+    "dataKey": "npc_2049",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F34362458CED445A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "F4BFE1BDEBEAF7ED",
+      "text": ""
+    },
+    "npcGroupId": "npc_2049_Kars_g01",
+    "npcId": "npc_0001_NPC_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_aglina_quest_i001": {
+    "dataKey": "npc_0013",
+    "dialogSelector": "slctr_npc_aglina",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "43F1CB8F2DDBDB82",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "99E1E98307928B75",
+      "text": ""
+    },
+    "npcGroupId": "npc_0001_aglina_quest",
+    "npcId": "npc_0001_aglina_quest_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_andrew_g01_i001": {
+    "dataKey": "npc_1001_andrew",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D5ECEA286C3E164F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "0D29A2A77F6FEE34",
+      "text": ""
+    },
+    "npcGroupId": "npc_1001_andrew_g01",
+    "npcId": "npc_0001_andrew_g01_i001",
+    "title": {
+      "id": "C68238E2952944EF",
+      "text": ""
+    }
+  },
+  "npc_0001_andrew_g01_i002": {
+    "dataKey": "npc_1001_andrew",
+    "dialogSelector": "slctr_npc_e1m3_andrew",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D5ECEA286C3E164F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "6BB855A9EFB080B4",
+      "text": ""
+    },
+    "npcGroupId": "npc_1001_andrew_g01",
+    "npcId": "npc_0001_andrew_g01_i002",
+    "title": {
+      "id": "C68238E2952944EF",
+      "text": ""
+    }
+  },
+  "npc_0001_andrew_g01_i003": {
+    "dataKey": "npc_1001_andrew",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D5ECEA286C3E164F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "39219D0ED7EF44C6",
+      "text": ""
+    },
+    "npcGroupId": "npc_1001_andrew_g01",
+    "npcId": "npc_0001_andrew_g01_i003",
+    "title": {
+      "id": "C68238E2952944EF",
+      "text": ""
+    }
+  },
+  "npc_0001_andrew_quest": {
+    "dataKey": "npc_0021_andrew",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "97F78F41D4A04A65",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E83FA26F639EBA5C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0009_andrew_quest",
+    "npcId": "npc_0001_andrew_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_arknight_g01_i001": {
+    "dataKey": "npc_2018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "21B532B6D054D730",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C0F1F43BA9BF1BEB",
+      "text": ""
+    },
+    "npcGroupId": "npc_2018_Male01_g01",
+    "npcId": "npc_0001_arknight_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_chen_g01_i001": {
+    "dataKey": "npc_0005_chen",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3304CE7796BC623F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "937FA5DABB2957FC",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_g01",
+    "npcId": "npc_0001_chen_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_chen_quest": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C87D88C3A6AE6390",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_0001_chen_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_kholec_g01_i001": {
+    "dataKey": "npc_0008_kholec",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "52344FCEC19BD6FF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "67D714CB233B326A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0008_kholec_g01",
+    "npcId": "npc_0001_kholec_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_perlica_quest": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "95BD84A5A40A5AB6",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_0001_perlica_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_qin_quest": {
+    "dataKey": "npc_0020",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F4A09DBC536B53F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "1A91363A75EB3733",
+      "text": ""
+    },
+    "npcGroupId": "npc_0020_qin_quest",
+    "npcId": "npc_0001_qin_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_qinjc_g01_i001": {
+    "dataKey": "npc_1002_qinjc",
+    "dialogSelector": "slctr_npc_e1m3_qinjc",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "E8A1690079F368CD",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "npcId": "npc_0001_qinjc_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_qinjc_g01_i002": {
+    "dataKey": "npc_1002_qinjc",
+    "dialogSelector": "slctr_npc_e1m3_qinjc",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "DBD43B3AC3E31D32",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "npcId": "npc_0001_qinjc_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_qinjc_g01_i003": {
+    "dataKey": "npc_1002_qinjc",
+    "dialogSelector": "slctr_npc_e1m3_qinjc_beforeRescue",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "5A68DC16E6C805E0",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "npcId": "npc_0001_qinjc_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_qinjc_g01_i004": {
+    "dataKey": "npc_1002_qinjc",
+    "dialogSelector": "slctr_npc_e1m10_qjc",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "46649857742AC0CF",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "npcId": "npc_0001_qinjc_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_qinjc_g01_i005": {
+    "dataKey": "npc_1002_qinjc",
+    "dialogSelector": "slctr_npc_ep2_qinjc_01",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "8AF704A1F36F9EE0",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "npcId": "npc_0001_qinjc_g01_i005",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_wolf_quest": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "AAC0CFA5889BC388",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_0001_wolf_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0002_lbmelee_g01_i001": {
+    "dataKey": "npc_4006",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "7C4E38D3F8F1FB37",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "D78F04E2862C83A3",
+      "text": ""
+    },
+    "npcGroupId": "npc_4006_lbmelee_g01",
+    "npcId": "npc_0002_lbmelee_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0002_lbmelee_g01_i002": {
+    "dataKey": "npc_4003",
+    "dialogSelector": "slctr_npc_e1m7_lbmelee",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5034A5539F0669F9",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "ABD014C6B7833A55",
+      "text": ""
+    },
+    "npcGroupId": "npc_2009_landbreaker",
+    "npcId": "npc_0002_lbmelee_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0004_pelica_test_1": {
+    "dataKey": "npc_0013_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "937D674624E6EC0C",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "66FC5F1BBF8AB956",
+      "text": ""
+    },
+    "npcGroupId": "npc_0004_pelica_test",
+    "npcId": "npc_0004_pelica_test_1",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0004_perlica_g01_i001": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "slctr_npc_0004_perlica_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "74537275B7EFE10B",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "9DF57C47DD836149",
+      "text": ""
+    },
+    "npcGroupId": "npc_0004_perlica_g01",
+    "npcId": "npc_0004_perlica_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0004_perlica_g01_i002": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "slctr_npc_ep1_perlica_01",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "74537275B7EFE10B",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "1EB156E9F7DAAB9A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0004_perlica_g01",
+    "npcId": "npc_0004_perlica_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0004_perlica_g01_i003": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "slctr_npc_ep2_perlica_02",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "74537275B7EFE10B",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "DE8FA0E22A4F4B2D",
+      "text": ""
+    },
+    "npcGroupId": "npc_0004_perlica_g01",
+    "npcId": "npc_0004_perlica_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0005_NPC_g01_i001": {
+    "dataKey": "npc_2049",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F34362458CED445A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "675DDF11B760EF60",
+      "text": ""
+    },
+    "npcGroupId": "npc_2049_Kars_g01",
+    "npcId": "npc_0005_NPC_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0005_NPC_g01_i002": {
+    "dataKey": "npc_2037",
+    "dialogSelector": "slctr_npc_0005_NPC_g01_i002",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "DFC198EA039B8218",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "410D2D79F7022EAA",
+      "text": ""
+    },
+    "npcGroupId": "npc_2037_male01_g01",
+    "npcId": "npc_0005_NPC_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0005_NPC_g01_i003": {
+    "dataKey": "npc_2048",
+    "dialogSelector": "slctr_npc_0005_NPC_g01_i003",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "1283D2FEF5A7EA00",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "56F946347B9F1D8E",
+      "text": ""
+    },
+    "npcGroupId": "npc_2048_Albert_g01",
+    "npcId": "npc_0005_NPC_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0005_NPC_g01_i004": {
+    "dataKey": "npc_2047",
+    "dialogSelector": "slctr_npc_0005_NPC_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "4BDED267C4426BF2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "50B535A683840641",
+      "text": ""
+    },
+    "npcGroupId": "npc_2047_James_g01",
+    "npcId": "npc_0005_NPC_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0005_arknight_g01_i001": {
+    "dataKey": "npc_2018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "21B532B6D054D730",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "CB7AF8F7B08A526E",
+      "text": ""
+    },
+    "npcGroupId": "npc_2018_Male01_g01",
+    "npcId": "npc_0005_arknight_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0005_arknight_g01_i002": {
+    "dataKey": "npc_2018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "21B532B6D054D730",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "2BB17C3E893FBBB1",
+      "text": ""
+    },
+    "npcGroupId": "npc_2018_Male01_g01",
+    "npcId": "npc_0005_arknight_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0005_chen_test_1": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F3A189926CADF625",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "53A87F17CFAE21F5",
+      "text": ""
+    },
+    "npcGroupId": "npc_0005_chen_test",
+    "npcId": "npc_0005_chen_test_1",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0005_kholec_g01_i001": {
+    "dataKey": "npc_0008_kholec",
+    "dialogSelector": "slctr_npc_0005_kholec_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "52344FCEC19BD6FF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "CC6BD42325290D83",
+      "text": ""
+    },
+    "npcGroupId": "npc_0008_kholec_g01",
+    "npcId": "npc_0005_kholec_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0005_shawna_g01_i001": {
+    "dataKey": "npc_3002_shawna",
+    "dialogSelector": "slctr_npc_0005_shawna_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9F88B581E3E18FCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "26BCCBEB92E4D12A",
+      "text": ""
+    },
+    "npcGroupId": "npc_3002_shawna_g01",
+    "npcId": "npc_0005_shawna_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0006_wolfgd_test_1": {
+    "dataKey": "npc_0014",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5749450CA9C923E6",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "710A1215AF6F8775",
+      "text": ""
+    },
+    "npcGroupId": "npc_0006_wolfgd_test",
+    "npcId": "npc_0006_wolfgd_test_1",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0008_kholec_g01_i001": {
+    "dataKey": "npc_0008_kholec",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "52344FCEC19BD6FF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "BA52B381A697D007",
+      "text": ""
+    },
+    "npcGroupId": "npc_0008_kholec_g01",
+    "npcId": "npc_0008_kholec_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0008_kholec_g01_i002": {
+    "dataKey": "npc_0008_kholec",
+    "dialogSelector": "slctr_npc_ep2_kholec_01",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "52344FCEC19BD6FF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "4392EDF43A87C918",
+      "text": ""
+    },
+    "npcGroupId": "npc_0008_kholec_g01",
+    "npcId": "npc_0008_kholec_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0009_ms01_B": {
+    "dataKey": "npc_0000_dummy_male01",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "24DFD21A10205E4B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "5DE736179EF55075",
+      "text": ""
+    },
+    "npcGroupId": "npc_0000_dummy_male01_test",
+    "npcId": "npc_0009_ms01_B",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0010_e2m2_ACollins_01": {
+    "dataKey": "npc_3003_aleeza",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "44DEB88D8BDF8FE0",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C48215A21168D1C2",
+      "text": ""
+    },
+    "npcGroupId": "npc_3003_aleeza_g01",
+    "npcId": "npc_0010_e2m2_ACollins_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0010_e2m2_ACollins_02": {
+    "dataKey": "npc_3003_aleeza",
+    "dialogSelector": "slctr_npc_2002_e2m2_FCollins_01",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "44DEB88D8BDF8FE0",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B2BC1A0FAA92E776",
+      "text": ""
+    },
+    "npcGroupId": "npc_3003_aleeza_g01",
+    "npcId": "npc_0010_e2m2_ACollins_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0010_qinjc_g01_i001": {
+    "dataKey": "npc_1002_qinjc",
+    "dialogSelector": "slctr_npc_e1m2_qjc",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "26DD77A9DC8BEF43",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "npcId": "npc_0010_qinjc_g01_i001",
+    "title": {
+      "id": "9D96FC924A23E30A",
+      "text": ""
+    }
+  },
+  "npc_0010_qinjc_g01_i002": {
+    "dataKey": "npc_1002_qinjc",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "EDE34C04A9F7A36F",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "npcId": "npc_0010_qinjc_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0010_qinjc_g01_i003": {
+    "dataKey": "npc_1002_qinjc",
+    "dialogSelector": "slctr_npc_e1m2_qjc",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "ED7272F66A4EF629",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "npcId": "npc_0010_qinjc_g01_i003",
+    "title": {
+      "id": "4E30204C2E9D168E",
+      "text": ""
+    }
+  },
+  "npc_0010_qinjc_g01_i005": {
+    "dataKey": "npc_1002_qinjc",
+    "dialogSelector": "slctr_npc_e2m1_Qinjc",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "31CC33DDC819C0A1",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "npcId": "npc_0010_qinjc_g01_i005",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0011_terminal_g01_i001": {
+    "dataKey": "npc_5005",
+    "dialogSelector": "slctr_npc_e1m2_terminal",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "FA1A4AD89F879754",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "A462A3936A255FA1",
+      "text": ""
+    },
+    "npcGroupId": "npc_0011_terminal_g01",
+    "npcId": "npc_0011_terminal_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0011_terminal_g01_i002": {
+    "dataKey": "npc_5005",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "FA1A4AD89F879754",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E5E369CF10D4953A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0011_terminal_g01",
+    "npcId": "npc_0011_terminal_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0011_terminal_test1": {
+    "dataKey": "npc_0011",
+    "dialogSelector": "NpcDialogSelectorTest",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "EFB6F30E6EE3B09C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "6F07050F12DB97FD",
+      "text": ""
+    },
+    "npcGroupId": "npc_011_terminal",
+    "npcId": "npc_0011_terminal_test1",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0011_terminal_test2": {
+    "dataKey": "npc_0011",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "EFB6F30E6EE3B09C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "entrust_quest_icon",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "728DB09EB5824C59",
+      "text": ""
+    },
+    "npcGroupId": "npc_011_terminal",
+    "npcId": "npc_0011_terminal_test2",
+    "title": {
+      "id": "8B2F6B6805B9CE8F",
+      "text": ""
+    }
+  },
+  "npc_0012_chen_g01_i002": {
+    "dataKey": "npc_0005_chen",
+    "dialogSelector": "slctr_npc_0012_chen_g01_i002",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3304CE7796BC623F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "1747F43241EEFC03",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_g01",
+    "npcId": "npc_0012_chen_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0012_chen_g01_i003": {
+    "dataKey": "npc_0005_chen",
+    "dialogSelector": "slctr_npc_ep1_chen_01",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3304CE7796BC623F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "5AB42CF4332CF397",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_g01",
+    "npcId": "npc_0012_chen_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0012_chen_g01_i004": {
+    "dataKey": "npc_0005_chen",
+    "dialogSelector": "slctr_npc_ep2_chen_02",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3304CE7796BC623F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E40E0338E6433270",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_g01",
+    "npcId": "npc_0012_chen_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0014_ms01_A": {
+    "dataKey": "npc_0000_dummy",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "0836942C346CD4FA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "DA51E7D65E7AF70C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0000_dummy_test",
+    "npcId": "npc_0014_ms01_A",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0014_wolfgd_g01_i001": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "slctr_npc_e1m4_wolfgd",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "33AD04358865DB13",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "98D39B9BF6FF8ADE",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolfgd_g01",
+    "npcId": "npc_0014_wolfgd_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0014_wolfgd_g01_i002": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "slctr_npc_e1m5_wolfgd",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "33AD04358865DB13",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "3C6DC8CF4B86BB99",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolfgd_g01",
+    "npcId": "npc_0014_wolfgd_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0014_wolfgd_g01_i003": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "slctr_npc_ep2_wolfgd_01",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "33AD04358865DB13",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "9C023215B95CCFC6",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolfgd_g01",
+    "npcId": "npc_0014_wolfgd_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0016_e1m7_A_g01_i001": {
+    "dataKey": "npc_4002",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5C8388C3AFAB7E3A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "7C21D08F694A5686",
+      "text": ""
+    },
+    "npcGroupId": "npc_0016_landbreaker",
+    "npcId": "npc_0016_e1m7_A_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0016_e1m7_B_g01_i001": {
+    "dataKey": "npc_4002",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5C8388C3AFAB7E3A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "7C21D08F694A5686",
+      "text": ""
+    },
+    "npcGroupId": "npc_0016_landbreaker",
+    "npcId": "npc_0016_e1m7_B_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0016_earthshatter_g01_i001": {
+    "dataKey": "npc_4003",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5034A5539F0669F9",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "BC48058C4D7015AB",
+      "text": ""
+    },
+    "npcGroupId": "npc_2009_landbreaker",
+    "npcId": "npc_0016_earthshatter_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0024_repairman_g01_i001": {
+    "dataKey": "npc_0024",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BAEDD53B4A005F0D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "12F1E25BD437C72F",
+      "text": ""
+    },
+    "npcGroupId": "npc_0024_repairman_g01",
+    "npcId": "npc_0024_repairman_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0026_servent_g01_i001": {
+    "dataKey": "npc_0026",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8F0E9B4D991822D4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "9AC740E700A61307",
+      "text": ""
+    },
+    "npcGroupId": "npc_0026_servent_g01",
+    "npcId": "npc_0026_servent_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0029_e2m2_StrangeBox_01": {
+    "dataKey": "npc_2008",
+    "dialogSelector": "slctr_npc_e2m2_strangeBox",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BF2EA6075549DE70",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "27EA786F45A6A5B8",
+      "text": ""
+    },
+    "npcGroupId": "npc_0029_refugee_male",
+    "npcId": "npc_0029_e2m2_StrangeBox_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0029_e2m2_StrangeBox_01_0": {
+    "dataKey": "npc_2008",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalk_StrangeBox_01",
+      "envTalk_StrangeBox_01"
+    ],
+    "envTalkOdd": [
+      4,
+      6
+    ],
+    "faction": {
+      "id": "BF2EA6075549DE70",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C62E5D20F5E92346",
+      "text": ""
+    },
+    "npcGroupId": "npc_0029_refugee_male",
+    "npcId": "npc_0029_e2m2_StrangeBox_01_0",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0029_e2m2_StrangeBox_02": {
+    "dataKey": "npc_2008",
+    "dialogSelector": "slctr_npc_e2m2_strangeBox_02",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BF2EA6075549DE70",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "0742C2104E21CE0E",
+      "text": ""
+    },
+    "npcGroupId": "npc_0029_refugee_male",
+    "npcId": "npc_0029_e2m2_StrangeBox_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0029_rubbishKing_i001": {
+    "dataKey": "npc_2053",
+    "dialogSelector": "slctr_npc_rubbishKing",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "849D7BEFB447DC57",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "8C0D80645DA0CCBB",
+      "text": ""
+    },
+    "npcGroupId": "npc_2053_Nobert_g01",
+    "npcId": "npc_0029_rubbishKing_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0029_zoids_g01_i001": {
+    "dataKey": "npc_2008",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BF2EA6075549DE70",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "0A9FAD982FB20769",
+      "text": ""
+    },
+    "npcGroupId": "npc_0029_refugee_male",
+    "npcId": "npc_0029_zoids_g01_i001",
+    "title": {
+      "id": "681FE06D4F0C19C9",
+      "text": ""
+    }
+  },
+  "npc_0029_zoids_g01_i002": {
+    "dataKey": "npc_2008",
+    "dialogSelector": "slctr_npc_e1m5_zoids",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BF2EA6075549DE70",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "A61734F4D4F6136B",
+      "text": ""
+    },
+    "npcGroupId": "npc_0029_refugee_male",
+    "npcId": "npc_0029_zoids_g01_i002",
+    "title": {
+      "id": "49B6B27EE039A7DE",
+      "text": ""
+    }
+  },
+  "npc_0029_zoids_g01_i003": {
+    "dataKey": "npc_2008",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BF2EA6075549DE70",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "9E1FA47D78631E35",
+      "text": ""
+    },
+    "npcGroupId": "npc_0029_refugee_male",
+    "npcId": "npc_0029_zoids_g01_i003",
+    "title": {
+      "id": "1662D820B37286E5",
+      "text": ""
+    }
+  },
+  "npc_0029_zoids_g01_i004": {
+    "dataKey": "npc_2008",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BF2EA6075549DE70",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "5933DC680CFB6908",
+      "text": ""
+    },
+    "npcGroupId": "npc_0029_refugee_male",
+    "npcId": "npc_0029_zoids_g01_i004",
+    "title": {
+      "id": "DFE3E5B1E99F389F",
+      "text": ""
+    }
+  },
+  "npc_0029_zoids_g01_i005": {
+    "dataKey": "npc_2008",
+    "dialogSelector": "slctr_npc_0029_zoids_g01_i005",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BF2EA6075549DE70",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "78AF62110A760D6A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0029_refugee_male",
+    "npcId": "npc_0029_zoids_g01_i005",
+    "title": {
+      "id": "60856CDB58DC72AC",
+      "text": ""
+    }
+  },
+  "npc_0030_g01_i001": {
+    "dataKey": "npc_2002",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "6793C25E7F119874",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "ECD16236BC6EB4B3",
+      "text": ""
+    },
+    "npcGroupId": "npc_2002_employee_male",
+    "npcId": "npc_0030_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0030_refugee_male_g01_i001": {
+    "dataKey": "npc_2027",
+    "dialogSelector": "slctr_npc_e1m5_dirk",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "4778CC6CCABEA5CE",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D2F82E807CEABFFA",
+      "text": ""
+    },
+    "npcGroupId": "npc_0030_refugee_male",
+    "npcId": "npc_0030_refugee_male_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0030_refugee_male_g01_i002": {
+    "dataKey": "npc_2027",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "4778CC6CCABEA5CE",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "CC6C28D99D231F8F",
+      "text": ""
+    },
+    "npcGroupId": "npc_0030_refugee_male",
+    "npcId": "npc_0030_refugee_male_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0031_g01_i001": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "60DE4C3C421874D7",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "072C8EA0729920DF",
+      "text": ""
+    },
+    "npcGroupId": "npc_2003_officer_male",
+    "npcId": "npc_0031_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0033_aji_g01_i001": {
+    "dataKey": "npc_3001",
+    "dialogSelector": "slctr_npc_e1m5_aji",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "DDC11F96FD5A58FA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "5B4996AEDD3FA813",
+      "text": ""
+    },
+    "npcGroupId": "npc_0030_refugee_female",
+    "npcId": "npc_0033_aji_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0034_katia_g01_i001": {
+    "dataKey": "npc_2020",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D252D2997549F6A4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "24F3A534C0F66283",
+      "text": ""
+    },
+    "npcGroupId": "npc_2020_g01",
+    "npcId": "npc_0034_katia_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0035_bigbro_g01_i001": {
+    "dataKey": "npc_2017",
+    "dialogSelector": "slctr_npc_e1m4_refugees",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "23930B2A62F17ED6",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "05EF11573B091A1B",
+      "text": ""
+    },
+    "npcGroupId": "npc_0035_bigbro_g01",
+    "npcId": "npc_0035_bigbro_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0036_littlebro_g01_i001": {
+    "dataKey": "npc_2016",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BEC5FA7EAC8CEDFD",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "9BA4C1845BDB0A40",
+      "text": ""
+    },
+    "npcGroupId": "npc_0036_littlebro_g01",
+    "npcId": "npc_0036_littlebro_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0037_engineer_g01_i001": {
+    "dataKey": "npc_2034",
+    "dialogSelector": "slctr_npc_0037_engineer_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "EBD84EDA9D8274DD",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "3B2C22B18A16A79C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0037_engineer_g01",
+    "npcId": "npc_0037_engineer_g01_i001",
+    "title": {
+      "id": "177539C3006BD341",
+      "text": ""
+    }
+  },
+  "npc_0037_engineer_g01_i002": {
+    "dataKey": "npc_2034",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "EBD84EDA9D8274DD",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "CF0E2BEB2FBCAE5B",
+      "text": ""
+    },
+    "npcGroupId": "npc_0037_engineer_g01",
+    "npcId": "npc_0037_engineer_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0038_male_g01_i002": {
+    "dataKey": "npc_2054",
+    "dialogSelector": "slctr_npc_001_Ursus_A",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "1289E2E23579B371",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "ACC3EF8723D8B9C0",
+      "text": ""
+    },
+    "npcGroupId": "npc_2054_male01_g01",
+    "npcId": "npc_0038_male_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0038_male_g01_i003": {
+    "dataKey": "npc_2055",
+    "dialogSelector": "slctr_npc_001_Ursus_B",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "92C79A897048F585",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "7A6A7FF0053FD09D",
+      "text": ""
+    },
+    "npcGroupId": "npc_2055_male01_g01",
+    "npcId": "npc_0038_male_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0038_male_g01_i004": {
+    "dataKey": "npc_2056",
+    "dialogSelector": "slctr_npc_002_Ursus",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "55A077EDC8076533",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "2D7DF625FF8A7C4D",
+      "text": ""
+    },
+    "npcGroupId": "npc_2056_male01_g01",
+    "npcId": "npc_0038_male_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0038_male_g01_i005": {
+    "dataKey": "npc_2057",
+    "dialogSelector": "slctr_npc_005_Ursus",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "2ED0B6BC00EB5D6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "A2A293C2ED175336",
+      "text": ""
+    },
+    "npcGroupId": "npc_2057_male01_g01",
+    "npcId": "npc_0038_male_g01_i005",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0038_male_g01_i006": {
+    "dataKey": "npc_2058",
+    "dialogSelector": "slctr_npc_006_Ursus_A",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "1E622996D8BBA5DA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "DB8C9F7D00C7D071",
+      "text": ""
+    },
+    "npcGroupId": "npc_2058_male01_g01",
+    "npcId": "npc_0038_male_g01_i006",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0038_male_g01_i007": {
+    "dataKey": "npc_2059",
+    "dialogSelector": "slctr_npc_006_Ursus_B",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "000413EF463F9349",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "A3D2C1864AF3832B",
+      "text": ""
+    },
+    "npcGroupId": "npc_2059_male01_g01",
+    "npcId": "npc_0038_male_g01_i007",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0038_refugee_g01_i001": {
+    "dataKey": "npc_3007",
+    "dialogSelector": "slctr_npc_e1m5_judy",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "AAED755C7D945CAA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "24834B8D4FF8D200",
+      "text": ""
+    },
+    "npcGroupId": "npc_0038_refugee_g01",
+    "npcId": "npc_0038_refugee_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0039_refugee_g01_i001": {
+    "dataKey": "npc_2028",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "28B07B7C4846601D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "25439BC7168A04EF",
+      "text": ""
+    },
+    "npcGroupId": "npc_0039_refugee_g01",
+    "npcId": "npc_0039_refugee_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0040_refugee_g01_i001": {
+    "dataKey": "npc_2029",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalkLu1",
+      "envTalkLuDie1"
+    ],
+    "envTalkOdd": [
+      30,
+      70
+    ],
+    "faction": {
+      "id": "AE57E152DACABB8C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "DB6FF24C84A49648",
+      "text": ""
+    },
+    "npcGroupId": "npc_0040_refugee_g01",
+    "npcId": "npc_0040_refugee_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0041_refugee_g01_i001": {
+    "dataKey": "npc_3008",
+    "dialogSelector": "slctr_npc_e1m5_peggie",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "CC37C85192E9D0B3",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B17554F563D9A25B",
+      "text": ""
+    },
+    "npcGroupId": "npc_0041_refugee_g01",
+    "npcId": "npc_0041_refugee_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0042_refugee_g01_i001": {
+    "dataKey": "npc_3012",
+    "dialogSelector": "slctr_npc_e1m5_mila",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "E71E23EC0950B61A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "6221F39740F48AF1",
+      "text": ""
+    },
+    "npcGroupId": "npc_0042_refugee_g01",
+    "npcId": "npc_0042_refugee_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_Male01_faction_i001": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "slctr_npc_faction1",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "594C36F1A9D6A89C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_0043_Male01_faction_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i001": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C43D433A5E4349C2",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_0043_scout_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i002": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D773D66EBBF15409",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_0043_scout_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i003": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D83F9A124ACBF25A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_0043_scout_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i004": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "8D59C60E41AAE31C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_0043_scout_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i005": {
+    "dataKey": "npc_3017",
+    "dialogSelector": "slctr_npc_001_Endmin_A",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "74195FECCDCDC3DD",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "DBDD5F5A7E3E9F50",
+      "text": ""
+    },
+    "npcGroupId": "npc_3017_female01_g01",
+    "npcId": "npc_0043_scout_g01_i005",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i006": {
+    "dataKey": "npc_3018",
+    "dialogSelector": "slctr_npc_001_Endmin_B",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "A493B30547E2F6D7",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "21BDA2AD650267A8",
+      "text": ""
+    },
+    "npcGroupId": "npc_3018_female01_g01",
+    "npcId": "npc_0043_scout_g01_i006",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i007": {
+    "dataKey": "npc_3019",
+    "dialogSelector": "slctr_npc_002_Endmin",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "4B0B5667B131D20D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "BF7883500FEDB404",
+      "text": ""
+    },
+    "npcGroupId": "npc_3019_female01_g01",
+    "npcId": "npc_0043_scout_g01_i007",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i008": {
+    "dataKey": "npc_3020",
+    "dialogSelector": "slctr_npc_005_Endmin",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D05F0037178157E7",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "FCD94FBB8121E0FD",
+      "text": ""
+    },
+    "npcGroupId": "npc_3020_female01_g01",
+    "npcId": "npc_0043_scout_g01_i008",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i009": {
+    "dataKey": "npc_3021",
+    "dialogSelector": "slctr_npc_006_Endmin_A",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "FF153FD7E368DA1F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B25352D608BBC1EC",
+      "text": ""
+    },
+    "npcGroupId": "npc_3021_female01_g01",
+    "npcId": "npc_0043_scout_g01_i009",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i010": {
+    "dataKey": "npc_3022",
+    "dialogSelector": "slctr_npc_006_Endmin_B",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "654C23EE42966ABD",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "0C61A48E61226395",
+      "text": ""
+    },
+    "npcGroupId": "npc_3022_female01_g01",
+    "npcId": "npc_0043_scout_g01_i010",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_scout_g01_i011": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "slctr_npc_e2m2_scout",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "7DB1CADD193F3236",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_0043_scout_g01_i011",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_temp_side": {
+    "dataKey": "npc_1001_andrew",
+    "dialogSelector": "slctr_npc_factoryNpc",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D5ECEA286C3E164F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "F88CC08E8587677F",
+      "text": ""
+    },
+    "npcGroupId": "npc_1001_andrew_g01",
+    "npcId": "npc_0043_temp_side",
+    "title": {
+      "id": "C68238E2952944EF",
+      "text": ""
+    }
+  },
+  "npc_0043_temp_side002": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "slctr_npc_factoryNpc2",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "412971E963E5D96E",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_0043_temp_side002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0043_temp_side003": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "slctr_npc_factoryNpc3",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C6BA3792DBDF9989",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_0043_temp_side003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0077_rabbit_g01_i001": {
+    "dataKey": "npc_0077_rabbit",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "87CB70DF49C07FF8",
+      "text": ""
+    },
+    "npcGroupId": "npc_0077_rabbit_g01",
+    "npcId": "npc_0077_rabbit_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0077_rabbit_g01_i002": {
+    "dataKey": "npc_0077_rabbit",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "3FCCBD242A95C671",
+      "text": ""
+    },
+    "npcGroupId": "npc_0077_rabbit_g01",
+    "npcId": "npc_0077_rabbit_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0077_rabbit_g01_i003": {
+    "dataKey": "npc_0077_rabbit",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "8B0ED0EA2A5F746E",
+      "text": ""
+    },
+    "npcGroupId": "npc_0077_rabbit_g01",
+    "npcId": "npc_0077_rabbit_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0077_rabbit_g01_i004": {
+    "dataKey": "npc_0077_rabbit",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C943FF84F235689A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0077_rabbit_g01",
+    "npcId": "npc_0077_rabbit_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0079_bird_g01_i001": {
+    "dataKey": "npc_0079_bird",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "7A1210247C05D081",
+      "text": ""
+    },
+    "npcGroupId": "npc_0079_bird_g01",
+    "npcId": "npc_0079_bird_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0079_bird_g01_i002": {
+    "dataKey": "npc_0079_bird",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "1775ECC2AC512C47",
+      "text": ""
+    },
+    "npcGroupId": "npc_0079_bird_g01",
+    "npcId": "npc_0079_bird_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0079_bird_g01_i003": {
+    "dataKey": "npc_0079_bird",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "5C509B6CBA93219D",
+      "text": ""
+    },
+    "npcGroupId": "npc_0079_bird_g01",
+    "npcId": "npc_0079_bird_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0079_bird_g01_i004": {
+    "dataKey": "npc_0079_bird",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "338B0DF9567F0AF9",
+      "text": ""
+    },
+    "npcGroupId": "npc_0079_bird_g01",
+    "npcId": "npc_0079_bird_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_atmo_E": {
+    "dataKey": "npc_0024",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5B06483419BF23AB",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "02F66B2103A4643C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0024_lvliang_quest",
+    "npcId": "npc_01001_atmo_E",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_atmo_F": {
+    "dataKey": "npc_0000_dummy_male01",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "24DFD21A10205E4B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "4BEFD9369751F6DE",
+      "text": ""
+    },
+    "npcGroupId": "npc_0000_dummy_male01_test",
+    "npcId": "npc_01001_atmo_F",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_bailian_01": {
+    "dataKey": "npc_0022",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "82462A157C5EBE37",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "mark_sell_npc",
+    "name": {
+      "id": "F4C8D2FD1FF8C156",
+      "text": ""
+    },
+    "npcGroupId": "npc_0022_bailian_quest",
+    "npcId": "npc_01001_bailian_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_factory_01": {
+    "dataKey": "npc_0027",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "99D193256045B06E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "129C31D5B0A60E0F",
+      "text": ""
+    },
+    "npcGroupId": "npc_0027_alesia",
+    "npcId": "npc_01001_factory_01",
+    "title": {
+      "id": "3C9CC24B058ED267",
+      "text": ""
+    }
+  },
+  "npc_01001_factory_02": {
+    "dataKey": "npc_0024",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5B06483419BF23AB",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "31A413D90BE21804",
+      "text": ""
+    },
+    "npcGroupId": "npc_0024_lvliang_quest",
+    "npcId": "npc_01001_factory_02",
+    "title": {
+      "id": "8F4E82DF4801D77A",
+      "text": ""
+    }
+  },
+  "npc_01001_factory_03": {
+    "dataKey": "npc_0025",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "6C7018B19DBAF3F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "ECA50EA6097F0D04",
+      "text": ""
+    },
+    "npcGroupId": "npc_0025_catherine_quest",
+    "npcId": "npc_01001_factory_03",
+    "title": {
+      "id": "2AF744B554ACB3C1",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_andrew_01": {
+    "dataKey": "npc_0021_andrew",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "97F78F41D4A04A65",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "5FE8FE534B41003B",
+      "text": ""
+    },
+    "npcGroupId": "npc_0009_andrew_quest",
+    "npcId": "npc_01001_ms01_andrew_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_andrew_02": {
+    "dataKey": "npc_0021_andrew",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "97F78F41D4A04A65",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "2814EDD447DF064D",
+      "text": ""
+    },
+    "npcGroupId": "npc_0009_andrew_quest",
+    "npcId": "npc_01001_ms01_andrew_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_andrew_03": {
+    "dataKey": "npc_0021_andrew",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "97F78F41D4A04A65",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "5337B7184A7BD109",
+      "text": ""
+    },
+    "npcGroupId": "npc_0009_andrew_quest",
+    "npcId": "npc_01001_ms01_andrew_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_andrew_04": {
+    "dataKey": "npc_0021_andrew",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "97F78F41D4A04A65",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "67F1BE6CE0B8FEE7",
+      "text": ""
+    },
+    "npcGroupId": "npc_0009_andrew_quest",
+    "npcId": "npc_01001_ms01_andrew_04",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_andrew_05": {
+    "dataKey": "npc_0021_andrew",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "97F78F41D4A04A65",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "576BA56235441E6C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0009_andrew_quest",
+    "npcId": "npc_01001_ms01_andrew_05",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_chen_01": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "ACDA85BBD1C192FB",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01001_ms01_chen_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_chen_02": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "1E18770590BB8D6C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01001_ms01_chen_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_chen_03": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "A048E10F8CD21C87",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01001_ms01_chen_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_chen_999": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "6BF3B244FAABBFBB",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01001_ms01_chen_999",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_endmin_01": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "8D19860EC60B6949",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01001_ms01_endmin_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_endmin_02": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "4A167D372B8D5D5F",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01001_ms01_endmin_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_endmin_03": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "CCAF457E6BF0BDD9",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01001_ms01_endmin_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_endmin_999": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "979E006083217820",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01001_ms01_endmin_999",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_kholec_01": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "856ABB0BABF97473",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01001_ms01_kholec_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_kholec_02": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B736B0665FA12E63",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01001_ms01_kholec_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_kholec_03": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "292C4C1D5DEB3306",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01001_ms01_kholec_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_perlica_01": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "89DA2D4A535D0924",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01001_ms01_perlica_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_perlica_02": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "190F53491C85D675",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01001_ms01_perlica_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_perlica_03": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "05A20622DB36AD99",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01001_ms01_perlica_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_perlica_999": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "464FBD9475CB1CB7",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01001_ms01_perlica_999",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_qin_02": {
+    "dataKey": "npc_0020",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F4A09DBC536B53F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D59F6D4EF66DDD70",
+      "text": ""
+    },
+    "npcGroupId": "npc_0020_qin_quest",
+    "npcId": "npc_01001_ms01_qin_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_qin_03": {
+    "dataKey": "npc_0020",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F4A09DBC536B53F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "EE43C1C2FCCD35FA",
+      "text": ""
+    },
+    "npcGroupId": "npc_0020_qin_quest",
+    "npcId": "npc_01001_ms01_qin_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_qin_04": {
+    "dataKey": "npc_0020",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F4A09DBC536B53F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "BE8DFE40A3BBBF3F",
+      "text": ""
+    },
+    "npcGroupId": "npc_0020_qin_quest",
+    "npcId": "npc_01001_ms01_qin_04",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_wolf_01": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "4DE03B2C1E876F28",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01001_ms01_wolf_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_wolf_02": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "3F8E55B3758075D8",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01001_ms01_wolf_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01001_ms01_wolf_03": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D16AF4FBD44FD1B7",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01001_ms01_wolf_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_bailian_01": {
+    "dataKey": "npc_0022",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "82462A157C5EBE37",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "mark_sell_npc",
+    "name": {
+      "id": "52B00DBDC6072AFA",
+      "text": ""
+    },
+    "npcGroupId": "npc_0022_bailian_quest",
+    "npcId": "npc_01002_bailian_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_lvqi_01": {
+    "dataKey": "npc_0024",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5B06483419BF23AB",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "9FBCD650EB62D69A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0024_lvliang_quest",
+    "npcId": "npc_01002_lvqi_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_chen_01": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C87D88C3A6AE6390",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01002_ms02_chen_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_chen_02": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C87D88C3A6AE6390",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01002_ms02_chen_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_chen_02b": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C87D88C3A6AE6390",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01002_ms02_chen_02b",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_chen_03": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C87D88C3A6AE6390",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01002_ms02_chen_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_chen_03b": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C87D88C3A6AE6390",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01002_ms02_chen_03b",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_chen_04": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C87D88C3A6AE6390",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01002_ms02_chen_04",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_earthshatter_04": {
+    "dataKey": "npc_0016",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "0BA12C0A87A2D288",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "A621BD5F15BD00A3",
+      "text": ""
+    },
+    "npcGroupId": "npc_0016_earthshatter_quest",
+    "npcId": "npc_01002_ms02_earthshatter_04",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_endmin_01": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "232CD81BEB00AD09",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01002_ms02_endmin_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_endmin_02": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D5D7C2E125741D33",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01002_ms02_endmin_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_endmin_03": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "643D3419D37CCE01",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01002_ms02_endmin_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_endmin_04": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "8A7F4BE5F5D954FC",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01002_ms02_endmin_04",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_kholec_01": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "76987609EEBAFDF2",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01002_ms02_kholec_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_kholec_02": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "76987609EEBAFDF2",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01002_ms02_kholec_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_kholec_03": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "76987609EEBAFDF2",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01002_ms02_kholec_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_kholec_04": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "76987609EEBAFDF2",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01002_ms02_kholec_04",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_perlica_01": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "95BD84A5A40A5AB6",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01002_ms02_perlica_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_perlica_02": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "95BD84A5A40A5AB6",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01002_ms02_perlica_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_perlica_03": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "95BD84A5A40A5AB6",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01002_ms02_perlica_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_perlica_04": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "95BD84A5A40A5AB6",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01002_ms02_perlica_04",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_wolf_01": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "AAC0CFA5889BC388",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01002_ms02_wolf_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_wolf_02": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "AAC0CFA5889BC388",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01002_ms02_wolf_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_wolf_03": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "AAC0CFA5889BC388",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01002_ms02_wolf_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_ms02_wolf_04": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "AAC0CFA5889BC388",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01002_ms02_wolf_04",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01002_qinze_01": {
+    "dataKey": "npc_0026",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "E29D7677F8563019",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "C307ECFD110DDA97",
+      "text": ""
+    },
+    "npcGroupId": "npc_0026_qinze_quest",
+    "npcId": "npc_01002_qinze_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_bailian_01": {
+    "dataKey": "npc_0022",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "82462A157C5EBE37",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "mark_sell_npc",
+    "name": {
+      "id": "048423F324A49FF9",
+      "text": ""
+    },
+    "npcGroupId": "npc_0022_bailian_quest",
+    "npcId": "npc_01003_bailian_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_kernelUnion_terminal": {
+    "dataKey": "npc_0011",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "EFB6F30E6EE3B09C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "mark_faction_npc",
+    "name": {
+      "id": "CAEEC2B796CECE92",
+      "text": ""
+    },
+    "npcGroupId": "npc_011_terminal",
+    "npcId": "npc_01003_kernelUnion_terminal",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_kernelUnion_terminal_01": {
+    "dataKey": "npc_0011",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "EFB6F30E6EE3B09C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "mark_faction_npc",
+    "name": {
+      "id": "5CB4768B341606C3",
+      "text": ""
+    },
+    "npcGroupId": "npc_011_terminal",
+    "npcId": "npc_01003_kernelUnion_terminal_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_chen_01": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "F69386393A989030",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01003_ms03_chen_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_chen_02": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "613B5D57D1CD490F",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01003_ms03_chen_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_chen_03": {
+    "dataKey": "npc_0012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "22F4F054EF558ABC",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "npcId": "npc_01003_ms03_chen_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_endmin_01": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "8206FAF9D14FF4CF",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01003_ms03_endmin_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_endmin_02": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "9579BDACF830C6DE",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01003_ms03_endmin_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_endmin_03": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "6950DEF31AFA5974",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_01003_ms03_endmin_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_freya_01": {
+    "dataKey": "npc_0021",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "74BBB1E8AD8AB728",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "F8C60490F328375B",
+      "text": ""
+    },
+    "npcGroupId": "npc_0021_freya_quest",
+    "npcId": "npc_01003_ms03_freya_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_kholec_01": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "4419CC769C6CDF2E",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01003_ms03_kholec_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_kholec_02": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "6A2D30942F18AD71",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01003_ms03_kholec_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_kholec_03": {
+    "dataKey": "npc_0015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "73FEFF67BC1F1AC5",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "npcId": "npc_01003_ms03_kholec_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_lion_01": {
+    "dataKey": "npc_0000_dummy_male01",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "24DFD21A10205E4B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "0C5F0998378C79DC",
+      "text": ""
+    },
+    "npcGroupId": "npc_0000_dummy_male01_test",
+    "npcId": "npc_01003_ms03_lion_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_perlica_01": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "1DBF53A3B292F765",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01003_ms03_perlica_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_perlica_02": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B0F9448B75C068A2",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01003_ms03_perlica_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_perlica_03": {
+    "dataKey": "npc_0004_pelica",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "A4180572D602EBB9",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "npcId": "npc_01003_ms03_perlica_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_terry_01": {
+    "dataKey": "npc_0000_dummy_male01",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "24DFD21A10205E4B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "FB32CA47272F355C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0000_dummy_male01_test",
+    "npcId": "npc_01003_ms03_terry_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_vinna_01": {
+    "dataKey": "npc_0019",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "48B35108A4DA0E39",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "26D234018C870415",
+      "text": ""
+    },
+    "npcGroupId": "npc_0019_vinna_quest",
+    "npcId": "npc_01003_ms03_vinna_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_wolf_01": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "BF17AB7B91E810FC",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01003_ms03_wolf_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_wolf_02": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C9B4A241AA716273",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01003_ms03_wolf_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01003_ms03_wolf_03": {
+    "dataKey": "npc_0006_wolfgd",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "DDB33E64632767F1",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "npcId": "npc_01003_ms03_wolf_03",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_01fac_A": {
+    "dataKey": "npc_0023",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "EF8A65E4BE43D2F1",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "F7FD0F25EE372403",
+      "text": ""
+    },
+    "npcGroupId": "npc_0023_papa_quest",
+    "npcId": "npc_01fac_A",
+    "title": {
+      "id": "D7766CBD27F55BDF",
+      "text": ""
+    }
+  },
+  "npc_01fac_terminal": {
+    "dataKey": "npc_0011",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "EFB6F30E6EE3B09C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "C23827A9E629FE1A",
+      "text": ""
+    },
+    "npcGroupId": "npc_011_terminal",
+    "npcId": "npc_01fac_terminal",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_1001_andrew_g01_i001": {
+    "dataKey": "npc_1001_andrew",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D5ECEA286C3E164F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "1F445B7814FCCF18",
+      "text": ""
+    },
+    "npcGroupId": "npc_1001_andrew_g01",
+    "npcId": "npc_1001_andrew_g01_i001",
+    "title": {
+      "id": "C68238E2952944EF",
+      "text": ""
+    }
+  },
+  "npc_1001_andrew_g01_i002": {
+    "dataKey": "npc_1001_andrew",
+    "dialogSelector": "slctr_npc_e1m9_andrew",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D5ECEA286C3E164F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "8A6003130FBFF890",
+      "text": ""
+    },
+    "npcGroupId": "npc_1001_andrew_g01",
+    "npcId": "npc_1001_andrew_g01_i002",
+    "title": {
+      "id": "073B8015D80D8C28",
+      "text": ""
+    }
+  },
+  "npc_101_testbed_npc_0": {
+    "dataKey": "npc_0000_dummy",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "FF2B39095B568E32",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "7FEB2E25F5CBFFE9",
+      "text": ""
+    },
+    "npcGroupId": "test_npc_101",
+    "npcId": "npc_101_testbed_npc_0",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_102_testbed_npc_0": {
+    "dataKey": "npc_0000_dummy",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "FF2B39095B568E32",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "7FEB2E25F5CBFFE9",
+      "text": ""
+    },
+    "npcGroupId": "test_npc_101",
+    "npcId": "npc_102_testbed_npc_0",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2001_Male01_g01_i001": {
+    "dataKey": "npc_2001",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "73F4BB5E0496FC74",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "004DC59CF29052B8",
+      "text": ""
+    },
+    "npcGroupId": "npc_2001_Male01_g01",
+    "npcId": "npc_2001_Male01_g01_i001",
+    "title": {
+      "id": "DC8C44CFE61E36EB",
+      "text": ""
+    }
+  },
+  "npc_2001_Male01_g01_i001_episode_tut_testonly": {
+    "dataKey": "npc_2001",
+    "dialogSelector": "slctr_npc_2001_Male01_g01_i001_episode_tut_testonly",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "73F4BB5E0496FC74",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E417759E6C32DD77",
+      "text": ""
+    },
+    "npcGroupId": "npc_2001_Male01_g01",
+    "npcId": "npc_2001_Male01_g01_i001_episode_tut_testonly",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2001_Male01_g01_i002": {
+    "dataKey": "npc_2001",
+    "dialogSelector": "slctr_npc_e1m1_workerAB",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "73F4BB5E0496FC74",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "6623929141421100",
+      "text": ""
+    },
+    "npcGroupId": "npc_2001_Male01_g01",
+    "npcId": "npc_2001_Male01_g01_i002",
+    "title": {
+      "id": "6DFA6E76BE573AFB",
+      "text": ""
+    }
+  },
+  "npc_2001_Male01_g01_i002_testonly": {
+    "dataKey": "npc_2001",
+    "dialogSelector": "slctr_npc_2001_Male01_g01_i001_episode_tut_testonly",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "73F4BB5E0496FC74",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E417759E6C32DD77",
+      "text": ""
+    },
+    "npcGroupId": "npc_2001_Male01_g01",
+    "npcId": "npc_2001_Male01_g01_i002_testonly",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2001_Male01_g01_i003": {
+    "dataKey": "npc_2001",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "73F4BB5E0496FC74",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "8AB33587DF441C61",
+      "text": ""
+    },
+    "npcGroupId": "npc_2001_Male01_g01",
+    "npcId": "npc_2001_Male01_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2001_Male01_g01_i004": {
+    "dataKey": "npc_2001",
+    "dialogSelector": "slctr_npc_e1m9_magath",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "73F4BB5E0496FC74",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "1F068A22EF219121",
+      "text": ""
+    },
+    "npcGroupId": "npc_2001_Male01_g01",
+    "npcId": "npc_2001_Male01_g01_i004",
+    "title": {
+      "id": "EA8261E1996FD13A",
+      "text": ""
+    }
+  },
+  "npc_2001_Male01_g01_i005": {
+    "dataKey": "npc_2001",
+    "dialogSelector": "slctr_npc_e1m2_abb",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "73F4BB5E0496FC74",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "6ADD18CA38414952",
+      "text": ""
+    },
+    "npcGroupId": "npc_2001_Male01_g01",
+    "npcId": "npc_2001_Male01_g01_i005",
+    "title": {
+      "id": "BED14AEED348E505",
+      "text": ""
+    }
+  },
+  "npc_2001_arknight_g01_i001": {
+    "dataKey": "npc_2043",
+    "dialogSelector": "slctr_npc_e1m8_arknight",
+    "envTalkIds": [
+      "envTalk_tracer_01",
+      "envTalk_tracer_02",
+      "envTalk_tracer_03"
+    ],
+    "envTalkOdd": [
+      1,
+      1,
+      1
+    ],
+    "faction": {
+      "id": "205B772EEA09F20B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "BEBCC635133965A2",
+      "text": ""
+    },
+    "npcGroupId": "npc_2043_arknight_g01",
+    "npcId": "npc_2001_arknight_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2001_e2m2_g01_i001": {
+    "dataKey": "npc_2044",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalk_kai_01",
+      "envTalk_kai_02",
+      "envTalk_kai_03",
+      "envTalk_kai_04"
+    ],
+    "envTalkOdd": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "faction": {
+      "id": "A0DF5523CC024264",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "",
+      "text": ""
+    },
+    "npcGroupId": "npc_2044_male01_g01",
+    "npcId": "npc_2001_e2m2_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_Male01_g01_i001": {
+    "dataKey": "npc_2002",
+    "dialogSelector": "slctr_npc_e1m2_repair",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "6681A700344F2795",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "E37A9D1D5C24AB99",
+      "text": ""
+    },
+    "npcGroupId": "npc_2002_Male01_g01",
+    "npcId": "npc_2002_Male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_Male01_g01_i002": {
+    "dataKey": "npc_2002",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "6681A700344F2795",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "B00C10C1FEF1DCA5",
+      "text": ""
+    },
+    "npcGroupId": "npc_2002_Male01_g01",
+    "npcId": "npc_2002_Male01_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_Male01_g01_i003": {
+    "dataKey": "npc_2002",
+    "dialogSelector": "slctr_npc_e1m2_ws",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "6681A700344F2795",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "5D9BFCCB75C59F03",
+      "text": ""
+    },
+    "npcGroupId": "npc_2002_Male01_g01",
+    "npcId": "npc_2002_Male01_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_brother_g01_i001": {
+    "dataKey": "npc_2041",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "04770AF02A200101",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "42521BC496F3DB8E",
+      "text": ""
+    },
+    "npcGroupId": "npc_2041_laborbrother_g01",
+    "npcId": "npc_2002_brother_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_crestfallen_g01_i001": {
+    "dataKey": "npc_2042",
+    "dialogSelector": "slctr_npc_2002_crestfallen_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "DAD8CCAD0E235174",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "F8F0C34E95E71B40",
+      "text": ""
+    },
+    "npcGroupId": "npc_2042_crestfallen_g01",
+    "npcId": "npc_2002_crestfallen_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_david_g01_i002": {
+    "dataKey": "npc_2040",
+    "dialogSelector": "slctr_npc_2002_david_g01_i002",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "75EE90BD5CAF1736",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "12F78286C9D9BE25",
+      "text": ""
+    },
+    "npcGroupId": "npc_2040_david_g01",
+    "npcId": "npc_2002_david_g01_i002",
+    "title": {
+      "id": "4D699BEFBBBB1EDF",
+      "text": ""
+    }
+  },
+  "npc_2002_e2m2_FCollinsQuest_01": {
+    "dataKey": "npc_2022_Fabian",
+    "dialogSelector": "slctr_npc_e2m2_Fcollins",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "73FFF65588B31D8D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "623CBBC216C1F4FD",
+      "text": ""
+    },
+    "npcGroupId": "npc_2022_Fabian_quest",
+    "npcId": "npc_2002_e2m2_FCollinsQuest_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_e2m2_FCollins_01": {
+    "dataKey": "npc_2022_Fabian",
+    "dialogSelector": "slctr_npc_2002_e2m2_FCollins_01",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BCF78E221B22507A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "3849B8DE4A0871BB",
+      "text": ""
+    },
+    "npcGroupId": "npc_2022_Fabian_g01",
+    "npcId": "npc_2002_e2m2_FCollins_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_e2m2_g01_i002": {
+    "dataKey": "npc_2045",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "32C26CEEBF292A1E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "",
+      "text": ""
+    },
+    "npcGroupId": "npc_2045_male01_g01",
+    "npcId": "npc_2002_e2m2_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_sister_g01_i001": {
+    "dataKey": "npc_3013",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BE0281773B4219ED",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D230FC3B703082F8",
+      "text": ""
+    },
+    "npcGroupId": "npc_3013_laborsister_g01",
+    "npcId": "npc_2002_sister_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2003_Male01_g01_i001": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "1866A3D532A0882D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "504C5FE4F1C56207",
+      "text": ""
+    },
+    "npcGroupId": "npc_2003_Male01_g01",
+    "npcId": "npc_2003_Male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2003_Male01_g01_i002": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "1866A3D532A0882D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "504C5FE4F1C56207",
+      "text": ""
+    },
+    "npcGroupId": "npc_2003_Male01_g01",
+    "npcId": "npc_2003_Male01_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2003_e2m2_g01_i003": {
+    "dataKey": "npc_2046",
+    "dialogSelector": "slctr_npc_2003_e2m2_g01_i003",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "6DFF5AE4983D1CCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "930C4275825FB874",
+      "text": ""
+    },
+    "npcGroupId": "npc_2046_vadik_g01",
+    "npcId": "npc_2003_e2m2_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2004_Male01_g01_i001": {
+    "dataKey": "npc_2004",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F892058563707E15",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D39D758667F1D727",
+      "text": ""
+    },
+    "npcGroupId": "npc_2004_Male01_g01",
+    "npcId": "npc_2004_Male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2004_Male01_g01_i002": {
+    "dataKey": "npc_2004",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalkDior1"
+    ],
+    "envTalkOdd": [
+      1
+    ],
+    "faction": {
+      "id": "F892058563707E15",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E6FCA0C32230124C",
+      "text": ""
+    },
+    "npcGroupId": "npc_2004_Male01_g01",
+    "npcId": "npc_2004_Male01_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2004_Male01_g01_i003": {
+    "dataKey": "npc_2004",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F892058563707E15",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "96E67D0CFC7A6FED",
+      "text": ""
+    },
+    "npcGroupId": "npc_2004_Male01_g01",
+    "npcId": "npc_2004_Male01_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2004_Male01_g01_i004": {
+    "dataKey": "npc_2004",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F892058563707E15",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "8BC2CF77CCF14CA6",
+      "text": ""
+    },
+    "npcGroupId": "npc_2004_Male01_g01",
+    "npcId": "npc_2004_Male01_g01_i004",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2004_Male01_g01_i005": {
+    "dataKey": "npc_2004",
+    "dialogSelector": "slctr_npc_e1m2_abb",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F892058563707E15",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "53C46F5B865773B2",
+      "text": ""
+    },
+    "npcGroupId": "npc_2004_Male01_g01",
+    "npcId": "npc_2004_Male01_g01_i005",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2005_Male01_g01_i001": {
+    "dataKey": "npc_2005",
+    "dialogSelector": "slctr_npc_e1m2_cangku",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "43514B68A5B6FB72",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "74C432E0E9CC35B6",
+      "text": ""
+    },
+    "npcGroupId": "npc_2005_Male01_g01",
+    "npcId": "npc_2005_Male01_g01_i001",
+    "title": {
+      "id": "82C255E1D330411E",
+      "text": ""
+    }
+  },
+  "npc_2005_Male01_g01_i002": {
+    "dataKey": "npc_2005",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "43514B68A5B6FB72",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "64F2003B36BA57A6",
+      "text": ""
+    },
+    "npcGroupId": "npc_2005_Male01_g01",
+    "npcId": "npc_2005_Male01_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2005_Male01_g01_i003": {
+    "dataKey": "npc_2005",
+    "dialogSelector": "slctr_npc_sid_e1m9_malestaff",
+    "envTalkIds": [
+      "envTalk_Fedir_02"
+    ],
+    "envTalkOdd": [
+      1
+    ],
+    "faction": {
+      "id": "43514B68A5B6FB72",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "11B1C1DF8F95EC36",
+      "text": ""
+    },
+    "npcGroupId": "npc_2005_Male01_g01",
+    "npcId": "npc_2005_Male01_g01_i003",
+    "title": {
+      "id": "EA3B989E2701AA0A",
+      "text": ""
+    }
+  },
+  "npc_2005_Male01_g01_i0035": {
+    "dataKey": "npc_2005",
+    "dialogSelector": "slctr_npc_sid_e1m9_malestaff",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "43514B68A5B6FB72",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "B68E7287A1C0B49B",
+      "text": ""
+    },
+    "npcGroupId": "npc_2005_Male01_g01",
+    "npcId": "npc_2005_Male01_g01_i0035",
+    "title": {
+      "id": "1A695C610FC2BECF",
+      "text": ""
+    }
+  },
+  "npc_2005_Male01_g01_i004": {
+    "dataKey": "npc_2005",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalk_Fedir_01"
+    ],
+    "envTalkOdd": [
+      1
+    ],
+    "faction": {
+      "id": "43514B68A5B6FB72",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "B95662F901F3425B",
+      "text": ""
+    },
+    "npcGroupId": "npc_2005_Male01_g01",
+    "npcId": "npc_2005_Male01_g01_i004",
+    "title": {
+      "id": "008F4FB70A18D510",
+      "text": ""
+    }
+  },
+  "npc_2006_Male01_g01_i001": {
+    "dataKey": "npc_2006",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "93CEBF2D4207E456",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "46969B6D394BD4E3",
+      "text": ""
+    },
+    "npcGroupId": "npc_2006_Male01_g01",
+    "npcId": "npc_2006_Male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2006_Male01_g01_i002": {
+    "dataKey": "npc_2006",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "93CEBF2D4207E456",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "46969B6D394BD4E3",
+      "text": ""
+    },
+    "npcGroupId": "npc_2006_Male01_g01",
+    "npcId": "npc_2006_Male01_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2006_Male01_g01_i003": {
+    "dataKey": "npc_2006",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "93CEBF2D4207E456",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "46969B6D394BD4E3",
+      "text": ""
+    },
+    "npcGroupId": "npc_2006_Male01_g01",
+    "npcId": "npc_2006_Male01_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2007_Male01_g01_i001": {
+    "dataKey": "npc_2007",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "0CB300FD3EAE58D4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "9F2AADFD9DECC243",
+      "text": ""
+    },
+    "npcGroupId": "npc_2007_Male01_g01",
+    "npcId": "npc_2007_Male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2007_Male01_g01_i002": {
+    "dataKey": "npc_2007",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "0CB300FD3EAE58D4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "ACDEBC792E8B4E9C",
+      "text": ""
+    },
+    "npcGroupId": "npc_2007_Male01_g01",
+    "npcId": "npc_2007_Male01_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2009lb1_g01_i001": {
+    "dataKey": "npc_4004",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "347388B890ECD4F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "D7B7E5E61F13CC80",
+      "text": ""
+    },
+    "npcGroupId": "npc_2010_landbreaker",
+    "npcId": "npc_2009lb1_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2010lb2_g01_i001": {
+    "dataKey": "npc_4004",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "347388B890ECD4F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "79574A5D6152AE5C",
+      "text": ""
+    },
+    "npcGroupId": "npc_2010_landbreaker",
+    "npcId": "npc_2010lb2_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2011_e1m9_fiona_PRTSterminal_01": {
+    "dataKey": "npc_5001",
+    "dialogSelector": "slctr_npc_terminal",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5D35A21A847A462D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "666DE1D8E6FC0578",
+      "text": ""
+    },
+    "npcGroupId": "npc_2011_g01",
+    "npcId": "npc_2011_e1m9_fiona_PRTSterminal_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2011_e1m9_fiona_PRTSterminal_for002": {
+    "dataKey": "npc_5001",
+    "dialogSelector": "slctr_npc_terminal",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5D35A21A847A462D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "18B175318C813E41",
+      "text": ""
+    },
+    "npcGroupId": "npc_2011_g01",
+    "npcId": "npc_2011_e1m9_fiona_PRTSterminal_for002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2011_e1m9_fiona_PRTSterminal_for005_01": {
+    "dataKey": "npc_5001",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5D35A21A847A462D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E1454D47A90DF127",
+      "text": ""
+    },
+    "npcGroupId": "npc_2011_g01",
+    "npcId": "npc_2011_e1m9_fiona_PRTSterminal_for005_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2011_e1m9_fiona_PRTSterminal_for005_02": {
+    "dataKey": "npc_5001",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "5D35A21A847A462D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "C80F92B9EDAACD35",
+      "text": ""
+    },
+    "npcGroupId": "npc_2011_g01",
+    "npcId": "npc_2011_e1m9_fiona_PRTSterminal_for005_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2012_e2m2_Korlek_01": {
+    "dataKey": "npc_2012",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BBDC578F79D642E2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B25158098B49C2D5",
+      "text": ""
+    },
+    "npcGroupId": "npc_2012_petrov",
+    "npcId": "npc_2012_e2m2_Korlek_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2012_petrov_g01_i001": {
+    "dataKey": "npc_2012",
+    "dialogSelector": "slctr_npc_2012_petrov_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BBDC578F79D642E2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "78359CEB678D7064",
+      "text": ""
+    },
+    "npcGroupId": "npc_2012_petrov",
+    "npcId": "npc_2012_petrov_g01_i001",
+    "title": {
+      "id": "CF3B071D6C45AF93",
+      "text": ""
+    }
+  },
+  "npc_2012_petrov_g01_i002": {
+    "dataKey": "npc_2012",
+    "dialogSelector": "slctr_npc_2012_petrov_g01_i002",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BBDC578F79D642E2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "AD3F578284A533AA",
+      "text": ""
+    },
+    "npcGroupId": "npc_2012_petrov",
+    "npcId": "npc_2012_petrov_g01_i002",
+    "title": {
+      "id": "2DD689315A81E291",
+      "text": ""
+    }
+  },
+  "npc_2012_petrov_g01_i003": {
+    "dataKey": "npc_2012",
+    "dialogSelector": "slctr_npc_2012_petrov_g01_i003",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "BBDC578F79D642E2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "45CF363F4B328088",
+      "text": ""
+    },
+    "npcGroupId": "npc_2012_petrov",
+    "npcId": "npc_2012_petrov_g01_i003",
+    "title": {
+      "id": "A6F50A530BE79637",
+      "text": ""
+    }
+  },
+  "npc_2013_crazyWang_i001": {
+    "dataKey": "npc_2050",
+    "dialogSelector": "slctr_npc_crazyWang",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "CA70E05FD87E3ACF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "3FF68AC57BC6D7A2",
+      "text": ""
+    },
+    "npcGroupId": "npc_2050_Jonas_01",
+    "npcId": "npc_2013_crazyWang_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2013_crazyWang_i002": {
+    "dataKey": "npc_2050",
+    "dialogSelector": "slctr_npc_crazyWang2",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "CA70E05FD87E3ACF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "ACD6FA3CD53E9285",
+      "text": ""
+    },
+    "npcGroupId": "npc_2050_Jonas_01",
+    "npcId": "npc_2013_crazyWang_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2013_hawthrone_g01_i001": {
+    "dataKey": "npc_2013",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "1FFD280017F412F2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "EB98ED0EE685256B",
+      "text": ""
+    },
+    "npcGroupId": "npc_2013_hawthorne",
+    "npcId": "npc_2013_hawthrone_g01_i001",
+    "title": {
+      "id": "3D7F0FE64DD9BC25",
+      "text": ""
+    }
+  },
+  "npc_2013_hawthrone_g01_i002": {
+    "dataKey": "npc_2013",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalk_hawthrone_01"
+    ],
+    "envTalkOdd": [
+      1
+    ],
+    "faction": {
+      "id": "1FFD280017F412F2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B2E40B5523077394",
+      "text": ""
+    },
+    "npcGroupId": "npc_2013_hawthorne",
+    "npcId": "npc_2013_hawthrone_g01_i002",
+    "title": {
+      "id": "7646B44F76448AF3",
+      "text": ""
+    }
+  },
+  "npc_2013_hawthrone_g01_i003": {
+    "dataKey": "npc_2013",
+    "dialogSelector": "slctr_npc_2013_hawthrone_g01_i003",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "1FFD280017F412F2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B4DDFAB5AFE3C8D9",
+      "text": ""
+    },
+    "npcGroupId": "npc_2013_hawthorne",
+    "npcId": "npc_2013_hawthrone_g01_i003",
+    "title": {
+      "id": "1EF94350B8BD8B2E",
+      "text": ""
+    }
+  },
+  "npc_2015_Male01_g01_i001": {
+    "dataKey": "npc_2015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "05F678677DD4BFDF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "7B87B316FF5FB3E7",
+      "text": ""
+    },
+    "npcGroupId": "npc_2015_Male01_g01",
+    "npcId": "npc_2015_Male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2015_Male01_g01_i002": {
+    "dataKey": "npc_2015",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "05F678677DD4BFDF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "CE5FF68C771FBEB7",
+      "text": ""
+    },
+    "npcGroupId": "npc_2015_Male01_g01",
+    "npcId": "npc_2015_Male01_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2018_Male01_g02_i001": {
+    "dataKey": "npc_2018",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalk_Chaucer_01",
+      "envTalk_Chaucer_02",
+      "envTalk_Chaucer_03",
+      "envTalk_Chaucer_04"
+    ],
+    "envTalkOdd": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "faction": {
+      "id": "FAFDDCDD2737AB4B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "D42BEC4801845A44",
+      "text": ""
+    },
+    "npcGroupId": "npc_2018_Male01_g02",
+    "npcId": "npc_2018_Male01_g02_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2019_e2m2_ifSlug_01": {
+    "dataKey": "npc_2019",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "E53FA6FBF1C80A10",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "4F369EB5B018B0C5",
+      "text": ""
+    },
+    "npcGroupId": "npc_2019_ifslug",
+    "npcId": "npc_2019_e2m2_ifSlug_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2025_richard_g01_i001": {
+    "dataKey": "npc_2025_richard",
+    "dialogSelector": "slctr_npc_e2m5_richard",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F20E3363F3DFC42C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "645E9376DD982320",
+      "text": ""
+    },
+    "npcGroupId": "npc_2025_richard_g01",
+    "npcId": "npc_2025_richard_g01_i001",
+    "title": {
+      "id": "E1AF309CE6B5A150",
+      "text": ""
+    }
+  },
+  "npc_2025_richard_g02_i001": {
+    "dataKey": "npc_2025_richard",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "A9AE680EE157EDFB",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "4B1DEA17D2744109",
+      "text": ""
+    },
+    "npcGroupId": "npc_2025_richard_g02",
+    "npcId": "npc_2025_richard_g02_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2026_Ursus_worker_rep_g01_i001": {
+    "dataKey": "npc_2026",
+    "dialogSelector": "slctr_npc_e2m2_npc_2026",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "A6A9BB7C89E9F5B9",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "33717207D7C0A97D",
+      "text": ""
+    },
+    "npcGroupId": "npc_2026_Ursus_worker_rep_g01",
+    "npcId": "npc_2026_Ursus_worker_rep_g01_i001",
+    "title": {
+      "id": "DF3760645DB92959",
+      "text": ""
+    }
+  },
+  "npc_2026_Ursus_worker_rep_g01_i002": {
+    "dataKey": "npc_2026",
+    "dialogSelector": "slctr_npc_e2m2_npc_2026",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "A6A9BB7C89E9F5B9",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "3E2A83CA215FE564",
+      "text": ""
+    },
+    "npcGroupId": "npc_2026_Ursus_worker_rep_g01",
+    "npcId": "npc_2026_Ursus_worker_rep_g01_i002",
+    "title": {
+      "id": "80FD7C2788608825",
+      "text": ""
+    }
+  },
+  "npc_2030_guard_g01_i001": {
+    "dataKey": "npc_2030",
+    "dialogSelector": "slctr_npc_e1m2_qingshang",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "20EA11B4222799DE",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "56B4E2D6925CE2F8",
+      "text": ""
+    },
+    "npcGroupId": "npc_2030_guard_g01",
+    "npcId": "npc_2030_guard_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2030_guard_g01_i002": {
+    "dataKey": "npc_2030",
+    "dialogSelector": "slctr_npc_e1m2_y",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "20EA11B4222799DE",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "DFAACC9BB863082E",
+      "text": ""
+    },
+    "npcGroupId": "npc_2030_guard_g01",
+    "npcId": "npc_2030_guard_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2031_guard_g01_i001": {
+    "dataKey": "npc_2031",
+    "dialogSelector": "slctr_npc_e1m2_zhongshang",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "ABC61B99C9B9958B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "2E2A28460AF3C956",
+      "text": ""
+    },
+    "npcGroupId": "npc_2031_guard_g01",
+    "npcId": "npc_2031_guard_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2031_guard_g01_i002": {
+    "dataKey": "npc_2031",
+    "dialogSelector": "slctr_npc_e1m2_nks",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "ABC61B99C9B9958B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E997D198C84BCE02",
+      "text": ""
+    },
+    "npcGroupId": "npc_2031_guard_g01",
+    "npcId": "npc_2031_guard_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2032_repairman_g01_i001": {
+    "dataKey": "npc_2032",
+    "dialogSelector": "slctr_npc_e1m2_worker",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "168E96AE9737C48C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "2A680553A060A343",
+      "text": ""
+    },
+    "npcGroupId": "npc_2032_repairman_g01",
+    "npcId": "npc_2032_repairman_g01_i001",
+    "title": {
+      "id": "BDFE8373A2A786E1",
+      "text": ""
+    }
+  },
+  "npc_2032_repairman_g01_i002": {
+    "dataKey": "npc_2032",
+    "dialogSelector": "slctr_npc_e1m2_la",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "168E96AE9737C48C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "6225F919E5E58C1B",
+      "text": ""
+    },
+    "npcGroupId": "npc_2032_repairman_g01",
+    "npcId": "npc_2032_repairman_g01_i002",
+    "title": {
+      "id": "BF03A2F9ECC8ADBA",
+      "text": ""
+    }
+  },
+  "npc_2033_repairman_g01_i001": {
+    "dataKey": "npc_2033",
+    "dialogSelector": "slctr_npc_e1m2_worker",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "32201BDAC46A7A69",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "A9B8AA2B64E0D9CB",
+      "text": ""
+    },
+    "npcGroupId": "npc_2033_repairman_g01",
+    "npcId": "npc_2033_repairman_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2033_repairman_g01_i002": {
+    "dataKey": "npc_2033",
+    "dialogSelector": "slctr_npc_e1m2_bnd",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "32201BDAC46A7A69",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "2F02BC68D54EA69C",
+      "text": ""
+    },
+    "npcGroupId": "npc_2033_repairman_g01",
+    "npcId": "npc_2033_repairman_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2035_male01_g01_i001": {
+    "dataKey": "npc_2035",
+    "dialogSelector": "slctr_npc_2035_male01_g01_i001",
+    "envTalkIds": [
+      "envTalk_Gustaf_01",
+      "envTalk_Gustaf_02",
+      "envTalk_Gustaf_03"
+    ],
+    "envTalkOdd": [
+      1,
+      1,
+      1
+    ],
+    "faction": {
+      "id": "B8C80625FA1538C3",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "13AE7513935C7DEC",
+      "text": ""
+    },
+    "npcGroupId": "npc_2035_male01_g01",
+    "npcId": "npc_2035_male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2036_male01_g01_i001": {
+    "dataKey": "npc_2036",
+    "dialogSelector": "slctr_npc_2036_male01_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9F3D88999F77F22F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "317478C74D2B39B8",
+      "text": ""
+    },
+    "npcGroupId": "npc_2036_male01_g01",
+    "npcId": "npc_2036_male01_g01_i001",
+    "title": {
+      "id": "495C7D5F06B1D081",
+      "text": ""
+    }
+  },
+  "npc_2037_male01_g01_i001": {
+    "dataKey": "npc_2037",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalk_Sickle_01",
+      "envTalk_Sickle_02",
+      "envTalk_Sickle_03"
+    ],
+    "envTalkOdd": [
+      1,
+      1,
+      1
+    ],
+    "faction": {
+      "id": "DFC198EA039B8218",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "DE0048B3A284EA2B",
+      "text": ""
+    },
+    "npcGroupId": "npc_2037_male01_g01",
+    "npcId": "npc_2037_male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2038_male01_g01_i001": {
+    "dataKey": "npc_2038",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "D76E11A075D82DA4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "E46679C2FEC9CA56",
+      "text": ""
+    },
+    "npcGroupId": "npc_2038_male01_g01",
+    "npcId": "npc_2038_male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2039_male01_g01_i001": {
+    "dataKey": "npc_2039",
+    "dialogSelector": "slctr_npc_2039_male01_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "52E25DD443F1DB21",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "5D3FC83508771365",
+      "text": ""
+    },
+    "npcGroupId": "npc_2039_male01_g01",
+    "npcId": "npc_2039_male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2040_e2m2_borrell_g01_i001": {
+    "dataKey": "npc_2040",
+    "dialogSelector": "slctr_npc_e2m2_borrell",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "75EE90BD5CAF1736",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "A6C865B28966B97B",
+      "text": ""
+    },
+    "npcGroupId": "npc_2040_david_g01",
+    "npcId": "npc_2040_e2m2_borrell_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2044_malestaff_g01_i011": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "slctr_npc_sid_e1m1_malestaff",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "21FDB885CA825019",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_2044_malestaff_g01_i011",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2044_malestaff_g01_i012": {
+    "dataKey": "npc_2003",
+    "dialogSelector": "slctr_npc_sid_e1m1_malestaff",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "8F93EF91E2FE05EB",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "npcId": "npc_2044_malestaff_g01_i012",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3001_e2m2_g01_i001": {
+    "dataKey": "npc_3014",
+    "dialogSelector": "slctr_npc_3001_e2m2_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "6A9BA6928BEE4484",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "EA0F727551BB1E5F",
+      "text": ""
+    },
+    "npcGroupId": "npc_3014_hedy_g01",
+    "npcId": "npc_3001_e2m2_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3002_Male01_faction_i002": {
+    "dataKey": "npc_3002_shawna",
+    "dialogSelector": "slctr_npc_faction2",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9F88B581E3E18FCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "9275750EE29F786D",
+      "text": ""
+    },
+    "npcGroupId": "npc_3002_shawna_g01",
+    "npcId": "npc_3002_Male01_faction_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3002_e2m2_g01_i002": {
+    "dataKey": "npc_3015",
+    "dialogSelector": "slctr_npc_3002_e2m2_g01_i002",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "2E3E3DB52F228EF4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "067C0E223886A0A9",
+      "text": ""
+    },
+    "npcGroupId": "npc_3015_stacey_g01",
+    "npcId": "npc_3002_e2m2_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3002_shawna_g01_i001": {
+    "dataKey": "npc_3002_shawna",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9F88B581E3E18FCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "ED11F71F8EBE38A4",
+      "text": ""
+    },
+    "npcGroupId": "npc_3002_shawna_g01",
+    "npcId": "npc_3002_shawna_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3005_officer_female_i001": {
+    "dataKey": "npc_3005",
+    "dialogSelector": "slctr_npc_e1m2_officer",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "FB15823442D02317",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "0A486F8228F7A01E",
+      "text": ""
+    },
+    "npcGroupId": "npc_3005_officer_female",
+    "npcId": "npc_3005_officer_female_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3005_officer_female_i002": {
+    "dataKey": "npc_3005",
+    "dialogSelector": "slctr_npc_e1m2_sl",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "FB15823442D02317",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "3423BF9A6E238A5C",
+      "text": ""
+    },
+    "npcGroupId": "npc_3005_officer_female",
+    "npcId": "npc_3005_officer_female_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3006_Edmin_worker_rep_g01_i001": {
+    "dataKey": "npc_3006",
+    "dialogSelector": "slctr_npc_e2m2_npc_3006",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "14D2CEB254E65D87",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "B98798F9C0593A2A",
+      "text": ""
+    },
+    "npcGroupId": "npc_3006_Edmin_worker_rep_g01",
+    "npcId": "npc_3006_Edmin_worker_rep_g01_i001",
+    "title": {
+      "id": "B4A895293FD78906",
+      "text": ""
+    }
+  },
+  "npc_3006_Edmin_worker_rep_g01_i002": {
+    "dataKey": "npc_3006",
+    "dialogSelector": "slctr_npc_e2m2_npc_3006",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "14D2CEB254E65D87",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "C91EFFFFE26C0A7A",
+      "text": ""
+    },
+    "npcGroupId": "npc_3006_Edmin_worker_rep_g01",
+    "npcId": "npc_3006_Edmin_worker_rep_g01_i002",
+    "title": {
+      "id": "2877C52A714F384D",
+      "text": ""
+    }
+  },
+  "npc_3009_male01_g01_i001": {
+    "dataKey": "npc_3009",
+    "dialogSelector": "slctr_npc_e1m2_wenyuan",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "947E3B4313D06B84",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "CBF57B5204545A15",
+      "text": ""
+    },
+    "npcGroupId": "npc_3009_male01_g01",
+    "npcId": "npc_3009_male01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3009_male01_g01_i002": {
+    "dataKey": "npc_3009",
+    "dialogSelector": "slctr_npc_e1m2_txy",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "947E3B4313D06B84",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "15F71421BF2A0D6E",
+      "text": ""
+    },
+    "npcGroupId": "npc_3009_male01_g01",
+    "npcId": "npc_3009_male01_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3010_female01_g01_i001": {
+    "dataKey": "npc_3010",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalk_Ankh_01",
+      "envTalk_Ankh_02",
+      "envTalk_Ankh_03",
+      "envTalk_Ankh_04"
+    ],
+    "envTalkOdd": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "faction": {
+      "id": "FE00ECED573023ED",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "81EF137E6B276109",
+      "text": ""
+    },
+    "npcGroupId": "npc_3010_female01_g01",
+    "npcId": "npc_3010_female01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_3011_female01_g01_i001": {
+    "dataKey": "npc_3011",
+    "dialogSelector": "",
+    "envTalkIds": [
+      "envTalk_Cherry_01",
+      "envTalk_Cherry_02",
+      "envTalk_Cherry_03"
+    ],
+    "envTalkOdd": [
+      1,
+      1,
+      1
+    ],
+    "faction": {
+      "id": "DB616D038D84282A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "DFC57441EAECBA2A",
+      "text": ""
+    },
+    "npcGroupId": "npc_3011_female01_g01",
+    "npcId": "npc_3011_female01_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_5001_g01_i001": {
+    "dataKey": "npc_5001",
+    "dialogSelector": "slctr_npc_blocMission",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "FA1A4AD89F879754",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "435B9675055A76DB",
+      "text": ""
+    },
+    "npcGroupId": "npc_0011_terminal_g01",
+    "npcId": "npc_5001_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_9001_male02test_g01_i01": {
+    "dataKey": "npc_9001_male02test",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "083C260601C5EA1B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "B8A8CBE0DDC2F4FB",
+      "text": ""
+    },
+    "npcGroupId": "npc_9001_male02test_g01",
+    "npcId": "npc_9001_male02test_g01_i01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_9006_shawna_g01_i001": {
+    "dataKey": "npc_3002_shawna",
+    "dialogSelector": "slctr_npc_9006_shawna_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9F88B581E3E18FCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "19DCC4F300E2905A",
+      "text": ""
+    },
+    "npcGroupId": "npc_3002_shawna_g01",
+    "npcId": "npc_9006_shawna_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_9006_shawna_g01_i002": {
+    "dataKey": "npc_3002_shawna",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9F88B581E3E18FCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "50D323BE7B70E11A",
+      "text": ""
+    },
+    "npcGroupId": "npc_3002_shawna_g01",
+    "npcId": "npc_9006_shawna_g01_i002",
+    "title": {
+      "id": "9141C47D2ADB2BF0",
+      "text": ""
+    }
+  },
+  "npc_9006_shawna_g01_i003": {
+    "dataKey": "npc_3002_shawna",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9F88B581E3E18FCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "603C03990D498BEA",
+      "text": ""
+    },
+    "npcGroupId": "npc_3002_shawna_g01",
+    "npcId": "npc_9006_shawna_g01_i003",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_lv005_LazyWorker_01": {
+    "dataKey": "npc_2052",
+    "dialogSelector": "slctr_npc_005_lazyworker",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "A0EE6A8797944156",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "5C8C1143FD63C372",
+      "text": ""
+    },
+    "npcGroupId": "npc_2052_Eder_01",
+    "npcId": "npc_lv005_LazyWorker_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_lv005_YuanshiArea_01": {
+    "dataKey": "npc_2051",
+    "dialogSelector": "slctr_npc_lv005_YuanshiArea_01_01",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "4EB3DC8B69B7F7C0",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "0BDF2364D64CE22A",
+      "text": ""
+    },
+    "npcGroupId": "npc_2051_Ryan_01",
+    "npcId": "npc_lv005_YuanshiArea_01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_lv005_YuanshiArea_02": {
+    "dataKey": "npc_2051",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "4EB3DC8B69B7F7C0",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "14A93DD4E96AF6F4",
+      "text": ""
+    },
+    "npcGroupId": "npc_2051_Ryan_01",
+    "npcId": "npc_lv005_YuanshiArea_02",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_map01_lv005_act5_1_endmin01": {
+    "dataKey": "npc_0018",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": false,
+    "markId": "",
+    "name": {
+      "id": "8554F5B5BB3FD13D",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "npcId": "npc_map01_lv005_act5_1_endmin01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_map01_lv005_act5_1_qin01": {
+    "dataKey": "npc_0020",
+    "dialogSelector": "",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "F4A09DBC536B53F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "32E774562F4C5303",
+      "text": ""
+    },
+    "npcGroupId": "npc_0020_qin_quest",
+    "npcId": "npc_map01_lv005_act5_1_qin01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "testonly_npc_0000_pelica_g01_i001": {
+    "dataKey": "npc_5004_phantp",
+    "dialogSelector": "slctr_testonly_npc_0000_pelica_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "8DD8C782EDB249A8",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "7DC5D9C52EE49B9C",
+      "text": ""
+    },
+    "npcGroupId": "npc_5004_perlica_quest",
+    "npcId": "testonly_npc_0000_pelica_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "testonly_npc_0005_shawna_g01_i001": {
+    "dataKey": "npc_3002_shawna",
+    "dialogSelector": "slctr_testonly_npc_0005_shawna_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "9F88B581E3E18FCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "0921614BED2E7D39",
+      "text": ""
+    },
+    "npcGroupId": "npc_3002_shawna_g01",
+    "npcId": "testonly_npc_0005_shawna_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "testonly_npc_0033_aji_g01_i001": {
+    "dataKey": "npc_3001",
+    "dialogSelector": "slctr_testonly_npc_0033_aji_g01_i001",
+    "envTalkIds": [
+      "envTalkTest3"
+    ],
+    "envTalkOdd": [
+      1
+    ],
+    "faction": {
+      "id": "DDC11F96FD5A58FA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "3CDA2B011E185E70",
+      "text": ""
+    },
+    "npcGroupId": "npc_0030_refugee_female",
+    "npcId": "testonly_npc_0033_aji_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "testonly_npc_2005_Male01_g01_i002": {
+    "dataKey": "npc_2005",
+    "dialogSelector": "slctr_testonly_npc_2005_Male01_g01_i002",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "43514B68A5B6FB72",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "83003840895B4C4D",
+      "text": ""
+    },
+    "npcGroupId": "npc_2005_Male01_g01",
+    "npcId": "testonly_npc_2005_Male01_g01_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "testonly_npc_2013_i002": {
+    "dataKey": "npc_2013",
+    "dialogSelector": "slctr_testonly_npc_2013_i002",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "1FFD280017F412F2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "E0B1D6BF387D5131",
+      "text": ""
+    },
+    "npcGroupId": "npc_2013_hawthorne",
+    "npcId": "testonly_npc_2013_i002",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "testonly_npc_2018_arknight_g01_i001": {
+    "dataKey": "npc_2018",
+    "dialogSelector": "slctr_testonly_npc_2018_arknight_g01_i001",
+    "envTalkIds": [],
+    "envTalkOdd": [],
+    "faction": {
+      "id": "21B532B6D054D730",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "isMain": true,
+    "markId": "",
+    "name": {
+      "id": "21EC0A73B1994519",
+      "text": ""
+    },
+    "npcGroupId": "npc_2018_Male01_g01",
+    "npcId": "testonly_npc_2018_arknight_g01_i001",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  }
+}

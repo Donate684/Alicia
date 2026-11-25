@@ -1,0 +1,115 @@
+{
+  "sceneId": "map01_lv001",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 110000,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 465.56,
+        "y": 100.736,
+        "z": 389.53
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.3,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e1m3_q#5"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 110001,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 280.96,
+        "y": 106.516052,
+        "z": 271.46
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.09615161,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.30083489,
+        "y": 0.5,
+        "z": 0.49999997
+      },
+      "properties": [],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 110002,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 258.23,
+        "y": 104.087654,
+        "z": 242.84
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.614037752,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.3489213,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e1m8_q#9058d4"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

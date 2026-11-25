@@ -1,0 +1,64 @@
+{
+  "apItemId": "item_ap",
+  "charEquipSlotPartTypes": [
+    1,
+    0,
+    2,
+    2
+  ],
+  "charInfoAdditionalAttrs": [
+    9,
+    10,
+    5,
+    6,
+    7,
+    16
+  ],
+  "charInfoBasicAttrs": [
+    1,
+    2,
+    3,
+    33
+  ],
+  "charInfoInitAttributeNum": 3,
+  "coinPostModelNames": [
+    "drop_coin_1_postmodel",
+    "drop_coin_2_postmodel",
+    "drop_coin_3_postmodel"
+  ],
+  "coinThresholds": [
+    0,
+    10,
+    50
+  ],
+  "dropRarityVFXNames": [
+    "P_interactive_dropprops_glow_01",
+    "P_interactive_dropprops_glow_01",
+    "P_interactive_dropprops_glow_01",
+    "P_interactive_dropprops_glow_02",
+    "P_interactive_dropprops_glow_03",
+    "P_interactive_dropprops_glow_04",
+    "P_interactive_dropprops_glow_05"
+  ],
+  "equipEnhanceRatios": [
+    1.0499999523162842,
+    1.149999976158142,
+    1.25
+  ],
+  "equipEnhanceWeights": [],
+  "etherItemId": "item_collection_ether",
+  "goldItemId": "item_gold",
+  "initCharList": [],
+  "initDefaultSquad": [
+    "chr_0003_endmin"
+  ],
+  "poleFastTravelChargeInterval": 20.0,
+  "poleFastTravelMaxChargeTime": 500,
+  "serverRefreshDataTime": 16725564000000000,
+  "skipToastCharList": [
+    "chr_0003_endmin",
+    "chr_0004_pelica"
+  ],
+  "totalBagSlotNum": 30,
+  "totalSquadNum": 5
+}

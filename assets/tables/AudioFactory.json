@@ -1,0 +1,218 @@
+{
+  "component_mc_1": {
+    "audioBuild": "au_int_cmpt_build",
+    "audioIdle": "au_int_cmpt_loop",
+    "audioRemove": "au_int_cmpt_remove",
+    "audioWorking": "au_int_cmpt_animations"
+  },
+  "filling_powder_mc_1": {
+    "audioBuild": "au_int_filling_build",
+    "audioIdle": "au_int_filling_loop",
+    "audioRemove": "au_int_filling_remove",
+    "audioWorking": "au_int_filling_animations"
+  },
+  "filter_1": {
+    "audioBuild": "",
+    "audioIdle": "",
+    "audioRemove": "",
+    "audioWorking": ""
+  },
+  "furnance_1": {
+    "audioBuild": "au_int_furnance_build",
+    "audioIdle": "au_int_furnance_loop",
+    "audioRemove": "au_int_furnance_remove",
+    "audioWorking": "au_int_furnance_animations"
+  },
+  "grinder_1": {
+    "audioBuild": "au_int_grinder_build",
+    "audioIdle": "au_int_grinder_loop",
+    "audioRemove": "au_int_grinder_remove",
+    "audioWorking": "au_int_grinder_animations"
+  },
+  "loader_1": {
+    "audioBuild": "au_int_loader_build",
+    "audioIdle": "au_int_loader_loop",
+    "audioRemove": "au_int_loader_remove",
+    "audioWorking": ""
+  },
+  "log_connector": {
+    "audioBuild": "au_int_connector_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_connector_remove",
+    "audioWorking": ""
+  },
+  "log_converger": {
+    "audioBuild": "au_int_converger_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_converger_remove",
+    "audioWorking": ""
+  },
+  "log_splitter": {
+    "audioBuild": "au_int_splitter_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_splitter_remove",
+    "audioWorking": ""
+  },
+  "medic_1": {
+    "audioBuild": "au_int_medic_bootup_build",
+    "audioIdle": "au_int_medic_loop",
+    "audioRemove": "au_int_medic_bootup_remove",
+    "audioWorking": ""
+  },
+  "miner_1": {
+    "audioBuild": "au_int_miner1_build",
+    "audioIdle": "au_int_miner1_animations",
+    "audioRemove": "au_int_miner1_remove",
+    "audioWorking": "au_int_miner1_animations"
+  },
+  "miner_2": {
+    "audioBuild": "au_int_miner2_build",
+    "audioIdle": "au_int_miner2_animations",
+    "audioRemove": "au_int_miner2_remove",
+    "audioWorking": "au_int_miner2_animations"
+  },
+  "miner_3": {
+    "audioBuild": "au_int_miner2_build",
+    "audioIdle": "au_int_miner2_animations",
+    "audioRemove": "au_int_miner2_remove",
+    "audioWorking": "au_int_miner3_animations"
+  },
+  "planter_1": {
+    "audioBuild": "au_int_planter_build",
+    "audioIdle": "au_int_planter_loop",
+    "audioRemove": "au_int_planter_remove",
+    "audioWorking": "au_int_powerstation_animations"
+  },
+  "power_gate_1": {
+    "audioBuild": "au_int_electricpole_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_electricpole_remove",
+    "audioWorking": ""
+  },
+  "power_pole_1": {
+    "audioBuild": "au_int_electricpole_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_electricpole_remove",
+    "audioWorking": ""
+  },
+  "power_pole_2": {
+    "audioBuild": "au_int_electricpole_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_electricpole_remove",
+    "audioWorking": ""
+  },
+  "power_port_1": {
+    "audioBuild": "au_int_electricpole_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_electricpole_remove",
+    "audioWorking": ""
+  },
+  "power_station_1": {
+    "audioBuild": "au_int_powerstation_build",
+    "audioIdle": "au_int_powerstation_loop",
+    "audioRemove": "au_int_powerstation_remove",
+    "audioWorking": "au_int_powerstation_animations"
+  },
+  "power_terminal_1": {
+    "audioBuild": "au_int_electricpole_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_electricpole_remove",
+    "audioWorking": ""
+  },
+  "seedcollector_1": {
+    "audioBuild": "au_int_seedcol_build",
+    "audioIdle": "au_int_seedcol_loop",
+    "audioRemove": "au_int_seedcol_remove",
+    "audioWorking": "au_int_seedcol_animations"
+  },
+  "shaper_1": {
+    "audioBuild": "au_int_shaper_build",
+    "audioIdle": "au_int_shaper_loop",
+    "audioRemove": "au_int_shaper_remove",
+    "audioWorking": "au_int_shaper_animations"
+  },
+  "soil_1": {
+    "audioBuild": "au_int_soil_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_soil_remove",
+    "audioWorking": ""
+  },
+  "sp_hub_1": {
+    "audioBuild": "au_int_hub_build",
+    "audioIdle": "au_int_hub_loop",
+    "audioRemove": "au_int_hub_remove",
+    "audioWorking": ""
+  },
+  "sp_mfg_sta_1": {
+    "audioBuild": "au_int_mfg_sta_build",
+    "audioIdle": "au_int_mfg_sta_loop",
+    "audioRemove": "au_int_mfg_sta_remove",
+    "audioWorking": ""
+  },
+  "sp_proc_sta_1": {
+    "audioBuild": "au_int_proc_build",
+    "audioIdle": "au_int_proc_loop",
+    "audioRemove": "au_int_proc_remove",
+    "audioWorking": ""
+  },
+  "sp_rec_sta_1": {
+    "audioBuild": "au_int_rec_sta_build",
+    "audioIdle": "au_int_rec_sta_loop",
+    "audioRemove": "au_int_rec_sta_remove",
+    "audioWorking": ""
+  },
+  "sp_trd_sta_1": {
+    "audioBuild": "au_int_trd_sta_build",
+    "audioIdle": "au_int_trd_sta_loop",
+    "audioRemove": "au_int_trd_sta_remove",
+    "audioWorking": ""
+  },
+  "sp_workshop_1": {
+    "audioBuild": "au_int_workshop_build",
+    "audioIdle": "au_int_workshop_loop",
+    "audioRemove": "au_int_workshop_remove",
+    "audioWorking": ""
+  },
+  "storager_1": {
+    "audioBuild": "au_int_storagebox_build",
+    "audioIdle": "au_int_storagebox_loop",
+    "audioRemove": "au_int_storagebox_remove",
+    "audioWorking": ""
+  },
+  "thickener_1": {
+    "audioBuild": "au_int_thickener_build",
+    "audioIdle": "au_int_thickener_loop",
+    "audioRemove": "au_int_thickener_remove",
+    "audioWorking": "au_int_thickener_animations"
+  },
+  "tools_assebling_mc_1": {
+    "audioBuild": "au_int_assebling_build",
+    "audioIdle": "au_int_assebling_loop",
+    "audioRemove": "au_int_assebling_remove",
+    "audioWorking": "au_int_assebling_animations"
+  },
+  "travel_pole_1": {
+    "audioBuild": "au_int_travelpole_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_travelpole_remove",
+    "audioWorking": ""
+  },
+  "travel_pole_2": {
+    "audioBuild": "au_int_travelpole_build",
+    "audioIdle": "",
+    "audioRemove": "au_int_travelpole_remove",
+    "audioWorking": ""
+  },
+  "unloader_1": {
+    "audioBuild": "au_int_unloader_build",
+    "audioIdle": "au_int_unloader_loop",
+    "audioRemove": "au_int_unloader_remove",
+    "audioWorking": ""
+  },
+  "winder_1": {
+    "audioBuild": "au_int_winder_build",
+    "audioIdle": "au_int_winder_loop",
+    "audioRemove": "au_int_winder_remove",
+    "audioWorking": "au_int_winder_animations"
+  }
+}

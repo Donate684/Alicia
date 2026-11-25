@@ -1,0 +1,128 @@
+{
+  "sceneId": "map01_dg001",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 20000,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 744.74,
+        "y": 88.7,
+        "z": 158.03
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 338.296631,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.99999994,
+        "y": 1.0,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e1m1_q#2"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 20001,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 578.8,
+        "y": 106.030006,
+        "z": 203.75
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 87.00571,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e1m1_q#7"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    },
+    {
+      "levelLogicId": 20002,
+      "entityType": 32,
+      "entityDataIdKey": "int_barrierwall_questlocknetwork",
+      "defaultHide": false,
+      "position": {
+        "x": 540.45,
+        "y": 97.3,
+        "z": 219.53
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 89.7704,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000024,
+        "y": 1.0,
+        "z": 1.00000024
+      },
+      "properties": [
+        {
+          "key": "quest_id",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "mission_mai_e1m1_q#8"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {}
+    }
+  ],
+  "factoryRegions": [],
+  "npcs": [],
+  "levelScripts": [],
+  "patrols": [],
+  "enemyGroup": [],
+  "cameraPoses": [],
+  "focusPoints": [],
+  "splines": [],
+  "safeZone": {
+    "boxes": []
+  },
+  "factoryPredefineData": {
+    "powerGates": []
+  }
+}

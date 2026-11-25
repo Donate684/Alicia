@@ -1,0 +1,1374 @@
+{
+  "blocpoint_lv001_1": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_sp_bloc",
+    "markInsId": "blocpoint_lv001_1",
+    "pos": {
+      "x": 418.2799987792969,
+      "y": 106.26000213623047,
+      "z": 276.1000061035156
+    },
+    "visibleMethod": 2
+  },
+  "camp_lv001_246": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv001",
+    "logicId": 246,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv001_246",
+    "pos": {
+      "x": 449.0,
+      "y": 107.0,
+      "z": 217.0
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv001_61": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv001",
+    "logicId": 61,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv001_61",
+    "pos": {
+      "x": 182.0,
+      "y": 102.0,
+      "z": 259.0
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv002_1027": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv002",
+    "logicId": 1027,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv002_1027",
+    "pos": {
+      "x": 167.0,
+      "y": 39.0,
+      "z": 252.0
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv002_57": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv002",
+    "logicId": 57,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv002_57",
+    "pos": {
+      "x": 405.0,
+      "y": 28.0,
+      "z": 16.0
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv002_58": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv002",
+    "logicId": 58,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv002_58",
+    "pos": {
+      "x": 202.0,
+      "y": 31.0,
+      "z": 120.0
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv003_514": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv003",
+    "logicId": 514,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv003_514",
+    "pos": {
+      "x": 262.0,
+      "y": 132.8000030517578,
+      "z": 311.1000061035156
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv003_515": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv003",
+    "logicId": 515,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv003_515",
+    "pos": {
+      "x": 428.5,
+      "y": 120.68000030517578,
+      "z": 425.1300048828125
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv005_40237": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv005",
+    "logicId": 40237,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv005_40237",
+    "pos": {
+      "x": 1437.4100341796875,
+      "y": 80.30000305175781,
+      "z": 647.4500122070312
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv005_40238": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv005",
+    "logicId": 40238,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv005_40238",
+    "pos": {
+      "x": 1705.0,
+      "y": 98.38999938964844,
+      "z": 667.0
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv005_40239": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv005",
+    "logicId": 40239,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv005_40239",
+    "pos": {
+      "x": 1775.3800048828125,
+      "y": 93.87999725341797,
+      "z": 470.67999267578125
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv006_20615": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv006",
+    "logicId": 20615,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv006_20615",
+    "pos": {
+      "x": 594.5999755859375,
+      "y": 49.16999816894531,
+      "z": 294.0
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv006_21248": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv006",
+    "logicId": 21248,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv006_21248",
+    "pos": {
+      "x": 428.9200134277344,
+      "y": 54.9900016784668,
+      "z": 377.79998779296875
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv006_30213": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv006",
+    "logicId": 30213,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv006_30213",
+    "pos": {
+      "x": 269.0,
+      "y": 61.0,
+      "z": 613.7000122070312
+    },
+    "visibleMethod": 0
+  },
+  "camp_lv006_30214": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv006",
+    "logicId": 30214,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv006_30214",
+    "pos": {
+      "x": 459.4800109863281,
+      "y": 60.400001525878906,
+      "z": 504.760009765625
+    },
+    "visibleMethod": 0
+  },
+  "dgpoint_lv001_1": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 30007,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv001_1",
+    "pos": {
+      "x": 381.1099853515625,
+      "y": 107.13999938964844,
+      "z": 298.1000061035156
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv001_2": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 30203,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv001_2",
+    "pos": {
+      "x": 211.89999389648438,
+      "y": 115.62000274658203,
+      "z": 314.79998779296875
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv001_3": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 30333,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv001_3",
+    "pos": {
+      "x": 295.3399963378906,
+      "y": 99.94000244140625,
+      "z": 215.8699951171875
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv001_4": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 30006,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv001_4",
+    "pos": {
+      "x": 351.29998779296875,
+      "y": 127.58999633789062,
+      "z": 515.510009765625
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv002_1": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv002",
+    "logicId": 1147,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv002_1",
+    "pos": {
+      "x": 311.29998779296875,
+      "y": 33.279998779296875,
+      "z": 142.9600067138672
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv003_1": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 1526,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv003_1",
+    "pos": {
+      "x": 350.3500061035156,
+      "y": 117.58999633789062,
+      "z": 257.1499938964844
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv003_2": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 1522,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv003_2",
+    "pos": {
+      "x": 251.99000549316406,
+      "y": 134.11000061035156,
+      "z": 404.82000732421875
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv003_3": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 1528,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv003_3",
+    "pos": {
+      "x": 361.5199890136719,
+      "y": 102.68000030517578,
+      "z": 394.05999755859375
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv003_4": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 1527,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv003_4",
+    "pos": {
+      "x": 447.8999938964844,
+      "y": 138.02999877929688,
+      "z": 308.7300109863281
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv005_1": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 50487,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv005_1",
+    "pos": {
+      "x": 1781.6600341796875,
+      "y": 81.8499984741211,
+      "z": 469.0400085449219
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv005_2": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 50488,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv005_2",
+    "pos": {
+      "x": 1581.6700439453125,
+      "y": 87.43000030517578,
+      "z": 564.739990234375
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv005_3": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 50534,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv005_3",
+    "pos": {
+      "x": 1585.780029296875,
+      "y": 95.27999877929688,
+      "z": 427.6400146484375
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv005_4": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 50629,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv005_4",
+    "pos": {
+      "x": 1715.9300537109375,
+      "y": 116.48999786376953,
+      "z": 529.3900146484375
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv006_1": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 30528,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv006_1",
+    "pos": {
+      "x": 635.1900024414062,
+      "y": 52.810001373291016,
+      "z": 478.5899963378906
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv006_2": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 21250,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv006_2",
+    "pos": {
+      "x": 530.4299926757812,
+      "y": 48.5,
+      "z": 293.8599853515625
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv006_3": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 21249,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv006_3",
+    "pos": {
+      "x": 377.489990234375,
+      "y": 53.970001220703125,
+      "z": 356.1600036621094
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv006_4": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 30532,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv006_4",
+    "pos": {
+      "x": 678.6900024414062,
+      "y": 59.61000061035156,
+      "z": 718.489990234375
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv006_5": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 30530,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv006_5",
+    "pos": {
+      "x": 411.510009765625,
+      "y": 61.34000015258789,
+      "z": 617.1300048828125
+    },
+    "visibleMethod": 2
+  },
+  "dgpoint_lv006_6": {
+    "activeMethod": 2,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 30529,
+    "markInfoId": "mark_dg_pazzle",
+    "markInsId": "dgpoint_lv006_6",
+    "pos": {
+      "x": 411.510009765625,
+      "y": 61.34000015258789,
+      "z": 617.1300048828125
+    },
+    "visibleMethod": 2
+  },
+  "fac_unlocker_lv003_20031": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv003",
+    "logicId": 20031,
+    "markInfoId": "mark_fac_unlocker",
+    "markInsId": "fac_unlocker_lv003_20031",
+    "pos": {
+      "x": 451.2900085449219,
+      "y": 141.94000244140625,
+      "z": 337.2099914550781
+    },
+    "visibleMethod": 0
+  },
+  "fac_unlocker_lv005_140060": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv005",
+    "logicId": 140060,
+    "markInfoId": "mark_fac_unlocker",
+    "markInsId": "fac_unlocker_lv005_140060",
+    "pos": {
+      "x": 691.6799926757812,
+      "y": 116.4000015258789,
+      "z": 378.1000061035156
+    },
+    "visibleMethod": 0
+  },
+  "fac_unlocker_lv006_70001": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv006",
+    "logicId": 70001,
+    "markInfoId": "mark_fac_unlocker",
+    "markInsId": "fac_unlocker_lv006_70001",
+    "pos": {
+      "x": 526.6400146484375,
+      "y": 46.439998626708984,
+      "z": 274.2200012207031
+    },
+    "visibleMethod": 0
+  },
+  "fac_unlocker_lv006_70173": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv006",
+    "logicId": 70173,
+    "markInfoId": "mark_fac_unlocker",
+    "markInsId": "fac_unlocker_lv006_70173",
+    "pos": {
+      "x": 404.2900085449219,
+      "y": 77.41999816894531,
+      "z": 581.0999755859375
+    },
+    "visibleMethod": 0
+  },
+  "gatherpoint_lv001_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant1_2_1",
+    "markInsId": "gatherpoint_lv001_3",
+    "pos": {
+      "x": 373.6000061035156,
+      "y": 118.5,
+      "z": 395.0
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv001_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant2",
+    "markInsId": "gatherpoint_lv001_4",
+    "pos": {
+      "x": 149.5,
+      "y": 108.5,
+      "z": 299.5
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv001_5": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant2",
+    "markInsId": "gatherpoint_lv001_5",
+    "pos": {
+      "x": 312.3999938964844,
+      "y": 99.80000305175781,
+      "z": 259.5
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv001_6": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant3",
+    "markInsId": "gatherpoint_lv001_6",
+    "pos": {
+      "x": 200.6999969482422,
+      "y": 113.80000305175781,
+      "z": 353.5
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv001_7": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant5_1",
+    "markInsId": "gatherpoint_lv001_7",
+    "pos": {
+      "x": 147.8000030517578,
+      "y": 73.69999694824219,
+      "z": 307.79998779296875
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv002_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv002",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant1_1",
+    "markInsId": "gatherpoint_lv002_1",
+    "pos": {
+      "x": 266.3999938964844,
+      "y": 33.599998474121094,
+      "z": 167.1999969482422
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv002_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv002",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant2",
+    "markInsId": "gatherpoint_lv002_2",
+    "pos": {
+      "x": 318.79998779296875,
+      "y": 33.29999923706055,
+      "z": 130.89999389648438
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv002_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv002",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant2",
+    "markInsId": "gatherpoint_lv002_3",
+    "pos": {
+      "x": 105.9000015258789,
+      "y": 31.0,
+      "z": 147.60000610351562
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv002_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv002",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant1_2",
+    "markInsId": "gatherpoint_lv002_4",
+    "pos": {
+      "x": 169.89999389648438,
+      "y": 39.0,
+      "z": 239.1999969482422
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv003_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant5_2",
+    "markInsId": "gatherpoint_lv003_1",
+    "pos": {
+      "x": 483.6000061035156,
+      "y": 125.0999984741211,
+      "z": 444.20001220703125
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv003_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant6_1",
+    "markInsId": "gatherpoint_lv003_2",
+    "pos": {
+      "x": 296.1000061035156,
+      "y": 131.10000610351562,
+      "z": 423.79998779296875
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv003_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant4",
+    "markInsId": "gatherpoint_lv003_3",
+    "pos": {
+      "x": 334.29998779296875,
+      "y": 99.69999694824219,
+      "z": 284.79998779296875
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv003_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant3",
+    "markInsId": "gatherpoint_lv003_4",
+    "pos": {
+      "x": 316.0,
+      "y": 124.80000305175781,
+      "z": 404.1000061035156
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv003_5": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant1_1",
+    "markInsId": "gatherpoint_lv003_5",
+    "pos": {
+      "x": 296.29998779296875,
+      "y": 109.9000015258789,
+      "z": 314.5
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv003_6": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant6_2",
+    "markInsId": "gatherpoint_lv003_6",
+    "pos": {
+      "x": 470.70001220703125,
+      "y": 118.5,
+      "z": 267.70001220703125
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv005_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant3",
+    "markInsId": "gatherpoint_lv005_1",
+    "pos": {
+      "x": 605.0,
+      "y": 96.80000305175781,
+      "z": 331.20001220703125
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv005_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant6_3",
+    "markInsId": "gatherpoint_lv005_2",
+    "pos": {
+      "x": 574.0,
+      "y": 97.0,
+      "z": 376.5
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv005_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant3",
+    "markInsId": "gatherpoint_lv005_3",
+    "pos": {
+      "x": 852.2000122070312,
+      "y": 80.0,
+      "z": 578.2999877929688
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv005_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant6_3",
+    "markInsId": "gatherpoint_lv005_4",
+    "pos": {
+      "x": 830.5999755859375,
+      "y": 90.4000015258789,
+      "z": 361.70001220703125
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv005_5": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant4",
+    "markInsId": "gatherpoint_lv005_5",
+    "pos": {
+      "x": 752.2999877929688,
+      "y": 82.5999984741211,
+      "z": 303.5
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv006_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant5_3",
+    "markInsId": "gatherpoint_lv006_1",
+    "pos": {
+      "x": 614.0,
+      "y": 63.599998474121094,
+      "z": 284.0
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv006_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant6_1",
+    "markInsId": "gatherpoint_lv006_2",
+    "pos": {
+      "x": 421.29998779296875,
+      "y": 35.5,
+      "z": 343.79998779296875
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv006_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant6_2",
+    "markInsId": "gatherpoint_lv006_3",
+    "pos": {
+      "x": 411.8999938964844,
+      "y": 85.9000015258789,
+      "z": 658.5
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv006_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant8",
+    "markInsId": "gatherpoint_lv006_4",
+    "pos": {
+      "x": 530.5999755859375,
+      "y": 57.099998474121094,
+      "z": 464.0
+    },
+    "visibleMethod": 1
+  },
+  "gatherpoint_lv006_5": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_plant4",
+    "markInsId": "gatherpoint_lv006_5",
+    "pos": {
+      "x": 299.8999938964844,
+      "y": 85.9000015258789,
+      "z": 603.5
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv001_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv001_1",
+    "pos": {
+      "x": 419.0,
+      "y": 101.0,
+      "z": 291.0
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv001_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine2",
+    "markInsId": "minepoint_lv001_2",
+    "pos": {
+      "x": 153.0,
+      "y": 105.0,
+      "z": 133.0
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv001_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv001_3",
+    "pos": {
+      "x": 240.0,
+      "y": 115.0,
+      "z": 415.0
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv001_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv001_4",
+    "pos": {
+      "x": 234.0,
+      "y": 100.0,
+      "z": 273.0
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv001_5": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine2",
+    "markInsId": "minepoint_lv001_5",
+    "pos": {
+      "x": 295.0,
+      "y": 104.0,
+      "z": 328.0
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv002_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv002",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine2",
+    "markInsId": "minepoint_lv002_1",
+    "pos": {
+      "x": 120.4000015258789,
+      "y": 30.100000381469727,
+      "z": 153.89999389648438
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv002_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv002",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv002_2",
+    "pos": {
+      "x": 265.3999938964844,
+      "y": 26.299999237060547,
+      "z": 3.299999952316284
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv002_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv002",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv002_3",
+    "pos": {
+      "x": 90.30000305175781,
+      "y": 30.600000381469727,
+      "z": 289.1000061035156
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv003_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv003_1",
+    "pos": {
+      "x": 278.29998779296875,
+      "y": 132.5,
+      "z": 423.70001220703125
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv003_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv003_2",
+    "pos": {
+      "x": 314.0,
+      "y": 116.19999694824219,
+      "z": 253.8000030517578
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv003_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine2",
+    "markInsId": "minepoint_lv003_3",
+    "pos": {
+      "x": 359.0,
+      "y": 100.0,
+      "z": 338.1000061035156
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv003_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine3",
+    "markInsId": "minepoint_lv003_4",
+    "pos": {
+      "x": 409.0,
+      "y": 99.5,
+      "z": 382.20001220703125
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv003_5": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv003_5",
+    "pos": {
+      "x": 435.6000061035156,
+      "y": 115.69999694824219,
+      "z": 301.79998779296875
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv005_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv005_1",
+    "pos": {
+      "x": 410.29998779296875,
+      "y": 85.0999984741211,
+      "z": 465.8999938964844
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv005_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine3",
+    "markInsId": "minepoint_lv005_2",
+    "pos": {
+      "x": 793.9000244140625,
+      "y": 82.9000015258789,
+      "z": 270.20001220703125
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv005_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine3",
+    "markInsId": "minepoint_lv005_3",
+    "pos": {
+      "x": 538.5999755859375,
+      "y": 89.69999694824219,
+      "z": 378.79998779296875
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv005_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine3",
+    "markInsId": "minepoint_lv005_4",
+    "pos": {
+      "x": 844.2999877929688,
+      "y": 87.0,
+      "z": 481.3999938964844
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv005_5": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv005_5",
+    "pos": {
+      "x": 424.5,
+      "y": 90.5,
+      "z": 377.0
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv005_6": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine3",
+    "markInsId": "minepoint_lv005_6",
+    "pos": {
+      "x": 838.2999877929688,
+      "y": 83.0999984741211,
+      "z": 292.29998779296875
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv006_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine3",
+    "markInsId": "minepoint_lv006_1",
+    "pos": {
+      "x": 522.4000244140625,
+      "y": 37.5,
+      "z": 318.6000061035156
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv006_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine3",
+    "markInsId": "minepoint_lv006_2",
+    "pos": {
+      "x": 318.29998779296875,
+      "y": 63.900001525878906,
+      "z": 401.3999938964844
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv006_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine3",
+    "markInsId": "minepoint_lv006_3",
+    "pos": {
+      "x": 676.7999877929688,
+      "y": 58.400001525878906,
+      "z": 737.0
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv006_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine1",
+    "markInsId": "minepoint_lv006_4",
+    "pos": {
+      "x": 664.9000244140625,
+      "y": 47.5,
+      "z": 545.0
+    },
+    "visibleMethod": 1
+  },
+  "minepoint_lv006_5": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_p_mine3",
+    "markInsId": "minepoint_lv006_5",
+    "pos": {
+      "x": 380.3999938964844,
+      "y": 57.79999923706055,
+      "z": 724.2000122070312
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv001_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv001",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv001_1",
+    "pos": {
+      "x": 135.9199981689453,
+      "y": 107.69999694824219,
+      "z": 287.30999755859375
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv003_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv003_1",
+    "pos": {
+      "x": 414.4100036621094,
+      "y": 99.51000213623047,
+      "z": 365.1600036621094
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv003_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv003",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv003_2",
+    "pos": {
+      "x": 458.7200012207031,
+      "y": 126.98999786376953,
+      "z": 436.760009765625
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv005_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv005_1",
+    "pos": {
+      "x": 833.719970703125,
+      "y": 88.1500015258789,
+      "z": 506.5400085449219
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv005_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv005_2",
+    "pos": {
+      "x": 458.2900085449219,
+      "y": 82.91000366210938,
+      "z": 434.1600036621094
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv005_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv005_3",
+    "pos": {
+      "x": 625.489990234375,
+      "y": 96.61000061035156,
+      "z": 339.70001220703125
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv005_5": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv005",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv005_5",
+    "pos": {
+      "x": 571.5700073242188,
+      "y": 89.58000183105469,
+      "z": 280.5400085449219
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv006_1": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv006_1",
+    "pos": {
+      "x": 749.5,
+      "y": 48.15999984741211,
+      "z": 738.469970703125
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv006_2": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv006_2",
+    "pos": {
+      "x": 636.760009765625,
+      "y": 52.040000915527344,
+      "z": 725.9000244140625
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv006_3": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv006_3",
+    "pos": {
+      "x": 289.0899963378906,
+      "y": 60.689998626708984,
+      "z": 613.9600219726562
+    },
+    "visibleMethod": 1
+  },
+  "wall_lv006_4": {
+    "activeMethod": 1,
+    "defaultState": 0,
+    "levelId": "map01_lv006",
+    "logicId": 0,
+    "markInfoId": "mark_wall",
+    "markInsId": "wall_lv006_4",
+    "pos": {
+      "x": 496.69000244140625,
+      "y": 53.20000076293945,
+      "z": 355.4599914550781
+    },
+    "visibleMethod": 1
+  }
+}

@@ -1,0 +1,542 @@
+{
+  "mark_bd_medtower": {
+    "activeIcon": "medic_station_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "medic_station_icon",
+    "markInfoId": "mark_bd_medtower",
+    "markInfoType": 1,
+    "name": {
+      "id": "4A00CB6161DFEC54",
+      "text": ""
+    },
+    "visibleLayer": 3
+  },
+  "mark_bd_minemachine": {
+    "activeIcon": "miner_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "miner_icon",
+    "markInfoId": "mark_bd_minemachine",
+    "markInfoType": 4,
+    "name": {
+      "id": "F8E93E736AA8BAF6",
+      "text": ""
+    },
+    "visibleLayer": 3
+  },
+  "mark_bd_powergate": {
+    "activeIcon": "power_gate_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "power_gate_icon",
+    "markInfoId": "mark_bd_powergate",
+    "markInfoType": 3,
+    "name": {
+      "id": "0C8E9607C9B0EED0",
+      "text": ""
+    },
+    "visibleLayer": 3
+  },
+  "mark_bd_powerpole": {
+    "activeIcon": "pole_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "pole_icon",
+    "markInfoId": "mark_bd_powerpole",
+    "markInfoType": 3,
+    "name": {
+      "id": "41023E20157435C3",
+      "text": ""
+    },
+    "visibleLayer": 3
+  },
+  "mark_bd_powerpole_2": {
+    "activeIcon": "pole_icon_2",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "pole_icon_2",
+    "markInfoId": "mark_bd_powerpole_2",
+    "markInfoType": 3,
+    "name": {
+      "id": "B369B44570754A19",
+      "text": ""
+    },
+    "visibleLayer": 3
+  },
+  "mark_bd_powerport": {
+    "activeIcon": "power_terminal_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "power_terminal_icon",
+    "markInfoId": "mark_bd_powerport",
+    "markInfoType": 3,
+    "name": {
+      "id": "2C33D80EB7D3E664",
+      "text": ""
+    },
+    "visibleLayer": 3
+  },
+  "mark_bd_powerterminal": {
+    "activeIcon": "power_terminal_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "power_terminal_icon",
+    "markInfoId": "mark_bd_powerterminal",
+    "markInfoType": 3,
+    "name": {
+      "id": "4FC925C85F092E93",
+      "text": ""
+    },
+    "visibleLayer": 3
+  },
+  "mark_bd_storebox": {
+    "activeIcon": "storager_box_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "storager_box_icon",
+    "markInfoId": "mark_bd_storebox",
+    "markInfoType": 0,
+    "name": {
+      "id": "3F80CD0112AACFB5",
+      "text": ""
+    },
+    "visibleLayer": 3
+  },
+  "mark_bd_transtower": {
+    "activeIcon": "travel_pole_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "travel_pole_icon",
+    "markInfoId": "mark_bd_transtower",
+    "markInfoType": 2,
+    "name": {
+      "id": "B755640CA8C61BE8",
+      "text": ""
+    },
+    "visibleLayer": 3
+  },
+  "mark_dg_pazzle": {
+    "activeIcon": "dungeon_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "dungeon_unactive_icon",
+    "markInfoId": "mark_dg_pazzle",
+    "markInfoType": 12,
+    "name": {
+      "id": "EDAF4604203691DB",
+      "text": ""
+    },
+    "visibleLayer": 2
+  },
+  "mark_fac_unlocker": {
+    "activeIcon": "fac_region_unlocker_icon",
+    "desc": {
+      "id": "F8F3868DC151DF5B",
+      "text": ""
+    },
+    "inActiveIcon": "fac_region_unlocker_unactive_icon",
+    "markInfoId": "mark_fac_unlocker",
+    "markInfoType": 13,
+    "name": {
+      "id": "BF8CE3A2158DC880",
+      "text": ""
+    },
+    "visibleLayer": 5
+  },
+  "mark_mis_bloc": {
+    "activeIcon": "word_mission_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "word_mission_icon",
+    "markInfoId": "mark_mis_bloc",
+    "markInfoType": 9,
+    "name": {
+      "id": "8AE4FB0E9A9C31FA",
+      "text": ""
+    },
+    "visibleLayer": 2
+  },
+  "mark_mis_branch": {
+    "activeIcon": "branch_mission_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "branch_mission_icon",
+    "markInfoId": "mark_mis_branch",
+    "markInfoType": 7,
+    "name": {
+      "id": "3F4F2A7144DB16D5",
+      "text": ""
+    },
+    "visibleLayer": 2
+  },
+  "mark_mis_factory": {
+    "activeIcon": "fac_mission_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "fac_mission_icon",
+    "markInfoId": "mark_mis_factory",
+    "markInfoType": 8,
+    "name": {
+      "id": "98B8CE9F3DF059F3",
+      "text": ""
+    },
+    "visibleLayer": 2
+  },
+  "mark_mis_main": {
+    "activeIcon": "main_mission_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "main_mission_icon",
+    "markInfoId": "mark_mis_main",
+    "markInfoType": 6,
+    "name": {
+      "id": "37C575EAD91310EF",
+      "text": ""
+    },
+    "visibleLayer": 1
+  },
+  "mark_p_mine1": {
+    "activeIcon": "mine_icon",
+    "desc": {
+      "id": "D3F3C1BA2E3E77F5",
+      "text": ""
+    },
+    "inActiveIcon": "mine_icon",
+    "markInfoId": "mark_p_mine1",
+    "markInfoType": 11,
+    "name": {
+      "id": "1618E68FFF505A86",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_mine2": {
+    "activeIcon": "mine_icon",
+    "desc": {
+      "id": "180721C67D6133D0",
+      "text": ""
+    },
+    "inActiveIcon": "mine_icon",
+    "markInfoId": "mark_p_mine2",
+    "markInfoType": 11,
+    "name": {
+      "id": "F6F318C16B0CF59A",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_mine3": {
+    "activeIcon": "mine_icon",
+    "desc": {
+      "id": "05FBDD20F1AAF245",
+      "text": ""
+    },
+    "inActiveIcon": "mine_icon",
+    "markInfoId": "mark_p_mine3",
+    "markInfoType": 11,
+    "name": {
+      "id": "E5554E68F39EB734",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant1_1": {
+    "activeIcon": "gathering_plant_normal_icon",
+    "desc": {
+      "id": "9F3EBD933A6B18CD",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_normal_icon",
+    "markInfoId": "mark_p_plant1_1",
+    "markInfoType": 11,
+    "name": {
+      "id": "E0283E8EDF8AF92A",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant1_2": {
+    "activeIcon": "gathering_plant_normal_icon",
+    "desc": {
+      "id": "66E10EBB49EFF162",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_normal_icon",
+    "markInfoId": "mark_p_plant1_2",
+    "markInfoType": 11,
+    "name": {
+      "id": "9301FF661BD65D8D",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant1_2_1": {
+    "activeIcon": "gathering_plant_normal_icon",
+    "desc": {
+      "id": "A18033158A185ABC",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_normal_icon",
+    "markInfoId": "mark_p_plant1_2_1",
+    "markInfoType": 11,
+    "name": {
+      "id": "058D22E823EB9A0F",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant2": {
+    "activeIcon": "gathering_plant_mushroom_icon",
+    "desc": {
+      "id": "A49D23B3B4172663",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_mushroom_icon",
+    "markInfoId": "mark_p_plant2",
+    "markInfoType": 11,
+    "name": {
+      "id": "3423C07BE7D464F1",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant3": {
+    "activeIcon": "gathering_plant_mushroom_icon",
+    "desc": {
+      "id": "DBE3B38FF26D8FEA",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_mushroom_icon",
+    "markInfoId": "mark_p_plant3",
+    "markInfoType": 11,
+    "name": {
+      "id": "1F337816D8EA07F3",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant4": {
+    "activeIcon": "gathering_plant_mushroom_icon",
+    "desc": {
+      "id": "0A6B8A49E7E86E6B",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_mushroom_icon",
+    "markInfoId": "mark_p_plant4",
+    "markInfoType": 11,
+    "name": {
+      "id": "659D0DEB1990CA33",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant5_1": {
+    "activeIcon": "gathering_plant_mushroom_icon",
+    "desc": {
+      "id": "E1D01A991C91D654",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_mushroom_icon",
+    "markInfoId": "mark_p_plant5_1",
+    "markInfoType": 11,
+    "name": {
+      "id": "97BCF8DC8F83B9BE",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant5_2": {
+    "activeIcon": "gathering_plant_mushroom_icon",
+    "desc": {
+      "id": "CAE23470A1E758D1",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_mushroom_icon",
+    "markInfoId": "mark_p_plant5_2",
+    "markInfoType": 11,
+    "name": {
+      "id": "31E5F30C1138AC13",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant5_3": {
+    "activeIcon": "gathering_plant_mushroom_icon",
+    "desc": {
+      "id": "E0C07E9A46D6E2A8",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_mushroom_icon",
+    "markInfoId": "mark_p_plant5_3",
+    "markInfoType": 11,
+    "name": {
+      "id": "DFC9E001C16B2D07",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant6_1": {
+    "activeIcon": "gathering_plant_icon",
+    "desc": {
+      "id": "C6EE02F31EC0AC9D",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_icon",
+    "markInfoId": "mark_p_plant6_1",
+    "markInfoType": 11,
+    "name": {
+      "id": "AEFFDF290C3A1D84",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant6_2": {
+    "activeIcon": "gathering_plant_icon",
+    "desc": {
+      "id": "ACFB7486BC91DDDE",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_icon",
+    "markInfoId": "mark_p_plant6_2",
+    "markInfoType": 11,
+    "name": {
+      "id": "ABC11F8D94624F5B",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant6_3": {
+    "activeIcon": "gathering_plant_icon",
+    "desc": {
+      "id": "BC5FF070603C0E00",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_icon",
+    "markInfoId": "mark_p_plant6_3",
+    "markInfoType": 11,
+    "name": {
+      "id": "689B41E390E6268D",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant7": {
+    "activeIcon": "gathering_plant_normal_icon",
+    "desc": {
+      "id": "5243F720C37E5CB9",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_normal_icon",
+    "markInfoId": "mark_p_plant7",
+    "markInfoType": 11,
+    "name": {
+      "id": "A3667DFA2BE19389",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_p_plant8": {
+    "activeIcon": "gathering_plant_normal_icon",
+    "desc": {
+      "id": "A03B4779C5955B06",
+      "text": ""
+    },
+    "inActiveIcon": "gathering_plant_normal_icon",
+    "markInfoId": "mark_p_plant8",
+    "markInfoType": 11,
+    "name": {
+      "id": "C343B514E0A4C128",
+      "text": ""
+    },
+    "visibleLayer": 4
+  },
+  "mark_sp_bloc": {
+    "activeIcon": "terminal_icon",
+    "desc": {
+      "id": "B4B04E48AA3BAAD5",
+      "text": ""
+    },
+    "inActiveIcon": "terminal_icon",
+    "markInfoId": "mark_sp_bloc",
+    "markInfoType": 9,
+    "name": {
+      "id": "80AA214EF291F1C2",
+      "text": ""
+    },
+    "visibleLayer": 2
+  },
+  "mark_sp_campfire": {
+    "activeIcon": "hq_icon",
+    "desc": {
+      "id": "84928A2E24F1C448",
+      "text": ""
+    },
+    "inActiveIcon": "hq_unactive_icon",
+    "markInfoId": "mark_sp_campfire",
+    "markInfoType": 10,
+    "name": {
+      "id": "98F88397AB02490E",
+      "text": ""
+    },
+    "visibleLayer": 2
+  },
+  "mark_sp_hub": {
+    "activeIcon": "hub_icon",
+    "desc": {
+      "id": "",
+      "text": ""
+    },
+    "inActiveIcon": "hub_unactive_icon",
+    "markInfoId": "mark_sp_hub",
+    "markInfoType": 5,
+    "name": {
+      "id": "1A4083916A84CB90",
+      "text": ""
+    },
+    "visibleLayer": 2
+  },
+  "mark_wall": {
+    "activeIcon": "destructible_icon",
+    "desc": {
+      "id": "971DC521FF80A1C2",
+      "text": ""
+    },
+    "inActiveIcon": "destructible_icon",
+    "markInfoId": "mark_wall",
+    "markInfoType": 11,
+    "name": {
+      "id": "EB44B58822B3861B",
+      "text": ""
+    },
+    "visibleLayer": 4
+  }
+}

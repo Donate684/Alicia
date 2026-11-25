@@ -1,0 +1,46 @@
+{
+  "collection_submit": {
+    "content": {
+      "id": "F380AEFDDEAB352C",
+      "text": ""
+    },
+    "id": "collection_submit",
+    "title": {
+      "id": "46A94587331FCA04",
+      "text": ""
+    }
+  },
+  "hub_data": {
+    "content": {
+      "id": "C48EA44BE58A1A4C",
+      "text": ""
+    },
+    "id": "hub_data",
+    "title": {
+      "id": "DFA00F1AC011B763",
+      "text": ""
+    }
+  },
+  "mail": {
+    "content": {
+      "id": "F35CD96CF35D7192",
+      "text": ""
+    },
+    "id": "mail",
+    "title": {
+      "id": "7894272701CDDD5A",
+      "text": ""
+    }
+  },
+  "shop": {
+    "content": {
+      "id": "8CC0882EFCE3FFD1",
+      "text": ""
+    },
+    "id": "shop",
+    "title": {
+      "id": "46F6DBA9939C23E2",
+      "text": ""
+    }
+  }
+}

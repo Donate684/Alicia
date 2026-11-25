@@ -1,0 +1,308 @@
+{
+  "mailSenderTable": {
+    "fiona": {
+      "id": "fiona",
+      "senderIcon": "Mail/mail_endfield",
+      "senderName": {
+        "id": "451ECCFF9D98FE1F",
+        "text": ""
+      }
+    },
+    "pelica": {
+      "id": "pelica",
+      "senderIcon": "CharIcon/icon_chr_0004_pelica",
+      "senderName": {
+        "id": "9DC8D750CBF1D304",
+        "text": ""
+      }
+    },
+    "survey": {
+      "id": "survey",
+      "senderIcon": "Mail/mail_endfield",
+      "senderName": {
+        "id": "2BD79037A0D34F9E",
+        "text": ""
+      }
+    },
+    "system": {
+      "id": "system",
+      "senderIcon": "Mail/mail_endfield",
+      "senderName": {
+        "id": "68CBC7206E683582",
+        "text": ""
+      }
+    }
+  },
+  "mailTemplateTable": {
+    "cbt1_questionnaire_1": {
+      "duration": 86400,
+      "mailContent": {
+        "id": "3DB939BDF0496EFA",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail1a",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_1",
+      "title": {
+        "id": "19D3ADF103AFBFED",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_10": {
+      "duration": -1,
+      "mailContent": {
+        "id": "829AF82C41F4E060",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail4b",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_10",
+      "title": {
+        "id": "BCD0F89798EC3B03",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_11": {
+      "duration": -1,
+      "mailContent": {
+        "id": "B2216A49DDC31BC7",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail5b",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_11",
+      "title": {
+        "id": "CB87E4F0646593BC",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_12": {
+      "duration": -1,
+      "mailContent": {
+        "id": "2B0E62142F215E5B",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail6b",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_12",
+      "title": {
+        "id": "4A38856E10AF5931",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_2": {
+      "duration": 86400,
+      "mailContent": {
+        "id": "F38430633E441F8E",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail2a",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_2",
+      "title": {
+        "id": "464812670FBB747F",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_3": {
+      "duration": 86400,
+      "mailContent": {
+        "id": "6635E4BF12919638",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail3a",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_3",
+      "title": {
+        "id": "8ABED306DE5F3E05",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_4": {
+      "duration": 86400,
+      "mailContent": {
+        "id": "9FC7BB89FD4A9D7C",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail4a",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_4",
+      "title": {
+        "id": "24CDB58A0488225A",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_5": {
+      "duration": 86400,
+      "mailContent": {
+        "id": "EB52501846D50583",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail5a",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_5",
+      "title": {
+        "id": "C0A7EBDD1548FF6B",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_6": {
+      "duration": 86400,
+      "mailContent": {
+        "id": "EAD209429BC5C8C4",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail6a",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_6",
+      "title": {
+        "id": "52F8B974E25E09E4",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_7": {
+      "duration": -1,
+      "mailContent": {
+        "id": "385E6800BB4F1C85",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail1b",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_7",
+      "title": {
+        "id": "337EF2AF8A33D429",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_8": {
+      "duration": -1,
+      "mailContent": {
+        "id": "110BE6F097971DF0",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail2b",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_8",
+      "title": {
+        "id": "1714969C4DCBCAFB",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_questionnaire_9": {
+      "duration": -1,
+      "mailContent": {
+        "id": "82B302F311905CC0",
+        "text": ""
+      },
+      "rewardId": "reward_surveyMail3b",
+      "senderId": "survey",
+      "templateId": "cbt1_questionnaire_9",
+      "title": {
+        "id": "6D92F43F2686EBAC",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_reward_mail_1": {
+      "duration": -1,
+      "mailContent": {
+        "id": "69063B6DAC5095C4",
+        "text": ""
+      },
+      "rewardId": "reward_supportMail1",
+      "senderId": "fiona",
+      "templateId": "cbt1_reward_mail_1",
+      "title": {
+        "id": "1D119F3CFA2470AD",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_reward_mail_2": {
+      "duration": -1,
+      "mailContent": {
+        "id": "6124B84EC14C36DD",
+        "text": ""
+      },
+      "rewardId": "reward_supportMail2",
+      "senderId": "fiona",
+      "templateId": "cbt1_reward_mail_2",
+      "title": {
+        "id": "AD94CB3847FA7CA5",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_reward_mail_3": {
+      "duration": -1,
+      "mailContent": {
+        "id": "2D8FEEF011D70507",
+        "text": ""
+      },
+      "rewardId": "reward_supportMail3",
+      "senderId": "fiona",
+      "templateId": "cbt1_reward_mail_3",
+      "title": {
+        "id": "1CBA637878D8F498",
+        "text": ""
+      },
+      "type": 0
+    },
+    "cbt1_reward_mail_4": {
+      "duration": -1,
+      "mailContent": {
+        "id": "FF3CD9A2355E07B1",
+        "text": ""
+      },
+      "rewardId": "reward_supportMail4",
+      "senderId": "fiona",
+      "templateId": "cbt1_reward_mail_4",
+      "title": {
+        "id": "B3F60E11BC388CE1",
+        "text": ""
+      },
+      "type": 0
+    },
+    "storage_cache": {
+      "duration": 2592000,
+      "mailContent": {
+        "id": "66DDB04DDF865E98",
+        "text": ""
+      },
+      "rewardId": "",
+      "senderId": "system",
+      "templateId": "storage_cache",
+      "title": {
+        "id": "24DD76426163E441",
+        "text": ""
+      },
+      "type": 1
+    },
+    "storage_cache_sp": {
+      "duration": -1,
+      "mailContent": {
+        "id": "48782B9E053806AB",
+        "text": ""
+      },
+      "rewardId": "",
+      "senderId": "system",
+      "templateId": "storage_cache_sp",
+      "title": {
+        "id": "2D350D6A325B0A82",
+        "text": ""
+      },
+      "type": 2
+    }
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "None": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_none_default",
+    "radioWwiseEvent": "vo_narrating_none_radio"
+  },
+  "aglina": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_aglina_default",
+    "radioWwiseEvent": "vo_narrating_aglina_radio"
+  },
+  "aleeza": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_aleeza_default",
+    "radioWwiseEvent": "vo_narrating_aleeza_radio"
+  },
+  "andre": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_andre_default",
+    "radioWwiseEvent": "vo_narrating_andre_radio"
+  },
+  "borreal": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_borreal_default",
+    "radioWwiseEvent": "vo_narrating_borreal_radio"
+  },
+  "cannot": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_cannot_default",
+    "radioWwiseEvent": "vo_narrating_cannot_radio"
+  },
+  "chen": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_chen_default",
+    "radioWwiseEvent": "vo_narrating_chen_radio"
+  },
+  "chr_0003_endmin": {
+    "cdTime": 0.25,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "chr_0004_pelica": {
+    "cdTime": 0.25,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "chr_0005_chen": {
+    "cdTime": 0.25,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "chr_0006_wolfgd": {
+    "cdTime": 0.25,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "chr_0008_kholec": {
+    "cdTime": 0.25,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "chr_0009_azrila": {
+    "cdTime": 0.25,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "chr_0011_seraph": {
+    "cdTime": 0.25,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "chr_0012_avywen": {
+    "cdTime": 0.25,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "chr_0013_aglina": {
+    "cdTime": 0.25,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "clerk_a": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_clerk_a_default",
+    "radioWwiseEvent": "vo_narrating_clerk_a_radio"
+  },
+  "dexasco": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_dexasco_default",
+    "radioWwiseEvent": "vo_narrating_dexasco_radio"
+  },
+  "efd_driver": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_efd_driver_default",
+    "radioWwiseEvent": "vo_narrating_efd_driver_radio"
+  },
+  "efd_worker_e": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_efd_worker_e_default",
+    "radioWwiseEvent": "vo_narrating_efd_worker_e_radio"
+  },
+  "efis": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_efis_default",
+    "radioWwiseEvent": "vo_narrating_efis_radio"
+  },
+  "endminf": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_endminf_default",
+    "radioWwiseEvent": "vo_narrating_endminf_radio"
+  },
+  "engineer_a": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_engineer_a_default",
+    "radioWwiseEvent": "vo_narrating_engineer_a_radio"
+  },
+  "engineer_b": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_engineer_b_default",
+    "radioWwiseEvent": "vo_narrating_engineer_b_radio"
+  },
+  "engineer_c": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_engineer_c_default",
+    "radioWwiseEvent": "vo_narrating_engineer_c_radio"
+  },
+  "eny_0003_lbmelee": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0017_dexasco": {
+    "cdTime": 0.30000001192092896,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0018_lbtough": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0019_lbtough2": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0020_lbtough3": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0029_lbmob": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0030_lbmob2": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0031_lbmob3": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0033_lbhunt": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0034_lbhunt2": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_0035_lbhunt3": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "eny_lb": {
+    "cdTime": 0.5,
+    "narratingWwiseEvent": "",
+    "radioWwiseEvent": ""
+  },
+  "fabian": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_fabian_default",
+    "radioWwiseEvent": "vo_narrating_fabian_radio"
+  },
+  "femvo_desp": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_none_default",
+    "radioWwiseEvent": "vo_narrating_none_default"
+  },
+  "fiona": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_fiona_default",
+    "radioWwiseEvent": "vo_narrating_fiona_radio"
+  },
+  "ginny": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_ginny_default",
+    "radioWwiseEvent": "vo_narrating_ginny_radio"
+  },
+  "hawthorne": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_hawthorne_default",
+    "radioWwiseEvent": "vo_narrating_hawthorne_radio"
+  },
+  "karja": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_karja_default",
+    "radioWwiseEvent": "vo_narrating_karja_radio"
+  },
+  "kholec": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_kholec_default",
+    "radioWwiseEvent": "vo_narrating_kholec_radio"
+  },
+  "lb_a": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_lb_a_default",
+    "radioWwiseEvent": "vo_narrating_lb_a_radio"
+  },
+  "lb_b": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_lb_b_default",
+    "radioWwiseEvent": "vo_narrating_lb_b_radio"
+  },
+  "lb_monster": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_lb_monster_default",
+    "radioWwiseEvent": "vo_narrating_lb_monster_radio"
+  },
+  "lb_pati": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_lb_pati_default",
+    "radioWwiseEvent": "vo_narrating_lb_pati_radio"
+  },
+  "lb_unpati": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_lb_unpati_default",
+    "radioWwiseEvent": "vo_narrating_lb_unpati_radio"
+  },
+  "m3": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_m3_default",
+    "radioWwiseEvent": "vo_narrating_m3_radio"
+  },
+  "mainten_a": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_mainten_a_default",
+    "radioWwiseEvent": "vo_narrating_mainten_a_radio"
+  },
+  "mainten_b": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_mainten_b_default",
+    "radioWwiseEvent": "vo_narrating_mainten_b_radio"
+  },
+  "nomad_slzy": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_nomad_slzy_default",
+    "radioWwiseEvent": "vo_narrating_nomad_slzy_radio"
+  },
+  "nomad_sus": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_nomad_sus_default",
+    "radioWwiseEvent": "vo_narrating_nomad_sus_radio"
+  },
+  "nomad_work": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_nomad_work_default",
+    "radioWwiseEvent": "vo_narrating_nomad_work_radio"
+  },
+  "pelica": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_pelica_default",
+    "radioWwiseEvent": "vo_narrating_pelica_radio"
+  },
+  "petrov": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_petrov_default",
+    "radioWwiseEvent": "vo_narrating_petrov_radio"
+  },
+  "prevendminf": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_prevendminf_default",
+    "radioWwiseEvent": "vo_narrating_prevendminf_radio"
+  },
+  "qinjc": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_qinjc_default",
+    "radioWwiseEvent": "vo_narrating_qinjc_radio"
+  },
+  "researcherinj_a": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_researcherinj_a_default",
+    "radioWwiseEvent": "vo_narrating_researcherinj_a_radio"
+  },
+  "ri_liaison": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_ri_liaison_default",
+    "radioWwiseEvent": "vo_narrating_ri_liaison_radio"
+  },
+  "ri_staff": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_ri_staff_default",
+    "radioWwiseEvent": "vo_narrating_ri_staff_radio"
+  },
+  "richardson": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_richardson_default",
+    "radioWwiseEvent": "vo_narrating_richardson_radio"
+  },
+  "shawna": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_shawna_default",
+    "radioWwiseEvent": "vo_narrating_shawna_radio"
+  },
+  "soth": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_soth_default",
+    "radioWwiseEvent": "vo_narrating_soth_radio"
+  },
+  "uni_broadcast": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_uni_broadcast_default",
+    "radioWwiseEvent": "vo_narrating_uni_broadcast_radio"
+  },
+  "wolfgd": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_wolfgd_default",
+    "radioWwiseEvent": "vo_narrating_wolfgd_radio"
+  },
+  "workerinj_b": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_workerinj_b_default",
+    "radioWwiseEvent": "vo_narrating_workerinj_b_radio"
+  },
+  "zeszka": {
+    "cdTime": 0.0,
+    "narratingWwiseEvent": "vo_narrating_zeszka_default",
+    "radioWwiseEvent": "vo_narrating_zeszka_radio"
+  }
+}

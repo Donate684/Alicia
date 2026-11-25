@@ -1,0 +1,2522 @@
+{
+  "npc_0000_dummy_male01_test": {
+    "dataKey": "npc_0000_dummy_male01",
+    "faction": {
+      "id": "24DFD21A10205E4B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "E3AA703DBE88EA60",
+      "text": ""
+    },
+    "npcGroupId": "npc_0000_dummy_male01_test",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0000_dummy_test": {
+    "dataKey": "npc_0000_dummy",
+    "faction": {
+      "id": "0836942C346CD4FA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "CFA3D5BF3A24EFAB",
+      "text": ""
+    },
+    "npcGroupId": "npc_0000_dummy_test",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0001_aglina_quest": {
+    "dataKey": "npc_0013",
+    "faction": {
+      "id": "43F1CB8F2DDBDB82",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "E20BFBD4AF2B7E17",
+      "text": ""
+    },
+    "npcGroupId": "npc_0001_aglina_quest",
+    "title": {
+      "id": "E3D45F53DDFF03AB",
+      "text": ""
+    }
+  },
+  "npc_0001_fiona_quest": {
+    "dataKey": "npc_0011",
+    "faction": {
+      "id": "0B9CF6779E78072B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "88A2FE1A1A04DD47",
+      "text": ""
+    },
+    "npcGroupId": "npc_0001_fiona_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0004_pelica_test": {
+    "dataKey": "npc_0013_pelica",
+    "faction": {
+      "id": "937D674624E6EC0C",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "66FC5F1BBF8AB956",
+      "text": ""
+    },
+    "npcGroupId": "npc_0004_pelica_test",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0004_perlica_g01": {
+    "dataKey": "npc_0004_pelica",
+    "faction": {
+      "id": "74537275B7EFE10B",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "4374C7E10DBC2AD1",
+      "text": ""
+    },
+    "npcGroupId": "npc_0004_perlica_g01",
+    "title": {
+      "id": "EFCF85AE198605C6",
+      "text": ""
+    }
+  },
+  "npc_0005_chen_test": {
+    "dataKey": "npc_0012",
+    "faction": {
+      "id": "F3A189926CADF625",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "53A87F17CFAE21F5",
+      "text": ""
+    },
+    "npcGroupId": "npc_0005_chen_test",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0006_wolfgd_test": {
+    "dataKey": "npc_0014",
+    "faction": {
+      "id": "5749450CA9C923E6",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "710A1215AF6F8775",
+      "text": ""
+    },
+    "npcGroupId": "npc_0006_wolfgd_test",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0008_kholec_g01": {
+    "dataKey": "npc_0008_kholec",
+    "faction": {
+      "id": "52344FCEC19BD6FF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "620ECFF81D6BF02B",
+      "text": ""
+    },
+    "npcGroupId": "npc_0008_kholec_g01",
+    "title": {
+      "id": "3A684A1AF36D8E02",
+      "text": ""
+    }
+  },
+  "npc_0009_andrew_quest": {
+    "dataKey": "npc_0021_andrew",
+    "faction": {
+      "id": "97F78F41D4A04A65",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "E83FA26F639EBA5C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0009_andrew_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0010_qinjc_g01": {
+    "dataKey": "npc_1002_qinjc",
+    "faction": {
+      "id": "271E8C20EABBE31E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "12A692E59F7FA9AA",
+      "text": ""
+    },
+    "npcGroupId": "npc_0010_qinjc_g01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0011_terminal_g01": {
+    "dataKey": "npc_5001",
+    "faction": {
+      "id": "FA1A4AD89F879754",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "D2C2F25C6C36EB8C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0011_terminal_g01",
+    "title": {
+      "id": "D7DACD66CA75DE04",
+      "text": ""
+    }
+  },
+  "npc_0012_avywen_quest": {
+    "dataKey": "npc_0000_dummy",
+    "faction": {
+      "id": "0AF246E4CD8220E2",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0012_avywen",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "0D8464A1981B5D0A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_avywen_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0012_chen_g01": {
+    "dataKey": "npc_0005_chen",
+    "faction": {
+      "id": "3304CE7796BC623F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "5D5A0028FF17788A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_g01",
+    "title": {
+      "id": "009290020E47E62B",
+      "text": ""
+    }
+  },
+  "npc_0012_chen_quest": {
+    "dataKey": "npc_0012",
+    "faction": {
+      "id": "3E4BFAF3480792D5",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0005_chen",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "C87D88C3A6AE6390",
+      "text": ""
+    },
+    "npcGroupId": "npc_0012_chen_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0013_kholec_quest": {
+    "dataKey": "npc_0015",
+    "faction": {
+      "id": "854CED574C65CC6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "76987609EEBAFDF2",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_kholec_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0013_perlica_quest": {
+    "dataKey": "npc_0004_pelica",
+    "faction": {
+      "id": "8716C1F49A3D2C79",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0004_pelica",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "95BD84A5A40A5AB6",
+      "text": ""
+    },
+    "npcGroupId": "npc_0013_perlica_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0014_wolf_quest": {
+    "dataKey": "npc_0006_wolfgd",
+    "faction": {
+      "id": "D02EB14D02C87669",
+      "text": ""
+    },
+    "headIcon": "icon_chr_0006_wolfgd",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "AAC0CFA5889BC388",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolf_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0014_wolfgd_g01": {
+    "dataKey": "npc_0006_wolfgd",
+    "faction": {
+      "id": "33AD04358865DB13",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "BA140F7B68DB3050",
+      "text": ""
+    },
+    "npcGroupId": "npc_0014_wolfgd_g01",
+    "title": {
+      "id": "3FC3D4B71B8DE666",
+      "text": ""
+    }
+  },
+  "npc_0015_endmin_quest": {
+    "dataKey": "npc_0018",
+    "faction": {
+      "id": "524290DE2C875F50",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "9BC4B3D6E8FEDDB9",
+      "text": ""
+    },
+    "npcGroupId": "npc_0015_endmin_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0016_earthshatter_quest": {
+    "dataKey": "npc_0016",
+    "faction": {
+      "id": "0BA12C0A87A2D288",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "A621BD5F15BD00A3",
+      "text": ""
+    },
+    "npcGroupId": "npc_0016_earthshatter_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0016_landbreaker": {
+    "dataKey": "npc_4002",
+    "faction": {
+      "id": "5C8388C3AFAB7E3A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "7C21D08F694A5686",
+      "text": ""
+    },
+    "npcGroupId": "npc_0016_landbreaker",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0016_lbmelee_g01": {
+    "dataKey": "npc_4001",
+    "faction": {
+      "id": "1E1B6E9BBD1C581C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "86E78160E5E5C73A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0016_lbmelee_g01",
+    "title": {
+      "id": "F1276B3A549322B0",
+      "text": ""
+    }
+  },
+  "npc_0019_vinna_quest": {
+    "dataKey": "npc_0019",
+    "faction": {
+      "id": "48B35108A4DA0E39",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "998B14AB72F5F84F",
+      "text": ""
+    },
+    "npcGroupId": "npc_0019_vinna_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0020_qin_quest": {
+    "dataKey": "npc_0020",
+    "faction": {
+      "id": "F4A09DBC536B53F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "1A91363A75EB3733",
+      "text": ""
+    },
+    "npcGroupId": "npc_0020_qin_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0021_freya_quest": {
+    "dataKey": "npc_0021",
+    "faction": {
+      "id": "74BBB1E8AD8AB728",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "91AD5C3B673FE6E0",
+      "text": ""
+    },
+    "npcGroupId": "npc_0021_freya_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0022_bailian_quest": {
+    "dataKey": "npc_0022",
+    "faction": {
+      "id": "82462A157C5EBE37",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "89158285DE95C478",
+      "text": ""
+    },
+    "npcGroupId": "npc_0022_bailian_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0023_papa_quest": {
+    "dataKey": "npc_0023",
+    "faction": {
+      "id": "EF8A65E4BE43D2F1",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "E87771E6A3AF2CDA",
+      "text": ""
+    },
+    "npcGroupId": "npc_0023_papa_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0024_lvliang_quest": {
+    "dataKey": "npc_0024",
+    "faction": {
+      "id": "5B06483419BF23AB",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "6FE8C96ADC6079D1",
+      "text": ""
+    },
+    "npcGroupId": "npc_0024_lvliang_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0024_repairman_g01": {
+    "dataKey": "npc_0024",
+    "faction": {
+      "id": "BAEDD53B4A005F0D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "EBAA10B50BB8EAF3",
+      "text": ""
+    },
+    "npcGroupId": "npc_0024_repairman_g01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0025_catherine_quest": {
+    "dataKey": "npc_0025",
+    "faction": {
+      "id": "6C7018B19DBAF3F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "3530F211193F4F3A",
+      "text": ""
+    },
+    "npcGroupId": "npc_0025_catherine_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0026_qinze_quest": {
+    "dataKey": "npc_0026",
+    "faction": {
+      "id": "E29D7677F8563019",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "C3009DBEE030056C",
+      "text": ""
+    },
+    "npcGroupId": "npc_0026_qinze_quest",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0026_servent_g01": {
+    "dataKey": "npc_0026",
+    "faction": {
+      "id": "8F0E9B4D991822D4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "D8DBF96E42EC2F42",
+      "text": ""
+    },
+    "npcGroupId": "npc_0026_servent_g01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0027_alesia": {
+    "dataKey": "npc_0027",
+    "faction": {
+      "id": "99D193256045B06E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "D822B29062CAE927",
+      "text": ""
+    },
+    "npcGroupId": "npc_0027_alesia",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0029_refugee_male": {
+    "dataKey": "npc_2008",
+    "faction": {
+      "id": "BF2EA6075549DE70",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "E38208E502C2077B",
+      "text": ""
+    },
+    "npcGroupId": "npc_0029_refugee_male",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0030_refugee_female": {
+    "dataKey": "npc_3001",
+    "faction": {
+      "id": "DDC11F96FD5A58FA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "D51A82A61021CFA1",
+      "text": ""
+    },
+    "npcGroupId": "npc_0030_refugee_female",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0030_refugee_male": {
+    "dataKey": "npc_2027",
+    "faction": {
+      "id": "4778CC6CCABEA5CE",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "61125AD60F79EF98",
+      "text": ""
+    },
+    "npcGroupId": "npc_0030_refugee_male",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_0035_bigbro_g01": {
+    "dataKey": "npc_2017",
+    "faction": {
+      "id": "23930B2A62F17ED6",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "840826DAC32A176D",
+      "text": ""
+    },
+    "npcGroupId": "npc_0035_bigbro_g01",
+    "title": {
+      "id": "9F2D87584AF29BAF",
+      "text": ""
+    }
+  },
+  "npc_0036_littlebro_g01": {
+    "dataKey": "npc_2016",
+    "faction": {
+      "id": "BEC5FA7EAC8CEDFD",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "A44E329619F844BD",
+      "text": ""
+    },
+    "npcGroupId": "npc_0036_littlebro_g01",
+    "title": {
+      "id": "747B41044D425043",
+      "text": ""
+    }
+  },
+  "npc_0037_engineer_g01": {
+    "dataKey": "npc_2034",
+    "faction": {
+      "id": "EBD84EDA9D8274DD",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "CF0E2BEB2FBCAE5B",
+      "text": ""
+    },
+    "npcGroupId": "npc_0037_engineer_g01",
+    "title": {
+      "id": "95FC07DF2098361B",
+      "text": ""
+    }
+  },
+  "npc_0038_refugee_g01": {
+    "dataKey": "npc_3007",
+    "faction": {
+      "id": "AAED755C7D945CAA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "1B5B4344DCD98AFD",
+      "text": ""
+    },
+    "npcGroupId": "npc_0038_refugee_g01",
+    "title": {
+      "id": "6C3E55D0A9312653",
+      "text": ""
+    }
+  },
+  "npc_0039_refugee_g01": {
+    "dataKey": "npc_2028",
+    "faction": {
+      "id": "28B07B7C4846601D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "0A5FB9E2D97CC7BE",
+      "text": ""
+    },
+    "npcGroupId": "npc_0039_refugee_g01",
+    "title": {
+      "id": "4A43038F592DDF36",
+      "text": ""
+    }
+  },
+  "npc_0040_refugee_g01": {
+    "dataKey": "npc_2029",
+    "faction": {
+      "id": "AE57E152DACABB8C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "5205AFA67B694F37",
+      "text": ""
+    },
+    "npcGroupId": "npc_0040_refugee_g01",
+    "title": {
+      "id": "6FC27DBB51B3A6D7",
+      "text": ""
+    }
+  },
+  "npc_0041_refugee_g01": {
+    "dataKey": "npc_3008",
+    "faction": {
+      "id": "CC37C85192E9D0B3",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "21BC4782D30F7DD3",
+      "text": ""
+    },
+    "npcGroupId": "npc_0041_refugee_g01",
+    "title": {
+      "id": "3CEEAD2B3D755CA9",
+      "text": ""
+    }
+  },
+  "npc_0042_refugee_g01": {
+    "dataKey": "npc_3012",
+    "faction": {
+      "id": "E71E23EC0950B61A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "FE81ACA44A6987AB",
+      "text": ""
+    },
+    "npcGroupId": "npc_0042_refugee_g01",
+    "title": {
+      "id": "99AA6542ABE48D77",
+      "text": ""
+    }
+  },
+  "npc_0043_male_g01": {
+    "dataKey": "npc_2003",
+    "faction": {
+      "id": "9B0B91E5C13C475C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "9EF37B68FB7B7422",
+      "text": ""
+    },
+    "npcGroupId": "npc_0043_male_g01",
+    "title": {
+      "id": "12D3E393174C0AB3",
+      "text": ""
+    }
+  },
+  "npc_0077_rabbit_g01": {
+    "dataKey": "npc_0077_rabbit",
+    "faction": {
+      "id": "5F6E9C4F7E5DDF7E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "",
+    "name": {
+      "id": "E7233A41DE4C0D60",
+      "text": ""
+    },
+    "npcGroupId": "npc_0077_rabbit_g01",
+    "title": {
+      "id": "D9963BE44EBF62F1",
+      "text": ""
+    }
+  },
+  "npc_0079_bird_g01": {
+    "dataKey": "npc_0079_bird",
+    "faction": {
+      "id": "3C714D17A9E4ABD9",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "",
+    "name": {
+      "id": "A99282EFF7D41993",
+      "text": ""
+    },
+    "npcGroupId": "npc_0079_bird_g01",
+    "title": {
+      "id": "FC8923891029622D",
+      "text": ""
+    }
+  },
+  "npc_011_terminal": {
+    "dataKey": "npc_0011",
+    "faction": {
+      "id": "EFB6F30E6EE3B09C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "6F07050F12DB97FD",
+      "text": ""
+    },
+    "npcGroupId": "npc_011_terminal",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_1001_andrew_g01": {
+    "dataKey": "npc_1001_andrew",
+    "faction": {
+      "id": "D5ECEA286C3E164F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "90626579AF02EC92",
+      "text": ""
+    },
+    "npcGroupId": "npc_1001_andrew_g01",
+    "title": {
+      "id": "C68238E2952944EF",
+      "text": ""
+    }
+  },
+  "npc_2001_Male01_g01": {
+    "dataKey": "npc_2001",
+    "faction": {
+      "id": "73F4BB5E0496FC74",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "E417759E6C32DD77",
+      "text": ""
+    },
+    "npcGroupId": "npc_2001_Male01_g01",
+    "title": {
+      "id": "BB22BB2D06AF7279",
+      "text": ""
+    }
+  },
+  "npc_2001_engineer_male": {
+    "dataKey": "npc_2001",
+    "faction": {
+      "id": "7F4A5645A7CB87B9",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "98331FBF5257080D",
+      "text": ""
+    },
+    "npcGroupId": "npc_2001_engineer_male",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2002_Male01_g01": {
+    "dataKey": "npc_2002",
+    "faction": {
+      "id": "6681A700344F2795",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "202C72125D246BC4",
+      "text": ""
+    },
+    "npcGroupId": "npc_2002_Male01_g01",
+    "title": {
+      "id": "BB6DE982C773C322",
+      "text": ""
+    }
+  },
+  "npc_2002_employee_male": {
+    "dataKey": "npc_2002",
+    "faction": {
+      "id": "6793C25E7F119874",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "CC5FE13B65CC7F71",
+      "text": ""
+    },
+    "npcGroupId": "npc_2002_employee_male",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2003_Male01_g01": {
+    "dataKey": "npc_2003",
+    "faction": {
+      "id": "1866A3D532A0882D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "504C5FE4F1C56207",
+      "text": ""
+    },
+    "npcGroupId": "npc_2003_Male01_g01",
+    "title": {
+      "id": "8C85F15FC8FFB8C9",
+      "text": ""
+    }
+  },
+  "npc_2003_officer_male": {
+    "dataKey": "npc_2003",
+    "faction": {
+      "id": "60DE4C3C421874D7",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "90775AACA7969C51",
+      "text": ""
+    },
+    "npcGroupId": "npc_2003_officer_male",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2004_Male01_g01": {
+    "dataKey": "npc_2004",
+    "faction": {
+      "id": "F892058563707E15",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "8BC2CF77CCF14CA6",
+      "text": ""
+    },
+    "npcGroupId": "npc_2004_Male01_g01",
+    "title": {
+      "id": "847977DCEBE54057",
+      "text": ""
+    }
+  },
+  "npc_2005_Male01_g01": {
+    "dataKey": "npc_2005",
+    "faction": {
+      "id": "43514B68A5B6FB72",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "64F2003B36BA57A6",
+      "text": ""
+    },
+    "npcGroupId": "npc_2005_Male01_g01",
+    "title": {
+      "id": "781D390DED1DADE2",
+      "text": ""
+    }
+  },
+  "npc_2006_Male01_g01": {
+    "dataKey": "npc_2006",
+    "faction": {
+      "id": "93CEBF2D4207E456",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "46969B6D394BD4E3",
+      "text": ""
+    },
+    "npcGroupId": "npc_2006_Male01_g01",
+    "title": {
+      "id": "A16DCE7466451C80",
+      "text": ""
+    }
+  },
+  "npc_2007_Male01_g01": {
+    "dataKey": "npc_2007",
+    "faction": {
+      "id": "0CB300FD3EAE58D4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "9F2AADFD9DECC243",
+      "text": ""
+    },
+    "npcGroupId": "npc_2007_Male01_g01",
+    "title": {
+      "id": "5EBE8A0925821A36",
+      "text": ""
+    }
+  },
+  "npc_2009_landbreaker": {
+    "dataKey": "npc_4003",
+    "faction": {
+      "id": "5034A5539F0669F9",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "6413985E659759A9",
+      "text": ""
+    },
+    "npcGroupId": "npc_2009_landbreaker",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2010_landbreaker": {
+    "dataKey": "npc_4004",
+    "faction": {
+      "id": "347388B890ECD4F4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "5CA83796F08F88A4",
+      "text": ""
+    },
+    "npcGroupId": "npc_2010_landbreaker",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2011_g01": {
+    "dataKey": "npc_5001",
+    "faction": {
+      "id": "5D35A21A847A462D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "18B175318C813E41",
+      "text": ""
+    },
+    "npcGroupId": "npc_2011_g01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2012_petrov": {
+    "dataKey": "npc_2012",
+    "faction": {
+      "id": "BBDC578F79D642E2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "140EC57A50293209",
+      "text": ""
+    },
+    "npcGroupId": "npc_2012_petrov",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2013_hawthorne": {
+    "dataKey": "npc_2013",
+    "faction": {
+      "id": "1FFD280017F412F2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "A2A9F942A54553BA",
+      "text": ""
+    },
+    "npcGroupId": "npc_2013_hawthorne",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_2015_Male01_g01": {
+    "dataKey": "npc_2015",
+    "faction": {
+      "id": "05F678677DD4BFDF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "7B87B316FF5FB3E7",
+      "text": ""
+    },
+    "npcGroupId": "npc_2015_Male01_g01",
+    "title": {
+      "id": "C217C72E9E46163A",
+      "text": ""
+    }
+  },
+  "npc_2018_Male01_g01": {
+    "dataKey": "npc_2018",
+    "faction": {
+      "id": "21B532B6D054D730",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "EE3C4DB2DA7C36D1",
+      "text": ""
+    },
+    "npcGroupId": "npc_2018_Male01_g01",
+    "title": {
+      "id": "406889A9E600CA75",
+      "text": ""
+    }
+  },
+  "npc_2018_Male01_g02": {
+    "dataKey": "npc_2018",
+    "faction": {
+      "id": "FAFDDCDD2737AB4B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "D42BEC4801845A44",
+      "text": ""
+    },
+    "npcGroupId": "npc_2018_Male01_g02",
+    "title": {
+      "id": "63CF783C545EA507",
+      "text": ""
+    }
+  },
+  "npc_2019_ifslug": {
+    "dataKey": "npc_2019",
+    "faction": {
+      "id": "E53FA6FBF1C80A10",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "BD4EB25F5F804969",
+      "text": ""
+    },
+    "npcGroupId": "npc_2019_ifslug",
+    "title": {
+      "id": "8D68B29B7FEDDF44",
+      "text": ""
+    }
+  },
+  "npc_2020_g01": {
+    "dataKey": "npc_2020",
+    "faction": {
+      "id": "D252D2997549F6A4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "1784E78D91A6009A",
+      "text": ""
+    },
+    "npcGroupId": "npc_2020_g01",
+    "title": {
+      "id": "7C0A17A4600399DF",
+      "text": ""
+    }
+  },
+  "npc_2022_Fabian_g01": {
+    "dataKey": "npc_2022_Fabian",
+    "faction": {
+      "id": "BCF78E221B22507A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "7674696B31AAADC5",
+      "text": ""
+    },
+    "npcGroupId": "npc_2022_Fabian_g01",
+    "title": {
+      "id": "652A15EDB2164179",
+      "text": ""
+    }
+  },
+  "npc_2022_Fabian_quest": {
+    "dataKey": "npc_2022_Fabian",
+    "faction": {
+      "id": "73FFF65588B31D8D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "623CBBC216C1F4FD",
+      "text": ""
+    },
+    "npcGroupId": "npc_2022_Fabian_quest",
+    "title": {
+      "id": "31C8AF90B4AF2A8C",
+      "text": ""
+    }
+  },
+  "npc_2025_richard_g01": {
+    "dataKey": "npc_2025_richard",
+    "faction": {
+      "id": "F20E3363F3DFC42C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "B9B468966DCDFF9C",
+      "text": ""
+    },
+    "npcGroupId": "npc_2025_richard_g01",
+    "title": {
+      "id": "24A6CC5C18BAA464",
+      "text": ""
+    }
+  },
+  "npc_2025_richard_g02": {
+    "dataKey": "npc_2025_richard",
+    "faction": {
+      "id": "A9AE680EE157EDFB",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "4B1DEA17D2744109",
+      "text": ""
+    },
+    "npcGroupId": "npc_2025_richard_g02",
+    "title": {
+      "id": "A9675E84F14AF332",
+      "text": ""
+    }
+  },
+  "npc_2026_Ursus_worker_rep_g01": {
+    "dataKey": "npc_2026",
+    "faction": {
+      "id": "A6A9BB7C89E9F5B9",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "71915F9D5CFCF243",
+      "text": ""
+    },
+    "npcGroupId": "npc_2026_Ursus_worker_rep_g01",
+    "title": {
+      "id": "F9FCA388E8AC17BE",
+      "text": ""
+    }
+  },
+  "npc_2030_guard_g01": {
+    "dataKey": "npc_2030",
+    "faction": {
+      "id": "20EA11B4222799DE",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "C8381AD84780AA5C",
+      "text": ""
+    },
+    "npcGroupId": "npc_2030_guard_g01",
+    "title": {
+      "id": "0199EC1930BC1833",
+      "text": ""
+    }
+  },
+  "npc_2031_guard_g01": {
+    "dataKey": "npc_2031",
+    "faction": {
+      "id": "ABC61B99C9B9958B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "7D184FD313361068",
+      "text": ""
+    },
+    "npcGroupId": "npc_2031_guard_g01",
+    "title": {
+      "id": "B03FFD2FC63CDA01",
+      "text": ""
+    }
+  },
+  "npc_2032_repairman_g01": {
+    "dataKey": "npc_2032",
+    "faction": {
+      "id": "168E96AE9737C48C",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "6F81D9DDBF1C0001",
+      "text": ""
+    },
+    "npcGroupId": "npc_2032_repairman_g01",
+    "title": {
+      "id": "0AECC0D742CD1B37",
+      "text": ""
+    }
+  },
+  "npc_2033_repairman_g01": {
+    "dataKey": "npc_2033",
+    "faction": {
+      "id": "32201BDAC46A7A69",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "A4DA2F62D826D6E1",
+      "text": ""
+    },
+    "npcGroupId": "npc_2033_repairman_g01",
+    "title": {
+      "id": "A7668FED0DAEC5A6",
+      "text": ""
+    }
+  },
+  "npc_2035_male01_g01": {
+    "dataKey": "npc_2035",
+    "faction": {
+      "id": "B8C80625FA1538C3",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "13AE7513935C7DEC",
+      "text": ""
+    },
+    "npcGroupId": "npc_2035_male01_g01",
+    "title": {
+      "id": "F5C7717400CA43F8",
+      "text": ""
+    }
+  },
+  "npc_2036_male01_g01": {
+    "dataKey": "npc_2036",
+    "faction": {
+      "id": "9F3D88999F77F22F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "30BADC9EFB667B48",
+      "text": ""
+    },
+    "npcGroupId": "npc_2036_male01_g01",
+    "title": {
+      "id": "A22C7927171BF375",
+      "text": ""
+    }
+  },
+  "npc_2037_male01_g01": {
+    "dataKey": "npc_2037",
+    "faction": {
+      "id": "DFC198EA039B8218",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "DE0048B3A284EA2B",
+      "text": ""
+    },
+    "npcGroupId": "npc_2037_male01_g01",
+    "title": {
+      "id": "CF7A237A7C0FA936",
+      "text": ""
+    }
+  },
+  "npc_2038_male01_g01": {
+    "dataKey": "npc_2038",
+    "faction": {
+      "id": "D76E11A075D82DA4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "E46679C2FEC9CA56",
+      "text": ""
+    },
+    "npcGroupId": "npc_2038_male01_g01",
+    "title": {
+      "id": "243E44C1BFB03DC3",
+      "text": ""
+    }
+  },
+  "npc_2039_male01_g01": {
+    "dataKey": "npc_2039",
+    "faction": {
+      "id": "52E25DD443F1DB21",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "5D3FC83508771365",
+      "text": ""
+    },
+    "npcGroupId": "npc_2039_male01_g01",
+    "title": {
+      "id": "9BC5CF5178E65EE9",
+      "text": ""
+    }
+  },
+  "npc_2040_david_g01": {
+    "dataKey": "npc_2040",
+    "faction": {
+      "id": "75EE90BD5CAF1736",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "29AC75A68ABA96B2",
+      "text": ""
+    },
+    "npcGroupId": "npc_2040_david_g01",
+    "title": {
+      "id": "F1AD8600921F0119",
+      "text": ""
+    }
+  },
+  "npc_2041_laborbrother_g01": {
+    "dataKey": "npc_2041",
+    "faction": {
+      "id": "04770AF02A200101",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "F7670CB18000D0E4",
+      "text": ""
+    },
+    "npcGroupId": "npc_2041_laborbrother_g01",
+    "title": {
+      "id": "37E052DC7FE05902",
+      "text": ""
+    }
+  },
+  "npc_2042_crestfallen_g01": {
+    "dataKey": "npc_2042",
+    "faction": {
+      "id": "DAD8CCAD0E235174",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "8F37A169E11E2A9C",
+      "text": ""
+    },
+    "npcGroupId": "npc_2042_crestfallen_g01",
+    "title": {
+      "id": "E0451020C3FC8EB5",
+      "text": ""
+    }
+  },
+  "npc_2043_arknight_g01": {
+    "dataKey": "npc_2043",
+    "faction": {
+      "id": "205B772EEA09F20B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "0F785CF92EFDED22",
+      "text": ""
+    },
+    "npcGroupId": "npc_2043_arknight_g01",
+    "title": {
+      "id": "86EAF8FB76808249",
+      "text": ""
+    }
+  },
+  "npc_2044_male01_g01": {
+    "dataKey": "npc_2044",
+    "faction": {
+      "id": "A0DF5523CC024264",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "551A9FFD8CD01CC3",
+      "text": ""
+    },
+    "npcGroupId": "npc_2044_male01_g01",
+    "title": {
+      "id": "075FC604736482BC",
+      "text": ""
+    }
+  },
+  "npc_2045_male01_g01": {
+    "dataKey": "npc_2045",
+    "faction": {
+      "id": "32C26CEEBF292A1E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "7CF96AF71B5C7469",
+      "text": ""
+    },
+    "npcGroupId": "npc_2045_male01_g01",
+    "title": {
+      "id": "DB49DD1BAD0D7A4C",
+      "text": ""
+    }
+  },
+  "npc_2046_vadik_g01": {
+    "dataKey": "npc_2046",
+    "faction": {
+      "id": "6DFF5AE4983D1CCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "62669D3DF087CFBA",
+      "text": ""
+    },
+    "npcGroupId": "npc_2046_vadik_g01",
+    "title": {
+      "id": "EB83B3A0F3F42F5A",
+      "text": ""
+    }
+  },
+  "npc_2047_James_g01": {
+    "dataKey": "npc_2047",
+    "faction": {
+      "id": "4BDED267C4426BF2",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "ADD819D77F4A29F0",
+      "text": ""
+    },
+    "npcGroupId": "npc_2047_James_g01",
+    "title": {
+      "id": "4081E8CBB59EB0C6",
+      "text": ""
+    }
+  },
+  "npc_2048_Albert_g01": {
+    "dataKey": "npc_2048",
+    "faction": {
+      "id": "1283D2FEF5A7EA00",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "313A758147436E77",
+      "text": ""
+    },
+    "npcGroupId": "npc_2048_Albert_g01",
+    "title": {
+      "id": "9B1B62924E924D3A",
+      "text": ""
+    }
+  },
+  "npc_2049_Kars_g01": {
+    "dataKey": "npc_2049",
+    "faction": {
+      "id": "F34362458CED445A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "5257CC29987ECFF6",
+      "text": ""
+    },
+    "npcGroupId": "npc_2049_Kars_g01",
+    "title": {
+      "id": "34960BEDDB75291C",
+      "text": ""
+    }
+  },
+  "npc_2050_Jonas_01": {
+    "dataKey": "npc_2050",
+    "faction": {
+      "id": "CA70E05FD87E3ACF",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "C0A8946338490F6E",
+      "text": ""
+    },
+    "npcGroupId": "npc_2050_Jonas_01",
+    "title": {
+      "id": "1995AEE435E74A99",
+      "text": ""
+    }
+  },
+  "npc_2051_Ryan_01": {
+    "dataKey": "npc_2051",
+    "faction": {
+      "id": "4EB3DC8B69B7F7C0",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "F70EFB7EC1AD84E0",
+      "text": ""
+    },
+    "npcGroupId": "npc_2051_Ryan_01",
+    "title": {
+      "id": "55109B394F3FDE9F",
+      "text": ""
+    }
+  },
+  "npc_2052_Eder_01": {
+    "dataKey": "npc_2052",
+    "faction": {
+      "id": "A0EE6A8797944156",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "7F869EA5232245CC",
+      "text": ""
+    },
+    "npcGroupId": "npc_2052_Eder_01",
+    "title": {
+      "id": "166D6F9ECE8EF8F4",
+      "text": ""
+    }
+  },
+  "npc_2053_Nobert_g01": {
+    "dataKey": "npc_2053",
+    "faction": {
+      "id": "849D7BEFB447DC57",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "B4C818A8A6F1A4C1",
+      "text": ""
+    },
+    "npcGroupId": "npc_2053_Nobert_g01",
+    "title": {
+      "id": "876160C6B15ADEBF",
+      "text": ""
+    }
+  },
+  "npc_2054_male01_g01": {
+    "dataKey": "npc_2054",
+    "faction": {
+      "id": "1289E2E23579B371",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "9835DC47D11F61FE",
+      "text": ""
+    },
+    "npcGroupId": "npc_2054_male01_g01",
+    "title": {
+      "id": "53A83CC97F6815BA",
+      "text": ""
+    }
+  },
+  "npc_2055_male01_g01": {
+    "dataKey": "npc_2055",
+    "faction": {
+      "id": "92C79A897048F585",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "39C5358FC122A264",
+      "text": ""
+    },
+    "npcGroupId": "npc_2055_male01_g01",
+    "title": {
+      "id": "017363E33DDEE1E7",
+      "text": ""
+    }
+  },
+  "npc_2056_male01_g01": {
+    "dataKey": "npc_2056",
+    "faction": {
+      "id": "55A077EDC8076533",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "558BD0AE10D382C3",
+      "text": ""
+    },
+    "npcGroupId": "npc_2056_male01_g01",
+    "title": {
+      "id": "A22B13834C311F0E",
+      "text": ""
+    }
+  },
+  "npc_2057_male01_g01": {
+    "dataKey": "npc_2057",
+    "faction": {
+      "id": "2ED0B6BC00EB5D6E",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "DBA48249EC4DA8C5",
+      "text": ""
+    },
+    "npcGroupId": "npc_2057_male01_g01",
+    "title": {
+      "id": "5F8F207C3DF53CD4",
+      "text": ""
+    }
+  },
+  "npc_2058_male01_g01": {
+    "dataKey": "npc_2058",
+    "faction": {
+      "id": "1E622996D8BBA5DA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "D9C430B5FF14745F",
+      "text": ""
+    },
+    "npcGroupId": "npc_2058_male01_g01",
+    "title": {
+      "id": "A140C94E549D6047",
+      "text": ""
+    }
+  },
+  "npc_2059_male01_g01": {
+    "dataKey": "npc_2059",
+    "faction": {
+      "id": "000413EF463F9349",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "7110B185835D49DF",
+      "text": ""
+    },
+    "npcGroupId": "npc_2059_male01_g01",
+    "title": {
+      "id": "5C7A968B468098B5",
+      "text": ""
+    }
+  },
+  "npc_3002_shawna_g01": {
+    "dataKey": "npc_3002_shawna",
+    "faction": {
+      "id": "9F88B581E3E18FCA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "11453142E17DF006",
+      "text": ""
+    },
+    "npcGroupId": "npc_3002_shawna_g01",
+    "title": {
+      "id": "B17B00C2E16715FA",
+      "text": ""
+    }
+  },
+  "npc_3003_aleeza_g01": {
+    "dataKey": "npc_3003_aleeza",
+    "faction": {
+      "id": "44DEB88D8BDF8FE0",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "B77B17D9784224E0",
+      "text": ""
+    },
+    "npcGroupId": "npc_3003_aleeza_g01",
+    "title": {
+      "id": "9FFF195C4F52443B",
+      "text": ""
+    }
+  },
+  "npc_3005_officer_female": {
+    "dataKey": "npc_3005",
+    "faction": {
+      "id": "FB15823442D02317",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "A11F9F8E496B6D6B",
+      "text": ""
+    },
+    "npcGroupId": "npc_3005_officer_female",
+    "title": {
+      "id": "CA9BE1324ED1B76F",
+      "text": ""
+    }
+  },
+  "npc_3006_Edmin_worker_rep_g01": {
+    "dataKey": "npc_3006",
+    "faction": {
+      "id": "14D2CEB254E65D87",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "65A7770E9842ABC2",
+      "text": ""
+    },
+    "npcGroupId": "npc_3006_Edmin_worker_rep_g01",
+    "title": {
+      "id": "B023A28C039A0FA0",
+      "text": ""
+    }
+  },
+  "npc_3009_male01_g01": {
+    "dataKey": "npc_3009",
+    "faction": {
+      "id": "947E3B4313D06B84",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "59C9D41B7A861735",
+      "text": ""
+    },
+    "npcGroupId": "npc_3009_male01_g01",
+    "title": {
+      "id": "7CCE8E1A50FE46B7",
+      "text": ""
+    }
+  },
+  "npc_3010_female01_g01": {
+    "dataKey": "npc_3010",
+    "faction": {
+      "id": "FE00ECED573023ED",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "81EF137E6B276109",
+      "text": ""
+    },
+    "npcGroupId": "npc_3010_female01_g01",
+    "title": {
+      "id": "4FA2CFF26CFCBE68",
+      "text": ""
+    }
+  },
+  "npc_3011_female01_g01": {
+    "dataKey": "npc_3011",
+    "faction": {
+      "id": "DB616D038D84282A",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "DFC57441EAECBA2A",
+      "text": ""
+    },
+    "npcGroupId": "npc_3011_female01_g01",
+    "title": {
+      "id": "7BF212F6DCC8297A",
+      "text": ""
+    }
+  },
+  "npc_3013_laborsister_g01": {
+    "dataKey": "npc_3013",
+    "faction": {
+      "id": "BE0281773B4219ED",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "027E1309B219DFA2",
+      "text": ""
+    },
+    "npcGroupId": "npc_3013_laborsister_g01",
+    "title": {
+      "id": "D5A9A21676C87066",
+      "text": ""
+    }
+  },
+  "npc_3014_hedy_g01": {
+    "dataKey": "npc_3014",
+    "faction": {
+      "id": "6A9BA6928BEE4484",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "9B797D5FB7D0336C",
+      "text": ""
+    },
+    "npcGroupId": "npc_3014_hedy_g01",
+    "title": {
+      "id": "ECB8437BA8A779D2",
+      "text": ""
+    }
+  },
+  "npc_3015_stacey_g01": {
+    "dataKey": "npc_3015",
+    "faction": {
+      "id": "2E3E3DB52F228EF4",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "3A96799C1C4BAAE7",
+      "text": ""
+    },
+    "npcGroupId": "npc_3015_stacey_g01",
+    "title": {
+      "id": "07BDD96DD61B7A8A",
+      "text": ""
+    }
+  },
+  "npc_3016_Nya_g01": {
+    "dataKey": "npc_3016",
+    "faction": {
+      "id": "E1C608A2886FF9FA",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "A2C54BFA20D5F0D9",
+      "text": ""
+    },
+    "npcGroupId": "npc_3016_Nya_g01",
+    "title": {
+      "id": "F806A0F216A14BBC",
+      "text": ""
+    }
+  },
+  "npc_3017_female01_g01": {
+    "dataKey": "npc_3017",
+    "faction": {
+      "id": "74195FECCDCDC3DD",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "322A072BA1CD5E0E",
+      "text": ""
+    },
+    "npcGroupId": "npc_3017_female01_g01",
+    "title": {
+      "id": "6616CD2E6C90D94D",
+      "text": ""
+    }
+  },
+  "npc_3018_female01_g01": {
+    "dataKey": "npc_3018",
+    "faction": {
+      "id": "A493B30547E2F6D7",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "B9B35709DA3B3066",
+      "text": ""
+    },
+    "npcGroupId": "npc_3018_female01_g01",
+    "title": {
+      "id": "BFA0E9F5A585E51D",
+      "text": ""
+    }
+  },
+  "npc_3019_female01_g01": {
+    "dataKey": "npc_3019",
+    "faction": {
+      "id": "4B0B5667B131D20D",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "8D88628A249D25BA",
+      "text": ""
+    },
+    "npcGroupId": "npc_3019_female01_g01",
+    "title": {
+      "id": "6F8F3AC4207FF248",
+      "text": ""
+    }
+  },
+  "npc_3020_female01_g01": {
+    "dataKey": "npc_3020",
+    "faction": {
+      "id": "D05F0037178157E7",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "1CBB49918D7167FA",
+      "text": ""
+    },
+    "npcGroupId": "npc_3020_female01_g01",
+    "title": {
+      "id": "A85F971F4F38FABD",
+      "text": ""
+    }
+  },
+  "npc_3021_female01_g01": {
+    "dataKey": "npc_3021",
+    "faction": {
+      "id": "FF153FD7E368DA1F",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "07F064E023A980B9",
+      "text": ""
+    },
+    "npcGroupId": "npc_3021_female01_g01",
+    "title": {
+      "id": "D572E028E5BA7BD3",
+      "text": ""
+    }
+  },
+  "npc_3022_female01_g01": {
+    "dataKey": "npc_3022",
+    "faction": {
+      "id": "654C23EE42966ABD",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "6AF48491354204DE",
+      "text": ""
+    },
+    "npcGroupId": "npc_3022_female01_g01",
+    "title": {
+      "id": "B86D6A37816A5565",
+      "text": ""
+    }
+  },
+  "npc_4006_lbmelee_g01": {
+    "dataKey": "npc_4006",
+    "faction": {
+      "id": "7C4E38D3F8F1FB37",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "E69A653AA34997FD",
+      "text": ""
+    },
+    "npcGroupId": "npc_4006_lbmelee_g01",
+    "title": {
+      "id": "657EE9E3CD2A81B6",
+      "text": ""
+    }
+  },
+  "npc_5004_perlica_quest": {
+    "dataKey": "npc_5004_phantp",
+    "faction": {
+      "id": "8DD8C782EDB249A8",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "6BC0DB533A8A3C54",
+      "text": ""
+    },
+    "npcGroupId": "npc_5004_perlica_quest",
+    "title": {
+      "id": "9B2843323DBA92A1",
+      "text": ""
+    }
+  },
+  "npc_9001_male02test_g01": {
+    "dataKey": "npc_9001_male02test",
+    "faction": {
+      "id": "083C260601C5EA1B",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "E14CFD11D974DD93",
+      "text": ""
+    },
+    "npcGroupId": "npc_9001_male02test_g01",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "npc_9006_shawna": {
+    "dataKey": "npc_9006",
+    "faction": {
+      "id": "8246F8087BA02C89",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": true,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "D3BD5D346261E891",
+      "text": ""
+    },
+    "npcGroupId": "npc_9006_shawna",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  },
+  "test_npc_101": {
+    "dataKey": "npc_0000_dummy",
+    "faction": {
+      "id": "FF2B39095B568E32",
+      "text": ""
+    },
+    "headIcon": "icon_default",
+    "headLabelIcon": "",
+    "managedByGroup": false,
+    "markId": "npc_test_1",
+    "name": {
+      "id": "7FEB2E25F5CBFFE9",
+      "text": ""
+    },
+    "npcGroupId": "test_npc_101",
+    "title": {
+      "id": "",
+      "text": ""
+    }
+  }
+}

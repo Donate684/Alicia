@@ -1,0 +1,114 @@
+{
+  "0": {
+    "category": 0,
+    "markInfoType": 0,
+    "name": {
+      "id": "D535464B18EA57D8",
+      "text": ""
+    }
+  },
+  "1": {
+    "category": 0,
+    "markInfoType": 1,
+    "name": {
+      "id": "A6DD2FF5E3E2D5DC",
+      "text": ""
+    }
+  },
+  "10": {
+    "category": 2,
+    "markInfoType": 10,
+    "name": {
+      "id": "D332ED97E8E66F0E",
+      "text": ""
+    }
+  },
+  "11": {
+    "category": 2,
+    "markInfoType": 11,
+    "name": {
+      "id": "179CE7BE11C82296",
+      "text": ""
+    }
+  },
+  "12": {
+    "category": 2,
+    "markInfoType": 12,
+    "name": {
+      "id": "F9792346FC1B6F78",
+      "text": ""
+    }
+  },
+  "13": {
+    "category": 2,
+    "markInfoType": 13,
+    "name": {
+      "id": "0E13B3AD260D0E97",
+      "text": ""
+    }
+  },
+  "2": {
+    "category": 0,
+    "markInfoType": 2,
+    "name": {
+      "id": "06C40166FAD4E997",
+      "text": ""
+    }
+  },
+  "3": {
+    "category": 0,
+    "markInfoType": 3,
+    "name": {
+      "id": "CEF57DE7FC8999F9",
+      "text": ""
+    }
+  },
+  "4": {
+    "category": 0,
+    "markInfoType": 4,
+    "name": {
+      "id": "8A80A2FAC5ADC22D",
+      "text": ""
+    }
+  },
+  "5": {
+    "category": 2,
+    "markInfoType": 5,
+    "name": {
+      "id": "FBF8674A36A8906B",
+      "text": ""
+    }
+  },
+  "6": {
+    "category": 1,
+    "markInfoType": 6,
+    "name": {
+      "id": "0548D9859F5AC01F",
+      "text": ""
+    }
+  },
+  "7": {
+    "category": 1,
+    "markInfoType": 7,
+    "name": {
+      "id": "842CA54218D436BB",
+      "text": ""
+    }
+  },
+  "8": {
+    "category": 1,
+    "markInfoType": 8,
+    "name": {
+      "id": "5538C3BF086B6543",
+      "text": ""
+    }
+  },
+  "9": {
+    "category": 1,
+    "markInfoType": 9,
+    "name": {
+      "id": "75ADE2FBFE1DD220",
+      "text": ""
+    }
+  }
+}

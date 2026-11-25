@@ -1,1745 +1,2262 @@
 {
+  "affixGettingTable": {},
+  "affixTable": {},
   "equipBasicTable": {
     "item_unit_t05_suit_01_body_01": {
-      "itemId": "item_unit_t05_suit_01_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "1F3EA2FA5EFEDFD3"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t05_suit_01_body_01",
+      "name": {
+        "id": "1F3EA2FA5EFEDFD3",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T0.5",
-      "enhanceFrom": ""
+      "tierId": "T0.5"
     },
     "item_unit_t05_suit_01_hand_01": {
-      "itemId": "item_unit_t05_suit_01_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "1511461003F509AA"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t05_suit_01_hand_01",
+      "name": {
+        "id": "1511461003F509AA",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T0.5",
-      "enhanceFrom": ""
+      "tierId": "T0.5"
     },
     "item_unit_t1_parts_body_01": {
-      "itemId": "item_unit_t1_parts_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "4D3990C2C518C889"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_parts_body_01",
+      "name": {
+        "id": "4D3990C2C518C889",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_parts_edc_01": {
-      "itemId": "item_unit_t1_parts_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E17592056CA84FEF"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_parts_edc_01",
+      "name": {
+        "id": "E17592056CA84FEF",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_parts_edc_02": {
-      "itemId": "item_unit_t1_parts_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "2822B7DEE650837A"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_parts_edc_02",
+      "name": {
+        "id": "2822B7DEE650837A",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_parts_hand_01": {
-      "itemId": "item_unit_t1_parts_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "A78948BBDF523544"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_parts_hand_01",
+      "name": {
+        "id": "A78948BBDF523544",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_suit_01_edc_01": {
-      "itemId": "item_unit_t1_suit_01_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "9CFA4427BDD6E9B4"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_suit_01_edc_01",
+      "name": {
+        "id": "9CFA4427BDD6E9B4",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_atkup_01",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_suit_01_hand_01": {
-      "itemId": "item_unit_t1_suit_01_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "08784568F5C89564"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_suit_01_hand_01",
+      "name": {
+        "id": "08784568F5C89564",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_atkup_01",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_suit_02_body_01": {
-      "itemId": "item_unit_t1_suit_02_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "F17B5FF00C4FEA9C"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_suit_02_body_01",
+      "name": {
+        "id": "F17B5FF00C4FEA9C",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_defup_01",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_suit_02_hand_01": {
-      "itemId": "item_unit_t1_suit_02_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "0FE65A4C1BB2FA9A"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_suit_02_hand_01",
+      "name": {
+        "id": "0FE65A4C1BB2FA9A",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_defup_01",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_suit_03_body_01": {
-      "itemId": "item_unit_t1_suit_03_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "A1932BEA1E402BE7"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_suit_03_body_01",
+      "name": {
+        "id": "A1932BEA1E402BE7",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_hpup_01",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_suit_03_edc_01": {
-      "itemId": "item_unit_t1_suit_03_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "1226BC33E5258F8E"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_suit_03_edc_01",
+      "name": {
+        "id": "1226BC33E5258F8E",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_hpup_01",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t1_suit_04_edc_01": {
-      "itemId": "item_unit_t1_suit_04_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "4CBB763E2D6EC7DF"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t1_suit_04_edc_01",
+      "name": {
+        "id": "4CBB763E2D6EC7DF",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_critmulti_01",
-      "tierId": "T1",
-      "enhanceFrom": ""
+      "tierId": "T1"
     },
     "item_unit_t2_parts_body_01": {
-      "itemId": "item_unit_t2_parts_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "6A8C039C049BC05D"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_parts_body_01",
+      "name": {
+        "id": "6A8C039C049BC05D",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_parts_edc_01": {
-      "itemId": "item_unit_t2_parts_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D54450EC565E5F1E"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_parts_edc_01",
+      "name": {
+        "id": "D54450EC565E5F1E",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_parts_hand_01": {
-      "itemId": "item_unit_t2_parts_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "DD1AEB7B409F8480"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_parts_hand_01",
+      "name": {
+        "id": "DD1AEB7B409F8480",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_01_body_01": {
-      "itemId": "item_unit_t2_suit_01_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "8375700094BB8E35"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_01_body_01",
+      "name": {
+        "id": "8375700094BB8E35",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_atkup_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_01_edc_01": {
-      "itemId": "item_unit_t2_suit_01_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "306233BE02174D11"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_01_edc_01",
+      "name": {
+        "id": "306233BE02174D11",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_atkup_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_02_edc_01": {
-      "itemId": "item_unit_t2_suit_02_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "B9FC37CEA3FA3A9F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_02_edc_01",
+      "name": {
+        "id": "B9FC37CEA3FA3A9F",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_defup_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_02_hand_01": {
-      "itemId": "item_unit_t2_suit_02_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "45D8BCCF4657C172"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_02_hand_01",
+      "name": {
+        "id": "45D8BCCF4657C172",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_defup_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_03_edc_01": {
-      "itemId": "item_unit_t2_suit_03_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D4FB2FEB1680496C"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_03_edc_01",
+      "name": {
+        "id": "D4FB2FEB1680496C",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_hpup_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_03_hand_01": {
-      "itemId": "item_unit_t2_suit_03_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "08E43B99D49F05BE"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_03_hand_01",
+      "name": {
+        "id": "08E43B99D49F05BE",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_hpup_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_04_body_01": {
-      "itemId": "item_unit_t2_suit_04_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "E713227319CAE0E0"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_04_body_01",
+      "name": {
+        "id": "E713227319CAE0E0",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_critmulti_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_04_hand_01": {
-      "itemId": "item_unit_t2_suit_04_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "F5CE83C63AC1CCE4"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_04_hand_01",
+      "name": {
+        "id": "F5CE83C63AC1CCE4",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_critmulti_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_05_edc_01": {
-      "itemId": "item_unit_t2_suit_05_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "97B0519674280F0F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_05_edc_01",
+      "name": {
+        "id": "97B0519674280F0F",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_cd_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_05_hand_01": {
-      "itemId": "item_unit_t2_suit_05_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "4B32DFB731EF3C45"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_05_hand_01",
+      "name": {
+        "id": "4B32DFB731EF3C45",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_cd_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_06_body_01": {
-      "itemId": "item_unit_t2_suit_06_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "2D349A34C9BBD392"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_06_body_01",
+      "name": {
+        "id": "2D349A34C9BBD392",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_06_edc_01": {
-      "itemId": "item_unit_t2_suit_06_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "B138C0F752D8F987"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_06_edc_01",
+      "name": {
+        "id": "B138C0F752D8F987",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t2_suit_07_edc_01": {
-      "itemId": "item_unit_t2_suit_07_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "AFF4262D71623F13"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t2_suit_07_edc_01",
+      "name": {
+        "id": "AFF4262D71623F13",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T2",
-      "enhanceFrom": ""
+      "tierId": "T2"
     },
     "item_unit_t3_parts_body_01": {
-      "itemId": "item_unit_t3_parts_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "6637C86C942AD8AB"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_parts_body_01",
+      "name": {
+        "id": "6637C86C942AD8AB",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_parts_body_02": {
-      "itemId": "item_unit_t3_parts_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "ACA4A0455D5D6F12"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_parts_body_02",
+      "name": {
+        "id": "ACA4A0455D5D6F12",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_parts_edc_01": {
-      "itemId": "item_unit_t3_parts_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E72CD8E1EF3A011B"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_parts_edc_01",
+      "name": {
+        "id": "E72CD8E1EF3A011B",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_parts_edc_02": {
-      "itemId": "item_unit_t3_parts_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "B6D5E9F3BEB36EA0"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_parts_edc_02",
+      "name": {
+        "id": "B6D5E9F3BEB36EA0",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_parts_hand_01": {
-      "itemId": "item_unit_t3_parts_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "7111A8A243BD17DB"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_parts_hand_01",
+      "name": {
+        "id": "7111A8A243BD17DB",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_parts_hand_02": {
-      "itemId": "item_unit_t3_parts_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "66B94A42EB077408"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_parts_hand_02",
+      "name": {
+        "id": "66B94A42EB077408",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_01_hand_01": {
-      "itemId": "item_unit_t3_suit_01_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "32E2FCC040500882"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_01_hand_01",
+      "name": {
+        "id": "32E2FCC040500882",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_atkup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_02_body_01": {
-      "itemId": "item_unit_t3_suit_02_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "B62FE0B91AB3AB5C"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_02_body_01",
+      "name": {
+        "id": "B62FE0B91AB3AB5C",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_defup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_03_body_01": {
-      "itemId": "item_unit_t3_suit_03_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "878F04DBB4679A06"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_03_body_01",
+      "name": {
+        "id": "878F04DBB4679A06",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_hpup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_04_edc_01": {
-      "itemId": "item_unit_t3_suit_04_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "390C2E28358B5AB5"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_04_edc_01",
+      "name": {
+        "id": "390C2E28358B5AB5",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_critmulti_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_04_hand_01": {
-      "itemId": "item_unit_t3_suit_04_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2E607B6F1CC58562"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_04_hand_01",
+      "name": {
+        "id": "2E607B6F1CC58562",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_critmulti_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_05_body_01": {
-      "itemId": "item_unit_t3_suit_05_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "F308467B2B4156BB"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_05_body_01",
+      "name": {
+        "id": "F308467B2B4156BB",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_cd_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_05_edc_01": {
-      "itemId": "item_unit_t3_suit_05_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "8D4247FD400BE8FD"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_05_edc_01",
+      "name": {
+        "id": "8D4247FD400BE8FD",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_cd_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_06_edc_01": {
-      "itemId": "item_unit_t3_suit_06_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D27B135D3D2A322F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_06_edc_01",
+      "name": {
+        "id": "D27B135D3D2A322F",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_06_hand_01": {
-      "itemId": "item_unit_t3_suit_06_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "E123358589FCBD5A"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_06_hand_01",
+      "name": {
+        "id": "E123358589FCBD5A",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_07_body_01": {
-      "itemId": "item_unit_t3_suit_07_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "93F9B5EBD616193D"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_07_body_01",
+      "name": {
+        "id": "93F9B5EBD616193D",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_07_hand_01": {
-      "itemId": "item_unit_t3_suit_07_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "4A9A10845FAF7367"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_07_hand_01",
+      "name": {
+        "id": "4A9A10845FAF7367",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_08_edc_01": {
-      "itemId": "item_unit_t3_suit_08_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "81BA8C606F3AEFC8"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_08_edc_01",
+      "name": {
+        "id": "81BA8C606F3AEFC8",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_pulseup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_08_hand_01": {
-      "itemId": "item_unit_t3_suit_08_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "1B10E444F641F6EA"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_08_hand_01",
+      "name": {
+        "id": "1B10E444F641F6EA",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_pulseup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_09_body_01": {
-      "itemId": "item_unit_t3_suit_09_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "143BA12CA917255E"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_09_body_01",
+      "name": {
+        "id": "143BA12CA917255E",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_fireup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_09_edc_01": {
-      "itemId": "item_unit_t3_suit_09_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "DC0DEF2A96DD3022"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_09_edc_01",
+      "name": {
+        "id": "DC0DEF2A96DD3022",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_fireup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_10_edc_01": {
-      "itemId": "item_unit_t3_suit_10_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "12780BF536DBE145"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_10_edc_01",
+      "name": {
+        "id": "12780BF536DBE145",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_crystup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t3_suit_10_edc_02": {
-      "itemId": "item_unit_t3_suit_10_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "2EFA1F93F3E4513F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t3_suit_10_edc_02",
+      "name": {
+        "id": "2EFA1F93F3E4513F",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_crystup_01",
-      "tierId": "T3",
-      "enhanceFrom": ""
+      "tierId": "T3"
     },
     "item_unit_t4_parts_body_01": {
-      "itemId": "item_unit_t4_parts_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "A74046DC4BA36B87"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_body_01",
+      "name": {
+        "id": "A74046DC4BA36B87",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_01_eh": {
-      "itemId": "item_unit_t4_parts_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "A74046DC4BA36B87"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_body_01",
+      "itemId": "item_unit_t4_parts_body_01",
+      "name": {
+        "id": "A74046DC4BA36B87",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_body_01"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_02": {
-      "itemId": "item_unit_t4_parts_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "C5E972F1C7AD72A3"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_body_02",
+      "name": {
+        "id": "C5E972F1C7AD72A3",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_02_eh": {
-      "itemId": "item_unit_t4_parts_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "C5E972F1C7AD72A3"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_body_02",
+      "itemId": "item_unit_t4_parts_body_02",
+      "name": {
+        "id": "C5E972F1C7AD72A3",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_body_02"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_03": {
-      "itemId": "item_unit_t4_parts_body_03",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "12B67411D7A82740"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_body_03",
+      "name": {
+        "id": "12B67411D7A82740",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_03_eh": {
-      "itemId": "item_unit_t4_parts_body_03",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "12B67411D7A82740"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_body_03",
+      "itemId": "item_unit_t4_parts_body_03",
+      "name": {
+        "id": "12B67411D7A82740",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_body_03"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_04": {
-      "itemId": "item_unit_t4_parts_body_04",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "BC3D17D405D3B758"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_body_04",
+      "name": {
+        "id": "BC3D17D405D3B758",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_04_eh": {
-      "itemId": "item_unit_t4_parts_body_04",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "BC3D17D405D3B758"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_body_04",
+      "itemId": "item_unit_t4_parts_body_04",
+      "name": {
+        "id": "BC3D17D405D3B758",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_body_04"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_01": {
-      "itemId": "item_unit_t4_parts_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "DF0CEEA712FCCFBE"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_edc_01",
+      "name": {
+        "id": "DF0CEEA712FCCFBE",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_01_eh": {
-      "itemId": "item_unit_t4_parts_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "DF0CEEA712FCCFBE"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_edc_01",
+      "itemId": "item_unit_t4_parts_edc_01",
+      "name": {
+        "id": "DF0CEEA712FCCFBE",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_02": {
-      "itemId": "item_unit_t4_parts_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "95EA87ABB98289D7"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_edc_02",
+      "name": {
+        "id": "95EA87ABB98289D7",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_02_eh": {
-      "itemId": "item_unit_t4_parts_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "95EA87ABB98289D7"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_edc_02",
+      "itemId": "item_unit_t4_parts_edc_02",
+      "name": {
+        "id": "95EA87ABB98289D7",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_edc_02"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_03": {
-      "itemId": "item_unit_t4_parts_edc_03",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "5944AB38E6B6FC91"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_edc_03",
+      "name": {
+        "id": "5944AB38E6B6FC91",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_03_eh": {
-      "itemId": "item_unit_t4_parts_edc_03",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "5944AB38E6B6FC91"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_edc_03",
+      "itemId": "item_unit_t4_parts_edc_03",
+      "name": {
+        "id": "5944AB38E6B6FC91",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_edc_03"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_04": {
-      "itemId": "item_unit_t4_parts_edc_04",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D46781548100629E"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_edc_04",
+      "name": {
+        "id": "D46781548100629E",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_04_eh": {
-      "itemId": "item_unit_t4_parts_edc_04",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D46781548100629E"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_edc_04",
+      "itemId": "item_unit_t4_parts_edc_04",
+      "name": {
+        "id": "D46781548100629E",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_edc_04"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_01": {
-      "itemId": "item_unit_t4_parts_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "62E9B926A49D5A49"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_hand_01",
+      "name": {
+        "id": "62E9B926A49D5A49",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_01_eh": {
-      "itemId": "item_unit_t4_parts_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "62E9B926A49D5A49"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_hand_01",
+      "itemId": "item_unit_t4_parts_hand_01",
+      "name": {
+        "id": "62E9B926A49D5A49",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_hand_01"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_02": {
-      "itemId": "item_unit_t4_parts_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "BFF2CA1A9F0725AB"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_hand_02",
+      "name": {
+        "id": "BFF2CA1A9F0725AB",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_02_eh": {
-      "itemId": "item_unit_t4_parts_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "BFF2CA1A9F0725AB"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_hand_02",
+      "itemId": "item_unit_t4_parts_hand_02",
+      "name": {
+        "id": "BFF2CA1A9F0725AB",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_hand_02"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_03": {
-      "itemId": "item_unit_t4_parts_hand_03",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2835DE5B21B69231"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_hand_03",
+      "name": {
+        "id": "2835DE5B21B69231",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_03_eh": {
-      "itemId": "item_unit_t4_parts_hand_03",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2835DE5B21B69231"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_hand_03",
+      "itemId": "item_unit_t4_parts_hand_03",
+      "name": {
+        "id": "2835DE5B21B69231",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_hand_03"
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_04": {
-      "itemId": "item_unit_t4_parts_hand_04",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2F98F6E579AD2AE8"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_parts_hand_04",
+      "name": {
+        "id": "2F98F6E579AD2AE8",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_04_eh": {
-      "itemId": "item_unit_t4_parts_hand_04",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2F98F6E579AD2AE8"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_parts_hand_04",
+      "itemId": "item_unit_t4_parts_hand_04",
+      "name": {
+        "id": "2F98F6E579AD2AE8",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_parts_hand_04"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_01_body_01": {
-      "itemId": "item_unit_t4_suit_01_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "A0DDC51E31EE2D82"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_01_body_01",
+      "name": {
+        "id": "A0DDC51E31EE2D82",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_atkup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_01_body_01_eh": {
-      "itemId": "item_unit_t4_suit_01_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "A0DDC51E31EE2D82"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_01_body_01",
+      "itemId": "item_unit_t4_suit_01_body_01",
+      "name": {
+        "id": "A0DDC51E31EE2D82",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_atkup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_01_body_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_01_edc_01": {
-      "itemId": "item_unit_t4_suit_01_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "9E4AF66B1210C39F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_01_edc_01",
+      "name": {
+        "id": "9E4AF66B1210C39F",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_atkup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_01_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_01_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "9E4AF66B1210C39F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_01_edc_01",
+      "itemId": "item_unit_t4_suit_01_edc_01",
+      "name": {
+        "id": "9E4AF66B1210C39F",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_atkup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_01_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_01_edc_02": {
-      "itemId": "item_unit_t4_suit_01_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "11449A9AC096A23F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_01_edc_02",
+      "name": {
+        "id": "11449A9AC096A23F",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_atkup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_01_edc_02_eh": {
-      "itemId": "item_unit_t4_suit_01_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "11449A9AC096A23F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_01_edc_02",
+      "itemId": "item_unit_t4_suit_01_edc_02",
+      "name": {
+        "id": "11449A9AC096A23F",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_atkup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_01_edc_02"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_02_edc_01": {
-      "itemId": "item_unit_t4_suit_02_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D56E93DE440E9810"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_02_edc_01",
+      "name": {
+        "id": "D56E93DE440E9810",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_defup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_02_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_02_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D56E93DE440E9810"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_02_edc_01",
+      "itemId": "item_unit_t4_suit_02_edc_01",
+      "name": {
+        "id": "D56E93DE440E9810",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_defup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_02_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_02_hand_01": {
-      "itemId": "item_unit_t4_suit_02_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "E4AC08D971866686"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_02_hand_01",
+      "name": {
+        "id": "E4AC08D971866686",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_defup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_02_hand_01_eh": {
-      "itemId": "item_unit_t4_suit_02_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "E4AC08D971866686"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_02_hand_01",
+      "itemId": "item_unit_t4_suit_02_hand_01",
+      "name": {
+        "id": "E4AC08D971866686",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_defup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_02_hand_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_03_edc_01": {
-      "itemId": "item_unit_t4_suit_03_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "F0846957C35E94A7"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_03_edc_01",
+      "name": {
+        "id": "F0846957C35E94A7",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_hpup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_03_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_03_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "F0846957C35E94A7"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_03_edc_01",
+      "itemId": "item_unit_t4_suit_03_edc_01",
+      "name": {
+        "id": "F0846957C35E94A7",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_hpup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_03_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_03_hand_01": {
-      "itemId": "item_unit_t4_suit_03_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "8A36940ECF96DC2D"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_03_hand_01",
+      "name": {
+        "id": "8A36940ECF96DC2D",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_hpup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_03_hand_01_eh": {
-      "itemId": "item_unit_t4_suit_03_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "8A36940ECF96DC2D"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_03_hand_01",
+      "itemId": "item_unit_t4_suit_03_hand_01",
+      "name": {
+        "id": "8A36940ECF96DC2D",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_hpup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_03_hand_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_04_body_01": {
-      "itemId": "item_unit_t4_suit_04_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "ECD1AB01E150BDE3"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_04_body_01",
+      "name": {
+        "id": "ECD1AB01E150BDE3",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_critmulti_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_04_body_01_eh": {
-      "itemId": "item_unit_t4_suit_04_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "ECD1AB01E150BDE3"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_04_body_01",
+      "itemId": "item_unit_t4_suit_04_body_01",
+      "name": {
+        "id": "ECD1AB01E150BDE3",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_critmulti_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_04_body_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_04_edc_01": {
-      "itemId": "item_unit_t4_suit_04_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "B70DE29E5F16216D"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_04_edc_01",
+      "name": {
+        "id": "B70DE29E5F16216D",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_critmulti_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_04_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_04_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "B70DE29E5F16216D"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_04_edc_01",
+      "itemId": "item_unit_t4_suit_04_edc_01",
+      "name": {
+        "id": "B70DE29E5F16216D",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_critmulti_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_04_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_body_01": {
-      "itemId": "item_unit_t4_suit_05_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "8D769456CF004985"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_05_body_01",
+      "name": {
+        "id": "8D769456CF004985",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_cd_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_body_01_eh": {
-      "itemId": "item_unit_t4_suit_05_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "8D769456CF004985"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_05_body_01",
+      "itemId": "item_unit_t4_suit_05_body_01",
+      "name": {
+        "id": "8D769456CF004985",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_cd_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_05_body_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_edc_01": {
-      "itemId": "item_unit_t4_suit_05_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "09340E1D1E8E2910"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_05_edc_01",
+      "name": {
+        "id": "09340E1D1E8E2910",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_cd_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_05_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "09340E1D1E8E2910"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_05_edc_01",
+      "itemId": "item_unit_t4_suit_05_edc_01",
+      "name": {
+        "id": "09340E1D1E8E2910",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_cd_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_05_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_edc_02": {
-      "itemId": "item_unit_t4_suit_05_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "7A7312E16580A23B"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_05_edc_02",
+      "name": {
+        "id": "7A7312E16580A23B",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_cd_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_edc_02_eh": {
-      "itemId": "item_unit_t4_suit_05_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "7A7312E16580A23B"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_05_edc_02",
+      "itemId": "item_unit_t4_suit_05_edc_02",
+      "name": {
+        "id": "7A7312E16580A23B",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_cd_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_05_edc_02"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_hand_01": {
-      "itemId": "item_unit_t4_suit_05_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "61FDC68D8BABDDE1"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_05_hand_01",
+      "name": {
+        "id": "61FDC68D8BABDDE1",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_cd_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_hand_01_eh": {
-      "itemId": "item_unit_t4_suit_05_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "61FDC68D8BABDDE1"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_05_hand_01",
+      "itemId": "item_unit_t4_suit_05_hand_01",
+      "name": {
+        "id": "61FDC68D8BABDDE1",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_cd_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_05_hand_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_body_01": {
-      "itemId": "item_unit_t4_suit_06_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "BEFB8B27CC0D3925"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_06_body_01",
+      "name": {
+        "id": "BEFB8B27CC0D3925",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_body_01_eh": {
-      "itemId": "item_unit_t4_suit_06_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "BEFB8B27CC0D3925"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_06_body_01",
+      "itemId": "item_unit_t4_suit_06_body_01",
+      "name": {
+        "id": "BEFB8B27CC0D3925",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_06_body_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_edc_01": {
-      "itemId": "item_unit_t4_suit_06_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E16222C6575DF55A"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_06_edc_01",
+      "name": {
+        "id": "E16222C6575DF55A",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_06_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E16222C6575DF55A"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_06_edc_01",
+      "itemId": "item_unit_t4_suit_06_edc_01",
+      "name": {
+        "id": "E16222C6575DF55A",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_06_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_edc_02": {
-      "itemId": "item_unit_t4_suit_06_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E1CF8C2C6F19BA32"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_06_edc_02",
+      "name": {
+        "id": "E1CF8C2C6F19BA32",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_edc_02_eh": {
-      "itemId": "item_unit_t4_suit_06_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E1CF8C2C6F19BA32"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_06_edc_02",
+      "itemId": "item_unit_t4_suit_06_edc_02",
+      "name": {
+        "id": "E1CF8C2C6F19BA32",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_06_edc_02"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_hand_01": {
-      "itemId": "item_unit_t4_suit_06_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "824E39FE3F89878C"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_06_hand_01",
+      "name": {
+        "id": "824E39FE3F89878C",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_hand_01_eh": {
-      "itemId": "item_unit_t4_suit_06_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "824E39FE3F89878C"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_06_hand_01",
+      "itemId": "item_unit_t4_suit_06_hand_01",
+      "name": {
+        "id": "824E39FE3F89878C",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_06_hand_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_body_01": {
-      "itemId": "item_unit_t4_suit_07_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "2E90FF48196B623D"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_07_body_01",
+      "name": {
+        "id": "2E90FF48196B623D",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_body_01_eh": {
-      "itemId": "item_unit_t4_suit_07_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "2E90FF48196B623D"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_07_body_01",
+      "itemId": "item_unit_t4_suit_07_body_01",
+      "name": {
+        "id": "2E90FF48196B623D",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_07_body_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_edc_01": {
-      "itemId": "item_unit_t4_suit_07_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "0F2CC00DC4D9A4CB"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_07_edc_01",
+      "name": {
+        "id": "0F2CC00DC4D9A4CB",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_07_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "0F2CC00DC4D9A4CB"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_07_edc_01",
+      "itemId": "item_unit_t4_suit_07_edc_01",
+      "name": {
+        "id": "0F2CC00DC4D9A4CB",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_07_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_edc_02": {
-      "itemId": "item_unit_t4_suit_07_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "F406FEDBC219C9F1"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_07_edc_02",
+      "name": {
+        "id": "F406FEDBC219C9F1",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_edc_02_eh": {
-      "itemId": "item_unit_t4_suit_07_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "F406FEDBC219C9F1"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_07_edc_02",
+      "itemId": "item_unit_t4_suit_07_edc_02",
+      "name": {
+        "id": "F406FEDBC219C9F1",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_07_edc_02"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_hand_01": {
-      "itemId": "item_unit_t4_suit_07_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2BC638E0F9537AC0"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_07_hand_01",
+      "name": {
+        "id": "2BC638E0F9537AC0",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_hand_01_eh": {
-      "itemId": "item_unit_t4_suit_07_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2BC638E0F9537AC0"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_07_hand_01",
+      "itemId": "item_unit_t4_suit_07_hand_01",
+      "name": {
+        "id": "2BC638E0F9537AC0",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_07_hand_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_body_01": {
-      "itemId": "item_unit_t4_suit_08_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "6A8BA69175923541"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_08_body_01",
+      "name": {
+        "id": "6A8BA69175923541",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_pulseup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_body_01_eh": {
-      "itemId": "item_unit_t4_suit_08_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "6A8BA69175923541"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_08_body_01",
+      "itemId": "item_unit_t4_suit_08_body_01",
+      "name": {
+        "id": "6A8BA69175923541",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_pulseup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_08_body_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_body_02": {
-      "itemId": "item_unit_t4_suit_08_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "7332F28F71BBDF01"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_08_body_02",
+      "name": {
+        "id": "7332F28F71BBDF01",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_pulseup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_body_02_eh": {
-      "itemId": "item_unit_t4_suit_08_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "7332F28F71BBDF01"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_08_body_02",
+      "itemId": "item_unit_t4_suit_08_body_02",
+      "name": {
+        "id": "7332F28F71BBDF01",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_pulseup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_08_body_02"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_edc_01": {
-      "itemId": "item_unit_t4_suit_08_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "5A29A3707E808F31"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_08_edc_01",
+      "name": {
+        "id": "5A29A3707E808F31",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_pulseup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_08_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "5A29A3707E808F31"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_08_edc_01",
+      "itemId": "item_unit_t4_suit_08_edc_01",
+      "name": {
+        "id": "5A29A3707E808F31",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_pulseup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_08_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_edc_02": {
-      "itemId": "item_unit_t4_suit_08_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "511F1CDA86B6D936"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_08_edc_02",
+      "name": {
+        "id": "511F1CDA86B6D936",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_pulseup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_edc_02_eh": {
-      "itemId": "item_unit_t4_suit_08_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "511F1CDA86B6D936"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_08_edc_02",
+      "itemId": "item_unit_t4_suit_08_edc_02",
+      "name": {
+        "id": "511F1CDA86B6D936",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_pulseup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_08_edc_02"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_edc_01": {
-      "itemId": "item_unit_t4_suit_09_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "8541D0C055A427F9"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_09_edc_01",
+      "name": {
+        "id": "8541D0C055A427F9",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_fireup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_09_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "8541D0C055A427F9"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_09_edc_01",
+      "itemId": "item_unit_t4_suit_09_edc_01",
+      "name": {
+        "id": "8541D0C055A427F9",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_fireup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_09_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_edc_02": {
-      "itemId": "item_unit_t4_suit_09_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "6BF825D3518A5720"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_09_edc_02",
+      "name": {
+        "id": "6BF825D3518A5720",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_fireup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_edc_02_eh": {
-      "itemId": "item_unit_t4_suit_09_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "6BF825D3518A5720"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_09_edc_02",
+      "itemId": "item_unit_t4_suit_09_edc_02",
+      "name": {
+        "id": "6BF825D3518A5720",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_fireup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_09_edc_02"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_hand_01": {
-      "itemId": "item_unit_t4_suit_09_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "F8C3893CAC911203"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_09_hand_01",
+      "name": {
+        "id": "F8C3893CAC911203",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_fireup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_hand_01_eh": {
-      "itemId": "item_unit_t4_suit_09_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "F8C3893CAC911203"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_09_hand_01",
+      "itemId": "item_unit_t4_suit_09_hand_01",
+      "name": {
+        "id": "F8C3893CAC911203",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_fireup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_09_hand_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_hand_02": {
-      "itemId": "item_unit_t4_suit_09_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "A3497304768B4E0F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_09_hand_02",
+      "name": {
+        "id": "A3497304768B4E0F",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_fireup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_hand_02_eh": {
-      "itemId": "item_unit_t4_suit_09_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "A3497304768B4E0F"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_09_hand_02",
+      "itemId": "item_unit_t4_suit_09_hand_02",
+      "name": {
+        "id": "A3497304768B4E0F",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_fireup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_09_hand_02"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_body_01": {
-      "itemId": "item_unit_t4_suit_10_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "00391D7A8B29EEE6"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_10_body_01",
+      "name": {
+        "id": "00391D7A8B29EEE6",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_body_01_eh": {
-      "itemId": "item_unit_t4_suit_10_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "00391D7A8B29EEE6"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_10_body_01",
+      "itemId": "item_unit_t4_suit_10_body_01",
+      "name": {
+        "id": "00391D7A8B29EEE6",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_10_body_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_body_02": {
-      "itemId": "item_unit_t4_suit_10_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "C2A051540D61C6A0"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_10_body_02",
+      "name": {
+        "id": "C2A051540D61C6A0",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_body_02_eh": {
-      "itemId": "item_unit_t4_suit_10_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "C2A051540D61C6A0"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_10_body_02",
+      "itemId": "item_unit_t4_suit_10_body_02",
+      "name": {
+        "id": "C2A051540D61C6A0",
+        "text": ""
+      },
+      "partType": 0,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_10_body_02"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_edc_01": {
-      "itemId": "item_unit_t4_suit_10_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "04C8A4B569D738DF"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_10_edc_01",
+      "name": {
+        "id": "04C8A4B569D738DF",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_edc_01_eh": {
-      "itemId": "item_unit_t4_suit_10_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "04C8A4B569D738DF"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_10_edc_01",
+      "itemId": "item_unit_t4_suit_10_edc_01",
+      "name": {
+        "id": "04C8A4B569D738DF",
+        "text": ""
+      },
+      "partType": 2,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_10_edc_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_hand_01": {
-      "itemId": "item_unit_t4_suit_10_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "B46C9CFF80639284"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_10_hand_01",
+      "name": {
+        "id": "B46C9CFF80639284",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_hand_01_eh": {
-      "itemId": "item_unit_t4_suit_10_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "B46C9CFF80639284"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_10_hand_01",
+      "itemId": "item_unit_t4_suit_10_hand_01",
+      "name": {
+        "id": "B46C9CFF80639284",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_10_hand_01"
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_hand_02": {
-      "itemId": "item_unit_t4_suit_10_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "D59C8562DB4705C5"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "",
+      "itemId": "item_unit_t4_suit_10_hand_02",
+      "name": {
+        "id": "D59C8562DB4705C5",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": ""
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_hand_02_eh": {
-      "itemId": "item_unit_t4_suit_10_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "D59C8562DB4705C5"
-      },
       "attachSlotNum": 0,
+      "enhanceFrom": "item_unit_t4_suit_10_hand_02",
+      "itemId": "item_unit_t4_suit_10_hand_02",
+      "name": {
+        "id": "D59C8562DB4705C5",
+        "text": ""
+      },
+      "partType": 1,
       "suitID": "suit_crystup_01",
-      "tierId": "T4",
-      "enhanceFrom": "item_unit_t4_suit_10_hand_02"
+      "tierId": "T4"
+    }
+  },
+  "equipSuitTable": {
+    "suit_atkup_01": {
+      "equipList": [
+        "item_unit_t1_suit_01_hand_01",
+        "item_unit_t1_suit_01_edc_01",
+        "item_unit_t2_suit_01_body_01",
+        "item_unit_t2_suit_01_edc_01",
+        "item_unit_t3_suit_01_hand_01",
+        "item_unit_t4_suit_01_body_01",
+        "item_unit_t4_suit_01_edc_01",
+        "item_unit_t4_suit_01_edc_02"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "A20EB3D0041604F5",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_atkup_01",
+          "skillLv": 1,
+          "suitID": "suit_atkup_01",
+          "suitIcon": "icon_suit_atkup",
+          "suitName": {
+            "id": "4E44E1C16455416D",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "2029111C8CD715D3",
+            "text": ""
+          },
+          "equipCnt": 3,
+          "skillID": "passive_equipsuit_atkup_01",
+          "skillLv": 2,
+          "suitID": "suit_atkup_01",
+          "suitIcon": "icon_suit_atkup",
+          "suitName": {
+            "id": "FD9026C4A4FC0BAC",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "suit_cd_01": {
+      "equipList": [
+        "item_unit_t2_suit_05_hand_01",
+        "item_unit_t2_suit_05_edc_01",
+        "item_unit_t3_suit_05_body_01",
+        "item_unit_t3_suit_05_edc_01",
+        "item_unit_t4_suit_05_hand_01",
+        "item_unit_t4_suit_05_body_01",
+        "item_unit_t4_suit_05_edc_01",
+        "item_unit_t4_suit_05_edc_02"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "3C7B50B00811F9E9",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_cd_01",
+          "skillLv": 1,
+          "suitID": "suit_cd_01",
+          "suitIcon": "icon_suit_critmulti",
+          "suitName": {
+            "id": "5217F03FA42B5861",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "0ADF2AB121804DF1",
+            "text": ""
+          },
+          "equipCnt": 3,
+          "skillID": "passive_equipsuit_cd_01",
+          "skillLv": 2,
+          "suitID": "suit_cd_01",
+          "suitIcon": "icon_suit_critmulti",
+          "suitName": {
+            "id": "BB1B9CD88263A197",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "4C629ECAB97921F9",
+            "text": ""
+          },
+          "equipCnt": 4,
+          "skillID": "passive_equipsuit_cd_01",
+          "skillLv": 3,
+          "suitID": "suit_cd_01",
+          "suitIcon": "icon_suit_critmulti",
+          "suitName": {
+            "id": "2FD19ABEE5380137",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "suit_critmulti_01": {
+      "equipList": [
+        "item_unit_t1_suit_04_edc_01",
+        "item_unit_t2_suit_04_hand_01",
+        "item_unit_t2_suit_04_body_01",
+        "item_unit_t3_suit_04_edc_01",
+        "item_unit_t3_suit_04_hand_01",
+        "item_unit_t4_suit_04_body_01",
+        "item_unit_t4_suit_04_edc_01"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "97525722E3286A77",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_critmulti_01",
+          "skillLv": 1,
+          "suitID": "suit_critmulti_01",
+          "suitIcon": "icon_suit_penup",
+          "suitName": {
+            "id": "0965538E6CA8B99C",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "8038306BFEA02219",
+            "text": ""
+          },
+          "equipCnt": 3,
+          "skillID": "passive_equipsuit_critmulti_01",
+          "skillLv": 2,
+          "suitID": "suit_critmulti_01",
+          "suitIcon": "icon_suit_penup",
+          "suitName": {
+            "id": "7A123C47D889FC94",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "E47B573AB7EF7566",
+            "text": ""
+          },
+          "equipCnt": 4,
+          "skillID": "passive_equipsuit_critmulti_01",
+          "skillLv": 3,
+          "suitID": "suit_critmulti_01",
+          "suitIcon": "icon_suit_penup",
+          "suitName": {
+            "id": "FE44991F79E800A2",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "suit_crystup_01": {
+      "equipList": [
+        "item_unit_t3_suit_10_edc_01",
+        "item_unit_t3_suit_10_edc_02",
+        "item_unit_t4_suit_10_hand_01",
+        "item_unit_t4_suit_10_hand_02",
+        "item_unit_t4_suit_10_body_01",
+        "item_unit_t4_suit_10_body_02",
+        "item_unit_t4_suit_10_edc_01"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "19DF5ECD794E57B4",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_crystup_01",
+          "skillLv": 1,
+          "suitID": "suit_crystup_01",
+          "suitIcon": "icon_suit_crystup",
+          "suitName": {
+            "id": "3FE79EAB4C0AB3A9",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "392765004F2A259C",
+            "text": ""
+          },
+          "equipCnt": 3,
+          "skillID": "passive_equipsuit_crystup_01",
+          "skillLv": 2,
+          "suitID": "suit_crystup_01",
+          "suitIcon": "icon_suit_crystup",
+          "suitName": {
+            "id": "CCFFB5F1FCF3A9BD",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "C9E5B11627A7BFE9",
+            "text": ""
+          },
+          "equipCnt": 4,
+          "skillID": "passive_equipsuit_crystup_01",
+          "skillLv": 3,
+          "suitID": "suit_crystup_01",
+          "suitIcon": "icon_suit_crystup",
+          "suitName": {
+            "id": "7D270C54B60122DD",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "suit_defup_01": {
+      "equipList": [
+        "item_unit_t1_suit_02_hand_01",
+        "item_unit_t1_suit_02_body_01",
+        "item_unit_t2_suit_02_edc_01",
+        "item_unit_t2_suit_02_hand_01",
+        "item_unit_t3_suit_02_body_01",
+        "item_unit_t4_suit_02_hand_01",
+        "item_unit_t4_suit_02_edc_01"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "44A7F7B5856D889C",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_defup_01",
+          "skillLv": 1,
+          "suitID": "suit_defup_01",
+          "suitIcon": "icon_suit_defup",
+          "suitName": {
+            "id": "DDECD1532AEED548",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "7534F2FDB60E9B8D",
+            "text": ""
+          },
+          "equipCnt": 3,
+          "skillID": "passive_equipsuit_defup_01",
+          "skillLv": 2,
+          "suitID": "suit_defup_01",
+          "suitIcon": "icon_suit_defup",
+          "suitName": {
+            "id": "C284D1CA198030C1",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "suit_fireup_01": {
+      "equipList": [
+        "item_unit_t3_suit_09_body_01",
+        "item_unit_t3_suit_09_edc_01",
+        "item_unit_t4_suit_09_hand_01",
+        "item_unit_t4_suit_09_hand_02",
+        "item_unit_t4_suit_09_edc_01",
+        "item_unit_t4_suit_09_edc_02"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "3D1F87661FEAB8DF",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_fireup_01",
+          "skillLv": 1,
+          "suitID": "suit_fireup_01",
+          "suitIcon": "icon_suit_fireup",
+          "suitName": {
+            "id": "0E101B1AFF034BCB",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "1266C416FA4A0E11",
+            "text": ""
+          },
+          "equipCnt": 3,
+          "skillID": "passive_equipsuit_fireup_01",
+          "skillLv": 2,
+          "suitID": "suit_fireup_01",
+          "suitIcon": "icon_suit_fireup",
+          "suitName": {
+            "id": "714822701A69963F",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "F67B5D22D4F5C133",
+            "text": ""
+          },
+          "equipCnt": 4,
+          "skillID": "passive_equipsuit_fireup_01",
+          "skillLv": 3,
+          "suitID": "suit_fireup_01",
+          "suitIcon": "icon_suit_fireup",
+          "suitName": {
+            "id": "DA95991FAD9A982F",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "suit_hpup_01": {
+      "equipList": [
+        "item_unit_t1_suit_03_body_01",
+        "item_unit_t1_suit_03_edc_01",
+        "item_unit_t2_suit_03_hand_01",
+        "item_unit_t2_suit_03_edc_01",
+        "item_unit_t3_suit_03_body_01",
+        "item_unit_t4_suit_03_hand_01",
+        "item_unit_t4_suit_03_edc_01"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "1ACDD4FED32A30D0",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_maxhpup_01",
+          "skillLv": 1,
+          "suitID": "suit_hpup_01",
+          "suitIcon": "icon_suit_hpup",
+          "suitName": {
+            "id": "7C1AE5D877C0CB00",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "1A6D47A7870F370C",
+            "text": ""
+          },
+          "equipCnt": 3,
+          "skillID": "passive_equipsuit_maxhpup_01",
+          "skillLv": 2,
+          "suitID": "suit_hpup_01",
+          "suitIcon": "icon_suit_hpup",
+          "suitName": {
+            "id": "01DC4CECC612ACB2",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "suit_knockdownup_01": {
+      "equipList": [
+        "item_unit_t2_suit_06_body_01",
+        "item_unit_t2_suit_06_edc_01",
+        "item_unit_t3_suit_06_hand_01",
+        "item_unit_t3_suit_06_edc_01",
+        "item_unit_t4_suit_06_hand_01",
+        "item_unit_t4_suit_06_body_01",
+        "item_unit_t4_suit_06_edc_01",
+        "item_unit_t4_suit_06_edc_02"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "DDF2CF01641A3308",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_knockdownup_01",
+          "skillLv": 1,
+          "suitID": "suit_knockdownup_01",
+          "suitIcon": "icon_suit_knockdownup",
+          "suitName": {
+            "id": "3000547D25969EEB",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "72FDFFB5726196F0",
+            "text": ""
+          },
+          "equipCnt": 3,
+          "skillID": "passive_equipsuit_knockdownup_01",
+          "skillLv": 2,
+          "suitID": "suit_knockdownup_01",
+          "suitIcon": "icon_suit_knockdownup",
+          "suitName": {
+            "id": "1B969FBE32E4FD24",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "23CCE1D303029A26",
+            "text": ""
+          },
+          "equipCnt": 4,
+          "skillID": "passive_equipsuit_knockdownup_01",
+          "skillLv": 3,
+          "suitID": "suit_knockdownup_01",
+          "suitIcon": "icon_suit_knockdownup",
+          "suitName": {
+            "id": "CF14353C02BCB877",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "suit_pulseup_01": {
+      "equipList": [
+        "item_unit_t3_suit_08_hand_01",
+        "item_unit_t3_suit_08_edc_01",
+        "item_unit_t4_suit_08_body_01",
+        "item_unit_t4_suit_08_body_02",
+        "item_unit_t4_suit_08_edc_01",
+        "item_unit_t4_suit_08_edc_02"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "2B2DAC0797DAFF4D",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_pulseup_01",
+          "skillLv": 1,
+          "suitID": "suit_pulseup_01",
+          "suitIcon": "icon_suit_pulseup",
+          "suitName": {
+            "id": "168B01C848D912F3",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "271CA13198FD4AA9",
+            "text": ""
+          },
+          "equipCnt": 3,
+          "skillID": "passive_equipsuit_pulseup_01",
+          "skillLv": 2,
+          "suitID": "suit_pulseup_01",
+          "suitIcon": "icon_suit_pulseup",
+          "suitName": {
+            "id": "6DDF719BA6F375C8",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "C0336AAD7287FC9B",
+            "text": ""
+          },
+          "equipCnt": 4,
+          "skillID": "passive_equipsuit_pulseup_01",
+          "skillLv": 3,
+          "suitID": "suit_pulseup_01",
+          "suitIcon": "icon_suit_pulseup",
+          "suitName": {
+            "id": "72AC969059C0463A",
+            "text": ""
+          }
+        }
+      ]
+    },
+    "suit_receivehealup_01": {
+      "equipList": [
+        "item_unit_t2_suit_07_edc_01",
+        "item_unit_t3_suit_07_hand_01",
+        "item_unit_t3_suit_07_body_01",
+        "item_unit_t4_suit_07_hand_01",
+        "item_unit_t4_suit_07_body_01",
+        "item_unit_t4_suit_07_edc_01",
+        "item_unit_t4_suit_07_edc_02"
+      ],
+      "list": [
+        {
+          "desc": {
+            "id": "0031EC76F2319367",
+            "text": ""
+          },
+          "equipCnt": 2,
+          "skillID": "passive_equipsuit_receivehealup_01",
+          "skillLv": 1,
+          "suitID": "suit_receivehealup_01",
+          "suitIcon": "icon_suit_receivehealup",
+          "suitName": {
+            "id": "959C2E7BEF8A136B",
+            "text": ""
+          }
+        },
+        {
+          "desc": {
+            "id": "D98369ECF158C9FE",
+            "text": ""
+          },
+          "equipCnt": 4,
+          "skillID": "passive_equipsuit_receivehealup_01",
+          "skillLv": 2,
+          "suitID": "suit_receivehealup_01",
+          "suitIcon": "icon_suit_receivehealup",
+          "suitName": {
+            "id": "EE10A82821756CBD",
+            "text": ""
+          }
+        }
+      ]
     }
   },
   "equipTable": {
     "item_unit_t05_suit_01_body_01": {
-      "itemId": "item_unit_t05_suit_01_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "1F3EA2FA5EFEDFD3"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T0.5",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -1752,18 +2269,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t05_suit_01_body_01",
+      "name": {
+        "id": "1F3EA2FA5EFEDFD3",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "",
+      "tierId": "T0.5"
     },
     "item_unit_t05_suit_01_hand_01": {
-      "itemId": "item_unit_t05_suit_01_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "1511461003F509AA"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T0.5",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -1776,18 +2293,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t05_suit_01_hand_01",
+      "name": {
+        "id": "1511461003F509AA",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "",
+      "tierId": "T0.5"
     },
     "item_unit_t1_parts_body_01": {
-      "itemId": "item_unit_t1_parts_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "4D3990C2C518C889"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -1800,18 +2317,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_parts_body_01",
+      "name": {
+        "id": "4D3990C2C518C889",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "",
+      "tierId": "T1"
     },
     "item_unit_t1_parts_edc_01": {
-      "itemId": "item_unit_t1_parts_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E17592056CA84FEF"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -1824,18 +2341,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_parts_edc_01",
+      "name": {
+        "id": "E17592056CA84FEF",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "",
+      "tierId": "T1"
     },
     "item_unit_t1_parts_edc_02": {
-      "itemId": "item_unit_t1_parts_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "2822B7DEE650837A"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 33,
@@ -1848,18 +2365,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_parts_edc_02",
+      "name": {
+        "id": "2822B7DEE650837A",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "",
+      "tierId": "T1"
     },
     "item_unit_t1_parts_hand_01": {
-      "itemId": "item_unit_t1_parts_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "A78948BBDF523544"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -1872,18 +2389,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_parts_hand_01",
+      "name": {
+        "id": "A78948BBDF523544",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "",
+      "tierId": "T1"
     },
     "item_unit_t1_suit_01_edc_01": {
-      "itemId": "item_unit_t1_suit_01_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "9CFA4427BDD6E9B4"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_atkup_01",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -1905,18 +2422,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_suit_01_edc_01",
+      "name": {
+        "id": "9CFA4427BDD6E9B4",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_atkup_01",
+      "tierId": "T1"
     },
     "item_unit_t1_suit_01_hand_01": {
-      "itemId": "item_unit_t1_suit_01_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "08784568F5C89564"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_atkup_01",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -1938,18 +2455,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_suit_01_hand_01",
+      "name": {
+        "id": "08784568F5C89564",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_atkup_01",
+      "tierId": "T1"
     },
     "item_unit_t1_suit_02_body_01": {
-      "itemId": "item_unit_t1_suit_02_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "F17B5FF00C4FEA9C"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_defup_01",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -1971,18 +2488,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_suit_02_body_01",
+      "name": {
+        "id": "F17B5FF00C4FEA9C",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_defup_01",
+      "tierId": "T1"
     },
     "item_unit_t1_suit_02_hand_01": {
-      "itemId": "item_unit_t1_suit_02_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "0FE65A4C1BB2FA9A"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_defup_01",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2004,18 +2521,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_suit_02_hand_01",
+      "name": {
+        "id": "0FE65A4C1BB2FA9A",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_defup_01",
+      "tierId": "T1"
     },
     "item_unit_t1_suit_03_body_01": {
-      "itemId": "item_unit_t1_suit_03_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "A1932BEA1E402BE7"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_hpup_01",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -2037,18 +2554,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_suit_03_body_01",
+      "name": {
+        "id": "A1932BEA1E402BE7",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_hpup_01",
+      "tierId": "T1"
     },
     "item_unit_t1_suit_03_edc_01": {
-      "itemId": "item_unit_t1_suit_03_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "1226BC33E5258F8E"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_hpup_01",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 33,
@@ -2070,18 +2587,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_suit_03_edc_01",
+      "name": {
+        "id": "1226BC33E5258F8E",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_hpup_01",
+      "tierId": "T1"
     },
     "item_unit_t1_suit_04_edc_01": {
-      "itemId": "item_unit_t1_suit_04_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "4CBB763E2D6EC7DF"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_critmulti_01",
-      "tierId": "T1",
       "attrModifiers": [
         {
           "attrType": 33,
@@ -2103,18 +2620,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t1_suit_04_edc_01",
+      "name": {
+        "id": "4CBB763E2D6EC7DF",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_critmulti_01",
+      "tierId": "T1"
     },
     "item_unit_t2_parts_body_01": {
-      "itemId": "item_unit_t2_parts_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "6A8C039C049BC05D"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -2136,18 +2653,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_parts_body_01",
+      "name": {
+        "id": "6A8C039C049BC05D",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "",
+      "tierId": "T2"
     },
     "item_unit_t2_parts_edc_01": {
-      "itemId": "item_unit_t2_parts_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D54450EC565E5F1E"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2169,18 +2686,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_parts_edc_01",
+      "name": {
+        "id": "D54450EC565E5F1E",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "",
+      "tierId": "T2"
     },
     "item_unit_t2_parts_hand_01": {
-      "itemId": "item_unit_t2_parts_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "DD1AEB7B409F8480"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2202,18 +2719,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_parts_hand_01",
+      "name": {
+        "id": "DD1AEB7B409F8480",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_01_body_01": {
-      "itemId": "item_unit_t2_suit_01_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "8375700094BB8E35"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_atkup_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -2235,18 +2752,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_01_body_01",
+      "name": {
+        "id": "8375700094BB8E35",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_atkup_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_01_edc_01": {
-      "itemId": "item_unit_t2_suit_01_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "306233BE02174D11"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_atkup_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -2268,18 +2785,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_01_edc_01",
+      "name": {
+        "id": "306233BE02174D11",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_atkup_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_02_edc_01": {
-      "itemId": "item_unit_t2_suit_02_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "B9FC37CEA3FA3A9F"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_defup_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2301,18 +2818,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_02_edc_01",
+      "name": {
+        "id": "B9FC37CEA3FA3A9F",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_defup_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_02_hand_01": {
-      "itemId": "item_unit_t2_suit_02_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "45D8BCCF4657C172"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_defup_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2334,18 +2851,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_02_hand_01",
+      "name": {
+        "id": "45D8BCCF4657C172",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_defup_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_03_edc_01": {
-      "itemId": "item_unit_t2_suit_03_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D4FB2FEB1680496C"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_hpup_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 33,
@@ -2367,18 +2884,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_03_edc_01",
+      "name": {
+        "id": "D4FB2FEB1680496C",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_hpup_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_03_hand_01": {
-      "itemId": "item_unit_t2_suit_03_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "08E43B99D49F05BE"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_hpup_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2400,18 +2917,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_03_hand_01",
+      "name": {
+        "id": "08E43B99D49F05BE",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_hpup_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_04_body_01": {
-      "itemId": "item_unit_t2_suit_04_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "E713227319CAE0E0"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_critmulti_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -2433,18 +2950,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_04_body_01",
+      "name": {
+        "id": "E713227319CAE0E0",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_critmulti_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_04_hand_01": {
-      "itemId": "item_unit_t2_suit_04_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "F5CE83C63AC1CCE4"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_critmulti_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2466,18 +2983,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_04_hand_01",
+      "name": {
+        "id": "F5CE83C63AC1CCE4",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_critmulti_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_05_edc_01": {
-      "itemId": "item_unit_t2_suit_05_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "97B0519674280F0F"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_cd_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -2499,18 +3016,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_05_edc_01",
+      "name": {
+        "id": "97B0519674280F0F",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_cd_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_05_hand_01": {
-      "itemId": "item_unit_t2_suit_05_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "4B32DFB731EF3C45"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_cd_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2532,18 +3049,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_05_hand_01",
+      "name": {
+        "id": "4B32DFB731EF3C45",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_cd_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_06_body_01": {
-      "itemId": "item_unit_t2_suit_06_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "2D349A34C9BBD392"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_knockdownup_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -2565,18 +3082,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_06_body_01",
+      "name": {
+        "id": "2D349A34C9BBD392",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_knockdownup_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_06_edc_01": {
-      "itemId": "item_unit_t2_suit_06_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "B138C0F752D8F987"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_knockdownup_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -2598,18 +3115,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_06_edc_01",
+      "name": {
+        "id": "B138C0F752D8F987",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_knockdownup_01",
+      "tierId": "T2"
     },
     "item_unit_t2_suit_07_edc_01": {
-      "itemId": "item_unit_t2_suit_07_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "AFF4262D71623F13"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_receivehealup_01",
-      "tierId": "T2",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -2631,18 +3148,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t2_suit_07_edc_01",
+      "name": {
+        "id": "AFF4262D71623F13",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_receivehealup_01",
+      "tierId": "T2"
     },
     "item_unit_t3_parts_body_01": {
-      "itemId": "item_unit_t3_parts_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "6637C86C942AD8AB"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -2664,18 +3181,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_parts_body_01",
+      "name": {
+        "id": "6637C86C942AD8AB",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "",
+      "tierId": "T3"
     },
     "item_unit_t3_parts_body_02": {
-      "itemId": "item_unit_t3_parts_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "ACA4A0455D5D6F12"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -2697,18 +3214,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_parts_body_02",
+      "name": {
+        "id": "ACA4A0455D5D6F12",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "",
+      "tierId": "T3"
     },
     "item_unit_t3_parts_edc_01": {
-      "itemId": "item_unit_t3_parts_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E72CD8E1EF3A011B"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 10,
@@ -2730,18 +3247,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_parts_edc_01",
+      "name": {
+        "id": "E72CD8E1EF3A011B",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "",
+      "tierId": "T3"
     },
     "item_unit_t3_parts_edc_02": {
-      "itemId": "item_unit_t3_parts_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "B6D5E9F3BEB36EA0"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 9,
@@ -2763,18 +3280,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_parts_edc_02",
+      "name": {
+        "id": "B6D5E9F3BEB36EA0",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "",
+      "tierId": "T3"
     },
     "item_unit_t3_parts_hand_01": {
-      "itemId": "item_unit_t3_parts_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "7111A8A243BD17DB"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2796,18 +3313,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_parts_hand_01",
+      "name": {
+        "id": "7111A8A243BD17DB",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "",
+      "tierId": "T3"
     },
     "item_unit_t3_parts_hand_02": {
-      "itemId": "item_unit_t3_parts_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "66B94A42EB077408"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2829,18 +3346,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_parts_hand_02",
+      "name": {
+        "id": "66B94A42EB077408",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_01_hand_01": {
-      "itemId": "item_unit_t3_suit_01_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "32E2FCC040500882"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_atkup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2862,18 +3379,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_01_hand_01",
+      "name": {
+        "id": "32E2FCC040500882",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_atkup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_02_body_01": {
-      "itemId": "item_unit_t3_suit_02_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "B62FE0B91AB3AB5C"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_defup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -2895,18 +3412,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_02_body_01",
+      "name": {
+        "id": "B62FE0B91AB3AB5C",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_defup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_03_body_01": {
-      "itemId": "item_unit_t3_suit_03_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "878F04DBB4679A06"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_hpup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -2928,18 +3445,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_03_body_01",
+      "name": {
+        "id": "878F04DBB4679A06",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_hpup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_04_edc_01": {
-      "itemId": "item_unit_t3_suit_04_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "390C2E28358B5AB5"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_critmulti_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 33,
@@ -2961,18 +3478,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_04_edc_01",
+      "name": {
+        "id": "390C2E28358B5AB5",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_critmulti_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_04_hand_01": {
-      "itemId": "item_unit_t3_suit_04_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2E607B6F1CC58562"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_critmulti_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -2994,18 +3511,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_04_hand_01",
+      "name": {
+        "id": "2E607B6F1CC58562",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_critmulti_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_05_body_01": {
-      "itemId": "item_unit_t3_suit_05_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "F308467B2B4156BB"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_cd_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -3027,18 +3544,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_05_body_01",
+      "name": {
+        "id": "F308467B2B4156BB",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_cd_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_05_edc_01": {
-      "itemId": "item_unit_t3_suit_05_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "8D4247FD400BE8FD"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_cd_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 9,
@@ -3060,18 +3577,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_05_edc_01",
+      "name": {
+        "id": "8D4247FD400BE8FD",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_cd_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_06_edc_01": {
-      "itemId": "item_unit_t3_suit_06_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D27B135D3D2A322F"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_knockdownup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 9,
@@ -3093,18 +3610,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_06_edc_01",
+      "name": {
+        "id": "D27B135D3D2A322F",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_knockdownup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_06_hand_01": {
-      "itemId": "item_unit_t3_suit_06_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "E123358589FCBD5A"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_knockdownup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -3126,18 +3643,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_06_hand_01",
+      "name": {
+        "id": "E123358589FCBD5A",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_knockdownup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_07_body_01": {
-      "itemId": "item_unit_t3_suit_07_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "93F9B5EBD616193D"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_receivehealup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -3159,18 +3676,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_07_body_01",
+      "name": {
+        "id": "93F9B5EBD616193D",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_receivehealup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_07_hand_01": {
-      "itemId": "item_unit_t3_suit_07_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "4A9A10845FAF7367"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_receivehealup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -3192,18 +3709,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_07_hand_01",
+      "name": {
+        "id": "4A9A10845FAF7367",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_receivehealup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_08_edc_01": {
-      "itemId": "item_unit_t3_suit_08_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "81BA8C606F3AEFC8"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_pulseup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -3225,18 +3742,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_08_edc_01",
+      "name": {
+        "id": "81BA8C606F3AEFC8",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_pulseup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_08_hand_01": {
-      "itemId": "item_unit_t3_suit_08_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "1B10E444F641F6EA"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_pulseup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -3258,18 +3775,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_08_hand_01",
+      "name": {
+        "id": "1B10E444F641F6EA",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_pulseup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_09_body_01": {
-      "itemId": "item_unit_t3_suit_09_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "143BA12CA917255E"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_fireup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -3291,18 +3808,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_09_body_01",
+      "name": {
+        "id": "143BA12CA917255E",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_fireup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_09_edc_01": {
-      "itemId": "item_unit_t3_suit_09_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "DC0DEF2A96DD3022"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_fireup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -3324,18 +3841,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_09_edc_01",
+      "name": {
+        "id": "DC0DEF2A96DD3022",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_fireup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_10_edc_01": {
-      "itemId": "item_unit_t3_suit_10_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "12780BF536DBE145"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_crystup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -3357,18 +3874,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_10_edc_01",
+      "name": {
+        "id": "12780BF536DBE145",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_crystup_01",
+      "tierId": "T3"
     },
     "item_unit_t3_suit_10_edc_02": {
-      "itemId": "item_unit_t3_suit_10_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "2EFA1F93F3E4513F"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_crystup_01",
-      "tierId": "T3",
       "attrModifiers": [
         {
           "attrType": 9,
@@ -3390,18 +3907,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t3_suit_10_edc_02",
+      "name": {
+        "id": "2EFA1F93F3E4513F",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_crystup_01",
+      "tierId": "T3"
     },
     "item_unit_t4_parts_body_01": {
-      "itemId": "item_unit_t4_parts_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "A74046DC4BA36B87"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -3423,18 +3940,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_body_01",
+      "name": {
+        "id": "A74046DC4BA36B87",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_02": {
-      "itemId": "item_unit_t4_parts_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "C5E972F1C7AD72A3"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -3456,18 +3973,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_body_02",
+      "name": {
+        "id": "C5E972F1C7AD72A3",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_03": {
-      "itemId": "item_unit_t4_parts_body_03",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "12B67411D7A82740"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -3489,18 +4006,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_body_03",
+      "name": {
+        "id": "12B67411D7A82740",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_body_04": {
-      "itemId": "item_unit_t4_parts_body_04",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "BC3D17D405D3B758"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -3522,18 +4039,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_body_04",
+      "name": {
+        "id": "BC3D17D405D3B758",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_01": {
-      "itemId": "item_unit_t4_parts_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "DF0CEEA712FCCFBE"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -3555,18 +4072,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_edc_01",
+      "name": {
+        "id": "DF0CEEA712FCCFBE",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_02": {
-      "itemId": "item_unit_t4_parts_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "95EA87ABB98289D7"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 33,
@@ -3588,18 +4105,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_edc_02",
+      "name": {
+        "id": "95EA87ABB98289D7",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_03": {
-      "itemId": "item_unit_t4_parts_edc_03",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "5944AB38E6B6FC91"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 10,
@@ -3621,18 +4138,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_edc_03",
+      "name": {
+        "id": "5944AB38E6B6FC91",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_edc_04": {
-      "itemId": "item_unit_t4_parts_edc_04",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D46781548100629E"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -3654,18 +4171,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_edc_04",
+      "name": {
+        "id": "D46781548100629E",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_01": {
-      "itemId": "item_unit_t4_parts_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "62E9B926A49D5A49"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -3687,18 +4204,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_hand_01",
+      "name": {
+        "id": "62E9B926A49D5A49",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_02": {
-      "itemId": "item_unit_t4_parts_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "BFF2CA1A9F0725AB"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -3720,18 +4237,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_hand_02",
+      "name": {
+        "id": "BFF2CA1A9F0725AB",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_03": {
-      "itemId": "item_unit_t4_parts_hand_03",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2835DE5B21B69231"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -3753,18 +4270,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_hand_03",
+      "name": {
+        "id": "2835DE5B21B69231",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_parts_hand_04": {
-      "itemId": "item_unit_t4_parts_hand_04",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2F98F6E579AD2AE8"
-      },
       "attachSlotNum": 0,
-      "suitID": "",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -3786,18 +4303,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_parts_hand_04",
+      "name": {
+        "id": "2F98F6E579AD2AE8",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_01_body_01": {
-      "itemId": "item_unit_t4_suit_01_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "A0DDC51E31EE2D82"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_atkup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -3819,18 +4336,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_01_body_01",
+      "name": {
+        "id": "A0DDC51E31EE2D82",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_atkup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_01_edc_01": {
-      "itemId": "item_unit_t4_suit_01_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "9E4AF66B1210C39F"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_atkup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 33,
@@ -3852,18 +4369,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_01_edc_01",
+      "name": {
+        "id": "9E4AF66B1210C39F",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_atkup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_01_edc_02": {
-      "itemId": "item_unit_t4_suit_01_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "11449A9AC096A23F"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_atkup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -3885,18 +4402,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_01_edc_02",
+      "name": {
+        "id": "11449A9AC096A23F",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_atkup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_02_edc_01": {
-      "itemId": "item_unit_t4_suit_02_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "D56E93DE440E9810"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_defup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -3918,18 +4435,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_02_edc_01",
+      "name": {
+        "id": "D56E93DE440E9810",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_defup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_02_hand_01": {
-      "itemId": "item_unit_t4_suit_02_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "E4AC08D971866686"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_defup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -3951,18 +4468,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_02_hand_01",
+      "name": {
+        "id": "E4AC08D971866686",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_defup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_03_edc_01": {
-      "itemId": "item_unit_t4_suit_03_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "F0846957C35E94A7"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_hpup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 10,
@@ -3984,18 +4501,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_03_edc_01",
+      "name": {
+        "id": "F0846957C35E94A7",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_hpup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_03_hand_01": {
-      "itemId": "item_unit_t4_suit_03_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "8A36940ECF96DC2D"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_hpup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4017,18 +4534,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_03_hand_01",
+      "name": {
+        "id": "8A36940ECF96DC2D",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_hpup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_04_body_01": {
-      "itemId": "item_unit_t4_suit_04_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "ECD1AB01E150BDE3"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_critmulti_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -4050,18 +4567,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_04_body_01",
+      "name": {
+        "id": "ECD1AB01E150BDE3",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_critmulti_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_04_edc_01": {
-      "itemId": "item_unit_t4_suit_04_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "B70DE29E5F16216D"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_critmulti_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 33,
@@ -4083,18 +4600,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_04_edc_01",
+      "name": {
+        "id": "B70DE29E5F16216D",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_critmulti_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_body_01": {
-      "itemId": "item_unit_t4_suit_05_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "8D769456CF004985"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_cd_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -4116,18 +4633,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_05_body_01",
+      "name": {
+        "id": "8D769456CF004985",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_cd_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_edc_01": {
-      "itemId": "item_unit_t4_suit_05_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "09340E1D1E8E2910"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_cd_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 2,
@@ -4149,18 +4666,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_05_edc_01",
+      "name": {
+        "id": "09340E1D1E8E2910",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_cd_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_edc_02": {
-      "itemId": "item_unit_t4_suit_05_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "7A7312E16580A23B"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_cd_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4182,18 +4699,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_05_edc_02",
+      "name": {
+        "id": "7A7312E16580A23B",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_cd_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_05_hand_01": {
-      "itemId": "item_unit_t4_suit_05_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "61FDC68D8BABDDE1"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_cd_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4215,18 +4732,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_05_hand_01",
+      "name": {
+        "id": "61FDC68D8BABDDE1",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_cd_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_body_01": {
-      "itemId": "item_unit_t4_suit_06_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "BEFB8B27CC0D3925"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -4248,18 +4765,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_06_body_01",
+      "name": {
+        "id": "BEFB8B27CC0D3925",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_knockdownup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_edc_01": {
-      "itemId": "item_unit_t4_suit_06_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E16222C6575DF55A"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -4281,18 +4798,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_06_edc_01",
+      "name": {
+        "id": "E16222C6575DF55A",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_knockdownup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_edc_02": {
-      "itemId": "item_unit_t4_suit_06_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "E1CF8C2C6F19BA32"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4314,18 +4831,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_06_edc_02",
+      "name": {
+        "id": "E1CF8C2C6F19BA32",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_knockdownup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_06_hand_01": {
-      "itemId": "item_unit_t4_suit_06_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "824E39FE3F89878C"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_knockdownup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4347,18 +4864,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_06_hand_01",
+      "name": {
+        "id": "824E39FE3F89878C",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_knockdownup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_body_01": {
-      "itemId": "item_unit_t4_suit_07_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "2E90FF48196B623D"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -4380,18 +4897,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_07_body_01",
+      "name": {
+        "id": "2E90FF48196B623D",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_receivehealup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_edc_01": {
-      "itemId": "item_unit_t4_suit_07_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "0F2CC00DC4D9A4CB"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 9,
@@ -4413,18 +4930,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_07_edc_01",
+      "name": {
+        "id": "0F2CC00DC4D9A4CB",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_receivehealup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_edc_02": {
-      "itemId": "item_unit_t4_suit_07_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "F406FEDBC219C9F1"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 33,
@@ -4446,18 +4963,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_07_edc_02",
+      "name": {
+        "id": "F406FEDBC219C9F1",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_receivehealup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_07_hand_01": {
-      "itemId": "item_unit_t4_suit_07_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "2BC638E0F9537AC0"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_receivehealup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4479,18 +4996,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_07_hand_01",
+      "name": {
+        "id": "2BC638E0F9537AC0",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_receivehealup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_body_01": {
-      "itemId": "item_unit_t4_suit_08_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "6A8BA69175923541"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_pulseup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -4512,18 +5029,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_08_body_01",
+      "name": {
+        "id": "6A8BA69175923541",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_pulseup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_body_02": {
-      "itemId": "item_unit_t4_suit_08_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "7332F28F71BBDF01"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_pulseup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -4545,18 +5062,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_08_body_02",
+      "name": {
+        "id": "7332F28F71BBDF01",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_pulseup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_edc_01": {
-      "itemId": "item_unit_t4_suit_08_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "5A29A3707E808F31"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_pulseup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4578,18 +5095,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_08_edc_01",
+      "name": {
+        "id": "5A29A3707E808F31",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_pulseup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_08_edc_02": {
-      "itemId": "item_unit_t4_suit_08_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "511F1CDA86B6D936"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_pulseup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 10,
@@ -4611,18 +5128,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_08_edc_02",
+      "name": {
+        "id": "511F1CDA86B6D936",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_pulseup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_edc_01": {
-      "itemId": "item_unit_t4_suit_09_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "8541D0C055A427F9"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_fireup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 9,
@@ -4644,18 +5161,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_09_edc_01",
+      "name": {
+        "id": "8541D0C055A427F9",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_fireup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_edc_02": {
-      "itemId": "item_unit_t4_suit_09_edc_02",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "6BF825D3518A5720"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_fireup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4677,18 +5194,18 @@
           "attrType": 1,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_09_edc_02",
+      "name": {
+        "id": "6BF825D3518A5720",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_fireup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_hand_01": {
-      "itemId": "item_unit_t4_suit_09_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "F8C3893CAC911203"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_fireup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4710,18 +5227,18 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_09_hand_01",
+      "name": {
+        "id": "F8C3893CAC911203",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_fireup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_09_hand_02": {
-      "itemId": "item_unit_t4_suit_09_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "A3497304768B4E0F"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_fireup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4743,18 +5260,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_09_hand_02",
+      "name": {
+        "id": "A3497304768B4E0F",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_fireup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_body_01": {
-      "itemId": "item_unit_t4_suit_10_body_01",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "00391D7A8B29EEE6"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_crystup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -4776,18 +5293,18 @@
           "attrType": 33,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_10_body_01",
+      "name": {
+        "id": "00391D7A8B29EEE6",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_crystup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_body_02": {
-      "itemId": "item_unit_t4_suit_10_body_02",
-      "partType": 0,
-      "name": {
-        "text": "",
-        "id": "C2A051540D61C6A0"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_crystup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 1,
@@ -4809,18 +5326,18 @@
           "attrType": 9,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_10_body_02",
+      "name": {
+        "id": "C2A051540D61C6A0",
+        "text": ""
+      },
+      "partType": 0,
+      "suitID": "suit_crystup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_edc_01": {
-      "itemId": "item_unit_t4_suit_10_edc_01",
-      "partType": 2,
-      "name": {
-        "text": "",
-        "id": "04C8A4B569D738DF"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_crystup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 10,
@@ -4842,18 +5359,18 @@
           "attrType": 3,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_10_edc_01",
+      "name": {
+        "id": "04C8A4B569D738DF",
+        "text": ""
+      },
+      "partType": 2,
+      "suitID": "suit_crystup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_hand_01": {
-      "itemId": "item_unit_t4_suit_10_hand_01",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "B46C9CFF80639284"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_crystup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4875,18 +5392,18 @@
           "attrType": 10,
           "ratios": []
         }
-      ]
+      ],
+      "itemId": "item_unit_t4_suit_10_hand_01",
+      "name": {
+        "id": "B46C9CFF80639284",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_crystup_01",
+      "tierId": "T4"
     },
     "item_unit_t4_suit_10_hand_02": {
-      "itemId": "item_unit_t4_suit_10_hand_02",
-      "partType": 1,
-      "name": {
-        "text": "",
-        "id": "D59C8562DB4705C5"
-      },
       "attachSlotNum": 0,
-      "suitID": "suit_crystup_01",
-      "tierId": "T4",
       "attrModifiers": [
         {
           "attrType": 3,
@@ -4908,559 +5425,42 @@
           "attrType": 2,
           "ratios": []
         }
-      ]
-    }
-  },
-  "affixTable": {},
-  "affixGettingTable": {},
-  "equipSuitTable": {
-    "suit_atkup_01": {
-      "list": [
-        {
-          "suitID": "suit_atkup_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "A20EB3D0041604F5"
-          },
-          "suitName": {
-            "text": "",
-            "id": "4E44E1C16455416D"
-          },
-          "skillID": "passive_equipsuit_atkup_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_atkup"
-        },
-        {
-          "suitID": "suit_atkup_01",
-          "equipCnt": 3,
-          "desc": {
-            "text": "",
-            "id": "2029111C8CD715D3"
-          },
-          "suitName": {
-            "text": "",
-            "id": "FD9026C4A4FC0BAC"
-          },
-          "skillID": "passive_equipsuit_atkup_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_atkup"
-        }
       ],
-      "equipList": [
-        "item_unit_t1_suit_01_hand_01",
-        "item_unit_t1_suit_01_edc_01",
-        "item_unit_t2_suit_01_body_01",
-        "item_unit_t2_suit_01_edc_01",
-        "item_unit_t3_suit_01_hand_01",
-        "item_unit_t4_suit_01_body_01",
-        "item_unit_t4_suit_01_edc_01",
-        "item_unit_t4_suit_01_edc_02"
-      ]
-    },
-    "suit_cd_01": {
-      "list": [
-        {
-          "suitID": "suit_cd_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "3C7B50B00811F9E9"
-          },
-          "suitName": {
-            "text": "",
-            "id": "5217F03FA42B5861"
-          },
-          "skillID": "passive_equipsuit_cd_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_critmulti"
-        },
-        {
-          "suitID": "suit_cd_01",
-          "equipCnt": 3,
-          "desc": {
-            "text": "",
-            "id": "0ADF2AB121804DF1"
-          },
-          "suitName": {
-            "text": "",
-            "id": "BB1B9CD88263A197"
-          },
-          "skillID": "passive_equipsuit_cd_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_critmulti"
-        },
-        {
-          "suitID": "suit_cd_01",
-          "equipCnt": 4,
-          "desc": {
-            "text": "",
-            "id": "4C629ECAB97921F9"
-          },
-          "suitName": {
-            "text": "",
-            "id": "2FD19ABEE5380137"
-          },
-          "skillID": "passive_equipsuit_cd_01",
-          "skillLv": 3,
-          "suitIcon": "icon_suit_critmulti"
-        }
-      ],
-      "equipList": [
-        "item_unit_t2_suit_05_hand_01",
-        "item_unit_t2_suit_05_edc_01",
-        "item_unit_t3_suit_05_body_01",
-        "item_unit_t3_suit_05_edc_01",
-        "item_unit_t4_suit_05_hand_01",
-        "item_unit_t4_suit_05_body_01",
-        "item_unit_t4_suit_05_edc_01",
-        "item_unit_t4_suit_05_edc_02"
-      ]
-    },
-    "suit_critmulti_01": {
-      "list": [
-        {
-          "suitID": "suit_critmulti_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "97525722E3286A77"
-          },
-          "suitName": {
-            "text": "",
-            "id": "0965538E6CA8B99C"
-          },
-          "skillID": "passive_equipsuit_critmulti_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_penup"
-        },
-        {
-          "suitID": "suit_critmulti_01",
-          "equipCnt": 3,
-          "desc": {
-            "text": "",
-            "id": "8038306BFEA02219"
-          },
-          "suitName": {
-            "text": "",
-            "id": "7A123C47D889FC94"
-          },
-          "skillID": "passive_equipsuit_critmulti_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_penup"
-        },
-        {
-          "suitID": "suit_critmulti_01",
-          "equipCnt": 4,
-          "desc": {
-            "text": "",
-            "id": "E47B573AB7EF7566"
-          },
-          "suitName": {
-            "text": "",
-            "id": "FE44991F79E800A2"
-          },
-          "skillID": "passive_equipsuit_critmulti_01",
-          "skillLv": 3,
-          "suitIcon": "icon_suit_penup"
-        }
-      ],
-      "equipList": [
-        "item_unit_t1_suit_04_edc_01",
-        "item_unit_t2_suit_04_hand_01",
-        "item_unit_t2_suit_04_body_01",
-        "item_unit_t3_suit_04_edc_01",
-        "item_unit_t3_suit_04_hand_01",
-        "item_unit_t4_suit_04_body_01",
-        "item_unit_t4_suit_04_edc_01"
-      ]
-    },
-    "suit_crystup_01": {
-      "list": [
-        {
-          "suitID": "suit_crystup_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "19DF5ECD794E57B4"
-          },
-          "suitName": {
-            "text": "",
-            "id": "3FE79EAB4C0AB3A9"
-          },
-          "skillID": "passive_equipsuit_crystup_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_crystup"
-        },
-        {
-          "suitID": "suit_crystup_01",
-          "equipCnt": 3,
-          "desc": {
-            "text": "",
-            "id": "392765004F2A259C"
-          },
-          "suitName": {
-            "text": "",
-            "id": "CCFFB5F1FCF3A9BD"
-          },
-          "skillID": "passive_equipsuit_crystup_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_crystup"
-        },
-        {
-          "suitID": "suit_crystup_01",
-          "equipCnt": 4,
-          "desc": {
-            "text": "",
-            "id": "C9E5B11627A7BFE9"
-          },
-          "suitName": {
-            "text": "",
-            "id": "7D270C54B60122DD"
-          },
-          "skillID": "passive_equipsuit_crystup_01",
-          "skillLv": 3,
-          "suitIcon": "icon_suit_crystup"
-        }
-      ],
-      "equipList": [
-        "item_unit_t3_suit_10_edc_01",
-        "item_unit_t3_suit_10_edc_02",
-        "item_unit_t4_suit_10_hand_01",
-        "item_unit_t4_suit_10_hand_02",
-        "item_unit_t4_suit_10_body_01",
-        "item_unit_t4_suit_10_body_02",
-        "item_unit_t4_suit_10_edc_01"
-      ]
-    },
-    "suit_defup_01": {
-      "list": [
-        {
-          "suitID": "suit_defup_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "44A7F7B5856D889C"
-          },
-          "suitName": {
-            "text": "",
-            "id": "DDECD1532AEED548"
-          },
-          "skillID": "passive_equipsuit_defup_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_defup"
-        },
-        {
-          "suitID": "suit_defup_01",
-          "equipCnt": 3,
-          "desc": {
-            "text": "",
-            "id": "7534F2FDB60E9B8D"
-          },
-          "suitName": {
-            "text": "",
-            "id": "C284D1CA198030C1"
-          },
-          "skillID": "passive_equipsuit_defup_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_defup"
-        }
-      ],
-      "equipList": [
-        "item_unit_t1_suit_02_hand_01",
-        "item_unit_t1_suit_02_body_01",
-        "item_unit_t2_suit_02_edc_01",
-        "item_unit_t2_suit_02_hand_01",
-        "item_unit_t3_suit_02_body_01",
-        "item_unit_t4_suit_02_hand_01",
-        "item_unit_t4_suit_02_edc_01"
-      ]
-    },
-    "suit_fireup_01": {
-      "list": [
-        {
-          "suitID": "suit_fireup_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "3D1F87661FEAB8DF"
-          },
-          "suitName": {
-            "text": "",
-            "id": "0E101B1AFF034BCB"
-          },
-          "skillID": "passive_equipsuit_fireup_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_fireup"
-        },
-        {
-          "suitID": "suit_fireup_01",
-          "equipCnt": 3,
-          "desc": {
-            "text": "",
-            "id": "1266C416FA4A0E11"
-          },
-          "suitName": {
-            "text": "",
-            "id": "714822701A69963F"
-          },
-          "skillID": "passive_equipsuit_fireup_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_fireup"
-        },
-        {
-          "suitID": "suit_fireup_01",
-          "equipCnt": 4,
-          "desc": {
-            "text": "",
-            "id": "F67B5D22D4F5C133"
-          },
-          "suitName": {
-            "text": "",
-            "id": "DA95991FAD9A982F"
-          },
-          "skillID": "passive_equipsuit_fireup_01",
-          "skillLv": 3,
-          "suitIcon": "icon_suit_fireup"
-        }
-      ],
-      "equipList": [
-        "item_unit_t3_suit_09_body_01",
-        "item_unit_t3_suit_09_edc_01",
-        "item_unit_t4_suit_09_hand_01",
-        "item_unit_t4_suit_09_hand_02",
-        "item_unit_t4_suit_09_edc_01",
-        "item_unit_t4_suit_09_edc_02"
-      ]
-    },
-    "suit_hpup_01": {
-      "list": [
-        {
-          "suitID": "suit_hpup_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "1ACDD4FED32A30D0"
-          },
-          "suitName": {
-            "text": "",
-            "id": "7C1AE5D877C0CB00"
-          },
-          "skillID": "passive_equipsuit_maxhpup_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_hpup"
-        },
-        {
-          "suitID": "suit_hpup_01",
-          "equipCnt": 3,
-          "desc": {
-            "text": "",
-            "id": "1A6D47A7870F370C"
-          },
-          "suitName": {
-            "text": "",
-            "id": "01DC4CECC612ACB2"
-          },
-          "skillID": "passive_equipsuit_maxhpup_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_hpup"
-        }
-      ],
-      "equipList": [
-        "item_unit_t1_suit_03_body_01",
-        "item_unit_t1_suit_03_edc_01",
-        "item_unit_t2_suit_03_hand_01",
-        "item_unit_t2_suit_03_edc_01",
-        "item_unit_t3_suit_03_body_01",
-        "item_unit_t4_suit_03_hand_01",
-        "item_unit_t4_suit_03_edc_01"
-      ]
-    },
-    "suit_knockdownup_01": {
-      "list": [
-        {
-          "suitID": "suit_knockdownup_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "DDF2CF01641A3308"
-          },
-          "suitName": {
-            "text": "",
-            "id": "3000547D25969EEB"
-          },
-          "skillID": "passive_equipsuit_knockdownup_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_knockdownup"
-        },
-        {
-          "suitID": "suit_knockdownup_01",
-          "equipCnt": 3,
-          "desc": {
-            "text": "",
-            "id": "72FDFFB5726196F0"
-          },
-          "suitName": {
-            "text": "",
-            "id": "1B969FBE32E4FD24"
-          },
-          "skillID": "passive_equipsuit_knockdownup_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_knockdownup"
-        },
-        {
-          "suitID": "suit_knockdownup_01",
-          "equipCnt": 4,
-          "desc": {
-            "text": "",
-            "id": "23CCE1D303029A26"
-          },
-          "suitName": {
-            "text": "",
-            "id": "CF14353C02BCB877"
-          },
-          "skillID": "passive_equipsuit_knockdownup_01",
-          "skillLv": 3,
-          "suitIcon": "icon_suit_knockdownup"
-        }
-      ],
-      "equipList": [
-        "item_unit_t2_suit_06_body_01",
-        "item_unit_t2_suit_06_edc_01",
-        "item_unit_t3_suit_06_hand_01",
-        "item_unit_t3_suit_06_edc_01",
-        "item_unit_t4_suit_06_hand_01",
-        "item_unit_t4_suit_06_body_01",
-        "item_unit_t4_suit_06_edc_01",
-        "item_unit_t4_suit_06_edc_02"
-      ]
-    },
-    "suit_pulseup_01": {
-      "list": [
-        {
-          "suitID": "suit_pulseup_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "2B2DAC0797DAFF4D"
-          },
-          "suitName": {
-            "text": "",
-            "id": "168B01C848D912F3"
-          },
-          "skillID": "passive_equipsuit_pulseup_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_pulseup"
-        },
-        {
-          "suitID": "suit_pulseup_01",
-          "equipCnt": 3,
-          "desc": {
-            "text": "",
-            "id": "271CA13198FD4AA9"
-          },
-          "suitName": {
-            "text": "",
-            "id": "6DDF719BA6F375C8"
-          },
-          "skillID": "passive_equipsuit_pulseup_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_pulseup"
-        },
-        {
-          "suitID": "suit_pulseup_01",
-          "equipCnt": 4,
-          "desc": {
-            "text": "",
-            "id": "C0336AAD7287FC9B"
-          },
-          "suitName": {
-            "text": "",
-            "id": "72AC969059C0463A"
-          },
-          "skillID": "passive_equipsuit_pulseup_01",
-          "skillLv": 3,
-          "suitIcon": "icon_suit_pulseup"
-        }
-      ],
-      "equipList": [
-        "item_unit_t3_suit_08_hand_01",
-        "item_unit_t3_suit_08_edc_01",
-        "item_unit_t4_suit_08_body_01",
-        "item_unit_t4_suit_08_body_02",
-        "item_unit_t4_suit_08_edc_01",
-        "item_unit_t4_suit_08_edc_02"
-      ]
-    },
-    "suit_receivehealup_01": {
-      "list": [
-        {
-          "suitID": "suit_receivehealup_01",
-          "equipCnt": 2,
-          "desc": {
-            "text": "",
-            "id": "0031EC76F2319367"
-          },
-          "suitName": {
-            "text": "",
-            "id": "959C2E7BEF8A136B"
-          },
-          "skillID": "passive_equipsuit_receivehealup_01",
-          "skillLv": 1,
-          "suitIcon": "icon_suit_receivehealup"
-        },
-        {
-          "suitID": "suit_receivehealup_01",
-          "equipCnt": 4,
-          "desc": {
-            "text": "",
-            "id": "D98369ECF158C9FE"
-          },
-          "suitName": {
-            "text": "",
-            "id": "EE10A82821756CBD"
-          },
-          "skillID": "passive_equipsuit_receivehealup_01",
-          "skillLv": 2,
-          "suitIcon": "icon_suit_receivehealup"
-        }
-      ],
-      "equipList": [
-        "item_unit_t2_suit_07_edc_01",
-        "item_unit_t3_suit_07_hand_01",
-        "item_unit_t3_suit_07_body_01",
-        "item_unit_t4_suit_07_hand_01",
-        "item_unit_t4_suit_07_body_01",
-        "item_unit_t4_suit_07_edc_01",
-        "item_unit_t4_suit_07_edc_02"
-      ]
+      "itemId": "item_unit_t4_suit_10_hand_02",
+      "name": {
+        "id": "D59C8562DB4705C5",
+        "text": ""
+      },
+      "partType": 1,
+      "suitID": "suit_crystup_01",
+      "tierId": "T4"
     }
   },
   "equipTierTable": {
     "T0.5": {
-      "tierID": "T0.5",
+      "minWearLv": 1,
       "tierDesc": "T0.5",
-      "minWearLv": 1
+      "tierID": "T0.5"
     },
     "T1": {
-      "tierID": "T1",
+      "minWearLv": 10,
       "tierDesc": "T1",
-      "minWearLv": 10
+      "tierID": "T1"
     },
     "T2": {
-      "tierID": "T2",
+      "minWearLv": 20,
       "tierDesc": "T2",
-      "minWearLv": 20
+      "tierID": "T2"
     },
     "T3": {
-      "tierID": "T3",
+      "minWearLv": 30,
       "tierDesc": "T3",
-      "minWearLv": 30
+      "tierID": "T3"
     },
     "T4": {
-      "tierID": "T4",
+      "minWearLv": 40,
       "tierDesc": "T4",
-      "minWearLv": 40
+      "tierID": "T4"
     }
   }
 }

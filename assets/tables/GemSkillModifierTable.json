@@ -1,0 +1,1479 @@
+{
+  "skill_gem_airtech_up": {
+    "list": [
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.3799999952316284,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_01",
+        "oldSkillId": "wpn_passive_airtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.46000000834465027,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_01",
+        "oldSkillId": "wpn_passive_airtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.5400000214576721,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_01",
+        "oldSkillId": "wpn_passive_airtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.6200000047683716,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_01",
+        "oldSkillId": "wpn_passive_airtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_01",
+        "oldSkillId": "wpn_passive_airtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.3799999952316284,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_02",
+        "oldSkillId": "wpn_passive_airtech_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.46000000834465027,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_02",
+        "oldSkillId": "wpn_passive_airtech_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.5400000214576721,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_02",
+        "oldSkillId": "wpn_passive_airtech_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.6200000047683716,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_02",
+        "oldSkillId": "wpn_passive_airtech_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_airtech_up",
+        "newSkillId": "wpn_passive_airtech_02",
+        "oldSkillId": "wpn_passive_airtech_02"
+      }
+    ]
+  },
+  "skill_gem_critpoise": {
+    "list": [
+      {
+        "blackboard": [],
+        "level": 1,
+        "modifierId": "skill_gem_critpoise",
+        "newSkillId": "wpn_passive_critpoise_02",
+        "oldSkillId": "wpn_passive_critpoise_01"
+      }
+    ]
+  },
+  "skill_gem_crystgrasp_damup": {
+    "list": [
+      {
+        "blackboard": [
+          {
+            "key": "cryst_dmg_up",
+            "value": 0.10999999940395355,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_crystgrasp_damup",
+        "newSkillId": "wpn_passive_crystgrasp_01",
+        "oldSkillId": "wpn_passive_crystgrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cryst_dmg_up",
+            "value": 0.14000000059604645,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_crystgrasp_damup",
+        "newSkillId": "wpn_passive_crystgrasp_01",
+        "oldSkillId": "wpn_passive_crystgrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cryst_dmg_up",
+            "value": 0.1599999964237213,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_crystgrasp_damup",
+        "newSkillId": "wpn_passive_crystgrasp_01",
+        "oldSkillId": "wpn_passive_crystgrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cryst_dmg_up",
+            "value": 0.18000000715255737,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_crystgrasp_damup",
+        "newSkillId": "wpn_passive_crystgrasp_01",
+        "oldSkillId": "wpn_passive_crystgrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cryst_dmg_up",
+            "value": 0.20000000298023224,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_crystgrasp_damup",
+        "newSkillId": "wpn_passive_crystgrasp_01",
+        "oldSkillId": "wpn_passive_crystgrasp_01"
+      }
+    ]
+  },
+  "skill_gem_decisiveness_up": {
+    "list": [
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.20000000298023224,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_01",
+        "oldSkillId": "wpn_passive_decisiveness_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.25,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_01",
+        "oldSkillId": "wpn_passive_decisiveness_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.30000001192092896,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_01",
+        "oldSkillId": "wpn_passive_decisiveness_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.3499999940395355,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_01",
+        "oldSkillId": "wpn_passive_decisiveness_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.5,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_01",
+        "oldSkillId": "wpn_passive_decisiveness_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.20000000298023224,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_02",
+        "oldSkillId": "wpn_passive_decisiveness_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.25,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_02",
+        "oldSkillId": "wpn_passive_decisiveness_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.30000001192092896,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_02",
+        "oldSkillId": "wpn_passive_decisiveness_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.3499999940395355,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_02",
+        "oldSkillId": "wpn_passive_decisiveness_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "output_dam",
+            "value": 0.5,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_decisiveness_up",
+        "newSkillId": "wpn_passive_decisiveness_02",
+        "oldSkillId": "wpn_passive_decisiveness_02"
+      }
+    ]
+  },
+  "skill_gem_firegrasp_damup": {
+    "list": [
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.10999999940395355,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_01",
+        "oldSkillId": "wpn_passive_firegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.14000000059604645,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_01",
+        "oldSkillId": "wpn_passive_firegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.1599999964237213,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_01",
+        "oldSkillId": "wpn_passive_firegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.18000000715255737,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_01",
+        "oldSkillId": "wpn_passive_firegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.20000000298023224,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_01",
+        "oldSkillId": "wpn_passive_firegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.10999999940395355,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_pulsegrasp_03",
+        "oldSkillId": "wpn_passive_pulsegrasp_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.14000000059604645,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_pulsegrasp_03",
+        "oldSkillId": "wpn_passive_pulsegrasp_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.1599999964237213,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_pulsegrasp_03",
+        "oldSkillId": "wpn_passive_pulsegrasp_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.18000000715255737,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_pulsegrasp_03",
+        "oldSkillId": "wpn_passive_pulsegrasp_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fire_dmg_up",
+            "value": 0.20000000298023224,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_firegrasp_damup",
+        "newSkillId": "wpn_passive_pulsegrasp_03",
+        "oldSkillId": "wpn_passive_pulsegrasp_03"
+      }
+    ]
+  },
+  "skill_gem_groundtech_up": {
+    "list": [
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.3799999952316284,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_01",
+        "oldSkillId": "wpn_passive_groundtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.46000000834465027,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_01",
+        "oldSkillId": "wpn_passive_groundtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.5400000214576721,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_01",
+        "oldSkillId": "wpn_passive_groundtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.6200000047683716,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_01",
+        "oldSkillId": "wpn_passive_groundtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_01",
+        "oldSkillId": "wpn_passive_groundtech_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.3799999952316284,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_02",
+        "oldSkillId": "wpn_passive_groundtech_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.46000000834465027,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_02",
+        "oldSkillId": "wpn_passive_groundtech_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.5400000214576721,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_02",
+        "oldSkillId": "wpn_passive_groundtech_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.6200000047683716,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_02",
+        "oldSkillId": "wpn_passive_groundtech_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_02",
+        "oldSkillId": "wpn_passive_groundtech_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.3799999952316284,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_03",
+        "oldSkillId": "wpn_passive_groundtech_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.46000000834465027,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_03",
+        "oldSkillId": "wpn_passive_groundtech_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.5400000214576721,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_03",
+        "oldSkillId": "wpn_passive_groundtech_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.6200000047683716,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_03",
+        "oldSkillId": "wpn_passive_groundtech_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "dam_up",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_groundtech_up",
+        "newSkillId": "wpn_passive_groundtech_03",
+        "oldSkillId": "wpn_passive_groundtech_03"
+      }
+    ]
+  },
+  "skill_gem_potential_up": {
+    "list": [
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.550000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_01",
+        "oldSkillId": "wpn_passive_potential_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6000000238418579,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_01",
+        "oldSkillId": "wpn_passive_potential_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6499999761581421,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_01",
+        "oldSkillId": "wpn_passive_potential_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_01",
+        "oldSkillId": "wpn_passive_potential_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.800000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_01",
+        "oldSkillId": "wpn_passive_potential_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.550000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_02",
+        "oldSkillId": "wpn_passive_potential_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6000000238418579,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_02",
+        "oldSkillId": "wpn_passive_potential_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6499999761581421,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_02",
+        "oldSkillId": "wpn_passive_potential_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_02",
+        "oldSkillId": "wpn_passive_potential_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.800000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_02",
+        "oldSkillId": "wpn_passive_potential_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.550000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_03",
+        "oldSkillId": "wpn_passive_potential_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6000000238418579,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_03",
+        "oldSkillId": "wpn_passive_potential_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6499999761581421,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_03",
+        "oldSkillId": "wpn_passive_potential_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_03",
+        "oldSkillId": "wpn_passive_potential_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.800000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_03",
+        "oldSkillId": "wpn_passive_potential_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.550000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_04",
+        "oldSkillId": "wpn_passive_potential_04"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6000000238418579,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_04",
+        "oldSkillId": "wpn_passive_potential_04"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6499999761581421,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_04",
+        "oldSkillId": "wpn_passive_potential_04"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_04",
+        "oldSkillId": "wpn_passive_potential_04"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.800000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_04",
+        "oldSkillId": "wpn_passive_potential_04"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.550000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_05",
+        "oldSkillId": "wpn_passive_potential_05"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6000000238418579,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_05",
+        "oldSkillId": "wpn_passive_potential_05"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.6499999761581421,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_05",
+        "oldSkillId": "wpn_passive_potential_05"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_05",
+        "oldSkillId": "wpn_passive_potential_05"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "triggerhp",
+            "value": 0.800000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_potential_up",
+        "newSkillId": "wpn_passive_potential_05",
+        "oldSkillId": "wpn_passive_potential_05"
+      }
+    ]
+  },
+  "skill_gem_pulsegrasp_damup": {
+    "list": [
+      {
+        "blackboard": [
+          {
+            "key": "pulse_dmg_up",
+            "value": 0.10999999940395355,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_pulsegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_02",
+        "oldSkillId": "wpn_passive_firegrasp_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "pulse_dmg_up",
+            "value": 0.14000000059604645,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_pulsegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_02",
+        "oldSkillId": "wpn_passive_firegrasp_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "pulse_dmg_up",
+            "value": 0.1599999964237213,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_pulsegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_02",
+        "oldSkillId": "wpn_passive_firegrasp_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "pulse_dmg_up",
+            "value": 0.18000000715255737,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_pulsegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_02",
+        "oldSkillId": "wpn_passive_firegrasp_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "pulse_dmg_up",
+            "value": 0.20000000298023224,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_pulsegrasp_damup",
+        "newSkillId": "wpn_passive_firegrasp_02",
+        "oldSkillId": "wpn_passive_firegrasp_02"
+      }
+    ]
+  },
+  "skill_gem_pulsegrasp_fusion": {
+    "list": [
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 1.25,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_01",
+        "oldSkillId": "wpn_passive_pulsegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 1.5,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_01",
+        "oldSkillId": "wpn_passive_pulsegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 1.75,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_01",
+        "oldSkillId": "wpn_passive_pulsegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 2.0,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_01",
+        "oldSkillId": "wpn_passive_pulsegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 2.25,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_01",
+        "oldSkillId": "wpn_passive_pulsegrasp_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 1.25,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_02",
+        "oldSkillId": "wpn_passive_pulsegrasp_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 1.5,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_02",
+        "oldSkillId": "wpn_passive_pulsegrasp_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 1.75,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_02",
+        "oldSkillId": "wpn_passive_pulsegrasp_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 2.0,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_02",
+        "oldSkillId": "wpn_passive_pulsegrasp_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "fusion_dam_up",
+            "value": 2.25,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_pulsegrasp_fusion",
+        "newSkillId": "wpn_passive_pulsegrasp_02",
+        "oldSkillId": "wpn_passive_pulsegrasp_02"
+      }
+    ]
+  },
+  "skill_gem_pursueatk_criup": {
+    "list": [
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.6000000238418579,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_01",
+        "oldSkillId": "wpn_passive_pursueatk_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_01",
+        "oldSkillId": "wpn_passive_pursueatk_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.800000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_01",
+        "oldSkillId": "wpn_passive_pursueatk_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.8999999761581421,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_01",
+        "oldSkillId": "wpn_passive_pursueatk_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 1.0,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_01",
+        "oldSkillId": "wpn_passive_pursueatk_01"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.6000000238418579,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_02",
+        "oldSkillId": "wpn_passive_pursueatk_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_02",
+        "oldSkillId": "wpn_passive_pursueatk_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.800000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_02",
+        "oldSkillId": "wpn_passive_pursueatk_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.8999999761581421,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_02",
+        "oldSkillId": "wpn_passive_pursueatk_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 1.0,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_02",
+        "oldSkillId": "wpn_passive_pursueatk_02"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.6000000238418579,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_03",
+        "oldSkillId": "wpn_passive_pursueatk_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_03",
+        "oldSkillId": "wpn_passive_pursueatk_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.800000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_03",
+        "oldSkillId": "wpn_passive_pursueatk_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.8999999761581421,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_03",
+        "oldSkillId": "wpn_passive_pursueatk_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 1.0,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_03",
+        "oldSkillId": "wpn_passive_pursueatk_03"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.6000000238418579,
+            "valueStr": ""
+          }
+        ],
+        "level": 1,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_04",
+        "oldSkillId": "wpn_passive_pursueatk_04"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.699999988079071,
+            "valueStr": ""
+          }
+        ],
+        "level": 2,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_04",
+        "oldSkillId": "wpn_passive_pursueatk_04"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.800000011920929,
+            "valueStr": ""
+          }
+        ],
+        "level": 3,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_04",
+        "oldSkillId": "wpn_passive_pursueatk_04"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 0.8999999761581421,
+            "valueStr": ""
+          }
+        ],
+        "level": 4,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_04",
+        "oldSkillId": "wpn_passive_pursueatk_04"
+      },
+      {
+        "blackboard": [
+          {
+            "key": "cri_ratio",
+            "value": 1.0,
+            "valueStr": ""
+          }
+        ],
+        "level": 5,
+        "modifierId": "skill_gem_pursueatk_criup",
+        "newSkillId": "wpn_passive_pursueatk_04",
+        "oldSkillId": "wpn_passive_pursueatk_04"
+      }
+    ]
+  }
+}
