@@ -1,0 +1,465 @@
+using System.Text.Json;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+public enum LevelScriptState
+{
+    None = 0,
+    Disabled = 1,
+    Enabled = 2,
+    Active = 3
+}
+
+internal sealed class ScriptRuntimeState
+{
+    public LevelScriptState State { get; set; } = LevelScriptState.Enabled;
+    public Dictionary<string, DynamicParameter> Properties { get; set; } = [];
+    public uint CommittedCacheSteps { get; set; }
+    public HashSet<string> ConsumedProgressionFlags { get; } = new(StringComparer.Ordinal);
+    public HashSet<string> ConsumedServerEvents { get; } = new(StringComparer.Ordinal);
+}
+
+/// <summary>
+/// Manages per-scene LevelScript state machines, property blackboards, spatial proximity activation,
+/// and quest/dialog/event triggers.
+/// </summary>
+public sealed class LevelScriptManager
+{
+    private readonly Dictionary<string, Dictionary<int, ScriptRuntimeState>> _byScene = new(StringComparer.OrdinalIgnoreCase);
+
+    public void ResetAll() => _byScene.Clear();
+
+    public void LoadFromSave(LevelScriptSaveState save)
+    {
+        _byScene.Clear();
+        foreach (var (scene, states) in save.StatesByScene)
+        {
+            var dict = new Dictionary<int, ScriptRuntimeState>();
+            foreach (var (scriptId, stateVal) in states)
+            {
+                dict[scriptId] = new ScriptRuntimeState { State = (LevelScriptState)stateVal };
+            }
+            _byScene[scene] = dict;
+        }
+    }
+
+    public LevelScriptSaveState ExportSave()
+    {
+        var save = new LevelScriptSaveState();
+        foreach (var (scene, dict) in _byScene)
+        {
+            save.StatesByScene[scene] = dict.ToDictionary(kv => kv.Key, kv => (int)kv.Value.State);
+        }
+        return save;
+    }
+
+    public void SyncScene(string sceneName, SceneData? sceneData)
+    {
+        if (sceneData == null) return;
+        if (!_byScene.TryGetValue(sceneName, out var dict))
+        {
+            dict = [];
+            _byScene[sceneName] = dict;
+        }
+
+        foreach (var script in sceneData.LevelScripts)
+        {
+            var initState = GetInitialState(sceneName, script.ScriptId);
+            if (!dict.TryGetValue(script.ScriptId, out var rt))
+            {
+                dict[script.ScriptId] = new ScriptRuntimeState
+                {
+                    State = initState,
+                    Properties = ConvertProperties(script.Properties)
+                };
+            }
+            else
+            {
+                if (rt.Properties.Count == 0 && script.Properties.Count > 0)
+                    rt.Properties = ConvertProperties(script.Properties);
+                if (rt.State == LevelScriptState.None)
+                    rt.State = initState;
+            }
+        }
+    }
+
+    public void ResetScene(string sceneName, SceneData? sceneData)
+    {
+        _byScene.Remove(sceneName);
+        SyncScene(sceneName, sceneData);
+    }
+
+    public List<LevelScriptInfo> PackedLevelScripts(string sceneName, SceneData? sceneData)
+    {
+        if (sceneData == null) return [];
+        SyncScene(sceneName, sceneData);
+        var dict = _byScene[sceneName];
+
+        return sceneData.LevelScripts.Select(script =>
+        {
+            var rt = dict[script.ScriptId];
+            return new LevelScriptInfo
+            {
+                ScriptId = script.ScriptId,
+                State = (int)rt.State,
+                Properties = new Dictionary<string, DynamicParameter>(rt.Properties)
+            };
+        }).ToList();
+    }
+
+    public bool SetClientActive(string sceneName, int scriptId, bool isActive, SceneData? sceneData)
+    {
+        SyncScene(sceneName, sceneData);
+        return SetState(sceneName, scriptId, isActive ? LevelScriptState.Active : LevelScriptState.Enabled);
+    }
+
+    public void UpdateProperties(string sceneName, int scriptId, Dictionary<string, DynamicParameter> props, SceneData? sceneData)
+    {
+        SyncScene(sceneName, sceneData);
+        var rt = GetOrCreateRuntime(sceneName, scriptId);
+        foreach (var (k, v) in props)
+            rt.Properties[k] = v;
+    }
+
+    public bool CommitCacheStep(string sceneName, int scriptId, SceneData? sceneData)
+    {
+        SyncScene(sceneName, sceneData);
+        var rt = GetOrCreateRuntime(sceneName, scriptId);
+        rt.CommittedCacheSteps++;
+        return SetState(sceneName, scriptId, LevelScriptState.Enabled);
+    }
+
+    public bool TryConsumeProgressionFlag(string sceneName, int scriptId, string flagKey)
+    {
+        var rt = GetOrCreateRuntime(sceneName, scriptId);
+        return rt.ConsumedProgressionFlags.Add(flagKey);
+    }
+
+    public ScSceneLevelScriptStateNotify? BuildStateNotify(string sceneName, int scriptId)
+    {
+        if (!_byScene.TryGetValue(sceneName, out var dict) || !dict.TryGetValue(scriptId, out var rt))
+            return null;
+
+        return new ScSceneLevelScriptStateNotify
+        {
+            SceneName = sceneName,
+            ScriptId = scriptId,
+            State = (int)rt.State
+        };
+    }
+
+    public List<int> ActivateEligibleProximateScripts(string sceneName, Vector playerPos, SceneData? sceneData)
+    {
+        if (sceneData == null) return [];
+        SyncScene(sceneName, sceneData);
+        var activated = new List<int>();
+
+        foreach (var script in sceneData.LevelScripts)
+        {
+            if (GetState(sceneName, script.ScriptId) != LevelScriptState.Enabled)
+                continue;
+
+            bool inZone = script.StartShapeList.Any(s => ShapeContains(s, playerPos))
+                       || script.ActiveShapeList.Any(s => ShapeContains(s, playerPos));
+            if (!inZone || string.IsNullOrEmpty(script.EmbeddedActionMap))
+                continue;
+
+            try
+            {
+                using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
+                if (!doc.RootElement.TryGetProperty("dataMap", out var dataMap))
+                    continue;
+
+                var headers = dataMap.TryGetProperty("headerList", out var hProp) ? hProp : default;
+                var getters = dataMap.TryGetProperty("getterList", out var gProp) ? gProp : default;
+
+                if (!HasRootHeader(headers, "OnScriptStart", out var rootStart))
+                    continue;
+
+                var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
+                if (!ValidatePasses(rootStart, getters, rt.Properties))
+                    continue;
+
+                if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
+                    activated.Add(script.ScriptId);
+            }
+            catch { }
+        }
+
+        return activated;
+    }
+
+    public List<int> ActivateServerTriggeredScripts(string sceneName, SceneData? sceneData)
+    {
+        if (sceneData == null) return [];
+        SyncScene(sceneName, sceneData);
+        var activated = new List<int>();
+
+        foreach (var script in sceneData.LevelScripts)
+        {
+            if (GetState(sceneName, script.ScriptId) != LevelScriptState.Enabled)
+                continue;
+            if (script.StartShapeList.Count > 0 || script.ActiveShapeList.Count > 0 || string.IsNullOrEmpty(script.EmbeddedActionMap))
+                continue;
+
+            try
+            {
+                using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
+                if (!doc.RootElement.TryGetProperty("dataMap", out var dataMap) ||
+                    !dataMap.TryGetProperty("headerList", out var headers))
+                    continue;
+
+                if (!HasRootHeader(headers, "OnScriptActive", out _))
+                    continue;
+
+                var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
+                if (rt.Properties.TryGetValue("isOver", out var isOver) &&
+                    isOver.ValueBoolList.Count > 0 && isOver.ValueBoolList[0])
+                    continue;
+
+                if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
+                    activated.Add(script.ScriptId);
+            }
+            catch { }
+        }
+
+        return activated;
+    }
+
+    public List<int> OnCustomEvent(string sceneName, string eventName, SceneData? sceneData) =>
+        MatchAndActivate(sceneName, sceneData, h =>
+            ShortTypeName(h) == "OnCustomEvent" &&
+            GetNestedConstString(h, "_eventKey") == eventName);
+
+    public List<int> OnDialogFinished(string sceneName, SceneData? sceneData) =>
+        MatchAndActivate(sceneName, sceneData, h => ShortTypeName(h) == "OnServerDialogExit");
+
+    public List<int> OnGuideGroupCompleted(string sceneName, SceneData? sceneData) =>
+        MatchAndActivate(sceneName, sceneData, h => ShortTypeName(h) == "OnGuideGroupComplete");
+
+    public List<int> OnQuestStateChanged(string sceneName, string questId, int newState, SceneData? sceneData) =>
+        MatchAndActivate(sceneName, sceneData, h =>
+            ShortTypeName(h) == "OnQuestStateChanged" &&
+            GetNestedConstString(h, "_filtedQuestId") == questId &&
+            GetNestedConstInt(h, "_filtedNewState") == newState);
+
+    public List<int> OnMissionStateChanged(string sceneName, string missionId, int newState, SceneData? sceneData) =>
+        MatchAndActivate(sceneName, sceneData, h =>
+            ShortTypeName(h) == "OnMissionStateChanged" &&
+            GetNestedConstString(h, "_filtedMissionId") == missionId &&
+            GetNestedConstInt(h, "_filtedNewState") == newState);
+
+    private List<int> MatchAndActivate(string sceneName, SceneData? sceneData, Func<JsonElement, bool> predicate)
+    {
+        if (sceneData == null) return [];
+        SyncScene(sceneName, sceneData);
+        var activated = new List<int>();
+
+        foreach (var script in sceneData.LevelScripts)
+        {
+            if (string.IsNullOrEmpty(script.EmbeddedActionMap))
+                continue;
+            try
+            {
+                using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
+                if (!doc.RootElement.TryGetProperty("dataMap", out var dataMap) ||
+                    !dataMap.TryGetProperty("headerList", out var headers) ||
+                    headers.ValueKind != JsonValueKind.Array)
+                    continue;
+
+                bool matched = false;
+                foreach (var h in headers.EnumerateArray())
+                {
+                    if (predicate(h)) { matched = true; break; }
+                }
+
+                if (matched && SetState(sceneName, script.ScriptId, LevelScriptState.Active))
+                    activated.Add(script.ScriptId);
+            }
+            catch { }
+        }
+
+        return activated;
+    }
+
+    private ScriptRuntimeState GetOrCreateRuntime(string sceneName, int scriptId)
+    {
+        if (!_byScene.TryGetValue(sceneName, out var dict))
+        {
+            dict = [];
+            _byScene[sceneName] = dict;
+        }
+        if (!dict.TryGetValue(scriptId, out var rt))
+        {
+            rt = new ScriptRuntimeState();
+            dict[scriptId] = rt;
+        }
+        return rt;
+    }
+
+    private LevelScriptState GetState(string sceneName, int scriptId) =>
+        _byScene.TryGetValue(sceneName, out var d) && d.TryGetValue(scriptId, out var r)
+            ? r.State
+            : LevelScriptState.Enabled;
+
+    private bool SetState(string sceneName, int scriptId, LevelScriptState next)
+    {
+        var rt = GetOrCreateRuntime(sceneName, scriptId);
+        if (rt.State == next) return false;
+        rt.State = next;
+        return true;
+    }
+
+    private static LevelScriptState GetInitialState(string sceneName, int scriptId) => (sceneName, scriptId) switch
+    {
+        ("map01_dg003", 5) or ("map01_dg003", 19) => LevelScriptState.Active,
+        ("map01_lv001", 70001) or ("map01_lv001", 70010) or ("map01_lv001", 30018) => LevelScriptState.Active,
+        _ => LevelScriptState.Enabled
+    };
+
+    private static bool ShapeContains(LvShape shape, Vector pos)
+    {
+        float dx = pos.X - shape.Offset.X;
+        float dy = pos.Y - shape.Offset.Y;
+        float dz = pos.Z - shape.Offset.Z;
+        return dx * dx + dy * dy + dz * dz <= shape.Radius * shape.Radius;
+    }
+
+    private static bool HasRootHeader(JsonElement headers, string expectedType, out JsonElement matched)
+    {
+        matched = default;
+        if (headers.ValueKind != JsonValueKind.Array) return false;
+        foreach (var h in headers.EnumerateArray())
+        {
+            if (ShortTypeName(h) == expectedType &&
+                h.TryGetProperty("_ID", out var idProp) && idProp.TryGetInt64(out long idVal) && idVal == 0)
+            {
+                matched = h;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool ValidatePasses(JsonElement header, JsonElement getters, Dictionary<string, DynamicParameter> props)
+    {
+        if (!header.TryGetProperty("_validate", out var valProp) ||
+            valProp.ValueKind != JsonValueKind.Object ||
+            !valProp.TryGetProperty("idRef", out var refProp) ||
+            !refProp.TryGetInt32(out int idRef))
+            return true;
+
+        return EvalGetter(idRef, getters, props);
+    }
+
+    private static bool EvalGetter(int id, JsonElement getters, Dictionary<string, DynamicParameter> props)
+    {
+        if (getters.ValueKind != JsonValueKind.Array) return true;
+        foreach (var g in getters.EnumerateArray())
+        {
+            if (!g.TryGetProperty("_ID", out var idProp) || !idProp.TryGetInt32(out int gId) || gId != id)
+                continue;
+
+            string gType = ShortTypeName(g);
+            if (gType == "BoolGetter")
+            {
+                string path = GetNestedPath(g, "_value");
+                if (path.StartsWith("self_bb.", StringComparison.Ordinal))
+                {
+                    string key = path["self_bb.".Length..];
+                    return props.TryGetValue(key, out var p) && p.ValueBoolList.Count > 0 && p.ValueBoolList[0];
+                }
+                return true;
+            }
+            if (gType == "BoolGetterInvert")
+            {
+                int innerId = g.TryGetProperty("_value", out var v) && v.TryGetProperty("idRef", out var ir) && ir.TryGetInt32(out int refId)
+                    ? refId : id - 1;
+                return !EvalGetter(innerId, getters, props);
+            }
+            return true;
+        }
+        return true;
+    }
+
+    private static string ShortTypeName(JsonElement elem)
+    {
+        if (!elem.TryGetProperty("$type", out var tProp)) return string.Empty;
+        string raw = tProp.GetString() ?? string.Empty;
+        int comma = raw.IndexOf(',');
+        if (comma >= 0) raw = raw[..comma];
+        int dot = raw.LastIndexOf('.');
+        return dot >= 0 ? raw[(dot + 1)..] : raw;
+    }
+
+    private static string GetNestedConstString(JsonElement elem, string propName) =>
+        elem.TryGetProperty(propName, out var p) && p.ValueKind == JsonValueKind.Object &&
+        p.TryGetProperty("constValue", out var cv) && cv.ValueKind == JsonValueKind.String
+            ? cv.GetString() ?? string.Empty : string.Empty;
+
+    private static int? GetNestedConstInt(JsonElement elem, string propName) =>
+        elem.TryGetProperty(propName, out var p) && p.ValueKind == JsonValueKind.Object &&
+        p.TryGetProperty("constValue", out var cv) && cv.TryGetInt32(out int v)
+            ? v : null;
+
+    private static string GetNestedPath(JsonElement elem, string propName) =>
+        elem.TryGetProperty(propName, out var p) && p.ValueKind == JsonValueKind.Object &&
+        p.TryGetProperty("path", out var path) && path.ValueKind == JsonValueKind.String
+            ? path.GetString() ?? string.Empty : string.Empty;
+
+    public static Dictionary<string, DynamicParameter> ConvertProperties(List<LvProperty> properties)
+    {
+        var map = new Dictionary<string, DynamicParameter>(StringComparer.Ordinal);
+        foreach (var prop in properties)
+        {
+            if (prop.Value == null) continue;
+            int realType = prop.Value.Type;
+            var arr = prop.Value.ValueArray;
+            var param = new DynamicParameter { RealType = realType };
+
+            switch (realType)
+            {
+                case 1 or 2: // Bool / BoolList
+                    param.ValueType = realType;
+                    param.ValueBoolList.AddRange(arr.Select(x => x.ValueBit64 != 0));
+                    break;
+                case 5: // Float
+                    long first = arr.Count > 0 ? arr[0].ValueBit64 : 0;
+                    if (first < 0)
+                    {
+                        param.ValueType = 3;
+                        param.ValueIntList.AddRange(arr.Select(x => x.ValueBit64));
+                    }
+                    else
+                    {
+                        param.ValueType = 5;
+                        param.ValueFloatList.AddRange(arr.Select(x => BitConverter.Int32BitsToSingle((int)x.ValueBit64)));
+                    }
+                    break;
+                case 6 or 11 or 12: // FloatList / Vector3 / Vector3List
+                    param.ValueType = 6;
+                    param.ValueFloatList.AddRange(arr.Select(x => BitConverter.Int32BitsToSingle((int)x.ValueBit64)));
+                    break;
+                case 7 or 9 or 15 or 28 or 34: // String scalar-ish
+                    param.ValueType = 7;
+                    param.ValueStringList.AddRange(arr.Select(x => x.ValueString ?? string.Empty));
+                    break;
+                case 8 or 10 or 16 or 29: // String lists
+                    param.ValueType = 8;
+                    param.ValueStringList.AddRange(arr.Select(x => x.ValueString ?? string.Empty));
+                    break;
+                case 0 or 35: // Invalid / ENum
+                    param.ValueType = 0;
+                    break;
+                default: // Int / IntList / EntityPtr / LevelScriptPtr / UInt / etc.
+                    param.ValueType = realType is 4 or 14 or 18 or 25 or 27 or 31 or 33 ? 4 : 3;
+                    param.ValueIntList.AddRange(arr.Select(x => x.ValueBit64));
+                    break;
+            }
+            map[prop.Key] = param;
+        }
+        return map;
+    }
+}

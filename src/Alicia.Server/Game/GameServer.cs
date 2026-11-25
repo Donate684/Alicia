@@ -131,8 +131,7 @@ public sealed partial class GameServer : IDisposable
         }
         finally
         {
-            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
-            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+            SaveAllPlayerState(interest);
             _sessions.TryRemove(endpoint, out _);
             Interlocked.Decrement(ref _activePlayers);
             OnPlayerCountChanged?.Invoke(_activePlayers);

@@ -14,6 +14,11 @@ public sealed class TableAssetsLoader
     public Dictionary<string, EquipDef> Equips { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ItemDef> Items { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, RewardDef> Rewards { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, ulong> SceneIds { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public MissionConfigLoader Missions { get; } = new();
+
+    public ulong GetSceneId(string sceneName) =>
+        SceneIds.TryGetValue(sceneName, out ulong id) ? id : 0;
 
     public void LoadFromAssets(string? assetsRoot = null, Action<string, string, string>? log = null)
     {
@@ -33,8 +38,32 @@ public sealed class TableAssetsLoader
         LoadWrapper<EquipTableWrapper, EquipDef>(Path.Combine(tablesDir, "Equip.json"), w => w.EquipBasicTable, Equips, options, log);
         LoadWrapper<ItemTableWrapper, ItemDef>(Path.Combine(tablesDir, "Item.json"), w => w.ItemTable, Items, options, log);
         LoadDirect(Path.Combine(tablesDir, "RewardTable.json"), Rewards, options, log);
+        LoadSceneIds(Path.Combine(tablesDir, "StrIdNumTable.json"), log);
+        Missions.LoadFromTablesDir(tablesDir, log);
 
-        log?.Invoke("SUCCESS", "Assets", $"Loaded tables: {Characters.Count} chars, {Weapons.Count} weapons, {Equips.Count} equips, {Items.Count} items, {Rewards.Count} rewards.");
+        log?.Invoke("SUCCESS", "Assets", $"Loaded tables: {Characters.Count} chars, {Weapons.Count} weapons, {Equips.Count} equips, {Items.Count} items, {Rewards.Count} rewards, {SceneIds.Count} scenes, {Missions.Count} missions.");
+    }
+
+    private void LoadSceneIds(string path, Action<string, string, string>? log)
+    {
+        if (!File.Exists(path)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            if (doc.RootElement.TryGetProperty("scene_name_id", out var scenesId) &&
+                scenesId.TryGetProperty("dic", out var dic))
+            {
+                foreach (var prop in dic.EnumerateObject())
+                {
+                    if (prop.Value.TryGetUInt64(out ulong val))
+                        SceneIds[prop.Name] = val;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to parse StrIdNumTable scene IDs: {ex.Message}");
+        }
     }
 
     private static void LoadWrapper<TWrapper, TEntry>(

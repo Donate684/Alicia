@@ -18,9 +18,18 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsLogin>(bodyMs);
         OnLog?.Invoke("SUCCESS", "Login", $"Player login request: UID='{req.Uid}', Ver='{req.ClientVersion}'");
 
-        var worldSave = Data.PlayerSaveManager.LoadWorld(req.Uid);
+        var worldSave = Data.PlayerSaveManager.LoadWorld(req.Uid, out bool isNewPlayer);
         var invSave = Data.PlayerSaveManager.LoadInventory(req.Uid);
-        interest.LoadSaves(req.Uid, worldSave, invSave);
+        var missionsSave = Data.PlayerSaveManager.LoadMissions(req.Uid);
+        var scriptsSave = Data.PlayerSaveManager.LoadLevelScripts(req.Uid);
+        interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables);
+
+        if (isNewPlayer)
+        {
+            OnLog?.Invoke("INFO", "Prologue", $"Brand-new profile '{req.Uid}': starting from zero in '{interest.CurrentScene}' with [{string.Join(", ", interest.TeamChars)}].");
+            Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
+            Data.PlayerSaveManager.SaveMissions(req.Uid, interest.Missions.ExportSave());
+        }
 
         var rsp = new ScLogin
         {
@@ -79,40 +88,7 @@ public sealed partial class GameServer
         }, ct);
 
         // 4. ScSyncCharBagInfo (CmdId: 60)
-        var chars = new List<CharInfo>
-        {
-            CreateCharInfo(1, "chr_0013_aglina", now),
-            CreateCharInfo(2, "chr_0004_pelica", now),
-            CreateCharInfo(3, "chr_0005_chen", now),
-            CreateCharInfo(4, "chr_0006_wolfgd", now)
-        };
-
-        await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, ++serverSeqId, new ScSyncCharBagInfo
-        {
-            CharInfo = chars,
-            TeamInfo =
-            [
-                new CharTeamInfo
-                {
-                    TeamName = "Squad 1",
-                    CharTeam = [1, 2, 3, 4],
-                    LeaderId = 1,
-                    MemberInfo = new Dictionary<ulong, CharTeamMemberInfo>
-                    {
-                        [1] = new CharTeamMemberInfo { NormalSkillId = "chr_0013_aglina_normal_skill" },
-                        [2] = new CharTeamMemberInfo { NormalSkillId = "chr_0004_pelica_normal_skill" },
-                        [3] = new CharTeamMemberInfo { NormalSkillId = "chr_0005_chen_normal_skill" },
-                        [4] = new CharTeamMemberInfo { NormalSkillId = "chr_0006_wolfgd_normal_skill" }
-                    }
-                },
-                new CharTeamInfo { TeamName = "Team 2", CharTeam = [], LeaderId = 0 },
-                new CharTeamInfo { TeamName = "Team 3", CharTeam = [], LeaderId = 0 },
-                new CharTeamInfo { TeamName = "Team 4", CharTeam = [], LeaderId = 0 },
-                new CharTeamInfo { TeamName = "Team 5", CharTeam = [], LeaderId = 0 }
-            ],
-            CurrTeamIndex = 0,
-            MaxCharTeamMemberCount = 4
-        }, ct);
+        await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, ++serverSeqId, BuildCharBagSyncPacket(interest, now), ct);
 
         // 5. ScSyncAllUnlock (CmdId: 160)
         await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, new ScSyncAllUnlock
@@ -126,37 +102,13 @@ public sealed partial class GameServer
         }, ct);
 
         // 6. ScSyncAllGuide (CmdId: 140)
-        await SendPacketAsync(stream, CmdId.ScSyncAllGuide, ++serverSeqId, new ScSyncAllGuide(), ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllGuide, ++serverSeqId, interest.Missions.BuildSyncGuidePacket(), ct);
 
         // 7. ScSyncAllMission (CmdId: 110)
-        await SendPacketAsync(stream, CmdId.ScSyncAllMission, ++serverSeqId, new ScSyncAllMission
-        {
-            TrackMissionId = "mission_mai_e0m1",
-            Missions = new Dictionary<string, Mission>
-            {
-                ["mission_mai_e0m1"] = new Mission
-                {
-                    MissionId = "mission_mai_e0m1",
-                    MissionState = 1,
-                    SucceedId = 0
-                }
-            },
-            CurQuests = new Dictionary<string, Quest>
-            {
-                ["mission_mai_e0m1_q#2"] = new Quest
-                {
-                    QuestId = "mission_mai_e0m1_q#2",
-                    QuestState = 2,
-                    QuestObjectives =
-                    [
-                        new QuestObjective { ConditionId = "obj_timeline_over", IsComplete = false }
-                    ]
-                }
-            }
-        }, ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllMission, ++serverSeqId, interest.Missions.BuildSyncMissionPacket(), ct);
 
         // 8. ScSyncAttr (CmdId: 150) & ScCharSyncStatus (CmdId: 87)
-        for (ulong id = 1; id <= 4; id++)
+        for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
         {
             await SendPacketAsync(stream, CmdId.ScSyncAttr, ++serverSeqId, new ScSyncAttr
             {
@@ -199,11 +151,51 @@ public sealed partial class GameServer
         {
             RoleId = 1,
             SceneName = interest.CurrentScene,
-            SceneId = 21,
+            SceneId = interest.CurrentSceneId,
             Position = interest.Position
         }, ct);
 
-        OnLog?.Invoke("SUCCESS", "LoginSequence", $"Login sequence dispatched successfully! Sent ScEnterSceneNotify for '{interest.CurrentScene}'.");
+        OnLog?.Invoke("SUCCESS", "LoginSequence", $"Login sequence dispatched successfully! Sent ScEnterSceneNotify for '{interest.CurrentScene}' (SceneId={interest.CurrentSceneId}).");
+    }
+
+    private static ScSyncCharBagInfo BuildCharBagSyncPacket(SceneInterestManager interest, long now)
+    {
+        var chars = new List<CharInfo>();
+        for (int i = 0; i < interest.OwnedChars.Count; i++)
+            chars.Add(CreateCharInfo((ulong)(i + 1), interest.OwnedChars[i], now));
+
+        var teamIds = new List<ulong>();
+        var memberInfo = new Dictionary<ulong, CharTeamMemberInfo>();
+        foreach (string tpl in interest.TeamChars)
+        {
+            int idx = interest.OwnedChars.FindIndex(c => string.Equals(c, tpl, StringComparison.OrdinalIgnoreCase));
+            if (idx < 0) continue;
+            ulong objId = (ulong)(idx + 1);
+            teamIds.Add(objId);
+            memberInfo[objId] = new CharTeamMemberInfo { NormalSkillId = $"{tpl}_normal_skill" };
+        }
+
+        ulong leaderId = teamIds.Count > 0 ? teamIds[0] : 1;
+        return new ScSyncCharBagInfo
+        {
+            CharInfo = chars,
+            TeamInfo =
+            [
+                new CharTeamInfo
+                {
+                    TeamName = "Squad 1",
+                    CharTeam = teamIds,
+                    LeaderId = leaderId,
+                    MemberInfo = memberInfo
+                },
+                new CharTeamInfo { TeamName = "Team 2", CharTeam = [], LeaderId = 0 },
+                new CharTeamInfo { TeamName = "Team 3", CharTeam = [], LeaderId = 0 },
+                new CharTeamInfo { TeamName = "Team 4", CharTeam = [], LeaderId = 0 },
+                new CharTeamInfo { TeamName = "Team 5", CharTeam = [], LeaderId = 0 }
+            ],
+            CurrTeamIndex = 0,
+            MaxCharTeamMemberCount = 4
+        };
     }
 
     private static ScFactorySyncContext BuildFactorySyncContext() => new()

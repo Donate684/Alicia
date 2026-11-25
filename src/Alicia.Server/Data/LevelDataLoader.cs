@@ -44,6 +44,7 @@ public sealed class LevelDataLoader
                 scene.Enemies.AddRange(file.Enemies.Where(e => !e.DefaultHide));
                 scene.Interactives.AddRange(file.Interactives.Where(i => !i.DefaultHide));
                 scene.Npcs.AddRange(file.Npcs.Where(n => !n.DefaultHide));
+                scene.LevelScripts.AddRange(file.LevelScripts);
                 fileCount++;
             }
             catch (Exception ex)

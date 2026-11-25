@@ -21,7 +21,7 @@ public sealed partial class GameServer
         string op = parts[0].ToLowerInvariant();
 
         if (op == "help")
-            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | heal | spawn <templateId> [x y z] | pos | unlock | save | reload | cls";
+            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | heal | spawn <templateId> [x y z] | pos | unlock | prologue | freeroam | quest next | save | reload | cls";
 
         if (_sessions.IsEmpty)
             return "No active player session connected.";
@@ -39,7 +39,7 @@ public sealed partial class GameServer
 
                 case "heal":
                     await GmHealSquadAsync(stream, interest, ct);
-                    return $"Healed all 4 squad operators (HP=1500, SP=1.0) for {endpoint}.";
+                    return $"Healed {interest.OwnedChars.Count} squad operator(s) (HP=1500, SP=1.0) for {endpoint}.";
 
                 case "unlock":
                     await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, Interlocked.Increment(ref _serverNotifySeqId), new ScSyncAllUnlock
@@ -62,10 +62,18 @@ public sealed partial class GameServer
                 case "give":
                     return await GmGiveItemAsync(stream, interest, parts, ct);
 
+                case "prologue":
+                    return await GmPrologueAsync(stream, interest, ct);
+
+                case "freeroam":
+                    return await GmFreeroamAsync(stream, interest, ct);
+
+                case "quest":
+                    return await GmQuestAsync(stream, interest, parts, ct);
+
                 case "save":
-                    Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
-                    Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
-                    return $"Saved world & inventory state for UID '{interest.Uid}'.";
+                    SaveAllPlayerState(interest);
+                    return $"Saved world, inventory, mission & script state for UID '{interest.Uid}'.";
 
                 default:
                     return $"Unknown GM command '{op}'. Type 'help' for usage.";
@@ -75,9 +83,17 @@ public sealed partial class GameServer
         return "No active session.";
     }
 
+    private static void SaveAllPlayerState(SceneInterestManager interest)
+    {
+        Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+    }
+
     private async Task GmHealSquadAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
     {
-        foreach (ulong id in new ulong[] { 1, 2, 3, 4 })
+        for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
         {
             interest.CharStates[id] = (1500.0, 1.0f, false);
             ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
@@ -88,6 +104,60 @@ public sealed partial class GameServer
                 BattleInfo = new BattleInfo { Hp = 1500.0, UltimateSp = 1.0f }
             }, ct);
         }
+    }
+
+    private async Task<string> GmPrologueAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    {
+        interest.ResetToPrologue(_tables);
+        SaveAllPlayerState(interest);
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
+            BuildCharBagSyncPacket(interest, now), ct);
+        await GmHealSquadAsync(stream, interest, ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllMission, Interlocked.Increment(ref _serverNotifySeqId),
+            interest.Missions.BuildSyncMissionPacket(), ct);
+        await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
+        {
+            RoleId = 1,
+            SceneName = interest.CurrentScene,
+            SceneId = interest.CurrentSceneId,
+            Position = interest.Position
+        }, ct);
+
+        return $"Reset to Prologue: scene='{interest.CurrentScene}' (id={interest.CurrentSceneId}), char='chr_0003_endmin', mission='{interest.Missions.TrackMissionId}'.";
+    }
+
+    private async Task<string> GmFreeroamAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    {
+        interest.ResetToFreeroam(_tables);
+        SaveAllPlayerState(interest);
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
+            BuildCharBagSyncPacket(interest, now), ct);
+        await GmHealSquadAsync(stream, interest, ct);
+        await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
+        {
+            RoleId = 1,
+            SceneName = interest.CurrentScene,
+            SceneId = interest.CurrentSceneId,
+            Position = interest.Position
+        }, ct);
+
+        return $"Switched to Free-Roam: scene='{interest.CurrentScene}' (id={interest.CurrentSceneId}), squad=4 operators.";
+    }
+
+    private async Task<string> GmQuestAsync(NetworkStream stream, SceneInterestManager interest, string[] parts, CancellationToken ct)
+    {
+        if (parts.Length < 2 || !string.Equals(parts[1], "next", StringComparison.OrdinalIgnoreCase))
+            return "Usage: quest next";
+
+        var roleInfo = BuildRoleBaseInfo(interest);
+        var update = interest.Missions.AdvanceTrackedQuestStep(_tables.Missions, roleInfo);
+        await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
+        Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        return $"Advanced tracked mission '{interest.Missions.TrackMissionId}'.";
     }
 
     private async Task<string> GmTeleportAsync(
@@ -124,7 +194,9 @@ public sealed partial class GameServer
 
         if (sceneChanged)
         {
-            interest.InitializeScene(sceneData, scene, interest.CurrentSceneId, targetPos, interest.Rotation, resetDead: true);
+            ulong resolvedId = _tables.GetSceneId(scene);
+            ulong targetSceneId = resolvedId != 0 ? resolvedId : interest.CurrentSceneId;
+            interest.InitializeScene(sceneData, scene, targetSceneId, targetPos, interest.Rotation, resetDead: true);
             await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
             {
                 RoleId = 1,
@@ -143,7 +215,7 @@ public sealed partial class GameServer
 
             await SendPacketAsync(stream, CmdId.ScSceneTeleport, Interlocked.Increment(ref _serverNotifySeqId), new ScSceneTeleport
             {
-                ObjIdList = [1, 2, 3, 4],
+                ObjIdList = [.. Enumerable.Range(1, interest.TeamChars.Count).Select(i => (ulong)i)],
                 SceneName = scene,
                 Position = targetPos,
                 Rotation = interest.Rotation,

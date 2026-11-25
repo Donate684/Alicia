@@ -15,6 +15,45 @@ public sealed class LvDataFile
 
     [JsonPropertyName("npcs")]
     public List<LvNpc> Npcs { get; set; } = [];
+
+    [JsonPropertyName("levelScripts")]
+    public List<LvLevelScript> LevelScripts { get; set; } = [];
+}
+
+public sealed class LvShape
+{
+    [JsonPropertyName("shapeType")]
+    public int ShapeType { get; set; }
+
+    [JsonPropertyName("offset")]
+    public LvVector3 Offset { get; set; } = new();
+
+    [JsonPropertyName("radius")]
+    public float Radius { get; set; }
+}
+
+public sealed class LvLevelScript
+{
+    [JsonPropertyName("scriptId")]
+    public int ScriptId { get; set; }
+
+    [JsonPropertyName("allowTick")]
+    public bool AllowTick { get; set; }
+
+    [JsonPropertyName("defaultDisabled")]
+    public bool DefaultDisabled { get; set; }
+
+    [JsonPropertyName("embeddedActionMap")]
+    public string? EmbeddedActionMap { get; set; }
+
+    [JsonPropertyName("startShapeList")]
+    public List<LvShape> StartShapeList { get; set; } = [];
+
+    [JsonPropertyName("activeShapeList")]
+    public List<LvShape> ActiveShapeList { get; set; } = [];
+
+    [JsonPropertyName("properties")]
+    public List<LvProperty> Properties { get; set; } = [];
 }
 
 public sealed class LvVector3
@@ -105,4 +144,5 @@ public sealed class SceneData
     public List<LvEnemy> Enemies { get; } = [];
     public List<LvInteractive> Interactives { get; } = [];
     public List<LvNpc> Npcs { get; } = [];
+    public List<LvLevelScript> LevelScripts { get; } = [];
 }

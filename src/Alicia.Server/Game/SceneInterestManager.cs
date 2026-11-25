@@ -23,19 +23,56 @@ public sealed class SceneInterestManager
     private bool _hasSwept;
 
     public string Uid { get; set; } = "default";
-    public string CurrentScene { get; private set; } = "map01_lv001";
-    public ulong CurrentSceneId { get; private set; } = 21;
+    public string CurrentScene { get; private set; } = "map01_dg003";
+    public ulong CurrentSceneId { get; private set; } = 11;
     public ulong LeaderObjId { get; set; } = 1;
-    public Vector Position { get; set; } = new(469.0f, 107.11f, 217.83f);
-    public Vector Rotation { get; set; } = new(0.0f, 60.0f, 0.0f);
+    public Vector Position { get; set; } = new(825.11f, 14.602f, 421.61f);
+    public Vector Rotation { get; set; } = new(0.0f, -101.1418f, 0.0f);
+    public List<string> OwnedChars { get; } = ["chr_0003_endmin"];
+    public List<string> TeamChars { get; } = ["chr_0003_endmin"];
     public Dictionary<string, long> StackableItems { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public MissionManager Missions { get; } = new();
+    public LevelScriptManager LevelScripts { get; } = new();
 
-    public void LoadSaves(string uid, WorldSaveState world, InventorySaveState inv)
+    public void LoadSaves(
+        string uid,
+        WorldSaveState world,
+        InventorySaveState inv,
+        MissionsSaveState missions,
+        LevelScriptSaveState levelScripts,
+        TableAssetsLoader tables)
     {
         Uid = uid;
-        CurrentScene = string.IsNullOrWhiteSpace(world.SceneName) ? "map01_lv001" : world.SceneName;
+        CurrentScene = string.IsNullOrWhiteSpace(world.SceneName) ? "map01_dg003" : world.SceneName;
+        ulong resolvedId = tables.GetSceneId(CurrentScene);
+        CurrentSceneId = resolvedId != 0 ? resolvedId : (CurrentScene == "map01_dg003" ? 11UL : 21UL);
         Position = new Vector(world.PosX, world.PosY, world.PosZ);
         Rotation = new Vector(world.RotX, world.RotY, world.RotZ);
+
+        OwnedChars.Clear();
+        TeamChars.Clear();
+        if (world.OwnedChars.Count > 0)
+        {
+            OwnedChars.AddRange(world.OwnedChars);
+            TeamChars.AddRange(world.TeamChars.Count > 0 ? world.TeamChars : world.OwnedChars);
+        }
+        else if (string.Equals(CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase))
+        {
+            OwnedChars.Add("chr_0003_endmin");
+            TeamChars.Add("chr_0003_endmin");
+        }
+        else
+        {
+            // Backwards compatibility for pre-prologue free-roam saves
+            OwnedChars.AddRange(["chr_0013_aglina", "chr_0004_pelica", "chr_0005_chen", "chr_0006_wolfgd"]);
+            TeamChars.AddRange(OwnedChars);
+        }
+
+        CharStates.Clear();
+        for (int i = 0; i < OwnedChars.Count; i++)
+            CharStates[(ulong)(i + 1)] = (1500.0, 0.0f, false);
+        LeaderObjId = 1;
+
         _deadEntities.Clear();
         foreach (ulong deadId in world.DeadEntities)
             _deadEntities.Add(deadId);
@@ -43,6 +80,9 @@ public sealed class SceneInterestManager
         StackableItems.Clear();
         foreach (var (k, v) in inv.StackableItems)
             StackableItems[k] = v;
+
+        Missions.LoadFromSave(missions, tables.Missions);
+        LevelScripts.LoadFromSave(levelScripts);
     }
 
     public WorldSaveState ExportWorldSave() => new()
@@ -54,6 +94,8 @@ public sealed class SceneInterestManager
         RotX = Rotation.X,
         RotY = Rotation.Y,
         RotZ = Rotation.Z,
+        OwnedChars = [.. OwnedChars],
+        TeamChars = [.. TeamChars],
         DeadEntities = [.. _deadEntities]
     };
 
@@ -61,12 +103,47 @@ public sealed class SceneInterestManager
     {
         StackableItems = new Dictionary<string, long>(StackableItems, StringComparer.OrdinalIgnoreCase)
     };
+
+    public void ResetToPrologue(TableAssetsLoader tables)
+    {
+        CurrentScene = "map01_dg003";
+        ulong sid = tables.GetSceneId("map01_dg003");
+        CurrentSceneId = sid != 0 ? sid : 11;
+        Position = new Vector(825.11f, 14.602f, 421.61f);
+        Rotation = new Vector(0.0f, -101.1418f, 0.0f);
+        OwnedChars.Clear();
+        OwnedChars.Add("chr_0003_endmin");
+        TeamChars.Clear();
+        TeamChars.Add("chr_0003_endmin");
+        CharStates.Clear();
+        CharStates[1] = (1500.0, 0.0f, false);
+        LeaderObjId = 1;
+        _deadEntities.Clear();
+        LevelScripts.ResetAll();
+        Missions.ResetToStarter(tables.Missions);
+    }
+
+    public void ResetToFreeroam(TableAssetsLoader tables)
+    {
+        CurrentScene = "map01_lv001";
+        ulong sid = tables.GetSceneId("map01_lv001");
+        CurrentSceneId = sid != 0 ? sid : 21;
+        Position = new Vector(469.0f, 107.11f, 217.83f);
+        Rotation = new Vector(0.0f, 0.0f, 0.0f);
+        OwnedChars.Clear();
+        OwnedChars.AddRange(["chr_0013_aglina", "chr_0004_pelica", "chr_0005_chen", "chr_0006_wolfgd"]);
+        TeamChars.Clear();
+        TeamChars.AddRange(OwnedChars);
+        CharStates.Clear();
+        for (int i = 0; i < OwnedChars.Count; i++)
+            CharStates[(ulong)(i + 1)] = (1500.0, 0.0f, false);
+        LeaderObjId = 1;
+        _deadEntities.Clear();
+    }
+
     public Dictionary<ulong, (double Hp, float Sp, bool IsDead)> CharStates { get; } = new()
     {
-        [1] = (1500.0, 0.0f, false),
-        [2] = (1500.0, 0.0f, false),
-        [3] = (1500.0, 0.0f, false),
-        [4] = (1500.0, 0.0f, false)
+        [1] = (1500.0, 0.0f, false)
     };
 
     public void MarkEntityKilled(ulong id)

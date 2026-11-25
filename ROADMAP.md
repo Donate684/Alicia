@@ -1,60 +1,67 @@
-# Alicia Server Framework — Development Roadmap
+# Alicia — Дорожная карта и статус восстановления *Arknights: Endfield (TAlpha 0.1.4)*
 
-This document tracks the strategic roadmap for bringing *Arknights: Endfield (Alpha)* to a fully playable state on the **Alicia** C# (.NET 11 + Avalonia) private server.
-
----
-
-## Phase 1: Connectivity & World Entry (COMPLETED)
-- [x] HTTP Remote Config & Dispatch Server (`ConfigServer` on port `21041`).
-- [x] TCP Game Server (`GameServer` on port `1337`) with 3-byte binary Protobuf framing.
-- [x] Non-locking dynamic hot-reload engine (`DynamicServerManager` + `NonLockingAssemblyLoader`).
-- [x] Full 13-step login handshake (`ScSyncBaseData` -> `ScEnterSceneNotify`).
-- [x] 4-phase scene load finish (`ScObjectEnterView` -> `ScSyncAttr` -> `ScCharSyncStatus` -> `ScSelfSceneInfo`).
-- [x] Resolved 85% loading freeze (`CharInfo.SkillInfo` non-null, `MailSystem` duplicate key fix).
-- [x] Avalonia GUI with live console, Packet Sniffer, clipboard export, and window state persistence.
+> Живой трекер прогресса: что уже восстановлено из реальных ресурсов игры, что работает частично, чего пока нет и какой следующий шаг.
+> Держим синхронную копию в корне (`ROADMAP.md`) и в репозитории (`Alicia/ROADMAP.md`).
 
 ---
 
-## Phase 2: Foundation Transfer (Living World & Core Systems) — COMPLETED
-Goal: Port the proven sandbox foundation from `Server Rust` using `assets/tables/*.json` and `assets/config/level_data/*.json`, while adhering to Sonoko engineering standards (150–400 lines/file, SRP).
+## 1. Реальные ресурсы игры (VFS & Assets)
 
-1. **Architecture Refactoring (Goldilocks Zone):**
-   - [x] Split `GameServer.cs` (756 lines) into focused handlers (`GameServer.Dispatch.cs`, `GameServer.Login.cs`, `GameServer.Scene.cs`, `GameServer.Combat.cs`, `GameServer.Gm.cs`).
-2. **Asset & LevelData Loaders (`Alicia.Server/Data/`):**
-   - [x] Load `assets/config/level_data/*_lv_data*.json` (enemies, interactives, NPCs).
-   - [x] Load core JSON tables (`Character.json`, `Weapon.json`, `Equip.json`, `Item.json`, `RewardTable.json`) via `TableAssetsLoader`.
-3. **World Streaming & Movement:**
-   - [x] Track player position & rotation on `CsMoveObjectMove`.
-   - [x] Stream nearby entities (`ScObjectEnterView` / `ScObjectLeaveView`) using spatial distance checks (`SceneInterestManager`).
-   - [x] Spawn resident/nearby interactives and enemies on scene load.
-4. **Combat, Progression & Interactives:**
-   - [x] Handle `CsSceneKillMonster` / `CsSceneKillChar` (`ScSceneDestroyEntity`), `CsSceneRest`, `CsSceneRevival`.
-   - [x] Handle `CsSceneInteractiveEventTrigger`, `CsSceneUpdateInteractiveProperty`, `CsSceneTeleport`.
-   - [x] Handle `CsCharBagSetTeamLeader`, `CsCharBagSetCurrTeamIndex`, `CsCharSetBattleInfo`.
-5. **GM Console & Persistence:**
-   - [x] Wire Alicia GUI GM command input (`tp`, `heal`, `give`, `spawn`, `pos`, `unlock`, `save`, `help`) to active sessions.
-   - [x] Atomic per-subsystem state persistence ("One State = One File") in `%APPDATA%\Alicia\saves\{uid}\` (`PlayerSaveManager`).
+- [x] **VFS-ключ расшифровки извлечён** (`KeyDumper` -> ChaCha20 ключ найден, 8 `.blc` файлов = `9,976` записей, `main.json` = `20,577` ассетов в `9,877` `.ab` бандлах)
+- [x] **Конфиги уровней** -> `Alicia/assets/config/level_data/` (`91` файл `*_lv_data*.json`, `22` сцены: `405` врагов, `2,581` интерактивных объектов, `LevelScripts`)
+- [x] **Таблицы SparkBuffer** -> `Alicia/assets/tables/*.json` (`91` таблица: `9` персонажей, `31` оружие, `144` экипировки, `540` предметов, `415` наград, `32` сцены, `196` миссий)
+- [x] **Деревья диалогов** -> `Alicia/assets/config/dialog/` (`494` `DialogTree` JSON)
+- [x] **Lua-скрипты клиента** -> `extracted/luascripts/` (`354` расшифрованных Lua-файла)
 
 ---
 
-## Phase 3: Client VFS Extraction & Missing Data — COMPLETED
-Goal: Obtain the missing map data (e.g., prologue `map01_dg003`, `map01_lv002`) and quest/dialog definitions.
-- [x] Extracted TAlpha VFS ChaCha20 key from live `Endfield_TAlpha.exe` process memory via `KeyDumper` (`794D5CBBE31842269875585EAD1CD5F3AA6FFCDFE5214FFD80893EE67E558F86`).
-- [x] Decrypted all 8 VFS `.blc` manifests (`9,976` entries) & `main.json` (`20,577` assets across `9,877` `.ab` bundles) using `ArknightsEndfieldCB1` bundle loader.
-- [x] Extracted 94 `*_lv_data*.json` files across 22 scenes (`405` enemies, `2,581` interactives) into `Alicia/assets/config/level_data/`.
-- [x] Decoded all 91 SparkBuffer `TableCfg` tables into `Alicia/assets/tables/*.json`, 494 `DialogTree` JSONs into `Alicia/assets/config/dialog/`, and 354 plaintext Lua scripts.
+## 2. Матрица готовности систем сервера
+
+| Подсистема | Статус | Что есть сейчас и где лежит | Чего ещё не хватает |
+| :--- | :---: | :--- | :--- |
+| **Сеть, Protobuf и Hot Reload UI** | ✅ | `ConfigServer.cs` (HTTP `:21041`), `GameServer.cs` (TCP `:1337`), `FrameCodec.cs`, `CsMergeMsg`, Avalonia Dashboard + Sniffer + неблокирующий Hot Reload (`HotReloadEngine.cs`) | Шифрование трафика (в TAlpha не требуется для локального сервера) |
+| **Вход и Базовая синхронизация** | ✅ | `GameServer.Login.cs`: полный хендшейк (`ScSyncBaseData` .. `ScSyncAllRoleScene`, `ScEnterSceneNotify`), `StrIdNumTable.json` (`scene_name_id`) | Расширенные таблицы наград/достижений/гайдов |
+| **Каноничный старт с нуля (Пролог)** | ✅ | `WorldSaveState.CreateNewStarter()`: `map01_dg003` (`SceneId=11`), `(825.11, 14.602, 421.61)`, `chr_0003_endmin`, `mission_mai_e0m1` (`q#2`), скрипты `5` & `19` Active | Живой прогон клиентом от начала до выхода из пролога и дошлифовка недостающих ивентов |
+| **Сохранения на диск (Per-UID)** | ✅ | `PlayerSaveManager.cs`: `world.json`, `inventory.json`, `missions.json`, `level_scripts.json` в `%APPDATA%\Alicia\saves\<uid>\` | Отдельные сейвы экипировки, прокачки отряда, фабрики и почты |
+| **Сцены и AOI-стриминг** | ✅ | `GameServer.Scene.cs`, `SceneInterestManager.cs`: загрузка любой из `22` сцен, Enter/Leave AOI-гистерезис, `ScObjectEnterView`/`ScObjectLeaveView`, телепорты | Стриминг дочерних sub-level слоёв по триггерам миссий |
+| **LevelScripts (Скрипты уровня)** | 🔧 | `LevelScriptManager.cs`, `StoryPackets.cs`, `GameServer.Story.cs`: загрузка скриптов из `level_data`, `startShapeList`/`activeShapeList`, `embeddedActionMap`, кэш-шаги, сброс | Полная интерпретация всех экшенов/условий уровня и спавна по триггерам |
+| **Миссии, Квесты, Диалоги, Гайды** | 🔧 | `MissionConfigLoader.cs`, `MissionManager.cs`, `GameServer.Story.cs`: парсер `196` миссий, трекинг, `CsUpdateQuestObjective`, `CsFinishDialog`, `CsCompleteGuideGroup` | Ветвления диалогов, награды за квесты, авто-цепочки между миссиями, разблокировка систем по сюжету |
+| **Интерактивы мира** | 🔧 | Загружено `2,581` интерактивов (`81` в `map01_dg003`), базовый обработчик триггеров и свойств | Индивидуальная логика сундуков, дверей, терминалов, телепортов и выдача лута из `RewardTable.json` |
+| **Боёвка и Враги** | 🔧 | `GameServer.Combat.cs`: `405` врагов по сценам, спавн через GM, базовое возрождение и синхронизация HP/SP (`ScSyncAttr`, `ScCharSyncStatus`) | Реальная формула урона, АИ/агро врагов, статусные эффекты, статы оружия/экипировки и дроп |
+| **Персонажи, Оружие и Снаряжение** | 🔧 | `9` персонажей, `31` оружие, `144` экипа загружены; переключение `prologue` / `freeroam` | Пакеты прокачки уровня, прорыва, смены отряда, надевания оружия/экипировки |
+| **Инвентарь и Валюты** | 🔧 | `ScItemBagSync`, `ScSyncWallet`, `give` GM-команда, сохранение `inventory.json` | Автоматический подбор лута, расходники, крафт |
+| **GM-консоль (UI & Чат)** | ✅ | `GameServer.Gm.cs`: `help`, `pos`, `heal`, `unlock`, `tp`, `spawn`, `give`, `prologue`, `freeroam`, `quest next`, `save`, `reload`, `cls` | Дополнение по мере появления новых систем |
+| **Фабрика (AIC)** | ❌ | Только минимальная заглушка `ScFactorySyncContext` при логине | Постройки, конвейеры, энергосеть, рецепты, тик симуляции |
+| **Гача / Почта / Магазин / Данжи** | ❌ | Пустые списки на входе (`ScSyncAllMail` без дублей) | Баннеры, выдача писем с наградами, обменники, инстанс-волны |
+
+Обозначения: `✅` работает как база · `🔧` каркас реализован, требуется доработка/проверка в клиенте · `❌` пока не реализовано.
 
 ---
 
-## Phase 4: Storyline Restoration (Data-Driven Quest & LevelScript Engine)
-Goal: Close the event-driven loop between client presentation and server state.
-- [ ] **LevelScript Engine (`LevelScriptManager`):** Track script states (`Disabled`/`Enabled`/`Active`), properties (`isFMVOver`, `isTimelineOver`, `isOver`, etc.), and trigger zones (`startShape`).
-- [ ] **Mission & Quest Engine (`MissionManager`):** Data-driven quest progression (`ScQuestStateUpdate`, `ScQuestObjectivesUpdate`, `ScMissionStateUpdate`).
-- [ ] **Dialog & Guide Handlers:** `CsFinishDialog` -> `ScFinishDialog`, `CsCompleteGuideGroup` -> `ScCompleteGuideGroup`.
-- [ ] Iterative live-testing of prologue & Valley IV chapters using Alicia's Packet Sniffer + ⚡ Hot Reload.
+## 3. Что сделано на текущем шаге (Старт с нуля / Пролог)
+
+1. Добавлены контракты истории/квестов/скриптов в `Alicia/src/Alicia.Core/Network/Packets/StoryPackets.cs` и исправлены поля `ScSyncAllGuide` / `QuestObjective` в `GamePackets.cs`.
+2. Реализованы загрузчик миссий `MissionConfigLoader.cs` (`196` миссий) и маппинг `SceneIds` (`32` сцены из `StrIdNumTable.json` -> `scene_name_id`).
+3. Реализованы менеджеры `MissionManager.cs` и `LevelScriptManager.cs` + обработчики `GameServer.Story.cs` (подключены в `GameServer.Dispatch.cs`).
+4. Новый профиль по умолчанию стартует в прологе (`map01_dg003`, `chr_0003_endmin`, `mission_mai_e0m1`), старые сейвы без `OwnedChars` сохраняют совместимость со свободным режимом (`map01_lv001`).
+5. Добавлены GM-команды:
+   - `prologue` — мгновенный сброс активной сессии в начало пролога (`map01_dg003`, Эндмин, `mission_mai_e0m1`)
+   - `freeroam` — переход в открытый мир (`map01_lv001`, отряд из 4 оперативников)
+   - `quest next` — ручное продвижение активного шага отслеженного квеста (для отладки затыков)
 
 ---
 
-## Phase 5: AIC / Factory System
-Goal: Implement the factory simulation over the existing `Factory*.json` tables.
-- [ ] Factory grid, buildings, power networks, and item production ticks (`CsFactoryHsInout`, `ScFactorySyncContext`, etc.).
+## 4. Куда движемся дальше (План следующих этапов)
+
+1. **Этап 1 (Следующий шаг): Живой тест Пролога в клиенте `Endfield_TAlpha`**
+   - Запустить сервер, зайти на чистый профиль (или ввести `prologue` в GM-консоли).
+   - Пройти первые шаги в `map01_dg003` (катсцены, движение, первые диалоги и триггеры).
+   - Собрать из вкладки **Packet Sniffer** все `[UNHANDLED]` пакеты и недостающие флаги `LevelScript`/`Dialog` -> дозакрыть их в `GameServer.Story.cs`.
+2. **Этап 2: Сюжетная связка, Интерактивы и Двери Пролога**
+   - Подключить реальное срабатывание `CsSceneInteractiveEventTrigger` для терминалов, препятствий и первых сундуков в `map01_dg003` + сохранение состояния объектов.
+3. **Этап 3: Боёвка и Прокачка отряда**
+   - Подтянуть реальные статы из `Character.json` / `Weapon.json` / `Equip.json`, реализовать урон/смерть мобов/дроп и смену/добавление персонажей в отряд.
+4. **Этап 4: Переход из Пролога в `map01_lv001` и дальнейшие миссии**
+   - Обеспечить бесшовный переход после завершения `mission_mai_e0m1` в основную карту, авто-выдачу следующих квестов и сохранение открытых систем.
+5. **Этап 5: Базовая Фабрика (AIC)**
+   - Разобрать пакеты постройки/подключения и реализовать минимальный рабочий цикл производства.

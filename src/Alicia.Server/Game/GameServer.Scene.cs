@@ -25,18 +25,22 @@ public sealed partial class GameServer
         var spawnPos = interest.Position;
         var spawnRot = interest.Rotation;
         string sceneName = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
+        ulong sceneId = _tables.GetSceneId(sceneName);
+        if (sceneId == 0) sceneId = interest.CurrentSceneId;
 
         var sceneData = _levelData.GetScene(sceneName);
-        var (monsters, interactives) = interest.InitializeScene(sceneData, sceneName, 21, spawnPos, spawnRot, resetDead: false);
+        var (monsters, interactives) = interest.InitializeScene(sceneData, sceneName, sceneId, spawnPos, spawnRot, resetDead: false);
+        var sceneChars = CreateSceneCharacters(interest.TeamChars, spawnPos, spawnRot);
+        var levelScripts = interest.LevelScripts.PackedLevelScripts(sceneName, sceneData);
 
-        // 1. Push ScObjectEnterView with 4 active character entities + nearby world entities
+        // 1. Push ScObjectEnterView with active squad entities + nearby world entities
         var enterView = new ScObjectEnterView
         {
-            SceneName = req.SceneName,
-            SceneId = 21,
+            SceneName = sceneName,
+            SceneId = sceneId,
             Detail = new SceneObjectDetailContainer
             {
-                CharList = CreateDefaultSceneCharacters(spawnPos, spawnRot),
+                CharList = sceneChars,
                 MonsterList = monsters,
                 InteractiveList = interactives
             },
@@ -45,8 +49,8 @@ public sealed partial class GameServer
         ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendPacketAsync(stream, CmdId.ScObjectEnterView, seq, enterView, ct);
 
-        // 2. Push character status & attributes for all 4 squad operators
-        for (ulong id = 1; id <= 4; id++)
+        // 2. Push character status & attributes for owned operators
+        for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
         {
             seq = Interlocked.Increment(ref _serverNotifySeqId);
             await SendPacketAsync(stream, CmdId.ScSyncAttr, seq, new ScSyncAttr
@@ -67,21 +71,22 @@ public sealed partial class GameServer
         // 3. Reply to CsSceneLoadFinish with ScSelfSceneInfo carrying the request's UpSeqId
         var selfScene = new ScSelfSceneInfo
         {
-            SceneName = req.SceneName,
-            SceneId = 21,
+            SceneName = sceneName,
+            SceneId = sceneId,
             Detail = new SceneObjectDetailContainer
             {
-                CharList = CreateDefaultSceneCharacters(spawnPos, spawnRot)
+                CharList = sceneChars
             },
             LastCampId = 0,
-            UnlockArea = [req.SceneName],
+            LevelScripts = levelScripts,
+            UnlockArea = [sceneName],
             SelfInfoReason = 0,
             Empty = new SceneImplEmpty(),
             RevivalMode = 0
         };
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, selfScene, ct);
 
-        OnLog?.Invoke("SUCCESS", "Scene", $"World spawned into '{req.SceneName}' at ({spawnPos.X:F1}, {spawnPos.Y:F1}, {spawnPos.Z:F1}) with 4 operators, {monsters.Count} enemies, {interactives.Count} interactives.");
+        OnLog?.Invoke("SUCCESS", "Scene", $"World spawned into '{sceneName}' (Id={sceneId}) at ({spawnPos.X:F1}, {spawnPos.Y:F1}, {spawnPos.Z:F1}) with {sceneChars.Count} operator(s), {monsters.Count} enemies, {interactives.Count} interactives, {levelScripts.Count} levelScript(s).");
     }
 
     private static List<AttrInfo> CreateDefaultAttributes() =>
@@ -106,13 +111,13 @@ public sealed partial class GameServer
         new() { AttrType = 26, BasicValue = 100.0, Value = 100.0 }
     ];
 
-    private static List<SceneCharacter> CreateDefaultSceneCharacters(Vector spawnPos, Vector spawnRot) =>
-    [
-        CreateSceneCharacter(1, "chr_0013_aglina", spawnPos, spawnRot),
-        CreateSceneCharacter(2, "chr_0004_pelica", spawnPos, spawnRot),
-        CreateSceneCharacter(3, "chr_0005_chen", spawnPos, spawnRot),
-        CreateSceneCharacter(4, "chr_0006_wolfgd", spawnPos, spawnRot)
-    ];
+    private static List<SceneCharacter> CreateSceneCharacters(List<string> teamChars, Vector spawnPos, Vector spawnRot)
+    {
+        var list = new List<SceneCharacter>(teamChars.Count);
+        for (int i = 0; i < teamChars.Count; i++)
+            list.Add(CreateSceneCharacter((ulong)(i + 1), teamChars[i], spawnPos, spawnRot));
+        return list;
+    }
 
     private static SceneCharacter CreateSceneCharacter(ulong id, string templateId, Vector pos, Vector rot) => new()
     {

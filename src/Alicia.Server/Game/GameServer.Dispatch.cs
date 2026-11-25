@@ -117,6 +117,54 @@ public sealed partial class GameServer
                 await HandleSceneTeleportAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
+            case CmdId.CsSceneSetLevelScriptActive:
+                await HandleSetLevelScriptActiveAsync(stream, bodyBuf, interest, ct);
+                break;
+
+            case CmdId.CsSceneUpdateLevelScriptProperty:
+                await HandleUpdateLevelScriptPropertyAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneLevelScriptEventTrigger:
+                await HandleLevelScriptEventTriggerAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneCommitLevelScriptCacheStep:
+                await HandleCommitLevelScriptCacheStepAsync(stream, bodyBuf, interest, ct);
+                break;
+
+            case CmdId.CsSceneResetLevelScript:
+                await HandleResetLevelScriptAsync(stream, bodyBuf, interest, ct);
+                break;
+
+            case CmdId.CsUpdateQuestObjective:
+                await HandleUpdateQuestObjectiveAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsTrackMission:
+                await HandleTrackMissionAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsStopTrackingMission:
+                await HandleStopTrackingMissionAsync(stream, head, interest, ct);
+                break;
+
+            case CmdId.CsAcceptMission:
+                await HandleAcceptMissionAsync(stream, bodyBuf, interest, ct);
+                break;
+
+            case CmdId.CsFinishDialog:
+                await HandleFinishDialogAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsCompleteGuideGroup:
+                await HandleCompleteGuideGroupAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsCompleteGuideGroupKeyStep:
+                await HandleCompleteGuideGroupKeyStepAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
             default:
                 OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}) Hex: {hexSnippet}");
                 break;

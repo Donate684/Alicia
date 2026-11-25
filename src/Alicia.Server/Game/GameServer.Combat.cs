@@ -99,7 +99,7 @@ public sealed partial class GameServer
         OnLog?.Invoke("INFO", "Combat", "Scene revival requested: reviving squad at 50% HP.");
         var revivedIds = new List<ulong>();
 
-        foreach (ulong id in new ulong[] { 1, 2, 3, 4 })
+        for (ulong id = 1; id <= (ulong)interest.TeamChars.Count; id++)
         {
             var current = interest.CharStates.TryGetValue(id, out var st) ? st : (Hp: 1500.0, Sp: 0.0f, IsDead: false);
             double newHp = current.IsDead ? 750.0 : current.Hp;
@@ -117,7 +117,7 @@ public sealed partial class GameServer
             }, ct);
         }
 
-        var charList = CreateDefaultSceneCharacters(interest.Position, interest.Rotation);
+        var charList = CreateSceneCharacters(interest.TeamChars, interest.Position, interest.Rotation);
 
         ulong selfSeq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, selfSeq, new ScSelfSceneInfo

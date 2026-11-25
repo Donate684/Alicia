@@ -173,7 +173,7 @@ public class ScSyncAllUnlock
 [ProtoContract]
 public class ScSyncAllGuide
 {
-    [ProtoMember(1)] public List<string> GuideGroupList { get; set; } = [];
+    [ProtoMember(1)] public List<GuideGroupInfo> GuideGroupList { get; set; } = [];
     [ProtoMember(2)] public List<string> CompletedRepeatAcceptGuideGroupList { get; set; } = [];
 }
 
@@ -383,6 +383,7 @@ public class QuestObjective
 {
     [ProtoMember(1)] public string ConditionId { get; set; } = string.Empty;
     [ProtoMember(3)] public bool IsComplete { get; set; } = true;
+    [ProtoMember(4)] public Dictionary<string, int> Values { get; set; } = [];
 }
 
 [ProtoContract]

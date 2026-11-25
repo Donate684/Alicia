@@ -23,8 +23,12 @@ public static class PlayerSaveManager
         return Path.Combine(appData, "Alicia", "saves", safeUid);
     }
 
-    public static WorldSaveState LoadWorld(string uid) =>
-        LoadFile<WorldSaveState>(uid, "world.json") ?? new WorldSaveState();
+    public static WorldSaveState LoadWorld(string uid, out bool isNewPlayer)
+    {
+        var loaded = LoadFile<WorldSaveState>(uid, "world.json");
+        isNewPlayer = loaded == null;
+        return loaded ?? WorldSaveState.CreateNewStarter();
+    }
 
     public static void SaveWorld(string uid, WorldSaveState state) =>
         SaveFile(uid, "world.json", state);
@@ -34,6 +38,18 @@ public static class PlayerSaveManager
 
     public static void SaveInventory(string uid, InventorySaveState state) =>
         SaveFile(uid, "inventory.json", state);
+
+    public static MissionsSaveState LoadMissions(string uid) =>
+        LoadFile<MissionsSaveState>(uid, "missions.json") ?? new MissionsSaveState();
+
+    public static void SaveMissions(string uid, MissionsSaveState state) =>
+        SaveFile(uid, "missions.json", state);
+
+    public static LevelScriptSaveState LoadLevelScripts(string uid) =>
+        LoadFile<LevelScriptSaveState>(uid, "level_scripts.json") ?? new LevelScriptSaveState();
+
+    public static void SaveLevelScripts(string uid, LevelScriptSaveState state) =>
+        SaveFile(uid, "level_scripts.json", state);
 
     private static T? LoadFile<T>(string uid, string fileName) where T : class
     {
@@ -74,17 +90,69 @@ public static class PlayerSaveManager
 
 public sealed class WorldSaveState
 {
-    public string SceneName { get; set; } = "map01_lv001";
-    public float PosX { get; set; } = 469.0f;
-    public float PosY { get; set; } = 107.11f;
-    public float PosZ { get; set; } = 217.83f;
+    public string SceneName { get; set; } = "map01_dg003";
+    public float PosX { get; set; } = 825.11f;
+    public float PosY { get; set; } = 14.602f;
+    public float PosZ { get; set; } = 421.61f;
     public float RotX { get; set; } = 0.0f;
-    public float RotY { get; set; } = 60.0f;
+    public float RotY { get; set; } = -101.1418f;
     public float RotZ { get; set; } = 0.0f;
+    public List<string> OwnedChars { get; set; } = [];
+    public List<string> TeamChars { get; set; } = [];
     public List<ulong> DeadEntities { get; set; } = [];
+
+    /// <summary>Canonical starter profile from map01_dg003.json + GlobalConst.json.</summary>
+    public static WorldSaveState CreateNewStarter() => new()
+    {
+        SceneName = "map01_dg003",
+        PosX = 825.11f,
+        PosY = 14.602f,
+        PosZ = 421.61f,
+        RotX = 0.0f,
+        RotY = -101.1418f,
+        RotZ = 0.0f,
+        OwnedChars = ["chr_0003_endmin"],
+        TeamChars = ["chr_0003_endmin"],
+        DeadEntities = []
+    };
 }
 
 public sealed class InventorySaveState
 {
     public Dictionary<string, long> StackableItems { get; set; } = [];
+}
+
+public sealed class MissionsSaveState
+{
+    public string TrackMissionId { get; set; } = string.Empty;
+    public List<SavedMission> Missions { get; set; } = [];
+    public List<SavedQuest> Quests { get; set; } = [];
+    public List<string> CompletedGuideGroups { get; set; } = [];
+    public List<string> CompletedGuideKeySteps { get; set; } = [];
+}
+
+public sealed class SavedMission
+{
+    public string MissionId { get; set; } = string.Empty;
+    public int MissionState { get; set; }
+    public int SucceedId { get; set; }
+}
+
+public sealed class SavedQuest
+{
+    public string QuestId { get; set; } = string.Empty;
+    public int QuestState { get; set; }
+    public List<SavedQuestObjective> Objectives { get; set; } = [];
+}
+
+public sealed class SavedQuestObjective
+{
+    public string ConditionId { get; set; } = string.Empty;
+    public bool IsComplete { get; set; }
+    public int Value { get; set; }
+}
+
+public sealed class LevelScriptSaveState
+{
+    public Dictionary<string, Dictionary<int, int>> StatesByScene { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
