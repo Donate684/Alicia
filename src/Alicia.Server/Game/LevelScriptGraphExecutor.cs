@@ -28,6 +28,7 @@ public static partial class LevelScriptGraphExecutor
         public ulong EntityId { get; init; }
         public bool IsMonster { get; init; }
         public Dictionary<string, object?> HeaderLocals { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, int> LastShowListAddedCount { get; } = new(StringComparer.Ordinal);
     }
 
     public static void InitializeBlackboard(LvLevelScript script, ScriptRuntimeState rt)
@@ -303,7 +304,7 @@ public static partial class LevelScriptGraphExecutor
             case "ShowEntity":
             {
                 ulong tid = ReadEntityIdParam(a, "_target");
-                if (tid > 0) output.ShowEntityIds.Add(tid);
+                if (tid > 0 && rt.SpawnedEntityIds.Add(tid)) output.ShowEntityIds.Add(tid);
                 break;
             }
 
@@ -314,7 +315,16 @@ public static partial class LevelScriptGraphExecutor
                     pathEl.GetString() is string listKey &&
                     rt.EntityLists.TryGetValue(listKey, out var ids))
                 {
-                    foreach (ulong id in ids) output.ShowEntityIds.Add(id);
+                    int added = 0;
+                    foreach (ulong id in ids)
+                    {
+                        if (rt.SpawnedEntityIds.Add(id))
+                        {
+                            output.ShowEntityIds.Add(id);
+                            added++;
+                        }
+                    }
+                    ctx.LastShowListAddedCount[listKey] = added;
                 }
                 break;
             }

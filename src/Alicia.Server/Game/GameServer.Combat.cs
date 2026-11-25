@@ -83,9 +83,23 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsSceneCreateEntity>(bodyMs);
 
         string scene = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
+        var sceneData = _levelData.GetScene(scene);
         ulong firstId = 0;
+        var revealIds = new List<ulong>();
+
         foreach (var info in req.EntityInfos)
         {
+            if (sceneData != null && sceneData.EnemiesById.TryGetValue(info.Id, out var lvEnemy))
+            {
+                if (firstId == 0) firstId = info.Id;
+                if (!interest.IsEntityVisible(info.Id) && !interest.IsEntityDead(info.Id))
+                {
+                    interest.LevelScripts.TryRegisterExternalMonsterSpawn(scene, lvEnemy.BelongLevelScriptId, info.Id, sceneData);
+                    revealIds.Add(info.Id);
+                }
+                continue;
+            }
+
             ulong assigned = interest.AllocateDynamicEntityId(info.Id);
             if (firstId == 0) firstId = assigned;
         }
@@ -97,6 +111,16 @@ public sealed partial class GameServer
             SceneName = scene,
             Id = firstId
         }, ct);
+
+        if (revealIds.Count > 0 && sceneData != null)
+        {
+            var enter = interest.RevealEntities(sceneData, revealIds);
+            if (enter != null)
+            {
+                await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
+                OnLog?.Invoke("INFO", "LevelScript", $"CreateEntity spawned +{enter.Detail?.MonsterList.Count ?? 0} monster(s) [{string.Join(',', revealIds)}] in '{scene}'.");
+            }
+        }
     }
 
     private async Task HandleDestroyEntityAsync(

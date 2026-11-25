@@ -82,9 +82,10 @@ public static partial class LevelScriptGraphExecutor
                                    (g.TryGetProperty("_valueB", out var b) ? EvalIntParam(b, rt, getters, ctx) : 0),
                 "EntityListGetLength" => g.TryGetProperty("_list", out var lEl) &&
                                          lEl.TryGetProperty("path", out var lp) &&
-                                         lp.GetString() is string lk &&
-                                         rt.EntityLists.TryGetValue(lk, out var list)
-                    ? list.Count
+                                         lp.GetString() is string lk
+                    ? (ctx.LastShowListAddedCount.TryGetValue(lk, out int added)
+                        ? added
+                        : rt.EntityLists.TryGetValue(lk, out var list) ? list.Count : 0)
                     : 0,
                 _ => 0
             };

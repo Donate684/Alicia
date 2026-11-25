@@ -129,6 +129,30 @@ public sealed partial class LevelScriptManager
             ? p
             : null;
 
+    public bool TryRegisterExternalMonsterSpawn(string sceneName, int scriptId, ulong entityId, SceneData? sceneData)
+    {
+        if (scriptId <= 0 || sceneData == null) return false;
+        SyncScene(sceneName, sceneData);
+        if (!sceneData.ScriptsById.TryGetValue(scriptId, out var script)) return false;
+
+        var rt = GetOrCreateRuntime(sceneName, scriptId);
+        LevelScriptGraphExecutor.InitializeBlackboard(script, rt);
+        if (!rt.SpawnedEntityIds.Add(entityId))
+            return false;
+
+        if (rt.Blackboard.TryGetValue("enemyCount", out var cnt))
+        {
+            long cur = cnt.ValueIntList.Count > 0 ? cnt.ValueIntList[0] : 0;
+            rt.Blackboard["enemyCount"] = new DynamicParameter
+            {
+                ValueType = 3,
+                RealType = 3,
+                ValueIntList = [cur + 1]
+            };
+        }
+        return true;
+    }
+
     private static void MergeOutput(ScriptExecutionOutput dst, ScriptExecutionOutput src)
     {
         foreach (ulong id in src.ShowEntityIds) dst.ShowEntityIds.Add(id);

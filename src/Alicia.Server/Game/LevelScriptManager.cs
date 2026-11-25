@@ -18,6 +18,7 @@ public sealed class ScriptRuntimeState
     public Dictionary<string, DynamicParameter> Properties { get; set; } = [];
     public Dictionary<string, DynamicParameter> Blackboard { get; } = [];
     public Dictionary<string, List<ulong>> EntityLists { get; } = [];
+    public HashSet<ulong> SpawnedEntityIds { get; } = [];
     public bool BlackboardInitialized { get; set; }
     public bool InitialStartExecuted { get; set; }
     public uint CommittedCacheSteps { get; set; }

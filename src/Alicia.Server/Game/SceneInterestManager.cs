@@ -165,6 +165,8 @@ public sealed class SceneInterestManager
     }
 
     public bool IsEntityRevealed(ulong id) => _revealedHiddenEntities.Contains(id);
+    public bool IsEntityVisible(ulong id) => _visible.ContainsKey(id);
+    public bool IsEntityDead(ulong id) => _deadEntities.Contains(id);
 
     public void MarkEntitiesRevealed(IEnumerable<ulong> entityIds)
     {
