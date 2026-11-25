@@ -370,6 +370,15 @@ public sealed partial class LevelScriptManager
         float dx = pos.X - shape.Offset.X;
         float dy = pos.Y - shape.Offset.Y;
         float dz = pos.Z - shape.Offset.Z;
+
+        if (shape.ShapeType == 1 && shape.Size != null && (shape.Size.X > 0 || shape.Size.Z > 0))
+        {
+            float halfX = shape.Size.X * 0.5f;
+            float halfY = shape.Size.Y > 0 ? shape.Size.Y * 0.5f : 50f;
+            float halfZ = shape.Size.Z * 0.5f;
+            return MathF.Abs(dx) <= halfX && MathF.Abs(dy) <= halfY && MathF.Abs(dz) <= halfZ;
+        }
+
         return dx * dx + dy * dy + dz * dz <= shape.Radius * shape.Radius;
     }
 

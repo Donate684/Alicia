@@ -22,11 +22,14 @@ public sealed class LvDataFile
 
 public sealed class LvShape
 {
-    [JsonPropertyName("shapeType")]
+    [JsonPropertyName("type")]
     public int ShapeType { get; set; }
 
     [JsonPropertyName("offset")]
     public LvVector3 Offset { get; set; } = new();
+
+    [JsonPropertyName("size")]
+    public LvVector3? Size { get; set; }
 
     [JsonPropertyName("radius")]
     public float Radius { get; set; }

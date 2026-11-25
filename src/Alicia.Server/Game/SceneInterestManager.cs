@@ -21,6 +21,7 @@ public sealed class SceneInterestManager
     private readonly HashSet<ulong> _deadEntities = [];
     private readonly HashSet<ulong> _revealedHiddenEntities = [];
     private readonly Dictionary<ulong, Dictionary<string, DynamicParameter>> _interactiveProps = [];
+    private ulong _nextDynamicEntityId = 900_000;
     private Vector _lastSweepPos = new();
     private bool _hasSwept;
 
@@ -154,6 +155,15 @@ public sealed class SceneInterestManager
         _deadEntities.Add(id);
     }
 
+    public ulong AllocateDynamicEntityId(ulong requestedId)
+    {
+        if (requestedId >= 1000 && !_visible.ContainsKey(requestedId) && !_deadEntities.Contains(requestedId))
+            return requestedId;
+        while (_visible.ContainsKey(_nextDynamicEntityId) || _deadEntities.Contains(_nextDynamicEntityId))
+            _nextDynamicEntityId++;
+        return _nextDynamicEntityId++;
+    }
+
     public bool IsEntityRevealed(ulong id) => _revealedHiddenEntities.Contains(id);
 
     public void MarkEntitiesRevealed(IEnumerable<ulong> entityIds)
@@ -186,6 +196,8 @@ public sealed class SceneInterestManager
             }
             else if (scene.InteractivesById.TryGetValue(id, out var inter))
             {
+                if (inter.Properties.Count > 0 && !_interactiveProps.ContainsKey(id))
+                    _interactiveProps[id] = ConvertInteractiveProperties(inter.Properties);
                 _visible[id] = (inter.EntityType, inter.Position);
                 interactives.Add(ToSceneInteractive(inter));
             }
@@ -414,10 +426,12 @@ public sealed class SceneInterestManager
             Rotation = new Vector(enemy.Rotation.X, enemy.Rotation.Y, enemy.Rotation.Z),
             Type = enemy.EntityType,
             BelongLevelScriptId = enemy.BelongLevelScriptId
-        }
+        },
+        OriginId = enemy.LevelLogicId,
+        Level = enemy.Level > 0 ? enemy.Level : 1
     };
 
-    private static SceneInteractive ToSceneInteractive(LvInteractive item) => new()
+    private SceneInteractive ToSceneInteractive(LvInteractive item) => new()
     {
         CommonInfo = new SceneObjectCommonInfo
         {
@@ -427,7 +441,11 @@ public sealed class SceneInterestManager
             Rotation = new Vector(item.Rotation.X, item.Rotation.Y, item.Rotation.Z),
             Type = item.EntityType,
             BelongLevelScriptId = item.BelongLevelScriptId
-        }
+        },
+        OriginId = item.LevelLogicId,
+        Properties = _interactiveProps.TryGetValue(item.LevelLogicId, out var props)
+            ? new Dictionary<string, DynamicParameter>(props)
+            : ConvertInteractiveProperties(item.Properties)
     };
 
     private static SceneNpc ToSceneNpc(LvNpc npc) => new()

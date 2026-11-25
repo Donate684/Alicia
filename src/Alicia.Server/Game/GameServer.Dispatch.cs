@@ -97,6 +97,14 @@ public sealed partial class GameServer
                 await HandleKillCharAsync(stream, bodyBuf, interest, ct);
                 break;
 
+            case CmdId.CsSceneCreateEntity:
+                await HandleCreateEntityAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneDestroyEntity:
+                await HandleDestroyEntityAsync(stream, bodyBuf, interest, ct);
+                break;
+
             case CmdId.CsSceneRest:
                 await HandleRestAsync(stream, interest, ct);
                 break;

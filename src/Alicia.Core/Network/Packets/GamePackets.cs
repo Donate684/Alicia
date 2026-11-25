@@ -246,12 +246,16 @@ public class SceneCharacter
 public class SceneMonster
 {
     [ProtoMember(1)] public SceneObjectCommonInfo? CommonInfo { get; set; }
+    [ProtoMember(2)] public ulong OriginId { get; set; }
+    [ProtoMember(3)] public int Level { get; set; } = 1;
 }
 
 [ProtoContract]
 public class SceneInteractive
 {
     [ProtoMember(1)] public SceneObjectCommonInfo? CommonInfo { get; set; }
+    [ProtoMember(2)] public ulong OriginId { get; set; }
+    [ProtoMember(4)] public Dictionary<string, DynamicParameter> Properties { get; set; } = [];
 }
 
 [ProtoContract]
@@ -613,6 +617,35 @@ public class CsSceneKillMonster
 public class CsSceneKillChar
 {
     [ProtoMember(1)] public ulong Id { get; set; }
+}
+
+[ProtoContract]
+public class EntityInfo
+{
+    [ProtoMember(2)] public int EntityOpType { get; set; }
+    [ProtoMember(3)] public ulong Id { get; set; }
+    [ProtoMember(4)] public int Type { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneCreateEntity
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public List<EntityInfo> EntityInfos { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScSceneCreateEntity
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong Id { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneDestroyEntity
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public List<ulong> IdList { get; set; } = [];
 }
 
 [ProtoContract]

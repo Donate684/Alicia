@@ -71,6 +71,74 @@ public sealed partial class GameServer
         }, ct);
     }
 
+    private async Task HandleCreateEntityAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        using var bodyMs = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneCreateEntity>(bodyMs);
+
+        string scene = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
+        ulong firstId = 0;
+        foreach (var info in req.EntityInfos)
+        {
+            ulong assigned = interest.AllocateDynamicEntityId(info.Id);
+            if (firstId == 0) firstId = assigned;
+        }
+
+        OnLog?.Invoke("INFO", "Scene", $"CreateEntity scene='{scene}', reqCount={req.EntityInfos.Count}, assignedId={firstId}");
+
+        await SendPacketAsync(stream, CmdId.ScSceneCreateEntity, head.UpSeqId, new ScSceneCreateEntity
+        {
+            SceneName = scene,
+            Id = firstId
+        }, ct);
+    }
+
+    private async Task HandleDestroyEntityAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        using var bodyMs = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneDestroyEntity>(bodyMs);
+
+        string scene = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
+        var sceneData = _levelData.GetScene(scene);
+
+        foreach (ulong id in req.IdList)
+        {
+            interest.MarkEntityKilled(id);
+            ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
+            await SendPacketAsync(stream, CmdId.ScSceneDestroyEntity, seq, new ScSceneDestroyEntity
+            {
+                SceneName = scene,
+                Id = id,
+                Reason = 1
+            }, ct);
+
+            bool isMonster = sceneData?.EnemiesById.ContainsKey(id) == true;
+            var dieEffects = interest.LevelScripts.ExecuteOnActiveScripts(
+                scene, sceneData, "OnAnyEntityDie", entityId: id, isMonster: isMonster);
+            await ApplyScriptEffectsAsync(stream, interest, scene, [], dieEffects, ct);
+
+            if (isMonster)
+            {
+                var roleInfo = BuildRoleBaseInfo(interest);
+                var killUpdate = interest.Missions.EvaluateEnemyKilledConditions(scene, id, _tables.Missions, roleInfo);
+                if (killUpdate.HasAnyChange)
+                {
+                    await DispatchMissionUpdateNotificationsAsync(stream, interest, killUpdate, sendReplyAsNotify: true, ct);
+                    PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+                }
+            }
+        }
+    }
+
     private static void HandleBattleInfo(byte[] bodyBuf, SceneInterestManager interest)
     {
         using var bodyMs = new MemoryStream(bodyBuf);
