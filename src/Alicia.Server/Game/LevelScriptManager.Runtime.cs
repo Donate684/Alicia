@@ -153,6 +153,21 @@ public sealed partial class LevelScriptManager
         return true;
     }
 
+    public List<int> DeactivateScripts(string sceneName, IEnumerable<int> scriptIds)
+    {
+        var changed = new List<int>();
+        if (!_byScene.TryGetValue(sceneName, out var dict)) return changed;
+        foreach (int sid in scriptIds)
+        {
+            if (dict.TryGetValue(sid, out var rt) && rt.State == LevelScriptState.Active)
+            {
+                rt.State = LevelScriptState.Disabled;
+                changed.Add(sid);
+            }
+        }
+        return changed;
+    }
+
     private static void MergeOutput(ScriptExecutionOutput dst, ScriptExecutionOutput src)
     {
         foreach (ulong id in src.ShowEntityIds) dst.ShowEntityIds.Add(id);

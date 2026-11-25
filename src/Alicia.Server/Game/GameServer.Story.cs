@@ -87,6 +87,14 @@ public sealed partial class GameServer
 
         var update = interest.Missions.EvaluatePropertyConditions(
             req.SceneName, req.ScriptId, replyProps, _tables.Missions, BuildRoleBaseInfo(interest));
+        if (string.Equals(req.SceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            req.ScriptId == 14 &&
+            replyProps.TryGetValue("is_spot_interacted", out var spotProp) &&
+            LevelScriptManager.IsBoolTrue(spotProp))
+        {
+            var disabled = interest.LevelScripts.DeactivateScripts(req.SceneName, [19, 10000]);
+            await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, disabled, ct);
+        }
         if (update.HasAnyChange)
         {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
@@ -377,6 +385,17 @@ public sealed partial class GameServer
         {
             await SendPacketAsync(stream, CmdId.ScSceneUpdateLevelScriptProperty, Interlocked.Increment(ref _serverNotifySeqId),
                 new ScSceneUpdateLevelScriptProperty { SceneName = sceneName, ScriptId = sid, Properties = sProps, ClientOperate = false }, ct);
+
+            // Once sphere 115 is touched (q#13 complete -> q#14), disable script 19 (barrier + exit blocker 189->190) and arena 10000
+            if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+                sid == 14 &&
+                sProps.TryGetValue("is_spot_interacted", out var spotDone) &&
+                LevelScriptManager.IsBoolTrue(spotDone))
+            {
+                var disabled = interest.LevelScripts.DeactivateScripts(sceneName, [19, 10000]);
+                await NotifyActivatedScriptsAsync(stream, interest, sceneName, disabled, ct);
+                PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+            }
 
             var pUp = interest.Missions.EvaluatePropertyConditions(sceneName, sid, sProps, _tables.Missions, roleInfo);
             if (pUp.HasAnyChange)

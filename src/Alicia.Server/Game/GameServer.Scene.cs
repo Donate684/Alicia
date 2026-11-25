@@ -137,6 +137,18 @@ public sealed partial class GameServer
     private void PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
     {
         if (sceneData == null) return;
+
+        // If player is past q#13 in prologue, ensure barrier/arena scripts 19 & 10000 stay disabled so exit trigger 189 does not loop teleport
+        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            (interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#14") ||
+             interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#15") ||
+             interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#16") ||
+             interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#99") ||
+             interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17")))
+        {
+            interest.LevelScripts.DeactivateScripts(sceneName, [19, 10000]);
+        }
+
         var initEffects = interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
         foreach (var (eid, props) in initEffects.UpdatedInteractiveProperties)
             interest.UpdateInteractiveProperties(eid, props);

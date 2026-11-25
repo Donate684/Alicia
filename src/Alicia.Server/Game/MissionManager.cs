@@ -173,6 +173,9 @@ public sealed class MissionManager
                 if (obj.Condition?.ScriptId is int sid &&
                     string.Equals(obj.Condition.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
                 {
+                    // Script 20006 triggers the same ending cutscenes/FMVs via entity 20012; do not double-fire 10001
+                    if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) && sid == 10001)
+                        continue;
                     ids.Add(sid);
                 }
             }
@@ -272,7 +275,10 @@ public sealed class MissionManager
     {
         return EvaluateMatchingConditions(catalog, roleInfo, cond =>
         {
-            if (cond.ScriptId != scriptId) return null;
+            bool scriptMatches = cond.ScriptId == scriptId ||
+                (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+                 cond.ScriptId == 10001 && scriptId == 20006 && cond.PropertyKey == "is_FMV02_End");
+            if (!scriptMatches) return null;
             if (!string.IsNullOrEmpty(cond.SceneId) && !string.Equals(cond.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
                 return null;
             if (string.IsNullOrEmpty(cond.PropertyKey) || !changedProps.TryGetValue(cond.PropertyKey, out var param))

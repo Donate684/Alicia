@@ -174,6 +174,7 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsSceneMoveStateSet:
+            case CmdId.CsFactoryHsFb:
                 break;
 
             case CmdId.CsBitsetAdd:
