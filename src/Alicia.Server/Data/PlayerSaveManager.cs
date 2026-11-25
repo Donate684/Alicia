@@ -155,4 +155,15 @@ public sealed class SavedQuestObjective
 public sealed class LevelScriptSaveState
 {
     public Dictionary<string, Dictionary<int, int>> StatesByScene { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, Dictionary<int, Dictionary<string, SavedDynamicParam>>> PropertiesByScene { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+public sealed class SavedDynamicParam
+{
+    public int ValueType { get; set; }
+    public int RealType { get; set; }
+    public List<bool> ValueBoolList { get; set; } = [];
+    public List<long> ValueIntList { get; set; } = [];
+    public List<float> ValueFloatList { get; set; } = [];
+    public List<string> ValueStringList { get; set; } = [];
 }

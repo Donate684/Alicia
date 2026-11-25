@@ -620,6 +620,27 @@ public class CsSceneKillChar
 }
 
 [ProtoContract]
+public class CsBitsetAdd
+{
+    [ProtoMember(1)] public int Type { get; set; }
+    [ProtoMember(2)] public List<uint> Value { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScBitsetAdd
+{
+    [ProtoMember(1)] public int Type { get; set; }
+    [ProtoMember(2)] public List<uint> Value { get; set; } = [];
+    [ProtoMember(3)] public int Source { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneMoveStateSet
+{
+    [ProtoMember(1)] public bool MoveRecordTag { get; set; }
+}
+
+[ProtoContract]
 public class EntityInfo
 {
     [ProtoMember(2)] public int EntityOpType { get; set; }

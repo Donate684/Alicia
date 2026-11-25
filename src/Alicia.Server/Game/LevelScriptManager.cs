@@ -19,6 +19,7 @@ public sealed class ScriptRuntimeState
     public Dictionary<string, DynamicParameter> Blackboard { get; } = [];
     public Dictionary<string, List<ulong>> EntityLists { get; } = [];
     public bool BlackboardInitialized { get; set; }
+    public bool InitialStartExecuted { get; set; }
     public uint CommittedCacheSteps { get; set; }
     public HashSet<string> ConsumedProgressionFlags { get; } = new(StringComparer.Ordinal);
     public HashSet<string> ConsumedServerEvents { get; } = new(StringComparer.Ordinal);
@@ -46,6 +47,35 @@ public sealed partial class LevelScriptManager
             }
             _byScene[scene] = dict;
         }
+
+        foreach (var (scene, scriptProps) in save.PropertiesByScene)
+        {
+            if (!_byScene.TryGetValue(scene, out var dict))
+            {
+                dict = [];
+                _byScene[scene] = dict;
+            }
+            foreach (var (scriptId, propMap) in scriptProps)
+            {
+                if (!dict.TryGetValue(scriptId, out var rt))
+                {
+                    rt = new ScriptRuntimeState();
+                    dict[scriptId] = rt;
+                }
+                foreach (var (k, sp) in propMap)
+                {
+                    rt.Properties[k] = new DynamicParameter
+                    {
+                        ValueType = sp.ValueType,
+                        RealType = sp.RealType,
+                        ValueBoolList = [.. sp.ValueBoolList],
+                        ValueIntList = [.. sp.ValueIntList],
+                        ValueFloatList = [.. sp.ValueFloatList],
+                        ValueStringList = [.. sp.ValueStringList]
+                    };
+                }
+            }
+        }
     }
 
     public LevelScriptSaveState ExportSave()
@@ -54,6 +84,24 @@ public sealed partial class LevelScriptManager
         foreach (var (scene, dict) in _byScene)
         {
             save.StatesByScene[scene] = dict.ToDictionary(kv => kv.Key, kv => (int)kv.Value.State);
+            var propsByScript = new Dictionary<int, Dictionary<string, SavedDynamicParam>>();
+            foreach (var (sid, rt) in dict)
+            {
+                if (rt.Properties.Count == 0) continue;
+                propsByScript[sid] = rt.Properties.ToDictionary(
+                    p => p.Key,
+                    p => new SavedDynamicParam
+                    {
+                        ValueType = p.Value.ValueType,
+                        RealType = p.Value.RealType,
+                        ValueBoolList = [.. p.Value.ValueBoolList],
+                        ValueIntList = [.. p.Value.ValueIntList],
+                        ValueFloatList = [.. p.Value.ValueFloatList],
+                        ValueStringList = [.. p.Value.ValueStringList]
+                    });
+            }
+            if (propsByScript.Count > 0)
+                save.PropertiesByScene[scene] = propsByScript;
         }
         return save;
     }
@@ -136,7 +184,17 @@ public sealed partial class LevelScriptManager
         SyncScene(sceneName, sceneData);
         var rt = GetOrCreateRuntime(sceneName, scriptId);
         foreach (var (k, v) in props)
+        {
+            // Keep server-authoritative wave counter when active wave monsters are still tracked on server
+            if (k == "enemyWave" &&
+                rt.Blackboard.TryGetValue("enemyCount", out var cnt) &&
+                cnt.ValueIntList.Count > 0 &&
+                cnt.ValueIntList[0] > 0)
+            {
+                continue;
+            }
             rt.Properties[k] = v;
+        }
     }
 
     public List<int> OnPropertyUpdated(

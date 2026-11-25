@@ -137,9 +137,11 @@ public sealed partial class GameServer
     private void PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
     {
         if (sceneData == null) return;
-        interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
+        var initEffects = interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
+        foreach (var (eid, props) in initEffects.UpdatedInteractiveProperties)
+            interest.UpdateInteractiveProperties(eid, props);
 
-        var revealIds = new List<ulong>();
+        var revealIds = new List<ulong>(initEffects.ShowEntityIds);
         foreach (string areaId in interest.Missions.GetRequiredMissionAreaIds(_tables.Missions, sceneName))
         {
             var inter = sceneData.FindInteractiveByMissionArea(areaId);
@@ -150,6 +152,8 @@ public sealed partial class GameServer
         if (reqScripts.Count > 0)
         {
             var (_, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData);
+            foreach (var (eid, props) in effects.UpdatedInteractiveProperties)
+                interest.UpdateInteractiveProperties(eid, props);
             revealIds.AddRange(effects.ShowEntityIds);
         }
 

@@ -456,6 +456,36 @@ public sealed class MissionManager
             roleBaseInfo);
     }
 
+    public MissionUpdateResult AdvancePrologueToQuestIfBehind(string targetQuestId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        var aggregate = new MissionUpdateResult();
+        if (IsQuestProcessing(targetQuestId)) return aggregate;
+
+        var def = catalog.Get(PrologueMissionId);
+        if (def == null) return aggregate;
+        int targetIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, targetQuestId, StringComparison.Ordinal));
+        if (targetIdx <= 0) return aggregate;
+
+        var active = _curQuests.Values.FirstOrDefault(q => q.QuestId.StartsWith(PrologueMissionId, StringComparison.Ordinal) && q.QuestState == 2);
+        if (active == null) return aggregate;
+
+        int curIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, active.QuestId, StringComparison.Ordinal));
+        if (curIdx < 0 || curIdx >= targetIdx) return aggregate;
+
+        while (curIdx < targetIdx && _curQuests.Values.FirstOrDefault(q => q.QuestId.StartsWith(PrologueMissionId, StringComparison.Ordinal) && q.QuestState == 2) is { } cur)
+        {
+            var ops = cur.Objectives.Keys.Select(k => new ObjectiveValueOp { ConditionId = k, Value = 1, IsAdd = false }).ToList();
+            if (ops.Count == 0) break;
+            var res = ApplyObjectiveOps(cur.QuestId, ops, catalog, roleBaseInfo);
+            if (res.ReplyObjectiveUpdate != null) aggregate.NotifyObjectiveUpdates.Add(res.ReplyObjectiveUpdate);
+            aggregate.NotifyObjectiveUpdates.AddRange(res.NotifyObjectiveUpdates);
+            aggregate.StateUpdates.AddRange(res.StateUpdates);
+            aggregate.MissionUpdates.AddRange(res.MissionUpdates);
+            curIdx++;
+        }
+        return aggregate;
+    }
+
     private bool TryAdvanceToNextQuest(string questId, MissionConfigLoader catalog, out string missionId, out string? nextQuestId)
     {
         missionId = string.Empty;

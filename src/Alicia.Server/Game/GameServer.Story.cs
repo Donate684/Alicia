@@ -55,11 +55,18 @@ public sealed partial class GameServer
         var sceneData = _levelData.GetScene(req.SceneName);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
+        var replyProps = new Dictionary<string, DynamicParameter>(req.Properties);
+        if (replyProps.ContainsKey("enemyWave") &&
+            interest.LevelScripts.GetProperty(req.SceneName, req.ScriptId, "enemyWave") is { } authWave)
+        {
+            replyProps["enemyWave"] = authWave;
+        }
+
         await SendPacketAsync(stream, CmdId.ScSceneUpdateLevelScriptProperty, head.UpSeqId, new ScSceneUpdateLevelScriptProperty
         {
             SceneName = req.SceneName,
             ScriptId = req.ScriptId,
-            Properties = req.Properties,
+            Properties = replyProps,
             ClientOperate = true
         }, ct);
 
@@ -67,13 +74,25 @@ public sealed partial class GameServer
         var propEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, activated);
         await ApplyScriptEffectsAsync(stream, interest, req.SceneName, activated, propEffects, ct);
 
+        // Fallback: if player already triggered fog zone past barrier 107 without interacting, clear barrier step
+        if (string.Equals(req.SceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            req.ScriptId == 19 &&
+            req.Properties.TryGetValue("isFogChangeOver", out var fogDone) &&
+            LevelScriptManager.IsBoolTrue(fogDone) &&
+            interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#6"))
+        {
+            replyProps["is_barrierwal_interacted"] = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] };
+            interest.LevelScripts.UpdateProperties(req.SceneName, 19, replyProps, sceneData);
+        }
+
         var update = interest.Missions.EvaluatePropertyConditions(
-            req.SceneName, req.ScriptId, req.Properties, _tables.Missions, BuildRoleBaseInfo(interest));
+            req.SceneName, req.ScriptId, replyProps, _tables.Missions, BuildRoleBaseInfo(interest));
         if (update.HasAnyChange)
         {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
+        PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
     }
 
     private async Task HandleLevelScriptEventTriggerAsync(
@@ -303,7 +322,22 @@ public sealed partial class GameServer
         ScriptExecutionOutput? effects,
         CancellationToken ct)
     {
-        await NotifyActivatedScriptsAsync(stream, interest, sceneName, activatedScripts, ct);
+        var actList = activatedScripts as ICollection<int> ?? activatedScripts.ToList();
+        await NotifyActivatedScriptsAsync(stream, interest, sceneName, actList, ct);
+        if (actList.Count > 0)
+            PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+
+        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) && actList.Contains(10000))
+        {
+            var catchUp = interest.Missions.AdvancePrologueToQuestIfBehind(
+                "mission_mai_e0m1_q#100", _tables.Missions, BuildRoleBaseInfo(interest));
+            if (catchUp.HasAnyChange)
+            {
+                await DispatchMissionUpdateNotificationsAsync(stream, interest, catchUp, sendReplyAsNotify: true, ct);
+                PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            }
+        }
+
         if (effects == null) return;
 
         var sceneData = _levelData.GetScene(sceneName);

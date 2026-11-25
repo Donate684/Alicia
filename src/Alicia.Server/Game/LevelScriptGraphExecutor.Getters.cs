@@ -38,6 +38,8 @@ public static partial class LevelScriptGraphExecutor
                 ReadStringParam(g, "_valueB", rt, getters, ctx),
                 StringComparison.Ordinal),
             "IntCompare" => EvalIntCompare(g, rt, getters, ctx),
+            "IntEqual" => (g.TryGetProperty("_valueA", out var ea) ? EvalIntParam(ea, rt, getters, ctx) : 0) ==
+                          (g.TryGetProperty("_valueB", out var eb) ? EvalIntParam(eb, rt, getters, ctx) : 0),
             "EntityCompare" => EvalEntityCompare(g, rt, getters, ctx),
             _ => false
         };

@@ -100,18 +100,34 @@ public sealed partial class LevelScriptManager
         return effects;
     }
 
-    public void EnsureActiveScriptGraphsInitialized(string sceneName, SceneData? sceneData)
+    public ScriptExecutionOutput EnsureActiveScriptGraphsInitialized(string sceneName, SceneData? sceneData)
     {
-        if (sceneData == null) return;
+        var effects = new ScriptExecutionOutput();
+        if (sceneData == null) return effects;
         SyncScene(sceneName, sceneData);
-        if (!_byScene.TryGetValue(sceneName, out var dict)) return;
+        if (!_byScene.TryGetValue(sceneName, out var dict)) return effects;
 
         foreach (var script in sceneData.LevelScripts)
         {
-            if (dict.TryGetValue(script.ScriptId, out var rt))
-                LevelScriptGraphExecutor.InitializeBlackboard(script, rt);
+            if (!dict.TryGetValue(script.ScriptId, out var rt)) continue;
+            LevelScriptGraphExecutor.InitializeBlackboard(script, rt);
+
+            // Run OnScriptStart once for scripts that spawn in Active state (e.g. script 19 enables barrier 107)
+            if (rt.State == LevelScriptState.Active && !rt.InitialStartExecuted && script.ScriptId != 10002)
+            {
+                rt.InitialStartExecuted = true;
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart"));
+            }
         }
+        return effects;
     }
+
+    public DynamicParameter? GetProperty(string sceneName, int scriptId, string key) =>
+        _byScene.TryGetValue(sceneName, out var dict) &&
+        dict.TryGetValue(scriptId, out var rt) &&
+        rt.Properties.TryGetValue(key, out var p)
+            ? p
+            : null;
 
     private static void MergeOutput(ScriptExecutionOutput dst, ScriptExecutionOutput src)
     {

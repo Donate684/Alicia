@@ -173,6 +173,21 @@ public sealed partial class GameServer
                 await HandleCompleteGuideGroupKeyStepAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
+            case CmdId.CsSceneMoveStateSet:
+                break;
+
+            case CmdId.CsBitsetAdd:
+            {
+                using var ms = new MemoryStream(bodyBuf);
+                var req = Serializer.Deserialize<CsBitsetAdd>(ms);
+                await SendPacketAsync(stream, CmdId.ScBitsetAdd, head.UpSeqId, new ScBitsetAdd
+                {
+                    Type = req.Type,
+                    Value = req.Value
+                }, ct);
+                break;
+            }
+
             default:
                 OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}) Hex: {hexSnippet}");
                 break;

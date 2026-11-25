@@ -37,6 +37,7 @@ public sealed partial class GameServer
         var dieEffects = interest.LevelScripts.ExecuteOnActiveScripts(
             interest.CurrentScene, sceneData, "OnAnyEntityDie", entityId: req.Id, isMonster: true);
         await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], dieEffects, ct);
+        PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
 
         var roleInfo = BuildRoleBaseInfo(interest);
         var killUpdate = interest.Missions.EvaluateEnemyKilledConditions(
