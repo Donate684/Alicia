@@ -24,10 +24,9 @@ public sealed partial class GameServer
         var scriptsSave = Data.PlayerSaveManager.LoadLevelScripts(req.Uid);
         interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables);
 
-        if (RecoverPrologueVoidToFreeroamIfNeeded(interest))
+        if (EnsurePrologueSpawnConsistency(interest))
         {
             Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
-            Data.PlayerSaveManager.SaveMissions(req.Uid, interest.Missions.ExportSave());
         }
 
         if (isNewPlayer)

@@ -27,7 +27,7 @@ public sealed partial class GameServer
         if (sceneId == 0) sceneId = interest.CurrentSceneId;
 
         var sceneData = _levelData.GetScene(sceneName);
-        PrepareSceneForActiveQuests(sceneName, sceneData, interest);
+        bool activateTowerCutinAfterLoad = PrepareSceneForActiveQuests(sceneName, sceneData, interest);
         var spawnPos = interest.Position;
         var spawnRot = interest.Rotation;
         var (monsters, interactives) = interest.InitializeScene(sceneData, sceneName, sceneId, spawnPos, spawnRot, resetDead: false);
@@ -87,6 +87,16 @@ public sealed partial class GameServer
         };
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, selfScene, ct);
 
+        if (activateTowerCutinAfterLoad && sceneData != null)
+        {
+            var (activated, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, [13], sceneData);
+            if (activated.Count > 0)
+            {
+                OnLog?.Invoke("INFO", "Mission", $"Activated prologue tower script [13] in '{sceneName}' after spawn recovery.");
+                await ApplyScriptEffectsAsync(stream, interest, sceneName, activated, effects, ct);
+            }
+        }
+
         OnLog?.Invoke("SUCCESS", "Scene", $"World spawned into '{sceneName}' (Id={sceneId}) at ({spawnPos.X:F1}, {spawnPos.Y:F1}, {spawnPos.Z:F1}) with {sceneChars.Count} operator(s), {monsters.Count} enemies, {interactives.Count} interactives, {levelScripts.Count} levelScript(s).");
     }
 
@@ -134,76 +144,53 @@ public sealed partial class GameServer
         Name = "Player"
     };
 
-    private bool RecoverPrologueVoidToFreeroamIfNeeded(SceneInterestManager interest)
+    private static bool EnsurePrologueSpawnConsistency(SceneInterestManager interest)
     {
-        if (!string.Equals(interest.CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(interest.CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase) ||
+            !interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
+        {
+            return false;
+        }
+
+        const float towerX = 596.0f;
+        const float towerY = 10.0f;
+        const float towerZ = 1163.0f;
+        float dx = interest.Position.X - towerX;
+        float dy = interest.Position.Y - towerY;
+        float dz = interest.Position.Z - towerZ;
+        if (dx * dx + dy * dy + dz * dz <= 60.0f * 60.0f && interest.Position.Y >= 5.0f)
             return false;
 
-        // TAlpha 0.1.4 lacks InnerTower geometry/NavMesh at (596, 10, 1163) used by q#17/script 13.
-        // Complete q#17 (if active) and move player cleanly into map01_lv001 Free-Roam.
-        bool pastPrologueCutoff = interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17") ||
-                                  interest.Position.Y < -50.0f;
-        if (!pastPrologueCutoff)
-            return false;
-
-        interest.Missions.CompleteQuestIfActive("mission_mai_e0m1_q#17", _tables.Missions, BuildRoleBaseInfo(interest));
-        interest.ResetToFreeroam(_tables);
-        OnLog?.Invoke("INFO", "Prologue", $"Prologue complete (InnerTower omitted in client build): transitioning '{interest.Uid}' to 'map01_lv001'.");
+        interest.Position = new Vector(towerX, towerY, towerZ);
+        interest.Rotation = new Vector(0.0f, -105.0f, 0.0f);
         return true;
     }
 
-    private async Task TransitionPrologueToFreeroamAsync(
-        NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    private bool PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
     {
-        var roleInfo = BuildRoleBaseInfo(interest);
-        var finishUpdate = interest.Missions.CompleteQuestIfActive("mission_mai_e0m1_q#17", _tables.Missions, roleInfo);
-        if (finishUpdate.HasAnyChange)
-            await DispatchMissionUpdateNotificationsAsync(stream, interest, finishUpdate, sendReplyAsNotify: true, ct);
-
-        interest.ResetToFreeroam(_tables);
-        SaveAllPlayerState(interest);
-
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
-            BuildCharBagSyncPacket(interest, now), ct);
-        for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
-        {
-            await SendPacketAsync(stream, CmdId.ScSyncAttr, Interlocked.Increment(ref _serverNotifySeqId), new ScSyncAttr
-            {
-                ObjId = id,
-                AttrList = CreateDefaultAttributes()
-            }, ct);
-            await SendPacketAsync(stream, CmdId.ScCharSyncStatus, Interlocked.Increment(ref _serverNotifySeqId), new ScCharSyncStatus
-            {
-                ObjId = id,
-                IsDead = false,
-                BattleInfo = new BattleInfo { Hp = 1500.0, UltimateSp = 0.0f }
-            }, ct);
-        }
-
-        await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
-        {
-            RoleId = 1,
-            SceneName = interest.CurrentScene,
-            SceneId = interest.CurrentSceneId,
-            Position = interest.Position
-        }, ct);
-
-        OnLog?.Invoke("SUCCESS", "Prologue", $"Prologue cleared! Transitioning '{interest.Uid}' to '{interest.CurrentScene}' ({interest.Position.X:F1}, {interest.Position.Y:F1}, {interest.Position.Z:F1}).");
-    }
-
-    private void PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
-    {
-        if (sceneData == null) return;
+        if (sceneData == null) return false;
 
         // If player is past q#13 in prologue, ensure barrier/arena scripts 19 & 10000 stay disabled so exit trigger 189 does not loop teleport
         if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
             (interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#14") ||
              interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#15") ||
              interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#16") ||
-             interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#99")))
+             interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#99") ||
+             interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17")))
         {
             interest.LevelScripts.DeactivateScripts(sceneName, [19, 10000]);
+        }
+
+        bool activateTowerCutinAfterLoad = false;
+        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
+        {
+            if (EnsurePrologueSpawnConsistency(interest))
+                Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+
+            // Keep script 13 Enabled in ScSelfSceneInfo so post-load ScSceneLevelScriptStateNotify fires OnScriptStart (InnerTower env + camera)
+            interest.LevelScripts.SetClientActive(sceneName, 13, false, sceneData);
+            activateTowerCutinAfterLoad = true;
         }
 
         var initEffects = interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
@@ -218,6 +205,8 @@ public sealed partial class GameServer
         }
 
         var reqScripts = interest.Missions.GetRequiredActiveScriptIds(_tables.Missions, sceneName);
+        if (activateTowerCutinAfterLoad)
+            reqScripts.Remove(13);
         if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) && reqScripts.Contains(10001))
         {
             var p20006 = interest.LevelScripts.GetProperty(sceneName, 20006, "isOver");
@@ -236,5 +225,7 @@ public sealed partial class GameServer
 
         if (revealIds.Count > 0)
             interest.MarkEntitiesRevealed(revealIds);
+
+        return activateTowerCutinAfterLoad;
     }
 }

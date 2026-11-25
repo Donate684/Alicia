@@ -101,16 +101,6 @@ public sealed partial class GameServer
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
         PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
-
-        // When final prologue FMV finishes (is_FMV02_End=true -> q#17), InnerTower (596,10,1163) is absent in TAlpha 0.1.4; transition cleanly into map01_lv001
-        if (string.Equals(req.SceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
-            (req.ScriptId == 10001 || req.ScriptId == 20006) &&
-            replyProps.TryGetValue("is_FMV02_End", out var fmv2Done) &&
-            LevelScriptManager.IsBoolTrue(fmv2Done) &&
-            interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
-        {
-            await TransitionPrologueToFreeroamAsync(stream, interest, ct);
-        }
     }
 
     private async Task HandleLevelScriptEventTriggerAsync(
