@@ -168,11 +168,6 @@ public sealed class MissionManager
         {
             var qDef = FindQuestDef(q.QuestId, catalog);
             if (qDef == null) continue;
-            if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(q.QuestId, "mission_mai_e0m1_q#17", StringComparison.Ordinal))
-            {
-                ids.Add(13); // Tower interior teleport & spline sequence leading to Area_GuidePost_09
-            }
 
             foreach (var obj in qDef.Objectives)
             {
@@ -493,6 +488,15 @@ public sealed class MissionManager
             curIdx++;
         }
         return aggregate;
+    }
+
+    public MissionUpdateResult CompleteQuestIfActive(string questId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        if (!_curQuests.TryGetValue(questId, out var q) || q.QuestState != 2 || q.Objectives.Count == 0)
+            return new MissionUpdateResult();
+
+        var ops = q.Objectives.Keys.Select(k => new ObjectiveValueOp { ConditionId = k, Value = 1, IsAdd = false }).ToList();
+        return ApplyObjectiveOps(questId, ops, catalog, roleBaseInfo);
     }
 
     private bool TryAdvanceToNextQuest(string questId, MissionConfigLoader catalog, out string missionId, out string? nextQuestId)
