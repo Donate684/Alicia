@@ -60,7 +60,7 @@ public sealed class LevelDataLoader
     public SceneData? GetScene(string sceneId) =>
         _scenes.TryGetValue(sceneId, out var scene) ? scene : null;
 
-    private static string ResolveAssetsRoot()
+    internal static string ResolveAssetsRoot()
     {
         string?[] startDirs =
         [

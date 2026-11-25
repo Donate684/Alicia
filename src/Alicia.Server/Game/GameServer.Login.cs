@@ -12,11 +12,15 @@ namespace Alicia.Server.Game;
 
 public sealed partial class GameServer
 {
-    private async Task HandleLoginAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, CancellationToken ct)
+    private async Task HandleLoginAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsLogin>(bodyMs);
         OnLog?.Invoke("SUCCESS", "Login", $"Player login request: UID='{req.Uid}', Ver='{req.ClientVersion}'");
+
+        var worldSave = Data.PlayerSaveManager.LoadWorld(req.Uid);
+        var invSave = Data.PlayerSaveManager.LoadInventory(req.Uid);
+        interest.LoadSaves(req.Uid, worldSave, invSave);
 
         var rsp = new ScLogin
         {
@@ -30,10 +34,10 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScLogin, head.UpSeqId, rsp, ct);
         OnLog?.Invoke("SUCCESS", "Login", $"[OUT] Sent ScLogin for UID '{req.Uid}'");
 
-        await SendLoginSequenceAsync(stream, req.Uid, ct);
+        await SendLoginSequenceAsync(stream, req.Uid, interest, ct);
     }
 
-    private async Task SendLoginSequenceAsync(NetworkStream stream, string uid, CancellationToken ct)
+    private async Task SendLoginSequenceAsync(NetworkStream stream, string uid, SceneInterestManager interest, CancellationToken ct)
     {
         ulong serverSeqId = 2000;
         long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -68,7 +72,7 @@ public sealed partial class GameServer
                 [1] = new ScdItemDepot(),
                 [2] = new ScdItemDepot(),
                 [3] = new ScdItemDepot(),
-                [4] = new ScdItemDepot(),
+                [4] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(interest.StackableItems) },
                 [5] = new ScdItemDepot()
             },
             Bag = new ScdItemBag { GridLimit = 30 }
@@ -194,12 +198,12 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, ++serverSeqId, new ScEnterSceneNotify
         {
             RoleId = 1,
-            SceneName = "map01_lv001",
+            SceneName = interest.CurrentScene,
             SceneId = 21,
-            Position = new Vector(469.0f, 107.11f, 217.83f)
+            Position = interest.Position
         }, ct);
 
-        OnLog?.Invoke("SUCCESS", "LoginSequence", "Login sequence dispatched successfully! Sent ScEnterSceneNotify for 'map01_lv001'.");
+        OnLog?.Invoke("SUCCESS", "LoginSequence", $"Login sequence dispatched successfully! Sent ScEnterSceneNotify for '{interest.CurrentScene}'.");
     }
 
     private static ScFactorySyncContext BuildFactorySyncContext() => new()

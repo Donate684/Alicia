@@ -21,7 +21,7 @@ public sealed partial class GameServer
         string op = parts[0].ToLowerInvariant();
 
         if (op == "help")
-            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | heal | spawn <templateId> [x y z] | pos | unlock | reload | cls";
+            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | heal | spawn <templateId> [x y z] | pos | unlock | save | reload | cls";
 
         if (_sessions.IsEmpty)
             return "No active player session connected.";
@@ -58,6 +58,14 @@ public sealed partial class GameServer
 
                 case "spawn":
                     return await GmSpawnMonsterAsync(stream, interest, parts, ct);
+
+                case "give":
+                    return await GmGiveItemAsync(stream, interest, parts, ct);
+
+                case "save":
+                    Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+                    Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+                    return $"Saved world & inventory state for UID '{interest.Uid}'.";
 
                 default:
                     return $"Unknown GM command '{op}'. Type 'help' for usage.";
@@ -199,6 +207,42 @@ public sealed partial class GameServer
         }, ct);
 
         return $"Spawned '{templateId}' (Id={entityId}) at ({x:F1}, {y:F1}, {z:F1}).";
+    }
+
+    private async Task<string> GmGiveItemAsync(
+        NetworkStream stream,
+        SceneInterestManager interest,
+        string[] parts,
+        CancellationToken ct)
+    {
+        if (parts.Length < 2)
+            return "Usage: give <itemId> [count]";
+
+        string itemId = parts[1];
+        long count = 1;
+        if (parts.Length >= 3 && (!long.TryParse(parts[2], out count) || count <= 0))
+            return "Invalid item count.";
+
+        if (_tables.Items.Count > 0 && !_tables.Items.ContainsKey(itemId))
+            return $"Unknown itemId '{itemId}' in Item.json.";
+
+        interest.StackableItems[itemId] = interest.StackableItems.GetValueOrDefault(itemId) + count;
+        Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+
+        await SendPacketAsync(stream, CmdId.ScItemBagSync, Interlocked.Increment(ref _serverNotifySeqId), new ScItemBagSync
+        {
+            Depot = new Dictionary<int, ScdItemDepot>
+            {
+                [1] = new ScdItemDepot(),
+                [2] = new ScdItemDepot(),
+                [3] = new ScdItemDepot(),
+                [4] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(interest.StackableItems) },
+                [5] = new ScdItemDepot()
+            },
+            Bag = new ScdItemBag { GridLimit = 30 }
+        }, ct);
+
+        return $"Granted {count}x '{itemId}' (total={interest.StackableItems[itemId]}) and synced ItemBag.";
     }
 
     private static bool TryParseFloat(string s, out float value) =>

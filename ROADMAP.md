@@ -15,14 +15,14 @@ This document tracks the strategic roadmap for bringing *Arknights: Endfield (Al
 
 ---
 
-## Phase 2: Foundation Transfer (Living World & Core Systems) — IN PROGRESS
+## Phase 2: Foundation Transfer (Living World & Core Systems) — COMPLETED
 Goal: Port the proven sandbox foundation from `Server Rust` using `assets/tables/*.json` and `assets/config/level_data/*.json`, while adhering to Sonoko engineering standards (150–400 lines/file, SRP).
 
 1. **Architecture Refactoring (Goldilocks Zone):**
-   - [x] Split `GameServer.cs` (756 lines) into focused handlers (`GameServer.Dispatch.cs`, `GameServer.Login.cs`, `GameServer.Scene.cs`, `GameServer.Combat.cs`).
+   - [x] Split `GameServer.cs` (756 lines) into focused handlers (`GameServer.Dispatch.cs`, `GameServer.Login.cs`, `GameServer.Scene.cs`, `GameServer.Combat.cs`, `GameServer.Gm.cs`).
 2. **Asset & LevelData Loaders (`Alicia.Server/Data/`):**
    - [x] Load `assets/config/level_data/*_lv_data*.json` (enemies, interactives, NPCs).
-   - [ ] Load core JSON tables (`Character.json`, `Weapon.json`, `Equip.json`, `Item.json`, `RewardTable.json`).
+   - [x] Load core JSON tables (`Character.json`, `Weapon.json`, `Equip.json`, `Item.json`, `RewardTable.json`) via `TableAssetsLoader`.
 3. **World Streaming & Movement:**
    - [x] Track player position & rotation on `CsMoveObjectMove`.
    - [x] Stream nearby entities (`ScObjectEnterView` / `ScObjectLeaveView`) using spatial distance checks (`SceneInterestManager`).
@@ -32,8 +32,8 @@ Goal: Port the proven sandbox foundation from `Server Rust` using `assets/tables
    - [x] Handle `CsSceneInteractiveEventTrigger`, `CsSceneUpdateInteractiveProperty`, `CsSceneTeleport`.
    - [x] Handle `CsCharBagSetTeamLeader`, `CsCharBagSetCurrTeamIndex`, `CsCharSetBattleInfo`.
 5. **GM Console & Persistence:**
-   - [x] Wire Alicia GUI GM command input (`tp`, `heal`, `spawn`, `pos`, `unlock`, `help`) to active sessions.
-   - [ ] Atomic per-subsystem state persistence ("One State = One File") in `%APPDATA%\Alicia\saves\`.
+   - [x] Wire Alicia GUI GM command input (`tp`, `heal`, `give`, `spawn`, `pos`, `unlock`, `save`, `help`) to active sessions.
+   - [x] Atomic per-subsystem state persistence ("One State = One File") in `%APPDATA%\Alicia\saves\{uid}\` (`PlayerSaveManager`).
 
 ---
 

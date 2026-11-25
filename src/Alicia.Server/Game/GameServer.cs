@@ -19,6 +19,7 @@ public sealed partial class GameServer : IDisposable
     private CancellationTokenSource? _cts;
     private Task? _listenTask;
     private readonly LevelDataLoader _levelData = new();
+    private readonly TableAssetsLoader _tables = new();
     private readonly ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)> _sessions = new();
 
     public event Action<string, string, string>? OnLog;
@@ -34,6 +35,7 @@ public sealed partial class GameServer : IDisposable
         Stop();
 
         _levelData.LoadFromAssets(log: (level, src, msg) => OnLog?.Invoke(level, src, msg));
+        _tables.LoadFromAssets(log: (level, src, msg) => OnLog?.Invoke(level, src, msg));
 
         _cts = new CancellationTokenSource();
         _listener = new TcpListener(IPAddress.Any, port);
@@ -129,10 +131,12 @@ public sealed partial class GameServer : IDisposable
         }
         finally
         {
+            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
             _sessions.TryRemove(endpoint, out _);
             Interlocked.Decrement(ref _activePlayers);
             OnPlayerCountChanged?.Invoke(_activePlayers);
-            OnLog?.Invoke("INFO", "Session", $"Session closed: {endpoint}");
+            OnLog?.Invoke("INFO", "Session", $"Session closed & saved ({interest.Uid}): {endpoint}");
             client.Close();
         }
     }

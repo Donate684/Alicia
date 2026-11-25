@@ -22,11 +22,45 @@ public sealed class SceneInterestManager
     private Vector _lastSweepPos = new();
     private bool _hasSwept;
 
+    public string Uid { get; set; } = "default";
     public string CurrentScene { get; private set; } = "map01_lv001";
     public ulong CurrentSceneId { get; private set; } = 21;
     public ulong LeaderObjId { get; set; } = 1;
     public Vector Position { get; set; } = new(469.0f, 107.11f, 217.83f);
     public Vector Rotation { get; set; } = new(0.0f, 60.0f, 0.0f);
+    public Dictionary<string, long> StackableItems { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public void LoadSaves(string uid, WorldSaveState world, InventorySaveState inv)
+    {
+        Uid = uid;
+        CurrentScene = string.IsNullOrWhiteSpace(world.SceneName) ? "map01_lv001" : world.SceneName;
+        Position = new Vector(world.PosX, world.PosY, world.PosZ);
+        Rotation = new Vector(world.RotX, world.RotY, world.RotZ);
+        _deadEntities.Clear();
+        foreach (ulong deadId in world.DeadEntities)
+            _deadEntities.Add(deadId);
+
+        StackableItems.Clear();
+        foreach (var (k, v) in inv.StackableItems)
+            StackableItems[k] = v;
+    }
+
+    public WorldSaveState ExportWorldSave() => new()
+    {
+        SceneName = CurrentScene,
+        PosX = Position.X,
+        PosY = Position.Y,
+        PosZ = Position.Z,
+        RotX = Rotation.X,
+        RotY = Rotation.Y,
+        RotZ = Rotation.Z,
+        DeadEntities = [.. _deadEntities]
+    };
+
+    public InventorySaveState ExportInventorySave() => new()
+    {
+        StackableItems = new Dictionary<string, long>(StackableItems, StringComparer.OrdinalIgnoreCase)
+    };
     public Dictionary<ulong, (double Hp, float Sp, bool IsDead)> CharStates { get; } = new()
     {
         [1] = (1500.0, 0.0f, false),

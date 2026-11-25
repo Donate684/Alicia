@@ -22,11 +22,12 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsSceneLoadFinish>(bodyMs);
         OnLog?.Invoke("SUCCESS", "Scene", $"Client scene load finish: '{req.SceneName}'");
 
-        var spawnPos = new Vector(469.0f, 107.11f, 217.83f);
-        var spawnRot = new Vector(0.0f, 60.0f, 0.0f);
+        var spawnPos = interest.Position;
+        var spawnRot = interest.Rotation;
+        string sceneName = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
 
-        var sceneData = _levelData.GetScene(req.SceneName);
-        var (monsters, interactives) = interest.InitializeScene(sceneData, req.SceneName, 21, spawnPos, spawnRot);
+        var sceneData = _levelData.GetScene(sceneName);
+        var (monsters, interactives) = interest.InitializeScene(sceneData, sceneName, 21, spawnPos, spawnRot, resetDead: false);
 
         // 1. Push ScObjectEnterView with 4 active character entities + nearby world entities
         var enterView = new ScObjectEnterView

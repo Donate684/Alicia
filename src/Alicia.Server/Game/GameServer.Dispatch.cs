@@ -32,7 +32,7 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsLogin:
-                await HandleLoginAsync(stream, bodyBuf, head, ct);
+                await HandleLoginAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
             case CmdId.CsSceneLoadFinish:
