@@ -18,11 +18,11 @@
         WindowDecorations="BorderOnly">
 
     <!-- ═══ Outer Shell ═══ -->
-    <Grid RowDefinitions="32, *" Background="{DynamicResource AppBase}"
-          PointerPressed="OnTitleBarPressed">
+    <Grid RowDefinitions="32, *" Background="{DynamicResource AppBase}">
 
         <!-- ═══ ROW 0: Custom Window TitleBar ═══ -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Background="{DynamicResource TitleBarBg}">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Background="{DynamicResource TitleBarBg}"
+              PointerPressed="OnTitleBarPressed">
             <!-- App Brand -->
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" Margin="10,0,0,0" VerticalAlignment="Center">
                 <material:MaterialIcon Kind="ServerNetwork" Width="15" Height="15" Foreground="{DynamicResource AccentBlue}"/>
@@ -93,7 +93,8 @@
                     </StackPanel>
 
                     <!-- Navigation Items -->
-                    <StackPanel Grid.Row="1" Spacing="2">
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="2">
                         <RadioButton Classes="NavTab" IsChecked="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=0}"
                                      Click="OnNavTabClicked" Tag="0">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -141,7 +142,16 @@
                                 <TextBlock Text="Settings" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                    </StackPanel>
+
+                        <RadioButton Classes="NavTab" IsChecked="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=6}"
+                                     Click="OnNavTabClicked" Tag="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <material:MaterialIcon Kind="BackupRestore" Width="15" Height="15"/>
+                                <TextBlock Text="Save Manager" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        </StackPanel>
+                    </ScrollViewer>
 
                     <!-- Sidebar Footer -->
                     <Border Grid.Row="2" Classes="Card" Background="{DynamicResource GlassSurface}" Padding="8,6">
@@ -462,6 +472,160 @@
                             </Border>
                         </StackPanel>
                     </ScrollViewer>
+                </Grid>
+
+                <!-- ════ TAB 6: SAVE MANAGER ════ -->
+                <Grid IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=6}"
+                      RowDefinitions="Auto, Auto, Auto, *, Auto">
+
+                    <!-- Header + UID Selector -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,8">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Save &amp; Master Backup Manager" FontSize="16" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SaveManager.LiveSaveSummary}" Foreground="{DynamicResource TextDim}" FontSize="10.5"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="UID:" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextDim}"/>
+                            <ComboBox ItemsSource="{Binding SaveManager.AvailableUids}"
+                                      SelectedItem="{Binding SaveManager.SelectedUid}"
+                                      MinWidth="110" FontSize="11"/>
+                            <Button Classes="IconButton" Command="{Binding SaveManager.RefreshListCommand}" ToolTip.Tip="Refresh Save List">
+                                <material:MaterialIcon Kind="Refresh" Width="15" Height="15"/>
+                            </Button>
+                            <Button Classes="IconButton" Command="{Binding SaveManager.OpenBackupsFolderCommand}" ToolTip.Tip="Open Backups Folder">
+                                <material:MaterialIcon Kind="FolderOpen" Width="15" Height="15"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 1-Click Master Backup Card -->
+                    <Border Grid.Row="1" Classes="Card" Margin="0,0,0,8" Padding="10,8">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Master Checkpoint (1-Click Backup &amp; Restore)" FontWeight="Bold" FontSize="12"/>
+                                <TextBlock Text="{Binding SaveManager.MasterSlotSummary}" Foreground="{DynamicResource AccentBlue}" FontSize="10.5" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button Classes="SuccessButton"
+                                        Command="{Binding SaveManager.MasterBackupCommand}"
+                                        IsEnabled="{Binding !SaveManager.IsBusy}"
+                                        ToolTip.Tip="Flush live player state and save to 'master' slot">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <material:MaterialIcon Kind="ContentSave" Width="14" Height="14"/>
+                                        <TextBlock Text="Save Master"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="AccentButton"
+                                        Command="{Binding SaveManager.RestoreMasterCommand}"
+                                        IsEnabled="{Binding SaveManager.HasMasterBackup}"
+                                        ToolTip.Tip="Restore 'master' backup and reload active session">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <material:MaterialIcon Kind="BackupRestore" Width="14" Height="14"/>
+                                        <TextBlock Text="Restore Master"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Named Snapshot Controls -->
+                    <Border Grid.Row="2" Classes="Card" Margin="0,0,0,8" Padding="8,6">
+                        <Grid ColumnDefinitions="*, Auto, Auto">
+                            <TextBox Grid.Column="0" Text="{Binding SaveManager.NewSlotName, Mode=TwoWay}"
+                                     PlaceholderText="Optional slot name (e.g. before_tower, after_arena)..."
+                                     CornerRadius="5" Margin="0,0,6,0" FontSize="11">
+                                <TextBox.KeyBindings>
+                                    <KeyBinding Gesture="Enter" Command="{Binding SaveManager.CreateBackupCommand}"/>
+                                </TextBox.KeyBindings>
+                            </TextBox>
+                            <Button Grid.Column="1" Classes="AccentButton" Margin="0,0,6,0"
+                                    Command="{Binding SaveManager.CreateBackupCommand}"
+                                    IsEnabled="{Binding !SaveManager.IsBusy}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="Plus" Width="14" Height="14"/>
+                                    <TextBlock Text="Save Slot"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="2" Classes="IconButton"
+                                    Command="{Binding SaveManager.QuickSnapshotCommand}"
+                                    IsEnabled="{Binding !SaveManager.IsBusy}"
+                                    ToolTip.Tip="Create timestamped snapshot">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="FlashAlert" Width="14" Height="14" Foreground="{DynamicResource AccentBlue}"/>
+                                    <TextBlock Text="Quick Snap" FontSize="11" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Backups Table -->
+                    <Border Grid.Row="3" Classes="GlassCard" Padding="0" Margin="0,0,0,8">
+                        <DataGrid ItemsSource="{Binding SaveManager.Slots}"
+                                  SelectedItem="{Binding SaveManager.SelectedSlot, Mode=TwoWay}"
+                                  AutoGenerateColumns="False" CanUserResizeColumns="True"
+                                  IsReadOnly="True"
+                                  GridLinesVisibility="Horizontal">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Restore Selected Backup"
+                                              Command="{Binding SaveManager.RestoreBackupCommand}"
+                                              CommandParameter="{Binding SaveManager.SelectedSlot}"/>
+                                    <MenuItem Header="Overwrite with Current State"
+                                              Command="{Binding SaveManager.OverwriteBackupCommand}"
+                                              CommandParameter="{Binding SaveManager.SelectedSlot}"/>
+                                    <Separator/>
+                                    <MenuItem Header="Delete Backup"
+                                              Command="{Binding SaveManager.DeleteBackupCommand}"
+                                              CommandParameter="{Binding SaveManager.SelectedSlot}"/>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Slot" Binding="{Binding Label}" Width="125" FontWeight="SemiBold" FontSize="10.5"/>
+                                <DataGridTextColumn Header="Scene" Binding="{Binding SceneDisplay}" Width="95" FontSize="10.5" FontFamily="Consolas, monospace"/>
+                                <DataGridTextColumn Header="Mission" Binding="{Binding MissionDisplay}" Width="*" FontSize="10.5" FontFamily="Consolas, monospace"/>
+                                <DataGridTextColumn Header="Position" Binding="{Binding PosDisplay}" Width="120" FontSize="10" FontFamily="Consolas, monospace"/>
+                                <DataGridTextColumn Header="Saved At" Binding="{Binding CreatedAt}" Width="125" FontSize="10" FontFamily="Consolas, monospace"/>
+                                <DataGridTextColumn Header="Age" Binding="{Binding Age}" Width="65" FontSize="10"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <!-- Bottom Action Bar + Status -->
+                    <Grid Grid.Row="4" ColumnDefinitions="*, Auto">
+                        <TextBlock Grid.Column="0" Text="{Binding SaveManager.StatusMessage}"
+                                   VerticalAlignment="Center" FontSize="11"
+                                   Foreground="{DynamicResource TextDim}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Classes="AccentButton"
+                                    Command="{Binding SaveManager.RestoreBackupCommand}"
+                                    CommandParameter="{Binding SaveManager.SelectedSlot}"
+                                    IsEnabled="{Binding !SaveManager.IsBusy}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="BackupRestore" Width="14" Height="14"/>
+                                    <TextBlock Text="Restore Selected"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="SuccessButton"
+                                    Command="{Binding SaveManager.OverwriteBackupCommand}"
+                                    CommandParameter="{Binding SaveManager.SelectedSlot}"
+                                    IsEnabled="{Binding !SaveManager.IsBusy}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="ContentSave" Width="14" Height="14"/>
+                                    <TextBlock Text="Overwrite"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="DangerButton"
+                                    Command="{Binding SaveManager.DeleteBackupCommand}"
+                                    CommandParameter="{Binding SaveManager.SelectedSlot}"
+                                    IsEnabled="{Binding !SaveManager.IsBusy}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="Delete" Width="14" Height="14"/>
+                                    <TextBlock Text="Delete"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
                 </Grid>
 
             </Grid>

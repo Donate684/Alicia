@@ -155,5 +155,109 @@ public sealed partial class GameServer : IDisposable
         OnPacketSniffed?.Invoke(new PacketSniffItem(DateTime.Now, dir, cmdId, cmdName, seqId, len, hex, summary));
     }
 
+    /// <summary>Returns the UID of the first active session, or first available UID on disk.</summary>
+    public string GetActiveUid()
+    {
+        foreach (var (_, session) in _sessions)
+            return session.Interest.Uid;
+        return Alicia.Core.Server.SaveBackupManager.ListAvailableUids()[0];
+    }
+
+    /// <summary>Flushes all state for connected players to disk (used before backup).</summary>
+    public void FlushPlayerState(string? targetUid = null)
+    {
+        string? safeTarget = string.IsNullOrWhiteSpace(targetUid)
+            ? null
+            : Alicia.Core.Server.SaveBackupManager.SanitizeUid(targetUid);
+
+        foreach (var (_, session) in _sessions)
+        {
+            if (safeTarget == null ||
+                string.Equals(
+                    Alicia.Core.Server.SaveBackupManager.SanitizeUid(session.Interest.Uid),
+                    safeTarget,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                SaveAllPlayerState(session.Interest);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Restores a backup on disk and immediately reloads any active session for that UID
+    /// so disconnecting does not overwrite the restored save and the client receives ScEnterSceneNotify.
+    /// </summary>
+    public async Task<string> RestoreBackupAndReloadAsync(string uid, string slotName)
+    {
+        string result = Alicia.Core.Server.SaveBackupManager.RestoreBackup(uid, slotName);
+        if (result.StartsWith("ERROR:", StringComparison.Ordinal))
+            return result;
+
+        string safeTarget = Alicia.Core.Server.SaveBackupManager.SanitizeUid(uid);
+        var ct = _cts?.Token ?? CancellationToken.None;
+        int reloadedSessions = 0;
+
+        foreach (var (endpoint, session) in _sessions)
+        {
+            var interest = session.Interest;
+            if (!string.Equals(
+                    Alicia.Core.Server.SaveBackupManager.SanitizeUid(interest.Uid),
+                    safeTarget,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var worldSave = PlayerSaveManager.LoadWorld(interest.Uid, out _);
+            var invSave = PlayerSaveManager.LoadInventory(interest.Uid);
+            var missionsSave = PlayerSaveManager.LoadMissions(interest.Uid);
+            var scriptsSave = PlayerSaveManager.LoadLevelScripts(interest.Uid);
+            interest.LoadSaves(interest.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables);
+            reloadedSessions++;
+
+            try
+            {
+                var stream = session.Stream;
+                long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                await SendPacketAsync(stream, CmdId.ScItemBagSync, Interlocked.Increment(ref _serverNotifySeqId), new ScItemBagSync
+                {
+                    Depot = new Dictionary<int, ScdItemDepot>
+                    {
+                        [1] = new ScdItemDepot(),
+                        [2] = new ScdItemDepot(),
+                        [3] = new ScdItemDepot(),
+                        [4] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(interest.StackableItems) },
+                        [5] = new ScdItemDepot()
+                    },
+                    Bag = new ScdItemBag { GridLimit = 30 }
+                }, ct);
+                await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
+                    BuildCharBagSyncPacket(interest, now), ct);
+                await GmHealSquadAsync(stream, interest, ct);
+                await SendPacketAsync(stream, CmdId.ScSyncAllGuide, Interlocked.Increment(ref _serverNotifySeqId),
+                    interest.Missions.BuildSyncGuidePacket(), ct);
+                await SendPacketAsync(stream, CmdId.ScSyncAllMission, Interlocked.Increment(ref _serverNotifySeqId),
+                    interest.Missions.BuildSyncMissionPacket(), ct);
+                await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
+                {
+                    RoleId = 1,
+                    SceneName = interest.CurrentScene,
+                    SceneId = interest.CurrentSceneId,
+                    Position = interest.Position
+                }, ct);
+
+                OnLog?.Invoke("SUCCESS", "SaveManager", $"Live-reloaded session {endpoint} into '{interest.CurrentScene}' from backup '{slotName}'.");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                OnLog?.Invoke("WARN", "SaveManager", $"Restored disk state & session memory for {endpoint}, but could not push scene packet ({ex.Message}). Reconnect client to load.");
+            }
+        }
+
+        return reloadedSessions > 0
+            ? $"{result} Reloaded {reloadedSessions} active session(s) in-place."
+            : $"{result} (No active session for UID '{safeTarget}'; takes effect on next login.)";
+    }
+
     public void Dispose() => Stop();
 }

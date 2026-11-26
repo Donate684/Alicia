@@ -21,7 +21,7 @@ public sealed partial class GameServer
         string op = parts[0].ToLowerInvariant();
 
         if (op == "help")
-            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | heal | spawn <templateId> [x y z] | pos | unlock | prologue | freeroam | quest next | save | reload | cls";
+            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | heal | spawn <templateId> [x y z] | pos | unlock | prologue | freeroam | quest next | save | backup save [name] | backup load [name] | backup list | backup delete [name] | reload | cls";
 
         if (_sessions.IsEmpty)
             return "No active player session connected.";
@@ -74,6 +74,9 @@ public sealed partial class GameServer
                 case "save":
                     SaveAllPlayerState(interest);
                     return $"Saved world, inventory, mission & script state for UID '{interest.Uid}'.";
+
+                case "backup":
+                    return await GmBackupCommandAsync(interest, parts);
 
                 default:
                     return $"Unknown GM command '{op}'. Type 'help' for usage.";
@@ -319,4 +322,49 @@ public sealed partial class GameServer
 
     private static bool TryParseFloat(string s, out float value) =>
         float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+
+    private async Task<string> GmBackupCommandAsync(SceneInterestManager interest, string[] parts)
+    {
+        // backup save [name] | backup load [name] | backup delete [name] | backup list
+        if (parts.Length < 2)
+            return "Usage: backup save [name] | backup load [name] | backup delete [name] | backup list";
+
+        string sub = parts[1].ToLowerInvariant();
+        string slotName = parts.Length >= 3
+            ? string.Join("_", parts[2..])
+            : Alicia.Core.Server.SaveBackupManager.MasterSlotName;
+
+        switch (sub)
+        {
+            case "save":
+                SaveAllPlayerState(interest);
+                return Alicia.Core.Server.SaveBackupManager.CreateBackup(interest.Uid, slotName);
+
+            case "load":
+            case "restore":
+                return await RestoreBackupAndReloadAsync(interest.Uid, slotName);
+
+            case "delete":
+                return Alicia.Core.Server.SaveBackupManager.DeleteBackup(interest.Uid, slotName);
+
+            case "list":
+                return FormatBackupList(interest.Uid);
+
+            default:
+                return $"Unknown backup sub-command '{sub}'. Use: save | load | delete | list";
+        }
+    }
+
+    private static string FormatBackupList(string uid)
+    {
+        var list = Alicia.Core.Server.SaveBackupManager.ListBackups(uid);
+        if (list.Count == 0)
+            return "No backups found. Use 'backup save <name>' to create one.";
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine(CultureInfo.InvariantCulture, $"Backups for UID '{uid}' ({list.Count} slot(s)):");
+        foreach (var m in list)
+            sb.AppendLine(CultureInfo.InvariantCulture, $"  [{m.AgeText}] {m.SlotName}  ({m.SceneHint}, {m.MissionHint})  — {m.CreatedAt:yyyy-MM-dd HH:mm:ss}");
+        return sb.ToString().TrimEnd();
+    }
 }

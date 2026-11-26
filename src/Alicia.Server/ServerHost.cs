@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Alicia.Core.Network;
 using Alicia.Core.Server;
 using Alicia.Server.Config;
@@ -32,8 +34,39 @@ public class ServerHost : IServerHost
         IsRunning = true;
     }
 
-    public System.Threading.Tasks.Task<string> ExecuteGmCommandAsync(string command) =>
+    public Task<string> ExecuteGmCommandAsync(string command) =>
         _game.ExecuteGmCommandAsync(command);
+
+    // ── Save / Backup API ────────────────────────────────────────────────────
+
+    public string GetActiveUid() => _game.GetActiveUid();
+
+    public string CreateBackup(string uid, string slotName)
+    {
+        string targetUid = string.IsNullOrWhiteSpace(uid) ? _game.GetActiveUid() : uid;
+        _game.FlushPlayerState(targetUid);
+        return SaveBackupManager.CreateBackup(targetUid, slotName);
+    }
+
+    public Task<string> RestoreBackupAsync(string uid, string slotName)
+    {
+        string targetUid = string.IsNullOrWhiteSpace(uid) ? _game.GetActiveUid() : uid;
+        return _game.RestoreBackupAndReloadAsync(targetUid, slotName);
+    }
+
+    public string DeleteBackup(string uid, string slotName)
+    {
+        string targetUid = string.IsNullOrWhiteSpace(uid) ? _game.GetActiveUid() : uid;
+        return SaveBackupManager.DeleteBackup(targetUid, slotName);
+    }
+
+    public List<BackupSlotInfo> ListBackups(string uid)
+    {
+        string targetUid = string.IsNullOrWhiteSpace(uid) ? _game.GetActiveUid() : uid;
+        return SaveBackupManager.ListBackups(targetUid);
+    }
+
+    // ── Lifecycle ─────────────────────────────────────────────────────────────
 
     public void Stop()
     {

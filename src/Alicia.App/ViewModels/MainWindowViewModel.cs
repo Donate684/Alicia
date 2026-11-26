@@ -65,9 +65,13 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _commandInput = string.Empty;
 
+    // ── Save Manager ─────────────────────────────────────────────────────────
+    public SaveManagerViewModel SaveManager { get; }
+
     public MainWindowViewModel()
     {
         _serverManager = new DynamicServerManager();
+        SaveManager = new SaveManagerViewModel(_serverManager, AddLog);
         _serverManager.OnLog += (level, src, msg) => AddLog(level, src, msg);
         
         _serverManager.OnPlayerCountChanged += count =>
@@ -83,6 +87,7 @@ public partial class MainWindowViewModel : ObservableObject
                 {
                     Players.Clear();
                 }
+                SaveManager.RefreshList();
             });
         };
 
@@ -105,6 +110,13 @@ public partial class MainWindowViewModel : ObservableObject
         };
 
         InitializeModules();
+        SaveManager.RefreshList();
+    }
+
+    partial void OnSelectedTabIndexChanged(int value)
+    {
+        if (value == 6)
+            SaveManager.RefreshList();
     }
 
     private void InitializeModules()
@@ -137,6 +149,7 @@ public partial class MainWindowViewModel : ObservableObject
             _uptimeTimer.Start();
 
             AddLog("SUCCESS", "Server", $"Alicia dynamic server cluster operational: Config (HTTP:{configPort}), Game (TCP:{gamePort})");
+            SaveManager.RefreshList();
         }
         catch (Exception ex)
         {
@@ -184,6 +197,7 @@ public partial class MainWindowViewModel : ObservableObject
             sw.Stop();
             HotReloadStatus = $"Hot-reload completed in {sw.ElapsedMilliseconds}ms. Zero locks, game sessions preserved.";
             AddLog("SUCCESS", "HotReload", $"Dynamic modules refreshed from disk in {sw.ElapsedMilliseconds}ms! Zero file locks.");
+            SaveManager.RefreshList();
         }
         catch (Exception ex)
         {
