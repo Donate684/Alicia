@@ -264,6 +264,19 @@ public sealed partial class GameServer
             new ScFactoryModifyQuickbar { Quickbars = [qb] }, ct);
         await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
             new ScFactoryCommonRet { Success = true }, ct);
+
+        if (string.Equals(req.ItemId, "item_port_power_pole_2", StringComparison.OrdinalIgnoreCase) &&
+            interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#110"))
+        {
+            interest.Missions.MarkGuideGroupCompleted("guide_group_ppole_qkbar");
+            var guideUpdate = interest.Missions.EvaluateGuideConditions(
+                "guide_group_ppole_qkbar", _tables.Missions, BuildRoleBaseInfo(interest));
+            if (guideUpdate.HasAnyChange)
+            {
+                await DispatchMissionUpdateNotificationsAsync(stream, interest, guideUpdate, sendReplyAsNotify: true, ct);
+                PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            }
+        }
     }
 
     private async Task HandleFactoryQuickbarMoveOneAsync(

@@ -593,6 +593,7 @@ public sealed partial class MissionManager
             if (qDef == null) continue;
 
             var ops = new List<ObjectiveValueOp>();
+            var subUpdates = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
             foreach (var obj in qDef.Objectives)
             {
                 if (obj.Condition == null) continue;
@@ -603,11 +604,17 @@ public sealed partial class MissionManager
                      (!existing.IsComplete && existing.Values.GetValueOrDefault(obj.Condition.ConditionId) != v)))
                 {
                     ops.Add(new ObjectiveValueOp { ConditionId = obj.Condition.ConditionId, Value = v, IsAdd = false });
+                    if (obj.Condition.Type == "CombineCondition" && obj.Condition.SubConditions.Count > 0)
+                    {
+                        var leafMap = new Dictionary<string, int>(StringComparer.Ordinal);
+                        CollectSubConditionValues(obj.Condition, evaluator, leafMap);
+                        subUpdates[obj.Condition.ConditionId] = leafMap;
+                    }
                 }
             }
 
             if (ops.Count == 0) continue;
-            var res = ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo);
+            var res = ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo, subUpdates);
             aggregate.AbsorbChild(res);
         }
         return aggregate;
@@ -631,8 +638,28 @@ public sealed partial class MissionManager
         return leafEvaluator(cond);
     }
 
+    private static void CollectSubConditionValues(
+        ConditionDefinition cond, Func<ConditionDefinition, int?> leafEvaluator, Dictionary<string, int> values)
+    {
+        foreach (var sub in cond.SubConditions)
+        {
+            if (sub.Type == "CombineCondition" && sub.SubConditions.Count > 0)
+            {
+                CollectSubConditionValues(sub, leafEvaluator, values);
+            }
+            else if (!string.IsNullOrEmpty(sub.ConditionId))
+            {
+                values[sub.ConditionId] = leafEvaluator(sub) ?? 0;
+            }
+        }
+    }
+
     public MissionUpdateResult ApplyObjectiveOps(
-        string questId, IReadOnlyList<ObjectiveValueOp> ops, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+        string questId,
+        IReadOnlyList<ObjectiveValueOp> ops,
+        MissionConfigLoader catalog,
+        RoleBaseInfo? roleBaseInfo,
+        IReadOnlyDictionary<string, Dictionary<string, int>>? subConditionValues = null)
     {
         var result = new MissionUpdateResult();
         if (!_curQuests.TryGetValue(questId, out var quest))
@@ -651,6 +678,11 @@ public sealed partial class MissionManager
             int cur = obj.Values.GetValueOrDefault(op.ConditionId);
             int next = op.IsAdd ? cur + op.Value : op.Value;
             obj.Values[op.ConditionId] = next;
+            if (subConditionValues != null && subConditionValues.TryGetValue(op.ConditionId, out var leafMap))
+            {
+                foreach (var (subId, subVal) in leafMap)
+                    obj.Values[subId] = subVal;
+            }
             obj.IsComplete = next >= required;
         }
 

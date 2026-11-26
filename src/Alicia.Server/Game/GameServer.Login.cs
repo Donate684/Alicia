@@ -256,7 +256,8 @@ public sealed partial class GameServer
                             BcPortOut = new ScdFactorySubPort { Position = new ScdFactoryVector2Int(8, 1), Direction = 1 }
                         },
                         IsDeactive = false
-                    }
+                    },
+                    .. interest.Inventory.FactoryNodes.Select(BuildSyncNode)
                 ],
                 Scenes =
                 [
@@ -265,6 +266,12 @@ public sealed partial class GameServer
                         Name = "map01_lv001",
                         Level = 1,
                         MainMesh = [new ScdFactoryRectInt { X = 17, Y = -36, W = 36, H = 36 }],
+                        Connections =
+                        [
+                            .. interest.Inventory.FactoryConnections
+                                .Where(c => string.IsNullOrEmpty(c.SceneName) || string.Equals(c.SceneName, "map01_lv001", StringComparison.OrdinalIgnoreCase))
+                                .Select(BuildSyncConnection)
+                        ],
                         Bandwidth = new ScdFactorySyncSceneBandwidth
                         {
                             Current = 0,

@@ -25,6 +25,8 @@ public sealed class TableAssetsLoader
     public Dictionary<string, ManualCraftFormulaDef> ManualCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, WorkshopCraftFormulaDef> WorkshopCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ProcessorCraftFormulaDef> ProcessorCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, FactoryBuildingDef> FactoryBuildings { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, string> FactoryBuildingToItem { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ulong> SceneIds { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, MapMarkInsDef> MapMarks { get; } = new(StringComparer.OrdinalIgnoreCase);
     public FactoryConstDef FactoryConst { get; private set; } = new();
@@ -271,6 +273,14 @@ public sealed class TableAssetsLoader
         {
             var w = JsonSerializer.Deserialize<FactoryTableWrapper>(File.ReadAllText(path), options);
             if (w == null) return;
+            if (w.BuildingData != null)
+                foreach (var (k, v) in w.BuildingData) FactoryBuildings[k] = v;
+            if (w.BuildingItemMap != null)
+                foreach (var (k, v) in w.BuildingItemMap)
+                {
+                    if (!string.IsNullOrEmpty(v.BuildingId) && !string.IsNullOrEmpty(v.ItemId))
+                        FactoryBuildingToItem[v.BuildingId] = v.ItemId;
+                }
             if (w.ManualCraftData != null)
                 foreach (var (k, v) in w.ManualCraftData) ManualCrafts[k] = v;
             if (w.WorkshopCraftData != null)
@@ -283,6 +293,9 @@ public sealed class TableAssetsLoader
             log?.Invoke("WARN", "Assets", $"Failed to load 'FactoryTable.json': {ex.Message}");
         }
     }
+
+    public bool TryGetBuildingItemId(string buildingId, out string itemId) =>
+        FactoryBuildingToItem.TryGetValue(buildingId, out itemId!);
 
     /// <summary>Resolves item drops for a doodad_id (e.g. picks_moss_1 -> reward_doodad_moss_1 -> 3x item_plant_moss_1).</summary>
     public List<RewardBundle> ResolveDoodadBundles(string doodadId)

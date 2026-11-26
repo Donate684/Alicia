@@ -111,6 +111,9 @@ public sealed class LvInteractive : LvEntityBase
 {
     [JsonPropertyName("properties")]
     public List<LvProperty> Properties { get; set; } = [];
+
+    [JsonPropertyName("componentProperties")]
+    public Dictionary<string, List<LvProperty>> ComponentProperties { get; set; } = [];
 }
 
 public sealed class LvNpc : LvEntityBase

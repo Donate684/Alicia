@@ -181,6 +181,10 @@ public sealed partial class GameServer
                 await HandleFactoryManuallyWorkAppendAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
+            case CmdId.CsFactoryOp:
+                await HandleFactoryOpAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
             case CmdId.CsFactoryQuickbarSetOne:
                 await HandleFactoryQuickbarSetOneAsync(stream, bodyBuf, head, interest, ct);
                 break;

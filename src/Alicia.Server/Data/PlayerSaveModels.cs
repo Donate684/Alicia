@@ -96,6 +96,46 @@ public sealed class InventorySaveState
     public Dictionary<int, List<string>> FactoryQuickbars { get; set; } = [];
     public List<string> UnlockedFormulas { get; set; } = [];
     public Dictionary<string, long> UseBlackboard { get; set; } = [];
+    public uint NextFactoryNodeId { get; set; } = 2;
+    public ulong NextFactoryConnectionIndex { get; set; } = 1;
+    public List<SavedFactoryNode> FactoryNodes { get; set; } = [];
+    public List<SavedFactoryConnection> FactoryConnections { get; set; } = [];
+}
+
+public sealed class SavedFactoryNode
+{
+    public uint NodeId { get; set; }
+    public int NodeType { get; set; }
+    public string TemplateId { get; set; } = string.Empty;
+    public string SceneName { get; set; } = string.Empty;
+    public int GridX { get; set; }
+    public int GridY { get; set; }
+    public int Direction { get; set; }
+    public int Width { get; set; } = 1;
+    public int Height { get; set; } = 1;
+    public SavedVector3? WorldPosition { get; set; }
+    public SavedVector3? WorldRotation { get; set; }
+}
+
+public sealed class SavedVector3
+{
+    public float X { get; set; }
+    public float Y { get; set; }
+    public float Z { get; set; }
+}
+
+public sealed class SavedFactoryConnectionPort
+{
+    public int Type { get; set; }
+    public ulong Id { get; set; }
+}
+
+public sealed class SavedFactoryConnection
+{
+    public ulong Index { get; set; }
+    public string SceneName { get; set; } = string.Empty;
+    public int Type { get; set; }
+    public List<SavedFactoryConnectionPort> Ports { get; set; } = [];
 }
 
 public sealed class SavedBagGrid

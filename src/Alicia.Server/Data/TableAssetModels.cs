@@ -295,6 +295,12 @@ public sealed class DoodadDef
 
 public sealed class FactoryTableWrapper
 {
+    [JsonPropertyName("buildingData")]
+    public Dictionary<string, FactoryBuildingDef>? BuildingData { get; set; }
+
+    [JsonPropertyName("buildingItemData")]
+    public Dictionary<string, FactoryBuildingItemRef>? BuildingItemMap { get; set; }
+
     [JsonPropertyName("manualCraftData")]
     public Dictionary<string, ManualCraftFormulaDef>? ManualCraftData { get; set; }
 
@@ -303,6 +309,30 @@ public sealed class FactoryTableWrapper
 
     [JsonPropertyName("processorCraftData")]
     public Dictionary<string, ProcessorCraftFormulaDef>? ProcessorCraftData { get; set; }
+}
+
+public sealed class FactoryBuildingRangeDef
+{
+    [JsonPropertyName("x")] public int X { get; set; }
+    [JsonPropertyName("y")] public int Y { get; set; }
+    [JsonPropertyName("width")] public int Width { get; set; } = 1;
+    [JsonPropertyName("height")] public int Height { get; set; } = 1;
+}
+
+public sealed class FactoryBuildingDef
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("type")] public int Type { get; set; }
+    [JsonPropertyName("canDelete")] public bool CanDelete { get; set; } = true;
+    [JsonPropertyName("bandwidth")] public int Bandwidth { get; set; }
+    [JsonPropertyName("powerConsume")] public int PowerConsume { get; set; }
+    [JsonPropertyName("range")] public FactoryBuildingRangeDef? Range { get; set; }
+}
+
+public sealed class FactoryBuildingItemRef
+{
+    [JsonPropertyName("buildingId")] public string BuildingId { get; set; } = string.Empty;
+    [JsonPropertyName("itemId")] public string ItemId { get; set; } = string.Empty;
 }
 
 public sealed class ManualCraftFormulaDef

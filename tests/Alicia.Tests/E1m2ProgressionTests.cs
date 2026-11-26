@@ -121,7 +121,14 @@ public sealed class E1m2ProgressionTests
             Assert.True(interest.Inventory.ValidateAcrossBagAndDepots(bfixReq));
             interest.Inventory.ConsumeAcrossBagAndDepots(bfixReq, modStack, modBag, delBag);
             interest.UpdateInteractiveProperties(batteryId, fixedProp);
-            interest.Missions.EvaluateInteractiveConditions("map01_lv001", batteryId, interest.GetInteractiveProperties, tables.Missions, null);
+            var upd = interest.Missions.EvaluateInteractiveConditions("map01_lv001", batteryId, interest.GetInteractiveProperties, tables.Missions, null);
+            if (batteryId == 70708)
+            {
+                var q74Obj = upd.NotifyObjectiveUpdates.First().QuestObjectives.First();
+                Assert.Equal(1, q74Obj.Values["ac7da331"]);
+                Assert.Equal(1, q74Obj.Values["8d16ff6e"]);
+                Assert.Equal(0, q74Obj.Values["0c1e11c8"]);
+            }
         }
 
         Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#75"));
@@ -237,5 +244,53 @@ public sealed class E1m2ProgressionTests
         Assert.True(itemRes.HasAnyChange);
         Assert.True(interest.Missions.IsQuestCompletedOrPassed("mission_mai_e1m2_q#100", tables.Missions));
         Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#110"));
+    }
+
+    [Fact]
+    public void Quest112h2_FactoryBuildingInAreaCompletesObjective()
+    {
+        string assetsRoot = ResolveAssetsRoot();
+        var tables = new TableAssetsLoader();
+        tables.LoadFromAssets(assetsRoot);
+        var lvData = new LevelDataLoader();
+        lvData.LoadFromAssets(assetsRoot);
+
+        Assert.True(tables.TryGetBuildingItemId("power_pole_2", out var poleItem));
+        Assert.Equal("item_port_power_pole_2", poleItem);
+
+        var interest = new SceneInterestManager();
+        interest.ResetToPrologue(tables);
+        interest.Missions.LoadFromSave(new MissionsSaveState
+        {
+            TrackMissionId = "mission_mai_e1m2",
+            Missions = [new SavedMission { MissionId = "mission_mai_e1m2", MissionState = 2 }],
+            Quests = [new SavedQuest { QuestId = "mission_mai_e1m2_q#112h2", QuestState = 2 }]
+        }, tables.Missions);
+
+        // Outside building_area_e1m2 -> does not complete
+        interest.Inventory.FactoryNodes.Add(new SavedFactoryNode
+        {
+            NodeId = interest.Inventory.AllocateFactoryNodeId(),
+            NodeType = 2,
+            TemplateId = "power_pole_2",
+            SceneName = "map01_lv001",
+            WorldPosition = new SavedVector3 { X = 100f, Y = 100f, Z = 100f }
+        });
+        var outsideRes = interest.Missions.EvaluateBuildingConditions(interest.Inventory, tables.Missions, lvData, null);
+        Assert.False(outsideRes.HasAnyChange);
+        Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#112h2"));
+
+        // Inside building_area_e1m2 (center 445.4, 108.84, 257.5, size 70x10x20) -> completes q#112h2
+        interest.Inventory.FactoryNodes.Add(new SavedFactoryNode
+        {
+            NodeId = interest.Inventory.AllocateFactoryNodeId(),
+            NodeType = 2,
+            TemplateId = "power_pole_2",
+            SceneName = "map01_lv001",
+            WorldPosition = new SavedVector3 { X = 431.12f, Y = 106.04f, Z = 258.52f }
+        });
+        var insideRes = interest.Missions.EvaluateBuildingConditions(interest.Inventory, tables.Missions, lvData, null);
+        Assert.True(insideRes.HasAnyChange);
+        Assert.True(interest.Missions.IsQuestCompletedOrPassed("mission_mai_e1m2_q#112h2", tables.Missions));
     }
 }

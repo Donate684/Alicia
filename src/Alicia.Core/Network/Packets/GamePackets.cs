@@ -485,6 +485,8 @@ public class ScdFactorySyncNode
     [ProtoMember(3)] public string TemplateId { get; set; } = string.Empty;
     [ProtoMember(4)] public ScdFactorySyncTransform? Transform { get; set; }
     [ProtoMember(5)] public bool IsDeactive { get; set; }
+    [ProtoMember(11)] public Dictionary<int, uint> ComponentPos { get; set; } = [];
+    [ProtoMember(12)] public List<ScdFactorySyncComponent> Components { get; set; } = [];
 }
 
 [ProtoContract]
@@ -502,6 +504,7 @@ public class ScdFactorySyncScene
     [ProtoMember(1)] public string Name { get; set; } = string.Empty;
     [ProtoMember(2)] public int Level { get; set; } = 1;
     [ProtoMember(3)] public List<ScdFactoryRectInt> MainMesh { get; set; } = [];
+    [ProtoMember(4)] public List<ScdFactorySyncSceneConnection> Connections { get; set; } = [];
     [ProtoMember(5)] public ScdFactorySyncSceneBandwidth? Bandwidth { get; set; }
 }
 

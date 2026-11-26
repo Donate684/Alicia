@@ -108,10 +108,15 @@ public sealed partial class InventoryManager
         return new ScdFactorySyncQuickbar { Type = type, List = [.. list] };
     }
 
-    public List<ScdFactorySyncQuickbar> BuildFactoryQuickbars() =>
-        _factoryQuickbars.OrderBy(kv => kv.Key)
+    public List<ScdFactorySyncQuickbar> BuildFactoryQuickbars()
+    {
+        EnsureFactoryQuickbarList(0);
+        EnsureFactoryQuickbarList(1);
+        EnsureFactoryQuickbarList(2);
+        return _factoryQuickbars.OrderBy(kv => kv.Key)
             .Select(kv => new ScdFactorySyncQuickbar { Type = kv.Key, List = [.. kv.Value] })
             .ToList();
+    }
 
     private List<string> EnsureFactoryQuickbarList(int type)
     {

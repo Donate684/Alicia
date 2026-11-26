@@ -110,4 +110,85 @@ public sealed partial class MissionManager
         5 => actual <= target,
         _ => actual >= target
     };
+
+    /// <summary>
+    /// Evaluates active quest CheckBuildingStateInArea conditions against placed factory nodes.
+    /// </summary>
+    public MissionUpdateResult EvaluateBuildingConditions(
+        InventoryManager inventory,
+        MissionConfigLoader catalog,
+        LevelDataLoader levelData,
+        RoleBaseInfo? roleInfo)
+    {
+        var aggregate = new MissionUpdateResult();
+        foreach (var qp in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
+        {
+            var qDef = FindQuestDef(qp.QuestId, catalog);
+            if (qDef == null) continue;
+
+            var ops = new List<ObjectiveValueOp>();
+            foreach (var obj in qDef.Objectives)
+            {
+                if (obj.Condition is not { Type: "CheckBuildingStateInArea" } cond) continue;
+                string condId = cond.ConditionId;
+                if (qp.Objectives.TryGetValue(condId, out var existing) && existing.IsComplete) continue;
+
+                int count = CountBuildingsInArea(cond, inventory, levelData);
+                int required = GetRequiredObjectiveTargetCount(qDef, condId);
+                int prevVal = existing?.Values.GetValueOrDefault(condId) ?? 0;
+                bool prevComplete = existing?.IsComplete ?? false;
+                bool nextComplete = count >= (cond.TargetInt ?? 1);
+                if (count == prevVal && nextComplete == prevComplete) continue;
+
+                ops.Add(new ObjectiveValueOp { ConditionId = condId, Value = nextComplete ? Math.Max(count, required) : count, IsAdd = false });
+            }
+
+            if (ops.Count == 0) continue;
+            aggregate.AbsorbChild(ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo));
+        }
+        return aggregate;
+    }
+
+    private static int CountBuildingsInArea(ConditionDefinition cond, InventoryManager inventory, LevelDataLoader levelData)
+    {
+        if (string.IsNullOrEmpty(cond.PropertyKey)) return 0;
+        var sceneData = !string.IsNullOrEmpty(cond.SceneId) ? levelData.GetScene(cond.SceneId) : null;
+        LvInteractive? areaEntity = null;
+        if (sceneData != null && !string.IsNullOrEmpty(cond.AreaId))
+        {
+            areaEntity = sceneData.Interactives.FirstOrDefault(i =>
+                i.EntityDataIdKey == "int_building_area" &&
+                i.Properties.Any(p => p.Key == "area_id" && p.Value?.ValueArray.Any(v => v.ValueString == cond.AreaId) == true));
+        }
+
+        (float halfX, float halfY, float halfZ) = ExtractTriggerHalfExtents(areaEntity);
+        int count = 0;
+        foreach (var node in inventory.FactoryNodes)
+        {
+            if (!string.Equals(node.TemplateId, cond.PropertyKey, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!string.IsNullOrEmpty(cond.SceneId) && !string.Equals(node.SceneName, cond.SceneId, StringComparison.OrdinalIgnoreCase)) continue;
+            if (areaEntity != null && node.WorldPosition != null)
+            {
+                float dx = Math.Abs(node.WorldPosition.X - areaEntity.Position.X);
+                float dy = Math.Abs(node.WorldPosition.Y - areaEntity.Position.Y);
+                float dz = Math.Abs(node.WorldPosition.Z - areaEntity.Position.Z);
+                if (dx > halfX || dy > halfY || dz > halfZ) continue;
+            }
+            count++;
+        }
+        return count;
+    }
+
+    private static (float HalfX, float HalfY, float HalfZ) ExtractTriggerHalfExtents(LvInteractive? areaEntity)
+    {
+        if (areaEntity == null || !areaEntity.ComponentProperties.TryGetValue("TriggerObserver", out var props))
+            return (40f, 10f, 20f);
+        var sizeProp = props.FirstOrDefault(p => p.Key == "size")?.Value?.ValueArray;
+        if (sizeProp == null || sizeProp.Count < 3)
+            return (40f, 10f, 20f);
+        float sx = BitConverter.Int32BitsToSingle((int)sizeProp[0].ValueBit64) * 0.5f;
+        float sy = BitConverter.Int32BitsToSingle((int)sizeProp[1].ValueBit64) * 0.5f;
+        float sz = BitConverter.Int32BitsToSingle((int)sizeProp[2].ValueBit64) * 0.5f;
+        return (Math.Max(sx, 1f), Math.Max(sy, 1f), Math.Max(sz, 1f));
+    }
 }

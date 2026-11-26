@@ -160,6 +160,18 @@ public sealed class ProtoSchemaGuardTests
                     }
                 }
             }
+            else
+            {
+                var multiTsm = tagsRx.Match(line);
+                if (multiTsm.Success)
+                {
+                    foreach (string rawTag in multiTsm.Groups[1].Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        if (int.TryParse(rawTag, CultureInfo.InvariantCulture, out int oneofTag))
+                            result[currentStruct].Add(new ProstField(oneofTag, "oneof", false, null));
+                    }
+                }
+            }
         }
 
         return result;

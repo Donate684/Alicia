@@ -25,6 +25,10 @@ public sealed partial class InventoryManager
     public ulong NextWeaponInstId { get; private set; } = 1;
     public ulong NextGemInstId { get; private set; } = 1;
     public ulong NextEquipInstId { get; private set; } = 1;
+    public uint NextFactoryNodeId { get; private set; } = 2;
+    public ulong NextFactoryConnectionIndex { get; private set; } = 1;
+    public List<SavedFactoryNode> FactoryNodes { get; } = [];
+    public List<SavedFactoryConnection> FactoryConnections { get; } = [];
 
     public IReadOnlyDictionary<ulong, SavedWeaponInstance> Weapons => _weapons;
     public IReadOnlyDictionary<ulong, SavedGemInstance> Gems => _gems;
@@ -46,9 +50,13 @@ public sealed partial class InventoryManager
         QuickBarPos = 0;
         _unlockedFormulas.Clear();
         _useBlackboard.Clear();
+        FactoryNodes.Clear();
+        FactoryConnections.Clear();
         NextWeaponInstId = 1;
         NextGemInstId = 1;
         NextEquipInstId = 1;
+        NextFactoryNodeId = 2;
+        NextFactoryConnectionIndex = 1;
     }
 
     public void LoadFromSave(InventorySaveState save, TableAssetsLoader tables)
@@ -89,6 +97,18 @@ public sealed partial class InventoryManager
         NextWeaponInstId = Math.Max(1, save.NextWeaponInstId);
         NextGemInstId = Math.Max(1, save.NextGemInstId);
         NextEquipInstId = Math.Max(1, save.NextEquipInstId);
+        NextFactoryNodeId = Math.Max(2u, save.NextFactoryNodeId);
+        NextFactoryConnectionIndex = Math.Max(1ul, save.NextFactoryConnectionIndex);
+        foreach (var node in save.FactoryNodes)
+        {
+            FactoryNodes.Add(node);
+            if (node.NodeId >= NextFactoryNodeId) NextFactoryNodeId = node.NodeId + 1;
+        }
+        foreach (var conn in save.FactoryConnections)
+        {
+            FactoryConnections.Add(conn);
+            if (conn.Index >= NextFactoryConnectionIndex) NextFactoryConnectionIndex = conn.Index + 1;
+        }
 
         foreach (var w in save.Weapons)
         {
@@ -135,8 +155,15 @@ public sealed partial class InventoryManager
         QuickBarPos = QuickBarPos,
         FactoryQuickbars = _factoryQuickbars.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value)),
         UnlockedFormulas = [.. _unlockedFormulas.OrderBy(x => x, StringComparer.Ordinal)],
-        UseBlackboard = new Dictionary<string, long>(_useBlackboard, StringComparer.OrdinalIgnoreCase)
+        UseBlackboard = new Dictionary<string, long>(_useBlackboard, StringComparer.OrdinalIgnoreCase),
+        NextFactoryNodeId = NextFactoryNodeId,
+        NextFactoryConnectionIndex = NextFactoryConnectionIndex,
+        FactoryNodes = [.. FactoryNodes],
+        FactoryConnections = [.. FactoryConnections]
     };
+
+    public uint AllocateFactoryNodeId() => NextFactoryNodeId++;
+    public ulong AllocateFactoryConnectionIndex() => NextFactoryConnectionIndex++;
 
     public static ItemDepotType ResolveDepotType(string itemId, TableAssetsLoader tables)
     {
