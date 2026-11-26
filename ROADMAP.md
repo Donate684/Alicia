@@ -29,7 +29,7 @@
 - q#110–q#112: установка power_pole_2, доступность портов предустановленных объектов, создание/удаление провода и обновление питания.
 - Пролог -> e1m1 -> e1m2 на чистом профиле: FMV, барьеры, NPC talk, состав отряда и переходы без GM-команд.
 - Поздние главы, конвейеры, производство, полноценный бой, AI, гача и магазин остаются вне подтверждённого объёма.
-## Отчёт о выполненной части ТЗ
+## Отчёт о первой итерации ТЗ (состояние на fbb9aa3)
 
 ТЗ целиком не завершено. Завершены baseline и независимая декомпозиция (этапы 0 и 4). В этапе 1 исправлен commit quickbar; критерии приёмки этапов 1–3 пока не выполнены.
 
@@ -92,3 +92,79 @@
 | `src/Alicia.Server/Game/SceneInterestManager.Visibility.cs` | 175 |
 | `src/Alicia.Server/Game/SceneInterestManager.cs` | 222 |
 | `tests/Alicia.Tests/TcpProtocolIntegrationTests.cs` | 179 |
+
+## Продолжение: переходы, табличные спавны и питание фабрики
+
+Коммит реализации: `498df2f`. Уточнённый запрос выполнен для поддерживаемых категорий нод. Предыдущий отчёт выше описывает состояние до этого коммита; полное исходное ТЗ по гайдам и всем LevelScripts всё ещё не закрыто.
+
+| Запрос | Удалено / централизовано | Источник и новый механизм |
+| --- | --- | --- |
+| Дубли e0m1_q#17 | Ветви в GameServer.Login/Scene/Transport/LevelScripts | Единственная compatibility-политика MissionManager.ReconcileSceneTransition, вызываемая при mission update и reconnect. Обход collisionless-коридора сохранён один раз; это не восстановление физики коридора. |
+| GetMissionSpawnConfig | Проверки имён сцен и литералы координат/отряда | SceneSpawnResolver: SceneTable.configPath -> assets/config/scenes/*.json -> playerInitPos/playerInitRot. Для startup-отряда и лидера используются достижимые DebugSetTeamSquadMember / SetSquadMemberPosRot из EmbeddedActionMap с экспортированными default-свойствами. |
+| DefaultFactoryRegion / test01 | Фиксированный регион, фиктивный login-хаб и вручную заданная фабричная геометрия | lv_data.factoryRegions, FactoryTable.regionData, SceneTable.mapName, FactoryMapTable; fallback геометрии из buildableRange. При отсутствии региона RPC отклоняется. |
+| BuildSyncNode / ResolveFcNodeType | Contains(power_pole), Contains(sp_hub), неизвестный тип -> 5; InPower=true | FactoryNodeBuilder и специализированные секции hubData/minerData/machineCrafterData/powerStationData/powerPoleData. Размеры и порты берутся из buildingData; компоненты получают уникальные IDs. |
+| Питание | Безусловное питание и отсутствие пересчёта при изменении топологии | FactoryPowerGraph: обход от реальных источников, изоляция сцен, обработка циклов и dangling edges; перестроение после AddConnection/DelConnection/Dismantle и на login. ScFactoryModifyRegionComponents + ScFactoryModifyContext + ScFactoryModify перед RPC-ответом. |
+
+18 конфигураций сцен скопированы без изменения содержимого из extracted/gamedata/levelconfig по путям SceneTable.configPath. Координаты новых сцен не выдумываются: отсутствующий экспорт выдаёт явную ошибку.
+
+Поддержаны категории Hub, Collector, Producer, BurnPower, PowerPole. Неизвестные/ещё не реализованные категории явно отклоняются, а не объявляются вышками. Электрические связи сейчас моделируются между factory node IDs; привязка к interactive object IDs (power_port/power_gate) остаётся отдельной работой. В текущем lv001 factoryRegions.initialBuildings пуст: фиктивный хаб больше не добавляется, поэтому без фактического узла-источника вышки остаются без питания. Полный производственный тик расхода топлива/аккумулятора этим изменением не реализован; горящий источник учитывается только при валидном fuelItemData и положительном RemainingBurnProgress.
+
+Проверки перед коммитом реализации: полная сборка решения, 0 warnings / 0 errors; 16 passed / 0 failed / 0 skipped. Оба внешних smoke-проекта из AGENTS.md прошли. В src нет исходных .cs длиннее 500 строк (исключая bin/obj).
+
+Добавлено 9 тестов:
+- 4 WorldProgressionTests: реальная последовательность условий e0m1, reconnect/idempotence q#17, e1m1 -> e1m2, чтение и изменение spawn-данных.
+- 4 FactoryPowerTests: связность/циклы/разрыв/удаление/изолированные сцены, валидность источника, сериализация компонентов, категории/геометрия из таблиц, восстановление из save.
+- 1 FactoryTopologyProtocolTests: реальные обработчики AddConnection/DelConnection/Dismantle через сокет, InPower в пакете 214, пакет commit перед ответом, сохранение UpSeqId, отказ для dangling endpoint.
+
+Ручная проверка после перезапуска Alicia.App (изменён Alicia.Core):
+1. Закончить fmv_e0m1_4; проверить один переход в dg001. Повторить вход с save на q#17.
+2. Проверить старт dg001 с Endmin + Perlica и позицией лидера из startup-графа; переход в lv001 с playerInitPos из конфигурации.
+3. В фабрике проверить region_102, отображение нод/портов/геометрии; соединить реальный источник с вышками, разорвать провод и убрать промежуточную вышку, затем перелогиниться.
+4. Связи с interactive power_port/power_gate и guide_group_ppole_qkbar требуют отдельного восстановления/живого прогона; их готовность этот коммит не подтверждает.
+
+### Файлы текущего изменения и итоговые строки
+| Файл | Строк |
+| --- | ---: |
+| `assets/config/scenes/map01_dg001.json` | 47 |
+| `assets/config/scenes/map01_dg002.json` | 45 |
+| `assets/config/scenes/map01_dg003.json` | 47 |
+| `assets/config/scenes/map01_dg004.json` | 45 |
+| `assets/config/scenes/map01_dg005.json` | 45 |
+| `assets/config/scenes/map01_dg006.json` | 45 |
+| `assets/config/scenes/map01_dg007.json` | 45 |
+| `assets/config/scenes/map01_dg008.json` | 45 |
+| `assets/config/scenes/map01_dg009.json` | 56 |
+| `assets/config/scenes/map01_dg010.json` | 45 |
+| `assets/config/scenes/map01_dg011.json` | 45 |
+| `assets/config/scenes/map01_dg012.json` | 45 |
+| `assets/config/scenes/map01_dg013.json` | 45 |
+| `assets/config/scenes/map01_lv001.json` | 75 |
+| `assets/config/scenes/map01_lv002.json` | 53 |
+| `assets/config/scenes/map01_lv003.json` | 50 |
+| `assets/config/scenes/map01_lv005.json` | 59 |
+| `assets/config/scenes/map01_lv006.json` | 58 |
+| `src/Alicia.Core/Network/Packets/FactoryContextPackets.cs` | 125 |
+| `src/Alicia.Core/Network/Packets/FactoryOpPackets.cs` | 171 |
+| `src/Alicia.Core/Network/Packets/FactoryPowerPackets.cs` | 77 |
+| `src/Alicia.Server/Data/LevelDataLoader.cs` | 93 |
+| `src/Alicia.Server/Data/LevelDataModels.cs` | 224 |
+| `src/Alicia.Server/Data/PlayerSaveModels.cs` | 291 |
+| `src/Alicia.Server/Data/TableAssetModels.cs` | 386 |
+| `src/Alicia.Server/Data/TableAssetsLoader.World.cs` | 80 |
+| `src/Alicia.Server/Data/TableAssetsLoader.cs` | 387 |
+| `src/Alicia.Server/Data/WorldTableModels.cs` | 69 |
+| `src/Alicia.Server/Game/FactoryNodeBuilder.cs` | 66 |
+| `src/Alicia.Server/Game/FactoryPowerGraph.cs` | 69 |
+| `src/Alicia.Server/Game/GameServer.Factory.cs` | 342 |
+| `src/Alicia.Server/Game/GameServer.FactorySync.cs` | 86 |
+| `src/Alicia.Server/Game/GameServer.LevelScripts.cs` | 224 |
+| `src/Alicia.Server/Game/GameServer.Login.cs` | 252 |
+| `src/Alicia.Server/Game/GameServer.Missions.cs` | 236 |
+| `src/Alicia.Server/Game/GameServer.Scene.cs` | 465 |
+| `src/Alicia.Server/Game/GameServer.Transport.cs` | 139 |
+| `src/Alicia.Server/Game/MissionManager.Progression.cs` | 308 |
+| `src/Alicia.Server/Game/SceneSpawnResolver.cs` | 81 |
+| `tests/Alicia.Tests/FactoryPowerTests.cs` | 109 |
+| `tests/Alicia.Tests/FactoryTopologyProtocolTests.cs` | 131 |
+| `tests/Alicia.Tests/WorldProgressionTests.cs` | 147 |
+| `ROADMAP.md` и синхронная корневая копия | 170 |
