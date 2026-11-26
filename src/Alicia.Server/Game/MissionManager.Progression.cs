@@ -1,0 +1,300 @@
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+public sealed partial class MissionManager
+{
+
+    public MissionUpdateResult? AcceptMission(string missionId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        if (_missions.ContainsKey(missionId)) return null;
+        if (catalog.Get(missionId) == null) return null;
+
+        var result = new MissionUpdateResult();
+        AcceptMissionInternal(missionId, catalog, roleBaseInfo, result, setTrack: false);
+        return result;
+    }
+
+    private void AcceptMissionInternal(
+        string missionId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo, MissionUpdateResult result, bool setTrack)
+    {
+        if (_missions.ContainsKey(missionId)) return;
+        var def = catalog.Get(missionId);
+        if (def == null) return;
+
+        _missions[missionId] = new MissionProgressState { MissionId = missionId, MissionState = 2, SucceedId = 0 };
+        if (setTrack || string.IsNullOrEmpty(TrackMissionId))
+            TrackMissionId = missionId;
+
+        result.NewlyAcceptedMissions.Add((missionId, def.SceneId));
+        result.MissionUpdates.Add(new ScMissionStateUpdate
+        {
+            MissionId = missionId,
+            MissionState = 2,
+            SucceedId = 0,
+            RoleBaseInfo = roleBaseInfo
+        });
+
+        var firstQuest = def.Quests.FirstOrDefault(q => !q.Hidden) ?? def.Quests.FirstOrDefault();
+        if (firstQuest != null)
+        {
+            var qp = BuildQuestProgress(firstQuest);
+            _curQuests[firstQuest.QuestId] = qp;
+            result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = qp.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
+            result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = qp.QuestId, QuestObjectives = [.. qp.Objectives.Values] });
+        }
+    }
+
+    public MissionUpdateResult CompleteZeroObjectiveQuest(string questId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        var result = new MissionUpdateResult();
+        if (!_curQuests.TryGetValue(questId, out var quest) || quest.QuestState != 2 || quest.Objectives.Count > 0)
+            return result;
+
+        CompleteQuestAndAdvance(quest, catalog, roleBaseInfo, result);
+        return result;
+    }
+
+    public MissionUpdateResult CompleteQuestDirect(string questId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        var result = new MissionUpdateResult();
+        if (!_curQuests.TryGetValue(questId, out var quest) || quest.QuestState != 2)
+            return result;
+
+        if (quest.Objectives.Count == 0)
+        {
+            CompleteQuestAndAdvance(quest, catalog, roleBaseInfo, result);
+            return result;
+        }
+
+        var qDef = FindQuestDef(questId, catalog);
+        var ops = quest.Objectives.Keys
+            .Select(k => new ObjectiveValueOp { ConditionId = k, Value = GetRequiredObjectiveTargetCount(qDef, k), IsAdd = false })
+            .ToList();
+        return ApplyObjectiveOps(questId, ops, catalog, roleBaseInfo);
+    }
+
+    private void CompleteQuestAndAdvance(
+        QuestProgressState quest, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo, MissionUpdateResult result)
+    {
+        quest.QuestState = 3; // QsCompleted
+        result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = quest.QuestId, QuestState = 3, RoleBaseInfo = roleBaseInfo });
+
+        var qDef = FindQuestDef(quest.QuestId, catalog);
+        if (!string.IsNullOrEmpty(qDef?.RewardId))
+            result.CompletedRewardIds.Add(qDef.RewardId);
+
+        if (!TryAdvanceToNextQuest(quest.QuestId, catalog, out string missionId, out string? nextQuestId, out bool missionCompleted, out var activatedHidden))
+            return;
+
+        if (missionCompleted && catalog.Get(missionId) is { RewardId: { Length: > 0 } missionReward })
+            result.CompletedRewardIds.Add(missionReward);
+
+        if (nextQuestId != null && _curQuests.TryGetValue(nextQuestId, out var nextQuest))
+        {
+            result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = nextQuest.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
+            result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = nextQuest.QuestId, QuestObjectives = [.. nextQuest.Objectives.Values] });
+        }
+
+        foreach (string hId in activatedHidden)
+        {
+            if (_curQuests.TryGetValue(hId, out var hQuest))
+            {
+                result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = hQuest.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
+                if (hQuest.Objectives.Count > 0)
+                    result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = hQuest.QuestId, QuestObjectives = [.. hQuest.Objectives.Values] });
+            }
+        }
+
+        if (_missions.TryGetValue(missionId, out var mission))
+        {
+            result.MissionUpdates.Add(new ScMissionStateUpdate
+            {
+                MissionId = mission.MissionId,
+                MissionState = mission.MissionState,
+                SucceedId = mission.SucceedId,
+                RoleBaseInfo = roleBaseInfo
+            });
+        }
+
+        if (missionCompleted)
+        {
+            string? nextMissionId = catalog.GetNextMissionId(missionId);
+            if (!string.IsNullOrEmpty(nextMissionId))
+                AcceptMissionInternal(nextMissionId, catalog, roleBaseInfo, result, setTrack: true);
+        }
+    }
+
+    public MissionUpdateResult AdvanceTrackedQuestStep(MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        var active = _curQuests.Values.FirstOrDefault(q =>
+            q.QuestId.StartsWith(TrackMissionId, StringComparison.Ordinal) &&
+            q.QuestState == 2 &&
+            q.Objectives.Values.Any(o => !o.IsComplete));
+
+        if (active == null)
+            return new MissionUpdateResult();
+
+        var pending = active.Objectives.Values.First(o => !o.IsComplete);
+        return ApplyObjectiveOps(
+            active.QuestId,
+            [new ObjectiveValueOp { ConditionId = pending.ConditionId, Value = 1, IsAdd = true }],
+            catalog,
+            roleBaseInfo);
+    }
+
+    public MissionUpdateResult AdvancePrologueToQuestIfBehind(string targetQuestId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        var aggregate = new MissionUpdateResult();
+        if (IsQuestProcessing(targetQuestId)) return aggregate;
+
+        var def = catalog.Get(PrologueMissionId);
+        if (def == null) return aggregate;
+        int targetIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, targetQuestId, StringComparison.Ordinal));
+        if (targetIdx <= 0) return aggregate;
+
+        var active = _curQuests.Values.FirstOrDefault(q => q.QuestId.StartsWith(PrologueMissionId, StringComparison.Ordinal) && q.QuestState == 2);
+        if (active == null) return aggregate;
+
+        int curIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, active.QuestId, StringComparison.Ordinal));
+        if (curIdx < 0 || curIdx >= targetIdx) return aggregate;
+
+        while (curIdx < targetIdx && _curQuests.Values.FirstOrDefault(q => q.QuestId.StartsWith(PrologueMissionId, StringComparison.Ordinal) && q.QuestState == 2) is { } cur)
+        {
+            var curDef = FindQuestDef(cur.QuestId, catalog);
+            var ops = cur.Objectives.Keys
+                .Select(k => new ObjectiveValueOp { ConditionId = k, Value = GetRequiredObjectiveTargetCount(curDef, k), IsAdd = false })
+                .ToList();
+            if (ops.Count == 0) break;
+            var res = ApplyObjectiveOps(cur.QuestId, ops, catalog, roleBaseInfo);
+            aggregate.AbsorbChild(res);
+            curIdx++;
+        }
+        return aggregate;
+    }
+
+    private bool TryAdvanceToNextQuest(
+        string questId,
+        MissionConfigLoader catalog,
+        out string missionId,
+        out string? nextQuestId,
+        out bool missionCompleted,
+        out List<string> activatedHidden)
+    {
+        missionId = string.Empty;
+        nextQuestId = null;
+        missionCompleted = false;
+        activatedHidden = [];
+
+        int sep = questId.IndexOf("_q#", StringComparison.Ordinal);
+        if (sep < 0) return false;
+
+        missionId = questId[..sep];
+        var def = catalog.Get(missionId);
+        if (def == null) return false;
+
+        int idx = def.Quests.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
+        if (idx < 0) return false;
+
+        bool wasHidden = def.Quests[idx].Hidden;
+        _curQuests.Remove(questId);
+        if (wasHidden)
+            return true;
+
+        var completedDef = def.Quests[idx];
+        if (completedDef.NextHiddenQuestNum > 0)
+        {
+            foreach (var hDef in ResolveLinkedHiddenQuests(def, idx))
+            {
+                if (_curQuests.ContainsKey(hDef.QuestId)) continue;
+                _curQuests[hDef.QuestId] = BuildQuestProgress(hDef);
+                activatedHidden.Add(hDef.QuestId);
+            }
+        }
+
+        var next = def.Quests.Skip(idx + 1).FirstOrDefault(q => !q.Hidden);
+        if (next != null)
+        {
+            _curQuests[next.QuestId] = BuildQuestProgress(next);
+            nextQuestId = next.QuestId;
+        }
+        else if (_missions.TryGetValue(missionId, out var mission))
+        {
+            mission.MissionState = 3; // MsCompleted
+            missionCompleted = true;
+            string prefix = missionId + "_";
+            foreach (string leftover in _curQuests.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
+                _curQuests.Remove(leftover);
+        }
+
+        return true;
+    }
+
+    private static List<QuestDefinition> ResolveLinkedHiddenQuests(MissionDefinition def, int completedIdx)
+    {
+        var parent = def.Quests[completedIdx];
+        int needed = parent.NextHiddenQuestNum;
+        if (needed <= 0) return [];
+
+        var result = new List<QuestDefinition>(needed);
+        for (int i = completedIdx + 1; i < def.Quests.Count && result.Count < needed; i++)
+        {
+            var cand = def.Quests[i];
+            if (!cand.Hidden) break;
+            if (cand.TriggerReason == 4 && !string.IsNullOrEmpty(cand.EnterMissionAreaId))
+                continue;
+            result.Add(cand);
+        }
+
+        if (result.Count < needed && !string.IsNullOrEmpty(parent.OrdinalKey))
+        {
+            string pOrd = parent.OrdinalKey;
+            foreach (var cand in def.Quests)
+            {
+                if (result.Count >= needed) break;
+                if (!cand.Hidden || result.Contains(cand)) continue;
+                if (cand.TriggerReason == 4 && !string.IsNullOrEmpty(cand.EnterMissionAreaId))
+                    continue;
+
+                string cOrd = cand.OrdinalKey;
+                bool matches =
+                    cOrd.StartsWith(pOrd + "h", StringComparison.OrdinalIgnoreCase) ||
+                    cOrd.StartsWith(pOrd + "-", StringComparison.OrdinalIgnoreCase) ||
+                    cOrd.StartsWith(pOrd + ".", StringComparison.OrdinalIgnoreCase) ||
+                    (pOrd.All(char.IsDigit) && cOrd.Length == pOrd.Length + 1 && cOrd.StartsWith(pOrd, StringComparison.Ordinal) && cOrd[^1] == '1') ||
+                    cand.QuestId.Contains($"_{pOrd}h", StringComparison.OrdinalIgnoreCase);
+
+                if (matches)
+                    result.Add(cand);
+            }
+        }
+
+        return result;
+    }
+
+    private static QuestDefinition? FindQuestDef(string questId, MissionConfigLoader catalog)
+    {
+        int sep = questId.IndexOf("_q#", StringComparison.Ordinal);
+        if (sep < 0) return null;
+        return catalog.Get(questId[..sep])?.Quests.FirstOrDefault(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
+    }
+
+    private static QuestProgressState BuildQuestProgress(QuestDefinition def)
+    {
+        var qp = new QuestProgressState { QuestId = def.QuestId, QuestState = 2 };
+        foreach (string key in def.ObjectiveKeys)
+        {
+            if (!string.IsNullOrWhiteSpace(key))
+                qp.Objectives[key] = MakeEmptyObjective(key);
+        }
+        return qp;
+    }
+
+    private static QuestObjective MakeEmptyObjective(string conditionId) => new()
+    {
+        ConditionId = conditionId,
+        IsComplete = false,
+        Values = new Dictionary<string, int> { [conditionId] = 0 }
+    };
+}
