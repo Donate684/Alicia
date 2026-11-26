@@ -262,6 +262,8 @@ public sealed partial class GameServer
 
         await SendPacketAsync(stream, CmdId.ScFactoryModifyQuickbar, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyQuickbar { Quickbars = [qb] }, ct);
+        await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId),
+            new ScFlushSync(), ct);
         await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
             new ScFactoryCommonRet { Success = true }, ct);
 
@@ -290,6 +292,8 @@ public sealed partial class GameServer
 
         await SendPacketAsync(stream, CmdId.ScFactoryModifyQuickbar, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyQuickbar { Quickbars = [qb] }, ct);
+        await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId),
+            new ScFlushSync(), ct);
         await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
             new ScFactoryCommonRet { Success = true }, ct);
     }

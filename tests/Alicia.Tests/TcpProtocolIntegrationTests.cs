@@ -98,6 +98,26 @@ public sealed class TcpProtocolIntegrationTests : IDisposable
         var modFrame = Assert.Single(depotFrames, f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
         Assert.Equal(14UL, modFrame.Head.UpSeqId);
 
+        // Factory deltas are buffered by the client until ScFactoryModify commits them.
+        await SendFrameAsync(_stream, CmdId.CsFactoryQuickbarSetOne, seqId: 15,
+            new CsFactoryQuickbarSetOne { Type = 1, Index = 0, ItemId = "item_port_power_pole_2" });
+        var setFrames = await ReadFramesUntilAsync(_stream, CmdId.ScFactoryCommonRet, TimeSpan.FromSeconds(3));
+        Assert.Equal(new[] { CmdId.ScFactoryModifyQuickbar, CmdId.ScFactoryModify, CmdId.ScFactoryCommonRet },
+            setFrames.Select(f => (CmdId)f.Head.MsgId));
+        Assert.Equal(15UL, setFrames[^1].Head.UpSeqId);
+        var quickbar = Assert.Single(Deserialize<ScFactoryModifyQuickbar>(setFrames[0].Body).Quickbars);
+        Assert.Equal("item_port_power_pole_2", quickbar.List[0]);
+
+        await SendFrameAsync(_stream, CmdId.CsFactoryQuickbarMoveOne, seqId: 16,
+            new CsFactoryQuickbarMoveOne { Type = 1, FromIndex = 0, ToIndex = 1 });
+        var moveFrames = await ReadFramesUntilAsync(_stream, CmdId.ScFactoryCommonRet, TimeSpan.FromSeconds(3));
+        Assert.Equal(new[] { CmdId.ScFactoryModifyQuickbar, CmdId.ScFactoryModify, CmdId.ScFactoryCommonRet },
+            moveFrames.Select(f => (CmdId)f.Head.MsgId));
+        Assert.Equal(16UL, moveFrames[^1].Head.UpSeqId);
+        var moved = Assert.Single(Deserialize<ScFactoryModifyQuickbar>(moveFrames[0].Body).Quickbars);
+        Assert.Equal("item_port_power_pole_2", moved.List[1]);
+        Assert.Empty(moved.List[0]);
+
         // 6. Verify live debug snapshot reflects connected session
         string debugJson = _server.GetDebugStateJson();
         Assert.Contains(_testUid, debugJson);
