@@ -4,6 +4,8 @@ namespace Alicia.Server.Data;
 
 public sealed class LvDataFile
 {
+    [JsonPropertyName("factoryRegions")]
+    public List<LvFactoryRegion> FactoryRegions { get; set; } = [];
     [JsonPropertyName("sceneId")]
     public string SceneId { get; set; } = string.Empty;
 
@@ -149,6 +151,7 @@ public sealed class LvPropertyArrayItem
 
 public sealed class SceneData
 {
+    public List<LvFactoryRegion> FactoryRegions { get; } = [];
     public string SceneId { get; init; } = string.Empty;
     public List<LvEnemy> Enemies { get; } = [];
     public List<LvInteractive> Interactives { get; } = [];

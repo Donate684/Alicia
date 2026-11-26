@@ -86,19 +86,6 @@ public sealed partial class GameServer
             }
             else if (motion.Position is { } pos)
             {
-                if (string.Equals(interest.CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
-                    interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17") &&
-                    pos.Y < 5.0f && pos.Z > 1100.0f)
-                {
-                    var towerFinish = interest.Missions.CompleteQuestDirect("mission_mai_e0m1_q#17", _tables.Missions, BuildRoleBaseInfo(interest));
-                    if (towerFinish.HasAnyChange)
-                    {
-                        await DispatchMissionUpdateNotificationsAsync(stream, interest, towerFinish, sendReplyAsNotify: true, ct);
-                        Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
-                        return;
-                    }
-                }
-
                 var rot = motion.Rotation;
                 var sceneData = _levelData.GetScene(interest.CurrentScene);
                 var (enterView, leaveView) = interest.UpdatePosition(sceneData, pos, rot);

@@ -45,6 +45,7 @@ public sealed class LevelDataLoader
                 scene.Interactives.AddRange(file.Interactives);
                 scene.Npcs.AddRange(file.Npcs);
                 scene.LevelScripts.AddRange(file.LevelScripts);
+                scene.FactoryRegions.AddRange(file.FactoryRegions);
                 scene.RebuildIndexes();
                 fileCount++;
             }

@@ -98,13 +98,6 @@ public sealed partial class GameServer
 
         var update = interest.Missions.EvaluatePropertyConditions(
             req.SceneName, req.ScriptId, replyProps, _tables.Missions, BuildRoleBaseInfo(interest));
-        // Skip broken collisionless InnerTower corridor (Script 13 @ Y=-2282 void) right after fmv_e0m1_4 ends
-        if (string.Equals(req.SceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
-            interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
-        {
-            var finishTower = interest.Missions.CompleteQuestDirect("mission_mai_e0m1_q#17", _tables.Missions, BuildRoleBaseInfo(interest));
-            update.AbsorbChild(finishTower);
-        }
         if (string.Equals(req.SceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
             req.ScriptId == 14 &&
             replyProps.TryGetValue("is_spot_interacted", out var spotProp) &&

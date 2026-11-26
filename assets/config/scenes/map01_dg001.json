@@ -1,0 +1,47 @@
+{
+  "id": "map01_dg001",
+  "mapName": "",
+  "startPos": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "playerInitPos": {
+    "x": 756.4213,
+    "y": 95.8862,
+    "z": 137.1847
+  },
+  "playerInitRot": {
+    "x": 0.0,
+    "y": -20.44971,
+    "z": 0.0
+  },
+  "leftBottomPos": {
+    "x": -200.0,
+    "y": 100.0,
+    "z": -100.0
+  },
+  "rightTopPos": {
+    "x": 824.0,
+    "y": 250.0,
+    "z": 924.0
+  },
+  "sceneStateConditions": [],
+  "defaultState": {
+    "name": "default",
+    "exportedSceneConfigPath": "Gameplay/Scenes/MainStory/map01/dg001/map01_dg001_config",
+    "audioDataPath": "Gameplay/Scenes/MainStory/map01/dg001/map01_dg001/map01_dg001_audio",
+    "sceneEffectPath": "Gameplay/Scenes/MainStory/map01/dg001/map01_dg001/map01_dg001_effect",
+    "sceneInteractiveEffectPath": "Gameplay/Scenes/MainStory/map01/dg001/map01_dg001/map01_dg001_interactive_effect",
+    "sceneDecorationPath": "Gameplay/Scenes/MainStory/map01/dg001/map01_dg001/map01_dg001_decoration",
+    "sceneTreeDataPath": "Gameplay/Scenes/MainStory/map01/dg001/map01_dg001/map01_dg001_tree",
+    "sceneCreatureDataPath": null,
+    "scenePhysicsObjectDataPath": "Gameplay/Scenes/MainStory/map01/dg001/map01_dg001/map01_dg001_physics_objects"
+  },
+  "extraStates": null,
+  "levelDataPaths": [
+    "Gameplay/Scenes/MainStory/map01/dg001/map01_dg001_lv_data",
+    "GameData/LevelConfig/map01_dg001/map01_dg001_lv_data_sub_e1m1",
+    "GameData/LevelConfig/map01_dg001/map01_dg001_lv_data_sub_netfix"
+  ]
+}

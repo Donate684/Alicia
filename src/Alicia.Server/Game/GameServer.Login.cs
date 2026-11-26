@@ -28,24 +28,16 @@ public sealed partial class GameServer
         interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
         interest.IsAuthenticated = true;
 
-        // Recover saves stuck on post-FMV void-fall step (e0m1_q#17 in map01_dg003) -> transition cleanly to East Passage (map01_dg001)
-        if (string.Equals(interest.CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
-            interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
+        var recovery = interest.Missions.ReconcileSceneTransition(interest.CurrentScene, _tables.Missions, null);
+        if (recovery.NewlyAcceptedMissions.FirstOrDefault() is { SceneId: { Length: > 0 } nextScene } next)
         {
-            var res = interest.Missions.CompleteQuestDirect("mission_mai_e0m1_q#17", _tables.Missions, null);
-            if (res.NewlyAcceptedMissions.FirstOrDefault() is { MissionId: { } nextMissionId, SceneId: { } nextScene } &&
-                !string.IsNullOrEmpty(nextScene))
-            {
-                ulong nextSceneId = _tables.GetSceneId(nextScene);
-                var (pos, rot, team) = GetMissionSpawnConfig(nextScene, nextMissionId);
-                interest.TransitionToScene(nextScene, nextSceneId, pos, rot, team);
-                Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
-                Data.PlayerSaveManager.SaveMissions(req.Uid, interest.Missions.ExportSave());
-                Data.PlayerSaveManager.SaveLevelScripts(req.Uid, interest.LevelScripts.ExportSave());
-                OnLog?.Invoke("INFO", "Mission", $"Recovered prologue tower save '{req.Uid}' directly into '{nextScene}' ({nextMissionId}).");
-            }
+            var spawn = SceneSpawnResolver.Resolve(nextScene, _tables, _levelData);
+            interest.TransitionToScene(nextScene, _tables.GetSceneId(nextScene), spawn.Position, spawn.Rotation, spawn.Team);
+            interest.EnsureCharProfilesAndTeams(_tables);
+            Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
+            Data.PlayerSaveManager.SaveMissions(req.Uid, interest.Missions.ExportSave());
+            Data.PlayerSaveManager.SaveLevelScripts(req.Uid, interest.LevelScripts.ExportSave());
         }
-
         if (isNewPlayer)
         {
             OnLog?.Invoke("INFO", "Prologue", $"Brand-new profile '{req.Uid}': starting from zero in '{interest.CurrentScene}' with [{string.Join(", ", interest.TeamChars)}].");
@@ -204,86 +196,6 @@ public sealed partial class GameServer
             MaxCharTeamMemberCount = 4
         };
     }
-
-    private static ScFactorySyncContext BuildFactorySyncContext(SceneInterestManager interest) => new()
-    {
-        Tms = 0,
-        CurrentRegion = "test01",
-        Quickbars = interest.Inventory.BuildFactoryQuickbars(),
-        Regions =
-        [
-            new ScdFactorySyncRegion
-            {
-                Name = "test01",
-                Blackboard = new ScdFactorySyncBlackboard
-                {
-                    InventoryNodeId = 1,
-                    Power = new ScdFactorySyncBlackboardPower
-                    {
-                        PowerCost = 0,
-                        PowerGen = 100,
-                        PowerSaveMax = 100000,
-                        PowerSaveCurrent = 100000,
-                        IsStopByPower = false
-                    }
-                },
-                Nodes =
-                [
-                    new ScdFactorySyncNode
-                    {
-                        NodeId = 1,
-                        NodeType = 1,
-                        TemplateId = "sp_hub_1",
-                        Transform = new ScdFactorySyncTransform
-                        {
-                            Position = new ScdFactoryVector2Int(0, 0),
-                            Direction = 0,
-                            Mesh = new ScdFactorySyncMesh
-                            {
-                                MeshType = 0,
-                                Points =
-                                [
-                                    new ScdFactoryVector2Int(0, 0),
-                                    new ScdFactoryVector2Int(9, 0),
-                                    new ScdFactoryVector2Int(9, 9),
-                                    new ScdFactoryVector2Int(0, 9)
-                                ]
-                            },
-                            SceneName = "test01",
-                            WorldPosition = new Vector(480.0f, 107.11f, 217.83f),
-                            WorldRotation = new Vector(0.0f, 60.0f, 0.0f),
-                            BcPortIn = new ScdFactorySubPort { Position = new ScdFactoryVector2Int(1, 8), Direction = 2 },
-                            BcPortOut = new ScdFactorySubPort { Position = new ScdFactoryVector2Int(8, 1), Direction = 1 }
-                        },
-                        IsDeactive = false
-                    },
-                    .. interest.Inventory.FactoryNodes.Select(BuildSyncNode)
-                ],
-                Scenes =
-                [
-                    new ScdFactorySyncScene
-                    {
-                        Name = "map01_lv001",
-                        Level = 1,
-                        MainMesh = [new ScdFactoryRectInt { X = 17, Y = -36, W = 36, H = 36 }],
-                        Connections =
-                        [
-                            .. interest.Inventory.FactoryConnections
-                                .Where(c => string.IsNullOrEmpty(c.SceneName) || string.Equals(c.SceneName, "map01_lv001", StringComparison.OrdinalIgnoreCase))
-                                .Select(BuildSyncConnection)
-                        ],
-                        Bandwidth = new ScdFactorySyncSceneBandwidth
-                        {
-                            Current = 0,
-                            Max = 1000000,
-                            SpCurrent = 0,
-                            SpMax = 1000000
-                        }
-                    }
-                ]
-            }
-        ]
-    };
 
     private CharInfo CreateCharInfo(ulong objId, string templateId, SceneInterestManager interest, long now)
     {

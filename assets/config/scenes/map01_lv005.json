@@ -1,0 +1,59 @@
+{
+  "id": "map01_lv005",
+  "mapName": "map01_lv005",
+  "startPos": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "playerInitPos": {
+    "x": 395.0,
+    "y": 95.0,
+    "z": 302.4
+  },
+  "playerInitRot": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "leftBottomPos": {
+    "x": 303.0,
+    "y": 50.0,
+    "z": 190.0
+  },
+  "rightTopPos": {
+    "x": 903.0,
+    "y": 50.0,
+    "z": 790.0
+  },
+  "sceneStateConditions": [],
+  "defaultState": {
+    "name": "default",
+    "exportedSceneConfigPath": "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_config",
+    "audioDataPath": "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005/map01_lv005_audio",
+    "sceneEffectPath": "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005/map01_lv005_effect",
+    "sceneInteractiveEffectPath": "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005/map01_lv005_interactive_effect",
+    "sceneDecorationPath": "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005/map01_lv005_decoration",
+    "sceneTreeDataPath": "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005/map01_lv005_tree",
+    "sceneCreatureDataPath": "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005/map01_lv005_creatures",
+    "scenePhysicsObjectDataPath": "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005/map01_lv005_physics_objects"
+  },
+  "extraStates": null,
+  "levelDataPaths": [
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub01",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub02",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub03",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub04",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub_mission02",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub_mission01",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub_mission_e2m2",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub_mission_e2m3",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub_env_01",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub_mission_e2m4",
+    "Gameplay/Scenes/MainStory/map01/lv005/map01_lv005_lv_data_sub_factory",
+    "GameData/LevelConfig/map01_lv005/map01_lv005_lv_data_sub_mission_sid_e2m4",
+    "GameData/LevelConfig/map01_lv005/map01_lv005_lv_data_sub_mission_sid_e2m1",
+    "GameData/LevelConfig/map01_lv005/map01_lv005_lv_data_sub_netfix"
+  ]
+}

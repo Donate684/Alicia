@@ -1,0 +1,80 @@
+using System.Text.Json;
+
+namespace Alicia.Server.Data;
+
+public sealed partial class TableAssetsLoader
+{
+    public Dictionary<string, SceneTableDef> SceneTable { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, SceneDefinition> SceneDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, FactoryRegionDef> FactoryRegions { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, FactoryHubDef> FactoryHubs { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, FactoryPowerStationDef> FactoryPowerStations { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, FactoryNodeDefinition> FactoryNodeDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> FactoryFuelItems { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    private void LoadWorldTables(string root, JsonSerializerOptions options, Action<string, string, string>? log)
+    {
+        LoadDirect(Path.Combine(root, "tables", "SceneTable.json"), SceneTable, options, log);
+        foreach (var (id, row) in SceneTable)
+        {
+            string path = Path.Combine(root, "config", "scenes", Path.GetFileName(row.ConfigPath) + ".json");
+            var scene = LoadSingleton<SceneDefinition>(path, options, log);
+            if (scene?.Id == id && scene.PlayerInitPos != null && scene.PlayerInitRot != null)
+                SceneDefinitions[id] = scene;
+        }
+
+        string tablePath = Path.Combine(root, "tables", "FactoryTable.json");
+        if (!File.Exists(tablePath)) return;
+        using var doc = JsonDocument.Parse(File.ReadAllText(tablePath));
+        var table = doc.RootElement;
+        if (table.TryGetProperty("fuelItemData", out var fuels))
+            foreach (var fuel in fuels.EnumerateObject()) FactoryFuelItems.Add(fuel.Name);
+        ReadSection("regionData", FactoryRegions);
+        ReadSection("hubData", FactoryHubs);
+        ReadSection("powerStationData", FactoryPowerStations);
+
+        // Membership in specialized tables defines the runtime category. No template-name heuristics.
+        AddDefinitions("hubData", FactoryNodeKind.Hub);
+        AddDefinitions("minerData", FactoryNodeKind.Collector);
+        AddDefinitions("machineCrafterData", FactoryNodeKind.Producer);
+        AddDefinitions("powerStationData", FactoryNodeKind.BurnPower);
+        AddDefinitions("powerPoleData", FactoryNodeKind.PowerPole);
+
+        void ReadSection<T>(string name, Dictionary<string, T> target)
+        {
+            if (!table.TryGetProperty(name, out var section)) return;
+            var values = section.Deserialize<Dictionary<string, T>>(options);
+            if (values != null)
+                foreach (var (id, value) in values) target[id] = value;
+        }
+
+        void AddDefinitions(string sectionName, FactoryNodeKind kind)
+        {
+            if (!table.TryGetProperty(sectionName, out var section)) return;
+            foreach (var row in section.EnumerateObject())
+            {
+                if (!FactoryBuildings.TryGetValue(row.Name, out var building)) continue;
+                long generation = FactoryHubs.GetValueOrDefault(row.Name)?.PowerGenerate ?? 0;
+                FactoryNodeDefinitions[row.Name] = new FactoryNodeDefinition(building, kind, generation);
+            }
+        }
+    }
+
+    public string? GetFactoryRegion(string sceneName, SceneData? level = null)
+    {
+        var authored = level?.FactoryRegions.OrderByDescending(r => r.IsMainRegion)
+            .ThenBy(r => r.RegionId, StringComparer.Ordinal).FirstOrDefault();
+        if (authored != null && FactoryRegions.TryGetValue(authored.RegionId, out var authoredRegion) &&
+            authoredRegion.LevelId.Equals(sceneName, StringComparison.OrdinalIgnoreCase)) return authored.RegionId;
+        string mapName = SceneTable.GetValueOrDefault(sceneName)?.MapName ?? string.Empty;
+        return FactoryRegions.Values
+            .Where(r => r.LevelId.Equals(sceneName, StringComparison.OrdinalIgnoreCase) ||
+                        (!string.IsNullOrEmpty(mapName) && r.LevelId.Equals(mapName, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(r => r.RegionId, StringComparer.Ordinal)
+            .Select(r => r.RegionId).FirstOrDefault();
+    }
+
+    public FactoryNodeDefinition GetFactoryNodeDefinition(string templateId) =>
+        FactoryNodeDefinitions.TryGetValue(templateId, out var definition)
+            ? definition : throw new NotSupportedException($"Factory template '{templateId}' has no implemented table category.");
+}

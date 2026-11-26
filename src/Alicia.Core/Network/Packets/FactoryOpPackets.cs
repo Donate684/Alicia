@@ -141,6 +141,11 @@ public class ScdFactorySyncComponent
     [ProtoMember(1)] public uint ComponentId { get; set; }
     [ProtoMember(2)] public int ComponentType { get; set; }
     [ProtoMember(20)] public ScdFactorySyncComponentPowerPole? PowerPole { get; set; }
+    [ProtoMember(10)] public ScdFactorySyncComponentInventory? Inventory { get; set; }
+    [ProtoMember(13)] public ScdFactorySyncComponentCollector? Collector { get; set; }
+    [ProtoMember(14)] public ScdFactorySyncComponentProducer? Producer { get; set; }
+    [ProtoMember(17)] public ScdFactorySyncComponentBurnPower? BurnPower { get; set; }
+    [ProtoMember(19)] public ScdFactorySyncComponentStablePower? StablePower { get; set; }
 }
 
 [ProtoContract]

@@ -1,0 +1,56 @@
+{
+  "id": "map01_dg009",
+  "mapName": "",
+  "startPos": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "playerInitPos": {
+    "x": 0.0,
+    "y": 18.0,
+    "z": -35.0
+  },
+  "playerInitRot": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "leftBottomPos": {
+    "x": -1024.0,
+    "y": 0.0,
+    "z": -1024.0
+  },
+  "rightTopPos": {
+    "x": 1024.0,
+    "y": 0.0,
+    "z": 1024.0
+  },
+  "sceneStateConditions": [],
+  "defaultState": {
+    "name": "default",
+    "exportedSceneConfigPath": "Gameplay/Scenes/MainStory/map01/dg009/map01_dg009_config",
+    "audioDataPath": "Gameplay/Scenes/MainStory/map01/dg009/map01_dg009/map01_dg009_audio",
+    "sceneEffectPath": "Gameplay/Scenes/MainStory/map01/dg009/map01_dg009/map01_dg009_effect",
+    "sceneInteractiveEffectPath": "Gameplay/Scenes/MainStory/map01/dg009/map01_dg009/map01_dg009_interactive_effect",
+    "sceneDecorationPath": "Gameplay/Scenes/MainStory/map01/dg009/map01_dg009/map01_dg009_decoration",
+    "sceneTreeDataPath": "Gameplay/Scenes/MainStory/map01/dg009/map01_dg009/map01_dg009_tree",
+    "sceneCreatureDataPath": null,
+    "scenePhysicsObjectDataPath": "Gameplay/Scenes/MainStory/map01/dg009/map01_dg009/map01_dg009_physics_objects"
+  },
+  "extraStates": null,
+  "levelDataPaths": [
+    "Gameplay/Scenes/MainStory/map01/dg009/map01_dg009_lv_data",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_01",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_02",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_03",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_04",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_05",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_06",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_07",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_08",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_09",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_10",
+    "GameData/LevelConfig/map01_dg009/map01_dg009_lv_data_sub_11"
+  ]
+}

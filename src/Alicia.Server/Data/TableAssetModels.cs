@@ -327,6 +327,8 @@ public sealed class FactoryBuildingDef
     [JsonPropertyName("bandwidth")] public int Bandwidth { get; set; }
     [JsonPropertyName("powerConsume")] public int PowerConsume { get; set; }
     [JsonPropertyName("range")] public FactoryBuildingRangeDef? Range { get; set; }
+    [JsonPropertyName("inputPorts")] public List<FactoryBuildingPortDef> InputPorts { get; set; } = [];
+    [JsonPropertyName("outputPorts")] public List<FactoryBuildingPortDef> OutputPorts { get; set; } = [];
 }
 
 public sealed class FactoryBuildingItemRef

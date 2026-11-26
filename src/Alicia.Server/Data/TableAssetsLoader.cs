@@ -6,7 +6,7 @@ namespace Alicia.Server.Data;
 /// Loads core game asset tables (Character, SkillPatchTable, Weapon, Equip, Item, RewardTable)
 /// from assets/tables/*.json.
 /// </summary>
-public sealed class TableAssetsLoader
+public sealed partial class TableAssetsLoader
 {
     public Dictionary<string, CharacterDef> Characters { get; } = new(StringComparer.OrdinalIgnoreCase);
     public CharacterConstDef CharacterConst { get; private set; } = new();
@@ -65,6 +65,7 @@ public sealed class TableAssetsLoader
         LoadDirect(Path.Combine(tablesDir, "FactoryMapTable.json"), FactoryMapRegions, options, log);
         FacRecyclerConst = LoadSingleton<FacRecyclerConstDef>(Path.Combine(tablesDir, "FacRecyclerConst.json"), options, log) ?? new FacRecyclerConstDef();
         FacSkillConst = LoadSingleton<FacSkillConstDef>(Path.Combine(tablesDir, "FacSkillConst.json"), options, log) ?? new FacSkillConstDef();
+        LoadWorldTables(root, options, log);
         Missions.LoadFromAssetsRoot(root, log);
 
         log?.Invoke("SUCCESS", "Assets", $"Loaded tables: {Characters.Count} chars, {SkillPatches.Count} skills, {Weapons.Count} weapons, {Equips.Count} equips, {Items.Count} items, {Rewards.Count} rewards, {SceneIds.Count} scenes, {Missions.Count} missions.");

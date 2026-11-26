@@ -74,6 +74,8 @@ public sealed partial class GameServer
         bool sendReplyAsNotify,
         CancellationToken ct)
     {
+        update.AbsorbChild(interest.Missions.ReconcileSceneTransition(interest.CurrentScene, _tables.Missions, BuildRoleBaseInfo(interest)));
+
         if (sendReplyAsNotify && update.ReplyObjectiveUpdate != null)
             await SendPacketAsync(stream, CmdId.ScQuestObjectivesUpdate, Interlocked.Increment(ref _serverNotifySeqId), update.ReplyObjectiveUpdate, ct);
 

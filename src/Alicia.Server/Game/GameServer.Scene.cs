@@ -99,20 +99,6 @@ public sealed partial class GameServer
             await TeleportWithinCurrentSceneAsync(stream, interest, spawnPos, spawnRot, ct);
         }
 
-        // Recover saves that fell into the collisionless InnerTower void on q#17 -> immediately advance to map01_dg001
-        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
-            interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
-        {
-            var towerFinish = interest.Missions.CompleteQuestDirect("mission_mai_e0m1_q#17", _tables.Missions, BuildRoleBaseInfo(interest));
-            if (towerFinish.HasAnyChange)
-            {
-                OnLog?.Invoke("INFO", "Mission", "Auto-completing post-FMV prologue step e0m1_q#17 to transition into map01_dg001.");
-                await DispatchMissionUpdateNotificationsAsync(stream, interest, towerFinish, sendReplyAsNotify: true, ct);
-                Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
-                return;
-            }
-        }
-
         var mapUpdate = interest.Missions.EvaluateMapEnteredConditions(sceneName, _tables.Missions, BuildRoleBaseInfo(interest));
         if (mapUpdate.HasAnyChange)
         {
@@ -146,7 +132,7 @@ public sealed partial class GameServer
         ulong resolvedSceneId = _tables.GetSceneId(targetScene);
         if (resolvedSceneId == 0) resolvedSceneId = interest.CurrentSceneId;
 
-        var (spawnPos, spawnRot, teamOverride) = GetMissionSpawnConfig(targetScene, triggerMissionId);
+        var (spawnPos, spawnRot, teamOverride) = SceneSpawnResolver.Resolve(targetScene, _tables, _levelData);
         int prevOwnedCount = interest.OwnedChars.Count;
         bool teamChanged = teamOverride != null &&
             !interest.TeamChars.SequenceEqual(teamOverride, StringComparer.Ordinal);
@@ -203,20 +189,6 @@ public sealed partial class GameServer
         }, ct);
 
         OnLog?.Invoke("INFO", "Scene", $"Story teleport inside '{interest.CurrentScene}' to ({targetPos.X:F1}, {targetPos.Y:F1}, {targetPos.Z:F1}).");
-    }
-
-    private static (Vector Pos, Vector Rot, string[]? Team) GetMissionSpawnConfig(string sceneName, string? missionId)
-    {
-        if (string.Equals(sceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase))
-            return (new Vector(756.4719f, 95.8784f, 137.0851f), new Vector(0.0f, -17.0f, 0.0f), ["chr_0003_endmin", "chr_0004_pelica"]);
-
-        if (string.Equals(sceneName, "map01_lv001", StringComparison.OrdinalIgnoreCase))
-            return (new Vector(536.25f, 105.75f, 218.21f), new Vector(0.0f, 267.87f, 0.0f), null);
-
-        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase))
-            return (new Vector(825.11f, 14.602f, 421.61f), new Vector(0.0f, -101.1418f, 0.0f), ["chr_0003_endmin"]);
-
-        return (new Vector(0.0f, 100.0f, 0.0f), new Vector(0.0f, 0.0f, 0.0f), null);
     }
 
     private static List<AttrInfo> CreateDefaultAttributes() =>

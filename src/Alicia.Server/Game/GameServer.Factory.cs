@@ -8,7 +8,7 @@ namespace Alicia.Server.Game;
 
 public partial class GameServer
 {
-    private const string DefaultFactoryRegion = "test01";
+
 
     private async Task HandleFactoryOpAsync(
         NetworkStream stream,
@@ -19,7 +19,13 @@ public partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsFactoryOp>(ms);
-        string regionName = string.IsNullOrEmpty(req.Name) ? DefaultFactoryRegion : req.Name;
+        string? resolvedRegion = GetFactoryRegion(interest.CurrentScene);
+        string regionName = string.IsNullOrEmpty(req.Name) ? resolvedRegion ?? string.Empty : req.Name;
+        if (resolvedRegion == null || regionName != resolvedRegion)
+        {
+            await RejectFactoryOpAsync(stream, head, req, "No matching factory region for the current scene.", ct);
+            return;
+        }
 
         switch ((FactoryOpType)req.OpType)
         {
@@ -62,9 +68,15 @@ public partial class GameServer
     {
         var p = req.Place!;
         string sceneName = string.IsNullOrEmpty(p.SceneName) ? interest.CurrentScene : p.SceneName;
-        string itemId = _tables.TryGetBuildingItemId(p.TemplateId, out var mapped)
-            ? mapped
-            : $"item_port_{p.TemplateId}";
+        if (!_tables.FactoryNodeDefinitions.TryGetValue(p.TemplateId, out var definition) ||
+            !_tables.TryGetBuildingItemId(p.TemplateId, out string itemId) ||
+            definition.Building.Range is not { Width: > 0, Height: > 0 } ||
+            interest.Inventory.NextFactoryNodeId > (uint.MaxValue - 2) / 100 ||
+            !string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+        {
+            await RejectFactoryOpAsync(stream, head, req, "Unknown or unsupported building template/scene.", ct);
+            return;
+        }
 
         if (!interest.Inventory.ValidateAcrossBagAndDepots([(itemId, 1)]))
         {
@@ -83,7 +95,7 @@ public partial class GameServer
         var delBagGrids = new List<int>();
         interest.Inventory.ConsumeAcrossBagAndDepots([(itemId, 1)], modStackables, modBagGrids, delBagGrids);
 
-        _tables.FactoryBuildings.TryGetValue(p.TemplateId, out var def);
+        var def = definition.Building;
         uint nodeId = interest.Inventory.AllocateFactoryNodeId();
         var worldPos = p.InteractiveParam?.Position ?? interest.Position;
         var worldRot = p.InteractiveParam?.Rotation;
@@ -91,14 +103,14 @@ public partial class GameServer
         var saved = new SavedFactoryNode
         {
             NodeId = nodeId,
-            NodeType = ResolveFcNodeType(p.TemplateId, def),
+            NodeType = (int)definition.Kind,
             TemplateId = p.TemplateId,
             SceneName = sceneName,
             GridX = p.Position?.X ?? 0,
             GridY = p.Position?.Y ?? 0,
             Direction = p.Direction,
-            Width = Math.Max(1, def?.Range?.Width ?? 3),
-            Height = Math.Max(1, def?.Range?.Height ?? 3),
+            Width = def.Range!.Width,
+            Height = def.Range.Height,
             WorldPosition = new SavedVector3 { X = worldPos.X, Y = worldPos.Y, Z = worldPos.Z },
             WorldRotation = worldRot != null ? new SavedVector3 { X = worldRot.X, Y = worldRot.Y, Z = worldRot.Z } : null
         };
@@ -116,11 +128,10 @@ public partial class GameServer
             {
                 Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
                 Name = regionName,
-                Nodes = [BuildSyncNode(saved)]
+                Nodes = [FactoryNodeBuilder.Build(saved, _tables, FactoryPowerGraph.GetGeneration(saved, _tables) > 0)]
             }, ct);
 
-        await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId),
-            new ScFlushSync(), ct);
+        await SyncFactoryPowerAsync(stream, interest, regionName, ct);
 
         await SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
         {
@@ -143,7 +154,9 @@ public partial class GameServer
     {
         uint nodeId = req.Dismantle!.NodeId;
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == nodeId);
-        if (node == null)
+        if (node == null || GetFactoryRegion(node.SceneName) != regionName ||
+            !_tables.FactoryBuildings.TryGetValue(node.TemplateId, out var definition) || !definition.CanDelete ||
+            !_tables.TryGetBuildingItemId(node.TemplateId, out string itemId))
         {
             await SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
             {
@@ -163,9 +176,6 @@ public partial class GameServer
         if (removedConnIds.Count > 0)
             interest.Inventory.FactoryConnections.RemoveAll(c => removedConnIds.Contains(c.Index));
 
-        string itemId = _tables.TryGetBuildingItemId(node.TemplateId, out var mapped)
-            ? mapped
-            : $"item_port_{node.TemplateId}";
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var modBagGrids = new List<ScdItemGrid>();
@@ -197,8 +207,7 @@ public partial class GameServer
                 RemoveNodes = [nodeId]
             }, ct);
 
-        await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId),
-            new ScFlushSync(), ct);
+        await SyncFactoryPowerAsync(stream, interest, regionName, ct);
 
         await SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
         {
@@ -219,6 +228,16 @@ public partial class GameServer
     {
         var ac = req.AddConnection!;
         string sceneName = string.IsNullOrEmpty(ac.SceneName) ? interest.CurrentScene : ac.SceneName;
+        var nodes = interest.Inventory.FactoryNodes.ToDictionary(n => n.NodeId);
+        if (ac.Ports.Count != 2 || ac.Ports[0].Id == ac.Ports[1].Id ||
+            !FactoryPowerGraph.TryResolveNode(ac.Ports[0].Id, nodes, out var first) ||
+            !FactoryPowerGraph.TryResolveNode(ac.Ports[1].Id, nodes, out var second) ||
+            first.SceneName != sceneName || second.SceneName != sceneName ||
+            GetFactoryRegion(sceneName) != regionName)
+        {
+            await RejectFactoryOpAsync(stream, head, req, "Invalid power-link endpoints or scene.", ct);
+            return;
+        }
         ulong connIndex = interest.Inventory.AllocateFactoryConnectionIndex();
 
         var saved = new SavedFactoryConnection
@@ -244,8 +263,7 @@ public partial class GameServer
                 Connections = [BuildSyncConnection(saved)]
             }, ct);
 
-        await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId),
-            new ScFlushSync(), ct);
+        await SyncFactoryPowerAsync(stream, interest, regionName, ct);
 
         await SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
         {
@@ -268,7 +286,13 @@ public partial class GameServer
     {
         var dc = req.DelConnection!;
         string sceneName = string.IsNullOrEmpty(dc.SceneName) ? interest.CurrentScene : dc.SceneName;
-        interest.Inventory.FactoryConnections.RemoveAll(c => c.Index == dc.Index);
+        if (!interest.Inventory.FactoryConnections.Any(c => c.Index == dc.Index && c.SceneName == sceneName &&
+            GetFactoryRegion(c.SceneName) == regionName))
+        {
+            await RejectFactoryOpAsync(stream, head, req, "Connection not found in this scene.", ct);
+            return;
+        }
+        interest.Inventory.FactoryConnections.RemoveAll(c => c.Index == dc.Index && c.SceneName == sceneName);
         PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
 
         await SendPacketAsync(stream, CmdId.ScFactoryModifyRegionScene, Interlocked.Increment(ref _serverNotifySeqId),
@@ -281,8 +305,7 @@ public partial class GameServer
                 RemoveConnections = [dc.Index]
             }, ct);
 
-        await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId),
-            new ScFlushSync(), ct);
+        await SyncFactoryPowerAsync(stream, interest, regionName, ct);
 
         await SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
         {
@@ -316,73 +339,4 @@ public partial class GameServer
             await DispatchMissionUpdateNotificationsAsync(stream, interest, aggregate, sendReplyAsNotify: true, ct);
     }
 
-    internal static ScdFactorySyncNode BuildSyncNode(SavedFactoryNode n)
-    {
-        int x1 = n.GridX + Math.Max(1, n.Width);
-        int y1 = n.GridY + Math.Max(1, n.Height);
-        var node = new ScdFactorySyncNode
-        {
-            NodeId = n.NodeId,
-            NodeType = n.NodeType,
-            TemplateId = n.TemplateId,
-            IsDeactive = false,
-            Transform = new ScdFactorySyncTransform
-            {
-                Position = new ScdFactoryVector2Int(n.GridX, n.GridY),
-                Direction = n.Direction,
-                SceneName = n.SceneName,
-                Mesh = new ScdFactorySyncMesh
-                {
-                    MeshType = 0,
-                    Points =
-                    [
-                        new ScdFactoryVector2Int(n.GridX, n.GridY),
-                        new ScdFactoryVector2Int(x1, n.GridY),
-                        new ScdFactoryVector2Int(x1, y1),
-                        new ScdFactoryVector2Int(n.GridX, y1)
-                    ]
-                },
-                WorldPosition = n.WorldPosition != null
-                    ? new Vector(n.WorldPosition.X, n.WorldPosition.Y, n.WorldPosition.Z)
-                    : null,
-                WorldRotation = n.WorldRotation != null
-                    ? new Vector(n.WorldRotation.X, n.WorldRotation.Y, n.WorldRotation.Z)
-                    : null
-            }
-        };
-
-        if (n.TemplateId.Contains("power_pole", StringComparison.OrdinalIgnoreCase))
-        {
-            uint cptId = n.NodeId * 100 + 1;
-            node.ComponentPos[20] = cptId;
-            node.Components.Add(new ScdFactorySyncComponent
-            {
-                ComponentId = cptId,
-                ComponentType = 20,
-                PowerPole = new ScdFactorySyncComponentPowerPole { InPower = true }
-            });
-        }
-        return node;
-    }
-
-    private static int ResolveFcNodeType(string templateId, FactoryBuildingDef? def)
-    {
-        if (templateId.Contains("power_pole", StringComparison.OrdinalIgnoreCase)) return 5; // FCNodeType.PowerPole
-        if (templateId.Contains("sp_hub", StringComparison.OrdinalIgnoreCase)) return 1;     // FCNodeType.Hub
-        return def?.Type switch
-        {
-            2 => 5,   // FacBuildingType.PowerPole -> FCNodeType.PowerPole
-            6 => 3,   // FacBuildingType.MachineCrafter -> FCNodeType.Producer
-            8 => 2,   // FacBuildingType.Miner -> FCNodeType.Collector
-            18 => 4,  // FacBuildingType.PowerStation -> FCNodeType.BurnPower
-            _ => 5
-        };
-    }
-
-    internal static ScdFactorySyncSceneConnection BuildSyncConnection(SavedFactoryConnection c) => new()
-    {
-        Index = c.Index,
-        Type = c.Type,
-        Ports = [.. c.Ports.Select(p => new ScdFactorySyncSceneConnectionPort { Type = p.Type, Id = p.Id })]
-    };
 }

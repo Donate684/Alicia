@@ -1,0 +1,66 @@
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+public static class FactoryNodeBuilder
+{
+    public static ScdFactorySyncNode Build(SavedFactoryNode saved, TableAssetsLoader tables, bool inPower)
+    {
+        var definition = tables.GetFactoryNodeDefinition(saved.TemplateId);
+        var building = definition.Building;
+        var range = building.Range ?? throw new InvalidDataException($"Missing footprint for '{saved.TemplateId}'.");
+        int x = saved.GridX + range.X, y = saved.GridY + range.Y;
+        int width = saved.Direction % 2 == 0 ? range.Width : range.Height;
+        int height = saved.Direction % 2 == 0 ? range.Height : range.Width;
+        var node = new ScdFactorySyncNode
+        {
+            NodeId = saved.NodeId,
+            NodeType = (int)definition.Kind,
+            TemplateId = saved.TemplateId,
+            Transform = new ScdFactorySyncTransform
+            {
+                Position = new(saved.GridX, saved.GridY), Direction = saved.Direction, SceneName = saved.SceneName,
+                Mesh = new ScdFactorySyncMesh { Points = [new(x, y), new(x + width, y), new(x + width, y + height), new(x, y + height)] },
+                WorldPosition = ToVector(saved.WorldPosition), WorldRotation = ToVector(saved.WorldRotation),
+                BcPortIn = ToPort(building.InputPorts.FirstOrDefault()),
+                BcPortOut = ToPort(building.OutputPorts.FirstOrDefault())
+            }
+        };
+        switch (definition.Kind)
+        {
+            case FactoryNodeKind.Hub:
+                Add(10, new ScdFactorySyncComponent { Inventory = new() });
+                Add(19, new ScdFactorySyncComponent { StablePower = new() { InPower = inPower, PowerGenPerSec = definition.PowerGeneration } });
+                break;
+            case FactoryNodeKind.Collector:
+                Add(13, new ScdFactorySyncComponent { Collector = new() { InPower = inPower, PowerCost = building.PowerConsume } });
+                break;
+            case FactoryNodeKind.Producer:
+                Add(14, new ScdFactorySyncComponent { Producer = new() { InPower = inPower, PowerCost = building.PowerConsume } });
+                break;
+            case FactoryNodeKind.BurnPower:
+                Add(17, new ScdFactorySyncComponent { BurnPower = new() { InPower = inPower,
+                    CurrentLeastProgress = saved.RemainingBurnProgress, CurrentBurnItemId = saved.CurrentBurnItemId,
+                    PowerGenPerSec = FactoryPowerGraph.GetGeneration(saved, tables) } });
+                break;
+            case FactoryNodeKind.PowerPole:
+                Add(20, new ScdFactorySyncComponent { PowerPole = new() { InPower = inPower } });
+                break;
+            default: throw new NotSupportedException($"Unsupported factory kind {definition.Kind}.");
+        }
+        return node;
+
+        void Add(int position, ScdFactorySyncComponent component)
+        {
+            component.ComponentId = checked(saved.NodeId * 100 + (uint)node.Components.Count + 1);
+            component.ComponentType = position;
+            node.ComponentPos.Add(position, component.ComponentId);
+            node.Components.Add(component);
+        }
+    }
+
+    private static Vector? ToVector(SavedVector3? value) => value == null ? null : new(value.X, value.Y, value.Z);
+    private static ScdFactorySubPort? ToPort(FactoryBuildingPortDef? port) => port == null ? null :
+        new() { Position = new(port.Point.X, port.Point.Y), Direction = port.Side };
+}

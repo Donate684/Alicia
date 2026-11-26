@@ -112,7 +112,7 @@ public class ScdFactorySyncRegion
 public class ScFactorySyncContext
 {
     [ProtoMember(1)] public long Tms { get; set; }
-    [ProtoMember(11)] public string CurrentRegion { get; set; } = "test01";
+    [ProtoMember(11)] public string CurrentRegion { get; set; } = string.Empty;
     [ProtoMember(12)] public List<ScdFactorySyncRegion> Regions { get; set; } = [];
     [ProtoMember(13)] public List<ScdFactorySyncQuickbar> Quickbars { get; set; } = [];
 }

@@ -115,6 +115,8 @@ public sealed class SavedFactoryNode
     public int Height { get; set; } = 1;
     public SavedVector3? WorldPosition { get; set; }
     public SavedVector3? WorldRotation { get; set; }
+    public string CurrentBurnItemId { get; set; } = string.Empty;
+    public long RemainingBurnProgress { get; set; }
 }
 
 public sealed class SavedVector3

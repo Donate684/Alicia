@@ -1,0 +1,45 @@
+{
+  "id": "map01_dg002",
+  "mapName": "",
+  "startPos": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "playerInitPos": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "playerInitRot": {
+    "x": 0.0,
+    "y": 60.0,
+    "z": 0.0
+  },
+  "leftBottomPos": {
+    "x": -200.0,
+    "y": 100.0,
+    "z": -100.0
+  },
+  "rightTopPos": {
+    "x": 824.0,
+    "y": 250.0,
+    "z": 924.0
+  },
+  "sceneStateConditions": [],
+  "defaultState": {
+    "name": "default",
+    "exportedSceneConfigPath": null,
+    "audioDataPath": null,
+    "sceneEffectPath": null,
+    "sceneInteractiveEffectPath": null,
+    "sceneDecorationPath": null,
+    "sceneTreeDataPath": null,
+    "sceneCreatureDataPath": null,
+    "scenePhysicsObjectDataPath": null
+  },
+  "extraStates": null,
+  "levelDataPaths": [
+    "Gameplay/Scenes/MainStory/map01/dg002/map01_dg002_lv_data"
+  ]
+}

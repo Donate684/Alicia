@@ -1,0 +1,75 @@
+{
+  "id": "map01_lv001",
+  "mapName": "map01_lv001",
+  "startPos": {
+    "x": 292.0,
+    "y": 0.0,
+    "z": 170.0
+  },
+  "playerInitPos": {
+    "x": 469.0,
+    "y": 107.11,
+    "z": 217.83
+  },
+  "playerInitRot": {
+    "x": 0.0,
+    "y": 60.0,
+    "z": 0.0
+  },
+  "leftBottomPos": {
+    "x": 100.0,
+    "y": 100.0,
+    "z": 0.0
+  },
+  "rightTopPos": {
+    "x": 820.0,
+    "y": 250.0,
+    "z": 720.0
+  },
+  "sceneStateConditions": [
+    {
+      "stateName": "damaged",
+      "compareOp": 1,
+      "questId": "mission_mai_e1m8_q#9058d4",
+      "questState": 3
+    }
+  ],
+  "defaultState": {
+    "name": "default",
+    "exportedSceneConfigPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_config",
+    "audioDataPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001/map01_lv001_audio",
+    "sceneEffectPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001/map01_lv001_effect",
+    "sceneInteractiveEffectPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001/map01_lv001_interactive_effect",
+    "sceneDecorationPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001/map01_lv001_decoration",
+    "sceneTreeDataPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001/map01_lv001_tree",
+    "sceneCreatureDataPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001/map01_lv001_creatures",
+    "scenePhysicsObjectDataPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001/map01_lv001_physics_objects"
+  },
+  "extraStates": [
+    {
+      "name": "damaged",
+      "exportedSceneConfigPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_damaged_config",
+      "audioDataPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_damaged/map01_lv001_damaged_audio",
+      "sceneEffectPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_damaged/map01_lv001_damaged_effect",
+      "sceneInteractiveEffectPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_damaged/map01_lv001_damaged_interactive_effect",
+      "sceneDecorationPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_damaged/map01_lv001_damaged_decoration",
+      "sceneTreeDataPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_damaged/map01_lv001_damaged_tree",
+      "sceneCreatureDataPath": null,
+      "scenePhysicsObjectDataPath": "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_damaged/map01_lv001_damaged_physics_objects"
+    }
+  ],
+  "levelDataPaths": [
+    "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_lv_data",
+    "GameData/LevelConfig/map01_lv001/map01_lv001_lv_data_sub_mission_e1m3",
+    "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_lv_data_sub_mission_e1m2",
+    "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_lv_data_submission_e1m9",
+    "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_lv_data_submission_e1m4",
+    "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_lv_data_sub_side_e1m1",
+    "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_lv_data_sub01",
+    "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_lv_data_sub_env_01",
+    "Gameplay/Scenes/MainStory/map01/lv001/map01_lv001_lv_data_sub_factory",
+    "GameData/LevelConfig/map01_lv001/map01_lv001_lv_data_sub_02",
+    "GameData/LevelConfig/map01_lv001/map01_lv001_lv_data_sub_e1m10",
+    "GameData/LevelConfig/map01_lv001/map01_lv001_lv_data_sub_netfix"
+  ]
+}

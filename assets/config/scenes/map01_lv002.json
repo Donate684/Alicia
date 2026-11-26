@@ -1,0 +1,53 @@
+{
+  "id": "map01_lv002",
+  "mapName": "map01_lv002",
+  "startPos": {
+    "x": -12.5,
+    "y": 85.0,
+    "z": 595.0
+  },
+  "playerInitPos": {
+    "x": 414.41,
+    "y": 29.53,
+    "z": 4.01
+  },
+  "playerInitRot": {
+    "x": 0.0,
+    "y": 307.94,
+    "z": 0.0
+  },
+  "leftBottomPos": {
+    "x": -48.0,
+    "y": 0.0,
+    "z": -80.0
+  },
+  "rightTopPos": {
+    "x": 464.0,
+    "y": 300.0,
+    "z": 432.0
+  },
+  "sceneStateConditions": [],
+  "defaultState": {
+    "name": "default",
+    "exportedSceneConfigPath": "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002_config",
+    "audioDataPath": "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002/map01_lv002_audio",
+    "sceneEffectPath": "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002/map01_lv002_effect",
+    "sceneInteractiveEffectPath": "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002/map01_lv002_interactive_effect",
+    "sceneDecorationPath": "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002/map01_lv002_decoration",
+    "sceneTreeDataPath": "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002/map01_lv002_tree",
+    "sceneCreatureDataPath": "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002/map01_lv002_creatures",
+    "scenePhysicsObjectDataPath": "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002/map01_lv002_physics_objects"
+  },
+  "extraStates": null,
+  "levelDataPaths": [
+    "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002_lv_data",
+    "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002_lv_data_sub_mission_sl",
+    "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002_lv_data_sub_mission_bl",
+    "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002_lv_data_sub_mission_bm",
+    "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002_lv_data_sub_mission_ll",
+    "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002_lv_data_sub_env_01",
+    "Gameplay/Scenes/MainStory/map01/lv002/map01_lv002_lv_data_sub_factory",
+    "GameData/LevelConfig/map01_lv002/map01_lv002_lv_data_sub_02",
+    "GameData/LevelConfig/map01_lv002/map01_lv002_lv_data_sub_netfix"
+  ]
+}
