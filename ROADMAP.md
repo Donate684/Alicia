@@ -29,3 +29,66 @@
 - q#110–q#112: установка power_pole_2, доступность портов предустановленных объектов, создание/удаление провода и обновление питания.
 - Пролог -> e1m1 -> e1m2 на чистом профиле: FMV, барьеры, NPC talk, состав отряда и переходы без GM-команд.
 - Поздние главы, конвейеры, производство, полноценный бой, AI, гача и магазин остаются вне подтверждённого объёма.
+## Отчёт о выполненной части ТЗ
+
+ТЗ целиком не завершено. Завершены baseline и независимая декомпозиция (этапы 0 и 4). В этапе 1 исправлен commit quickbar; критерии приёмки этапов 1–3 пока не выполнены.
+
+| Коммит | Этап | Изменение |
+| --- | --- | --- |
+| e58380c | 0 | Проверенный baseline, актуальная дорожная карта; annotated tag milestone-e1m2-before-tower -> bc92e63 |
+| 200cd80 | 1, часть | Commit ScFactoryModify после quickbar set/move до ответа RPC; проверка порядка пакетов и UpSeqId через TCP |
+| e137580 | 4 | Декомпозиция шести крупных файлов по доменам; все исходные .cs в src <=500 строк |
+
+### Изменения и оставшиеся обходы
+
+- Этап 0: обновлены обе копии ROADMAP; код и протокол baseline сохранены.
+- Этап 1: GameServer.InventoryAndCraft.cs / HandleFactoryQuickbarSetOneAsync и HandleFactoryQuickbarMoveOneAsync теперь завершают delta транзакцией ScFactoryModify. Это исправление протокола синхронизации, а не подтверждение причины первого шага гайда. Проверка: TcpProtocolIntegrationTests.Login_SceneLoad_MergeMsg_And_FactoryHsFb_WireRoundtrip.
+- BlockedForceGuideGroups и ручные MarkGuideGroupCompleted пока сохранены: после переноса находятся в GameServer.DialogAndGuide.cs, GameServer.Factory.cs и GameServer.InventoryAndCraft.cs. Их удаление до воспроизведения готовности шага может вернуть постоянную блокировку клиента.
+- Этап 2 не завершён: сюжетные обходы сохранены и перенесены вместе с исходными методами. NpcTalkPropertyRules теперь в GameServer.QuestRequirements.cs; условия MissionManager — в MissionManager.Conditions.cs; начальные состояния — в LevelScriptManager.cs. Это перенос, не data-driven замена.
+- Этап 3 не завершён: GetMissionSpawnConfig, статичные unlocks, DefaultFactoryRegion, частная сборка компонентов и фиктивное питание остаются.
+- Этап 4: MissionManager разделён на состояние/requirements/conditions/progression; GameServer.Story — LevelScripts/DialogAndGuide/Missions/QuestRequirements/effects; GamePackets — CharacterSync/SceneSync/FactoryContext/WorldInteraction/general; LevelScriptManager — состояние/spatial/triggers. Дополнительно разделены GameServer.Dispatch и SceneInterestManager, также превышавшие 500 строк. Namespace, атрибуты и тела методов сохранены.
+
+### Проверенные источники и границы вывода
+
+- Alicia.Inspect quest: q#110 требует CheckGuideGroupComplete(guide_group_ppole_qkbar), q#112 — guide_group_power_link, q#112h2 — CheckBuildingStateInArea.
+- guidectrl.lua: ShowGuideEmptyMask включает блокирующую маску; ShowGuideStep снимает её. Lua не содержит C# GuideManager и определений шагов guide_group_ppole_qkbar. Поэтому источник ожидания шага пока не установлен.
+- facquickbarctrl.lua: quickbar запрашивается через remoteFactory.core:GetQuickBar; тип выбирается по положению в main region.
+- factoryutils.lua: питание определяется по ComponentPos и InPower компонента, а не только по наличию провода.
+- FactoryMapTable.json содержит map01_lv001; текущий test01 не следует из этой таблицы.
+- EmbeddedActionMap скрипта 20005 в map01_lv001_lv_data_sub_mission_e1m2.json содержит TriggerServerEvent(default) и проверки guide_group_repair_intro, но не AcceptGuideGroup. Требуется определить серверную обработку этого события из дополнительных исходных данных.
+- GameSystem.json содержит gameSystemConfigTable с описаниями систем; условий открытия в нём нет. Их связанный источник ещё не установлен.
+
+### Проверка
+
+Перед каждым выполненным коммитом кода: полное Alicia.slnx, 0 warnings / 0 errors; Alicia.Tests: passed 7, failed 0, skipped 0.
+При декомпозиции дополнительно сравнены через Roslyn токены 2525 деклараций до/после: идентичны.
+Оба внешних smoke-проекта из AGENTS.md выполнены успешно: E1m2 inventory/gathering/crafting/battery repair и Story progression.
+Клиент Endfield_TAlpha в этом сеансе не запускался; живой сценарий guide/power не подтверждён.
+
+### Изменённые исходники (итоговые строки)
+| Файл | Строк |
+| --- | ---: |
+| `src/Alicia.Core/Network/Packets/CharacterSyncPackets.cs` | 125 |
+| `src/Alicia.Core/Network/Packets/FactoryContextPackets.cs` | 125 |
+| `src/Alicia.Core/Network/Packets/GamePackets.cs` | 147 |
+| `src/Alicia.Core/Network/Packets/SceneSyncPackets.cs` | 179 |
+| `src/Alicia.Core/Network/Packets/WorldInteractionPackets.cs` | 218 |
+| `src/Alicia.Server/Game/GameServer.DialogAndGuide.cs` | 122 |
+| `src/Alicia.Server/Game/GameServer.Dispatch.cs` | 420 |
+| `src/Alicia.Server/Game/GameServer.InventoryAndCraft.cs` | 479 |
+| `src/Alicia.Server/Game/GameServer.LevelScripts.cs` | 231 |
+| `src/Alicia.Server/Game/GameServer.Missions.cs` | 234 |
+| `src/Alicia.Server/Game/GameServer.QuestRequirements.cs` | 138 |
+| `src/Alicia.Server/Game/GameServer.Story.cs` | 164 |
+| `src/Alicia.Server/Game/GameServer.Transport.cs` | 152 |
+| `src/Alicia.Server/Game/LevelScriptManager.Spatial.cs` | 195 |
+| `src/Alicia.Server/Game/LevelScriptManager.Triggers.cs` | 128 |
+| `src/Alicia.Server/Game/LevelScriptManager.cs` | 315 |
+| `src/Alicia.Server/Game/MissionManager.Conditions.cs` | 255 |
+| `src/Alicia.Server/Game/MissionManager.Progression.cs` | 300 |
+| `src/Alicia.Server/Game/MissionManager.Requirements.cs` | 174 |
+| `src/Alicia.Server/Game/MissionManager.cs` | 234 |
+| `src/Alicia.Server/Game/SceneInterestManager.Entities.cs` | 166 |
+| `src/Alicia.Server/Game/SceneInterestManager.Visibility.cs` | 175 |
+| `src/Alicia.Server/Game/SceneInterestManager.cs` | 222 |
+| `tests/Alicia.Tests/TcpProtocolIntegrationTests.cs` | 179 |
