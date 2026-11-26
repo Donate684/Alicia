@@ -21,6 +21,8 @@ public sealed partial class SceneInterestManager
     private readonly HashSet<ulong> _deadEntities = [];
     private readonly HashSet<ulong> _revealedHiddenEntities = [];
     private readonly Dictionary<ulong, Dictionary<string, DynamicParameter>> _interactiveProps = [];
+    private readonly Dictionary<string, Dictionary<ulong, Dictionary<string, DynamicParameter>>> _savedInteractivePropsByScene =
+        new(StringComparer.OrdinalIgnoreCase);
     private ulong _nextDynamicEntityId = 900_000;
     private Vector _lastSweepPos = new();
     private bool _hasSwept;
@@ -36,6 +38,9 @@ public sealed partial class SceneInterestManager
     public List<string> TeamChars { get; } = ["chr_0003_endmin"];
     public MissionManager Missions { get; } = new();
     public LevelScriptManager LevelScripts { get; } = new();
+    public HashSet<string> AcceptedGuideGroups { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, SceneMapMark> DynamicMapMarks { get; } = new(StringComparer.Ordinal);
+    public string TrackPointMarkInstId { get; set; } = string.Empty;
 
     public void ResetToPrologue(TableAssetsLoader tables)
     {
@@ -57,6 +62,9 @@ public sealed partial class SceneInterestManager
         Inventory.Clear();
         EnsureCharProfilesAndTeams(tables);
         _deadEntities.Clear();
+        _interactiveProps.Clear();
+        _savedInteractivePropsByScene.Clear();
+        AcceptedGuideGroups.Clear();
         LevelScripts.ResetAll();
         Missions.ResetToStarter(tables.Missions);
     }
@@ -68,6 +76,7 @@ public sealed partial class SceneInterestManager
         Vector rotation,
         IEnumerable<string>? teamOverride = null)
     {
+        SyncCurrentInteractivePropsToSaved();
         CurrentScene = sceneName;
         CurrentSceneId = sceneId != 0 ? sceneId : CurrentSceneId;
         Position = position;
@@ -77,6 +86,7 @@ public sealed partial class SceneInterestManager
         _deadEntities.Clear();
         _revealedHiddenEntities.Clear();
         _interactiveProps.Clear();
+        RestoreInteractivePropsForScene(sceneName);
         _hasSwept = false;
 
         if (teamOverride != null)
@@ -128,6 +138,8 @@ public sealed partial class SceneInterestManager
         CharProfiles.Clear();
         EnsureCharProfilesAndTeams(tables);
         _deadEntities.Clear();
+        _interactiveProps.Clear();
+        _savedInteractivePropsByScene.Clear();
     }
 
     public Dictionary<ulong, (double Hp, float Sp, bool IsDead)> CharStates { get; } = new()
@@ -184,8 +196,7 @@ public sealed partial class SceneInterestManager
             }
             else if (scene.InteractivesById.TryGetValue(id, out var inter))
             {
-                if (inter.Properties.Count > 0 && !_interactiveProps.ContainsKey(id))
-                    _interactiveProps[id] = LevelScriptManager.ConvertProperties(inter.Properties);
+                MergeDefaultInteractiveProperties(inter);
                 _visible[id] = (inter.EntityType, inter.Position);
                 interactives.Add(ToSceneInteractive(inter));
             }
@@ -250,6 +261,11 @@ public sealed partial class SceneInterestManager
         return dict;
     }
 
+    public IReadOnlyDictionary<string, DynamicParameter>? GetInteractiveProperties(ulong entityId) =>
+        _interactiveProps.TryGetValue(entityId, out var dict) ? dict : null;
+
+    public IReadOnlyDictionary<ulong, Dictionary<string, DynamicParameter>> AllInteractiveProperties => _interactiveProps;
+
     public IReadOnlyList<ulong> GetCompletedQuestLockBarriers(SceneData? scene, MissionConfigLoader catalog)
     {
         if (scene == null) return [];
@@ -302,9 +318,11 @@ public sealed partial class SceneInterestManager
         _visible.Clear();
         if (resetDead)
         {
+            SyncCurrentInteractivePropsToSaved();
             _deadEntities.Clear();
             _revealedHiddenEntities.Clear();
             _interactiveProps.Clear();
+            RestoreInteractivePropsForScene(sceneName);
         }
         _lastSweepPos = new Vector(spawnPos.X, spawnPos.Y, spawnPos.Z);
         _hasSwept = true;
@@ -331,8 +349,7 @@ public sealed partial class SceneInterestManager
 
         foreach (var item in scene.Interactives)
         {
-            if (item.Properties.Count > 0 && !_interactiveProps.ContainsKey(item.LevelLogicId))
-                _interactiveProps[item.LevelLogicId] = LevelScriptManager.ConvertProperties(item.Properties);
+            MergeDefaultInteractiveProperties(item);
 
             if (_deadEntities.Contains(item.LevelLogicId))
                 continue;

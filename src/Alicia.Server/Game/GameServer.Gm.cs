@@ -21,7 +21,7 @@ public sealed partial class GameServer
         string op = parts[0].ToLowerInvariant();
 
         if (op == "help")
-            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | level <1..100> | heal | spawn <templateId> [x y z] | pos | unlock | prologue | freeroam | quest next | save | backup save [name] | backup load [name] | backup list | backup delete [name] | reload | cls";
+            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | level <1..100> | heal | spawn <templateId> [x y z] | pos | dump | unlock | prologue | freeroam | quest next | save | backup save [name] | backup load [name] | backup list | backup delete [name] | reload | cls";
 
         if (_sessions.IsEmpty)
             return "No active player session connected.";
@@ -36,6 +36,13 @@ public sealed partial class GameServer
             {
                 case "pos":
                     return $"[{endpoint}] Scene='{interest.CurrentScene}' Pos=({interest.Position.X:F2}, {interest.Position.Y:F2}, {interest.Position.Z:F2})";
+
+                case "dump":
+                {
+                    string dumpPath = DumpStateToDisk(interest, endpoint);
+                    string quests = string.Join(", ", interest.Missions.ActiveQuests.Values.Where(q => q.QuestState == 2).Select(q => q.QuestId));
+                    return $"Dumped live state -> {dumpPath} | Scene='{interest.CurrentScene}' ({interest.Position.X:F1},{interest.Position.Y:F1},{interest.Position.Z:F1}) | Quests=[{quests}]";
+                }
 
                 case "heal":
                     await GmHealSquadAsync(stream, interest, ct);
@@ -312,11 +319,13 @@ public sealed partial class GameServer
 
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
-        interest.Inventory.GrantItem(itemId, count, _tables, modStackables, addedInsts);
+        var modBagGrids = new List<ScdItemGrid>();
+        interest.Inventory.GrantToBagOrDepot(itemId, count, _tables, modStackables, addedInsts, modBagGrids);
         Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
 
         await SendPacketAsync(stream, CmdId.ScItemBagSync, Interlocked.Increment(ref _serverNotifySeqId),
             interest.Inventory.BuildFullBagSync(_tables), ct);
+        await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
 
         return $"Granted {count}x '{itemId}' (total={interest.Inventory.GetTotalCount(itemId)}) and synced ItemBag.";
     }

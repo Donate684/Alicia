@@ -33,6 +33,11 @@ public static partial class LevelScriptGraphExecutor
                                EvalBoolParam(a, rt, getters, ctx) && EvalBoolParam(b, rt, getters, ctx),
             "BoolGetterOr" => g.TryGetProperty("_valueA", out var ao) && g.TryGetProperty("_valueB", out var bo) &&
                               (EvalBoolParam(ao, rt, getters, ctx) || EvalBoolParam(bo, rt, getters, ctx)),
+            "BoolGetterMultOr" => g.TryGetProperty("_list", out var listEl) && listEl.ValueKind == JsonValueKind.Array &&
+                                  listEl.EnumerateArray().Any(item => EvalBoolParam(item, rt, getters, ctx)),
+            "BooleanCompare" => EvalBoolCompare(g, rt, getters, ctx),
+            "GetTargetPropertyBool" => EvalTargetPropertyBool(g, ctx),
+            "GetConditionResult" => EvalConditionResult(g, ctx),
             "StringEqual" => string.Equals(
                 ReadStringParam(g, "_valueA", rt, getters, ctx),
                 ReadStringParam(g, "_valueB", rt, getters, ctx),
@@ -43,6 +48,60 @@ public static partial class LevelScriptGraphExecutor
             "EntityCompare" => EvalEntityCompare(g, rt, getters, ctx),
             _ => false
         };
+    }
+
+    private static bool EvalBoolCompare(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        bool a = g.TryGetProperty("_valueA", out var va) && EvalBoolParam(va, rt, getters, ctx);
+        bool b = g.TryGetProperty("_valueB", out var vb) && EvalBoolParam(vb, rt, getters, ctx);
+        long cmp = g.TryGetProperty("_comparer", out var c) ? EvalIntParam(c, rt, getters, ctx) : 0;
+        return cmp == 1 ? a != b : a == b;
+    }
+
+    private static bool EvalTargetPropertyBool(JsonElement g, TriggerContext ctx)
+    {
+        if (ctx.GetEntityBool == null) return false;
+        ulong tid = ReadEntityIdParam(g, "_target", ctx);
+        if (tid == 0) return false;
+        string key0 = g.TryGetProperty("_path", out var pp) &&
+                      pp.TryGetProperty("constValue", out var cv) &&
+                      cv.TryGetProperty("key0", out var k0)
+            ? k0.GetString() ?? string.Empty
+            : string.Empty;
+        if (string.IsNullOrEmpty(key0)) return false;
+        return ctx.GetEntityBool(tid, key0) ?? false;
+    }
+
+    private static bool EvalConditionResult(JsonElement g, TriggerContext ctx)
+    {
+        if (!g.TryGetProperty("_condition", out var cEl) || cEl.ValueKind != JsonValueKind.Object)
+            return false;
+        if (ShortType(cEl) == "CheckGuideGroupComplete")
+        {
+            string gid = cEl.TryGetProperty("_guideGroupId", out var gEl) &&
+                         gEl.TryGetProperty("constValue", out var cv)
+                ? cv.GetString() ?? string.Empty
+                : string.Empty;
+            return !string.IsNullOrEmpty(gid) && (ctx.IsGuideCompleted?.Invoke(gid) ?? false);
+        }
+        return false;
+    }
+
+    private static bool MatchesTargetEntityList(JsonElement header, ulong entityId)
+    {
+        if (!header.TryGetProperty("_targetEntityList", out var listWrap) ||
+            !listWrap.TryGetProperty("constValue", out var arr) ||
+            arr.ValueKind != JsonValueKind.Array ||
+            arr.GetArrayLength() == 0)
+        {
+            return true;
+        }
+        foreach (var item in arr.EnumerateArray())
+        {
+            if (item.TryGetProperty("logicId", out var lid) && lid.TryGetUInt64(out ulong id) && id == entityId)
+                return true;
+        }
+        return false;
     }
 
     private static bool EvalIntCompare(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
@@ -165,6 +224,13 @@ public static partial class LevelScriptGraphExecutor
 
         if (explicitPublic || (!preferBlackboard && rt.Properties.ContainsKey(name)))
         {
+            if (rt.Properties.TryGetValue(name, out var existing) &&
+                existing.ValueType == 3 &&
+                value.ValueType == 1 &&
+                value.ValueBoolList.Count > 0)
+            {
+                value = MakeIntParam(value.ValueBoolList[0] ? 1 : 0);
+            }
             rt.Properties[name] = value;
             if (!output.UpdatedScriptProperties.TryGetValue(scriptId, out var dict))
             {

@@ -61,7 +61,9 @@ public sealed partial class LevelScriptManager
         ulong entityId = 0,
         bool isMonster = false,
         string? propertyKey = null,
-        DynamicParameter? newPropertyValue = null)
+        DynamicParameter? newPropertyValue = null,
+        Func<ulong, string, bool?>? getEntityBool = null,
+        Func<string, bool>? isGuideCompleted = null)
     {
         var effects = new ScriptExecutionOutput();
         if (sceneData == null || !_byScene.TryGetValue(sceneName, out var dict))
@@ -73,7 +75,7 @@ public sealed partial class LevelScriptManager
                 continue;
 
             var outPart = LevelScriptGraphExecutor.ExecuteTrigger(
-                script, rt, headerKind, eventName, guideGroupId, entityId, isMonster, propertyKey, newPropertyValue);
+                script, rt, headerKind, eventName, guideGroupId, entityId, isMonster, propertyKey, newPropertyValue, getEntityBool, isGuideCompleted);
             MergeOutput(effects, outPart);
         }
 
@@ -185,6 +187,7 @@ public sealed partial class LevelScriptManager
     {
         foreach (ulong id in src.ShowEntityIds) dst.ShowEntityIds.Add(id);
         foreach (ulong id in src.HideEntityIds) dst.HideEntityIds.Add(id);
+        dst.TriggeredServerEvents.AddRange(src.TriggeredServerEvents);
 
         foreach (var (sid, props) in src.UpdatedScriptProperties)
         {

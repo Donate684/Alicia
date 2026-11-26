@@ -39,17 +39,33 @@ public sealed class BitsetManager
 
     public void RemoveAll(int type) => _bits.Remove(type);
 
+    public bool Contains(int type, uint value) =>
+        _bits.TryGetValue(type, out var set) && set.Contains(value);
+
     public ScSyncAllBitset BuildSyncPacket()
     {
         var msg = new ScSyncAllBitset();
         for (int t = 1; t <= 19; t++)
         {
-            var vals = _bits.TryGetValue(t, out var set) && set.Count > 0
-                ? set.OrderBy(x => x).Select(x => (ulong)x).ToList()
-                : [0UL];
-            msg.Bitset.Add(new BitsetData { Type = t, Value = vals });
+            msg.Bitset.Add(new BitsetData
+            {
+                Type = t,
+                Value = BuildBitsetWords(_bits.GetValueOrDefault(t))
+            });
         }
         return msg;
+    }
+
+    private static List<ulong> BuildBitsetWords(HashSet<uint>? set)
+    {
+        if (set == null || set.Count == 0)
+            return [0UL];
+
+        uint maxBit = set.Max();
+        var words = new ulong[(maxBit / 64) + 1];
+        foreach (uint bit in set)
+            words[bit / 64] |= 1UL << (int)(bit % 64);
+        return [.. words];
     }
 }
 

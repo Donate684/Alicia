@@ -1,0 +1,384 @@
+using System.Collections.Generic;
+using ProtoBuf;
+
+namespace Alicia.Core.Network.Packets;
+
+// ── Doodad, Tree, SubmitItem & Toast Packets ──
+
+[ProtoContract]
+public class CsdSpInteractiveDoodadCommonPick { }
+
+[ProtoContract]
+public class CsdSpInteractiveDoodadCommonBreak
+{
+    [ProtoMember(1)] public long NewHpRatio { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneInteractSpInteractive
+{
+    [ProtoMember(1)] public ulong ObjId { get; set; }
+    [ProtoMember(2)] public int OpType { get; set; }
+    [ProtoMember(10)] public CsdSpInteractiveDoodadCommonPick? DoodadCommonPick { get; set; }
+    [ProtoMember(11)] public CsdSpInteractiveDoodadCommonBreak? DoodadCommonBreak { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneInteractTree
+{
+    [ProtoMember(1)] public string TreeTypeId { get; set; } = string.Empty;
+    [ProtoMember(2)] public Vector? Position { get; set; }
+    [ProtoMember(3)] public bool IsBreaked { get; set; }
+}
+
+[ProtoContract]
+public class SubmitItem
+{
+    [ProtoMember(1)] public string ItemId { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint Count { get; set; }
+    [ProtoMember(3)] public bool IsInst { get; set; }
+    [ProtoMember(4)] public ulong InstId { get; set; }
+}
+
+[ProtoContract]
+public class SubmitSourceParamMission
+{
+    [ProtoMember(1)] public string QuestId { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public class SubmitSourceParamInteractive
+{
+    [ProtoMember(2)] public ulong ObjId { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneSubmitItem
+{
+    [ProtoMember(1)] public string SubmitId { get; set; } = string.Empty;
+    [ProtoMember(2)] public List<SubmitItem> SubmitItemList { get; set; } = [];
+    [ProtoMember(3)] public int SourceType { get; set; }
+    [ProtoMember(4)] public SubmitSourceParamMission? Mission { get; set; }
+    [ProtoMember(5)] public SubmitSourceParamInteractive? Interactive { get; set; }
+}
+
+[ProtoContract]
+public class ScSceneSubmitItem
+{
+    [ProtoMember(1)] public string SubmitId { get; set; } = string.Empty;
+    [ProtoMember(2)] public bool Ret { get; set; }
+}
+
+[ProtoContract]
+public class ScRewardToastBegin
+{
+    [ProtoMember(1)] public int RewardSourceType { get; set; }
+}
+
+[ProtoContract]
+public class ScRewardToastEnd
+{
+    [ProtoMember(1)] public List<RewardItem> RewardVirtualList { get; set; } = [];
+}
+
+// ── Bag, Depot Transfer, QuickBar & Lock Packets ──
+
+[ProtoContract]
+public class CsItemBagTidyInBag { }
+
+[ProtoContract]
+public class CsItemBagMoveInBag
+{
+    [ProtoMember(1)] public int FromGrid { get; set; }
+    [ProtoMember(2)] public int ToGrid { get; set; }
+}
+
+[ProtoContract]
+public class CsItemBagSplitInBag
+{
+    [ProtoMember(1)] public int FromGrid { get; set; }
+    [ProtoMember(2)] public int ToGrid { get; set; }
+    [ProtoMember(3)] public long MoveCount { get; set; }
+}
+
+[ProtoContract]
+public class CsItemBagFactoryDepotToBag
+{
+    [ProtoMember(1)] public Dictionary<string, long> Items { get; set; } = [];
+    [ProtoMember(2, IsPacked = false)] public List<ulong> InstIdList { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsItemBagFactoryDepotToBagGrid
+{
+    [ProtoMember(1)] public int GridIndex { get; set; }
+    [ProtoMember(2)] public string Id { get; set; } = string.Empty;
+    [ProtoMember(3)] public long Count { get; set; }
+    [ProtoMember(4)] public ulong InstId { get; set; }
+}
+
+[ProtoContract]
+public class CsItemBagBagToFactoryDepot
+{
+    [ProtoMember(1, IsPacked = false)] public List<int> GridList { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScItemBagBagToFactoryDepot
+{
+    [ProtoMember(1)] public bool NotAllSuccess { get; set; }
+}
+
+[ProtoContract]
+public class CsItemBagDestroyInBag
+{
+    [ProtoMember(1)] public Dictionary<int, long> GridCut { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsItemBagDestroyInDepot
+{
+    [ProtoMember(1)] public int Depot { get; set; }
+    [ProtoMember(2)] public Dictionary<string, long> Items { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsItemBagSetQuickBar
+{
+    [ProtoMember(1)] public List<string> ItemId { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScItemBagSetQuickBar
+{
+    [ProtoMember(1)] public List<string> ItemId { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsItemBagSetQuickBarPos
+{
+    [ProtoMember(1)] public int Pos { get; set; }
+}
+
+[ProtoContract]
+public class ScItemBagSetQuickBarPos
+{
+    [ProtoMember(1)] public int Pos { get; set; }
+}
+
+[ProtoContract]
+public class ScItemBagSyncQuickBar
+{
+    [ProtoMember(1)] public List<string> ItemId { get; set; } = [];
+    [ProtoMember(2)] public int Pos { get; set; }
+}
+
+[ProtoContract]
+public class ItemInstLockInfo
+{
+    [ProtoMember(1)] public string ItemId { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong InstId { get; set; }
+    [ProtoMember(3)] public bool IsLock { get; set; }
+}
+
+[ProtoContract]
+public class CsItemBagSetItemLock
+{
+    [ProtoMember(1)] public List<ItemInstLockInfo> LockInfoList { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScItemBagSetItemLock
+{
+    [ProtoMember(1)] public List<ItemInstLockInfo> LockInfoList { get; set; } = [];
+}
+
+// ── Factory Sync & Manual Crafting Packets ──
+
+[ProtoContract]
+public class ScdFactorySttNode
+{
+    [ProtoMember(1)] public string Id { get; set; } = string.Empty;
+    [ProtoMember(2)] public int State { get; set; }
+    [ProtoMember(3)] public Dictionary<string, int> Values { get; set; } = [];
+    [ProtoMember(4)] public Dictionary<string, bool> Flags { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactorySyncStt
+{
+    [ProtoMember(1)] public List<ScdFactorySttNode> Nodes { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactorySyncFormulaMan
+{
+    [ProtoMember(1)] public List<string> Unlocked { get; set; } = [];
+    [ProtoMember(2)] public List<string> Visible { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactorySyncManuallyWorkUnit
+{
+    [ProtoMember(1)] public string Id { get; set; } = string.Empty;
+    [ProtoMember(2)] public int Count { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactorySyncManuallyWork
+{
+    [ProtoMember(1)] public List<ScdFactorySyncManuallyWorkUnit> Queue { get; set; } = [];
+    [ProtoMember(2)] public bool InBlock { get; set; }
+    [ProtoMember(3)] public long HeadStartTms { get; set; }
+    [ProtoMember(4)] public long PauseTms { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactoryWorkshopMachine
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public string MachineId { get; set; } = string.Empty;
+    [ProtoMember(4)] public int BuildingLevel { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactoryWorkshop
+{
+    [ProtoMember(1)] public List<ScdFactoryWorkshopMachine> Machines { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactoryProcessorMachine
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public string MachineId { get; set; } = string.Empty;
+    [ProtoMember(4)] public int BuildingLevel { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactoryProcessor
+{
+    [ProtoMember(1)] public List<ScdFactoryProcessorMachine> Machines { get; set; } = [];
+    [ProtoMember(11)] public List<string> NewUnlockedFormula { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactoryManufacture { }
+
+[ProtoContract]
+public class ScdFactoryTrade { }
+
+[ProtoContract]
+public class ScdFactoryRepair { }
+
+[ProtoContract]
+public class ScdFactoryRecycler { }
+
+[ProtoContract]
+public class ScdFactorySoil { }
+
+[ProtoContract]
+public class ScFactorySync
+{
+    [ProtoMember(1)] public ScdFactorySyncStt? Stt { get; set; }
+    [ProtoMember(2)] public ScdFactorySyncFormulaMan? FormulaMan { get; set; }
+    [ProtoMember(3)] public ScdFactorySyncManuallyWork? ManuallyWork { get; set; }
+    [ProtoMember(4)] public ScdFactoryManufacture? Manufacture { get; set; }
+    [ProtoMember(5)] public ScdFactoryTrade? Trade { get; set; }
+    [ProtoMember(6)] public ScdFactoryRepair? Repair { get; set; }
+    [ProtoMember(7)] public ScdFactoryWorkshop? Workshop { get; set; }
+    [ProtoMember(8)] public ScdFactoryRecycler? Recycler { get; set; }
+    [ProtoMember(9)] public ScdFactoryProcessor? Processor { get; set; }
+    [ProtoMember(10)] public ScdFactorySoil? Soil { get; set; }
+}
+
+[ProtoContract]
+public class ScFactoryModifyFormulaMan
+{
+    [ProtoMember(1)] public List<string> NewUnlocked { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScFactoryModifyManuallyWork
+{
+    [ProtoMember(1)] public List<ScdFactorySyncManuallyWorkUnit> Queue { get; set; } = [];
+    [ProtoMember(2)] public bool InBlock { get; set; }
+    [ProtoMember(3)] public long HeadStartTms { get; set; }
+    [ProtoMember(4)] public long PauseTms { get; set; }
+}
+
+[ProtoContract]
+public class CsFactoryManuallyWorkAppend
+{
+    [ProtoMember(1)] public string FormulaId { get; set; } = string.Empty;
+    [ProtoMember(2)] public int Count { get; set; }
+}
+
+[ProtoContract]
+public class CsFactoryManuallyWorkCancel { }
+
+[ProtoContract]
+public class ScFactoryManuallyWorkCancel
+{
+    [ProtoMember(1)] public Dictionary<string, int> BackItems { get; set; } = [];
+    [ProtoMember(2)] public Dictionary<string, int> BreakItems { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsFactoryManuallyWorkPause { }
+
+[ProtoContract]
+public class CsFactoryManuallyWorkResume { }
+
+[ProtoContract]
+public class ScFactoryCommonRet
+{
+    [ProtoMember(1)] public bool Success { get; set; }
+    [ProtoMember(2)] public string ErrMessage { get; set; } = string.Empty;
+    [ProtoMember(11)] public List<ScdItemGrid> NewItems { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsFactoryHsFb
+{
+    [ProtoMember(1)] public string Name { get; set; } = string.Empty;
+    [ProtoMember(3)] public bool Undo { get; set; }
+    [ProtoMember(21, IsPacked = false)] public List<uint> NodeIdList { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScFactoryHs
+{
+    [ProtoMember(1)] public long Tms { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactorySyncQuickbar
+{
+    [ProtoMember(1)] public int Type { get; set; }
+    [ProtoMember(2)] public List<string> List { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsFactoryQuickbarSetOne
+{
+    [ProtoMember(1)] public int Type { get; set; }
+    [ProtoMember(2)] public int Index { get; set; }
+    [ProtoMember(3)] public string ItemId { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public class CsFactoryQuickbarMoveOne
+{
+    [ProtoMember(1)] public int Type { get; set; }
+    [ProtoMember(2)] public int FromIndex { get; set; }
+    [ProtoMember(3)] public int ToIndex { get; set; }
+}
+
+[ProtoContract]
+public class ScFactoryModifyQuickbar
+{
+    [ProtoMember(1)] public List<ScdFactorySyncQuickbar> Quickbars { get; set; } = [];
+}

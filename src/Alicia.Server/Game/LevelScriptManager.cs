@@ -64,17 +64,7 @@ public sealed partial class LevelScriptManager
                     dict[scriptId] = rt;
                 }
                 foreach (var (k, sp) in propMap)
-                {
-                    rt.Properties[k] = new DynamicParameter
-                    {
-                        ValueType = sp.ValueType,
-                        RealType = sp.RealType,
-                        ValueBoolList = [.. sp.ValueBoolList],
-                        ValueIntList = [.. sp.ValueIntList],
-                        ValueFloatList = [.. sp.ValueFloatList],
-                        ValueStringList = [.. sp.ValueStringList]
-                    };
-                }
+                    rt.Properties[k] = sp.ToDynamic();
             }
         }
     }
@@ -91,15 +81,7 @@ public sealed partial class LevelScriptManager
                 if (rt.Properties.Count == 0) continue;
                 propsByScript[sid] = rt.Properties.ToDictionary(
                     p => p.Key,
-                    p => new SavedDynamicParam
-                    {
-                        ValueType = p.Value.ValueType,
-                        RealType = p.Value.RealType,
-                        ValueBoolList = [.. p.Value.ValueBoolList],
-                        ValueIntList = [.. p.Value.ValueIntList],
-                        ValueFloatList = [.. p.Value.ValueFloatList],
-                        ValueStringList = [.. p.Value.ValueStringList]
-                    });
+                    p => SavedDynamicParam.FromDynamic(p.Value));
             }
             if (propsByScript.Count > 0)
                 save.PropertiesByScene[scene] = propsByScript;
@@ -190,6 +172,9 @@ public sealed partial class LevelScriptManager
     }
 
     public LevelScriptState GetScriptState(string sceneName, int scriptId) => GetState(sceneName, scriptId);
+
+    public IReadOnlyDictionary<int, ScriptRuntimeState>? GetSceneRuntimes(string sceneName) =>
+        _byScene.TryGetValue(sceneName, out var dict) ? dict : null;
 
     public bool CanActivateScript(
         string sceneName, int scriptId, SceneData? sceneData, Func<string, bool>? isQuestProcessing)

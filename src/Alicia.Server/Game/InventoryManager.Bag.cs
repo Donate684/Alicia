@@ -1,0 +1,493 @@
+using Alicia.Core.Network;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+public sealed partial class InventoryManager
+{
+    public const int QuickBarSlotCount = 3;
+
+    private readonly Dictionary<int, (string Id, long Count)> _bagGrids = [];
+    private readonly List<string> _quickBarItems = [];
+    private readonly Dictionary<int, List<string>> _factoryQuickbars = [];
+    private readonly HashSet<string> _unlockedFormulas = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, long> _useBlackboard = new(StringComparer.OrdinalIgnoreCase);
+
+    public int QuickBarPos { get; private set; }
+    public IReadOnlyDictionary<int, (string Id, long Count)> BagGrids => _bagGrids;
+    public IReadOnlyList<string> QuickBarItems => _quickBarItems;
+    public IReadOnlySet<string> UnlockedFormulas => _unlockedFormulas;
+
+    public long GetBagCount(string itemId) =>
+        _bagGrids.Values.Where(g => string.Equals(g.Id, itemId, StringComparison.OrdinalIgnoreCase)).Sum(g => g.Count);
+
+    public long GetDepotCount(string itemId) =>
+        SpecialItems.GetValueOrDefault(itemId)
+        + MissionItems.GetValueOrDefault(itemId)
+        + FactoryItems.GetValueOrDefault(itemId)
+        + _weapons.Values.Count(w => string.Equals(w.TemplateId, itemId, StringComparison.OrdinalIgnoreCase))
+        + _gems.Values.Count(g => string.Equals(g.TemplateId, itemId, StringComparison.OrdinalIgnoreCase))
+        + _equips.Values.Count(e => string.Equals(e.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
+
+    public void EnsureDefaultUnlockedFormulas(TableAssetsLoader tables)
+    {
+        foreach (var f in tables.ManualCrafts.Values)
+        {
+            if (f.DefaultUnlock) _unlockedFormulas.Add(f.Id);
+        }
+        foreach (var f in tables.WorkshopCrafts.Values)
+        {
+            if (f.DefaultUnlock) _unlockedFormulas.Add(f.Id);
+        }
+    }
+
+    public bool UnlockFormula(string formulaId) => _unlockedFormulas.Add(formulaId);
+
+    public ScFactorySync BuildFactorySyncPacket(TableAssetsLoader tables)
+    {
+        EnsureDefaultUnlockedFormulas(tables);
+        var visible = tables.ManualCrafts.Keys.Concat(tables.WorkshopCrafts.Keys).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return new ScFactorySync
+        {
+            Stt = new ScdFactorySyncStt(),
+            FormulaMan = new ScdFactorySyncFormulaMan
+            {
+                Unlocked = [.. _unlockedFormulas.OrderBy(x => x, StringComparer.Ordinal)],
+                Visible = visible
+            },
+            ManuallyWork = new ScdFactorySyncManuallyWork(),
+            Manufacture = new ScdFactoryManufacture(),
+            Trade = new ScdFactoryTrade(),
+            Repair = new ScdFactoryRepair(),
+            Workshop = new ScdFactoryWorkshop(),
+            Recycler = new ScdFactoryRecycler(),
+            Processor = new ScdFactoryProcessor(),
+            Soil = new ScdFactorySoil()
+        };
+    }
+
+    public ScItemBagSyncQuickBar BuildSyncQuickBar()
+    {
+        EnsureQuickBarSlots();
+        return new ScItemBagSyncQuickBar
+        {
+            ItemId = [.. _quickBarItems],
+            Pos = QuickBarPos
+        };
+    }
+
+    public void SetQuickBar(IEnumerable<string> itemIds)
+    {
+        _quickBarItems.Clear();
+        _quickBarItems.AddRange(itemIds.Select(x => x ?? string.Empty));
+        EnsureQuickBarSlots();
+    }
+
+    private void EnsureQuickBarSlots()
+    {
+        while (_quickBarItems.Count < QuickBarSlotCount)
+            _quickBarItems.Add(string.Empty);
+    }
+
+    public void SetQuickBarPos(int pos) => QuickBarPos = Math.Max(0, pos);
+
+    public ScdFactorySyncQuickbar SetFactoryQuickbarOne(int type, int index, string itemId)
+    {
+        var list = EnsureFactoryQuickbarList(type);
+        if (index >= 0 && index < 8)
+            list[index] = itemId ?? string.Empty;
+        return new ScdFactorySyncQuickbar { Type = type, List = [.. list] };
+    }
+
+    public ScdFactorySyncQuickbar MoveFactoryQuickbarOne(int type, int fromIndex, int toIndex)
+    {
+        var list = EnsureFactoryQuickbarList(type);
+        if (fromIndex >= 0 && fromIndex < list.Count && toIndex >= 0 && toIndex < list.Count)
+            (list[fromIndex], list[toIndex]) = (list[toIndex], list[fromIndex]);
+        return new ScdFactorySyncQuickbar { Type = type, List = [.. list] };
+    }
+
+    public List<ScdFactorySyncQuickbar> BuildFactoryQuickbars() =>
+        _factoryQuickbars.OrderBy(kv => kv.Key)
+            .Select(kv => new ScdFactorySyncQuickbar { Type = kv.Key, List = [.. kv.Value] })
+            .ToList();
+
+    private List<string> EnsureFactoryQuickbarList(int type)
+    {
+        if (!_factoryQuickbars.TryGetValue(type, out var list))
+        {
+            list = [];
+            _factoryQuickbars[type] = list;
+        }
+        while (list.Count < 8) list.Add(string.Empty);
+        return list;
+    }
+
+    public void RecordItemUseTime(string key, long timestampMs)
+    {
+        if (!string.IsNullOrEmpty(key))
+            _useBlackboard[key] = timestampMs;
+    }
+
+    public void GrantToBagOrDepot(
+        string itemId,
+        long count,
+        TableAssetsLoader tables,
+        Dictionary<ItemDepotType, Dictionary<string, long>> modStackables,
+        List<(ItemDepotType Depot, ScdItemGrid Grid)> addedInsts,
+        List<ScdItemGrid> modBagGrids)
+    {
+        if (count <= 0) return;
+
+        int maxPerSlot = tables.Items.TryGetValue(itemId, out var cfg) ? cfg.MaxBackpackStackCount : 0;
+        var depot = ResolveDepotType(itemId, tables);
+        if (maxPerSlot <= 0 || depot is ItemDepotType.Weapon or ItemDepotType.WeaponGem or ItemDepotType.Equip or ItemDepotType.MissionItem)
+        {
+            GrantItem(itemId, count, tables, modStackables, addedInsts);
+            return;
+        }
+
+        long remaining = AddToBagSlots(itemId, count, maxPerSlot, modBagGrids);
+        if (remaining > 0)
+            GrantItem(itemId, remaining, tables, modStackables, addedInsts);
+    }
+
+    private long AddToBagSlots(string itemId, long count, int maxPerSlot, List<ScdItemGrid> modBagGrids)
+    {
+        long remaining = count;
+        foreach (int idx in _bagGrids.Keys.OrderBy(k => k).ToList())
+        {
+            if (remaining <= 0) break;
+            var slot = _bagGrids[idx];
+            if (!string.Equals(slot.Id, itemId, StringComparison.OrdinalIgnoreCase) || slot.Count >= maxPerSlot)
+                continue;
+
+            long add = Math.Min(remaining, maxPerSlot - slot.Count);
+            slot.Count += add;
+            _bagGrids[idx] = slot;
+            UpsertGrid(modBagGrids, idx, slot.Id, slot.Count);
+            remaining -= add;
+        }
+
+        for (int idx = 0; idx < BagGridLimit && remaining > 0; idx++)
+        {
+            if (_bagGrids.ContainsKey(idx)) continue;
+            long put = Math.Min(remaining, maxPerSlot);
+            _bagGrids[idx] = (itemId, put);
+            UpsertGrid(modBagGrids, idx, itemId, put);
+            remaining -= put;
+        }
+
+        return remaining;
+    }
+
+    public bool ValidateAcrossBagAndDepots(IEnumerable<(string Id, uint Count)> materials)
+    {
+        foreach (var (id, count) in materials)
+        {
+            if (count == 0) continue;
+            long have = GetBagCount(id)
+                + SpecialItems.GetValueOrDefault(id)
+                + FactoryItems.GetValueOrDefault(id)
+                + MissionItems.GetValueOrDefault(id);
+            if (have < count) return false;
+        }
+        return true;
+    }
+
+    public void ConsumeAcrossBagAndDepots(
+        IEnumerable<(string Id, uint Count)> materials,
+        Dictionary<ItemDepotType, Dictionary<string, long>> modStackables,
+        List<ScdItemGrid> modBagGrids,
+        List<int> delBagGrids)
+    {
+        foreach (var (id, rawCount) in materials)
+        {
+            long rem = rawCount;
+            if (rem <= 0) continue;
+
+            foreach (int idx in _bagGrids.Keys.OrderByDescending(k => k).ToList())
+            {
+                if (rem <= 0) break;
+                var slot = _bagGrids[idx];
+                if (!string.Equals(slot.Id, id, StringComparison.OrdinalIgnoreCase)) continue;
+
+                long take = Math.Min(rem, slot.Count);
+                slot.Count -= take;
+                rem -= take;
+                if (slot.Count <= 0)
+                {
+                    _bagGrids.Remove(idx);
+                    if (!delBagGrids.Contains(idx)) delBagGrids.Add(idx);
+                    modBagGrids.RemoveAll(g => g.GridIndex == idx);
+                }
+                else
+                {
+                    _bagGrids[idx] = slot;
+                    UpsertGrid(modBagGrids, idx, slot.Id, slot.Count);
+                }
+            }
+
+            if (rem > 0 && TryConsumeStackableAuto(id, rem, out var depot, out long depotLeft))
+            {
+                if (!modStackables.TryGetValue(depot, out var map))
+                {
+                    map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+                    modStackables[depot] = map;
+                }
+                map[id] = depotLeft;
+            }
+        }
+    }
+
+    public bool TryConsumeBagGrid(int gridIndex, long count, out string itemId, out ScdItemGrid updatedGrid, List<ScdItemGrid> modBagGrids, List<int> delBagGrids)
+    {
+        itemId = string.Empty;
+        updatedGrid = new ScdItemGrid { GridIndex = gridIndex };
+        if (count <= 0 || !_bagGrids.TryGetValue(gridIndex, out var slot) || slot.Count < count)
+            return false;
+
+        itemId = slot.Id;
+        long next = slot.Count - count;
+        if (next <= 0)
+        {
+            _bagGrids.Remove(gridIndex);
+            delBagGrids.Add(gridIndex);
+            updatedGrid = new ScdItemGrid { GridIndex = gridIndex, Id = itemId, Count = 0 };
+        }
+        else
+        {
+            _bagGrids[gridIndex] = (itemId, next);
+            updatedGrid = new ScdItemGrid { GridIndex = gridIndex, Id = itemId, Count = next };
+            modBagGrids.Add(updatedGrid);
+        }
+        return true;
+    }
+
+    public void MoveInBag(int fromGrid, int toGrid, TableAssetsLoader tables, List<ScdItemGrid> modBagGrids, List<int> delBagGrids)
+    {
+        if (fromGrid == toGrid || toGrid < 0 || toGrid >= BagGridLimit || !_bagGrids.TryGetValue(fromGrid, out var src))
+            return;
+
+        if (!_bagGrids.TryGetValue(toGrid, out var dst))
+        {
+            _bagGrids.Remove(fromGrid);
+            _bagGrids[toGrid] = src;
+            delBagGrids.Add(fromGrid);
+            UpsertGrid(modBagGrids, toGrid, src.Id, src.Count);
+            return;
+        }
+
+        int maxStack = tables.Items.TryGetValue(src.Id, out var cfg) && cfg.MaxBackpackStackCount > 0 ? cfg.MaxBackpackStackCount : 50;
+        if (string.Equals(src.Id, dst.Id, StringComparison.OrdinalIgnoreCase) && dst.Count < maxStack)
+        {
+            long move = Math.Min(src.Count, maxStack - dst.Count);
+            dst.Count += move;
+            src.Count -= move;
+            _bagGrids[toGrid] = dst;
+            UpsertGrid(modBagGrids, toGrid, dst.Id, dst.Count);
+            if (src.Count <= 0)
+            {
+                _bagGrids.Remove(fromGrid);
+                delBagGrids.Add(fromGrid);
+            }
+            else
+            {
+                _bagGrids[fromGrid] = src;
+                UpsertGrid(modBagGrids, fromGrid, src.Id, src.Count);
+            }
+            return;
+        }
+
+        _bagGrids[fromGrid] = dst;
+        _bagGrids[toGrid] = src;
+        UpsertGrid(modBagGrids, fromGrid, dst.Id, dst.Count);
+        UpsertGrid(modBagGrids, toGrid, src.Id, src.Count);
+    }
+
+    public void SplitInBag(int fromGrid, int toGrid, long moveCount, List<ScdItemGrid> modBagGrids)
+    {
+        if (moveCount <= 0 || fromGrid == toGrid || toGrid < 0 || toGrid >= BagGridLimit) return;
+        if (!_bagGrids.TryGetValue(fromGrid, out var src) || src.Count <= moveCount || _bagGrids.ContainsKey(toGrid))
+            return;
+
+        src.Count -= moveCount;
+        _bagGrids[fromGrid] = src;
+        _bagGrids[toGrid] = (src.Id, moveCount);
+        UpsertGrid(modBagGrids, fromGrid, src.Id, src.Count);
+        UpsertGrid(modBagGrids, toGrid, src.Id, moveCount);
+    }
+
+    public void TidyBag(TableAssetsLoader tables, List<ScdItemGrid> modBagGrids, List<int> delBagGrids)
+    {
+        var totals = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (_, (id, count)) in _bagGrids)
+            totals[id] = totals.GetValueOrDefault(id) + count;
+
+        var oldKeys = _bagGrids.Keys.ToList();
+        _bagGrids.Clear();
+        int idx = 0;
+        foreach (var (id, total) in totals.OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            int maxStack = tables.Items.TryGetValue(id, out var cfg) && cfg.MaxBackpackStackCount > 0 ? cfg.MaxBackpackStackCount : 50;
+            long rem = total;
+            while (rem > 0 && idx < BagGridLimit)
+            {
+                long put = Math.Min(rem, maxStack);
+                _bagGrids[idx] = (id, put);
+                modBagGrids.Add(new ScdItemGrid { GridIndex = idx, Id = id, Count = put });
+                rem -= put;
+                idx++;
+            }
+        }
+        foreach (int oldIdx in oldKeys)
+        {
+            if (!_bagGrids.ContainsKey(oldIdx)) delBagGrids.Add(oldIdx);
+        }
+    }
+
+    public bool MoveBagToFactoryDepot(
+        IEnumerable<int> gridIndices,
+        TableAssetsLoader tables,
+        Dictionary<ItemDepotType, Dictionary<string, long>> modStackables,
+        List<ScdItemGrid> modBagGrids,
+        List<int> delBagGrids)
+    {
+        bool notAll = false;
+        foreach (int idx in gridIndices.Distinct())
+        {
+            if (!_bagGrids.TryGetValue(idx, out var slot)) continue;
+            var depot = ResolveDepotType(slot.Id, tables);
+            if (depot != ItemDepotType.Factory)
+            {
+                notAll = true;
+                continue;
+            }
+            _bagGrids.Remove(idx);
+            delBagGrids.Add(idx);
+            var (_, next) = AddStackable(ItemDepotType.Factory, slot.Id, slot.Count);
+            if (!modStackables.TryGetValue(ItemDepotType.Factory, out var map))
+            {
+                map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+                modStackables[ItemDepotType.Factory] = map;
+            }
+            map[slot.Id] = next;
+        }
+        return notAll;
+    }
+
+    public void MoveFactoryDepotToBag(
+        Dictionary<string, long> items,
+        TableAssetsLoader tables,
+        Dictionary<ItemDepotType, Dictionary<string, long>> modStackables,
+        List<ScdItemGrid> modBagGrids)
+    {
+        foreach (var (id, reqCount) in items)
+        {
+            if (reqCount <= 0) continue;
+            long have = FactoryItems.GetValueOrDefault(id);
+            long take = Math.Min(reqCount, have);
+            if (take <= 0) continue;
+
+            int maxStack = tables.Items.TryGetValue(id, out var cfg) && cfg.MaxBackpackStackCount > 0 ? cfg.MaxBackpackStackCount : 50;
+            long leftover = AddToBagSlots(id, take, maxStack, modBagGrids);
+            long moved = take - leftover;
+            if (moved <= 0) continue;
+
+            long remDepot = have - moved;
+            if (remDepot <= 0) FactoryItems.Remove(id); else FactoryItems[id] = remDepot;
+            if (!modStackables.TryGetValue(ItemDepotType.Factory, out var map))
+            {
+                map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+                modStackables[ItemDepotType.Factory] = map;
+            }
+            map[id] = remDepot;
+        }
+    }
+
+    public void MoveFactoryDepotToBagGrid(
+        int gridIndex,
+        string itemId,
+        long count,
+        TableAssetsLoader tables,
+        Dictionary<ItemDepotType, Dictionary<string, long>> modStackables,
+        List<ScdItemGrid> modBagGrids)
+    {
+        if (count <= 0 || gridIndex < 0 || gridIndex >= BagGridLimit) return;
+        long have = FactoryItems.GetValueOrDefault(itemId);
+        long take = Math.Min(count, have);
+        if (take <= 0) return;
+
+        int maxStack = tables.Items.TryGetValue(itemId, out var cfg) && cfg.MaxBackpackStackCount > 0 ? cfg.MaxBackpackStackCount : 50;
+        long moved = 0;
+        if (!_bagGrids.TryGetValue(gridIndex, out var slot))
+        {
+            moved = Math.Min(take, maxStack);
+            _bagGrids[gridIndex] = (itemId, moved);
+            UpsertGrid(modBagGrids, gridIndex, itemId, moved);
+        }
+        else if (string.Equals(slot.Id, itemId, StringComparison.OrdinalIgnoreCase) && slot.Count < maxStack)
+        {
+            moved = Math.Min(take, maxStack - slot.Count);
+            slot.Count += moved;
+            _bagGrids[gridIndex] = slot;
+            UpsertGrid(modBagGrids, gridIndex, slot.Id, slot.Count);
+        }
+        if (moved <= 0) return;
+
+        long remDepot = have - moved;
+        if (remDepot <= 0) FactoryItems.Remove(itemId); else FactoryItems[itemId] = remDepot;
+        if (!modStackables.TryGetValue(ItemDepotType.Factory, out var map))
+        {
+            map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            modStackables[ItemDepotType.Factory] = map;
+        }
+        map[itemId] = remDepot;
+    }
+
+    public void DestroyInBag(Dictionary<int, long> gridCut, List<ScdItemGrid> modBagGrids, List<int> delBagGrids)
+    {
+        foreach (var (idx, cut) in gridCut)
+        {
+            if (cut <= 0 || !_bagGrids.TryGetValue(idx, out var slot)) continue;
+            long rem = slot.Count - cut;
+            if (rem <= 0)
+            {
+                _bagGrids.Remove(idx);
+                delBagGrids.Add(idx);
+            }
+            else
+            {
+                _bagGrids[idx] = (slot.Id, rem);
+                UpsertGrid(modBagGrids, idx, slot.Id, rem);
+            }
+        }
+    }
+
+    public void DestroyInDepot(int depotVal, Dictionary<string, long> items, Dictionary<ItemDepotType, Dictionary<string, long>> modStackables)
+    {
+        var depot = (ItemDepotType)depotVal;
+        if (depot is not (ItemDepotType.SpecialItem or ItemDepotType.MissionItem or ItemDepotType.Factory)) return;
+        var dict = GetStackableDict(depot);
+        foreach (var (id, cut) in items)
+        {
+            if (cut <= 0 || !dict.TryGetValue(id, out long have)) continue;
+            long rem = Math.Max(0, have - cut);
+            if (rem == 0) dict.Remove(id); else dict[id] = rem;
+            if (!modStackables.TryGetValue(depot, out var map))
+            {
+                map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+                modStackables[depot] = map;
+            }
+            map[id] = rem;
+        }
+    }
+
+    private static void UpsertGrid(List<ScdItemGrid> list, int gridIndex, string id, long count)
+    {
+        int existing = list.FindIndex(g => g.GridIndex == gridIndex);
+        var grid = new ScdItemGrid { GridIndex = gridIndex, Id = id, Count = count };
+        if (existing >= 0) list[existing] = grid; else list.Add(grid);
+    }
+}

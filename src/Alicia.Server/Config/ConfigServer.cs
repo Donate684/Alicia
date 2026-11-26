@@ -15,6 +15,7 @@ public sealed class ConfigServer : IDisposable
     private Task? _listenTask;
 
     public event Action<string, string, string>? OnLog;
+    public Func<string>? DebugStateProvider { get; set; }
 
     public bool IsRunning => _listener != null && _listener.IsListening;
 
@@ -175,6 +176,10 @@ public sealed class ConfigServer : IDisposable
                     version = "0.5.28",
                     pkg = new { packs = Array.Empty<string>(), total_size = "0", file_path = "", url = "", md5 = "", package_size = "0", file_id = "0", sub_channel = "" }
                 });
+            }
+            else if (path.Equals("/debug/state", StringComparison.OrdinalIgnoreCase))
+            {
+                responseJson = DebugStateProvider?.Invoke() ?? "{\"activeSessions\":0}";
             }
             else
             {

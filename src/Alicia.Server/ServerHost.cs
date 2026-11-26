@@ -21,6 +21,7 @@ public class ServerHost : IServerHost
 
     public ServerHost()
     {
+        _config.DebugStateProvider = _game.GetDebugStateJson;
         _config.OnLog += (level, src, msg) => OnLog?.Invoke(level, src, msg);
         _game.OnLog += (level, src, msg) => OnLog?.Invoke(level, src, msg);
         _game.OnPlayerCountChanged += count => OnPlayerCountChanged?.Invoke(count);

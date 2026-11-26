@@ -99,6 +99,14 @@ This project strictly adheres to the modern C# / Avalonia engineering principles
    * Do NOT skip client-cutscene scripts globally in `ActivateEligibleProximateScripts` (`map01_dg001` gate script `10001` relies on server `ScSceneLevelScriptStateNotify(..., Active)`).
    * Once one-shot gate/arena scripts are completed (`[19, 10000, 13]` in `map01_dg003` past `q#13`, `10001` in `map01_dg001` past `dlg_teleport` / `q#8`), keep them `Disabled` across `SetClientActive`, `CommitCacheStep`, and `HandleResetLevelScriptAsync`.
    * NPC talk-gating scripts (`NpcSetCanTalk` driven by blackboard bools defaulting to `false`, such as `map01_lv001` `20004` `canQinjcTalk`, `20006` `cantTalk`, `20007` `canworktalk`) MUST be synced via `SyncMissionNpcTalkProperties` both in `PrepareSceneForActiveQuests` (before `ScSelfSceneInfo`) and on quest transition via `ScSceneUpdateLevelScriptProperty`.
+6. **Bitsets, Region Map & Persistent Interactive States:**
+   * `BitsetManager.BuildSyncPacket()` MUST pack bits into 64-bit bitmask words (`List<ulong>` with `1UL << (bit % 64)`), and `BitsetType.LevelHaveBeen (12)` MUST include `CurrentSceneId` (e.g. `21` for `map01_lv001`) so `RegionMap` opens during `mission_mai_e1m2_q#53`.
+   * Per-scene interactive properties (`WorldSaveState.InteractivePropertiesByScene` in `world.json`, including `id=246 int_campfire is_enabled`, `70708/70711/70712 int_fixable_battary is_broken`, chests) MUST persist via `SavedDynamicParam`, hydrate in `LoadSaves` / `TransitionToScene` / `InitializeScene`, and merge `lv_data` defaults with `TryAdd` so saved overrides are never overwritten.
+7. **Bag, Depot, Manual Craft, SubmitItem & Sniffer Invariants:**
+   * `InventoryManager.ValidateAcrossBagAndDepots` & `ValidateMaterials` MUST include `MissionItems` (`Depot[5]`), and `QuestDefinition.RewardId` from `missions_catalog.json` auto-grants rewards on quest completion (e.g. `reward_quest_e1m2_bfix` on `mission_mai_e1m2_q#71`).
+   * `CsSceneSubmitItem` (`src=2` on `int_fixable_battary` / `submit_id`) must set `is_broken = false`, push `ScSceneUpdateInteractiveProperty`, save `world.json`, and run `ProcessInteractivePropertyChangedAsync` so multi-entity `CombineCondition` AND objectives (`0..3` in `q#74`) advance; `mission_mai_e1m2_q#75` (0 objectives) completes on `dlg_e1m2q7` / `dlg_e1m2q7_2`.
+   * Bag/Depot/ManualCraft/FactoryHS RPCs (`CsItemBagFactoryDepotToBagGrid`, `CsItemBagBagToFactoryDepot`, `CsFactoryHsFb` -> `ScFactoryHs`) MUST reply with `head.UpSeqId` and mark `IsPacked = false` where `proto_reference.rs` specifies `packed = "false"`.
+   * Packet Sniffer MUST resolve command names directionally via `CmdIdHelper.ResolveName("IN"/"OUT", cmdId)` (`Cs*` vs `Sc*`) because `CmdId` enum values overlap across directions.
 
 ### 2.4. Universal State Storage ("One State = One File")
 - ⚠️ **ATOMIC, CLEAN CONFIGURATION PERSISTENCE:**
@@ -140,11 +148,15 @@ Alicia/
     │   ├── Network/
     │   │   ├── CmdId.cs                 # Enum of all Endfield command IDs (1..500)
     │   │   ├── FrameCodec.cs            # 3-byte binary header encoder/decoder
+    │   │   ├── GameEnums.cs             # BitsetType, ItemDepotType, SubmitSourceType & error codes
     │   │   ├── INetworkHandler.cs       # Network handler contracts
-    │   │   ├── PacketSniffItem.cs       # Packet inspector model
+    │   │   ├── PacketSniffItem.cs       # Packet inspector model + CmdIdHelper (direction-aware & noise filter)
     │   │   └── Packets/
+    │   │       ├── CharacterAndSocialPackets.cs # Char/team/equip/weapon packets
     │   │       ├── CsHead.cs            # Protobuf request/response header
-    │   │       ├── GamePackets.cs       # Scene, character, factory, movement & sync packets
+    │   │       ├── FactoryAndCraftPackets.cs    # Bag/Depot transfers, quickbar, manual craft & HSFB
+    │   │       ├── GamePackets.cs       # Scene, character, movement, bitset & sync packets
+    │   │       ├── InventoryAndGearPackets.cs   # ItemBag/Depot sync & modify deltas
     │   │       ├── LoginPackets.cs      # Login handshake contracts
     │   │       └── StoryPackets.cs      # LevelScript, mission, quest, dialog & guide contracts
     │   └── Server/
@@ -157,23 +169,38 @@ Alicia/
     │   ├── Data/
     │   │   ├── LevelDataLoader.cs       # Merges *lv_data*.json across scenes
     │   │   ├── LevelDataModels.cs       # Scene, enemy, interactive, NPC & script models
-    │   │   ├── MissionConfigLoader.cs   # Loads missions_catalog.json & TextTable fallbacks
-    │   │   ├── PlayerSaveManager.cs     # Per-UID world, inventory, mission & script saves
-    │   │   └── TableAssetsLoader.cs     # Loads SparkBuffer tables (Item, Scene, Enemy, etc.)
+    │   │   ├── MissionConfigLoader.cs   # Loads missions_catalog.json & Quest RewardId
+    │   │   ├── PlayerSaveManager.cs     # Per-UID world, inventory, mission, wallet, bitset & script saves
+    │   │   ├── PlayerSaveModels.cs      # Save schemas incl. InteractivePropertiesByScene & SavedDynamicParam
+    │   │   ├── TableAssetModels.cs      # Typed SparkBuffer JSON table models
+    │   │   └── TableAssetsLoader.cs     # Loads SparkBuffer tables (Item, Scene, Enemy, Doodad, Craft, etc.)
     │   ├── Game/
-    │   │   ├── GameServer.cs            # TCP Game server host & session loop (port 1337)
+    │   │   ├── BitsetAndMailManagers.cs # 64-bit mask BitsetManager & MailManager
+    │   │   ├── GameServer.cs            # TCP Game server host & fault-isolated session loop (port 1337)
+    │   │   ├── GameServer.Character.cs  # Character level-up, break & squad sync handlers
     │   │   ├── GameServer.Combat.cs     # Monster/char kill, entity create/destroy, rest/revival, teleports
-    │   │   ├── GameServer.Dispatch.cs   # Command routing, CsMergeMsg & leader movement/AOI
-    │   │   ├── GameServer.Gm.cs         # Built-in GM command parser & execution
+    │   │   ├── GameServer.Debug.cs      # Live session state_dump.json & /debug/state snapshot builder
+    │   │   ├── GameServer.Dispatch.cs   # Command routing, CsMergeMsg, HSFB & leader movement/AOI
+    │   │   ├── GameServer.Equipment.cs  # Weapon & equipment puton/putoff handlers
+    │   │   ├── GameServer.Gm.cs         # Built-in GM command parser & execution (incl. dump)
+    │   │   ├── GameServer.Interactive.cs # Gather/doodads, chests, SubmitItem repairs & interactive props
+    │   │   ├── GameServer.InventoryAndCraft.cs # Bag <-> Depot transfers, quickbar, use item & manual craft
     │   │   ├── GameServer.Login.cs      # Login handshake & character/bag/scene sync
+    │   │   ├── GameServer.Mail.cs       # Mail read/claim/delete handlers
     │   │   ├── GameServer.Scene.cs      # Scene load finish, story teleports & spawn prep
     │   │   ├── GameServer.Story.cs      # LevelScript, mission, quest, dialog & guide handlers
+    │   │   ├── PacketDebugFormatter.cs  # Compact JSON/wire payload formatter for packets_detail.log
+    │   │   ├── InventoryManager.cs      # Depots, BagGrids, QuickBar & Validate/Consume across Bag+Depots
+    │   │   ├── InventoryManager.Bag.cs  # Bag grid moves, splits & Bag <-> FactoryDepot transfers
+    │   │   ├── InventoryManager.Gear.cs # Weapon/gem/equip instance storage
     │   │   ├── LevelScriptManager.cs    # LevelScript states, proximity activation & saves
     │   │   ├── LevelScriptManager.Runtime.cs # Action-graph triggers, property updates & resets
     │   │   ├── LevelScriptGraphExecutor.cs   # EmbeddedActionMap interpreter
     │   │   ├── LevelScriptGraphExecutor.Getters.cs # Blackboard & condition getter evaluation
-    │   │   ├── MissionManager.cs        # Episode/mission/quest state machine & condition eval
-    │   │   └── SceneInterestManager.cs  # Spatial AOI visibility, reveal/hide & dead entity pool
+    │   │   ├── MissionManager.cs        # Episode/mission/quest state machine & CombineCondition eval
+    │   │   ├── MissionManager.Items.cs  # Item & interactive property condition evaluation
+    │   │   ├── SceneInterestManager.cs  # Spatial AOI visibility, reveal/hide & dead entity pool
+    │   │   └── SceneInterestManager.Profile.cs # Save hydration/export incl. per-scene interactive state
     │   ├── HotReload/
     │   │   ├── HotReloadEngine.cs       # Server cluster lifecycle controller
     │   │   └── NonLockingAssemblyLoader.cs # Collectible AssemblyLoadContext
@@ -189,11 +216,19 @@ Alicia/
         │   └── ClipboardHelper.cs       # Quick-copy helpers for logs and packets
         ├── Services/
         │   ├── DynamicServerManager.cs  # Non-locking byte-loader & live hot-reload service
+        │   ├── SessionLogWriter.cs      # Clean rolling %APPDATA%\Alicia\logs\latest.log writer
         │   └── WindowStateManager.cs    # Window size, position, and maximize state manager
         ├── ViewModels/
-        │   └── MainWindowViewModel.cs   # UI state, log dispatcher, sniffer buffer & metrics
+        │   ├── MainWindowViewModel.cs   # UI state, log dispatcher, filtered sniffer & CopyBugReport
+        │   └── SaveManagerViewModel.cs  # Backup/restore master & named save slots UI
         └── Views/
-            └── MainWindow.axaml         # Main dashboard, live console & packet inspector
+            └── MainWindow.axaml         # Main dashboard, live console, packet inspector & save manager
+
+├── tests/
+│   └── Alicia.Tests/                    # In-repo xUnit suite (ProtoSchemaGuard, TCP roundtrip, E1m2 progression)
+│
+└── tools/
+    └── Alicia.Inspect/                  # Fast CLI asset/quest/scene/proto/lua query tool
 ```
 
 ---
@@ -215,7 +250,31 @@ Alicia/
   ```powershell
   dotnet build Alicia\src\Alicia.Server\Alicia.Server.csproj -c Debug
   ```
-* **Inspect Client Logs:**
+* **Run In-Repo Tests (Proto schema guard + TCP wire roundtrip + E1m2 progression):**
   ```powershell
+  dotnet test Alicia\Alicia.slnx -c Debug --no-build
+  ```
+* **Fast Asset & Protocol Inspection CLI (`Alicia.Inspect`) — prefer this over ad-hoc JSON parsing:**
+  ```powershell
+  dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- quest <mission_or_quest_id>
+  dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- scene <scene> --id <objId>
+  dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- scene <scene> --script <scriptId>
+  dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- scene <scene> --near <x> <y> <z> [radius]
+  dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- proto <StructOrCmdId>
+  dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- lua <keyword>
+  ```
+* **Live State Dump & Detailed Packet Logs:**
+  * GM command `dump` or UI button **Dump State** writes `%APPDATA%\Alicia\logs\state_dump.json` (also exposed live at `http://127.0.0.1:21041/debug/state`).
+  * **Copy Bug Report** automatically dumps state and copies Console + clean Packets (with `Detail`) + `state_dump.json` + client `Player.log` errors/tail.
+  * Previous session logs are rotated to `prev.log` / `packets_detail.prev.log`.
+  ```powershell
+  Get-Content "$env:APPDATA\Alicia\logs\latest.log" -Tail 120
+  Get-Content "$env:APPDATA\Alicia\logs\packets_detail.log" -Tail 80
+  Get-Content "$env:APPDATA\Alicia\logs\state_dump.json"
   Get-Content "$env:USERPROFILE\AppData\LocalLow\Hypergryph\Endfield_TAlpha\Player.log" -Tail 100
+  ```
+* **Smoke Tests (run after Server/Core edits):**
+  ```powershell
+  dotnet run --project "$env:USERPROFILE\.gemini\antigravity\brain\627e4d63-9ec2-4c26-abf2-27edfd723a05\scratch\E1m2SmokeTest\E1m2SmokeTest.csproj" -c Debug --no-restore
+  dotnet run --project "$env:USERPROFILE\.gemini\antigravity\brain\e8ce4552-f863-4472-a56e-514ffad5671a\scratch\StoryProgressionSmokeTest\StoryProgressionSmokeTest.csproj" -c Debug --no-restore
   ```

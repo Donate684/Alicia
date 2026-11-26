@@ -537,6 +537,7 @@ public class ScFactorySyncContext
     [ProtoMember(1)] public long Tms { get; set; }
     [ProtoMember(11)] public string CurrentRegion { get; set; } = "test01";
     [ProtoMember(12)] public List<ScdFactorySyncRegion> Regions { get; set; } = [];
+    [ProtoMember(13)] public List<ScdFactorySyncQuickbar> Quickbars { get; set; } = [];
 }
 
 [ProtoContract]
@@ -705,4 +706,65 @@ public class ScSceneTeleport
     [ProtoMember(4)] public Vector? Rotation { get; set; }
     [ProtoMember(5)] public uint ServerTime { get; set; }
     [ProtoMember(6)] public int TeleportReason { get; set; }
+}
+
+// ── Map Mark & TrackPoint Packets ──
+
+[ProtoContract]
+public class SceneMapMark
+{
+    [ProtoMember(1)] public string MarkInstId { get; set; } = string.Empty;
+    [ProtoMember(2)] public bool IsStatic { get; set; }
+    [ProtoMember(3)] public string MarkInfoId { get; set; } = string.Empty;
+    [ProtoMember(4)] public int MarkState { get; set; }
+    [ProtoMember(5)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(6)] public Vector? Position { get; set; }
+}
+
+[ProtoContract]
+public class SceneTrackPoint
+{
+    [ProtoMember(2)] public string MarkInstId { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public class ScSceneMapMarkSync
+{
+    [ProtoMember(1)] public List<SceneMapMark> SceneMapMarkList { get; set; } = [];
+    [ProtoMember(2)] public SceneTrackPoint? TrackPoint { get; set; }
+}
+
+[ProtoContract]
+public class ScSceneMapMarkModify
+{
+    [ProtoMember(1)] public List<SceneMapMark> ChangedList { get; set; } = [];
+    [ProtoMember(2)] public List<string> DeletedInstIdList { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsSceneMapMarkUpdateState
+{
+    [ProtoMember(1)] public string MarkInstId { get; set; } = string.Empty;
+    [ProtoMember(2)] public int MarkState { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneMapMarkCreate
+{
+    [ProtoMember(1)] public string MarkInfoId { get; set; } = string.Empty;
+    [ProtoMember(2)] public int MarkState { get; set; }
+    [ProtoMember(3)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(4)] public Vector? Position { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneSetTrackPoint
+{
+    [ProtoMember(1)] public SceneTrackPoint? TrackPoint { get; set; }
+}
+
+[ProtoContract]
+public class ScSceneSetTrackPoint
+{
+    [ProtoMember(1)] public SceneTrackPoint? TrackPoint { get; set; }
 }

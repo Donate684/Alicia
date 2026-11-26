@@ -216,6 +216,7 @@ public sealed partial class GameServer
                 BattleInfo = new BattleInfo { Hp = maxHp, UltimateSp = sp }
             }, ct);
         }
+        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 
     private async Task HandleRevivalAsync(

@@ -155,5 +155,26 @@ public enum ErrCode
     ErrCharNotFound = 129,
     ErrSceneCharNil = 210,
     ErrSceneNameNotExist = 212,
-    ErrSceneAoiobjectPosError = 221
+    ErrSceneAoiobjectPosError = 221,
+    ErrSceneSpInteractiveOpErr = 231
+}
+
+public enum SpInteractiveOpType
+{
+    None = 0,
+    DoodadCommonPick = 1,
+    DoodadCommonBreak = 2
+}
+
+public enum EUseItemResult
+{
+    Ok = 0,
+    UnknownFail = 1,
+    ConditionFail = 2
+}
+
+public enum SubmitSourceType
+{
+    Mission = 0,
+    Interactive = 1
 }

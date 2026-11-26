@@ -95,8 +95,9 @@ public sealed partial class GameServer
             ]
         }, ct);
 
-        // 3. ScItemBagSync (CmdId: 100)
+        // 3. ScItemBagSync (CmdId: 100) + QuickBar (CmdId: 103)
         await SendPacketAsync(stream, CmdId.ScItemBagSync, ++serverSeqId, interest.Inventory.BuildFullBagSync(_tables), ct);
+        await SendPacketAsync(stream, CmdId.ScItemBagSyncQuickBar, ++serverSeqId, interest.Inventory.BuildSyncQuickBar(), ct);
 
         // 4. ScSyncCharBagInfo (CmdId: 60)
         await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, ++serverSeqId, BuildCharBagSyncPacket(interest, now), ct);
@@ -136,8 +137,9 @@ public sealed partial class GameServer
             }, ct);
         }
 
-        // 9. ScFactorySyncContext (CmdId: 201)
-        await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, BuildFactorySyncContext(), ct);
+        // 9. ScFactorySync (CmdId: 200) & ScFactorySyncContext (CmdId: 201)
+        await SendPacketAsync(stream, CmdId.ScFactorySync, ++serverSeqId, interest.Inventory.BuildFactorySyncPacket(_tables), ct);
+        await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, BuildFactorySyncContext(interest), ct);
 
         // 10. ScSyncAllBitset (CmdId: 165)
         await SendPacketAsync(stream, CmdId.ScSyncAllBitset, ++serverSeqId, interest.Bitsets.BuildSyncPacket(), ct);
@@ -145,13 +147,14 @@ public sealed partial class GameServer
         // 11. ScSyncAllMail (CmdId: 400) — never emit duplicate ScNewMailNotify on login
         await SendPacketAsync(stream, CmdId.ScSyncAllMail, ++serverSeqId, interest.Mail.BuildSyncPacket(), ct);
 
-        // 12. ScSyncAllRoleScene (CmdId: 20)
+        // 12. ScSyncAllRoleScene (CmdId: 20) & ScSceneMapMarkSync (CmdId: 44)
         await SendPacketAsync(stream, CmdId.ScSyncAllRoleScene, ++serverSeqId, new ScSyncAllRoleScene
         {
             SubmitEtherLevel = 1,
             SubmitEtherCount = 0,
             UnlockAreaInfo = [new AreaUnlockInfo { SceneId = "map01_lv001", UnlockAreaId = ["areaId101"] }]
         }, ct);
+        await SendPacketAsync(stream, CmdId.ScSceneMapMarkSync, ++serverSeqId, BuildMapMarkSyncPacket(interest), ct);
 
         // 13. ScEnterSceneNotify (CmdId: 24)
         await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, ++serverSeqId, new ScEnterSceneNotify
@@ -202,10 +205,11 @@ public sealed partial class GameServer
         };
     }
 
-    private static ScFactorySyncContext BuildFactorySyncContext() => new()
+    private static ScFactorySyncContext BuildFactorySyncContext(SceneInterestManager interest) => new()
     {
         Tms = 0,
         CurrentRegion = "test01",
+        Quickbars = interest.Inventory.BuildFactoryQuickbars(),
         Regions =
         [
             new ScdFactorySyncRegion

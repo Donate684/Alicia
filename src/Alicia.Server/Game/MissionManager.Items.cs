@@ -1,0 +1,113 @@
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+public sealed partial class MissionManager
+{
+    /// <summary>
+    /// Evaluates active quest item conditions (bag + depots) and updates objective progress/completion.
+    /// </summary>
+    public MissionUpdateResult EvaluateItemConditions(
+        InventoryManager inventory,
+        MissionConfigLoader catalog,
+        RoleBaseInfo? roleInfo)
+    {
+        var aggregate = new MissionUpdateResult();
+        for (int pass = 0; pass < 5; pass++)
+        {
+            var passResult = EvaluateItemConditionsOnce(inventory, catalog, roleInfo);
+            if (!passResult.HasAnyChange)
+                break;
+
+            aggregate.AbsorbChild(passResult);
+            if (passResult.StateUpdates.Count == 0)
+                break;
+        }
+        return aggregate;
+    }
+
+    private MissionUpdateResult EvaluateItemConditionsOnce(
+        InventoryManager inventory,
+        MissionConfigLoader catalog,
+        RoleBaseInfo? roleInfo)
+    {
+        var aggregate = new MissionUpdateResult();
+        foreach (var qp in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
+        {
+            var qDef = FindQuestDef(qp.QuestId, catalog);
+            if (qDef == null) continue;
+
+            var ops = new List<ObjectiveValueOp>();
+            foreach (var obj in qDef.Objectives)
+            {
+                if (obj.Condition == null) continue;
+                string condId = obj.Condition.ConditionId;
+                qp.Objectives.TryGetValue(condId, out var existing);
+                if (existing is { IsComplete: true }) continue;
+
+                int? nextVal = EvaluateItemConditionValue(obj.Condition, inventory, qDef, condId);
+                if (nextVal is not int v) continue;
+
+                int prevVal = existing?.Values.GetValueOrDefault(condId) ?? 0;
+                int required = GetRequiredObjectiveTargetCount(qDef, condId);
+                bool prevComplete = existing?.IsComplete ?? false;
+                bool nextComplete = v >= required;
+                if (v == prevVal && nextComplete == prevComplete) continue;
+
+                ops.Add(new ObjectiveValueOp { ConditionId = condId, Value = v, IsAdd = false });
+            }
+
+            if (ops.Count == 0) continue;
+            var res = ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo);
+            aggregate.AbsorbChild(res);
+        }
+        return aggregate;
+    }
+
+    private static int? EvaluateItemConditionValue(
+        ConditionDefinition cond,
+        InventoryManager inventory,
+        QuestDefinition qDef,
+        string rootCondId)
+    {
+        if (cond.Type == "CombineCondition" && cond.SubConditions.Count > 0)
+        {
+            foreach (var sub in cond.SubConditions)
+            {
+                int? subVal = EvaluateItemConditionValue(sub, inventory, qDef, rootCondId);
+                if (subVal != null) return subVal;
+            }
+            return null;
+        }
+
+        if (string.IsNullOrEmpty(cond.ItemId))
+            return null;
+
+        long count = cond.Type switch
+        {
+            "PlayerHasItem" => inventory.GetTotalCount(cond.ItemId),
+            "PlayerHasItemInItemBag" => inventory.GetBagCount(cond.ItemId),
+            "DepotHasItem" => inventory.GetDepotCount(cond.ItemId),
+            _ => -1
+        };
+        if (count < 0) return null;
+
+        int target = cond.TargetInt ?? 1;
+        bool met = CheckItemCompare(count, target, cond.CompareOp ?? 0);
+        int capped = (int)Math.Min(count, int.MaxValue);
+        if (!met) return capped;
+
+        int required = GetRequiredObjectiveTargetCount(qDef, rootCondId);
+        return Math.Max(capped, required);
+    }
+
+    private static bool CheckItemCompare(long actual, int target, int compareOp) => compareOp switch
+    {
+        1 => actual != target,
+        2 => actual > target,
+        4 => actual < target,
+        5 => actual <= target,
+        _ => actual >= target
+    };
+}

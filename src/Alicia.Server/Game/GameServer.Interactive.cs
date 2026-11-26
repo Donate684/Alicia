@@ -38,7 +38,9 @@ public sealed partial class GameServer
         sceneData?.InteractivesById.TryGetValue(req.Id, out inter);
         string tpl = inter?.EntityDataIdKey ?? string.Empty;
         string tplLower = tpl.ToLowerInvariant();
-        bool isChest = tplLower.Contains("trchest") || tplLower.Contains("focus_chest");
+        bool isChest = tplLower.Contains("trchest")
+            || tplLower.Contains("focus_chest")
+            || tplLower.Contains("collection_essential");
         bool isCampfire = tplLower.Contains("campfire");
 
         OnLog?.Invoke("INFO", "Interactive", $"Triggered id={req.Id} ({tpl}), event='{req.EventName}' in '{scene}'.");
@@ -46,6 +48,15 @@ public sealed partial class GameServer
         if (isChest)
         {
             await HandleChestOpenAsync(stream, head, interest, scene, inter, req, ct);
+            return;
+        }
+
+        string? doodadId = ResolveDoodadId(inter, req.Properties);
+        if (!string.IsNullOrEmpty(doodadId) &&
+            (tplLower.Contains("doodad") || string.Equals(req.EventName, "pick", StringComparison.OrdinalIgnoreCase) || string.Equals(req.EventName, "break", StringComparison.OrdinalIgnoreCase)))
+        {
+            await CollectDoodadNodeAsync(stream, interest, scene, req.Id, doodadId, isBreak: tplLower.Contains("break"), ct);
+            await SendPacketAsync(stream, CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger(), ct);
             return;
         }
 
@@ -96,6 +107,7 @@ public sealed partial class GameServer
             ["is_collected"] = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] }
         };
         interest.UpdateInteractiveProperties(req.Id, props);
+        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
 
         await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, Interlocked.Increment(ref _serverNotifySeqId), new ScSceneUpdateInteractiveProperty
         {
@@ -135,19 +147,24 @@ public sealed partial class GameServer
 
             var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
             var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
+            var modBagGrids = new List<ScdItemGrid>();
             foreach (var b in rewardDef.ItemBundles)
-                interest.Inventory.GrantItem(b.Id, b.Count, _tables, modStackables, addedInsts);
+                interest.Inventory.GrantToBagOrDepot(b.Id, b.Count, _tables, modStackables, addedInsts, modBagGrids);
 
-            if (modStackables.Count > 0 || addedInsts.Count > 0)
+            if (modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0)
             {
                 await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
-                    InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true), ct);
+                    InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids), ct);
                 PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
             }
+
+            await SendPacketAsync(stream, CmdId.ScRewardToSceneEnd, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScRewardToSceneEnd(), ct);
         }
 
         await SendPacketAsync(stream, CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger(), ct);
         await ProcessInteractivePropertyChangedAsync(stream, interest, scene, req.Id, props, ct);
+        await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
     private async Task HandleUpdateInteractivePropertyAsync(
@@ -219,5 +236,210 @@ public sealed partial class GameServer
             InZone = req.InZone,
             Id = req.Id
         }, ct);
+    }
+
+    private async Task HandleInteractSpInteractiveAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        using var ms = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneInteractSpInteractive>(ms);
+        string scene = interest.CurrentScene;
+        var sceneData = _levelData.GetScene(scene);
+
+        LvInteractive? inter = null;
+        sceneData?.InteractivesById.TryGetValue(req.ObjId, out inter);
+        string? doodadId = ResolveDoodadId(inter, null);
+
+        OnLog?.Invoke("INFO", "Interactive",
+            $"SpInteractive objId={req.ObjId}, opType={req.OpType}, doodad='{doodadId ?? "<none>"}' in '{scene}'.");
+
+        if (string.IsNullOrEmpty(doodadId))
+        {
+            await SendErrorCodeAsync(stream, ErrCode.ErrSceneSpInteractiveOpErr, $"doodad not found for obj {req.ObjId}", ct);
+            return;
+        }
+
+        bool isBreak = req.OpType == (int)SpInteractiveOpType.DoodadCommonBreak;
+        if (isBreak && req.DoodadCommonBreak is { NewHpRatio: > 0 })
+        {
+            // Partial hit before node breaks — wait for break ratio <= 0
+            return;
+        }
+
+        await CollectDoodadNodeAsync(stream, interest, scene, req.ObjId, doodadId, isBreak, ct);
+    }
+
+    private async Task HandleInteractTreeAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        using var ms = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneInteractTree>(ms);
+        OnLog?.Invoke("INFO", "Interactive", $"InteractTree type='{req.TreeTypeId}', isBreaked={req.IsBreaked} in '{interest.CurrentScene}'.");
+
+        if (req.IsBreaked && !string.IsNullOrEmpty(req.TreeTypeId))
+        {
+            var bundles = _tables.ResolveDoodadBundles(req.TreeTypeId);
+            if (bundles.Count == 0 && _tables.Rewards.TryGetValue($"reward_{req.TreeTypeId}", out var r))
+                bundles = r.ItemBundles;
+            await GrantWorldDropsAsync(stream, interest, req.TreeTypeId, bundles, ct);
+        }
+    }
+
+    private async Task HandleSubmitItemAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        using var ms = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneSubmitItem>(ms);
+        var required = req.SubmitItemList
+            .Where(s => !string.IsNullOrEmpty(s.ItemId) && s.Count > 0)
+            .Select(s => (s.ItemId, s.Count))
+            .ToList();
+
+        bool ok = interest.Inventory.ValidateAcrossBagAndDepots(required);
+        if (ok && required.Count > 0)
+        {
+            var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+            var modBagGrids = new List<ScdItemGrid>();
+            var delBagGrids = new List<int>();
+            interest.Inventory.ConsumeAcrossBagAndDepots(required, modStackables, modBagGrids, delBagGrids);
+
+            await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
+                InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
+            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        }
+
+        OnLog?.Invoke("INFO", "Interactive",
+            $"SubmitItem submitId='{req.SubmitId}', src={req.SourceType}, objId={req.Interactive?.ObjId ?? 0}, quest='{req.Mission?.QuestId ?? ""}', items={required.Count}, ok={ok}.");
+
+        await SendPacketAsync(stream, CmdId.ScSceneSubmitItem, head.UpSeqId, new ScSceneSubmitItem
+        {
+            SubmitId = req.SubmitId,
+            Ret = ok
+        }, ct);
+
+        if (ok)
+        {
+            if (req.SourceType == 2 && req.Interactive is { ObjId: > 0 } ip)
+            {
+                var scene = _levelData.GetScene(interest.CurrentScene);
+                Data.LvInteractive? inter = null;
+                scene?.InteractivesById.TryGetValue(ip.ObjId, out inter);
+
+                bool isRepairable = (inter != null &&
+                                     (string.Equals(inter.EntityDataIdKey, "int_fixable_battary", StringComparison.OrdinalIgnoreCase) ||
+                                      inter.Properties.Any(p => string.Equals(p.Key, "submit_id", StringComparison.OrdinalIgnoreCase)))) ||
+                                    (interest.GetInteractiveProperties(ip.ObjId)?.ContainsKey("is_broken") == true);
+
+                if (isRepairable)
+                {
+                    var delta = new Dictionary<string, DynamicParameter>
+                    {
+                        ["is_broken"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] }
+                    };
+                    var merged = interest.UpdateInteractiveProperties(ip.ObjId, delta);
+                    PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+
+                    await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, Interlocked.Increment(ref _serverNotifySeqId),
+                        new ScSceneUpdateInteractiveProperty
+                        {
+                            SceneName = interest.CurrentScene,
+                            Id = ip.ObjId,
+                            Properties = new Dictionary<string, DynamicParameter>(merged),
+                            ClientOperate = false
+                        }, ct);
+
+                    await ProcessInteractivePropertyChangedAsync(stream, interest, interest.CurrentScene, ip.ObjId, delta, ct);
+                }
+            }
+
+            await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
+        }
+    }
+
+    private async Task CollectDoodadNodeAsync(
+        NetworkStream stream,
+        SceneInterestManager interest,
+        string scene,
+        ulong objId,
+        string doodadId,
+        bool isBreak,
+        CancellationToken ct)
+    {
+        var bundles = _tables.ResolveDoodadBundles(doodadId);
+        await GrantWorldDropsAsync(stream, interest, doodadId, bundles, ct);
+
+        interest.MarkEntityKilled(objId);
+        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+
+        await SendPacketAsync(stream, CmdId.ScSceneDestroyEntity, Interlocked.Increment(ref _serverNotifySeqId), new ScSceneDestroyEntity
+        {
+            SceneName = scene,
+            Id = objId,
+            Reason = isBreak ? 1 : 0
+        }, ct);
+    }
+
+    private async Task GrantWorldDropsAsync(
+        NetworkStream stream,
+        SceneInterestManager interest,
+        string sourceTemplateId,
+        List<RewardBundle> bundles,
+        CancellationToken ct)
+    {
+        if (bundles.Count == 0)
+            return;
+
+        await SendPacketAsync(stream, CmdId.ScRewardToSceneBegin, Interlocked.Increment(ref _serverNotifySeqId), new ScRewardToSceneBegin
+        {
+            RewardSourceType = 2,
+            SourceTemplateId = sourceTemplateId
+        }, ct);
+
+        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+        var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
+        var modBagGrids = new List<ScdItemGrid>();
+        foreach (var b in bundles)
+            interest.Inventory.GrantToBagOrDepot(b.Id, b.Count, _tables, modStackables, addedInsts, modBagGrids);
+
+        if (modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0)
+        {
+            await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
+                InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids), ct);
+            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        }
+
+        await SendPacketAsync(stream, CmdId.ScRewardToSceneEnd, Interlocked.Increment(ref _serverNotifySeqId),
+            new ScRewardToSceneEnd(), ct);
+
+        await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
+    }
+
+    private string? ResolveDoodadId(LvInteractive? inter, Dictionary<string, DynamicParameter>? extraProps)
+    {
+        if (extraProps != null && extraProps.TryGetValue("doodad_id", out var p))
+        {
+            string? val = p.ValueStringList.FirstOrDefault();
+            if (!string.IsNullOrEmpty(val)) return val;
+        }
+        if (inter != null)
+        {
+            var prop = inter.Properties.FirstOrDefault(x => string.Equals(x.Key, "doodad_id", StringComparison.OrdinalIgnoreCase));
+            string? v = prop?.Value?.ValueArray.FirstOrDefault()?.ValueString;
+            if (!string.IsNullOrEmpty(v)) return v;
+            if (_tables.Doodads.ContainsKey(inter.EntityDataIdKey)) return inter.EntityDataIdKey;
+        }
+        return null;
     }
 }

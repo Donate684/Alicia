@@ -118,11 +118,19 @@ public sealed partial class GameServer : IDisposable
                 var head = Serializer.Deserialize<CsHead>(headMs);
 
                 int cmdId = head.MsgId;
-                var cmdEnum = Enum.IsDefined(typeof(CmdId), cmdId) ? ((CmdId)cmdId).ToString() : $"Cmd_{cmdId}";
+                string cmdEnum = CmdIdHelper.ResolveName("IN", cmdId);
                 string hexSnippet = BitConverter.ToString(bodyBuf, 0, Math.Min(bodyBuf.Length, 16)).Replace("-", " ");
+                string detail = PacketDebugFormatter.FormatIncoming(cmdId, bodyBuf);
 
-                SniffPacket("IN", cmdId, cmdEnum, head.UpSeqId, bodyLen, hexSnippet, $"Received from {endpoint}");
-                await DispatchCommandAsync(stream, cmdId, bodyBuf, head, endpoint, interest, ct);
+                SniffPacket("IN", cmdId, cmdEnum, head.UpSeqId, bodyLen, hexSnippet, $"Received from {endpoint}", detail);
+                try
+                {
+                    await DispatchCommandAsync(stream, cmdId, bodyBuf, head, endpoint, interest, ct);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException && ex is not IOException)
+                {
+                    OnLog?.Invoke("ERROR", "Dispatch", $"Handler failed for {cmdEnum} (ID={cmdId}, Seq={head.UpSeqId}): {ex.Message}");
+                }
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -154,12 +162,13 @@ public sealed partial class GameServer : IDisposable
 
         int bodyLen = frame.Length - 3;
         string hexSnippet = BitConverter.ToString(frame, 3, Math.Min(frame.Length - 3, 16)).Replace("-", " ");
-        SniffPacket("OUT", (int)cmdId, cmdId.ToString(), seqId, bodyLen, hexSnippet, $"Payload: {typeof(T).Name}");
+        string detail = PacketDebugFormatter.FormatOutgoing((int)cmdId, payload);
+        SniffPacket("OUT", (int)cmdId, CmdIdHelper.ResolveName("OUT", (int)cmdId), seqId, bodyLen, hexSnippet, $"Payload: {typeof(T).Name}", detail);
     }
 
-    private void SniffPacket(string dir, int cmdId, string cmdName, ulong seqId, int len, string hex, string summary)
+    private void SniffPacket(string dir, int cmdId, string cmdName, ulong seqId, int len, string hex, string summary, string detail = "")
     {
-        OnPacketSniffed?.Invoke(new PacketSniffItem(DateTime.Now, dir, cmdId, cmdName, seqId, len, hex, summary));
+        OnPacketSniffed?.Invoke(new PacketSniffItem(DateTime.Now, dir, cmdId, cmdName, seqId, len, hex, summary, detail));
     }
 
     /// <summary>Returns the UID of the first active session, or first available UID on disk.</summary>

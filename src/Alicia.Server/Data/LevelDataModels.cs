@@ -184,4 +184,35 @@ public sealed class SceneData
         }
         return null;
     }
+
+    /// <summary>
+    /// Finds defaultHide scriptless interactives (belongLevelScriptId == 0) whose 'reward_quest_*'
+    /// reward key grants any item required by an active quest in this scene.
+    /// </summary>
+    public List<ulong> FindHiddenQuestRewardInteractives(
+        IEnumerable<string> requiredItemIds,
+        IReadOnlyDictionary<string, RewardDef> rewards)
+    {
+        var itemSet = new HashSet<string>(requiredItemIds, StringComparer.OrdinalIgnoreCase);
+        if (itemSet.Count == 0) return [];
+
+        var matched = new List<ulong>();
+        foreach (var inter in Interactives)
+        {
+            if (!inter.DefaultHide || inter.BelongLevelScriptId != 0)
+                continue;
+
+            string? key = inter.Properties
+                .FirstOrDefault(p => p.Key == "key")
+                ?.Value?.ValueArray.FirstOrDefault()?.ValueString;
+            if (string.IsNullOrEmpty(key) ||
+                !key.StartsWith("reward_quest_", StringComparison.OrdinalIgnoreCase) ||
+                !rewards.TryGetValue(key, out var reward))
+                continue;
+
+            if (reward.ItemBundles.Any(b => itemSet.Contains(b.Id)))
+                matched.Add(inter.LevelLogicId);
+        }
+        return matched;
+    }
 }

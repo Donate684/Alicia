@@ -1,0 +1,159 @@
+using System.Net;
+using System.Net.Sockets;
+using Alicia.Core.Network;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Game;
+using ProtoBuf;
+using Xunit;
+
+namespace Alicia.Tests;
+
+public sealed class TcpProtocolIntegrationTests : IDisposable
+{
+    private readonly string _testUid = $"alicia_test_{Guid.NewGuid():N}"[..20];
+    private readonly GameServer _server = new();
+    private TcpClient? _client;
+    private NetworkStream? _stream;
+
+    public void Dispose()
+    {
+        _stream?.Dispose();
+        _client?.Dispose();
+        _server.Stop();
+        _server.Dispose();
+
+        string saveDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "Alicia", "saves", _testUid);
+        try
+        {
+            if (Directory.Exists(saveDir))
+                Directory.Delete(saveDir, recursive: true);
+        }
+        catch { }
+    }
+
+    [Fact]
+    public async Task Login_SceneLoad_MergeMsg_And_FactoryHsFb_WireRoundtrip()
+    {
+        int port = GetFreeTcpPort();
+        _server.Start(port);
+
+        _client = new TcpClient();
+        await _client.ConnectAsync(IPAddress.Loopback, port);
+        _stream = _client.GetStream();
+
+        // 1. CsLogin -> expect ScLogin (matching UpSeqId=1) + ScEnterSceneNotify
+        await SendFrameAsync(_stream, CmdId.CsLogin, seqId: 1, new CsLogin
+        {
+            Uid = _testUid,
+            Token = "test_token",
+            ClientVersion = "0.1.4"
+        });
+
+        var loginFrames = await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
+        var scLoginFrame = Assert.Single(loginFrames, f => f.Head.MsgId == (int)CmdId.ScLogin);
+        Assert.Equal(1UL, scLoginFrame.Head.UpSeqId);
+        Assert.Contains(loginFrames, f => f.Head.MsgId == (int)CmdId.ScSyncAllRoleScene);
+        Assert.Contains(loginFrames, f => f.Head.MsgId == (int)CmdId.ScSyncAllMail);
+        Assert.Contains(loginFrames, f => f.Head.MsgId == (int)CmdId.ScEnterSceneNotify);
+
+        // 2. CsSceneLoadFinish -> expect ScObjectEnterView + ScSyncAttr + ScCharSyncStatus + ScSelfSceneInfo(UpSeqId=2)
+        await SendFrameAsync(_stream, CmdId.CsSceneLoadFinish, seqId: 2, new CsSceneLoadFinish());
+        var loadFrames = await ReadFramesUntilAsync(_stream, CmdId.ScSelfSceneInfo, TimeSpan.FromSeconds(5));
+        var selfInfoFrame = Assert.Single(loadFrames, f => f.Head.MsgId == (int)CmdId.ScSelfSceneInfo);
+        Assert.Equal(2UL, selfInfoFrame.Head.UpSeqId);
+        var selfInfo = Deserialize<ScSelfSceneInfo>(selfInfoFrame.Body);
+        Assert.NotNull(selfInfo.Detail);
+        Assert.NotEmpty(selfInfo.Detail!.CharList);
+        Assert.NotNull(selfInfo.Empty);
+
+        // 3. CsMergeMsg wrapping CsPing(UpSeqId=10) + CsFlushSync(UpSeqId=11)
+        byte[] sub1 = FrameCodec.Encode(CmdId.CsPing, 10, new CsPing { ClientTime = 12345 });
+        byte[] sub2 = FrameCodec.Encode(CmdId.CsFlushSync, 11, new CsFlushSync());
+        byte[] mergedBytes = [.. sub1, .. sub2];
+        await SendFrameAsync(_stream, CmdId.CsMergeMsg, seqId: 12, new CsMergeMsg { Msg = mergedBytes });
+
+        var mergeFrames = await ReadFramesUntilAsync(_stream, CmdId.ScFlushSync, TimeSpan.FromSeconds(3));
+        Assert.Contains(mergeFrames, f => f.Head.MsgId == (int)CmdId.ScPing && f.Head.UpSeqId == 10);
+        Assert.Contains(mergeFrames, f => f.Head.MsgId == (int)CmdId.ScFlushSync && f.Head.UpSeqId == 11);
+
+        // 4. CsFactoryHsFb -> must reply ScFactoryHs (CmdId 221) with matching UpSeqId=13
+        await SendFrameAsync(_stream, CmdId.CsFactoryHsFb, seqId: 13, new CsFactoryHsFb
+        {
+            Name = "hub_factory",
+            Undo = false,
+            NodeIdList = [1]
+        });
+        var hsFrames = await ReadFramesUntilAsync(_stream, CmdId.ScFactoryHs, TimeSpan.FromSeconds(3));
+        var hsFrame = Assert.Single(hsFrames, f => f.Head.MsgId == (int)CmdId.ScFactoryHs);
+        Assert.Equal(13UL, hsFrame.Head.UpSeqId);
+
+        // 5. CsItemBagBagToFactoryDepot -> ScItemBagSyncModify must carry matching UpSeqId=14
+        await SendFrameAsync(_stream, CmdId.CsItemBagBagToFactoryDepot, seqId: 14, new CsItemBagBagToFactoryDepot
+        {
+            GridList = [0]
+        });
+        var depotFrames = await ReadFramesUntilAsync(_stream, CmdId.ScItemBagBagToFactoryDepot, TimeSpan.FromSeconds(3));
+        var modFrame = Assert.Single(depotFrames, f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
+        Assert.Equal(14UL, modFrame.Head.UpSeqId);
+
+        // 6. Verify live debug snapshot reflects connected session
+        string debugJson = _server.GetDebugStateJson();
+        Assert.Contains(_testUid, debugJson);
+        Assert.Contains("map01_dg003", debugJson);
+    }
+
+    private static int GetFreeTcpPort()
+    {
+        using var l = new TcpListener(IPAddress.Loopback, 0);
+        l.Start();
+        return ((IPEndPoint)l.LocalEndpoint).Port;
+    }
+
+    private static async Task SendFrameAsync<T>(NetworkStream stream, CmdId cmdId, ulong seqId, T payload) where T : class
+    {
+        byte[] frame = FrameCodec.Encode(cmdId, seqId, payload);
+        await stream.WriteAsync(frame);
+        await stream.FlushAsync();
+    }
+
+    private static async Task<List<(CsHead Head, byte[] Body)>> ReadFramesUntilAsync(
+        NetworkStream stream,
+        CmdId targetCmd,
+        TimeSpan timeout)
+    {
+        var frames = new List<(CsHead Head, byte[] Body)>();
+        using var cts = new CancellationTokenSource(timeout);
+        byte[] lenBuf = new byte[3];
+
+        while (!cts.IsCancellationRequested)
+        {
+            await stream.ReadExactlyAsync(lenBuf, 0, 3, cts.Token);
+            int headLen = lenBuf[0];
+            int bodyLen = lenBuf[1] | (lenBuf[2] << 8);
+
+            byte[] headBuf = new byte[headLen];
+            await stream.ReadExactlyAsync(headBuf, 0, headLen, cts.Token);
+
+            byte[] bodyBuf = new byte[bodyLen];
+            if (bodyLen > 0)
+                await stream.ReadExactlyAsync(bodyBuf, 0, bodyLen, cts.Token);
+
+            using var ms = new MemoryStream(headBuf);
+            var head = Serializer.Deserialize<CsHead>(ms);
+            frames.Add((head, bodyBuf));
+
+            if (head.MsgId == (int)targetCmd)
+                return frames;
+        }
+
+        throw new TimeoutException($"Timed out waiting for {targetCmd}");
+    }
+
+    private static T Deserialize<T>(byte[] body)
+    {
+        using var ms = new MemoryStream(body);
+        return Serializer.Deserialize<T>(ms);
+    }
+}

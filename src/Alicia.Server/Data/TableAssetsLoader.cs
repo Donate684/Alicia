@@ -18,9 +18,15 @@ public sealed class TableAssetsLoader
     public Dictionary<string, WeaponBreakthroughDef> WeaponBreakthroughs { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, EquipDef> Equips { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ItemDef> Items { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, ItemUseDef> ItemUses { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, long> CharExpItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, RewardDef> Rewards { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, DoodadDef> Doodads { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, ManualCraftFormulaDef> ManualCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, WorkshopCraftFormulaDef> WorkshopCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, ProcessorCraftFormulaDef> ProcessorCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ulong> SceneIds { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, MapMarkInsDef> MapMarks { get; } = new(StringComparer.OrdinalIgnoreCase);
     public FactoryConstDef FactoryConst { get; private set; } = new();
     public Dictionary<string, FactoryMapRegionDef> FactoryMapRegions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public FacRecyclerConstDef FacRecyclerConst { get; private set; } = new();
@@ -49,6 +55,9 @@ public sealed class TableAssetsLoader
         LoadEquips(Path.Combine(tablesDir, "Equip.json"), options, log);
         LoadItems(Path.Combine(tablesDir, "Item.json"), options, log);
         LoadDirect(Path.Combine(tablesDir, "RewardTable.json"), Rewards, options, log);
+        LoadDoodads(Path.Combine(tablesDir, "Doodad.json"), options, log);
+        LoadFactoryTable(Path.Combine(tablesDir, "FactoryTable.json"), options, log);
+        LoadDirect(Path.Combine(tablesDir, "MapMarkInsTable.json"), MapMarks, options, log);
         LoadSceneIds(Path.Combine(tablesDir, "StrIdNumTable.json"), log);
         FactoryConst = LoadSingleton<FactoryConstDef>(Path.Combine(tablesDir, "FactoryConst.json"), options, log) ?? new FactoryConstDef();
         LoadDirect(Path.Combine(tablesDir, "FactoryMapTable.json"), FactoryMapRegions, options, log);
@@ -231,11 +240,79 @@ public sealed class TableAssetsLoader
                 foreach (var (k, v) in w.ItemTable) Items[k] = v;
             if (w.ExpItemDataMap != null)
                 foreach (var (k, v) in w.ExpItemDataMap) CharExpItems[k] = v.ExpGain;
+            if (w.UseItem != null)
+                foreach (var (k, v) in w.UseItem) ItemUses[k] = v;
         }
         catch (Exception ex)
         {
             log?.Invoke("WARN", "Assets", $"Failed to load 'Item.json': {ex.Message}");
         }
+    }
+
+    private void LoadDoodads(string path, JsonSerializerOptions options, Action<string, string, string>? log)
+    {
+        if (!File.Exists(path)) return;
+        try
+        {
+            var w = JsonSerializer.Deserialize<DoodadTableWrapper>(File.ReadAllText(path), options);
+            if (w?.GeneralTable != null)
+                foreach (var (k, v) in w.GeneralTable) Doodads[k] = v;
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to load 'Doodad.json': {ex.Message}");
+        }
+    }
+
+    private void LoadFactoryTable(string path, JsonSerializerOptions options, Action<string, string, string>? log)
+    {
+        if (!File.Exists(path)) return;
+        try
+        {
+            var w = JsonSerializer.Deserialize<FactoryTableWrapper>(File.ReadAllText(path), options);
+            if (w == null) return;
+            if (w.ManualCraftData != null)
+                foreach (var (k, v) in w.ManualCraftData) ManualCrafts[k] = v;
+            if (w.WorkshopCraftData != null)
+                foreach (var (k, v) in w.WorkshopCraftData) WorkshopCrafts[k] = v;
+            if (w.ProcessorCraftData != null)
+                foreach (var (k, v) in w.ProcessorCraftData) ProcessorCrafts[k] = v;
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to load 'FactoryTable.json': {ex.Message}");
+        }
+    }
+
+    /// <summary>Resolves item drops for a doodad_id (e.g. picks_moss_1 -> reward_doodad_moss_1 -> 3x item_plant_moss_1).</summary>
+    public List<RewardBundle> ResolveDoodadBundles(string doodadId)
+    {
+        if (string.IsNullOrWhiteSpace(doodadId)) return [];
+        string suffix = doodadId.StartsWith("picks_", StringComparison.OrdinalIgnoreCase)
+            ? doodadId["picks_".Length..]
+            : doodadId;
+
+        string[] candidates =
+        [
+            $"reward_doodad_{suffix}",
+            $"reward_doodad_{suffix.Replace("_cluster_1", "", StringComparison.OrdinalIgnoreCase)}",
+            $"reward_doodad_{suffix.Replace("tundra_", "", StringComparison.OrdinalIgnoreCase)}"
+        ];
+
+        foreach (string c in candidates)
+        {
+            if (Rewards.TryGetValue(c, out var r) && r.ItemBundles.Count > 0)
+                return r.ItemBundles;
+        }
+
+        string? directItem = suffix switch
+        {
+            _ when Items.ContainsKey($"item_plant_{suffix}") => $"item_plant_{suffix}",
+            _ when Items.ContainsKey($"item_{suffix}") => $"item_{suffix}",
+            _ when suffix.StartsWith("trash_", StringComparison.OrdinalIgnoreCase) && Items.ContainsKey("item_trash_tundra_1") => "item_trash_tundra_1",
+            _ => null
+        };
+        return directItem != null ? [new RewardBundle { Id = directItem, Count = 1 }] : [];
     }
 
     private void LoadSceneIds(string path, Action<string, string, string>? log)

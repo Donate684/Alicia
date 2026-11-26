@@ -181,3 +181,9 @@ public class ScCompleteGuideGroupKeyStep
 {
     [ProtoMember(1)] public string GuideGroupId { get; set; } = string.Empty;
 }
+
+[ProtoContract]
+public class ScAcceptGuideGroup
+{
+    [ProtoMember(1)] public string GuideGroupId { get; set; } = string.Empty;
+}

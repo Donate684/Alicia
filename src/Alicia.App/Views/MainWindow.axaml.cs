@@ -62,7 +62,8 @@ public partial class MainWindow : Window
         var item = (sender as MenuItem)?.DataContext as PacketSniffViewModel ?? (PacketDataGrid.SelectedItem as PacketSniffViewModel);
         if (item != null)
         {
-            await ClipboardHelper.CopyTextAsync($"[{item.Time}] {item.Dir} | Cmd: {item.CmdName} ({item.CmdId}) | Seq: {item.SeqId} | Size: {item.Size}B\nHex: {item.Hex}\nSummary: {item.Summary}");
+            string extra = string.IsNullOrEmpty(item.Detail) ? string.Empty : $"\nDetail: {item.Detail}";
+            await ClipboardHelper.CopyTextAsync($"[{item.Time}] {item.Dir} | Cmd: {item.CmdName} ({item.CmdId}) | Seq: {item.SeqId} | Size: {item.Size}B\nHex: {item.Hex}\nSummary: {item.Summary}{extra}");
         }
     }
 

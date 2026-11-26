@@ -82,9 +82,13 @@ public sealed partial class SceneInterestManager
         foreach (ulong revId in world.RevealedEntities)
             _revealedHiddenEntities.Add(revId);
 
+        LoadSavedInteractiveProperties(world);
+
         Inventory.LoadFromSave(inv, tables);
         Wallet = wallet ?? new WalletSaveState();
         Bitsets.LoadFromSave(bitsets ?? new BitsetSaveState());
+        if (CurrentSceneId > 0)
+            Bitsets.Set((int)Alicia.Core.Network.BitsetType.LevelHaveBeen, [(uint)CurrentSceneId]);
         Mail.LoadFromSave(mail ?? new MailSaveState());
 
         EnsureCharProfilesAndTeams(tables);
@@ -115,7 +119,8 @@ public sealed partial class SceneInterestManager
         CheckpointZ = CheckpointPos.Z,
         CurrTeamIndex = CurrTeamIndex,
         Teams = [.. Teams],
-        CharProfiles = new Dictionary<string, SavedCharProfile>(CharProfiles, StringComparer.OrdinalIgnoreCase)
+        CharProfiles = new Dictionary<string, SavedCharProfile>(CharProfiles, StringComparer.OrdinalIgnoreCase),
+        InteractivePropertiesByScene = ExportInteractivePropertiesByScene()
     };
 
     public InventorySaveState ExportInventorySave() => Inventory.ExportSave();
@@ -244,6 +249,84 @@ public sealed partial class SceneInterestManager
     {
         int idx = (int)objId - 1;
         return idx >= 0 && idx < OwnedChars.Count ? OwnedChars[idx] : null;
+    }
+
+    private void LoadSavedInteractiveProperties(WorldSaveState world)
+    {
+        _savedInteractivePropsByScene.Clear();
+        _interactiveProps.Clear();
+        foreach (var (scene, entityMap) in world.InteractivePropertiesByScene)
+        {
+            var sceneDict = new Dictionary<ulong, Dictionary<string, DynamicParameter>>();
+            foreach (var (eid, propMap) in entityMap)
+            {
+                if (propMap.Count == 0) continue;
+                sceneDict[eid] = propMap.ToDictionary(kv => kv.Key, kv => kv.Value.ToDynamic(), StringComparer.Ordinal);
+            }
+            if (sceneDict.Count > 0)
+                _savedInteractivePropsByScene[scene] = sceneDict;
+        }
+        RestoreInteractivePropsForScene(CurrentScene);
+    }
+
+    private void SyncCurrentInteractivePropsToSaved()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentScene) || _interactiveProps.Count == 0)
+            return;
+
+        if (!_savedInteractivePropsByScene.TryGetValue(CurrentScene, out var sceneDict))
+        {
+            sceneDict = [];
+            _savedInteractivePropsByScene[CurrentScene] = sceneDict;
+        }
+
+        foreach (var (eid, props) in _interactiveProps)
+        {
+            if (props.Count == 0) continue;
+            sceneDict[eid] = props.ToDictionary(kv => kv.Key, kv => SavedDynamicParam.FromDynamic(kv.Value).ToDynamic(), StringComparer.Ordinal);
+        }
+    }
+
+    private void RestoreInteractivePropsForScene(string sceneName)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName) || !_savedInteractivePropsByScene.TryGetValue(sceneName, out var sceneDict))
+            return;
+
+        foreach (var (eid, props) in sceneDict)
+            _interactiveProps[eid] = props.ToDictionary(kv => kv.Key, kv => SavedDynamicParam.FromDynamic(kv.Value).ToDynamic(), StringComparer.Ordinal);
+    }
+
+    private void MergeDefaultInteractiveProperties(LvInteractive item)
+    {
+        if (!_interactiveProps.TryGetValue(item.LevelLogicId, out var dict))
+        {
+            dict = [];
+            _interactiveProps[item.LevelLogicId] = dict;
+        }
+
+        foreach (var (k, v) in LevelScriptManager.ConvertProperties(item.Properties))
+            dict.TryAdd(k, v);
+
+        if (string.Equals(item.EntityDataIdKey, "int_fixable_battary", StringComparison.OrdinalIgnoreCase))
+            dict.TryAdd("is_broken", new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] });
+    }
+
+    private Dictionary<string, Dictionary<ulong, Dictionary<string, SavedDynamicParam>>> ExportInteractivePropertiesByScene()
+    {
+        SyncCurrentInteractivePropsToSaved();
+        var result = new Dictionary<string, Dictionary<ulong, Dictionary<string, SavedDynamicParam>>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (scene, entityMap) in _savedInteractivePropsByScene)
+        {
+            var exportedEntities = new Dictionary<ulong, Dictionary<string, SavedDynamicParam>>();
+            foreach (var (eid, propMap) in entityMap)
+            {
+                if (propMap.Count == 0) continue;
+                exportedEntities[eid] = propMap.ToDictionary(kv => kv.Key, kv => SavedDynamicParam.FromDynamic(kv.Value), StringComparer.Ordinal);
+            }
+            if (exportedEntities.Count > 0)
+                result[scene] = exportedEntities;
+        }
+        return result;
     }
 
     public double GetCharMaxHp(ulong objId, TableAssetsLoader tables)

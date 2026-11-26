@@ -306,7 +306,22 @@
                     <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,6">
                         <TextBlock Grid.Column="0" Text="Live Server Console" FontSize="15" FontWeight="Bold"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                            <Button Classes="IconButton" Command="{Binding CopyAllLogsCommand}" ToolTip.Tip="Copy All Logs to Clipboard">
+                            <Button Classes="IconButton" Command="{Binding DumpStateCommand}" ToolTip.Tip="Dump live session state to %APPDATA%\Alicia\logs\state_dump.json">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="DatabaseExport" Width="14" Height="14"/>
+                                    <TextBlock Text="Dump State" FontSize="11"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="AccentButton" Command="{Binding CopyBugReportCommand}" ToolTip.Tip="Dump state + Copy Console, Packets, StateDump &amp; Client Player.log tail">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="ClipboardTextMultiple" Width="14" Height="14"/>
+                                    <TextBlock Text="Copy Bug Report" FontSize="11"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="IconButton" Command="{Binding OpenLogsFolderCommand}" ToolTip.Tip="Open %APPDATA%\Alicia\logs folder">
+                                <material:MaterialIcon Kind="FolderOpen" Width="14" Height="14"/>
+                            </Button>
+                            <Button Classes="IconButton" Command="{Binding CopyAllLogsCommand}" ToolTip.Tip="Copy Console Logs only">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <material:MaterialIcon Kind="ContentCopy" Width="14" Height="14"/>
                                     <TextBlock Text="Copy All" FontSize="11"/>
@@ -380,7 +395,21 @@
                             <TextBlock Text="Live client/server Protobuf traffic analyzer on TCP port 1337" Foreground="{DynamicResource TextDim}" FontSize="10.5"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                            <Button Classes="IconButton" Command="{Binding CopyAllPacketsCommand}" ToolTip.Tip="Copy All Packets to Clipboard">
+                            <CheckBox IsChecked="{Binding HideNoisePackets, Mode=TwoWay}" Content="Hide Ping/Move"
+                                      FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <Button Classes="IconButton" Command="{Binding DumpStateCommand}" ToolTip.Tip="Dump live session state to state_dump.json">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="DatabaseExport" Width="14" Height="14"/>
+                                    <TextBlock Text="Dump State" FontSize="11"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="IconButton" Command="{Binding CopyBugReportCommand}" ToolTip.Tip="Dump state + Copy Console, Packets, StateDump &amp; Client Player.log tail">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="ClipboardTextMultiple" Width="14" Height="14"/>
+                                    <TextBlock Text="Copy Report" FontSize="11"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="IconButton" Command="{Binding CopyAllPacketsCommand}" ToolTip.Tip="Copy Visible Packets to Clipboard">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <material:MaterialIcon Kind="ContentCopy" Width="14" Height="14"/>
                                     <TextBlock Text="Copy All" FontSize="11"/>

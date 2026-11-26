@@ -17,6 +17,8 @@ public sealed class ConditionDefinition
     public string? GuideGroupId { get; init; }
     public string? TargetMissionId { get; init; }
     public string? TargetQuestId { get; init; }
+    public string? ItemId { get; init; }
+    public string? SubmitId { get; init; }
     public int? TargetId { get; init; }
     public List<int> TargetIds { get; init; } = [];
     public List<ConditionDefinition> SubConditions { get; init; } = [];
@@ -61,6 +63,7 @@ public sealed class QuestDefinition
     public string? EnterMissionAreaId { get; init; }
     public string? MissionAreaLevelId { get; init; }
     public string? LevelId { get; init; }
+    public string? RewardId { get; init; }
     public int OrderIndex { get; init; }
     public bool Optional { get; init; }
     public List<QuestObjectiveDef> Objectives { get; } = [];
@@ -217,6 +220,7 @@ public sealed class MissionConfigLoader
                             EnterMissionAreaId = GetStringOrNull(qEl, "EnterMissionAreaId"),
                             MissionAreaLevelId = GetStringOrNull(qEl, "MissionAreaLevelId"),
                             LevelId = GetStringOrNull(qEl, "LevelId"),
+                            RewardId = GetStringOrNull(qEl, "RewardId"),
                             OrderIndex = qEl.TryGetProperty("OrderIndex", out var oi) ? oi.GetInt32() : mDef.Quests.Count,
                             Optional = qEl.TryGetProperty("Optional", out var opt) && opt.GetBoolean()
                         };
@@ -336,6 +340,8 @@ public sealed class MissionConfigLoader
             GuideGroupId = GetStringOrNull(el, "GuideGroupId"),
             TargetMissionId = GetStringOrNull(el, "TargetMissionId"),
             TargetQuestId = GetStringOrNull(el, "TargetQuestId"),
+            ItemId = GetStringOrNull(el, "ItemId"),
+            SubmitId = GetStringOrNull(el, "SubmitId"),
             TargetId = el.TryGetProperty("TargetId", out var tid) && tid.ValueKind == JsonValueKind.Number ? tid.GetInt32() : null,
             TargetIds = list,
             SubConditions = subs

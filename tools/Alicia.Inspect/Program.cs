@@ -1,0 +1,80 @@
+using System.Globalization;
+
+namespace Alicia.Inspect;
+
+internal static class Program
+{
+    private static int Main(string[] args)
+    {
+        if (args.Length < 2)
+        {
+            PrintUsage();
+            return 1;
+        }
+
+        string cmd = args[0].ToLowerInvariant();
+        string target = args[1];
+
+        return cmd switch
+        {
+            "quest" => InspectQueries.QueryQuest(target),
+            "scene" => RunSceneQuery(target, args.Skip(2).ToArray()),
+            "proto" => InspectQueries.QueryProto(target),
+            "lua" => InspectQueries.QueryLua(target),
+            _ => PrintUsage()
+        };
+    }
+
+    private static int RunSceneQuery(string sceneName, string[] opts)
+    {
+        ulong? objId = null;
+        int? scriptId = null;
+        (float X, float Y, float Z, float Radius)? near = null;
+
+        for (int i = 0; i < opts.Length; i++)
+        {
+            if (opts[i] == "--id" && i + 1 < opts.Length && ulong.TryParse(opts[i + 1], out ulong id))
+            {
+                objId = id;
+                i++;
+            }
+            else if (opts[i] == "--script" && i + 1 < opts.Length && int.TryParse(opts[i + 1], out int sid))
+            {
+                scriptId = sid;
+                i++;
+            }
+            else if (opts[i] == "--near" && i + 3 < opts.Length &&
+                     float.TryParse(opts[i + 1], CultureInfo.InvariantCulture, out float x) &&
+                     float.TryParse(opts[i + 2], CultureInfo.InvariantCulture, out float y) &&
+                     float.TryParse(opts[i + 3], CultureInfo.InvariantCulture, out float z))
+            {
+                float r = 30.0f;
+                if (i + 4 < opts.Length && float.TryParse(opts[i + 4], CultureInfo.InvariantCulture, out float customR))
+                {
+                    r = customR;
+                    i += 4;
+                }
+                else
+                {
+                    i += 3;
+                }
+                near = (x, y, z, r);
+            }
+        }
+
+        return InspectQueries.QueryScene(sceneName, objId, scriptId, near);
+    }
+
+    private static int PrintUsage()
+    {
+        Console.WriteLine("Alicia.Inspect — Fast CLI query tool for Endfield Alpha assets & protocol");
+        Console.WriteLine("Usage:");
+        Console.WriteLine("  quest <mission_or_quest_id>                 Inspect mission/quest chain & conditions");
+        Console.WriteLine("  scene <scene> --id <objId>                  Inspect interactive/enemy/NPC entity");
+        Console.WriteLine("  scene <scene> --script <scriptId>           Inspect LevelScript triggers & actions");
+        Console.WriteLine("  scene <scene> --near <x> <y> <z> [radius]   List entities within radius (default 30)");
+        Console.WriteLine("  proto <struct_or_CmdId>                     Inspect CmdId & proto_reference.rs struct");
+        Console.WriteLine("  lua <keyword>                               Search extracted/luascripts");
+        return 1;
+    }
+}

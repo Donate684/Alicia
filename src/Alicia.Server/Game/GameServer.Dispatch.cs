@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.Sockets;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Alicia.Core.Network;
@@ -127,6 +129,86 @@ public sealed partial class GameServer
                 await HandleRemoveItemNewTagsAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
+            case CmdId.CsItemBagUseItem:
+                await HandleItemBagUseItemAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagTidyInBag:
+                await HandleItemBagTidyInBagAsync(stream, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagMoveInBag:
+                await HandleItemBagMoveInBagAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagSplitInBag:
+                await HandleItemBagSplitInBagAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagFactoryDepotToBag:
+                await HandleItemBagFactoryDepotToBagAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagFactoryDepotToBagGrid:
+                await HandleItemBagFactoryDepotToBagGridAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagBagToFactoryDepot:
+                await HandleItemBagBagToFactoryDepotAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagDestroyInBag:
+                await HandleItemBagDestroyInBagAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagDestroyInDepot:
+                await HandleItemBagDestroyInDepotAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagSetQuickBar:
+                await HandleItemBagSetQuickBarAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagSetQuickBarPos:
+                await HandleItemBagSetQuickBarPosAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsItemBagSetItemLock:
+                await HandleItemBagSetItemLockAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsFactoryManuallyWorkAppend:
+                await HandleFactoryManuallyWorkAppendAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsFactoryQuickbarSetOne:
+                await HandleFactoryQuickbarSetOneAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsFactoryQuickbarMoveOne:
+                await HandleFactoryQuickbarMoveOneAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsFactoryManuallyWorkCancel:
+                await HandleFactoryManuallyWorkCancelAsync(stream, head, ct);
+                break;
+
+            case CmdId.CsFactoryManuallyWorkPause:
+                await HandleFactoryManuallyWorkPauseResumeAsync(stream, head, isPause: true, ct);
+                break;
+
+            case CmdId.CsFactoryManuallyWorkResume:
+                await HandleFactoryManuallyWorkPauseResumeAsync(stream, head, isPause: false, ct);
+                break;
+
+            case CmdId.CsFactoryWorkshopMake:
+                await HandleFactoryWorkshopMakeAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsFactoryProcessorMakeItem:
+                await HandleFactoryProcessorMakeItemAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
             case CmdId.CsCharSetBattleInfo:
                 HandleBattleInfo(bodyBuf, interest);
                 break;
@@ -171,8 +253,32 @@ public sealed partial class GameServer
                 await HandleUpdateInteractivePropertyAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
+            case CmdId.CsSceneInteractSpInteractive:
+                await HandleInteractSpInteractiveAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneInteractTree:
+                await HandleInteractTreeAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneSubmitItem:
+                await HandleSubmitItemAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
             case CmdId.CsSceneTeleport:
                 await HandleSceneTeleportAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneMapMarkUpdateState:
+                await HandleMapMarkUpdateStateAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneMapMarkCreate:
+                await HandleMapMarkCreateAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneSetTrackPoint:
+                await HandleSetTrackPointAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
             case CmdId.CsSceneSetLevelScriptActive:
@@ -224,8 +330,19 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsSceneMoveStateSet:
-            case CmdId.CsFactoryHsFb:
                 break;
+
+            case CmdId.CsFactoryHsFb:
+            {
+                using var ms = new MemoryStream(bodyBuf);
+                var req = Serializer.Deserialize<CsFactoryHsFb>(ms);
+                OnLog?.Invoke("INFO", "Factory", $"Factory HS focus: name='{req.Name}', undo={req.Undo}, nodes=[{string.Join(',', req.NodeIdList)}]");
+                await SendPacketAsync(stream, CmdId.ScFactoryHs, head.UpSeqId, new ScFactoryHs
+                {
+                    Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                }, ct);
+                break;
+            }
 
             case CmdId.CsBitsetAdd:
             {
@@ -289,8 +406,11 @@ public sealed partial class GameServer
                 break;
 
             default:
-                OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}) Hex: {hexSnippet}");
+            {
+                string fields = bodyBuf.Length > 0 ? $" Fields: [{PacketDebugFormatter.FormatWireFields(bodyBuf, 0, 12)}]" : string.Empty;
+                OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}){fields} Hex: {hexSnippet}");
                 break;
+            }
         }
     }
 
@@ -331,9 +451,10 @@ public sealed partial class GameServer
             var subHead = Serializer.Deserialize<CsHead>(subHeadMs);
 
             count++;
-            var subCmdEnum = Enum.IsDefined(typeof(CmdId), subHead.MsgId) ? ((CmdId)subHead.MsgId).ToString() : $"Cmd_{subHead.MsgId}";
+            string subCmdEnum = CmdIdHelper.ResolveName("IN", subHead.MsgId);
             string subHex = BitConverter.ToString(subBodyBuf, 0, Math.Min(subBodyBuf.Length, 16)).Replace("-", " ");
-            SniffPacket("IN", subHead.MsgId, subCmdEnum, subHead.UpSeqId, subBodyLen, subHex, $"Unbundled from CsMergeMsg ({endpoint})");
+            string subDetail = PacketDebugFormatter.FormatIncoming(subHead.MsgId, subBodyBuf);
+            SniffPacket("IN", subHead.MsgId, subCmdEnum, subHead.UpSeqId, subBodyLen, subHex, $"Unbundled from CsMergeMsg ({endpoint})", subDetail);
 
             await DispatchCommandAsync(stream, subHead.MsgId, subBodyBuf, subHead, endpoint, interest, ct);
         }

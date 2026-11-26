@@ -32,6 +32,10 @@ public sealed class WorldSaveState
     public List<SavedTeam> Teams { get; set; } = [];
     public Dictionary<string, SavedCharProfile> CharProfiles { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    // Per-scene persistent interactive states (campfires, chests, barriers, repairables)
+    public Dictionary<string, Dictionary<ulong, Dictionary<string, SavedDynamicParam>>> InteractivePropertiesByScene { get; set; } =
+        new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Canonical starter profile from map01_dg003.json + GlobalConst.json.</summary>
     public static WorldSaveState CreateNewStarter() => new()
     {
@@ -85,6 +89,20 @@ public sealed class InventorySaveState
     public List<SavedWeaponInstance> Weapons { get; set; } = [];
     public List<SavedGemInstance> Gems { get; set; } = [];
     public List<SavedEquipInstance> Equips { get; set; } = [];
+
+    public List<SavedBagGrid> BagGrids { get; set; } = [];
+    public List<string> QuickBarItems { get; set; } = [];
+    public int QuickBarPos { get; set; }
+    public Dictionary<int, List<string>> FactoryQuickbars { get; set; } = [];
+    public List<string> UnlockedFormulas { get; set; } = [];
+    public Dictionary<string, long> UseBlackboard { get; set; } = [];
+}
+
+public sealed class SavedBagGrid
+{
+    public int GridIndex { get; set; }
+    public string Id { get; set; } = string.Empty;
+    public long Count { get; set; }
 }
 
 public sealed class SavedWeaponInstance
@@ -208,4 +226,24 @@ public sealed class SavedDynamicParam
     public List<long> ValueIntList { get; set; } = [];
     public List<float> ValueFloatList { get; set; } = [];
     public List<string> ValueStringList { get; set; } = [];
+
+    public static SavedDynamicParam FromDynamic(DynamicParameter p) => new()
+    {
+        ValueType = p.ValueType,
+        RealType = p.RealType,
+        ValueBoolList = [.. p.ValueBoolList],
+        ValueIntList = [.. p.ValueIntList],
+        ValueFloatList = [.. p.ValueFloatList],
+        ValueStringList = [.. p.ValueStringList]
+    };
+
+    public DynamicParameter ToDynamic() => new()
+    {
+        ValueType = ValueType,
+        RealType = RealType,
+        ValueBoolList = [.. ValueBoolList],
+        ValueIntList = [.. ValueIntList],
+        ValueFloatList = [.. ValueFloatList],
+        ValueStringList = [.. ValueStringList]
+    };
 }

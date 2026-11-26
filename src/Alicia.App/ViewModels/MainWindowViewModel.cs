@@ -1,9 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
+using System.Text;
 using Avalonia.Threading;
 using Alicia.App.Services;
 using Alicia.Core.Network;
@@ -13,8 +16,10 @@ namespace Alicia.App.ViewModels;
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly DynamicServerManager _serverManager;
+    private readonly SessionLogWriter _logWriter = new();
     private readonly DispatcherTimer _uptimeTimer;
     private readonly Stopwatch _stopwatch = new();
+    private readonly List<PacketSniffViewModel> _allPackets = [];
 
     [ObservableProperty]
     private string _title = "Alicia Server Manager";
@@ -64,6 +69,11 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private string _commandInput = string.Empty;
+
+    [ObservableProperty]
+    private bool _hideNoisePackets = true;
+
+    partial void OnHideNoisePacketsChanged(bool value) => RebuildFilteredPackets();
 
     // ── Save Manager ─────────────────────────────────────────────────────────
     public SaveManagerViewModel SaveManager { get; }
@@ -258,14 +268,117 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ClearPackets()
     {
+        _allPackets.Clear();
         Packets.Clear();
+    }
+
+    [RelayCommand]
+    private void OpenLogsFolder() => _logWriter.OpenLogsFolder();
+
+    [RelayCommand]
+    private async Task DumpState()
+    {
+        string result = await _serverManager.ExecuteGmCommandAsync("dump");
+        AddLog("INFO", "Debug", result);
+    }
+
+    [RelayCommand]
+    private async Task CopyBugReport()
+    {
+        if (_serverManager.IsRunning)
+        {
+            try { await _serverManager.ExecuteGmCommandAsync("dump"); } catch { }
+        }
+
+        var sb = new StringBuilder();
+        sb.AppendLine("=== CONSOLE LOGS ===");
+        foreach (var l in Logs)
+            sb.Append('[').Append(l.Time).Append("] [").Append(l.Level).Append("] [").Append(l.Source).Append("] ").AppendLine(l.Message);
+
+        sb.AppendLine();
+        sb.AppendLine("=== CLEAN PACKETS (chronological, Ping/Move omitted) ===");
+        for (int i = _allPackets.Count - 1; i >= 0; i--)
+        {
+            var p = _allPackets[i];
+            if (p.IsNoise) continue;
+            sb.Append(p.Time).Append('\t')
+              .Append(p.Dir).Append('\t')
+              .Append(p.CmdId).Append('\t')
+              .Append(p.CmdName).Append('\t')
+              .Append(p.SeqId).Append('\t')
+              .Append(p.Size).Append('\t')
+              .Append(p.Hex).Append('\t')
+              .AppendLine(string.IsNullOrEmpty(p.Detail) ? p.Summary : $"{p.Summary} | {p.Detail}");
+        }
+
+        AppendStateDumpSection(sb);
+        AppendClientPlayerLogTail(sb);
+
+        await Helpers.ClipboardHelper.CopyTextAsync(sb.ToString());
+        AddLog("SUCCESS", "System", "Copied Console + Packets + StateDump + Client Player.log tail to clipboard (logs saved under %APPDATA%\\Alicia\\logs).");
+    }
+
+    private void AppendStateDumpSection(StringBuilder sb)
+    {
+        try
+        {
+            if (!File.Exists(_logWriter.StateDumpPath)) return;
+            string dumpJson = File.ReadAllText(_logWriter.StateDumpPath);
+            if (dumpJson.Length > 6500) dumpJson = dumpJson[..6500] + "\n...(truncated; see state_dump.json)";
+            sb.AppendLine();
+            sb.AppendLine("=== SESSION STATE DUMP (state_dump.json) ===");
+            sb.AppendLine(dumpJson);
+        }
+        catch { }
+    }
+
+    private static void AppendClientPlayerLogTail(StringBuilder sb)
+    {
+        try
+        {
+            string localLow = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                "AppData", "LocalLow", "Hypergryph", "Endfield_TAlpha", "Player.log");
+            if (!File.Exists(localLow)) return;
+
+            using var fs = new FileStream(localLow, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var sr = new StreamReader(fs, Encoding.UTF8);
+            var tail = new Queue<string>(40);
+            var errors = new Queue<string>(15);
+            while (sr.ReadLine() is { } line)
+            {
+                if (tail.Count >= 35) tail.Dequeue();
+                tail.Enqueue(line);
+
+                if (line.Contains("Exception", StringComparison.OrdinalIgnoreCase) ||
+                    line.Contains("[Error]", StringComparison.OrdinalIgnoreCase) ||
+                    line.Contains("NullReference", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (errors.Count >= 12) errors.Dequeue();
+                    errors.Enqueue(line);
+                }
+            }
+
+            if (errors.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine("=== CLIENT Player.log RECENT ERRORS ===");
+                foreach (string e in errors) sb.AppendLine(e);
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("=== CLIENT Player.log TAIL ===");
+            foreach (string t in tail) sb.AppendLine(t);
+        }
+        catch { }
     }
 
     [RelayCommand]
     private static async Task CopyPacketItem(PacketSniffViewModel? item)
     {
         if (item == null) return;
-        await Helpers.ClipboardHelper.CopyTextAsync($"[{item.Time}] {item.Dir} | Cmd: {item.CmdName} ({item.CmdId}) | Seq: {item.SeqId} | Size: {item.Size}B\nHex: {item.Hex}\nSummary: {item.Summary}");
+        string extra = string.IsNullOrEmpty(item.Detail) ? string.Empty : $"\nDetail: {item.Detail}";
+        await Helpers.ClipboardHelper.CopyTextAsync($"[{item.Time}] {item.Dir} | Cmd: {item.CmdName} ({item.CmdId}) | Seq: {item.SeqId} | Size: {item.Size}B\nHex: {item.Hex}\nSummary: {item.Summary}{extra}");
     }
 
     [RelayCommand]
@@ -310,9 +423,11 @@ public partial class MainWindowViewModel : ObservableObject
 
     public void AddLog(string level, string source, string message)
     {
+        string ts = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
+        _logWriter.WriteLog(ts, level, source, message);
         Dispatcher.UIThread.Post(() =>
         {
-            Logs.Add(new LogItemViewModel(DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), level, source, message));
+            Logs.Add(new LogItemViewModel(ts, level, source, message));
             if (Logs.Count > 1000)
             {
                 Logs.RemoveAt(0);
@@ -322,7 +437,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void AddPacketSniff(PacketSniffItem item)
     {
-        Packets.Insert(0, new PacketSniffViewModel(
+        _logWriter.WritePacket(item);
+        bool isNoise = CmdIdHelper.IsNoiseCommand(item.Direction, item.CmdId);
+        var vm = new PacketSniffViewModel(
             item.Timestamp.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture),
             item.Direction,
             item.CmdId,
@@ -330,12 +447,33 @@ public partial class MainWindowViewModel : ObservableObject
             item.SeqId,
             item.BodyLength,
             item.HexPreview,
-            item.Summary
-        ));
+            item.Summary,
+            isNoise,
+            item.Detail
+        );
 
+        _allPackets.Insert(0, vm);
+        if (_allPackets.Count > 1000)
+            _allPackets.RemoveAt(_allPackets.Count - 1);
+
+        if (HideNoisePackets && isNoise)
+            return;
+
+        Packets.Insert(0, vm);
         if (Packets.Count > 500)
-        {
             Packets.RemoveAt(Packets.Count - 1);
+    }
+
+    private void RebuildFilteredPackets()
+    {
+        Packets.Clear();
+        foreach (var vm in _allPackets)
+        {
+            if (HideNoisePackets && vm.IsNoise)
+                continue;
+            Packets.Add(vm);
+            if (Packets.Count >= 500)
+                break;
         }
     }
 }
@@ -346,4 +484,4 @@ public record PlayerItemViewModel(string Uid, string Nickname, int Level, string
 
 public record HotReloadModuleViewModel(string Name, string Description, string State, string ReloadTime);
 
-public record PacketSniffViewModel(string Time, string Dir, int CmdId, string CmdName, ulong SeqId, int Size, string Hex, string Summary);
+public record PacketSniffViewModel(string Time, string Dir, int CmdId, string CmdName, ulong SeqId, int Size, string Hex, string Summary, bool IsNoise = false, string Detail = "");

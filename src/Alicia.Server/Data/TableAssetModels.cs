@@ -165,6 +165,29 @@ public sealed class ItemTableWrapper
 
     [JsonPropertyName("expItemDataMap")]
     public Dictionary<string, ExpItemDataDef>? ExpItemDataMap { get; set; }
+
+    [JsonPropertyName("useItem")]
+    public Dictionary<string, ItemUseDef>? UseItem { get; set; }
+}
+
+public sealed class ItemUseBlackboardDef
+{
+    [JsonPropertyName("key")] public string Key { get; set; } = string.Empty;
+    [JsonPropertyName("value")] public double Value { get; set; }
+    [JsonPropertyName("valueStr")] public string ValueStr { get; set; } = string.Empty;
+}
+
+public sealed class ItemUseDef
+{
+    [JsonPropertyName("itemId")] public string ItemId { get; set; } = string.Empty;
+    [JsonPropertyName("useType")] public int UseType { get; set; }
+    [JsonPropertyName("targetType")] public int TargetType { get; set; }
+    [JsonPropertyName("buffId")] public string BuffId { get; set; } = string.Empty;
+    [JsonPropertyName("cdGroup")] public string CdGroup { get; set; } = string.Empty;
+    [JsonPropertyName("blackboard")] public List<ItemUseBlackboardDef> Blackboard { get; set; } = [];
+
+    public double GetBlackboardValue(string key) =>
+        Blackboard.FirstOrDefault(b => string.Equals(b.Key, key, StringComparison.OrdinalIgnoreCase))?.Value ?? 0.0;
 }
 
 public sealed class ExpItemDataDef
@@ -179,6 +202,7 @@ public sealed class ItemDef
     [JsonPropertyName("type")] public int Type { get; set; }
     [JsonPropertyName("showingType")] public int ShowingType { get; set; }
     [JsonPropertyName("rarity")] public int Rarity { get; set; }
+    [JsonPropertyName("maxBackpackStackCount")] public int MaxBackpackStackCount { get; set; }
     [JsonPropertyName("maxStackCount")] public int MaxStackCount { get; set; }
     [JsonPropertyName("valuableTabType")] public int ValuableTabType { get; set; }
     [JsonPropertyName("backpackCanDiscard")] public bool BackpackCanDiscard { get; set; }
@@ -252,4 +276,79 @@ public sealed class FacSkillConstDef
 {
     [JsonPropertyName("isOriginiumOre")] public List<string> IsOriginiumOre { get; set; } = [];
     [JsonPropertyName("isNotOriginiumOre")] public List<string> IsNotOriginiumOre { get; set; } = [];
+}
+
+public sealed class DoodadTableWrapper
+{
+    [JsonPropertyName("GeneralTable")]
+    public Dictionary<string, DoodadDef>? GeneralTable { get; set; }
+}
+
+public sealed class DoodadDef
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("isBreakable")] public bool IsBreakable { get; set; }
+    [JsonPropertyName("isPickable")] public bool IsPickable { get; set; }
+    [JsonPropertyName("maxHp")] public int MaxHp { get; set; }
+    [JsonPropertyName("breakCount")] public int BreakCount { get; set; }
+}
+
+public sealed class FactoryTableWrapper
+{
+    [JsonPropertyName("manualCraftData")]
+    public Dictionary<string, ManualCraftFormulaDef>? ManualCraftData { get; set; }
+
+    [JsonPropertyName("workshopCraftData")]
+    public Dictionary<string, WorkshopCraftFormulaDef>? WorkshopCraftData { get; set; }
+
+    [JsonPropertyName("processorCraftData")]
+    public Dictionary<string, ProcessorCraftFormulaDef>? ProcessorCraftData { get; set; }
+}
+
+public sealed class ManualCraftFormulaDef
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("defaultUnlock")] public bool DefaultUnlock { get; set; }
+    [JsonPropertyName("showingType")] public int ShowingType { get; set; }
+    [JsonPropertyName("totalProgress")] public int TotalProgress { get; set; }
+    [JsonPropertyName("ingredients")] public List<ItemCountDef> Ingredients { get; set; } = [];
+    [JsonPropertyName("outcomes")] public List<ItemCountDef> Outcomes { get; set; } = [];
+}
+
+public sealed class WorkshopCraftFormulaDef
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("defaultUnlock")] public bool DefaultUnlock { get; set; }
+    [JsonPropertyName("showingType")] public int ShowingType { get; set; }
+    [JsonPropertyName("usableLevel")] public int UsableLevel { get; set; }
+    [JsonPropertyName("ingredients")] public List<ItemCountDef> Ingredients { get; set; } = [];
+    [JsonPropertyName("outcomes")] public List<ItemCountDef> Outcomes { get; set; } = [];
+}
+
+public sealed class ProcessorCraftFormulaDef
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("procType")] public int ProcType { get; set; }
+    [JsonPropertyName("usableLevel")] public int UsableLevel { get; set; }
+    [JsonPropertyName("ingredients")] public List<ItemCountDef> Ingredients { get; set; } = [];
+    [JsonPropertyName("outcome")] public ItemCountDef? Outcome { get; set; }
+}
+
+public sealed class MapMarkPosDef
+{
+    [JsonPropertyName("x")] public float X { get; set; }
+    [JsonPropertyName("y")] public float Y { get; set; }
+    [JsonPropertyName("z")] public float Z { get; set; }
+}
+
+public sealed class MapMarkInsDef
+{
+    [JsonPropertyName("markInsId")] public string MarkInsId { get; set; } = string.Empty;
+    [JsonPropertyName("levelId")] public string LevelId { get; set; } = string.Empty;
+    [JsonPropertyName("logicId")] public ulong LogicId { get; set; }
+    [JsonPropertyName("markInfoId")] public string MarkInfoId { get; set; } = string.Empty;
+    [JsonPropertyName("defaultState")] public int DefaultState { get; set; }
+    [JsonPropertyName("activeMethod")] public int ActiveMethod { get; set; }
+    [JsonPropertyName("visibleMethod")] public int VisibleMethod { get; set; }
+    [JsonPropertyName("pos")] public MapMarkPosDef? Pos { get; set; }
 }

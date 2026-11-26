@@ -10,6 +10,7 @@ public sealed class ScriptExecutionOutput
     public HashSet<ulong> HideEntityIds { get; } = [];
     public Dictionary<int, Dictionary<string, DynamicParameter>> UpdatedScriptProperties { get; } = [];
     public Dictionary<ulong, Dictionary<string, DynamicParameter>> UpdatedInteractiveProperties { get; } = [];
+    public List<(int ScriptId, string EventName)> TriggeredServerEvents { get; } = [];
 }
 
 /// <summary>
@@ -29,6 +30,8 @@ public static partial class LevelScriptGraphExecutor
         public bool IsMonster { get; init; }
         public Dictionary<string, object?> HeaderLocals { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, int> LastShowListAddedCount { get; } = new(StringComparer.Ordinal);
+        public Func<ulong, string, bool?>? GetEntityBool { get; init; }
+        public Func<string, bool>? IsGuideCompleted { get; init; }
     }
 
     public static void InitializeBlackboard(LvLevelScript script, ScriptRuntimeState rt)
@@ -82,7 +85,9 @@ public static partial class LevelScriptGraphExecutor
         ulong entityId = 0,
         bool isMonster = false,
         string? propertyKey = null,
-        DynamicParameter? newPropertyValue = null)
+        DynamicParameter? newPropertyValue = null,
+        Func<ulong, string, bool?>? getEntityBool = null,
+        Func<string, bool>? isGuideCompleted = null)
     {
         var output = new ScriptExecutionOutput();
         if (string.IsNullOrEmpty(script.EmbeddedActionMap))
@@ -111,7 +116,9 @@ public static partial class LevelScriptGraphExecutor
                 EventName = eventName,
                 GuideGroupId = guideGroupId,
                 EntityId = entityId,
-                IsMonster = isMonster
+                IsMonster = isMonster,
+                GetEntityBool = getEntityBool,
+                IsGuideCompleted = isGuideCompleted
             };
 
             RunMatchingHeaders(script.ScriptId, rt, headers, headerKind, ctx, propertyKey, newPropertyValue, actions, getters, output, customQueue);
@@ -203,6 +210,7 @@ public static partial class LevelScriptGraphExecutor
             {
                 ulong target = ReadEntityIdParam(h, "_targetEntity");
                 if (target != 0 && target != ctx.EntityId) return false;
+                if (target == 0 && !MatchesTargetEntityList(h, ctx.EntityId)) return false;
                 string key0 = h.TryGetProperty("_propertyPath", out var pp) &&
                               pp.TryGetProperty("constValue", out var cv) &&
                               cv.TryGetProperty("key0", out var k0)
@@ -252,6 +260,7 @@ public static partial class LevelScriptGraphExecutor
 
         switch (type)
         {
+            case "Branch":
             case "Split":
             case "Split2Action":
             case "Split3Action":
@@ -352,11 +361,12 @@ public static partial class LevelScriptGraphExecutor
             case "BlackboardSetInt":
             case "SetIntIncrease":
             case "BlackboardSetIntIncrease":
+            case "BlackboardSetIntInc":
             {
                 if (a.TryGetProperty("_key", out var kEl) && a.TryGetProperty("_value", out var vEl))
                 {
                     long delta = EvalIntParam(vEl, rt, getters, ctx);
-                    bool isInc = type.Contains("Increase", StringComparison.Ordinal);
+                    bool isInc = type.Contains("Inc", StringComparison.Ordinal);
                     long cur = isInc ? ReadVariableInt(rt, kEl) : 0;
                     WriteVariable(scriptId, rt, kEl, MakeIntParam(cur + delta), type.StartsWith("Blackboard", StringComparison.Ordinal), output);
                 }
@@ -388,6 +398,14 @@ public static partial class LevelScriptGraphExecutor
             {
                 string evKey = ReadStringParam(a, "_eventKey", rt, getters, ctx);
                 if (!string.IsNullOrEmpty(evKey)) customQueue.Enqueue(evKey);
+                break;
+            }
+
+            case "TriggerServerEvent":
+            {
+                string evName = ReadStringParam(a, "_eventName", rt, getters, ctx);
+                if (!string.IsNullOrEmpty(evName))
+                    output.TriggeredServerEvents.Add((scriptId, evName));
                 break;
             }
         }

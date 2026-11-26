@@ -73,7 +73,7 @@ public class ScdItemDepotModify
 {
     [ProtoMember(1)] public Dictionary<string, long> Items { get; set; } = [];
     [ProtoMember(2)] public List<ScdItemGrid> InstList { get; set; } = [];
-    [ProtoMember(3)] public List<ulong> DelInstList { get; set; } = [];
+    [ProtoMember(3, IsPacked = false)] public List<ulong> DelInstList { get; set; } = [];
 }
 
 [ProtoContract]
@@ -81,7 +81,7 @@ public class ScdItemBagModify
 {
     [ProtoMember(1)] public int GridLimit { get; set; }
     [ProtoMember(2)] public List<ScdItemGrid> Grids { get; set; } = [];
-    [ProtoMember(3)] public List<int> DelList { get; set; } = [];
+    [ProtoMember(3, IsPacked = false)] public List<int> DelList { get; set; } = [];
 }
 
 [ProtoContract]
@@ -119,7 +119,7 @@ public class CsItemBagUseItem
 {
     [ProtoMember(1)] public int GridIndex { get; set; }
     [ProtoMember(2)] public long Count { get; set; }
-    [ProtoMember(3)] public List<ulong> CharInstIdList { get; set; } = [];
+    [ProtoMember(3, IsPacked = false)] public List<ulong> CharInstIdList { get; set; } = [];
 }
 
 [ProtoContract]
@@ -127,7 +127,7 @@ public class ScItemBagUseItem
 {
     [ProtoMember(1)] public int Result { get; set; }
     [ProtoMember(2)] public ScdItemGrid? UsedItem { get; set; }
-    [ProtoMember(3)] public List<ulong> CharInstIdList { get; set; } = [];
+    [ProtoMember(3, IsPacked = false)] public List<ulong> CharInstIdList { get; set; } = [];
 }
 
 [ProtoContract]

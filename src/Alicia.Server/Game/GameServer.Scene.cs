@@ -119,6 +119,21 @@ public sealed partial class GameServer
             await DispatchMissionUpdateNotificationsAsync(stream, interest, mapUpdate, sendReplyAsNotify: true, ct);
             Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
+
+        await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
+        await AcceptRequiredGuideGroupsAsync(stream, interest, ct);
+
+        if (sceneId > 0 && !interest.Bitsets.Contains((int)BitsetType.LevelHaveBeen, (uint)sceneId))
+        {
+            uint bit = (uint)sceneId;
+            interest.Bitsets.Set((int)BitsetType.LevelHaveBeen, [bit]);
+            Data.PlayerSaveManager.SaveBitsets(interest.Uid, interest.Bitsets.ExportSave());
+            await SendPacketAsync(stream, CmdId.ScBitsetAdd, Interlocked.Increment(ref _serverNotifySeqId), new ScBitsetAdd
+            {
+                Type = (int)BitsetType.LevelHaveBeen,
+                Value = [bit]
+            }, ct);
+        }
     }
 
     private async Task TransitionToSceneForStoryAsync(
@@ -319,16 +334,7 @@ public sealed partial class GameServer
             interest.UpdateInteractiveProperties(eid, props);
 
         var revealIds = new List<ulong>(initEffects.ShowEntityIds);
-        foreach (string areaId in interest.Missions.GetRequiredMissionAreaIds(_tables.Missions, sceneName))
-        {
-            var inter = sceneData.FindInteractiveByMissionArea(areaId);
-            if (inter != null) revealIds.Add(inter.LevelLogicId);
-        }
-        foreach (ulong enemyId in interest.Missions.GetRequiredEnemyIds(_tables.Missions, sceneName))
-        {
-            if (sceneData.EnemiesById.ContainsKey(enemyId) && !interest.IsEntityDead(enemyId))
-                revealIds.Add(enemyId);
-        }
+        revealIds.AddRange(CollectMissionRequiredEntityIds(sceneName, sceneData, interest));
 
         // Restore East Passage ambush encounter (43, 44 + barrier 90) if reloading during e1m1_q#2 after guide completed
         if (string.Equals(sceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase) &&
@@ -360,5 +366,128 @@ public sealed partial class GameServer
 
         if (revealIds.Count > 0)
             interest.MarkEntitiesRevealed(revealIds);
+    }
+
+    private ScSceneMapMarkSync BuildMapMarkSyncPacket(SceneInterestManager interest)
+    {
+        var list = new List<SceneMapMark>();
+        foreach (var m in _tables.MapMarks.Values)
+        {
+            if (m.DefaultState == 0 && m.VisibleMethod != 0) continue;
+            if (!string.Equals(m.LevelId, "map01_lv001", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(m.LevelId, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            list.Add(new SceneMapMark
+            {
+                MarkInstId = m.MarkInsId,
+                IsStatic = true,
+                MarkInfoId = m.MarkInfoId,
+                MarkState = m.DefaultState > 0 ? m.DefaultState : 1,
+                SceneName = m.LevelId,
+                Position = m.Pos != null ? new Vector(m.Pos.X, m.Pos.Y, m.Pos.Z) : new Vector()
+            });
+        }
+
+        foreach (var dyn in interest.DynamicMapMarks.Values)
+        {
+            int idx = list.FindIndex(x => string.Equals(x.MarkInstId, dyn.MarkInstId, StringComparison.Ordinal));
+            if (idx >= 0) list[idx] = dyn; else list.Add(dyn);
+        }
+
+        return new ScSceneMapMarkSync
+        {
+            SceneMapMarkList = list,
+            TrackPoint = string.IsNullOrEmpty(interest.TrackPointMarkInstId)
+                ? null
+                : new SceneTrackPoint { MarkInstId = interest.TrackPointMarkInstId }
+        };
+    }
+
+    private async Task HandleMapMarkUpdateStateAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        using var ms = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneMapMarkUpdateState>(ms);
+
+        SceneMapMark mark;
+        if (interest.DynamicMapMarks.TryGetValue(req.MarkInstId, out var existing))
+        {
+            existing.MarkState = req.MarkState;
+            mark = existing;
+        }
+        else if (_tables.MapMarks.TryGetValue(req.MarkInstId, out var def))
+        {
+            mark = new SceneMapMark
+            {
+                MarkInstId = def.MarkInsId,
+                IsStatic = true,
+                MarkInfoId = def.MarkInfoId,
+                MarkState = req.MarkState,
+                SceneName = def.LevelId,
+                Position = def.Pos != null ? new Vector(def.Pos.X, def.Pos.Y, def.Pos.Z) : new Vector()
+            };
+            interest.DynamicMapMarks[mark.MarkInstId] = mark;
+        }
+        else
+        {
+            mark = new SceneMapMark
+            {
+                MarkInstId = req.MarkInstId,
+                MarkState = req.MarkState,
+                SceneName = interest.CurrentScene
+            };
+        }
+
+        await SendPacketAsync(stream, CmdId.ScSceneMapMarkModify, head.UpSeqId,
+            new ScSceneMapMarkModify { ChangedList = [mark] }, ct);
+    }
+
+    private async Task HandleMapMarkCreateAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        using var ms = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneMapMarkCreate>(ms);
+        string instId = $"custom_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}_{interest.DynamicMapMarks.Count + 1}";
+        var mark = new SceneMapMark
+        {
+            MarkInstId = instId,
+            IsStatic = false,
+            MarkInfoId = req.MarkInfoId,
+            MarkState = req.MarkState,
+            SceneName = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName,
+            Position = req.Position ?? new Vector()
+        };
+        interest.DynamicMapMarks[instId] = mark;
+
+        await SendPacketAsync(stream, CmdId.ScSceneMapMarkModify, head.UpSeqId,
+            new ScSceneMapMarkModify { ChangedList = [mark] }, ct);
+    }
+
+    private async Task HandleSetTrackPointAsync(
+        NetworkStream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        using var ms = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneSetTrackPoint>(ms);
+        interest.TrackPointMarkInstId = req.TrackPoint?.MarkInstId ?? string.Empty;
+
+        await SendPacketAsync(stream, CmdId.ScSceneSetTrackPoint, head.UpSeqId, new ScSceneSetTrackPoint
+        {
+            TrackPoint = new SceneTrackPoint { MarkInstId = interest.TrackPointMarkInstId }
+        }, ct);
     }
 }

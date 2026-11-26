@@ -304,6 +304,13 @@ public sealed partial class GameServer
             var introUpdate = interest.Missions.CompleteZeroObjectiveQuest("mission_mai_e1m1_q#1", _tables.Missions, BuildRoleBaseInfo(interest));
             dlgUpdate.AbsorbChild(introUpdate);
         }
+        else if ((string.Equals(req.DialogId, "dlg_e1m2q7", StringComparison.OrdinalIgnoreCase) ||
+                  string.Equals(req.DialogId, "dlg_e1m2q7_2", StringComparison.OrdinalIgnoreCase)) &&
+                 interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#75"))
+        {
+            var q75Update = interest.Missions.CompleteZeroObjectiveQuest("mission_mai_e1m2_q#75", _tables.Missions, BuildRoleBaseInfo(interest));
+            dlgUpdate.AbsorbChild(q75Update);
+        }
         if (dlgUpdate.HasAnyChange)
         {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, dlgUpdate, sendReplyAsNotify: true, ct);
@@ -364,13 +371,15 @@ public sealed partial class GameServer
         foreach (var (key, val) in props)
         {
             var effects = interest.LevelScripts.ExecuteOnActiveScripts(
-                sceneName, sceneData, "OnPropertyChanged", entityId: entityId, propertyKey: key, newPropertyValue: val);
+                sceneName, sceneData, "OnPropertyChanged", entityId: entityId, propertyKey: key, newPropertyValue: val,
+                getEntityBool: (eid, pkey) => interest.TryGetInteractiveBool(eid, pkey, out bool b) ? b : null,
+                isGuideCompleted: interest.Missions.IsGuideGroupCompleted);
             await ApplyScriptEffectsAsync(stream, interest, sceneName, [], effects, ct);
         }
 
-        var fullProps = interest.UpdateInteractiveProperties(entityId, props);
+        interest.UpdateInteractiveProperties(entityId, props);
         var update = interest.Missions.EvaluateInteractiveConditions(
-            sceneName, entityId, fullProps, _tables.Missions, BuildRoleBaseInfo(interest));
+            sceneName, entityId, interest.GetInteractiveProperties, _tables.Missions, BuildRoleBaseInfo(interest));
         if (update.HasAnyChange)
         {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
@@ -437,7 +446,7 @@ public sealed partial class GameServer
             await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, Interlocked.Increment(ref _serverNotifySeqId),
                 new ScSceneUpdateInteractiveProperty { SceneName = sceneName, Id = eid, Properties = iProps, ClientOperate = false }, ct);
 
-            var iUp = interest.Missions.EvaluateInteractiveConditions(sceneName, eid, iProps, _tables.Missions, roleInfo);
+            var iUp = interest.Missions.EvaluateInteractiveConditions(sceneName, eid, interest.GetInteractiveProperties, _tables.Missions, roleInfo);
             if (iUp.HasAnyChange)
             {
                 await DispatchMissionUpdateNotificationsAsync(stream, interest, iUp, sendReplyAsNotify: true, ct);
@@ -468,6 +477,44 @@ public sealed partial class GameServer
                 PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
             }
         }
+
+        foreach (var (sid, evName) in effects.TriggeredServerEvents)
+        {
+            if (string.Equals(sceneName, "map01_lv001", StringComparison.OrdinalIgnoreCase) &&
+                sid == 20005 &&
+                string.Equals(evName, "default", StringComparison.Ordinal) &&
+                !interest.Missions.IsGuideGroupCompleted("guide_group_repair_intro") &&
+                interest.AcceptedGuideGroups.Add("guide_group_repair_intro"))
+            {
+                await SendPacketAsync(stream, CmdId.ScAcceptGuideGroup, Interlocked.Increment(ref _serverNotifySeqId),
+                    new ScAcceptGuideGroup { GuideGroupId = "guide_group_repair_intro" }, ct);
+                OnLog?.Invoke("INFO", "Mission", "Pushing ScAcceptGuideGroup 'guide_group_repair_intro' from Script 20005.");
+            }
+        }
+    }
+
+    private List<ulong> CollectMissionRequiredEntityIds(
+        string sceneName, Data.SceneData sceneData, SceneInterestManager interest)
+    {
+        var revealIds = new List<ulong>();
+        foreach (string areaId in interest.Missions.GetRequiredMissionAreaIds(_tables.Missions, sceneName))
+        {
+            var inter = sceneData.FindInteractiveByMissionArea(areaId);
+            if (inter != null) revealIds.Add(inter.LevelLogicId);
+        }
+        foreach (ulong enemyId in interest.Missions.GetRequiredEnemyIds(_tables.Missions, sceneName))
+        {
+            if (sceneData.EnemiesById.ContainsKey(enemyId) && !interest.IsEntityDead(enemyId))
+                revealIds.Add(enemyId);
+        }
+        var reqItems = interest.Missions.GetRequiredItemIds(_tables.Missions, sceneName);
+        foreach (ulong interId in sceneData.FindHiddenQuestRewardInteractives(reqItems, _tables.Rewards))
+        {
+            bool alreadyCollected = interest.TryGetInteractiveBool(interId, "is_collected", out bool collected) && collected;
+            if (!alreadyCollected && !interest.IsEntityDead(interId))
+                revealIds.Add(interId);
+        }
+        return revealIds;
     }
 
     private async Task SyncActiveQuestRequirementsAsync(
@@ -476,21 +523,15 @@ public sealed partial class GameServer
         var sceneData = _levelData.GetScene(sceneName);
         if (sceneData == null) return;
 
-        var reqAreaIds = interest.Missions.GetRequiredMissionAreaIds(_tables.Missions, sceneName);
-        var revealIds = new List<ulong>();
-        foreach (string areaId in reqAreaIds)
-        {
-            var inter = sceneData.FindInteractiveByMissionArea(areaId);
-            if (inter != null) revealIds.Add(inter.LevelLogicId);
-        }
-
+        var revealIds = CollectMissionRequiredEntityIds(sceneName, sceneData, interest);
         if (revealIds.Count > 0)
         {
             var enter = interest.RevealEntities(sceneData, revealIds);
             if (enter != null)
             {
                 await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
-                OnLog?.Invoke("INFO", "Mission", $"Revealed mission area entity [{string.Join(',', revealIds)}] for active quest.");
+                OnLog?.Invoke("INFO", "Mission", $"Revealed mission entity [{string.Join(',', revealIds)}] for active quest.");
+                PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
             }
         }
 
@@ -535,6 +576,24 @@ public sealed partial class GameServer
                     new ScSceneUpdateLevelScriptProperty { SceneName = sceneName, ScriptId = sid, Properties = sProps, ClientOperate = false }, ct);
             }
             PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+        }
+
+        await AcceptRequiredGuideGroupsAsync(stream, interest, ct);
+    }
+
+    private async Task AcceptRequiredGuideGroupsAsync(
+        NetworkStream stream,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        foreach (string guideId in interest.Missions.GetRequiredGuideGroupIds(_tables.Missions))
+        {
+            if (!interest.AcceptedGuideGroups.Add(guideId))
+                continue;
+
+            OnLog?.Invoke("INFO", "Mission", $"Pushing ScAcceptGuideGroup '{guideId}' for active quest.");
+            await SendPacketAsync(stream, CmdId.ScAcceptGuideGroup, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScAcceptGuideGroup { GuideGroupId = guideId }, ct);
         }
     }
 
@@ -628,10 +687,42 @@ public sealed partial class GameServer
             return;
         }
 
+        if (update.CompletedRewardIds.Count > 0)
+            await GrantQuestRewardsAsync(stream, interest, update.CompletedRewardIds, ct);
+
         if (questActivated)
-        {
             await SyncActiveQuestRequirementsAsync(stream, interest, interest.CurrentScene, ct);
+
+        if (questActivated || update.CompletedRewardIds.Count > 0)
+            await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
+    }
+
+    private async Task GrantQuestRewardsAsync(
+        NetworkStream stream,
+        SceneInterestManager interest,
+        IReadOnlyList<string> rewardIds,
+        CancellationToken ct)
+    {
+        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+        var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
+        var modBagGrids = new List<ScdItemGrid>();
+
+        foreach (string rewardId in rewardIds)
+        {
+            if (!_tables.Rewards.TryGetValue(rewardId, out var rewardDef))
+                continue;
+
+            foreach (var bundle in rewardDef.ItemBundles)
+                interest.Inventory.GrantToBagOrDepot(bundle.Id, bundle.Count, _tables, modStackables, addedInsts, modBagGrids);
         }
+
+        if (modStackables.Count == 0 && addedInsts.Count == 0 && modBagGrids.Count == 0)
+            return;
+
+        await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
+            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids), ct);
+        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        OnLog?.Invoke("INFO", "Mission", $"Granted quest reward(s) [{string.Join(',', rewardIds)}] to UID '{interest.Uid}'.");
     }
 
     private async Task ClearBarriersForCompletedQuestsAsync(

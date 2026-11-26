@@ -40,6 +40,12 @@ public sealed partial class InventoryManager
         SpecialItems.Clear();
         MissionItems.Clear();
         FactoryItems.Clear();
+        _bagGrids.Clear();
+        _quickBarItems.Clear();
+        EnsureQuickBarSlots();
+        QuickBarPos = 0;
+        _unlockedFormulas.Clear();
+        _useBlackboard.Clear();
         NextWeaponInstId = 1;
         NextGemInstId = 1;
         NextEquipInstId = 1;
@@ -52,6 +58,22 @@ public sealed partial class InventoryManager
         foreach (var (k, v) in save.SpecialItems) if (v > 0) SpecialItems[k] = v;
         foreach (var (k, v) in save.MissionItems) if (v > 0) MissionItems[k] = v;
         foreach (var (k, v) in save.FactoryItems) if (v > 0) FactoryItems[k] = v;
+
+        foreach (var bg in save.BagGrids)
+        {
+            if (bg.GridIndex >= 0 && bg.GridIndex < BagGridLimit && !string.IsNullOrEmpty(bg.Id) && bg.Count > 0)
+                _bagGrids[bg.GridIndex] = (bg.Id, bg.Count);
+        }
+        _quickBarItems.Clear();
+        foreach (var qi in save.QuickBarItems) _quickBarItems.Add(qi ?? string.Empty);
+        EnsureQuickBarSlots();
+        QuickBarPos = Math.Max(0, save.QuickBarPos);
+        _factoryQuickbars.Clear();
+        foreach (var (k, v) in save.FactoryQuickbars)
+            _factoryQuickbars[k] = [.. v.Select(s => s ?? string.Empty)];
+        foreach (var fid in save.UnlockedFormulas) if (!string.IsNullOrEmpty(fid)) _unlockedFormulas.Add(fid);
+        foreach (var (k, v) in save.UseBlackboard) _useBlackboard[k] = v;
+        EnsureDefaultUnlockedFormulas(tables);
 
         // Migrate legacy flat StackableItems if new depots were empty
         if (save.StackableItems.Count > 0 && SpecialItems.Count == 0 && MissionItems.Count == 0 && FactoryItems.Count == 0)
@@ -107,7 +129,13 @@ public sealed partial class InventoryManager
         NextEquipInstId = NextEquipInstId,
         Weapons = [.. _weapons.Values],
         Gems = [.. _gems.Values],
-        Equips = [.. _equips.Values]
+        Equips = [.. _equips.Values],
+        BagGrids = [.. _bagGrids.OrderBy(kv => kv.Key).Select(kv => new SavedBagGrid { GridIndex = kv.Key, Id = kv.Value.Id, Count = kv.Value.Count })],
+        QuickBarItems = [.. _quickBarItems],
+        QuickBarPos = QuickBarPos,
+        FactoryQuickbars = _factoryQuickbars.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value)),
+        UnlockedFormulas = [.. _unlockedFormulas.OrderBy(x => x, StringComparer.Ordinal)],
+        UseBlackboard = new Dictionary<string, long>(_useBlackboard, StringComparer.OrdinalIgnoreCase)
     };
 
     public static ItemDepotType ResolveDepotType(string itemId, TableAssetsLoader tables)
@@ -123,7 +151,8 @@ public sealed partial class InventoryManager
 
     public long GetTotalCount(string itemId)
     {
-        long total = SpecialItems.GetValueOrDefault(itemId)
+        long total = GetBagCount(itemId)
+            + SpecialItems.GetValueOrDefault(itemId)
             + MissionItems.GetValueOrDefault(itemId)
             + FactoryItems.GetValueOrDefault(itemId);
         total += _weapons.Values.Count(w => string.Equals(w.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
@@ -179,7 +208,9 @@ public sealed partial class InventoryManager
         foreach (var (id, count) in materials)
         {
             if (count == 0) continue;
-            long have = SpecialItems.GetValueOrDefault(id) + FactoryItems.GetValueOrDefault(id);
+            long have = SpecialItems.GetValueOrDefault(id)
+                + FactoryItems.GetValueOrDefault(id)
+                + MissionItems.GetValueOrDefault(id);
             if (have < count) return false;
         }
         return true;
@@ -281,9 +312,13 @@ public sealed partial class InventoryManager
                 [(int)ItemDepotType.MissionItem] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(MissionItems) }
             },
             FactoryDepot = new ScdItemDepot { StackableItems = new Dictionary<string, long>(FactoryItems) },
-            Bag = new ScdItemBag { GridLimit = BagGridLimit },
+            Bag = new ScdItemBag
+            {
+                GridLimit = BagGridLimit,
+                Grids = [.. _bagGrids.OrderBy(kv => kv.Key).Select(kv => new ScdItemGrid { GridIndex = kv.Key, Id = kv.Value.Id, Count = kv.Value.Count })]
+            },
             CannotDestroy = cannotDestroy,
-            UseBlackboard = new ScdItemUseBlackboard()
+            UseBlackboard = new ScdItemUseBlackboard { LastUseTime = new Dictionary<string, long>(_useBlackboard) }
         };
     }
 
@@ -291,9 +326,22 @@ public sealed partial class InventoryManager
         Dictionary<ItemDepotType, Dictionary<string, long>>? stackables = null,
         List<(ItemDepotType Depot, ScdItemGrid Grid)>? addedInsts = null,
         Dictionary<ItemDepotType, List<ulong>>? deletedInsts = null,
-        bool isNew = false)
+        bool isNew = false,
+        List<ScdItemGrid>? bagGrids = null,
+        List<int>? delBagGrids = null,
+        Dictionary<string, long>? useBlackboard = null)
     {
         var msg = new ScItemBagSyncModify { IsNew = isNew };
+
+        if ((bagGrids != null && bagGrids.Count > 0) || (delBagGrids != null && delBagGrids.Count > 0))
+        {
+            msg.Bag = new ScdItemBagModify { GridLimit = BagGridLimit };
+            if (bagGrids != null) msg.Bag.Grids.AddRange(bagGrids);
+            if (delBagGrids != null) msg.Bag.DelList.AddRange(delBagGrids);
+        }
+
+        if (useBlackboard != null && useBlackboard.Count > 0)
+            msg.UseBlackboard = new ScdItemUseBlackboard { LastUseTime = new Dictionary<string, long>(useBlackboard) };
 
         if (stackables != null)
         {
