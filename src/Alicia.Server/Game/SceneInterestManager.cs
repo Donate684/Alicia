@@ -7,7 +7,7 @@ namespace Alicia.Server.Game;
 /// Manages per-session player position and spatial entity visibility (AOI streaming)
 /// with enter/leave hysteresis to prevent flickering at range boundaries.
 /// </summary>
-public sealed class SceneInterestManager
+public sealed partial class SceneInterestManager
 {
     private const float EnterRadius = 80.0f;
     private const float LeaveRadius = 120.0f;
@@ -34,84 +34,8 @@ public sealed class SceneInterestManager
     public Vector Rotation { get; set; } = new(0.0f, -101.1418f, 0.0f);
     public List<string> OwnedChars { get; } = ["chr_0003_endmin"];
     public List<string> TeamChars { get; } = ["chr_0003_endmin"];
-    public Dictionary<string, long> StackableItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public MissionManager Missions { get; } = new();
     public LevelScriptManager LevelScripts { get; } = new();
-
-    public void LoadSaves(
-        string uid,
-        WorldSaveState world,
-        InventorySaveState inv,
-        MissionsSaveState missions,
-        LevelScriptSaveState levelScripts,
-        TableAssetsLoader tables)
-    {
-        Uid = uid;
-        CurrentScene = string.IsNullOrWhiteSpace(world.SceneName) ? "map01_dg003" : world.SceneName;
-        ulong resolvedId = tables.GetSceneId(CurrentScene);
-        CurrentSceneId = resolvedId != 0 ? resolvedId : (CurrentScene == "map01_dg003" ? 11UL : 21UL);
-        Position = new Vector(world.PosX, world.PosY, world.PosZ);
-        Rotation = new Vector(world.RotX, world.RotY, world.RotZ);
-
-        OwnedChars.Clear();
-        TeamChars.Clear();
-        if (world.OwnedChars.Count > 0)
-        {
-            OwnedChars.AddRange(world.OwnedChars);
-            TeamChars.AddRange(world.TeamChars.Count > 0 ? world.TeamChars : world.OwnedChars);
-        }
-        else if (string.Equals(CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase))
-        {
-            OwnedChars.Add("chr_0003_endmin");
-            TeamChars.Add("chr_0003_endmin");
-        }
-        else
-        {
-            // Backwards compatibility for pre-prologue free-roam saves
-            OwnedChars.AddRange(["chr_0013_aglina", "chr_0004_pelica", "chr_0005_chen", "chr_0006_wolfgd"]);
-            TeamChars.AddRange(OwnedChars);
-        }
-
-        CharStates.Clear();
-        for (int i = 0; i < OwnedChars.Count; i++)
-            CharStates[(ulong)(i + 1)] = (1500.0, 0.0f, false);
-        LeaderObjId = 1;
-
-        _deadEntities.Clear();
-        foreach (ulong deadId in world.DeadEntities)
-            _deadEntities.Add(deadId);
-
-        _revealedHiddenEntities.Clear();
-        foreach (ulong revId in world.RevealedEntities)
-            _revealedHiddenEntities.Add(revId);
-
-        StackableItems.Clear();
-        foreach (var (k, v) in inv.StackableItems)
-            StackableItems[k] = v;
-
-        Missions.LoadFromSave(missions, tables.Missions);
-        LevelScripts.LoadFromSave(levelScripts);
-    }
-
-    public WorldSaveState ExportWorldSave() => new()
-    {
-        SceneName = CurrentScene,
-        PosX = Position.X,
-        PosY = Position.Y,
-        PosZ = Position.Z,
-        RotX = Rotation.X,
-        RotY = Rotation.Y,
-        RotZ = Rotation.Z,
-        OwnedChars = [.. OwnedChars],
-        TeamChars = [.. TeamChars],
-        DeadEntities = [.. _deadEntities],
-        RevealedEntities = [.. _revealedHiddenEntities]
-    };
-
-    public InventorySaveState ExportInventorySave() => new()
-    {
-        StackableItems = new Dictionary<string, long>(StackableItems, StringComparer.OrdinalIgnoreCase)
-    };
 
     public void ResetToPrologue(TableAssetsLoader tables)
     {
@@ -120,13 +44,18 @@ public sealed class SceneInterestManager
         CurrentSceneId = sid != 0 ? sid : 11;
         Position = new Vector(825.11f, 14.602f, 421.61f);
         Rotation = new Vector(0.0f, -101.1418f, 0.0f);
+        LastCampId = 0;
+        RevivalMode = 0;
+        CheckpointScene = string.Empty;
+        CheckpointPos = new Vector();
         OwnedChars.Clear();
         OwnedChars.Add("chr_0003_endmin");
         TeamChars.Clear();
         TeamChars.Add("chr_0003_endmin");
-        CharStates.Clear();
-        CharStates[1] = (1500.0, 0.0f, false);
-        LeaderObjId = 1;
+        Teams.Clear();
+        CharProfiles.Clear();
+        Inventory.Clear();
+        EnsureCharProfilesAndTeams(tables);
         _deadEntities.Clear();
         LevelScripts.ResetAll();
         Missions.ResetToStarter(tables.Missions);
@@ -158,6 +87,7 @@ public sealed class SceneInterestManager
                 if (!OwnedChars.Contains(id, StringComparer.Ordinal))
                     OwnedChars.Add(id);
             }
+            var teamIds = new List<ulong>();
             for (int i = 0; i < OwnedChars.Count; i++)
             {
                 ulong objId = (ulong)(i + 1);
@@ -168,8 +98,18 @@ public sealed class SceneInterestManager
             {
                 TeamChars.Clear();
                 TeamChars.AddRange(nextTeam);
+                foreach (string tpl in nextTeam)
+                {
+                    int idx = OwnedChars.FindIndex(o => string.Equals(o, tpl, StringComparison.OrdinalIgnoreCase));
+                    if (idx >= 0) teamIds.Add((ulong)(idx + 1));
+                }
+                if (Teams.Count > 0 && CurrTeamIndex >= 0 && CurrTeamIndex < Teams.Count)
+                {
+                    Teams[CurrTeamIndex].CharTeam = teamIds;
+                    Teams[CurrTeamIndex].LeaderId = teamIds.Count > 0 ? teamIds[0] : 1;
+                }
             }
-            LeaderObjId = 1;
+            LeaderObjId = teamIds.Count > 0 ? teamIds[0] : 1;
         }
     }
 
@@ -184,10 +124,9 @@ public sealed class SceneInterestManager
         OwnedChars.AddRange(["chr_0013_aglina", "chr_0004_pelica", "chr_0005_chen", "chr_0006_wolfgd"]);
         TeamChars.Clear();
         TeamChars.AddRange(OwnedChars);
-        CharStates.Clear();
-        for (int i = 0; i < OwnedChars.Count; i++)
-            CharStates[(ulong)(i + 1)] = (1500.0, 0.0f, false);
-        LeaderObjId = 1;
+        Teams.Clear();
+        CharProfiles.Clear();
+        EnsureCharProfilesAndTeams(tables);
         _deadEntities.Clear();
     }
 

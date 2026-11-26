@@ -32,7 +32,7 @@ public sealed partial class GameServer
         var spawnPos = interest.Position;
         var spawnRot = interest.Rotation;
         var (monsters, interactives, npcs) = interest.InitializeScene(sceneData, sceneName, sceneId, spawnPos, spawnRot, resetDead: false);
-        var sceneChars = CreateSceneCharacters(interest.TeamChars, spawnPos, spawnRot);
+        var sceneChars = CreateSceneCharacters(interest);
         var levelScripts = interest.LevelScripts.PackedLevelScripts(sceneName, sceneData);
 
         // 1. Push ScObjectEnterView with active squad entities + nearby world entities
@@ -59,15 +59,16 @@ public sealed partial class GameServer
             await SendPacketAsync(stream, CmdId.ScSyncAttr, seq, new ScSyncAttr
             {
                 ObjId = id,
-                AttrList = CreateDefaultAttributes()
+                AttrList = BuildAttributesForChar(interest, id)
             }, ct);
 
+            var st = interest.CharStates.TryGetValue(id, out var cur) ? cur : (Hp: 1500.0, Sp: 0.0f, IsDead: false);
             seq = Interlocked.Increment(ref _serverNotifySeqId);
             await SendPacketAsync(stream, CmdId.ScCharSyncStatus, seq, new ScCharSyncStatus
             {
                 ObjId = id,
-                IsDead = false,
-                BattleInfo = new BattleInfo { Hp = 1500.0, UltimateSp = 0.0f }
+                IsDead = st.IsDead,
+                BattleInfo = new BattleInfo { Hp = st.Hp, UltimateSp = st.Sp }
             }, ct);
         }
 
@@ -80,12 +81,12 @@ public sealed partial class GameServer
             {
                 CharList = sceneChars
             },
-            LastCampId = 0,
+            LastCampId = interest.LastCampId,
             LevelScripts = levelScripts,
             UnlockArea = [sceneName],
             SelfInfoReason = 0,
             Empty = new SceneImplEmpty(),
-            RevivalMode = 0
+            RevivalMode = interest.RevivalMode
         };
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, selfScene, ct);
 
@@ -136,6 +137,7 @@ public sealed partial class GameServer
             !interest.TeamChars.SequenceEqual(teamOverride, StringComparer.Ordinal);
 
         interest.TransitionToScene(targetScene, resolvedSceneId, spawnPos, spawnRot, teamOverride);
+        interest.EnsureCharProfilesAndTeams(_tables);
 
         if (teamChanged || interest.OwnedChars.Count != prevOwnedCount)
         {
@@ -224,6 +226,28 @@ public sealed partial class GameServer
         new() { AttrType = 26, BasicValue = 100.0, Value = 100.0 }
     ];
 
+    private static List<SceneCharacter> CreateSceneCharacters(SceneInterestManager interest)
+    {
+        var activeTeam = interest.Teams.Count > 0 && interest.CurrTeamIndex >= 0 && interest.CurrTeamIndex < interest.Teams.Count
+            ? interest.Teams[interest.CurrTeamIndex].CharTeam
+            : [];
+
+        if (activeTeam.Count > 0)
+        {
+            var result = new List<SceneCharacter>(activeTeam.Count);
+            foreach (ulong id in activeTeam)
+            {
+                string? tpl = interest.GetCharTemplateByObjId(id);
+                if (tpl == null) continue;
+                int lv = interest.GetCharProfileByObjId(id)?.Level ?? 1;
+                result.Add(CreateSceneCharacter(id, tpl, interest.Position, interest.Rotation, lv));
+            }
+            return result;
+        }
+
+        return CreateSceneCharacters(interest.TeamChars, interest.Position, interest.Rotation);
+    }
+
     private static List<SceneCharacter> CreateSceneCharacters(List<string> teamChars, Vector spawnPos, Vector spawnRot)
     {
         var list = new List<SceneCharacter>(teamChars.Count);
@@ -232,7 +256,7 @@ public sealed partial class GameServer
         return list;
     }
 
-    private static SceneCharacter CreateSceneCharacter(ulong id, string templateId, Vector pos, Vector rot) => new()
+    private static SceneCharacter CreateSceneCharacter(ulong id, string templateId, Vector pos, Vector rot, int level = 1) => new()
     {
         CommonInfo = new SceneObjectCommonInfo
         {
@@ -242,7 +266,7 @@ public sealed partial class GameServer
             Rotation = new Vector(rot.X, rot.Y, rot.Z),
             Type = 8
         },
-        Level = 1,
+        Level = level,
         Name = "Player"
     };
 

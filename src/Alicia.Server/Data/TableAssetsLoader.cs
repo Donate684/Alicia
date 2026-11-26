@@ -1,20 +1,30 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace Alicia.Server.Data;
 
 /// <summary>
-/// Loads core game asset tables (Character, Weapon, Equip, Item, RewardTable)
+/// Loads core game asset tables (Character, SkillPatchTable, Weapon, Equip, Item, RewardTable)
 /// from assets/tables/*.json.
 /// </summary>
 public sealed class TableAssetsLoader
 {
     public Dictionary<string, CharacterDef> Characters { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public CharacterConstDef CharacterConst { get; private set; } = new();
+    public Dictionary<string, SkillPatchBundleDef> SkillPatches { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, List<SkillPatchBundleDef>> CharSkillBundles { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, WeaponDef> Weapons { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, ulong> WeaponExpItems { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, WeaponUpgradeSumDef> WeaponUpgradeSums { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, WeaponBreakthroughDef> WeaponBreakthroughs { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, EquipDef> Equips { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ItemDef> Items { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, long> CharExpItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, RewardDef> Rewards { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ulong> SceneIds { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public FactoryConstDef FactoryConst { get; private set; } = new();
+    public Dictionary<string, FactoryMapRegionDef> FactoryMapRegions { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public FacRecyclerConstDef FacRecyclerConst { get; private set; } = new();
+    public FacSkillConstDef FacSkillConst { get; private set; } = new();
     public MissionConfigLoader Missions { get; } = new();
 
     public ulong GetSceneId(string sceneName) =>
@@ -33,15 +43,199 @@ public sealed class TableAssetsLoader
 
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
-        LoadWrapper<CharacterTableWrapper, CharacterDef>(Path.Combine(tablesDir, "Character.json"), w => w.CharacterTable, Characters, options, log);
-        LoadWrapper<WeaponTableWrapper, WeaponDef>(Path.Combine(tablesDir, "Weapon.json"), w => w.WeaponBasicTable, Weapons, options, log);
-        LoadWrapper<EquipTableWrapper, EquipDef>(Path.Combine(tablesDir, "Equip.json"), w => w.EquipBasicTable, Equips, options, log);
-        LoadWrapper<ItemTableWrapper, ItemDef>(Path.Combine(tablesDir, "Item.json"), w => w.ItemTable, Items, options, log);
+        LoadCharacters(Path.Combine(tablesDir, "Character.json"), options, log);
+        LoadSkills(Path.Combine(tablesDir, "SkillPatchTable.json"), options, log);
+        LoadWeapons(Path.Combine(tablesDir, "Weapon.json"), options, log);
+        LoadEquips(Path.Combine(tablesDir, "Equip.json"), options, log);
+        LoadItems(Path.Combine(tablesDir, "Item.json"), options, log);
         LoadDirect(Path.Combine(tablesDir, "RewardTable.json"), Rewards, options, log);
         LoadSceneIds(Path.Combine(tablesDir, "StrIdNumTable.json"), log);
+        FactoryConst = LoadSingleton<FactoryConstDef>(Path.Combine(tablesDir, "FactoryConst.json"), options, log) ?? new FactoryConstDef();
+        LoadDirect(Path.Combine(tablesDir, "FactoryMapTable.json"), FactoryMapRegions, options, log);
+        FacRecyclerConst = LoadSingleton<FacRecyclerConstDef>(Path.Combine(tablesDir, "FacRecyclerConst.json"), options, log) ?? new FacRecyclerConstDef();
+        FacSkillConst = LoadSingleton<FacSkillConstDef>(Path.Combine(tablesDir, "FacSkillConst.json"), options, log) ?? new FacSkillConstDef();
         Missions.LoadFromAssetsRoot(root, log);
 
-        log?.Invoke("SUCCESS", "Assets", $"Loaded tables: {Characters.Count} chars, {Weapons.Count} weapons, {Equips.Count} equips, {Items.Count} items, {Rewards.Count} rewards, {SceneIds.Count} scenes, {Missions.Count} missions.");
+        log?.Invoke("SUCCESS", "Assets", $"Loaded tables: {Characters.Count} chars, {SkillPatches.Count} skills, {Weapons.Count} weapons, {Equips.Count} equips, {Items.Count} items, {Rewards.Count} rewards, {SceneIds.Count} scenes, {Missions.Count} missions.");
+    }
+
+    public CharAttributesDef? GetCharStats(string charId, int level, int breakStage)
+    {
+        if (!Characters.TryGetValue(charId, out var c)) return null;
+        return c.Attributes.FirstOrDefault(a => a.Level == level && a.BreakStage == breakStage);
+    }
+
+    public int GetCharMaxLevel(string charId, int breakStage, int fallback = 20)
+    {
+        if (!Characters.TryGetValue(charId, out var c)) return fallback;
+        var bd = c.BreakData.FirstOrDefault(b => b.BreakStage == breakStage);
+        return bd?.MaxLevel ?? fallback;
+    }
+
+    public IReadOnlyList<SkillPatchBundleDef> GetCharSkills(string charId) =>
+        CharSkillBundles.TryGetValue(charId, out var list) ? list : [];
+
+    public int GetSkillMaxLevel(string charId, string skillId)
+    {
+        foreach (var bundle in GetCharSkills(charId))
+        {
+            if (bundle.Entries.Any(e => string.Equals(e.SkillId, skillId, StringComparison.Ordinal)))
+                return bundle.Entries.Count > 0 ? bundle.Entries.Max(e => e.Level) : 1;
+        }
+        return 1;
+    }
+
+    public bool SkillExists(string charId, string skillId) =>
+        GetCharSkills(charId).Any(b => b.Entries.Any(e => string.Equals(e.SkillId, skillId, StringComparison.Ordinal)));
+
+    public string GetNormalSkillId(string charId)
+    {
+        foreach (var bundle in GetCharSkills(charId))
+        {
+            var first = bundle.Entries.FirstOrDefault();
+            if (first != null && first.SkillId.Contains("normal_skill", StringComparison.OrdinalIgnoreCase))
+                return first.SkillId;
+        }
+        return $"{charId}_normal_skill";
+    }
+
+    public WeaponDef? GetBestWeaponForChar(int weaponType)
+    {
+        WeaponDef? best = null;
+        foreach (var w in Weapons.Values)
+        {
+            if (w.WeaponType == weaponType && (best == null || w.Rarity > best.Rarity))
+                best = w;
+        }
+        return best;
+    }
+
+    public ulong GetWeaponEffectiveMaxLv(string weaponId, ulong breakthroughCount)
+    {
+        if (!Weapons.TryGetValue(weaponId, out var w)) return 1;
+        if (!WeaponBreakthroughs.TryGetValue(w.BreakthroughTemplateId, out var bt))
+            return (ulong)Math.Max(1, w.MaxLv);
+        int idx = (int)breakthroughCount;
+        return idx >= 0 && idx < bt.List.Count ? bt.List[idx].BreakthroughLv : (ulong)Math.Max(1, w.MaxLv);
+    }
+
+    public ulong GetWeaponMaxBreakthroughLv(string weaponId) =>
+        Weapons.TryGetValue(weaponId, out var w) && WeaponBreakthroughs.TryGetValue(w.BreakthroughTemplateId, out var bt)
+            ? (ulong)bt.List.Count
+            : 0;
+
+    public WeaponBreakthroughEntryDef? GetWeaponBreakthroughEntry(string weaponId, ulong nextShowLv)
+    {
+        if (!Weapons.TryGetValue(weaponId, out var w)) return null;
+        if (!WeaponBreakthroughs.TryGetValue(w.BreakthroughTemplateId, out var bt)) return null;
+        return bt.List.FirstOrDefault(e => e.BreakthroughShowLv == nextShowLv);
+    }
+
+    private void LoadCharacters(string path, JsonSerializerOptions options, Action<string, string, string>? log)
+    {
+        if (!File.Exists(path)) return;
+        try
+        {
+            var wrapper = JsonSerializer.Deserialize<CharacterTableWrapper>(File.ReadAllText(path), options);
+            if (wrapper?.CharacterTable != null)
+            {
+                foreach (var (k, v) in wrapper.CharacterTable)
+                    Characters[k] = v;
+            }
+            if (wrapper?.CharacterConst != null)
+                CharacterConst = wrapper.CharacterConst;
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to load 'Character.json': {ex.Message}");
+        }
+    }
+
+    private void LoadSkills(string path, JsonSerializerOptions options, Action<string, string, string>? log)
+    {
+        if (!File.Exists(path)) return;
+        try
+        {
+            var dict = JsonSerializer.Deserialize<Dictionary<string, SkillPatchBundleDef>>(File.ReadAllText(path), options);
+            if (dict == null) return;
+
+            foreach (var (k, v) in dict)
+                SkillPatches[k] = v;
+
+            foreach (string charId in Characters.Keys)
+            {
+                var matched = new List<SkillPatchBundleDef>();
+                foreach (var (skillKey, bundle) in SkillPatches)
+                {
+                    if (skillKey.StartsWith(charId, StringComparison.OrdinalIgnoreCase))
+                        matched.Add(bundle);
+                }
+                CharSkillBundles[charId] = matched;
+            }
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to load 'SkillPatchTable.json': {ex.Message}");
+        }
+    }
+
+    private void LoadWeapons(string path, JsonSerializerOptions options, Action<string, string, string>? log)
+    {
+        if (!File.Exists(path)) return;
+        try
+        {
+            var w = JsonSerializer.Deserialize<WeaponTableWrapper>(File.ReadAllText(path), options);
+            if (w == null) return;
+            if (w.WeaponBasicTable != null)
+                foreach (var (k, v) in w.WeaponBasicTable) Weapons[k] = v;
+            if (w.WeaponExpItemTable != null)
+                foreach (var e in w.WeaponExpItemTable.Values)
+                    if (!string.IsNullOrEmpty(e.ExpItemId)) WeaponExpItems[e.ExpItemId] = e.ItemExp;
+            if (w.WeaponUpgradeTemplateSumTable != null)
+                foreach (var (k, v) in w.WeaponUpgradeTemplateSumTable) WeaponUpgradeSums[k] = v;
+            if (w.WeaponBreakThroughTemplateTable != null)
+                foreach (var (k, v) in w.WeaponBreakThroughTemplateTable) WeaponBreakthroughs[k] = v;
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to load 'Weapon.json': {ex.Message}");
+        }
+    }
+
+    private void LoadEquips(string path, JsonSerializerOptions options, Action<string, string, string>? log)
+    {
+        if (!File.Exists(path)) return;
+        try
+        {
+            var w = JsonSerializer.Deserialize<EquipTableWrapper>(File.ReadAllText(path), options);
+            if (w == null) return;
+            if (w.EquipBasicTable != null)
+                foreach (var (k, v) in w.EquipBasicTable) Equips[k] = v;
+            if (w.EquipTable != null)
+                foreach (var (k, v) in w.EquipTable) Equips[k] = v;
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to load 'Equip.json': {ex.Message}");
+        }
+    }
+
+    private void LoadItems(string path, JsonSerializerOptions options, Action<string, string, string>? log)
+    {
+        if (!File.Exists(path)) return;
+        try
+        {
+            var w = JsonSerializer.Deserialize<ItemTableWrapper>(File.ReadAllText(path), options);
+            if (w == null) return;
+            if (w.ItemTable != null)
+                foreach (var (k, v) in w.ItemTable) Items[k] = v;
+            if (w.ExpItemDataMap != null)
+                foreach (var (k, v) in w.ExpItemDataMap) CharExpItems[k] = v.ExpGain;
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to load 'Item.json': {ex.Message}");
+        }
     }
 
     private void LoadSceneIds(string path, Action<string, string, string>? log)
@@ -66,28 +260,6 @@ public sealed class TableAssetsLoader
         }
     }
 
-    private static void LoadWrapper<TWrapper, TEntry>(
-        string path,
-        Func<TWrapper, Dictionary<string, TEntry>?> selector,
-        Dictionary<string, TEntry> target,
-        JsonSerializerOptions options,
-        Action<string, string, string>? log)
-    {
-        if (!File.Exists(path)) return;
-        try
-        {
-            var wrapper = JsonSerializer.Deserialize<TWrapper>(File.ReadAllText(path), options);
-            var dict = wrapper != null ? selector(wrapper) : null;
-            if (dict == null) return;
-            foreach (var (k, v) in dict)
-                target[k] = v;
-        }
-        catch (Exception ex)
-        {
-            log?.Invoke("WARN", "Assets", $"Failed to load '{Path.GetFileName(path)}': {ex.Message}");
-        }
-    }
-
     private static void LoadDirect<TEntry>(
         string path,
         Dictionary<string, TEntry> target,
@@ -107,74 +279,18 @@ public sealed class TableAssetsLoader
             log?.Invoke("WARN", "Assets", $"Failed to load '{Path.GetFileName(path)}': {ex.Message}");
         }
     }
-}
 
-public sealed class CharacterTableWrapper
-{
-    [JsonPropertyName("characterTable")]
-    public Dictionary<string, CharacterDef>? CharacterTable { get; set; }
-}
-
-public sealed class CharacterDef
-{
-    [JsonPropertyName("charId")] public string CharId { get; set; } = string.Empty;
-    [JsonPropertyName("engName")] public string EngName { get; set; } = string.Empty;
-    [JsonPropertyName("profession")] public int Profession { get; set; }
-    [JsonPropertyName("weaponType")] public int WeaponType { get; set; }
-    [JsonPropertyName("rarity")] public int Rarity { get; set; }
-}
-
-public sealed class WeaponTableWrapper
-{
-    [JsonPropertyName("weaponBasicTable")]
-    public Dictionary<string, WeaponDef>? WeaponBasicTable { get; set; }
-}
-
-public sealed class WeaponDef
-{
-    [JsonPropertyName("weaponId")] public string WeaponId { get; set; } = string.Empty;
-    [JsonPropertyName("weaponType")] public int WeaponType { get; set; }
-    [JsonPropertyName("rarity")] public int Rarity { get; set; }
-    [JsonPropertyName("maxLv")] public int MaxLv { get; set; }
-}
-
-public sealed class EquipTableWrapper
-{
-    [JsonPropertyName("equipBasicTable")]
-    public Dictionary<string, EquipDef>? EquipBasicTable { get; set; }
-}
-
-public sealed class EquipDef
-{
-    [JsonPropertyName("itemId")] public string ItemId { get; set; } = string.Empty;
-    [JsonPropertyName("partType")] public int PartType { get; set; }
-    [JsonPropertyName("suitID")] public string SuitId { get; set; } = string.Empty;
-    [JsonPropertyName("tierId")] public string TierId { get; set; } = string.Empty;
-}
-
-public sealed class ItemTableWrapper
-{
-    [JsonPropertyName("itemTable")]
-    public Dictionary<string, ItemDef>? ItemTable { get; set; }
-}
-
-public sealed class ItemDef
-{
-    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
-    [JsonPropertyName("type")] public int Type { get; set; }
-    [JsonPropertyName("showingType")] public int ShowingType { get; set; }
-    [JsonPropertyName("rarity")] public int Rarity { get; set; }
-    [JsonPropertyName("maxStackCount")] public int MaxStackCount { get; set; }
-}
-
-public sealed class RewardDef
-{
-    [JsonPropertyName("rewardId")] public string RewardId { get; set; } = string.Empty;
-    [JsonPropertyName("itemBundles")] public List<RewardBundle> ItemBundles { get; set; } = [];
-}
-
-public sealed class RewardBundle
-{
-    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
-    [JsonPropertyName("count")] public long Count { get; set; }
+    private static T? LoadSingleton<T>(string path, JsonSerializerOptions options, Action<string, string, string>? log) where T : class
+    {
+        if (!File.Exists(path)) return null;
+        try
+        {
+            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), options);
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to load '{Path.GetFileName(path)}': {ex.Message}");
+            return null;
+        }
+    }
 }

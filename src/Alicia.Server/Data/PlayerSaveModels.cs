@@ -1,0 +1,211 @@
+using System.Collections.Generic;
+using Alicia.Core.Network.Packets;
+
+namespace Alicia.Server.Data;
+
+public sealed class WorldSaveState
+{
+    public string SceneName { get; set; } = "map01_dg003";
+    public int RoleLevel { get; set; } = 1;
+    public int RoleExp { get; set; }
+    public float PosX { get; set; } = 825.11f;
+    public float PosY { get; set; } = 14.602f;
+    public float PosZ { get; set; } = 421.61f;
+    public float RotX { get; set; }
+    public float RotY { get; set; } = -101.1418f;
+    public float RotZ { get; set; }
+    public List<string> OwnedChars { get; set; } = [];
+    public List<string> TeamChars { get; set; } = [];
+    public List<ulong> DeadEntities { get; set; } = [];
+    public List<ulong> RevealedEntities { get; set; } = [];
+
+    // Checkpoints & Revival
+    public int LastCampId { get; set; }
+    public int RevivalMode { get; set; }
+    public string CheckpointScene { get; set; } = string.Empty;
+    public float CheckpointX { get; set; }
+    public float CheckpointY { get; set; }
+    public float CheckpointZ { get; set; }
+
+    // Teams & Character Progression
+    public int CurrTeamIndex { get; set; }
+    public List<SavedTeam> Teams { get; set; } = [];
+    public Dictionary<string, SavedCharProfile> CharProfiles { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Canonical starter profile from map01_dg003.json + GlobalConst.json.</summary>
+    public static WorldSaveState CreateNewStarter() => new()
+    {
+        SceneName = "map01_dg003",
+        PosX = 825.11f,
+        PosY = 14.602f,
+        PosZ = 421.61f,
+        RotX = 0.0f,
+        RotY = -101.1418f,
+        RotZ = 0.0f,
+        OwnedChars = ["chr_0003_endmin"],
+        TeamChars = ["chr_0003_endmin"],
+        DeadEntities = [],
+        RevealedEntities = []
+    };
+}
+
+public sealed class SavedTeam
+{
+    public string TeamName { get; set; } = string.Empty;
+    public List<ulong> CharTeam { get; set; } = [];
+    public ulong LeaderId { get; set; }
+}
+
+public sealed class SavedCharProfile
+{
+    public int Level { get; set; } = 1;
+    public int Exp { get; set; }
+    public int BreakStage { get; set; }
+    public double Hp { get; set; } = 1500.0;
+    public float UltimateSp { get; set; }
+    public bool IsDead { get; set; }
+    public long OwnTime { get; set; }
+    public string NormalSkill { get; set; } = string.Empty;
+    public Dictionary<string, int> SkillLevels { get; set; } = new(StringComparer.Ordinal);
+}
+
+public sealed class InventorySaveState
+{
+    // Legacy flat map (kept for seamless backward compatibility with older saves)
+    public Dictionary<string, long> StackableItems { get; set; } = [];
+
+    public Dictionary<string, long> SpecialItems { get; set; } = [];
+    public Dictionary<string, long> MissionItems { get; set; } = [];
+    public Dictionary<string, long> FactoryItems { get; set; } = [];
+
+    public ulong NextWeaponInstId { get; set; } = 1;
+    public ulong NextGemInstId { get; set; } = 1;
+    public ulong NextEquipInstId { get; set; } = 1;
+
+    public List<SavedWeaponInstance> Weapons { get; set; } = [];
+    public List<SavedGemInstance> Gems { get; set; } = [];
+    public List<SavedEquipInstance> Equips { get; set; } = [];
+}
+
+public sealed class SavedWeaponInstance
+{
+    public ulong InstId { get; set; }
+    public string TemplateId { get; set; } = string.Empty;
+    public ulong Exp { get; set; }
+    public ulong WeaponLv { get; set; } = 1;
+    public ulong RefineLv { get; set; }
+    public ulong BreakthroughLv { get; set; }
+    public ulong EquipCharId { get; set; }
+    public ulong AttachGemId { get; set; }
+    public bool IsLock { get; set; }
+    public bool IsNew { get; set; } = true;
+    public long OwnTime { get; set; }
+}
+
+public sealed class SavedGemInstance
+{
+    public ulong InstId { get; set; }
+    public string TemplateId { get; set; } = string.Empty;
+    public int CraftSlot { get; set; }
+    public ulong AttachWeaponId { get; set; }
+    public bool IsLock { get; set; }
+    public bool IsNew { get; set; } = true;
+    public long OwnTime { get; set; }
+}
+
+public sealed class SavedEquipInstance
+{
+    public ulong InstId { get; set; }
+    public string TemplateId { get; set; } = string.Empty;
+    public int Slot { get; set; }
+    public List<EquipAttr> Attrs { get; set; } = [];
+    public ulong EquipCharId { get; set; }
+    public bool IsLock { get; set; }
+    public bool IsNew { get; set; } = true;
+    public long OwnTime { get; set; }
+}
+
+public sealed class WalletSaveState
+{
+    public long Gold { get; set; } = 999_999;
+    public long Diamond { get; set; } = 99_999;
+}
+
+public sealed class BitsetSaveState
+{
+    public Dictionary<int, List<uint>> Bits { get; set; } = [];
+}
+
+public sealed class MailSaveState
+{
+    public ulong NextMailId { get; set; } = 1;
+    public List<SavedMail> Mails { get; set; } = [];
+}
+
+public sealed class SavedMail
+{
+    public ulong MailId { get; set; }
+    public int MailType { get; set; }
+    public bool IsRead { get; set; }
+    public bool IsAttachmentGot { get; set; }
+    public long SendTime { get; set; }
+    public long ExpireTime { get; set; } = -1;
+    public string TemplateId { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    public string SenderName { get; set; } = "system";
+    public string SenderIcon { get; set; } = "Mail/mail_endfield";
+    public List<SavedMailItem> Items { get; set; } = [];
+}
+
+public sealed class SavedMailItem
+{
+    public string Id { get; set; } = string.Empty;
+    public long Count { get; set; }
+}
+
+public sealed class MissionsSaveState
+{
+    public string TrackMissionId { get; set; } = string.Empty;
+    public List<SavedMission> Missions { get; set; } = [];
+    public List<SavedQuest> Quests { get; set; } = [];
+    public List<string> CompletedGuideGroups { get; set; } = [];
+    public List<string> CompletedGuideKeySteps { get; set; } = [];
+}
+
+public sealed class SavedMission
+{
+    public string MissionId { get; set; } = string.Empty;
+    public int MissionState { get; set; }
+    public int SucceedId { get; set; }
+}
+
+public sealed class SavedQuest
+{
+    public string QuestId { get; set; } = string.Empty;
+    public int QuestState { get; set; }
+    public List<SavedQuestObjective> Objectives { get; set; } = [];
+}
+
+public sealed class SavedQuestObjective
+{
+    public string ConditionId { get; set; } = string.Empty;
+    public bool IsComplete { get; set; }
+    public int Value { get; set; }
+}
+
+public sealed class LevelScriptSaveState
+{
+    public Dictionary<string, Dictionary<int, int>> StatesByScene { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, Dictionary<int, Dictionary<string, SavedDynamicParam>>> PropertiesByScene { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+public sealed class SavedDynamicParam
+{
+    public int ValueType { get; set; }
+    public int RealType { get; set; }
+    public List<bool> ValueBoolList { get; set; } = [];
+    public List<long> ValueIntList { get; set; } = [];
+    public List<float> ValueFloatList { get; set; } = [];
+    public List<string> ValueStringList { get; set; } = [];
+}

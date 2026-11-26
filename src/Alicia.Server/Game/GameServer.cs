@@ -131,11 +131,18 @@ public sealed partial class GameServer : IDisposable
         }
         finally
         {
-            SaveAllPlayerState(interest);
+            if (interest.IsAuthenticated)
+            {
+                SaveAllPlayerState(interest);
+                OnLog?.Invoke("INFO", "Session", $"Session closed & saved ({interest.Uid}): {endpoint}");
+            }
+            else
+            {
+                OnLog?.Invoke("INFO", "Session", $"Session closed (unauthenticated): {endpoint}");
+            }
             _sessions.TryRemove(endpoint, out _);
             Interlocked.Decrement(ref _activePlayers);
             OnPlayerCountChanged?.Invoke(_activePlayers);
-            OnLog?.Invoke("INFO", "Session", $"Session closed & saved ({interest.Uid}): {endpoint}");
             client.Close();
         }
     }
@@ -212,25 +219,18 @@ public sealed partial class GameServer : IDisposable
             var invSave = PlayerSaveManager.LoadInventory(interest.Uid);
             var missionsSave = PlayerSaveManager.LoadMissions(interest.Uid);
             var scriptsSave = PlayerSaveManager.LoadLevelScripts(interest.Uid);
-            interest.LoadSaves(interest.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables);
+            var walletSave = PlayerSaveManager.LoadWallet(interest.Uid);
+            var bitsetsSave = PlayerSaveManager.LoadBitsets(interest.Uid);
+            var mailSave = PlayerSaveManager.LoadMail(interest.Uid);
+            interest.LoadSaves(interest.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
             reloadedSessions++;
 
             try
             {
                 var stream = session.Stream;
                 long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                await SendPacketAsync(stream, CmdId.ScItemBagSync, Interlocked.Increment(ref _serverNotifySeqId), new ScItemBagSync
-                {
-                    Depot = new Dictionary<int, ScdItemDepot>
-                    {
-                        [1] = new ScdItemDepot(),
-                        [2] = new ScdItemDepot(),
-                        [3] = new ScdItemDepot(),
-                        [4] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(interest.StackableItems) },
-                        [5] = new ScdItemDepot()
-                    },
-                    Bag = new ScdItemBag { GridLimit = 30 }
-                }, ct);
+                await SendPacketAsync(stream, CmdId.ScItemBagSync, Interlocked.Increment(ref _serverNotifySeqId),
+                    interest.Inventory.BuildFullBagSync(_tables), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
                     BuildCharBagSyncPacket(interest, now), ct);
                 await GmHealSquadAsync(stream, interest, ct);

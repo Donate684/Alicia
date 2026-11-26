@@ -22,7 +22,10 @@ public static class SaveBackupManager
         "world.json",
         "inventory.json",
         "missions.json",
-        "level_scripts.json"
+        "level_scripts.json",
+        "wallet.json",
+        "bitsets.json",
+        "mail.json"
     ];
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };

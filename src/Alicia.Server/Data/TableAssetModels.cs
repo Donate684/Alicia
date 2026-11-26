@@ -1,0 +1,255 @@
+using System.Collections.Generic;
+using System.Text.Json.Serialization;
+using Alicia.Core.Network;
+
+namespace Alicia.Server.Data;
+
+public sealed class CharacterTableWrapper
+{
+    [JsonPropertyName("characterTable")]
+    public Dictionary<string, CharacterDef>? CharacterTable { get; set; }
+
+    [JsonPropertyName("characterConst")]
+    public CharacterConstDef? CharacterConst { get; set; }
+}
+
+public sealed class CharacterConstDef
+{
+    [JsonPropertyName("maxLevel")] public int MaxLevel { get; set; }
+    [JsonPropertyName("maxBreak")] public int MaxBreak { get; set; }
+    [JsonPropertyName("levelUpExp")] public List<int> LevelUpExp { get; set; } = [];
+    [JsonPropertyName("levelUpGold")] public List<int> LevelUpGold { get; set; } = [];
+}
+
+public sealed class CharacterDef
+{
+    [JsonPropertyName("charId")] public string CharId { get; set; } = string.Empty;
+    [JsonPropertyName("engName")] public string EngName { get; set; } = string.Empty;
+    [JsonPropertyName("profession")] public int Profession { get; set; }
+    [JsonPropertyName("weaponType")] public int WeaponType { get; set; }
+    [JsonPropertyName("rarity")] public int Rarity { get; set; }
+    [JsonPropertyName("breakData")] public List<CharBreakDataDef> BreakData { get; set; } = [];
+    [JsonPropertyName("attributes")] public List<CharAttributesDef> Attributes { get; set; } = [];
+}
+
+public sealed class CharBreakDataDef
+{
+    [JsonPropertyName("breakStage")] public int BreakStage { get; set; }
+    [JsonPropertyName("maxLevel")] public int MaxLevel { get; set; }
+    [JsonPropertyName("requiredItem")] public List<ItemCountDef> RequiredItem { get; set; } = [];
+}
+
+public sealed class CharAttributesDef
+{
+    [JsonPropertyName("level")] public int Level { get; set; }
+    [JsonPropertyName("breakStage")] public int BreakStage { get; set; }
+    [JsonPropertyName("hp")] public double Hp { get; set; }
+    [JsonPropertyName("atk")] public double Atk { get; set; }
+    [JsonPropertyName("def")] public double Def { get; set; }
+    [JsonPropertyName("pen")] public double Pen { get; set; }
+    [JsonPropertyName("physicalResistance")] public double PhysicalResistance { get; set; }
+    [JsonPropertyName("fireResistance")] public double FireResistance { get; set; }
+    [JsonPropertyName("pulseResistance")] public double PulseResistance { get; set; }
+    [JsonPropertyName("crystResistance")] public double CrystResistance { get; set; }
+    [JsonPropertyName("weight")] public double Weight { get; set; }
+    [JsonPropertyName("criticalRate")] public double CriticalRate { get; set; }
+    [JsonPropertyName("criticalDamage")] public double CriticalDamage { get; set; }
+    [JsonPropertyName("normalAttackRange")] public double NormalAttackRange { get; set; }
+    [JsonPropertyName("attackRate")] public double AttackRate { get; set; }
+    [JsonPropertyName("hatred")] public double Hatred { get; set; }
+    [JsonPropertyName("spawnEnergyShardEfficiency")] public double SpawnEnergyShardEfficiency { get; set; }
+}
+
+public sealed class SkillPatchBundleDef
+{
+    [JsonPropertyName("SkillPatchDataBundle")]
+    public List<SkillPatchEntryDef> Entries { get; set; } = [];
+}
+
+public sealed class SkillPatchEntryDef
+{
+    [JsonPropertyName("skillId")] public string SkillId { get; set; } = string.Empty;
+    [JsonPropertyName("level")] public int Level { get; set; }
+}
+
+public sealed class WeaponTableWrapper
+{
+    [JsonPropertyName("weaponBasicTable")]
+    public Dictionary<string, WeaponDef>? WeaponBasicTable { get; set; }
+
+    [JsonPropertyName("weaponExpItemTable")]
+    public Dictionary<string, WeaponExpItemDef>? WeaponExpItemTable { get; set; }
+
+    [JsonPropertyName("weaponUpgradeTemplateSumTable")]
+    public Dictionary<string, WeaponUpgradeSumDef>? WeaponUpgradeTemplateSumTable { get; set; }
+
+    [JsonPropertyName("weaponBreakThroughTemplateTable")]
+    public Dictionary<string, WeaponBreakthroughDef>? WeaponBreakThroughTemplateTable { get; set; }
+}
+
+public sealed class WeaponDef
+{
+    [JsonPropertyName("weaponId")] public string WeaponId { get; set; } = string.Empty;
+    [JsonPropertyName("levelTemplateId")] public string LevelTemplateId { get; set; } = string.Empty;
+    [JsonPropertyName("breakthroughTemplateId")] public string BreakthroughTemplateId { get; set; } = string.Empty;
+    [JsonPropertyName("weaponType")] public int WeaponType { get; set; }
+    [JsonPropertyName("rarity")] public int Rarity { get; set; }
+    [JsonPropertyName("maxLv")] public int MaxLv { get; set; }
+}
+
+public sealed class WeaponExpItemDef
+{
+    [JsonPropertyName("expItemId")] public string ExpItemId { get; set; } = string.Empty;
+    [JsonPropertyName("itemExp")] public ulong ItemExp { get; set; }
+}
+
+public sealed class WeaponUpgradeSumDef
+{
+    [JsonPropertyName("list")] public List<WeaponUpgradeSumEntryDef> List { get; set; } = [];
+}
+
+public sealed class WeaponUpgradeSumEntryDef
+{
+    [JsonPropertyName("weaponLv")] public ulong WeaponLv { get; set; }
+    [JsonPropertyName("lvUpExpSum")] public ulong LvUpExpSum { get; set; }
+}
+
+public sealed class WeaponBreakthroughDef
+{
+    [JsonPropertyName("list")] public List<WeaponBreakthroughEntryDef> List { get; set; } = [];
+}
+
+public sealed class WeaponBreakthroughEntryDef
+{
+    [JsonPropertyName("breakthroughLv")] public ulong BreakthroughLv { get; set; }
+    [JsonPropertyName("breakthroughShowLv")] public ulong BreakthroughShowLv { get; set; }
+    [JsonPropertyName("breakthroughGold")] public uint BreakthroughGold { get; set; }
+    [JsonPropertyName("breakItemList")] public List<ItemCountDef> BreakItemList { get; set; } = [];
+}
+
+public sealed class ItemCountDef
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("count")] public uint Count { get; set; }
+}
+
+public sealed class EquipTableWrapper
+{
+    [JsonPropertyName("equipBasicTable")]
+    public Dictionary<string, EquipDef>? EquipBasicTable { get; set; }
+
+    [JsonPropertyName("equipTable")]
+    public Dictionary<string, EquipDef>? EquipTable { get; set; }
+}
+
+public sealed class EquipAttrModifierDef
+{
+    [JsonPropertyName("attrType")] public int AttrType { get; set; }
+    [JsonPropertyName("attrValue")] public double AttrValue { get; set; }
+    [JsonPropertyName("modifierType")] public int ModifierType { get; set; }
+}
+
+public sealed class EquipDef
+{
+    [JsonPropertyName("itemId")] public string ItemId { get; set; } = string.Empty;
+    [JsonPropertyName("partType")] public int PartType { get; set; }
+    [JsonPropertyName("suitID")] public string SuitId { get; set; } = string.Empty;
+    [JsonPropertyName("tierId")] public string TierId { get; set; } = string.Empty;
+    [JsonPropertyName("attrModifiers")] public List<EquipAttrModifierDef> AttrModifiers { get; set; } = [];
+}
+
+public sealed class ItemTableWrapper
+{
+    [JsonPropertyName("itemTable")]
+    public Dictionary<string, ItemDef>? ItemTable { get; set; }
+
+    [JsonPropertyName("expItemDataMap")]
+    public Dictionary<string, ExpItemDataDef>? ExpItemDataMap { get; set; }
+}
+
+public sealed class ExpItemDataDef
+{
+    [JsonPropertyName("expGain")] public long ExpGain { get; set; }
+    [JsonPropertyName("expType")] public int ExpType { get; set; }
+}
+
+public sealed class ItemDef
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("type")] public int Type { get; set; }
+    [JsonPropertyName("showingType")] public int ShowingType { get; set; }
+    [JsonPropertyName("rarity")] public int Rarity { get; set; }
+    [JsonPropertyName("maxStackCount")] public int MaxStackCount { get; set; }
+    [JsonPropertyName("valuableTabType")] public int ValuableTabType { get; set; }
+    [JsonPropertyName("backpackCanDiscard")] public bool BackpackCanDiscard { get; set; }
+    [JsonPropertyName("price")] public ulong Price { get; set; }
+
+    public ItemDepotType DepotType => Enum.IsDefined(typeof(ItemDepotType), ValuableTabType)
+        ? (ItemDepotType)ValuableTabType
+        : ItemDepotType.Invalid;
+
+    public CraftShowingType CraftSlot => Enum.IsDefined(typeof(CraftShowingType), ShowingType)
+        ? (CraftShowingType)ShowingType
+        : CraftShowingType.None;
+}
+
+public sealed class RewardDef
+{
+    [JsonPropertyName("rewardId")] public string RewardId { get; set; } = string.Empty;
+    [JsonPropertyName("itemBundles")] public List<RewardBundle> ItemBundles { get; set; } = [];
+}
+
+public sealed class RewardBundle
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("count")] public long Count { get; set; }
+}
+
+public sealed class FactoryConstDef
+{
+    [JsonPropertyName("tickBasedTotalProgress")] public ulong TickBasedTotalProgress { get; set; }
+    [JsonPropertyName("machineCrafterBufferSlotCount")] public int MachineCrafterBufferSlotCount { get; set; }
+    [JsonPropertyName("packMergeDistance")] public float PackMergeDistance { get; set; }
+    [JsonPropertyName("packPickDistance")] public float PackPickDistance { get; set; }
+    [JsonPropertyName("packDropDistance")] public float PackDropDistance { get; set; }
+    [JsonPropertyName("traderDefaultOrderType")] public string TraderDefaultOrderType { get; set; } = string.Empty;
+    [JsonPropertyName("statisticBucketSteps")] public int StatisticBucketSteps { get; set; }
+    [JsonPropertyName("statisticBucketCount")] public int StatisticBucketCount { get; set; }
+    [JsonPropertyName("gridCargoMinDistance")] public ulong GridCargoMinDistance { get; set; }
+    [JsonPropertyName("defaultKnowingItems")] public List<string> DefaultKnowingItems { get; set; } = [];
+    [JsonPropertyName("workshopUpgradeMissionId")] public string WorkshopUpgradeMissionId { get; set; } = string.Empty;
+    [JsonPropertyName("manualWorkQueueLength")] public int ManualWorkQueueLength { get; set; }
+    [JsonPropertyName("manualWorkUnitSize")] public int ManualWorkUnitSize { get; set; }
+    [JsonPropertyName("tradeOrderGenSpeed")] public int TradeOrderGenSpeed { get; set; }
+    [JsonPropertyName("maxStatisticBookmarkNum")] public int MaxStatisticBookmarkNum { get; set; }
+    [JsonPropertyName("outOfRangeHeight")] public float OutOfRangeHeight { get; set; }
+}
+
+public sealed class FactoryMapRegionDef
+{
+    [JsonPropertyName("list")] public List<FactoryMapEntryDef> List { get; set; } = [];
+}
+
+public sealed class FactoryMapEntryDef
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("level")] public int Level { get; set; }
+    [JsonPropertyName("posX")] public int PosX { get; set; }
+    [JsonPropertyName("posY")] public int PosY { get; set; }
+    [JsonPropertyName("rangeW")] public int RangeW { get; set; }
+    [JsonPropertyName("rangeH")] public int RangeH { get; set; }
+    [JsonPropertyName("icon")] public string Icon { get; set; } = string.Empty;
+}
+
+public sealed class FacRecyclerConstDef
+{
+    [JsonPropertyName("recTempStorageLength")] public int RecTempStorageLength { get; set; }
+    [JsonPropertyName("recBasicGenerateTime")] public int RecBasicGenerateTime { get; set; }
+    [JsonPropertyName("recRoundNeedValue")] public int RecRoundNeedValue { get; set; }
+}
+
+public sealed class FacSkillConstDef
+{
+    [JsonPropertyName("isOriginiumOre")] public List<string> IsOriginiumOre { get; set; } = [];
+    [JsonPropertyName("isNotOriginiumOre")] public List<string> IsNotOriginiumOre { get; set; } = [];
+}

@@ -22,6 +22,14 @@ public sealed partial class GameServer
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneKillMonster>(bodyMs);
 
+        var sceneData = _levelData.GetScene(interest.CurrentScene);
+        if (sceneData != null && !sceneData.EnemiesById.ContainsKey(req.Id) &&
+            (sceneData.InteractivesById.ContainsKey(req.Id) || sceneData.NpcsById.ContainsKey(req.Id)))
+        {
+            OnLog?.Invoke("WARN", "Combat", $"Ignored KillMonster for non-enemy entity Id={req.Id} in '{interest.CurrentScene}'.");
+            return;
+        }
+
         interest.MarkEntityKilled(req.Id);
         Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         OnLog?.Invoke("INFO", "Combat", $"Monster killed: Id={req.Id}");
@@ -34,7 +42,6 @@ public sealed partial class GameServer
             Reason = 1 // Dead
         }, ct);
 
-        var sceneData = _levelData.GetScene(interest.CurrentScene);
         var dieEffects = interest.LevelScripts.ExecuteOnActiveScripts(
             interest.CurrentScene, sceneData, "OnAnyEntityDie", entityId: req.Id, isMonster: true);
         await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], dieEffects, ct);
@@ -59,8 +66,16 @@ public sealed partial class GameServer
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneKillChar>(bodyMs);
 
+        if (!interest.IsCharInActiveTeam(req.Id))
+        {
+            OnLog?.Invoke("WARN", "Combat", $"Rejected KillChar for ObjId={req.Id}: not in active team.");
+            await SendErrorCodeAsync(stream, ErrCode.ErrSceneCharNil, $"id {req.Id} is not in the current active team", ct);
+            return;
+        }
+
         if (interest.CharStates.TryGetValue(req.Id, out var state))
             interest.CharStates[req.Id] = (0.0, state.Sp, true);
+        interest.SyncCharStateToProfile(req.Id);
 
         OnLog?.Invoke("WARN", "Combat", $"Character defeated: ObjId={req.Id}");
 
@@ -165,17 +180,19 @@ public sealed partial class GameServer
         }
     }
 
-    private static void HandleBattleInfo(byte[] bodyBuf, SceneInterestManager interest)
+    private void HandleBattleInfo(byte[] bodyBuf, SceneInterestManager interest)
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharSetBattleInfo>(bodyMs);
-        if (req.BattleInfo == null)
+        if (req.BattleInfo == null || !interest.IsCharInActiveTeam(req.ObjId))
             return;
 
-        double hp = Math.Clamp(req.BattleInfo.Hp, 0.0, 1500.0);
+        double maxHp = interest.GetCharMaxHp(req.ObjId, _tables);
+        double hp = Math.Clamp(req.BattleInfo.Hp, 0.0, maxHp);
         float sp = Math.Clamp(req.BattleInfo.UltimateSp, 0.0f, 1.0f);
         bool isDead = interest.CharStates.TryGetValue(req.ObjId, out var current) && current.IsDead;
         interest.CharStates[req.ObjId] = (hp, sp, isDead);
+        interest.SyncCharStateToProfile(req.ObjId);
     }
 
     private async Task HandleRestAsync(
@@ -184,17 +201,19 @@ public sealed partial class GameServer
         CancellationToken ct)
     {
         OnLog?.Invoke("INFO", "Scene", "Squad resting at campfire: restoring full HP.");
-        foreach (ulong id in new ulong[] { 1, 2, 3, 4 })
+        for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
         {
+            double maxHp = interest.GetCharMaxHp(id, _tables);
             float sp = interest.CharStates.TryGetValue(id, out var st) ? st.Sp : 0.0f;
-            interest.CharStates[id] = (1500.0, sp, false);
+            interest.CharStates[id] = (maxHp, sp, false);
+            interest.SyncCharStateToProfile(id);
 
             ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
             await SendPacketAsync(stream, CmdId.ScCharSyncStatus, seq, new ScCharSyncStatus
             {
                 ObjId = id,
                 IsDead = false,
-                BattleInfo = new BattleInfo { Hp = 1500.0, UltimateSp = sp }
+                BattleInfo = new BattleInfo { Hp = maxHp, UltimateSp = sp }
             }, ct);
         }
     }
@@ -208,14 +227,16 @@ public sealed partial class GameServer
         OnLog?.Invoke("INFO", "Combat", "Scene revival requested: reviving squad at 50% HP.");
         var revivedIds = new List<ulong>();
 
-        for (ulong id = 1; id <= (ulong)interest.TeamChars.Count; id++)
+        for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
         {
-            var current = interest.CharStates.TryGetValue(id, out var st) ? st : (Hp: 1500.0, Sp: 0.0f, IsDead: false);
-            double newHp = current.IsDead ? 750.0 : current.Hp;
+            double maxHp = interest.GetCharMaxHp(id, _tables);
+            var current = interest.CharStates.TryGetValue(id, out var st) ? st : (Hp: maxHp, Sp: 0.0f, IsDead: false);
+            double newHp = current.IsDead ? maxHp * 0.5 : current.Hp;
             if (current.IsDead)
                 revivedIds.Add(id);
 
             interest.CharStates[id] = (newHp, current.Sp, false);
+            interest.SyncCharStateToProfile(id);
 
             ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
             await SendPacketAsync(stream, CmdId.ScCharSyncStatus, seq, new ScCharSyncStatus
@@ -226,7 +247,13 @@ public sealed partial class GameServer
             }, ct);
         }
 
-        var charList = CreateSceneCharacters(interest.TeamChars, interest.Position, interest.Rotation);
+        if (interest.RevivalMode == 2 && !string.IsNullOrEmpty(interest.CheckpointScene) &&
+            string.Equals(interest.CheckpointScene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+        {
+            interest.Position = new Vector(interest.CheckpointPos.X, interest.CheckpointPos.Y, interest.CheckpointPos.Z);
+        }
+
+        var charList = CreateSceneCharacters(interest);
 
         ulong selfSeq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, selfSeq, new ScSelfSceneInfo
@@ -234,11 +261,12 @@ public sealed partial class GameServer
             SceneName = interest.CurrentScene,
             SceneId = interest.CurrentSceneId,
             Detail = new SceneObjectDetailContainer { CharList = charList },
+            LastCampId = interest.LastCampId,
             ReviveChars = revivedIds,
             SelfInfoReason = 1,
             UnlockArea = [interest.CurrentScene],
             Empty = new SceneImplEmpty(),
-            RevivalMode = 0
+            RevivalMode = interest.RevivalMode
         }, ct);
 
         ulong revSeq = Interlocked.Increment(ref _serverNotifySeqId);
@@ -251,64 +279,8 @@ public sealed partial class GameServer
             Detail = new SceneObjectDetailContainer { CharList = charList },
             HasExtraObject = false
         }, ct);
-    }
 
-    private async Task HandleInteractiveTriggerAsync(
-        NetworkStream stream,
-        byte[] bodyBuf,
-        CsHead head,
-        SceneInterestManager interest,
-        CancellationToken ct)
-    {
-        using var bodyMs = new MemoryStream(bodyBuf);
-        var req = Serializer.Deserialize<CsSceneInteractiveEventTrigger>(bodyMs);
-        string scene = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
-
-        OnLog?.Invoke("INFO", "Interactive", $"Triggered id={req.Id}, event='{req.EventName}' in '{scene}'.");
-
-        if (req.Properties.Count > 0)
-        {
-            interest.UpdateInteractiveProperties(req.Id, req.Properties);
-            ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
-            await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, seq, new ScSceneUpdateInteractiveProperty
-            {
-                SceneName = scene,
-                Id = req.Id,
-                Properties = req.Properties,
-                ClientOperate = true
-            }, ct);
-        }
-
-        await SendPacketAsync(stream, CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger(), ct);
-
-        if (req.Properties.Count > 0)
-        {
-            await ProcessInteractivePropertyChangedAsync(stream, interest, scene, req.Id, req.Properties, ct);
-        }
-    }
-
-    private async Task HandleUpdateInteractivePropertyAsync(
-        NetworkStream stream,
-        byte[] bodyBuf,
-        CsHead head,
-        SceneInterestManager interest,
-        CancellationToken ct)
-    {
-        using var bodyMs = new MemoryStream(bodyBuf);
-        var req = Serializer.Deserialize<CsSceneUpdateInteractiveProperty>(bodyMs);
-
-        string scene = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
-        interest.UpdateInteractiveProperties(req.Id, req.Properties);
-
-        await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, head.UpSeqId, new ScSceneUpdateInteractiveProperty
-        {
-            SceneName = scene,
-            Id = req.Id,
-            Properties = req.Properties,
-            ClientOperate = true
-        }, ct);
-
-        await ProcessInteractivePropertyChangedAsync(stream, interest, scene, req.Id, req.Properties, ct);
+        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 
     private async Task HandleSceneTeleportAsync(

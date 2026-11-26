@@ -1,0 +1,356 @@
+using Alicia.Core.Network;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+/// <summary>
+/// Unified 6-depot player inventory (Weapons, Gems, Equips, SpecialItems, MissionItems, FactoryItems)
+/// aligned with Endfield Alpha Item.json valuableTabType and ScItemBagSync / ScItemBagSyncModify.
+/// </summary>
+public sealed partial class InventoryManager
+{
+    public const int BagGridLimit = 30;
+
+    private readonly Dictionary<ulong, SavedWeaponInstance> _weapons = [];
+    private readonly Dictionary<ulong, SavedGemInstance> _gems = [];
+    private readonly Dictionary<ulong, SavedEquipInstance> _equips = [];
+    private readonly Dictionary<ulong, ulong> _equippedWeaponByChar = [];
+    private readonly Dictionary<ulong, Dictionary<int, ulong>> _equippedByCharSlot = [];
+
+    public Dictionary<string, long> SpecialItems { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, long> MissionItems { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, long> FactoryItems { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public ulong NextWeaponInstId { get; private set; } = 1;
+    public ulong NextGemInstId { get; private set; } = 1;
+    public ulong NextEquipInstId { get; private set; } = 1;
+
+    public IReadOnlyDictionary<ulong, SavedWeaponInstance> Weapons => _weapons;
+    public IReadOnlyDictionary<ulong, SavedGemInstance> Gems => _gems;
+    public IReadOnlyDictionary<ulong, SavedEquipInstance> Equips => _equips;
+
+    public void Clear()
+    {
+        _weapons.Clear();
+        _gems.Clear();
+        _equips.Clear();
+        _equippedWeaponByChar.Clear();
+        _equippedByCharSlot.Clear();
+        SpecialItems.Clear();
+        MissionItems.Clear();
+        FactoryItems.Clear();
+        NextWeaponInstId = 1;
+        NextGemInstId = 1;
+        NextEquipInstId = 1;
+    }
+
+    public void LoadFromSave(InventorySaveState save, TableAssetsLoader tables)
+    {
+        Clear();
+
+        foreach (var (k, v) in save.SpecialItems) if (v > 0) SpecialItems[k] = v;
+        foreach (var (k, v) in save.MissionItems) if (v > 0) MissionItems[k] = v;
+        foreach (var (k, v) in save.FactoryItems) if (v > 0) FactoryItems[k] = v;
+
+        // Migrate legacy flat StackableItems if new depots were empty
+        if (save.StackableItems.Count > 0 && SpecialItems.Count == 0 && MissionItems.Count == 0 && FactoryItems.Count == 0)
+        {
+            foreach (var (k, v) in save.StackableItems)
+            {
+                if (v <= 0) continue;
+                var depot = ResolveDepotType(k, tables);
+                GetStackableDict(depot == ItemDepotType.Invalid ? ItemDepotType.SpecialItem : depot)[k] = v;
+            }
+        }
+
+        NextWeaponInstId = Math.Max(1, save.NextWeaponInstId);
+        NextGemInstId = Math.Max(1, save.NextGemInstId);
+        NextEquipInstId = Math.Max(1, save.NextEquipInstId);
+
+        foreach (var w in save.Weapons)
+        {
+            _weapons[w.InstId] = w;
+            if (w.InstId >= NextWeaponInstId) NextWeaponInstId = w.InstId + 1;
+            if (w.EquipCharId != 0) _equippedWeaponByChar[w.EquipCharId] = w.InstId;
+        }
+
+        foreach (var g in save.Gems)
+        {
+            _gems[g.InstId] = g;
+            if (g.InstId >= NextGemInstId) NextGemInstId = g.InstId + 1;
+        }
+
+        foreach (var e in save.Equips)
+        {
+            _equips[e.InstId] = e;
+            if (e.InstId >= NextEquipInstId) NextEquipInstId = e.InstId + 1;
+            if (e.EquipCharId != 0)
+            {
+                if (!_equippedByCharSlot.TryGetValue(e.EquipCharId, out var slots))
+                {
+                    slots = [];
+                    _equippedByCharSlot[e.EquipCharId] = slots;
+                }
+                slots[e.Slot] = e.InstId;
+            }
+        }
+    }
+
+    public InventorySaveState ExportSave() => new()
+    {
+        SpecialItems = new Dictionary<string, long>(SpecialItems, StringComparer.OrdinalIgnoreCase),
+        MissionItems = new Dictionary<string, long>(MissionItems, StringComparer.OrdinalIgnoreCase),
+        FactoryItems = new Dictionary<string, long>(FactoryItems, StringComparer.OrdinalIgnoreCase),
+        NextWeaponInstId = NextWeaponInstId,
+        NextGemInstId = NextGemInstId,
+        NextEquipInstId = NextEquipInstId,
+        Weapons = [.. _weapons.Values],
+        Gems = [.. _gems.Values],
+        Equips = [.. _equips.Values]
+    };
+
+    public static ItemDepotType ResolveDepotType(string itemId, TableAssetsLoader tables)
+    {
+        if (tables.Items.TryGetValue(itemId, out var cfg) && cfg.DepotType != ItemDepotType.Invalid)
+            return cfg.DepotType;
+        if (tables.Weapons.ContainsKey(itemId))
+            return ItemDepotType.Weapon;
+        if (tables.Equips.ContainsKey(itemId))
+            return ItemDepotType.Equip;
+        return ItemDepotType.SpecialItem;
+    }
+
+    public long GetTotalCount(string itemId)
+    {
+        long total = SpecialItems.GetValueOrDefault(itemId)
+            + MissionItems.GetValueOrDefault(itemId)
+            + FactoryItems.GetValueOrDefault(itemId);
+        total += _weapons.Values.Count(w => string.Equals(w.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
+        total += _gems.Values.Count(g => string.Equals(g.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
+        total += _equips.Values.Count(e => string.Equals(e.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
+        return total;
+    }
+
+    public (ItemDepotType Depot, long NewCount) AddStackable(ItemDepotType depot, string itemId, long count)
+    {
+        var dict = GetStackableDict(depot);
+        long next = dict.GetValueOrDefault(itemId) + count;
+        dict[itemId] = next;
+        return (depot, next);
+    }
+
+    public bool TryConsumeStackableAuto(string itemId, long count, out ItemDepotType depot, out long remaining)
+    {
+        if (SpecialItems.TryGetValue(itemId, out long specHave) && specHave >= count)
+        {
+            remaining = specHave - count;
+            if (remaining == 0) SpecialItems.Remove(itemId); else SpecialItems[itemId] = remaining;
+            depot = ItemDepotType.SpecialItem;
+            return true;
+        }
+        if (SpecialItems.GetValueOrDefault(itemId) > 0)
+        {
+            depot = ItemDepotType.SpecialItem;
+            remaining = SpecialItems.GetValueOrDefault(itemId);
+            return false;
+        }
+        if (FactoryItems.TryGetValue(itemId, out long facHave) && facHave >= count)
+        {
+            remaining = facHave - count;
+            if (remaining == 0) FactoryItems.Remove(itemId); else FactoryItems[itemId] = remaining;
+            depot = ItemDepotType.Factory;
+            return true;
+        }
+        if (MissionItems.TryGetValue(itemId, out long misHave) && misHave >= count)
+        {
+            remaining = misHave - count;
+            if (remaining == 0) MissionItems.Remove(itemId); else MissionItems[itemId] = remaining;
+            depot = ItemDepotType.MissionItem;
+            return true;
+        }
+        depot = ItemDepotType.Invalid;
+        remaining = 0;
+        return false;
+    }
+
+    public bool ValidateMaterials(IEnumerable<(string Id, uint Count)> materials)
+    {
+        foreach (var (id, count) in materials)
+        {
+            if (count == 0) continue;
+            long have = SpecialItems.GetValueOrDefault(id) + FactoryItems.GetValueOrDefault(id);
+            if (have < count) return false;
+        }
+        return true;
+    }
+
+    public Dictionary<ItemDepotType, Dictionary<string, long>> ConsumeMaterials(IEnumerable<(string Id, uint Count)> materials)
+    {
+        var modified = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+        foreach (var (id, count) in materials)
+        {
+            if (count == 0) continue;
+            if (!TryConsumeStackableAuto(id, count, out var depot, out long rem))
+                continue;
+            if (!modified.TryGetValue(depot, out var map))
+            {
+                map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+                modified[depot] = map;
+            }
+            map[id] = rem;
+        }
+        return modified;
+    }
+
+    public void GrantItem(string itemId, long count, TableAssetsLoader tables,
+        Dictionary<ItemDepotType, Dictionary<string, long>> modifiedStackables,
+        List<(ItemDepotType Depot, ScdItemGrid Grid)> addedInsts)
+    {
+        if (count <= 0) return;
+        var depot = ResolveDepotType(itemId, tables);
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+        switch (depot)
+        {
+            case ItemDepotType.Weapon:
+                for (long i = 0; i < count; i++)
+                {
+                    var w = AddWeapon(itemId, now);
+                    addedInsts.Add((ItemDepotType.Weapon, ToGrid(w)));
+                }
+                break;
+
+            case ItemDepotType.WeaponGem:
+            {
+                int craftSlot = tables.Items.TryGetValue(itemId, out var cfg) ? cfg.ShowingType : (int)CraftShowingType.WeaponGemNormal;
+                for (long i = 0; i < count; i++)
+                {
+                    var g = AddGem(itemId, craftSlot, now);
+                    addedInsts.Add((ItemDepotType.WeaponGem, ToGrid(g)));
+                }
+                break;
+            }
+
+            case ItemDepotType.Equip:
+            {
+                int slot = tables.Items.TryGetValue(itemId, out var cfg) ? cfg.ShowingType : 0;
+                List<EquipAttr> attrs = tables.Equips.TryGetValue(itemId, out var eq)
+                    ? [.. eq.AttrModifiers.Select(a => new EquipAttr { AttrType = a.AttrType, ModifierType = a.ModifierType, ModifierValue = a.AttrValue })]
+                    : [];
+                for (long i = 0; i < count; i++)
+                {
+                    var e = AddEquip(itemId, slot, attrs, now);
+                    addedInsts.Add((ItemDepotType.Equip, ToGrid(e)));
+                }
+                break;
+            }
+
+            default:
+            {
+                var targetDepot = depot is ItemDepotType.MissionItem or ItemDepotType.Factory ? depot : ItemDepotType.SpecialItem;
+                var (_, next) = AddStackable(targetDepot, itemId, count);
+                if (!modifiedStackables.TryGetValue(targetDepot, out var map))
+                {
+                    map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+                    modifiedStackables[targetDepot] = map;
+                }
+                map[itemId] = next;
+                break;
+            }
+        }
+    }
+
+    public ScItemBagSync BuildFullBagSync(TableAssetsLoader tables)
+    {
+        var cannotDestroy = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in tables.Items.Values)
+        {
+            if (!item.BackpackCanDiscard)
+                cannotDestroy[item.Id] = true;
+        }
+
+        return new ScItemBagSync
+        {
+            Depot = new Dictionary<int, ScdItemDepot>
+            {
+                [(int)ItemDepotType.Weapon] = new ScdItemDepot { InstList = [.. _weapons.Values.Select(ToGrid)] },
+                [(int)ItemDepotType.WeaponGem] = new ScdItemDepot { InstList = [.. _gems.Values.Select(ToGrid)] },
+                [(int)ItemDepotType.Equip] = new ScdItemDepot { InstList = [.. _equips.Values.Select(ToGrid)] },
+                [(int)ItemDepotType.SpecialItem] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(SpecialItems) },
+                [(int)ItemDepotType.MissionItem] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(MissionItems) }
+            },
+            FactoryDepot = new ScdItemDepot { StackableItems = new Dictionary<string, long>(FactoryItems) },
+            Bag = new ScdItemBag { GridLimit = BagGridLimit },
+            CannotDestroy = cannotDestroy,
+            UseBlackboard = new ScdItemUseBlackboard()
+        };
+    }
+
+    public static ScItemBagSyncModify BuildSyncModifyPacket(
+        Dictionary<ItemDepotType, Dictionary<string, long>>? stackables = null,
+        List<(ItemDepotType Depot, ScdItemGrid Grid)>? addedInsts = null,
+        Dictionary<ItemDepotType, List<ulong>>? deletedInsts = null,
+        bool isNew = false)
+    {
+        var msg = new ScItemBagSyncModify { IsNew = isNew };
+
+        if (stackables != null)
+        {
+            foreach (var (depot, items) in stackables)
+            {
+                if (items.Count == 0) continue;
+                if (depot == ItemDepotType.Factory)
+                {
+                    msg.FactoryDepot ??= new ScdItemDepotModify();
+                    foreach (var (k, v) in items) msg.FactoryDepot.Items[k] = v;
+                }
+                else
+                {
+                    if (!msg.Depot.TryGetValue((int)depot, out var mod))
+                    {
+                        mod = new ScdItemDepotModify();
+                        msg.Depot[(int)depot] = mod;
+                    }
+                    foreach (var (k, v) in items) mod.Items[k] = v;
+                }
+            }
+        }
+
+        if (addedInsts != null)
+        {
+            foreach (var (depot, grid) in addedInsts)
+            {
+                if (!msg.Depot.TryGetValue((int)depot, out var mod))
+                {
+                    mod = new ScdItemDepotModify();
+                    msg.Depot[(int)depot] = mod;
+                }
+                mod.InstList.Add(grid);
+            }
+        }
+
+        if (deletedInsts != null)
+        {
+            foreach (var (depot, ids) in deletedInsts)
+            {
+                if (ids.Count == 0) continue;
+                if (!msg.Depot.TryGetValue((int)depot, out var mod))
+                {
+                    mod = new ScdItemDepotModify();
+                    msg.Depot[(int)depot] = mod;
+                }
+                mod.DelInstList.AddRange(ids);
+            }
+        }
+
+        return msg;
+    }
+
+    private Dictionary<string, long> GetStackableDict(ItemDepotType depot) => depot switch
+    {
+        ItemDepotType.MissionItem => MissionItems,
+        ItemDepotType.Factory => FactoryItems,
+        _ => SpecialItems
+    };
+}

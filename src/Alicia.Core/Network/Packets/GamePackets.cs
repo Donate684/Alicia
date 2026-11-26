@@ -104,6 +104,7 @@ public class ScdItemGrid
     [ProtoMember(1)] public int GridIndex { get; set; }
     [ProtoMember(2)] public string Id { get; set; } = string.Empty;
     [ProtoMember(3)] public long Count { get; set; }
+    [ProtoMember(4)] public ItemInst? Inst { get; set; }
 }
 
 [ProtoContract]

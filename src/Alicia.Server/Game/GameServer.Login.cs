@@ -22,7 +22,11 @@ public sealed partial class GameServer
         var invSave = Data.PlayerSaveManager.LoadInventory(req.Uid);
         var missionsSave = Data.PlayerSaveManager.LoadMissions(req.Uid);
         var scriptsSave = Data.PlayerSaveManager.LoadLevelScripts(req.Uid);
-        interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables);
+        var walletSave = Data.PlayerSaveManager.LoadWallet(req.Uid);
+        var bitsetsSave = Data.PlayerSaveManager.LoadBitsets(req.Uid);
+        var mailSave = Data.PlayerSaveManager.LoadMail(req.Uid);
+        interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
+        interest.IsAuthenticated = true;
 
         // Recover saves stuck on post-FMV void-fall step (e0m1_q#17 in map01_dg003) -> transition cleanly to East Passage (map01_dg001)
         if (string.Equals(interest.CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
@@ -75,8 +79,8 @@ public sealed partial class GameServer
         {
             RoleId = 1,
             RoleName = "AliciaPlayer",
-            Level = 1,
-            Exp = 0,
+            Level = (uint)Math.Max(1, interest.RoleLevel),
+            Exp = (uint)Math.Max(0, interest.RoleExp),
             ServerTime = now,
             ServerTimeZone = 0
         }, ct);
@@ -86,24 +90,13 @@ public sealed partial class GameServer
         {
             MoneyList =
             [
-                new MoneyInfo { Id = "item_gold", Amount = 999999 },
-                new MoneyInfo { Id = "item_diamond", Amount = 99999 }
+                new MoneyInfo { Id = "item_gold", Amount = interest.Wallet.Gold },
+                new MoneyInfo { Id = "item_diamond", Amount = interest.Wallet.Diamond }
             ]
         }, ct);
 
         // 3. ScItemBagSync (CmdId: 100)
-        await SendPacketAsync(stream, CmdId.ScItemBagSync, ++serverSeqId, new ScItemBagSync
-        {
-            Depot = new Dictionary<int, ScdItemDepot>
-            {
-                [1] = new ScdItemDepot(),
-                [2] = new ScdItemDepot(),
-                [3] = new ScdItemDepot(),
-                [4] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(interest.StackableItems) },
-                [5] = new ScdItemDepot()
-            },
-            Bag = new ScdItemBag { GridLimit = 30 }
-        }, ct);
+        await SendPacketAsync(stream, CmdId.ScItemBagSync, ++serverSeqId, interest.Inventory.BuildFullBagSync(_tables), ct);
 
         // 4. ScSyncCharBagInfo (CmdId: 60)
         await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, ++serverSeqId, BuildCharBagSyncPacket(interest, now), ct);
@@ -131,14 +124,15 @@ public sealed partial class GameServer
             await SendPacketAsync(stream, CmdId.ScSyncAttr, ++serverSeqId, new ScSyncAttr
             {
                 ObjId = id,
-                AttrList = CreateDefaultAttributes()
+                AttrList = BuildAttributesForChar(interest, id)
             }, ct);
 
+            var st = interest.CharStates.TryGetValue(id, out var cur) ? cur : (Hp: 1500.0, Sp: 0.0f, IsDead: false);
             await SendPacketAsync(stream, CmdId.ScCharSyncStatus, ++serverSeqId, new ScCharSyncStatus
             {
                 ObjId = id,
-                IsDead = false,
-                BattleInfo = new BattleInfo { Hp = 1500.0, UltimateSp = 0.0f }
+                IsDead = st.IsDead,
+                BattleInfo = new BattleInfo { Hp = st.Hp, UltimateSp = st.Sp }
             }, ct);
         }
 
@@ -146,15 +140,10 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, BuildFactorySyncContext(), ct);
 
         // 10. ScSyncAllBitset (CmdId: 165)
-        var bitsets = new ScSyncAllBitset();
-        for (int b = 1; b <= 19; b++)
-        {
-            bitsets.Bitset.Add(new BitsetData { Type = b, Value = [0] });
-        }
-        await SendPacketAsync(stream, CmdId.ScSyncAllBitset, ++serverSeqId, bitsets, ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllBitset, ++serverSeqId, interest.Bitsets.BuildSyncPacket(), ct);
 
-        // 11. ScSyncAllMail (CmdId: 400) — empty list to avoid MailSystem key collision
-        await SendPacketAsync(stream, CmdId.ScSyncAllMail, ++serverSeqId, new ScSyncAllMail(), ct);
+        // 11. ScSyncAllMail (CmdId: 400) — never emit duplicate ScNewMailNotify on login
+        await SendPacketAsync(stream, CmdId.ScSyncAllMail, ++serverSeqId, interest.Mail.BuildSyncPacket(), ct);
 
         // 12. ScSyncAllRoleScene (CmdId: 20)
         await SendPacketAsync(stream, CmdId.ScSyncAllRoleScene, ++serverSeqId, new ScSyncAllRoleScene
@@ -176,42 +165,39 @@ public sealed partial class GameServer
         OnLog?.Invoke("SUCCESS", "LoginSequence", $"Login sequence dispatched successfully! Sent ScEnterSceneNotify for '{interest.CurrentScene}' (SceneId={interest.CurrentSceneId}).");
     }
 
-    private static ScSyncCharBagInfo BuildCharBagSyncPacket(SceneInterestManager interest, long now)
+    private ScSyncCharBagInfo BuildCharBagSyncPacket(SceneInterestManager interest, long now)
     {
+        interest.EnsureCharProfilesAndTeams(_tables);
         var chars = new List<CharInfo>();
         for (int i = 0; i < interest.OwnedChars.Count; i++)
-            chars.Add(CreateCharInfo((ulong)(i + 1), interest.OwnedChars[i], now));
+            chars.Add(CreateCharInfo((ulong)(i + 1), interest.OwnedChars[i], interest, now));
 
-        var teamIds = new List<ulong>();
-        var memberInfo = new Dictionary<ulong, CharTeamMemberInfo>();
-        foreach (string tpl in interest.TeamChars)
+        var teams = new List<CharTeamInfo>(interest.Teams.Count);
+        foreach (var t in interest.Teams)
         {
-            int idx = interest.OwnedChars.FindIndex(c => string.Equals(c, tpl, StringComparison.OrdinalIgnoreCase));
-            if (idx < 0) continue;
-            ulong objId = (ulong)(idx + 1);
-            teamIds.Add(objId);
-            memberInfo[objId] = new CharTeamMemberInfo { NormalSkillId = $"{tpl}_normal_skill" };
+            var memberInfo = new Dictionary<ulong, CharTeamMemberInfo>();
+            foreach (ulong id in t.CharTeam)
+            {
+                string? tpl = interest.GetCharTemplateByObjId(id);
+                if (tpl == null) continue;
+                var prof = interest.GetCharProfileByObjId(id);
+                string skill = !string.IsNullOrEmpty(prof?.NormalSkill) ? prof.NormalSkill : _tables.GetNormalSkillId(tpl);
+                memberInfo[id] = new CharTeamMemberInfo { NormalSkillId = skill };
+            }
+            teams.Add(new CharTeamInfo
+            {
+                TeamName = t.TeamName,
+                CharTeam = [.. t.CharTeam],
+                LeaderId = t.LeaderId,
+                MemberInfo = memberInfo
+            });
         }
 
-        ulong leaderId = teamIds.Count > 0 ? teamIds[0] : 1;
         return new ScSyncCharBagInfo
         {
             CharInfo = chars,
-            TeamInfo =
-            [
-                new CharTeamInfo
-                {
-                    TeamName = "Squad 1",
-                    CharTeam = teamIds,
-                    LeaderId = leaderId,
-                    MemberInfo = memberInfo
-                },
-                new CharTeamInfo { TeamName = "Team 2", CharTeam = [], LeaderId = 0 },
-                new CharTeamInfo { TeamName = "Team 3", CharTeam = [], LeaderId = 0 },
-                new CharTeamInfo { TeamName = "Team 4", CharTeam = [], LeaderId = 0 },
-                new CharTeamInfo { TeamName = "Team 5", CharTeam = [], LeaderId = 0 }
-            ],
-            CurrTeamIndex = 0,
+            TeamInfo = teams,
+            CurrTeamIndex = interest.CurrTeamIndex,
             MaxCharTeamMemberCount = 4
         };
     }
@@ -288,31 +274,55 @@ public sealed partial class GameServer
         ]
     };
 
-    private static CharInfo CreateCharInfo(ulong objId, string templateId, long now)
+    private CharInfo CreateCharInfo(ulong objId, string templateId, SceneInterestManager interest, long now)
     {
-        string normalSkill = $"{templateId}_normal_skill";
+        var prof = interest.GetCharProfileByObjId(objId);
+        string normalSkill = !string.IsNullOrEmpty(prof?.NormalSkill) ? prof.NormalSkill : _tables.GetNormalSkillId(templateId);
+        var st = interest.CharStates.TryGetValue(objId, out var cur) ? cur : (Hp: prof?.Hp ?? 1500.0, Sp: prof?.UltimateSp ?? 0.0f, IsDead: prof?.IsDead ?? false);
+
+        var levelInfos = new List<SkillLevelInfo>();
+        var bundles = _tables.GetCharSkills(templateId);
+        if (bundles.Count > 0)
+        {
+            foreach (var bundle in bundles)
+            {
+                var first = bundle.Entries.FirstOrDefault();
+                if (first == null) continue;
+                int lv = prof != null && prof.SkillLevels.TryGetValue(first.SkillId, out int savedLv) ? savedLv : 1;
+                int maxLv = bundle.Entries.Max(e => e.Level);
+                var matched = bundle.Entries.FirstOrDefault(e => e.Level == lv) ?? first;
+                levelInfos.Add(new SkillLevelInfo
+                {
+                    SkillId = matched.SkillId,
+                    SkillLevel = matched.Level,
+                    SkillMaxLevel = Math.Max(1, maxLv)
+                });
+            }
+        }
+        else
+        {
+            levelInfos.Add(new SkillLevelInfo { SkillId = $"{templateId}_disp_attack", SkillLevel = 1, SkillMaxLevel = 10 });
+            levelInfos.Add(new SkillLevelInfo { SkillId = normalSkill, SkillLevel = 1, SkillMaxLevel = 10 });
+        }
+
         return new CharInfo
         {
             ObjId = objId,
             TemplateId = templateId,
-            Level = 1,
-            Exp = 0,
-            FinishBreakStage = 0,
-            EquipCol = new Dictionary<int, ulong>(),
-            EquipSuit = new Dictionary<string, int>(),
+            Level = prof?.Level ?? 1,
+            Exp = prof?.Exp ?? 0,
+            FinishBreakStage = prof?.BreakStage ?? 0,
+            EquipCol = interest.Inventory.GetEquippedCols(objId),
+            EquipSuit = interest.Inventory.ComputeSuitInfo(objId, _tables),
             NormalSkill = normalSkill,
-            IsDead = false,
-            WeaponId = 0,
-            OwnTime = now,
-            BattleInfo = new BattleInfo { Hp = 1500.0, UltimateSp = 0.0f },
+            IsDead = st.IsDead,
+            WeaponId = interest.Inventory.GetEquippedWeaponId(objId),
+            OwnTime = prof?.OwnTime > 0 ? prof.OwnTime : now,
+            BattleInfo = new BattleInfo { Hp = st.Hp, UltimateSp = st.Sp },
             SkillInfo = new SkillInfo
             {
                 NormalSkill = normalSkill,
-                LevelInfo =
-                [
-                    new SkillLevelInfo { SkillId = $"{templateId}_disp_attack", SkillLevel = 1, SkillMaxLevel = 10 },
-                    new SkillLevelInfo { SkillId = normalSkill, SkillLevel = 1, SkillMaxLevel = 10 }
-                ]
+                LevelInfo = levelInfos
             }
         };
     }

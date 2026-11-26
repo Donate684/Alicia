@@ -21,7 +21,7 @@ public sealed partial class GameServer
         string op = parts[0].ToLowerInvariant();
 
         if (op == "help")
-            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | heal | spawn <templateId> [x y z] | pos | unlock | prologue | freeroam | quest next | save | backup save [name] | backup load [name] | backup list | backup delete [name] | reload | cls";
+            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | level <1..100> | heal | spawn <templateId> [x y z] | pos | unlock | prologue | freeroam | quest next | save | backup save [name] | backup load [name] | backup list | backup delete [name] | reload | cls";
 
         if (_sessions.IsEmpty)
             return "No active player session connected.";
@@ -62,6 +62,10 @@ public sealed partial class GameServer
                 case "give":
                     return await GmGiveItemAsync(stream, interest, parts, ct);
 
+                case "level":
+                case "setlevel":
+                    return await GmSetLevelAsync(stream, interest, parts, ct);
+
                 case "prologue":
                     return await GmPrologueAsync(stream, interest, ct);
 
@@ -92,19 +96,24 @@ public sealed partial class GameServer
         Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+        Data.PlayerSaveManager.SaveWallet(interest.Uid, interest.Wallet);
+        Data.PlayerSaveManager.SaveBitsets(interest.Uid, interest.Bitsets.ExportSave());
+        Data.PlayerSaveManager.SaveMail(interest.Uid, interest.Mail.ExportSave());
     }
 
     private async Task GmHealSquadAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
     {
         for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
         {
-            interest.CharStates[id] = (1500.0, 1.0f, false);
+            double maxHp = interest.GetCharMaxHp(id, _tables);
+            interest.CharStates[id] = (maxHp, 1.0f, false);
+            interest.SyncCharStateToProfile(id);
             ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
             await SendPacketAsync(stream, CmdId.ScCharSyncStatus, seq, new ScCharSyncStatus
             {
                 ObjId = id,
                 IsDead = false,
-                BattleInfo = new BattleInfo { Hp = 1500.0, UltimateSp = 1.0f }
+                BattleInfo = new BattleInfo { Hp = maxHp, UltimateSp = 1.0f }
             }, ct);
         }
     }
@@ -298,26 +307,44 @@ public sealed partial class GameServer
         if (parts.Length >= 3 && (!long.TryParse(parts[2], out count) || count <= 0))
             return "Invalid item count.";
 
-        if (_tables.Items.Count > 0 && !_tables.Items.ContainsKey(itemId))
-            return $"Unknown itemId '{itemId}' in Item.json.";
+        if (_tables.Items.Count > 0 && !_tables.Items.ContainsKey(itemId) && !_tables.Weapons.ContainsKey(itemId) && !_tables.Equips.ContainsKey(itemId))
+            return $"Unknown itemId '{itemId}' in tables.";
 
-        interest.StackableItems[itemId] = interest.StackableItems.GetValueOrDefault(itemId) + count;
+        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+        var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
+        interest.Inventory.GrantItem(itemId, count, _tables, modStackables, addedInsts);
         Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
 
-        await SendPacketAsync(stream, CmdId.ScItemBagSync, Interlocked.Increment(ref _serverNotifySeqId), new ScItemBagSync
+        await SendPacketAsync(stream, CmdId.ScItemBagSync, Interlocked.Increment(ref _serverNotifySeqId),
+            interest.Inventory.BuildFullBagSync(_tables), ct);
+
+        return $"Granted {count}x '{itemId}' (total={interest.Inventory.GetTotalCount(itemId)}) and synced ItemBag.";
+    }
+
+    private async Task<string> GmSetLevelAsync(
+        NetworkStream stream,
+        SceneInterestManager interest,
+        string[] parts,
+        CancellationToken ct)
+    {
+        if (parts.Length < 2 || !int.TryParse(parts[1], out int level) || level < 1 || level > 100)
+            return "Usage: level <1..100>";
+
+        interest.RoleLevel = level;
+        interest.RoleExp = 0;
+        Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+
+        await SendPacketAsync(stream, CmdId.ScSyncBaseData, Interlocked.Increment(ref _serverNotifySeqId), new ScSyncBaseData
         {
-            Depot = new Dictionary<int, ScdItemDepot>
-            {
-                [1] = new ScdItemDepot(),
-                [2] = new ScdItemDepot(),
-                [3] = new ScdItemDepot(),
-                [4] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(interest.StackableItems) },
-                [5] = new ScdItemDepot()
-            },
-            Bag = new ScdItemBag { GridLimit = 30 }
+            RoleId = 1,
+            RoleName = "AliciaPlayer",
+            Level = (uint)level,
+            Exp = 0,
+            ServerTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            ServerTimeZone = 0
         }, ct);
 
-        return $"Granted {count}x '{itemId}' (total={interest.StackableItems[itemId]}) and synced ItemBag.";
+        return $"Set account role level to {level}.";
     }
 
     private static bool TryParseFloat(string s, out float value) =>
