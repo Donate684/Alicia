@@ -23,8 +23,18 @@ public sealed class MissionUpdateResult
     public List<ScQuestObjectivesUpdate> NotifyObjectiveUpdates { get; } = [];
     public List<ScQuestStateUpdate> StateUpdates { get; } = [];
     public List<ScMissionStateUpdate> MissionUpdates { get; } = [];
+    public List<(string MissionId, string? SceneId)> NewlyAcceptedMissions { get; } = [];
     public bool HasAnyChange =>
         ReplyObjectiveUpdate != null || NotifyObjectiveUpdates.Count > 0 || StateUpdates.Count > 0 || MissionUpdates.Count > 0;
+
+    internal void AbsorbChild(MissionUpdateResult child)
+    {
+        if (child.ReplyObjectiveUpdate != null) NotifyObjectiveUpdates.Add(child.ReplyObjectiveUpdate);
+        NotifyObjectiveUpdates.AddRange(child.NotifyObjectiveUpdates);
+        StateUpdates.AddRange(child.StateUpdates);
+        MissionUpdates.AddRange(child.MissionUpdates);
+        NewlyAcceptedMissions.AddRange(child.NewlyAcceptedMissions);
+    }
 }
 
 /// <summary>
@@ -39,6 +49,7 @@ public sealed class MissionManager
     private readonly SortedDictionary<string, QuestProgressState> _curQuests = new(StringComparer.Ordinal);
     private readonly HashSet<string> _completedGuideGroups = new(StringComparer.Ordinal);
     private readonly HashSet<string> _completedGuideKeySteps = new(StringComparer.Ordinal);
+    private readonly HashSet<(string QuestId, ulong EntityId)> _countedEnemyKills = [];
 
     public string TrackMissionId { get; private set; } = string.Empty;
 
@@ -49,6 +60,7 @@ public sealed class MissionManager
         _curQuests.Clear();
         _completedGuideGroups.Clear();
         _completedGuideKeySteps.Clear();
+        _countedEnemyKills.Clear();
         EnsureBootstrap(catalog);
     }
 
@@ -59,6 +71,7 @@ public sealed class MissionManager
         _curQuests.Clear();
         _completedGuideGroups.Clear();
         _completedGuideKeySteps.Clear();
+        _countedEnemyKills.Clear();
 
         foreach (var m in save.Missions)
         {
@@ -138,7 +151,7 @@ public sealed class MissionManager
         _missions[missionId] = new MissionProgressState { MissionId = missionId, MissionState = 2, SucceedId = 0 };
 
         var def = catalog.Get(missionId);
-        var firstQuest = def?.Quests.FirstOrDefault(q => q.ObjectiveKeys.Count > 0);
+        var firstQuest = def?.Quests.FirstOrDefault(q => !q.Hidden) ?? def?.Quests.FirstOrDefault();
         if (firstQuest != null)
         {
             _curQuests[firstQuest.QuestId] = BuildQuestProgress(firstQuest);
@@ -156,6 +169,38 @@ public sealed class MissionManager
 
     public bool HasMission(string missionId) => _missions.ContainsKey(missionId);
     public bool IsQuestProcessing(string questId) => _curQuests.TryGetValue(questId, out var q) && q.QuestState == 2;
+
+    /// <summary>
+    /// Returns true if <paramref name="questId"/> has already been completed or superseded by a later quest
+    /// (used for questlock barriers such as <c>int_barrierwall_questlocknetwork</c>).
+    /// </summary>
+    public bool IsQuestCompletedOrPassed(string questId, MissionConfigLoader catalog)
+    {
+        if (string.IsNullOrEmpty(questId)) return false;
+        if (_curQuests.TryGetValue(questId, out var active) && active.QuestState == 2)
+            return false;
+
+        int sep = questId.IndexOf("_q#", StringComparison.Ordinal);
+        if (sep <= 0) return false;
+        string missionId = questId[..sep];
+        if (!_missions.TryGetValue(missionId, out var m))
+            return false;
+        if (m.MissionState >= 3)
+            return true;
+
+        var def = catalog.Get(missionId);
+        if (def == null) return false;
+        int targetIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
+        if (targetIdx < 0) return false;
+
+        foreach (var qp in _curQuests.Values.Where(x => x.QuestState == 2 && x.QuestId.StartsWith(missionId + "_q#", StringComparison.Ordinal)))
+        {
+            int curIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, qp.QuestId, StringComparison.Ordinal));
+            if (curIdx > targetIdx)
+                return true;
+        }
+        return false;
+    }
     public void TrackMission(string missionId) => TrackMissionId = missionId;
     public void StopTracking() => TrackMissionId = string.Empty;
     public void MarkGuideGroupCompleted(string id) => _completedGuideGroups.Add(id);
@@ -168,11 +213,6 @@ public sealed class MissionManager
         {
             var qDef = FindQuestDef(q.QuestId, catalog);
             if (qDef == null) continue;
-            if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(q.QuestId, "mission_mai_e0m1_q#17", StringComparison.Ordinal))
-            {
-                ids.Add(13); // Tower interior teleport & spline sequence leading to Area_GuidePost_09
-            }
 
             foreach (var obj in qDef.Objectives)
             {
@@ -220,6 +260,41 @@ public sealed class MissionManager
             CollectAreaIds(sub, sceneName, areas);
     }
 
+    public List<ulong> GetRequiredEnemyIds(MissionConfigLoader catalog, string sceneName)
+    {
+        var enemies = new List<ulong>();
+        foreach (var q in _curQuests.Values.Where(x => x.QuestState == 2))
+        {
+            int sep = q.QuestId.IndexOf("_q#", StringComparison.Ordinal);
+            string? missionScene = sep > 0 ? catalog.Get(q.QuestId[..sep])?.SceneId : null;
+            var qDef = FindQuestDef(q.QuestId, catalog);
+            if (qDef == null) continue;
+
+            foreach (var obj in qDef.Objectives)
+                CollectEnemyIds(obj.Condition, sceneName, missionScene, enemies);
+        }
+        return enemies;
+    }
+
+    private static void CollectEnemyIds(ConditionDefinition? cond, string sceneName, string? missionScene, List<ulong> enemies)
+    {
+        if (cond == null) return;
+        if (cond.Type == "KillSpecificEnemy")
+        {
+            string? condScene = !string.IsNullOrEmpty(cond.SceneId) ? cond.SceneId : missionScene;
+            if (string.IsNullOrEmpty(condScene) || string.Equals(condScene, sceneName, StringComparison.OrdinalIgnoreCase))
+            {
+                if (cond.TargetId is int tid && tid > 0) enemies.Add((ulong)tid);
+                foreach (int id in cond.TargetIds)
+                {
+                    if (id > 0) enemies.Add((ulong)id);
+                }
+            }
+        }
+        foreach (var sub in cond.SubConditions)
+            CollectEnemyIds(sub, sceneName, missionScene, enemies);
+    }
+
     public ScSyncAllMission BuildSyncMissionPacket() => new()
     {
         TrackMissionId = TrackMissionId,
@@ -247,11 +322,25 @@ public sealed class MissionManager
     public MissionUpdateResult? AcceptMission(string missionId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
     {
         if (_missions.ContainsKey(missionId)) return null;
+        if (catalog.Get(missionId) == null) return null;
+
+        var result = new MissionUpdateResult();
+        AcceptMissionInternal(missionId, catalog, roleBaseInfo, result, setTrack: false);
+        return result;
+    }
+
+    private void AcceptMissionInternal(
+        string missionId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo, MissionUpdateResult result, bool setTrack)
+    {
+        if (_missions.ContainsKey(missionId)) return;
         var def = catalog.Get(missionId);
-        if (def == null) return null;
+        if (def == null) return;
 
         _missions[missionId] = new MissionProgressState { MissionId = missionId, MissionState = 2, SucceedId = 0 };
-        var result = new MissionUpdateResult();
+        if (setTrack || string.IsNullOrEmpty(TrackMissionId))
+            TrackMissionId = missionId;
+
+        result.NewlyAcceptedMissions.Add((missionId, def.SceneId));
         result.MissionUpdates.Add(new ScMissionStateUpdate
         {
             MissionId = missionId,
@@ -260,7 +349,7 @@ public sealed class MissionManager
             RoleBaseInfo = roleBaseInfo
         });
 
-        var firstQuest = def.Quests.FirstOrDefault(q => q.ObjectiveKeys.Count > 0);
+        var firstQuest = def.Quests.FirstOrDefault(q => !q.Hidden) ?? def.Quests.FirstOrDefault();
         if (firstQuest != null)
         {
             var qp = BuildQuestProgress(firstQuest);
@@ -268,8 +357,6 @@ public sealed class MissionManager
             result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = qp.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
             result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = qp.QuestId, QuestObjectives = [.. qp.Objectives.Values] });
         }
-
-        return result;
     }
 
     public MissionUpdateResult EvaluatePropertyConditions(
@@ -337,14 +424,40 @@ public sealed class MissionManager
             cond.Type == "CheckGuideGroupComplete" &&
             string.Equals(cond.GuideGroupId, guideGroupId, StringComparison.Ordinal) ? 1 : null);
 
-    public MissionUpdateResult EvaluateEnemyKilledConditions(string sceneName, ulong entityId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>
-        EvaluateMatchingConditions(catalog, roleInfo, cond =>
+    public MissionUpdateResult EvaluateEnemyKilledConditions(string sceneName, ulong entityId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        var aggregate = new MissionUpdateResult();
+        foreach (var qp in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
         {
-            if (cond.Type != "KillSpecificEnemy") return null;
-            if (!string.IsNullOrEmpty(cond.SceneId) && !string.Equals(cond.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
-                return null;
-            return cond.TargetIds.Contains((int)entityId) || cond.TargetId == (int)entityId ? 1 : null;
-        });
+            var qDef = FindQuestDef(qp.QuestId, catalog);
+            if (qDef == null) continue;
+
+            var ops = new List<ObjectiveValueOp>();
+            foreach (var obj in qDef.Objectives)
+            {
+                if (obj.Condition == null) continue;
+                int? matched = EvaluateRecursive(obj.Condition, cond =>
+                {
+                    if (cond.Type != "KillSpecificEnemy") return null;
+                    if (!string.IsNullOrEmpty(cond.SceneId) && !string.Equals(cond.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
+                        return null;
+                    return cond.TargetIds.Contains((int)entityId) || cond.TargetId == (int)entityId ? 1 : null;
+                });
+
+                if (matched != null &&
+                    (!qp.Objectives.TryGetValue(obj.Condition.ConditionId, out var existing) || !existing.IsComplete) &&
+                    _countedEnemyKills.Add((qp.QuestId, entityId)))
+                {
+                    ops.Add(new ObjectiveValueOp { ConditionId = obj.Condition.ConditionId, Value = 1, IsAdd = true });
+                }
+            }
+
+            if (ops.Count == 0) continue;
+            var res = ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo);
+            aggregate.AbsorbChild(res);
+        }
+        return aggregate;
+    }
 
     public MissionUpdateResult EvaluateAreaEnteredConditions(string sceneName, string areaId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>
         EvaluateMatchingConditions(catalog, roleInfo, cond =>
@@ -352,6 +465,41 @@ public sealed class MissionManager
             string.Equals(cond.AreaId, areaId, StringComparison.Ordinal) &&
             (string.IsNullOrEmpty(cond.SceneId) || string.Equals(cond.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
                 ? 1 : null);
+
+    public MissionUpdateResult EvaluateMapEnteredConditions(string sceneName, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>
+        EvaluateMatchingConditions(catalog, roleInfo, cond =>
+            cond.Type == "CheckPlayerInMap" &&
+            string.Equals(cond.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)
+                ? 1 : null);
+
+    public MissionUpdateResult CompleteZeroObjectiveQuest(string questId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        var result = new MissionUpdateResult();
+        if (!_curQuests.TryGetValue(questId, out var quest) || quest.QuestState != 2 || quest.Objectives.Count > 0)
+            return result;
+
+        CompleteQuestAndAdvance(quest, catalog, roleBaseInfo, result);
+        return result;
+    }
+
+    public MissionUpdateResult CompleteQuestDirect(string questId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        var result = new MissionUpdateResult();
+        if (!_curQuests.TryGetValue(questId, out var quest) || quest.QuestState != 2)
+            return result;
+
+        if (quest.Objectives.Count == 0)
+        {
+            CompleteQuestAndAdvance(quest, catalog, roleBaseInfo, result);
+            return result;
+        }
+
+        var qDef = FindQuestDef(questId, catalog);
+        var ops = quest.Objectives.Keys
+            .Select(k => new ObjectiveValueOp { ConditionId = k, Value = GetRequiredObjectiveTargetCount(qDef, k), IsAdd = false })
+            .ToList();
+        return ApplyObjectiveOps(questId, ops, catalog, roleBaseInfo);
+    }
 
     private MissionUpdateResult EvaluateMatchingConditions(
         MissionConfigLoader catalog, RoleBaseInfo? roleInfo, Func<ConditionDefinition, int?> evaluator)
@@ -376,10 +524,7 @@ public sealed class MissionManager
 
             if (ops.Count == 0) continue;
             var res = ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo);
-            if (res.ReplyObjectiveUpdate != null) aggregate.NotifyObjectiveUpdates.Add(res.ReplyObjectiveUpdate);
-            aggregate.NotifyObjectiveUpdates.AddRange(res.NotifyObjectiveUpdates);
-            aggregate.StateUpdates.AddRange(res.StateUpdates);
-            aggregate.MissionUpdates.AddRange(res.MissionUpdates);
+            aggregate.AbsorbChild(res);
         }
         return aggregate;
     }
@@ -398,6 +543,7 @@ public sealed class MissionManager
         if (!_curQuests.TryGetValue(questId, out var quest))
             return result;
 
+        var qDef = FindQuestDef(questId, catalog);
         foreach (var op in ops)
         {
             if (!quest.Objectives.TryGetValue(op.ConditionId, out var obj))
@@ -406,10 +552,11 @@ public sealed class MissionManager
                 quest.Objectives[op.ConditionId] = obj;
             }
 
+            int required = GetRequiredObjectiveTargetCount(qDef, op.ConditionId);
             int cur = obj.Values.GetValueOrDefault(op.ConditionId);
             int next = op.IsAdd ? cur + op.Value : op.Value;
             obj.Values[op.ConditionId] = next;
-            obj.IsComplete = next > 0;
+            obj.IsComplete = next >= required;
         }
 
         result.ReplyObjectiveUpdate = new ScQuestObjectivesUpdate
@@ -421,30 +568,52 @@ public sealed class MissionManager
         if (quest.Objectives.Count == 0 || !quest.Objectives.Values.All(o => o.IsComplete))
             return result;
 
+        CompleteQuestAndAdvance(quest, catalog, roleBaseInfo, result);
+        return result;
+    }
+
+    private void CompleteQuestAndAdvance(
+        QuestProgressState quest, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo, MissionUpdateResult result)
+    {
         quest.QuestState = 3; // QsCompleted
         result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = quest.QuestId, QuestState = 3, RoleBaseInfo = roleBaseInfo });
 
-        if (TryAdvanceToNextQuest(questId, catalog, out string missionId, out string? nextQuestId))
-        {
-            if (nextQuestId != null && _curQuests.TryGetValue(nextQuestId, out var nextQuest))
-            {
-                result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = nextQuest.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
-                result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = nextQuest.QuestId, QuestObjectives = [.. nextQuest.Objectives.Values] });
-            }
+        if (!TryAdvanceToNextQuest(quest.QuestId, catalog, out string missionId, out string? nextQuestId, out bool missionCompleted, out var activatedHidden))
+            return;
 
-            if (_missions.TryGetValue(missionId, out var mission))
+        if (nextQuestId != null && _curQuests.TryGetValue(nextQuestId, out var nextQuest))
+        {
+            result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = nextQuest.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
+            result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = nextQuest.QuestId, QuestObjectives = [.. nextQuest.Objectives.Values] });
+        }
+
+        foreach (string hId in activatedHidden)
+        {
+            if (_curQuests.TryGetValue(hId, out var hQuest))
             {
-                result.MissionUpdates.Add(new ScMissionStateUpdate
-                {
-                    MissionId = mission.MissionId,
-                    MissionState = mission.MissionState,
-                    SucceedId = mission.SucceedId,
-                    RoleBaseInfo = roleBaseInfo
-                });
+                result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = hQuest.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
+                if (hQuest.Objectives.Count > 0)
+                    result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = hQuest.QuestId, QuestObjectives = [.. hQuest.Objectives.Values] });
             }
         }
 
-        return result;
+        if (_missions.TryGetValue(missionId, out var mission))
+        {
+            result.MissionUpdates.Add(new ScMissionStateUpdate
+            {
+                MissionId = mission.MissionId,
+                MissionState = mission.MissionState,
+                SucceedId = mission.SucceedId,
+                RoleBaseInfo = roleBaseInfo
+            });
+        }
+
+        if (missionCompleted)
+        {
+            string? nextMissionId = catalog.GetNextMissionId(missionId);
+            if (!string.IsNullOrEmpty(nextMissionId))
+                AcceptMissionInternal(nextMissionId, catalog, roleBaseInfo, result, setTrack: true);
+        }
     }
 
     public MissionUpdateResult AdvanceTrackedQuestStep(MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
@@ -483,22 +652,42 @@ public sealed class MissionManager
 
         while (curIdx < targetIdx && _curQuests.Values.FirstOrDefault(q => q.QuestId.StartsWith(PrologueMissionId, StringComparison.Ordinal) && q.QuestState == 2) is { } cur)
         {
-            var ops = cur.Objectives.Keys.Select(k => new ObjectiveValueOp { ConditionId = k, Value = 1, IsAdd = false }).ToList();
+            var curDef = FindQuestDef(cur.QuestId, catalog);
+            var ops = cur.Objectives.Keys
+                .Select(k => new ObjectiveValueOp { ConditionId = k, Value = GetRequiredObjectiveTargetCount(curDef, k), IsAdd = false })
+                .ToList();
             if (ops.Count == 0) break;
             var res = ApplyObjectiveOps(cur.QuestId, ops, catalog, roleBaseInfo);
-            if (res.ReplyObjectiveUpdate != null) aggregate.NotifyObjectiveUpdates.Add(res.ReplyObjectiveUpdate);
-            aggregate.NotifyObjectiveUpdates.AddRange(res.NotifyObjectiveUpdates);
-            aggregate.StateUpdates.AddRange(res.StateUpdates);
-            aggregate.MissionUpdates.AddRange(res.MissionUpdates);
+            aggregate.AbsorbChild(res);
             curIdx++;
         }
         return aggregate;
     }
 
-    private bool TryAdvanceToNextQuest(string questId, MissionConfigLoader catalog, out string missionId, out string? nextQuestId)
+    private static int GetRequiredObjectiveTargetCount(QuestDefinition? qDef, string conditionId)
+    {
+        var cond = qDef?.Objectives.FirstOrDefault(o =>
+            o.Condition != null && string.Equals(o.Condition.ConditionId, conditionId, StringComparison.Ordinal))?.Condition;
+        if (cond is { Type: "KillSpecificEnemy", TargetIds.Count: > 0 })
+        {
+            int distinctPositive = cond.TargetIds.Where(id => id > 0).Distinct().Count();
+            if (distinctPositive > 0) return distinctPositive;
+        }
+        return 1;
+    }
+
+    private bool TryAdvanceToNextQuest(
+        string questId,
+        MissionConfigLoader catalog,
+        out string missionId,
+        out string? nextQuestId,
+        out bool missionCompleted,
+        out List<string> activatedHidden)
     {
         missionId = string.Empty;
         nextQuestId = null;
+        missionCompleted = false;
+        activatedHidden = [];
 
         int sep = questId.IndexOf("_q#", StringComparison.Ordinal);
         if (sep < 0) return false;
@@ -510,19 +699,80 @@ public sealed class MissionManager
         int idx = def.Quests.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
         if (idx < 0) return false;
 
+        bool wasHidden = def.Quests[idx].Hidden;
         _curQuests.Remove(questId);
-        if (idx + 1 < def.Quests.Count)
+        if (wasHidden)
+            return true;
+
+        var completedDef = def.Quests[idx];
+        if (completedDef.NextHiddenQuestNum > 0)
         {
-            var next = def.Quests[idx + 1];
+            foreach (var hDef in ResolveLinkedHiddenQuests(def, idx))
+            {
+                if (_curQuests.ContainsKey(hDef.QuestId)) continue;
+                _curQuests[hDef.QuestId] = BuildQuestProgress(hDef);
+                activatedHidden.Add(hDef.QuestId);
+            }
+        }
+
+        var next = def.Quests.Skip(idx + 1).FirstOrDefault(q => !q.Hidden);
+        if (next != null)
+        {
             _curQuests[next.QuestId] = BuildQuestProgress(next);
             nextQuestId = next.QuestId;
         }
         else if (_missions.TryGetValue(missionId, out var mission))
         {
             mission.MissionState = 3; // MsCompleted
+            missionCompleted = true;
+            string prefix = missionId + "_";
+            foreach (string leftover in _curQuests.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
+                _curQuests.Remove(leftover);
         }
 
         return true;
+    }
+
+    private static List<QuestDefinition> ResolveLinkedHiddenQuests(MissionDefinition def, int completedIdx)
+    {
+        var parent = def.Quests[completedIdx];
+        int needed = parent.NextHiddenQuestNum;
+        if (needed <= 0) return [];
+
+        var result = new List<QuestDefinition>(needed);
+        for (int i = completedIdx + 1; i < def.Quests.Count && result.Count < needed; i++)
+        {
+            var cand = def.Quests[i];
+            if (!cand.Hidden) break;
+            if (cand.TriggerReason == 4 && !string.IsNullOrEmpty(cand.EnterMissionAreaId))
+                continue;
+            result.Add(cand);
+        }
+
+        if (result.Count < needed && !string.IsNullOrEmpty(parent.OrdinalKey))
+        {
+            string pOrd = parent.OrdinalKey;
+            foreach (var cand in def.Quests)
+            {
+                if (result.Count >= needed) break;
+                if (!cand.Hidden || result.Contains(cand)) continue;
+                if (cand.TriggerReason == 4 && !string.IsNullOrEmpty(cand.EnterMissionAreaId))
+                    continue;
+
+                string cOrd = cand.OrdinalKey;
+                bool matches =
+                    cOrd.StartsWith(pOrd + "h", StringComparison.OrdinalIgnoreCase) ||
+                    cOrd.StartsWith(pOrd + "-", StringComparison.OrdinalIgnoreCase) ||
+                    cOrd.StartsWith(pOrd + ".", StringComparison.OrdinalIgnoreCase) ||
+                    (pOrd.All(char.IsDigit) && cOrd.Length == pOrd.Length + 1 && cOrd.StartsWith(pOrd, StringComparison.Ordinal) && cOrd[^1] == '1') ||
+                    cand.QuestId.Contains($"_{pOrd}h", StringComparison.OrdinalIgnoreCase);
+
+                if (matches)
+                    result.Add(cand);
+            }
+        }
+
+        return result;
     }
 
     private static QuestDefinition? FindQuestDef(string questId, MissionConfigLoader catalog)

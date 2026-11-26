@@ -23,6 +23,7 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsSceneKillMonster>(bodyMs);
 
         interest.MarkEntityKilled(req.Id);
+        Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         OnLog?.Invoke("INFO", "Combat", $"Monster killed: Id={req.Id}");
 
         ulong seq = Interlocked.Increment(ref _serverNotifySeqId);

@@ -29,13 +29,39 @@ public sealed class QuestObjectiveDef
     public ConditionDefinition? Condition { get; init; }
 }
 
+public sealed class EpisodeMissionEntry
+{
+    public string MissionId { get; init; } = string.Empty;
+    public int Order { get; init; }
+    public bool RequirePrev { get; init; }
+    public bool IsLastMission { get; init; }
+    public string? SceneId { get; init; }
+    public int AcceptMode { get; init; }
+}
+
+public sealed class EpisodeDefinition
+{
+    public string EpisodeId { get; init; } = string.Empty;
+    public int Type { get; init; }
+    public int SortId { get; init; }
+    public int EndMode { get; init; }
+    public string? EndMissionId { get; init; }
+    public List<EpisodeMissionEntry> Missions { get; } = [];
+}
+
 public sealed class QuestDefinition
 {
     public string QuestId { get; init; } = string.Empty;
     public string OrdinalKey { get; init; } = string.Empty;
     public uint? NumericOrdinal { get; init; }
+    public int TriggerReason { get; init; } = 1;
+    public bool AutoSucceed { get; init; }
+    public bool Hidden { get; init; }
+    public int NextHiddenQuestNum { get; init; }
     public string? EnterMissionAreaId { get; init; }
     public string? MissionAreaLevelId { get; init; }
+    public string? LevelId { get; init; }
+    public int OrderIndex { get; init; }
     public bool Optional { get; init; }
     public List<QuestObjectiveDef> Objectives { get; } = [];
     public List<string> ObjectiveKeys { get; } = [];
@@ -44,32 +70,72 @@ public sealed class QuestDefinition
 public sealed class MissionDefinition
 {
     public string MissionId { get; init; } = string.Empty;
+    public string? EpisodeId { get; set; }
     public string NameKey { get; init; } = string.Empty;
     public string? DescriptionKey { get; set; }
     public string? SceneId { get; set; }
     public string? RewardId { get; set; }
+    public int MissionType { get; set; }
+    public bool RequirePrev { get; set; }
+    public bool IsLastMission { get; set; }
+    public int AcceptMode { get; set; }
+    public List<string> PrevMissions { get; } = [];
     public List<string> NextMissions { get; } = [];
     public List<QuestDefinition> Quests { get; } = [];
 }
 
 /// <summary>
-/// Loads structured mission/quest/condition definitions from missions_catalog.json
+/// Loads structured episode/mission/quest/condition definitions from missions_catalog.json
 /// and merges fallback mission names/descriptions from TextTable.json.
 /// </summary>
 public sealed class MissionConfigLoader
 {
     private readonly Dictionary<string, MissionDefinition> _missions = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, EpisodeDefinition> _episodes = new(StringComparer.OrdinalIgnoreCase);
 
     public int Count => _missions.Count;
+    public int EpisodeCount => _episodes.Count;
 
     public MissionDefinition? Get(string missionId) =>
         _missions.TryGetValue(missionId, out var def) ? def : null;
 
+    public EpisodeDefinition? GetEpisode(string episodeId) =>
+        _episodes.TryGetValue(episodeId, out var ep) ? ep : null;
+
     public IEnumerable<MissionDefinition> All => _missions.Values;
+    public IEnumerable<EpisodeDefinition> AllEpisodes => _episodes.Values;
+
+    /// <summary>
+    /// Resolves the canonical next mission after <paramref name="completedMissionId"/> using explicit
+    /// NextMissions links first, then episode ordering fallback.
+    /// </summary>
+    public string? GetNextMissionId(string completedMissionId)
+    {
+        if (!_missions.TryGetValue(completedMissionId, out var def))
+            return null;
+
+        foreach (string candidate in def.NextMissions)
+        {
+            if (_missions.ContainsKey(candidate))
+                return candidate;
+        }
+
+        if (!string.IsNullOrEmpty(def.EpisodeId) &&
+            !def.IsLastMission &&
+            _episodes.TryGetValue(def.EpisodeId, out var ep))
+        {
+            int idx = ep.Missions.FindIndex(m => string.Equals(m.MissionId, completedMissionId, StringComparison.OrdinalIgnoreCase));
+            if (idx >= 0 && idx + 1 < ep.Missions.Count)
+                return ep.Missions[idx + 1].MissionId;
+        }
+
+        return null;
+    }
 
     public void LoadFromAssetsRoot(string assetsRoot, Action<string, string, string>? log = null)
     {
         _missions.Clear();
+        _episodes.Clear();
 
         string catalogPath = Path.Combine(assetsRoot, "config", "missions_catalog.json");
         if (File.Exists(catalogPath))
@@ -96,6 +162,12 @@ public sealed class MissionConfigLoader
         try
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            if (doc.RootElement.TryGetProperty("Episodes", out var episodesEl) &&
+                episodesEl.ValueKind == JsonValueKind.Object)
+            {
+                LoadEpisodesJson(episodesEl);
+            }
+
             if (!doc.RootElement.TryGetProperty("Missions", out var missionsEl) ||
                 missionsEl.ValueKind != JsonValueKind.Object)
             {
@@ -109,20 +181,19 @@ public sealed class MissionConfigLoader
                 var mDef = new MissionDefinition
                 {
                     MissionId = mId,
-                    NameKey = $"{mId}_name",
+                    EpisodeId = GetStringOrNull(mEl, "EpisodeId"),
+                    NameKey = GetStringOrNull(mEl, "MissionName") ?? $"{mId}_name",
                     DescriptionKey = $"{mId}_description",
                     SceneId = GetStringOrNull(mEl, "SceneId"),
-                    RewardId = GetStringOrNull(mEl, "RewardId")
+                    RewardId = GetStringOrNull(mEl, "RewardId"),
+                    MissionType = mEl.TryGetProperty("MissionType", out var mt) ? mt.GetInt32() : 0,
+                    RequirePrev = mEl.TryGetProperty("RequirePrev", out var rp) && rp.GetBoolean(),
+                    IsLastMission = mEl.TryGetProperty("IsLastMission", out var ilm) && ilm.GetBoolean(),
+                    AcceptMode = mEl.TryGetProperty("AcceptMode", out var am) ? am.GetInt32() : 0
                 };
 
-                if (mEl.TryGetProperty("NextMissions", out var nextArr) && nextArr.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (var n in nextArr.EnumerateArray())
-                    {
-                        if (n.GetString() is string s && !string.IsNullOrEmpty(s))
-                            mDef.NextMissions.Add(s);
-                    }
-                }
+                ReadStringArray(mEl, "PrevMissions", mDef.PrevMissions);
+                ReadStringArray(mEl, "NextMissions", mDef.NextMissions);
 
                 if (mEl.TryGetProperty("Quests", out var qArr) && qArr.ValueKind == JsonValueKind.Array)
                 {
@@ -139,8 +210,14 @@ public sealed class MissionConfigLoader
                             QuestId = qId,
                             OrdinalKey = ord,
                             NumericOrdinal = uint.TryParse(ord, out uint num) ? num : null,
+                            TriggerReason = qEl.TryGetProperty("TriggerReason", out var tr) ? tr.GetInt32() : 1,
+                            AutoSucceed = qEl.TryGetProperty("AutoSucceed", out var asuc) && asuc.GetBoolean(),
+                            Hidden = qEl.TryGetProperty("Hidden", out var hid) && hid.GetBoolean(),
+                            NextHiddenQuestNum = qEl.TryGetProperty("NextHiddenQuestNum", out var nh) ? nh.GetInt32() : 0,
                             EnterMissionAreaId = GetStringOrNull(qEl, "EnterMissionAreaId"),
                             MissionAreaLevelId = GetStringOrNull(qEl, "MissionAreaLevelId"),
+                            LevelId = GetStringOrNull(qEl, "LevelId"),
+                            OrderIndex = qEl.TryGetProperty("OrderIndex", out var oi) ? oi.GetInt32() : mDef.Quests.Count,
                             Optional = qEl.TryGetProperty("Optional", out var opt) && opt.GetBoolean()
                         };
 
@@ -164,7 +241,7 @@ public sealed class MissionConfigLoader
                             }
                         }
 
-                        if (qDef.ObjectiveKeys.Count == 0 && !string.IsNullOrEmpty(ord))
+                        if (qDef.Objectives.Count > 0 && qDef.ObjectiveKeys.Count == 0 && !string.IsNullOrEmpty(ord))
                             qDef.ObjectiveKeys.Add(ord);
 
                         mDef.Quests.Add(qDef);
@@ -177,6 +254,53 @@ public sealed class MissionConfigLoader
         catch (Exception ex)
         {
             log?.Invoke("WARN", "Assets", $"Failed to load missions_catalog.json: {ex.Message}");
+        }
+    }
+
+    private void LoadEpisodesJson(JsonElement episodesEl)
+    {
+        foreach (var prop in episodesEl.EnumerateObject())
+        {
+            var eEl = prop.Value;
+            var ep = new EpisodeDefinition
+            {
+                EpisodeId = prop.Name,
+                Type = eEl.TryGetProperty("Type", out var t) ? t.GetInt32() : 0,
+                SortId = eEl.TryGetProperty("SortId", out var s) ? s.GetInt32() : 0,
+                EndMode = eEl.TryGetProperty("EndMode", out var em) ? em.GetInt32() : 0,
+                EndMissionId = GetStringOrNull(eEl, "EndMissionId")
+            };
+
+            if (eEl.TryGetProperty("Missions", out var mArr) && mArr.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var entryEl in mArr.EnumerateArray())
+                {
+                    string mId = GetStringOrNull(entryEl, "MissionId") ?? string.Empty;
+                    if (string.IsNullOrEmpty(mId)) continue;
+                    ep.Missions.Add(new EpisodeMissionEntry
+                    {
+                        MissionId = mId,
+                        Order = entryEl.TryGetProperty("Order", out var ord) ? ord.GetInt32() : ep.Missions.Count,
+                        RequirePrev = entryEl.TryGetProperty("RequirePrev", out var req) && req.GetBoolean(),
+                        IsLastMission = entryEl.TryGetProperty("IsLastMission", out var ilm) && ilm.GetBoolean(),
+                        SceneId = GetStringOrNull(entryEl, "SceneId"),
+                        AcceptMode = entryEl.TryGetProperty("AcceptMode", out var am) ? am.GetInt32() : 0
+                    });
+                }
+            }
+
+            _episodes[prop.Name] = ep;
+        }
+    }
+
+    private static void ReadStringArray(JsonElement obj, string propName, List<string> target)
+    {
+        if (!obj.TryGetProperty(propName, out var arr) || arr.ValueKind != JsonValueKind.Array)
+            return;
+        foreach (var item in arr.EnumerateArray())
+        {
+            if (item.GetString() is string s && !string.IsNullOrEmpty(s))
+                target.Add(s);
         }
     }
 

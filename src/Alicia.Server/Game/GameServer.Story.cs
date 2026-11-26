@@ -24,12 +24,23 @@ public sealed partial class GameServer
             return;
 
         var sceneData = _levelData.GetScene(req.SceneName);
+        if (req.IsActive && !interest.LevelScripts.CanActivateScript(req.SceneName, req.ScriptId, sceneData, interest.Missions.IsQuestProcessing))
+        {
+            OnLog?.Invoke("INFO", "LevelScript", $"Blocked premature client activation of script {req.ScriptId} in '{req.SceneName}'.");
+            await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, [req.ScriptId], ct);
+            return;
+        }
+
         if (interest.LevelScripts.SetClientActive(req.SceneName, req.ScriptId, req.IsActive, sceneData))
         {
             var effects = req.IsActive
                 ? interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, [req.ScriptId])
                 : null;
             await ApplyScriptEffectsAsync(stream, interest, req.SceneName, [req.ScriptId], effects, ct);
+        }
+        else if (interest.LevelScripts.GetScriptState(req.SceneName, req.ScriptId) == LevelScriptState.Disabled)
+        {
+            await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, [req.ScriptId], ct);
         }
     }
 
@@ -87,6 +98,13 @@ public sealed partial class GameServer
 
         var update = interest.Missions.EvaluatePropertyConditions(
             req.SceneName, req.ScriptId, replyProps, _tables.Missions, BuildRoleBaseInfo(interest));
+        // Skip broken collisionless InnerTower corridor (Script 13 @ Y=-2282 void) right after fmv_e0m1_4 ends
+        if (string.Equals(req.SceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
+        {
+            var finishTower = interest.Missions.CompleteQuestDirect("mission_mai_e0m1_q#17", _tables.Missions, BuildRoleBaseInfo(interest));
+            update.AbsorbChild(finishTower);
+        }
         if (string.Equals(req.SceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
             req.ScriptId == 14 &&
             replyProps.TryGetValue("is_spot_interacted", out var spotProp) &&
@@ -124,7 +142,7 @@ public sealed partial class GameServer
 
         var toNotify = new HashSet<int>();
         foreach (int id in interest.LevelScripts.OnCustomEvent(req.SceneName, req.EventName, sceneData)) toNotify.Add(id);
-        foreach (int id in interest.LevelScripts.ActivateEligibleProximateScripts(req.SceneName, interest.Position, sceneData)) toNotify.Add(id);
+        foreach (int id in interest.LevelScripts.ActivateEligibleProximateScripts(req.SceneName, interest.Position, sceneData, interest.Missions.IsQuestProcessing)) toNotify.Add(id);
         foreach (int id in interest.LevelScripts.ActivateServerTriggeredScripts(req.SceneName, sceneData)) toNotify.Add(id);
 
         var newEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, toNotify);
@@ -142,7 +160,38 @@ public sealed partial class GameServer
             }
         }
 
+        if (string.Equals(req.SceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(req.EventName, "MonsterAppear", StringComparison.Ordinal) &&
+            interest.Missions.IsQuestProcessing("mission_mai_e1m1_q#1"))
+        {
+            var introUpdate = interest.Missions.CompleteZeroObjectiveQuest("mission_mai_e1m1_q#1", _tables.Missions, BuildRoleBaseInfo(interest));
+            if (introUpdate.HasAnyChange)
+            {
+                await DispatchMissionUpdateNotificationsAsync(stream, interest, introUpdate, sendReplyAsNotify: true, ct);
+                PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            }
+        }
+
         await SendPacketAsync(stream, CmdId.ScSceneLevelScriptEventTrigger, head.UpSeqId, new ScSceneLevelScriptEventTrigger(), ct);
+
+        if (string.Equals(req.SceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(req.EventName, "dlg_teleport", StringComparison.OrdinalIgnoreCase))
+        {
+            var disabled = interest.LevelScripts.DeactivateScripts(req.SceneName, [10001]);
+            if (disabled.Count > 0)
+            {
+                await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, disabled, ct);
+                PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+            }
+
+            await TeleportWithinCurrentSceneAsync(
+                stream, interest, new Vector(574.0f, 106.1f, 203.0f), new Vector(0.0f, -90.0f, 0.0f), ct);
+        }
+        else if (string.Equals(req.SceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(req.EventName, "dlg_teleport_lv001", StringComparison.OrdinalIgnoreCase))
+        {
+            await TransitionToSceneForStoryAsync(stream, interest, "map01_lv001", interest.Missions.TrackMissionId, ct);
+        }
     }
 
     private async Task HandleCommitLevelScriptCacheStepAsync(
@@ -171,7 +220,8 @@ public sealed partial class GameServer
             return;
 
         var sceneData = _levelData.GetScene(req.SceneName);
-        if (interest.LevelScripts.SetClientActive(req.SceneName, req.ScriptId, false, sceneData))
+        if (interest.LevelScripts.SetClientActive(req.SceneName, req.ScriptId, false, sceneData) ||
+            interest.LevelScripts.GetScriptState(req.SceneName, req.ScriptId) == LevelScriptState.Disabled)
         {
             var notify = interest.LevelScripts.BuildStateNotify(req.SceneName, req.ScriptId);
             if (notify != null)
@@ -248,6 +298,12 @@ public sealed partial class GameServer
         await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], newEffects, ct);
 
         var dlgUpdate = interest.Missions.EvaluateDialogConditions(req.DialogId, _tables.Missions, BuildRoleBaseInfo(interest));
+        if (string.Equals(req.DialogId, "dlg_e1m1q1", StringComparison.OrdinalIgnoreCase) &&
+            interest.Missions.IsQuestProcessing("mission_mai_e1m1_q#1"))
+        {
+            var introUpdate = interest.Missions.CompleteZeroObjectiveQuest("mission_mai_e1m1_q#1", _tables.Missions, BuildRoleBaseInfo(interest));
+            dlgUpdate.AbsorbChild(introUpdate);
+        }
         if (dlgUpdate.HasAnyChange)
         {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, dlgUpdate, sendReplyAsNotify: true, ct);
@@ -349,11 +405,15 @@ public sealed partial class GameServer
         if (effects == null) return;
 
         var sceneData = _levelData.GetScene(sceneName);
+        bool worldVisibilityChanged = false;
         if (effects.HideEntityIds.Count > 0)
         {
             var leave = interest.HideEntities(effects.HideEntityIds);
             if (leave != null)
+            {
+                worldVisibilityChanged = true;
                 await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), leave, ct);
+            }
         }
 
         if (effects.ShowEntityIds.Count > 0)
@@ -361,10 +421,14 @@ public sealed partial class GameServer
             var enter = interest.RevealEntities(sceneData, effects.ShowEntityIds);
             if (enter != null)
             {
+                worldVisibilityChanged = true;
                 await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
-                OnLog?.Invoke("INFO", "LevelScript", $"Revealed +{enter.Detail?.MonsterList.Count ?? 0} enemies, +{enter.Detail?.InteractiveList.Count ?? 0} interactives in '{sceneName}'.");
+                OnLog?.Invoke("INFO", "LevelScript", $"Revealed +{enter.Detail?.MonsterList.Count ?? 0} enemies, +{enter.Detail?.InteractiveList.Count ?? 0} interactives, +{enter.Detail?.NpcList.Count ?? 0} npcs in '{sceneName}'.");
             }
         }
+
+        if (worldVisibilityChanged)
+            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
 
         var roleInfo = BuildRoleBaseInfo(interest);
         foreach (var (eid, iProps) in effects.UpdatedInteractiveProperties)
@@ -453,6 +517,59 @@ public sealed partial class GameServer
                 await ApplyScriptEffectsAsync(stream, interest, sceneName, activated, effects, ct);
             }
         }
+
+        var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(
+            sceneName, interest.Position, sceneData, interest.Missions.IsQuestProcessing);
+        if (proxActivated.Count > 0 || proxEffects.ShowEntityIds.Count > 0 || proxEffects.HideEntityIds.Count > 0)
+        {
+            await ApplyScriptEffectsAsync(stream, interest, sceneName, proxActivated, proxEffects, ct);
+        }
+
+        var talkProps = SyncMissionNpcTalkProperties(sceneName, sceneData, interest);
+        if (talkProps.Count > 0)
+        {
+            foreach (var (sid, sProps) in talkProps)
+            {
+                OnLog?.Invoke("INFO", "LevelScript", $"Synced NPC talk property scene={sceneName}, script={sid}, keys=[{string.Join(',', sProps.Keys)}]");
+                await SendPacketAsync(stream, CmdId.ScSceneUpdateLevelScriptProperty, Interlocked.Increment(ref _serverNotifySeqId),
+                    new ScSceneUpdateLevelScriptProperty { SceneName = sceneName, ScriptId = sid, Properties = sProps, ClientOperate = false }, ct);
+            }
+            PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+        }
+    }
+
+    private static readonly (string Scene, int ScriptId, string PropertyKey, string RequiredCompletedQuest)[] NpcTalkPropertyRules =
+    [
+        ("map01_lv001", 20004, "canQinjcTalk", "mission_mai_e1m2_q#10"),
+        ("map01_lv001", 20006, "cantTalk", "mission_mai_e1m2_q#45"),
+        ("map01_lv001", 20007, "canworktalk", "mission_mai_e1m2_q#705")
+    ];
+
+    private Dictionary<int, Dictionary<string, DynamicParameter>> SyncMissionNpcTalkProperties(
+        string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
+    {
+        var changed = new Dictionary<int, Dictionary<string, DynamicParameter>>();
+        if (sceneData == null) return changed;
+
+        foreach (var (ruleScene, scriptId, propKey, reqQuest) in NpcTalkPropertyRules)
+        {
+            if (!string.Equals(sceneName, ruleScene, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (!interest.Missions.IsQuestCompletedOrPassed(reqQuest, _tables.Missions))
+                continue;
+
+            var updated = interest.LevelScripts.SetBoolProperty(sceneName, scriptId, propKey, true, sceneData);
+            if (updated == null) continue;
+
+            if (!changed.TryGetValue(scriptId, out var map))
+            {
+                map = new Dictionary<string, DynamicParameter>(StringComparer.Ordinal);
+                changed[scriptId] = map;
+            }
+            map[propKey] = updated;
+        }
+
+        return changed;
     }
 
     private async Task DispatchMissionUpdateNotificationsAsync(
@@ -487,10 +604,96 @@ public sealed partial class GameServer
         foreach (var obj in update.NotifyObjectiveUpdates)
             await SendPacketAsync(stream, CmdId.ScQuestObjectivesUpdate, Interlocked.Increment(ref _serverNotifySeqId), obj, ct);
 
+        await ClearBarriersForCompletedQuestsAsync(stream, interest, update, sceneData, ct);
+
+        string? sceneTransitionTarget = null;
+        string? sceneTransitionMission = null;
+        foreach (var (newMissionId, newSceneId) in update.NewlyAcceptedMissions)
+        {
+            await SendPacketAsync(stream, CmdId.ScTrackMissionChange, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScTrackMissionChange { MissionId = newMissionId }, ct);
+
+            if (!string.IsNullOrEmpty(newSceneId) &&
+                !string.Equals(newSceneId, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+            {
+                sceneTransitionTarget = newSceneId;
+                sceneTransitionMission = newMissionId;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(sceneTransitionTarget))
+        {
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            await TransitionToSceneForStoryAsync(stream, interest, sceneTransitionTarget, sceneTransitionMission, ct);
+            return;
+        }
+
         if (questActivated)
         {
             await SyncActiveQuestRequirementsAsync(stream, interest, interest.CurrentScene, ct);
         }
+    }
+
+    private async Task ClearBarriersForCompletedQuestsAsync(
+        NetworkStream stream,
+        SceneInterestManager interest,
+        MissionUpdateResult update,
+        Data.SceneData? sceneData,
+        CancellationToken ct)
+    {
+        if (sceneData == null) return;
+        interest.BindMissionCatalog(_tables.Missions);
+
+        var toHide = new HashSet<ulong>(interest.GetCompletedQuestLockBarriers(sceneData, _tables.Missions));
+
+        // Clear East Passage battle barrier 90 as soon as e1m1_q#2 finishes
+        if (string.Equals(interest.CurrentScene, "map01_dg001", StringComparison.OrdinalIgnoreCase) &&
+            update.StateUpdates.Any(s => s.QuestId == "mission_mai_e1m1_q#2" && s.QuestState == 3))
+        {
+            await DisableAndQueueHideInteractiveAsync(stream, interest, 90, toHide, ct);
+        }
+
+        // Clear East Passage Base courtyard battle barriers [84..89] as soon as e1m1_q#8 finishes
+        if (string.Equals(interest.CurrentScene, "map01_dg001", StringComparison.OrdinalIgnoreCase) &&
+            update.StateUpdates.Any(s => s.QuestId == "mission_mai_e1m1_q#8" && s.QuestState == 3))
+        {
+            foreach (ulong bid in new ulong[] { 84, 85, 86, 87, 88, 89 })
+                await DisableAndQueueHideInteractiveAsync(stream, interest, bid, toHide, ct);
+
+            var disabledScripts = interest.LevelScripts.DeactivateScripts(interest.CurrentScene, [10000, 10001]);
+            if (disabledScripts.Count > 0)
+            {
+                await NotifyActivatedScriptsAsync(stream, interest, interest.CurrentScene, disabledScripts, ct);
+                PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+            }
+        }
+
+        if (toHide.Count == 0) return;
+
+        var leave = interest.HideEntities(toHide);
+        if (leave != null)
+        {
+            await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), leave, ct);
+            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+            OnLog?.Invoke("INFO", "Mission", $"Cleared quest/battle barrier(s) [{string.Join(',', toHide)}] in '{interest.CurrentScene}'.");
+        }
+    }
+
+    private async Task DisableAndQueueHideInteractiveAsync(
+        NetworkStream stream,
+        SceneInterestManager interest,
+        ulong interactiveId,
+        HashSet<ulong> toHide,
+        CancellationToken ct)
+    {
+        var disabledProp = new Dictionary<string, DynamicParameter>
+        {
+            ["is_enabled"] = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [false] }
+        };
+        interest.UpdateInteractiveProperties(interactiveId, disabledProp);
+        await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, Interlocked.Increment(ref _serverNotifySeqId),
+            new ScSceneUpdateInteractiveProperty { SceneName = interest.CurrentScene, Id = interactiveId, Properties = disabledProp, ClientOperate = false }, ct);
+        toHide.Add(interactiveId);
     }
 
     private async Task NotifyActivatedScriptsAsync(
@@ -504,7 +707,10 @@ public sealed partial class GameServer
         {
             var notify = interest.LevelScripts.BuildStateNotify(sceneName, id);
             if (notify != null)
+            {
+                OnLog?.Invoke("INFO", "LevelScript", $"Notify state scene={sceneName}, script={id}, state={(LevelScriptState)notify.State}");
                 await SendPacketAsync(stream, CmdId.ScSceneLevelScriptStateNotify, Interlocked.Increment(ref _serverNotifySeqId), notify, ct);
+            }
         }
     }
 

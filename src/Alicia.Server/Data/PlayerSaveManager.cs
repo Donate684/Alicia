@@ -100,6 +100,7 @@ public sealed class WorldSaveState
     public List<string> OwnedChars { get; set; } = [];
     public List<string> TeamChars { get; set; } = [];
     public List<ulong> DeadEntities { get; set; } = [];
+    public List<ulong> RevealedEntities { get; set; } = [];
 
     /// <summary>Canonical starter profile from map01_dg003.json + GlobalConst.json.</summary>
     public static WorldSaveState CreateNewStarter() => new()
@@ -113,7 +114,8 @@ public sealed class WorldSaveState
         RotZ = 0.0f,
         OwnedChars = ["chr_0003_endmin"],
         TeamChars = ["chr_0003_endmin"],
-        DeadEntities = []
+        DeadEntities = [],
+        RevealedEntities = []
     };
 }
 

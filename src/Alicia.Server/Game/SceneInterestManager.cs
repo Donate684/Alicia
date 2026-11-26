@@ -29,6 +29,7 @@ public sealed class SceneInterestManager
     public string CurrentScene { get; private set; } = "map01_dg003";
     public ulong CurrentSceneId { get; private set; } = 11;
     public ulong LeaderObjId { get; set; } = 1;
+    public bool PendingTeleportOnSceneLoad { get; set; }
     public Vector Position { get; set; } = new(825.11f, 14.602f, 421.61f);
     public Vector Rotation { get; set; } = new(0.0f, -101.1418f, 0.0f);
     public List<string> OwnedChars { get; } = ["chr_0003_endmin"];
@@ -80,6 +81,10 @@ public sealed class SceneInterestManager
         foreach (ulong deadId in world.DeadEntities)
             _deadEntities.Add(deadId);
 
+        _revealedHiddenEntities.Clear();
+        foreach (ulong revId in world.RevealedEntities)
+            _revealedHiddenEntities.Add(revId);
+
         StackableItems.Clear();
         foreach (var (k, v) in inv.StackableItems)
             StackableItems[k] = v;
@@ -99,7 +104,8 @@ public sealed class SceneInterestManager
         RotZ = Rotation.Z,
         OwnedChars = [.. OwnedChars],
         TeamChars = [.. TeamChars],
-        DeadEntities = [.. _deadEntities]
+        DeadEntities = [.. _deadEntities],
+        RevealedEntities = [.. _revealedHiddenEntities]
     };
 
     public InventorySaveState ExportInventorySave() => new()
@@ -124,6 +130,47 @@ public sealed class SceneInterestManager
         _deadEntities.Clear();
         LevelScripts.ResetAll();
         Missions.ResetToStarter(tables.Missions);
+    }
+
+    public void TransitionToScene(
+        string sceneName,
+        ulong sceneId,
+        Vector position,
+        Vector rotation,
+        IEnumerable<string>? teamOverride = null)
+    {
+        CurrentScene = sceneName;
+        CurrentSceneId = sceneId != 0 ? sceneId : CurrentSceneId;
+        Position = position;
+        Rotation = rotation;
+        PendingTeleportOnSceneLoad = true;
+        _visible.Clear();
+        _deadEntities.Clear();
+        _revealedHiddenEntities.Clear();
+        _interactiveProps.Clear();
+        _hasSwept = false;
+
+        if (teamOverride != null)
+        {
+            var nextTeam = teamOverride.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
+            foreach (string id in nextTeam)
+            {
+                if (!OwnedChars.Contains(id, StringComparer.Ordinal))
+                    OwnedChars.Add(id);
+            }
+            for (int i = 0; i < OwnedChars.Count; i++)
+            {
+                ulong objId = (ulong)(i + 1);
+                if (!CharStates.ContainsKey(objId))
+                    CharStates[objId] = (1500.0, 0.0f, false);
+            }
+            if (nextTeam.Count > 0)
+            {
+                TeamChars.Clear();
+                TeamChars.AddRange(nextTeam);
+            }
+            LeaderObjId = 1;
+        }
     }
 
     public void ResetToFreeroam(TableAssetsLoader tables)
@@ -264,6 +311,38 @@ public sealed class SceneInterestManager
         return dict;
     }
 
+    public IReadOnlyList<ulong> GetCompletedQuestLockBarriers(SceneData? scene, MissionConfigLoader catalog)
+    {
+        if (scene == null) return [];
+        var ids = new List<ulong>();
+        foreach (var item in scene.Interactives)
+        {
+            if (!_visible.ContainsKey(item.LevelLogicId))
+                continue;
+            if (IsQuestLockBarrierCleared(item, catalog))
+                ids.Add(item.LevelLogicId);
+        }
+        return ids;
+    }
+
+    private bool IsQuestLockBarrierCleared(LvInteractive item, MissionConfigLoader? catalog = null)
+    {
+        if (!string.Equals(item.EntityDataIdKey, "int_barrierwall_questlocknetwork", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        var questProp = item.Properties.FirstOrDefault(p => string.Equals(p.Key, "quest_id", StringComparison.Ordinal));
+        string? lockQuestId = questProp?.Value?.ValueArray.FirstOrDefault()?.ValueString;
+        if (string.IsNullOrWhiteSpace(lockQuestId))
+            return false;
+
+        return _activeMissionCatalog != null
+            ? Missions.IsQuestCompletedOrPassed(lockQuestId, _activeMissionCatalog)
+            : (catalog != null && Missions.IsQuestCompletedOrPassed(lockQuestId, catalog));
+    }
+
+    private MissionConfigLoader? _activeMissionCatalog;
+    public void BindMissionCatalog(MissionConfigLoader catalog) => _activeMissionCatalog = catalog;
+
     public bool TryGetInteractiveBool(ulong entityId, string key, out bool value)
     {
         value = false;
@@ -274,7 +353,7 @@ public sealed class SceneInterestManager
         return false;
     }
 
-    public (List<SceneMonster> Monsters, List<SceneInteractive> Interactives) InitializeScene(
+    public (List<SceneMonster> Monsters, List<SceneInteractive> Interactives, List<SceneNpc> Npcs) InitializeScene(
         SceneData? scene, string sceneName, ulong sceneId, Vector spawnPos, Vector spawnRot, bool resetDead = true)
     {
         CurrentScene = sceneName;
@@ -293,8 +372,9 @@ public sealed class SceneInterestManager
 
         var monsters = new List<SceneMonster>();
         var interactives = new List<SceneInteractive>();
+        var npcs = new List<SceneNpc>();
         if (scene == null)
-            return (monsters, interactives);
+            return (monsters, interactives, npcs);
 
         foreach (var enemy in scene.Enemies)
         {
@@ -319,6 +399,8 @@ public sealed class SceneInterestManager
                 continue;
             if (item.DefaultHide && !_revealedHiddenEntities.Contains(item.LevelLogicId))
                 continue;
+            if (IsQuestLockBarrierCleared(item))
+                continue;
 
             if (DistanceSq(item.Position, spawnPos) > EnterRadiusSq)
                 continue;
@@ -327,7 +409,21 @@ public sealed class SceneInterestManager
             interactives.Add(ToSceneInteractive(item));
         }
 
-        return (monsters, interactives);
+        foreach (var npc in scene.Npcs)
+        {
+            if (_deadEntities.Contains(npc.LevelLogicId))
+                continue;
+            if (npc.DefaultHide && !_revealedHiddenEntities.Contains(npc.LevelLogicId))
+                continue;
+
+            if (DistanceSq(npc.Position, spawnPos) > EnterRadiusSq)
+                continue;
+
+            _visible[npc.LevelLogicId] = (npc.EntityType, npc.Position);
+            npcs.Add(ToSceneNpc(npc));
+        }
+
+        return (monsters, interactives, npcs);
     }
 
     public (ScObjectEnterView? EnterView, ScObjectLeaveView? LeaveView) UpdatePosition(
@@ -363,6 +459,7 @@ public sealed class SceneInterestManager
 
         var enterMonsters = new List<SceneMonster>();
         var enterInteractives = new List<SceneInteractive>();
+        var enterNpcs = new List<SceneNpc>();
 
         foreach (var enemy in scene.Enemies)
         {
@@ -384,6 +481,8 @@ public sealed class SceneInterestManager
                 continue;
             if (item.DefaultHide && !_revealedHiddenEntities.Contains(item.LevelLogicId))
                 continue;
+            if (IsQuestLockBarrierCleared(item))
+                continue;
 
             if (DistanceSq(item.Position, newPos) <= EnterRadiusSq)
             {
@@ -392,7 +491,21 @@ public sealed class SceneInterestManager
             }
         }
 
-        ScObjectEnterView? enterView = enterMonsters.Count > 0 || enterInteractives.Count > 0
+        foreach (var npc in scene.Npcs)
+        {
+            if (_deadEntities.Contains(npc.LevelLogicId) || _visible.ContainsKey(npc.LevelLogicId))
+                continue;
+            if (npc.DefaultHide && !_revealedHiddenEntities.Contains(npc.LevelLogicId))
+                continue;
+
+            if (DistanceSq(npc.Position, newPos) <= EnterRadiusSq)
+            {
+                _visible[npc.LevelLogicId] = (npc.EntityType, npc.Position);
+                enterNpcs.Add(ToSceneNpc(npc));
+            }
+        }
+
+        ScObjectEnterView? enterView = enterMonsters.Count > 0 || enterInteractives.Count > 0 || enterNpcs.Count > 0
             ? new ScObjectEnterView
             {
                 SceneName = CurrentScene,
@@ -400,7 +513,8 @@ public sealed class SceneInterestManager
                 Detail = new SceneObjectDetailContainer
                 {
                     MonsterList = enterMonsters,
-                    InteractiveList = enterInteractives
+                    InteractiveList = enterInteractives,
+                    NpcList = enterNpcs
                 },
                 HasExtraObject = false
             }

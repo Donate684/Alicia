@@ -177,7 +177,44 @@ public sealed partial class LevelScriptManager
     public bool SetClientActive(string sceneName, int scriptId, bool isActive, SceneData? sceneData)
     {
         SyncScene(sceneName, sceneData);
+        if (GetState(sceneName, scriptId) == LevelScriptState.Disabled)
+            return false;
+
         return SetState(sceneName, scriptId, isActive ? LevelScriptState.Active : LevelScriptState.Enabled);
+    }
+
+    public bool ForceSetState(string sceneName, int scriptId, LevelScriptState state, SceneData? sceneData)
+    {
+        SyncScene(sceneName, sceneData);
+        return SetState(sceneName, scriptId, state);
+    }
+
+    public LevelScriptState GetScriptState(string sceneName, int scriptId) => GetState(sceneName, scriptId);
+
+    public bool CanActivateScript(
+        string sceneName, int scriptId, SceneData? sceneData, Func<string, bool>? isQuestProcessing)
+    {
+        SyncScene(sceneName, sceneData);
+        if (GetState(sceneName, scriptId) == LevelScriptState.Disabled)
+            return false;
+
+        if (isQuestProcessing == null || sceneData == null || !sceneData.ScriptsById.TryGetValue(scriptId, out var script))
+            return true;
+        if (string.IsNullOrEmpty(script.EmbeddedActionMap))
+            return true;
+
+        try
+        {
+            using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
+            if (!doc.RootElement.TryGetProperty("dataMap", out var dataMap))
+                return true;
+            var getters = dataMap.TryGetProperty("getterList", out var gProp) ? gProp : default;
+            return RequiredProcessingQuestsPass(getters, isQuestProcessing);
+        }
+        catch
+        {
+            return true;
+        }
     }
 
     public void UpdateProperties(string sceneName, int scriptId, Dictionary<string, DynamicParameter> props, SceneData? sceneData)
@@ -233,6 +270,8 @@ public sealed partial class LevelScriptManager
         SyncScene(sceneName, sceneData);
         var rt = GetOrCreateRuntime(sceneName, scriptId);
         rt.CommittedCacheSteps++;
+        if (rt.State == LevelScriptState.Disabled)
+            return false;
         return SetState(sceneName, scriptId, LevelScriptState.Enabled);
     }
 
@@ -255,7 +294,11 @@ public sealed partial class LevelScriptManager
         };
     }
 
-    public List<int> ActivateEligibleProximateScripts(string sceneName, Vector playerPos, SceneData? sceneData)
+    public List<int> ActivateEligibleProximateScripts(
+        string sceneName,
+        Vector playerPos,
+        SceneData? sceneData,
+        Func<string, bool>? isQuestProcessing = null)
     {
         if (sceneData == null) return [];
         SyncScene(sceneName, sceneData);
@@ -286,6 +329,8 @@ public sealed partial class LevelScriptManager
                 var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
                 if (!ValidatePasses(rootStart, getters, rt.Properties))
                     continue;
+                if (isQuestProcessing != null && !RequiredProcessingQuestsPass(getters, isQuestProcessing))
+                    continue;
 
                 if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
                     activated.Add(script.ScriptId);
@@ -294,6 +339,20 @@ public sealed partial class LevelScriptManager
         }
 
         return activated;
+    }
+
+    private static bool RequiredProcessingQuestsPass(JsonElement getters, Func<string, bool> isQuestProcessing)
+    {
+        if (getters.ValueKind != JsonValueKind.Array) return true;
+        foreach (var g in getters.EnumerateArray())
+        {
+            if (ShortTypeName(g) != "CheckMissionQuestIdIsProcessing")
+                continue;
+            string? qid = GetNestedConstString(g, "_missionId");
+            if (!string.IsNullOrEmpty(qid) && !isQuestProcessing(qid))
+                return false;
+        }
+        return true;
     }
 
     public List<int> ActivateServerTriggeredScripts(string sceneName, SceneData? sceneData)
@@ -420,6 +479,7 @@ public sealed partial class LevelScriptManager
     private static LevelScriptState GetInitialState(string sceneName, int scriptId) => (sceneName, scriptId) switch
     {
         ("map01_dg003", 10002) or ("map01_dg003", 19) => LevelScriptState.Active,
+        ("map01_dg001", 1) or ("map01_dg001", 10000) => LevelScriptState.Active,
         ("map01_lv001", 70001) or ("map01_lv001", 70010) or ("map01_lv001", 30018) => LevelScriptState.Active,
         _ => LevelScriptState.Enabled
     };

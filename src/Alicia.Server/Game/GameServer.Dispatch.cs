@@ -252,11 +252,23 @@ public sealed partial class GameServer
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsMoveObjectMove>(bodyMs);
 
-        var leaderMove = req.MoveInfo.Find(m => m.ObjId == interest.LeaderObjId)
-                         ?? (req.MoveInfo.Count > 0 ? req.MoveInfo[0] : null);
+        var leaderMove = req.MoveInfo.Find(m => m.ObjId == interest.LeaderObjId);
 
         if (leaderMove?.MotionInfo?.Position is { } pos && IsFinite(pos))
         {
+            if (string.Equals(interest.CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+                interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17") &&
+                pos.Y < 5.0f && pos.Z > 1100.0f)
+            {
+                var towerFinish = interest.Missions.CompleteQuestDirect("mission_mai_e0m1_q#17", _tables.Missions, BuildRoleBaseInfo(interest));
+                if (towerFinish.HasAnyChange)
+                {
+                    await DispatchMissionUpdateNotificationsAsync(stream, interest, towerFinish, sendReplyAsNotify: true, ct);
+                    Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+                    return;
+                }
+            }
+
             var rot = leaderMove.MotionInfo.Rotation;
             var sceneData = _levelData.GetScene(interest.CurrentScene);
             var (enterView, leaveView) = interest.UpdatePosition(sceneData, pos, rot);
@@ -267,7 +279,8 @@ public sealed partial class GameServer
                 await SendPacketAsync(stream, CmdId.ScObjectEnterView, seq, enterView, ct);
                 int mCount = enterView.Detail?.MonsterList.Count ?? 0;
                 int iCount = enterView.Detail?.InteractiveList.Count ?? 0;
-                OnLog?.Invoke("INFO", "AOI", $"Streamed in +{mCount} enemies, +{iCount} interactives near ({pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}).");
+                int nCount = enterView.Detail?.NpcList.Count ?? 0;
+                OnLog?.Invoke("INFO", "AOI", $"Streamed in +{mCount} enemies, +{iCount} interactives, +{nCount} npcs near ({pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}).");
             }
 
             if (leaveView != null)
@@ -277,7 +290,7 @@ public sealed partial class GameServer
             }
 
             var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(
-                interest.CurrentScene, pos, sceneData);
+                interest.CurrentScene, pos, sceneData, interest.Missions.IsQuestProcessing);
             if (proxActivated.Count > 0 || proxEffects.ShowEntityIds.Count > 0 || proxEffects.HideEntityIds.Count > 0)
             {
                 await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, proxActivated, proxEffects, ct);

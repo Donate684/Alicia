@@ -24,9 +24,22 @@ public sealed partial class GameServer
         var scriptsSave = Data.PlayerSaveManager.LoadLevelScripts(req.Uid);
         interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables);
 
-        if (EnsurePrologueSpawnConsistency(interest))
+        // Recover saves stuck on post-FMV void-fall step (e0m1_q#17 in map01_dg003) -> transition cleanly to East Passage (map01_dg001)
+        if (string.Equals(interest.CurrentScene, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            interest.Missions.IsQuestProcessing("mission_mai_e0m1_q#17"))
         {
-            Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
+            var res = interest.Missions.CompleteQuestDirect("mission_mai_e0m1_q#17", _tables.Missions, null);
+            if (res.NewlyAcceptedMissions.FirstOrDefault() is { MissionId: { } nextMissionId, SceneId: { } nextScene } &&
+                !string.IsNullOrEmpty(nextScene))
+            {
+                ulong nextSceneId = _tables.GetSceneId(nextScene);
+                var (pos, rot, team) = GetMissionSpawnConfig(nextScene, nextMissionId);
+                interest.TransitionToScene(nextScene, nextSceneId, pos, rot, team);
+                Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
+                Data.PlayerSaveManager.SaveMissions(req.Uid, interest.Missions.ExportSave());
+                Data.PlayerSaveManager.SaveLevelScripts(req.Uid, interest.LevelScripts.ExportSave());
+                OnLog?.Invoke("INFO", "Mission", $"Recovered prologue tower save '{req.Uid}' directly into '{nextScene}' ({nextMissionId}).");
+            }
         }
 
         if (isNewPlayer)

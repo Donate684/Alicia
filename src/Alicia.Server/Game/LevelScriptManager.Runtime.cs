@@ -33,9 +33,9 @@ public sealed partial class LevelScriptManager
     }
 
     public (List<int> Activated, ScriptExecutionOutput Effects) ActivateProximateScriptsWithRuntime(
-        string sceneName, Vector playerPos, SceneData? sceneData)
+        string sceneName, Vector playerPos, SceneData? sceneData, Func<string, bool>? isQuestProcessing = null)
     {
-        var activated = ActivateEligibleProximateScripts(sceneName, playerPos, sceneData);
+        var activated = ActivateEligibleProximateScripts(sceneName, playerPos, sceneData, isQuestProcessing);
         var effects = new ScriptExecutionOutput();
         if (sceneData == null || activated.Count == 0)
             return (activated, effects);
@@ -154,13 +154,25 @@ public sealed partial class LevelScriptManager
         return true;
     }
 
+    public DynamicParameter? SetBoolProperty(string sceneName, int scriptId, string key, bool value, SceneData? sceneData)
+    {
+        SyncScene(sceneName, sceneData);
+        var rt = GetOrCreateRuntime(sceneName, scriptId);
+        if (rt.Properties.TryGetValue(key, out var existing) && IsBoolTrue(existing) == value)
+            return null;
+
+        var param = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [value] };
+        rt.Properties[key] = param;
+        return param;
+    }
+
     public List<int> DeactivateScripts(string sceneName, IEnumerable<int> scriptIds)
     {
         var changed = new List<int>();
         if (!_byScene.TryGetValue(sceneName, out var dict)) return changed;
         foreach (int sid in scriptIds)
         {
-            if (dict.TryGetValue(sid, out var rt) && rt.State == LevelScriptState.Active)
+            if (dict.TryGetValue(sid, out var rt) && rt.State != LevelScriptState.Disabled)
             {
                 rt.State = LevelScriptState.Disabled;
                 changed.Add(sid);

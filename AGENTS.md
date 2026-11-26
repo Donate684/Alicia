@@ -92,6 +92,13 @@ This project strictly adheres to the modern C# / Avalonia engineering principles
    * **Phase 4:** RPC Response `ScSelfSceneInfo` (CmdId: 25) carrying the request's original `head.UpSeqId`.
 3. **Sub-Packet Framing (`CsMergeMsg` -> CmdId 500):**
    * When client merges multiple sub-commands into a single packet, unpack sub-frames using `[subHeadLen: u8][subBodyLen: u16le]` and dispatch iteratively.
+4. **Movement & AOI Isolation (`HandleMoveObjectMoveAsync`):**
+   * `CsMoveObjectMove` carries both leader and monster/NPC positions. `interest.Position`, AOI streaming, and proximity `LevelScript` triggers MUST ONLY track `m.ObjId == interest.LeaderObjId` — **STRICTLY PROHIBITED:** never fall back to `req.MoveInfo[0]`, or patrolling monsters will hijack player coordinates and corrupt `world.json`.
+5. **LevelScript Gating, Cutscene & NPC Talk Invariants:**
+   * All proximity script checks (`HandleMoveObjectMoveAsync`, `HandleLevelScriptEventTriggerAsync`, `SyncActiveQuestRequirementsAsync`) MUST pass `interest.Missions.IsQuestProcessing` so `CheckMissionQuestIdIsProcessing`-gated scripts (e.g. `map01_dg001` script `10002` for `q#810`) do not fire prematurely and stall in `Active`.
+   * Do NOT skip client-cutscene scripts globally in `ActivateEligibleProximateScripts` (`map01_dg001` gate script `10001` relies on server `ScSceneLevelScriptStateNotify(..., Active)`).
+   * Once one-shot gate/arena scripts are completed (`[19, 10000, 13]` in `map01_dg003` past `q#13`, `10001` in `map01_dg001` past `dlg_teleport` / `q#8`), keep them `Disabled` across `SetClientActive`, `CommitCacheStep`, and `HandleResetLevelScriptAsync`.
+   * NPC talk-gating scripts (`NpcSetCanTalk` driven by blackboard bools defaulting to `false`, such as `map01_lv001` `20004` `canQinjcTalk`, `20006` `cantTalk`, `20007` `canworktalk`) MUST be synced via `SyncMissionNpcTalkProperties` both in `PrepareSceneForActiveQuests` (before `ScSelfSceneInfo`) and on quest transition via `ScSceneUpdateLevelScriptProperty`.
 
 ### 2.4. Universal State Storage ("One State = One File")
 - ⚠️ **ATOMIC, CLEAN CONFIGURATION PERSISTENCE:**
@@ -138,15 +145,35 @@ Alicia/
     │   │   └── Packets/
     │   │       ├── CsHead.cs            # Protobuf request/response header
     │   │       ├── GamePackets.cs       # Scene, character, factory, movement & sync packets
-    │   │       └── LoginPackets.cs      # Login handshake contracts
+    │   │       ├── LoginPackets.cs      # Login handshake contracts
+    │   │       └── StoryPackets.cs      # LevelScript, mission, quest, dialog & guide contracts
     │   └── Server/
-    │       └── IServerHost.cs           # Host contract for dynamic server loading
+    │       ├── IServerHost.cs           # Host contract for dynamic server loading
+    │       └── SaveBackupManager.cs     # Pre-migration & safety save backups
     │
     ├── Alicia.Server/                   # High-performance server implementation
     │   ├── Config/
     │   │   └── ConfigServer.cs          # HTTP Remote Config server (port 21041)
+    │   ├── Data/
+    │   │   ├── LevelDataLoader.cs       # Merges *lv_data*.json across scenes
+    │   │   ├── LevelDataModels.cs       # Scene, enemy, interactive, NPC & script models
+    │   │   ├── MissionConfigLoader.cs   # Loads missions_catalog.json & TextTable fallbacks
+    │   │   ├── PlayerSaveManager.cs     # Per-UID world, inventory, mission & script saves
+    │   │   └── TableAssetsLoader.cs     # Loads SparkBuffer tables (Item, Scene, Enemy, etc.)
     │   ├── Game/
-    │   │   └── GameServer.cs            # TCP Game server & packet dispatcher (port 1337)
+    │   │   ├── GameServer.cs            # TCP Game server host & session loop (port 1337)
+    │   │   ├── GameServer.Combat.cs     # Monster/char kill, entity create/destroy, rest/revival, teleports
+    │   │   ├── GameServer.Dispatch.cs   # Command routing, CsMergeMsg & leader movement/AOI
+    │   │   ├── GameServer.Gm.cs         # Built-in GM command parser & execution
+    │   │   ├── GameServer.Login.cs      # Login handshake & character/bag/scene sync
+    │   │   ├── GameServer.Scene.cs      # Scene load finish, story teleports & spawn prep
+    │   │   ├── GameServer.Story.cs      # LevelScript, mission, quest, dialog & guide handlers
+    │   │   ├── LevelScriptManager.cs    # LevelScript states, proximity activation & saves
+    │   │   ├── LevelScriptManager.Runtime.cs # Action-graph triggers, property updates & resets
+    │   │   ├── LevelScriptGraphExecutor.cs   # EmbeddedActionMap interpreter
+    │   │   ├── LevelScriptGraphExecutor.Getters.cs # Blackboard & condition getter evaluation
+    │   │   ├── MissionManager.cs        # Episode/mission/quest state machine & condition eval
+    │   │   └── SceneInterestManager.cs  # Spatial AOI visibility, reveal/hide & dead entity pool
     │   ├── HotReload/
     │   │   ├── HotReloadEngine.cs       # Server cluster lifecycle controller
     │   │   └── NonLockingAssemblyLoader.cs # Collectible AssemblyLoadContext
@@ -184,7 +211,10 @@ Alicia/
   dotnet run --project Alicia\src\Alicia.App\Alicia.App.csproj
   ```
 * **Hot Reload:**
-  When modifying `Alicia.Server` or `Alicia.Core`, run `dotnet build Alicia\Alicia.slnx -c Debug` while `Alicia.App` is running, then click the **⚡ Hot Reload** button in the UI. The updated server assembly loads in-place within milliseconds.
+  When modifying `Alicia.Server` or `Alicia.Core` while `Alicia.App` is running, build `Alicia.Server` (avoid overwriting the running `Alicia.App.exe`), then click **⚡ Hot Reload** in the UI:
+  ```powershell
+  dotnet build Alicia\src\Alicia.Server\Alicia.Server.csproj -c Debug
+  ```
 * **Inspect Client Logs:**
   ```powershell
   Get-Content "$env:USERPROFILE\AppData\LocalLow\Hypergryph\Endfield_TAlpha\Player.log" -Tail 100
