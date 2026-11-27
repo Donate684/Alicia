@@ -13450,6 +13450,7 @@
                 "ConditionId": "f473c1f0",
                 "SceneId": "map01_lv001",
                 "PropertyKey": "power_pole_2",
+                "BuildingState": 0,
                 "TargetInt": 1,
                 "AreaId": "building_area_e1m2"
               }

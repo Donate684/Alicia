@@ -36,6 +36,13 @@ public static class FactoryPowerGraph
             generation += supply;
             if (powered.Add(node.NodeId)) pending.Enqueue(node.NodeId);
         }
+        // The temporary terminal exposes the repaired batteries' regional supply.
+        // They do not generate a second copy of that supply or power user relays wirelessly.
+        foreach (var port in byId.Values.Where(n => tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.PowerTerminal))
+            if (byId.Values.Any(hub => hub.SceneName == port.SceneName &&
+                tables.GetFactoryNodeDefinition(hub.TemplateId).Kind == FactoryNodeKind.Hub && GetGeneration(hub, tables) > 0) &&
+                powered.Add(port.NodeId))
+                pending.Enqueue(port.NodeId);
         while (pending.TryDequeue(out uint source))
             foreach (uint target in adjacent[source])
                 if (powered.Add(target)) pending.Enqueue(target);
@@ -61,6 +68,13 @@ public static class FactoryPowerGraph
         if (endpointId <= uint.MaxValue && nodes.TryGetValue((uint)endpointId, out var found))
         {
             node = found;
+            return true;
+        }
+        // PowerPole endpoints can identify their component rather than the owning node.
+        if (endpointId <= uint.MaxValue && endpointId % 100 == 1 &&
+            nodes.TryGetValue((uint)(endpointId / 100), out var owner))
+        {
+            node = owner;
             return true;
         }
         node = null!;

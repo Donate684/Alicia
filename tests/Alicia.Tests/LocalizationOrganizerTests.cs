@@ -132,11 +132,9 @@ public sealed class LocalizationOrganizerTests : IDisposable
             Add(catalog, source, collection, "Text " + collection, "content");
         }
         CatalogOrganizer.Organize(catalog);
-        Assert.Equal(4, catalog.Groups.Count);
-        Assert.Contains(catalog.Groups, g => g.Title == "Книги и журналы" && g.Lines.Count == 3);
+        Assert.Equal(2, catalog.Groups.Count);
+        Assert.Contains(catalog.Groups, g => g.Title == "Документы, книги и записки" && g.Lines.Count == 7);
         Assert.Contains(catalog.Groups, g => g.Title == "Коллекционные записи" && g.Lines.Count == 2);
-        Assert.Contains(catalog.Groups, g => g.Title == "Документы" && g.Lines.Count == 2);
-        Assert.Contains(catalog.Groups, g => g.Title == "Записки и сообщения" && g.Lines.Count == 2);
         Assert.Equal(9, catalog.Groups.SelectMany(g => g.Lines.Select(l => l.TextId)).Distinct().Count());
         Assert.All(catalog.Groups.SelectMany(g => g.Lines), l => Assert.StartsWith("Entry ", l.SectionTitle, StringComparison.Ordinal));
     }
@@ -257,9 +255,47 @@ public sealed class LocalizationOrganizerTests : IDisposable
         Assert.Single(Assert.Single(catalog.Groups, g => g.Title == "Все разговоры окружения").Lines);
     }
 
+    [Fact]
+    public void SmallTopicMigration_PreservesTranslatedFileMapping_AndAllMergedTargets()
+    {
+        var catalog = new TextCatalog { GroupingVersion = 6 };
+        var original = catalog.Group("Субтитры и катсцены", "movies", "Все субтитры и катсцены");
+        original.ExportPartition = "Субтитры и катсцены/Все субтитры и катсцены";
+        Add(catalog, original, "movie", "Movie line", "subtitleText");
+        foreach (string title in new[] { "Бой и характеристики", "Характеристики" })
+        {
+            var group = catalog.Group("Интерфейс", title, title);
+            Add(catalog, group, title, "Text " + title, "text");
+            group.Edges.Add(new DialogEdge(title, title + "_end", "graph"));
+        }
+        // Export the previous layout, simulating a file saved by SONOKO without metadata.
+        catalog.GroupingVersion = CatalogOrganizer.Version;
+        var workspace = new LocalizationWorkspace(_root);
+        workspace.Update(catalog);
+        string file = Directory.GetFiles(workspace.OriginalsDirectory, "*.ass", SearchOption.AllDirectories)
+            .Single(path => Path.GetFileName(path).StartsWith("Все субтитры", StringComparison.Ordinal));
+        Directory.CreateDirectory(workspace.Settings.TranslatedDirectory);
+        string translated = string.Join("\n", File.ReadAllLines(file).Where(line => !line.StartsWith("; Alicia-", StringComparison.Ordinal)))
+            .Replace("Movie line", "Переведённая реплика", StringComparison.Ordinal);
+        File.WriteAllText(Path.Combine(workspace.Settings.TranslatedDirectory, Path.GetFileName(file)), translated);
+        catalog.GroupingVersion = 6;
+        workspace.Update(catalog);
+        var combined = Assert.Single(catalog.Groups, group => group.Category == "Интерфейс");
+        Assert.Equal(2, combined.Lines.Count);
+        Assert.Equal(2, combined.Edges.Count);
+        Assert.All(combined.Lines, line => Assert.NotEmpty(line.SectionTitle));
+        var report = AssExchange.Import(workspace);
+        Assert.Empty(report.Errors);
+        Assert.Empty(report.Conflicts);
+        Assert.Equal("Переведённая реплика", workspace.Translations["movie"].Text);
+        string once = JsonSerializer.Serialize(catalog);
+        CatalogOrganizer.Organize(catalog);
+        Assert.Equal(once, JsonSerializer.Serialize(catalog));
+    }
+
     private static void Add(TextCatalog catalog, TextGroup group, string id, string text, string role)
     {
-        catalog.Entries[id] = new TextEntry { Id = id, Original = text };
+        catalog.Entries[id] = new TextEntry { Id = id, Original = text, ChineseOriginal = text };
         group.Add(id, role, "fixture/" + id);
     }
 

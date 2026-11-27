@@ -118,7 +118,7 @@
                           ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="#" Binding="{Binding Order}" x:DataType="vm:LocalizationLineViewModel" Width="34"/>
-                        <DataGridTextColumn Header="Оригинал" Binding="{Binding Original}" x:DataType="vm:LocalizationLineViewModel" Width="2*" MinWidth="150"/>
+                        <DataGridTextColumn Header="Китайский оригинал" Binding="{Binding Original}" x:DataType="vm:LocalizationLineViewModel" Width="2*" MinWidth="150"/>
                         <DataGridTextColumn Header="Перевод" Binding="{Binding Translation}" x:DataType="vm:LocalizationLineViewModel" Width="1.6*" MinWidth="130"/>
                         <DataGridTextColumn Header="Контекст" Binding="{Binding ContextLabel}" x:DataType="vm:LocalizationLineViewModel" Width="*" MinWidth="100"/>
                         <DataGridTextColumn Header="ID" Binding="{Binding TargetCount}" x:DataType="vm:LocalizationLineViewModel" Width="38"/>

@@ -115,7 +115,7 @@ public sealed class LocalizationPresentationTests
 
     private static void Add(TextCatalog catalog, TextGroup group, string id, string text)
     {
-        catalog.Entries[id] = new TextEntry { Id = id, Original = text };
+        catalog.Entries[id] = new TextEntry { Id = id, Original = text, ChineseOriginal = text };
         group.Add(id, "name", "fixture/" + id);
     }
 }

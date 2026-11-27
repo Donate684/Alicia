@@ -32,7 +32,7 @@ public sealed record ExportResult(string Directory, int Files, int Lines);
 
 public static partial class AssExchange
 {
-    public const int ExportLayoutVersion = 15;
+    public const int ExportLayoutVersion = 17;
     internal const string SeparatorStyle = "AliciaSection";
 
     public static ExportResult Export(LocalizationWorkspace workspace, IEnumerable<TextGroup>? selection = null, bool pendingOnly = false)
@@ -82,8 +82,7 @@ public static partial class AssExchange
                         mapped.ChineseEncoded = targets.Select(id => catalog.Entries[id].ChineseOriginal)
                             .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.Ordinal)
                             .Select(text => Encode(entry.Id, text, token).Encoded).ToList();
-                    mapped.ExportedText = mapped.ChineseEncoded.Count == 0 ? mapped.Encoded :
-                        "EN: " + mapped.Encoded + "\\N" + string.Join("\\N", mapped.ChineseEncoded.Select(text => "CN: " + text));
+                    mapped.ExportedText = ChineseTranslationSource(mapped, targets.Select(id => catalog.Entries[id]));
                     manifest.Lines[token] = mapped;
                     tokens.Add(token);
                     AppendEvent(output, index++, "Default", line.Speaker, mapped.ExportedText);
@@ -98,9 +97,9 @@ public static partial class AssExchange
         store.Commit(manifest, partitions.Select(p => p.Key), catalog, contents);
         AssOriginalStore.WriteText(Path.Combine(directory, "README.txt"),
             "Переводите только Text строк Dialogue. Effect пустой; привязка по номеру строки хранится в manifest.\r\n" +
-            "В Text: EN: английский оригинал и CN: китайский по тому же ID. Замените оба варианта одним русским текстом без EN:/CN:.\r\n" +
-            "В русском сохраняйте токены ⟦P…⟧ только из EN. Китайские токены — справка; второй комплект в ответ не переносите.\r\n" +
-            "Если у одинакового EN несколько китайских вариантов, они перечислены отдельными CN: внутри той же строки. Без CN экспортируется один оригинал.\r\n" +
+            "В Text только китайский исходник. Замените его русским переводом без языковых меток. Английский хранится в базе для EN → RU.\r\n" +
+            "Сохраняйте каждый токен ⟦P…⟧ один раз: при импорте он восстановит английское форматирование и параметры.\r\n" +
+            "Разные китайские варианты перечислены внутри одной строки. 【中文缺失】 означает отсутствие китайского: оставьте эту строку без перевода.\r\n" +
             "Сохраните заголовки Alicia-Bundle и Alicia-File. Не меняйте порядок, число строк и времена.\r\n" +
             "Если редактор удаляет служебные комментарии (SONOKO), сохраняйте исходное имя файла: импорт восстановит текущую привязку по имени. Title можно менять или удалять.\r\n" +
             "Строки стиля AliciaSection — видимые разделители записей/разговоров, не перевод для игры. Их текст можно менять.\r\n" +
@@ -128,6 +127,37 @@ public static partial class AssExchange
             return "Сюжет (связь по имени)/" + chapter + "/" + (scenes.Length > 0 ? string.Join("+", scenes) : "Локация не установлена");
         }
         return group.Category + "/" + group.Key;
+    }
+
+    private static string ChineseTranslationSource(AssLine english, IEnumerable<TextEntry> entries)
+    {
+        var sources = entries.Select(entry => entry.SourceLanguage == "CN" ? entry.Original : entry.ChineseOriginal)
+            .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.Ordinal).ToList();
+        if (sources.Count == 0)
+            return "【中文缺失】" + string.Concat(english.Protected.Keys);
+
+        var chinese = Encode(english.TextId, sources[0], english.Token);
+        var available = english.Protected.Keys.ToList();
+        var replacements = new Dictionary<string, string>(StringComparer.Ordinal);
+        // Exact parameters retain their English identity even when Chinese reorders them.
+        foreach (var part in chinese.Protected)
+        {
+            string? same = available.FirstOrDefault(key => english.Protected[key] == part.Value);
+            if (same == null) continue;
+            replacements[part.Key] = same;
+            available.Remove(same);
+        }
+        foreach (string key in chinese.Protected.Keys.Where(key => !replacements.ContainsKey(key)))
+        {
+            replacements[key] = available.FirstOrDefault() ?? "";
+            if (available.Count > 0) available.RemoveAt(0);
+        }
+        // One replacement pass avoids cascading marker substitutions.
+        string primary = Marker().Replace(chinese.Encoded, match => replacements.GetValueOrDefault(match.Value, match.Value));
+        primary += string.Concat(available);
+        // Additional source variants remain visible without duplicating protected tokens.
+        return string.Join("\\N", new[] { primary }.Concat(sources.Skip(1)
+            .Select(text => Marker().Replace(Encode(english.TextId, text, english.Token).Encoded, ""))));
     }
 
     internal static AssLine Encode(string id, string original, string token)

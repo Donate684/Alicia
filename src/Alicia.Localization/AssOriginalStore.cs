@@ -49,6 +49,7 @@ internal sealed partial class AssOriginalStore
 
     public void Commit(AssManifest manifest, IEnumerable<string> selectedPartitions, TextCatalog catalog, Dictionary<string, string> contents)
     {
+        PreserveEditorMappings();
         var retiredTxt = BackupTxtOriginals();
         SaveMapping(manifest);
         foreach (var file in contents) Write(file.Key, file.Value);
@@ -78,6 +79,35 @@ internal sealed partial class AssOriginalStore
         foreach (string path in retiredTxt) File.Delete(path);
         RemoveLegacySnapshots();
         RemoveEmptyDirectories(_workspace.OriginalsDirectory);
+    }
+
+    private void PreserveEditorMappings()
+    {
+        if (!Directory.Exists(_workspace.Settings.TranslatedDirectory)) return;
+        string backup = Path.Combine(_workspace.DirectoryPath, "backups", "before-ass-mapping-" + Guid.NewGuid().ToString("N"));
+        foreach (string path in Directory.EnumerateFiles(_workspace.Settings.TranslatedDirectory, "*.ass", SearchOption.AllDirectories))
+        {
+            string text = File.ReadAllText(path);
+            var lines = text.Split('\n').Select(line => line.Trim('\r', '\uFEFF')).ToList();
+            string bundle = lines.FirstOrDefault(line => line.StartsWith("; Alicia-Bundle: ", StringComparison.Ordinal))?[17..].Trim() ?? "";
+            string key = lines.FirstOrDefault(line => line.StartsWith("; Alicia-File: ", StringComparison.Ordinal))?[15..].Trim() ?? "";
+            if (bundle.Length > 0 && key.Length > 0) continue;
+            var matches = _active.Values.Where(entry =>
+                Path.GetFileName(entry.File).Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase) &&
+                (bundle.Length == 0 || entry.Bundle == bundle))
+                .Select(entry => (Entry: entry, Key: CatalogJson.Hash(entry.Context)))
+                .Where(entry => key.Length == 0 || entry.Key == key).ToList();
+            if (matches.Count != 1) continue;
+            string relative = Path.GetRelativePath(_workspace.Settings.TranslatedDirectory, path);
+            string saved = Path.Combine(backup, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
+            File.Copy(path, saved);
+            // Pin the pre-migration mapping before the active filename points to a new source layout.
+            // Import still validates every source, time, separator and formatting token.
+            string headers = (bundle.Length == 0 ? "; Alicia-Bundle: " + matches[0].Entry.Bundle + "\r\n" : "") +
+                (key.Length == 0 ? "; Alicia-File: " + matches[0].Key + "\r\n" : "");
+            WriteText(path, headers + text.TrimStart('\uFEFF'));
+        }
     }
 
     private List<string> BackupTxtOriginals()

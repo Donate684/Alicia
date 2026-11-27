@@ -69,7 +69,8 @@ public sealed partial class MissionManager
             CollectGuideGroupIds(sub, ids);
     }
 
-    public List<string> GetRequiredMissionAreaIds(MissionConfigLoader catalog, string sceneName)
+    public List<string> GetRequiredMissionAreaIds(
+        MissionConfigLoader catalog, string sceneName, GuideConfigLoader? guides = null)
     {
         var areas = new List<string>();
         foreach (var q in _curQuests.Values.Where(x => x.QuestState == 2))
@@ -86,6 +87,19 @@ public sealed partial class MissionManager
             foreach (var obj in qDef.Objectives)
             {
                 CollectAreaIds(obj.Condition, sceneName, areas);
+            }
+        }
+        if (guides != null)
+        {
+            var requiredGuides = GetRequiredGuideGroupIds(catalog, guides, sceneName);
+            foreach (var requirement in guides.SceneRequirements)
+            {
+                if (!string.Equals(requirement.SceneId, sceneName, StringComparison.OrdinalIgnoreCase) ||
+                    !requiredGuides.Contains(requirement.GuideGroupId, StringComparer.Ordinal))
+                    continue;
+                foreach (string areaId in requirement.MissionAreaIds)
+                    if (!string.IsNullOrWhiteSpace(areaId) && !areas.Contains(areaId, StringComparer.Ordinal))
+                        areas.Add(areaId);
             }
         }
         return areas;

@@ -11,6 +11,7 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, FactoryPowerStationDef> FactoryPowerStations { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryNodeDefinition> FactoryNodeDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> FactoryFuelItems { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<FactorySceneNodeDefinition> FactorySceneNodes { get; private set; } = [];
 
     private void LoadWorldTables(string root, JsonSerializerOptions options, Action<string, string, string>? log)
     {
@@ -39,6 +40,17 @@ public sealed partial class TableAssetsLoader
         AddDefinitions("machineCrafterData", FactoryNodeKind.Producer);
         AddDefinitions("powerStationData", FactoryNodeKind.BurnPower);
         AddDefinitions("powerPoleData", FactoryNodeKind.PowerPole);
+        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 17 or 18))
+            FactoryNodeDefinitions[id] = new FactoryNodeDefinition(building,
+                building.Type == 17 ? FactoryNodeKind.PowerTerminal : FactoryNodeKind.PowerPort, 0);
+        string actors = Path.Combine(root, "config", "factory_interactives.json");
+        if (File.Exists(actors))
+            foreach (var (id, template) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(actors), options) ?? [])
+                if (FactoryNodeDefinitions.TryGetValue(id, out var definition))
+                    FactoryNodeDefinitions[id] = definition with { InteractiveTemplateId = template };
+        string defaults = Path.Combine(root, "config", "factory_scene_nodes.json");
+        if (File.Exists(defaults))
+            FactorySceneNodes = JsonSerializer.Deserialize<List<FactorySceneNodeDefinition>>(File.ReadAllText(defaults), options) ?? [];
 
         void ReadSection<T>(string name, Dictionary<string, T> target)
         {

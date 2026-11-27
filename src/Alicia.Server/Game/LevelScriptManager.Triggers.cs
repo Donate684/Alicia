@@ -83,9 +83,6 @@ public sealed partial class LevelScriptManager
     public List<int> OnDialogFinished(string sceneName, SceneData? sceneData) =>
         MatchAndActivate(sceneName, sceneData, h => ShortTypeName(h) == "OnServerDialogExit");
 
-    public List<int> OnGuideGroupCompleted(string sceneName, SceneData? sceneData) =>
-        MatchAndActivate(sceneName, sceneData, h => ShortTypeName(h) == "OnGuideGroupComplete");
-
     public List<int> OnQuestStateChanged(string sceneName, string questId, int newState, SceneData? sceneData) =>
         MatchAndActivate(sceneName, sceneData, h =>
             ShortTypeName(h) == "OnQuestStateChanged" &&

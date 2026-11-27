@@ -1,3 +1,4 @@
+using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
 using Alicia.Server.Game;
 using ProtoBuf;
@@ -7,6 +8,24 @@ namespace Alicia.Tests;
 
 public sealed class FactoryPowerTests
 {
+    // Values captured from the original TAlpha Common.Beyond.dll, 2026-11-27.
+    // FCNodeType, FCComponentType, FCComponentPos and protobuf tags are distinct enums.
+    [Theory]
+    [InlineData("power_pole_2", 11, 17, 22)]
+    [InlineData("miner_1", 4, 7, 16)]
+    [InlineData("component_mc_1", 5, 8, 17)]
+    [InlineData("power_station_1", 10, 16, 21)]
+    public void Builder_MatchesNativeNodeComponentAndPositionEnums(
+        string template, int nodeType, int componentType, int componentPosition)
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var wire = FactoryNodeBuilder.Build(Node(7, template), tables, false);
+        Assert.Equal(nodeType, wire.NodeType);
+        var component = Assert.Single(wire.Components);
+        Assert.Equal(componentType, component.ComponentType);
+        Assert.Equal(component.ComponentId, wire.ComponentPos[componentPosition]);
+    }
+
     [Fact]
     public void FactoryBootstrap_CreatesInventoryRoots_Once_AndPreservesSavedNodes()
     {
@@ -15,21 +34,70 @@ public sealed class FactoryPowerTests
         var first = FactoryBootstrap.Ensure(inventory, tables, levels);
         Assert.True(first.Changed);
         Assert.Equal("region_102", first.HomeRegion);
-        var root = Assert.Single(inventory.FactoryNodes);
+        var root = Assert.Single(inventory.FactoryNodes, n => tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub);
+        var source = Assert.Single(inventory.FactoryNodes, n => tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.PowerTerminal);
+        Assert.Equal("map01_lv001_power_terminal_1", source.InstKey);
+        Assert.Equal("int_fac_power_terminal_1", source.InteractiveTemplateId);
+        Assert.False(levels.GetScene(source.SceneName)!.InteractivesById.ContainsKey(source.InteractiveObjectId));
+        var sourceWire = FactoryNodeBuilder.Build(source, tables, true);
+        Assert.Equal(18, sourceWire.NodeType);
+        Assert.Equal(source.InteractiveObjectId, sourceWire.InteractiveObject!.ObjectId);
+        Assert.Equal(source.InstKey, sourceWire.DynamicProperty!.Values[2].StringValue);
+        Assert.Equal(2, sourceWire.Components.Count);
+        var supply = FactoryPowerGraph.Evaluate(inventory.FactoryNodes, [], tables);
+        Assert.True(supply.PoweredNodes.Contains(source.NodeId));
+        Assert.Equal(100, supply.Generation);
         Assert.Equal(FactoryNodeKind.Hub, tables.GetFactoryNodeDefinition(root.TemplateId).Kind);
         Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels).Changed);
-        Assert.Same(root, Assert.Single(inventory.FactoryNodes));
+        Assert.Same(root, inventory.FactoryNodes.Single(n => n.NodeId == root.NodeId));
+        Assert.Equal(2, inventory.FactoryNodes.Count);
         inventory.FactoryNodes.Add(Node(inventory.AllocateFactoryNodeId(), "power_pole_2"));
         var restored = new InventoryManager();
         restored.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.True(FactoryBootstrap.Ensure(restored, tables, levels).Changed); // Legacy relay gains its actor binding.
         Assert.False(FactoryBootstrap.Ensure(restored, tables, levels).Changed);
-        Assert.Equal(2, restored.FactoryNodes.Count);
+        Assert.Equal(3, restored.FactoryNodes.Count);
         Assert.True(FactoryBootstrap.Ensure(restored, tables, levels, "map01_lv002").Changed);
         Assert.Contains(restored.FactoryNodes, n => n.SceneName == "map01_lv002" && n.NodeType == (int)FactoryNodeKind.Hub);
     }
 
     private static SavedFactoryNode Node(uint id, string template, string scene = "map01_lv001") =>
         new() { NodeId = id, TemplateId = template, SceneName = scene };
+
+    [Fact]
+    public void LegacySourceAndRelay_GetStableInteractiveActors_WithoutSharingPlayerNodes()
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var interest = new SceneInterestManager();
+        var source = Node(2, "power_port_1");
+        source.InstKey = "map01_lv001_power_port_1";
+        source.InteractiveObjectId = 950001;
+        source.WorldPosition = new() { X = 414.63f, Y = 106, Z = 239.24f };
+        var relay = Node(3, "power_pole_2");
+        relay.WorldPosition = new() { X = 439, Y = 106, Z = 256 };
+        interest.Inventory.LoadFromSave(new InventorySaveState { FactoryNodes = [Node(1, "sp_hub_1"), source, relay] }, tables);
+        Assert.True(FactoryBootstrap.Ensure(interest.Inventory, tables, levels).Changed);
+        Assert.Equal("power_terminal_1", source.TemplateId);
+        Assert.Equal(2u, source.NodeId);
+        Assert.Equal("int_fac_powerpole_large", relay.InteractiveTemplateId);
+        ulong actorId = relay.InteractiveObjectId;
+        Assert.NotEqual(0UL, actorId);
+        Assert.False(FactoryBootstrap.Ensure(interest.Inventory, tables, levels).Changed);
+        Assert.Equal(actorId, relay.InteractiveObjectId);
+        var scene = levels.GetScene("map01_lv001")!;
+        Assert.False(scene.InteractivesById.ContainsKey(actorId));
+        var spawned = interest.InitializeScene(scene, "map01_lv001", 21, new Vector(430, 106, 250), new Vector());
+        Assert.Contains(spawned.Interactives, actor => actor.CommonInfo?.Id == actorId);
+        var receiver = Node(4, "power_port_1");
+        interest.Inventory.FactoryNodes.Add(receiver);
+        Assert.DoesNotContain(receiver.NodeId, FactoryPowerGraph.Evaluate(interest.Inventory.FactoryNodes, [], tables).PoweredNodes);
+        var other = new SceneInterestManager();
+        var otherSpawn = other.InitializeScene(scene, "map01_lv001", 21, new Vector(430, 106, 250), new Vector());
+        Assert.DoesNotContain(otherSpawn.Interactives, actor => actor.CommonInfo?.Id == actorId);
+        interest.UpdatePosition(scene, new Vector(1000, 1000, 1000), null);
+        var returned = interest.UpdatePosition(scene, new Vector(430, 106, 250), null);
+        Assert.Contains(returned.EnterView!.Detail!.InteractiveList, actor => actor.CommonInfo?.Id == actorId);
+    }
 
     private static SavedFactoryConnection Link(ulong index, uint first, uint second, string scene = "map01_lv001") =>
         new() { Index = index, SceneName = scene, Ports = [new() { Id = first }, new() { Id = second }] };
@@ -96,7 +164,9 @@ public sealed class FactoryPowerTests
         Assert.Equal(3, node.Transform!.Mesh!.Points[1].X);
         var component = Assert.Single(node.Components);
         Assert.Equal(701u, component.ComponentId);
-        Assert.Equal(701u, node.ComponentPos[20]);
+        Assert.Equal(11, node.NodeType);
+        Assert.Equal(17, component.ComponentType);
+        Assert.Equal(701u, node.ComponentPos[22]);
         Assert.False(component.PowerPole!.InPower);
         Assert.True(FactoryNodeBuilder.Build(saved, tables, inPower: true).Components[0].PowerPole!.InPower);
         var hub = FactoryNodeBuilder.Build(Node(8, "sp_hub_1"), tables, true);

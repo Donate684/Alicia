@@ -27,6 +27,10 @@ public static class FactoryNodeBuilder
                 BcPortOut = ToPort(building.OutputPorts.FirstOrDefault())
             }
         };
+        if (saved.InteractiveObjectId != 0)
+            node.InteractiveObject = new() { ObjectId = saved.InteractiveObjectId };
+        if (!string.IsNullOrEmpty(saved.InstKey))
+            node.DynamicProperty = new() { Values = new() { [2] = new() { StringValue = saved.InstKey } } };
         switch (definition.Kind)
         {
             case FactoryNodeKind.Hub:
@@ -36,27 +40,32 @@ public static class FactoryNodeBuilder
                 node.Transform.SceneName = tables.GetFactoryRegion(saved.SceneName) ?? saved.SceneName;
                 break;
             case FactoryNodeKind.Collector:
-                Add(13, new ScdFactorySyncComponent { Collector = new() { InPower = inPower, PowerCost = building.PowerConsume } });
+                Add(16, 7, new ScdFactorySyncComponent { Collector = new() { InPower = inPower, PowerCost = building.PowerConsume } });
                 break;
             case FactoryNodeKind.Producer:
-                Add(14, new ScdFactorySyncComponent { Producer = new() { InPower = inPower, PowerCost = building.PowerConsume } });
+                Add(17, 8, new ScdFactorySyncComponent { Producer = new() { InPower = inPower, PowerCost = building.PowerConsume } });
                 break;
             case FactoryNodeKind.BurnPower:
-                Add(17, new ScdFactorySyncComponent { BurnPower = new() { InPower = inPower,
+                Add(21, 16, new ScdFactorySyncComponent { BurnPower = new() { InPower = inPower,
                     CurrentLeastProgress = saved.RemainingBurnProgress, CurrentBurnItemId = saved.CurrentBurnItemId,
                     PowerGenPerSec = FactoryPowerGraph.GetGeneration(saved, tables) } });
                 break;
             case FactoryNodeKind.PowerPole:
-                Add(20, new ScdFactorySyncComponent { PowerPole = new() { InPower = inPower } });
+                Add(22, 17, new ScdFactorySyncComponent { PowerPole = new() { InPower = inPower } });
+                break;
+            case FactoryNodeKind.PowerPort:
+            case FactoryNodeKind.PowerTerminal:
+                Add(22, 17, new ScdFactorySyncComponent { PowerPole = new() { InPower = inPower } });
+                Add(27, 22, new ScdFactorySyncComponent { StablePower = new() { InPower = inPower } });
                 break;
             default: throw new NotSupportedException($"Unsupported factory kind {definition.Kind}.");
         }
         return node;
 
-        void Add(int position, ScdFactorySyncComponent component)
+        void Add(int position, int componentType, ScdFactorySyncComponent component)
         {
             component.ComponentId = checked(saved.NodeId * 100 + (uint)node.Components.Count + 1);
-            component.ComponentType = position;
+            component.ComponentType = componentType;
             node.ComponentPos.Add(position, component.ComponentId);
             node.Components.Add(component);
         }

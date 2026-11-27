@@ -7,15 +7,22 @@ namespace Alicia.Localization;
 /// <summary>Translation units organized by subject while retaining each source record and its order.</summary>
 public static partial class CatalogOrganizer
 {
-    public const int Version = 6;
+    public const int Version = 7;
     private sealed record Section(TextGroup Source, List<TextOccurrence> Lines, string Category, string Key, string Title);
 
     public static void Organize(TextCatalog catalog)
     {
         if (catalog.GroupingVersion >= Version) return;
+        if (catalog.GroupingVersion == 6)
+        {
+            ConsolidateSmallTopics(catalog);
+            catalog.GroupingVersion = Version;
+            return;
+        }
         if (catalog.GroupingVersion is >= 1 and <= 5)
         {
             ConsolidateMetadata(catalog);
+            ConsolidateSmallTopics(catalog);
             catalog.GroupingVersion = Version;
             return;
         }
@@ -80,6 +87,7 @@ public static partial class CatalogOrganizer
             if (group.Category == "NPC и противники") group.OrderBasis = "Alphabetical by source text; dictionary";
         }
         ConsolidateMetadata(catalog);
+        ConsolidateSmallTopics(catalog);
         catalog.GroupingVersion = Version;
 
         void Add(Section section)

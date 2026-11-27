@@ -59,8 +59,28 @@ public class ScdFactorySyncNode
     [ProtoMember(3)] public string TemplateId { get; set; } = string.Empty;
     [ProtoMember(4)] public ScdFactorySyncTransform? Transform { get; set; }
     [ProtoMember(5)] public bool IsDeactive { get; set; }
+    [ProtoMember(6)] public ScdFactorySyncInteractiveObject? InteractiveObject { get; set; }
+    [ProtoMember(7)] public ScdFactorySyncDynamicProperty? DynamicProperty { get; set; }
     [ProtoMember(11)] public Dictionary<int, uint> ComponentPos { get; set; } = [];
     [ProtoMember(12)] public List<ScdFactorySyncComponent> Components { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactorySyncInteractiveObject
+{
+    [ProtoMember(1)] public ulong ObjectId { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactorySyncDynamicProperty
+{
+    [ProtoMember(1)] public Dictionary<int, ScdFactorySyncDynamicPropertyValue> Values { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactorySyncDynamicPropertyValue
+{
+    [ProtoMember(5)] public string? StringValue { get; set; }
 }
 
 [ProtoContract]

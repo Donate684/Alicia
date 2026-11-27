@@ -36,14 +36,31 @@ public sealed class FactoryPowerStationDef
 /// <summary>Wire categories, distinct from FactoryTable.buildingData.type (FacBuildingType).</summary>
 public enum FactoryNodeKind
 {
-    Hub = 1,
-    Collector = 2,
-    Producer = 3,
-    BurnPower = 4,
-    PowerPole = 5
+    Hub = 3,
+    Collector = 4,
+    Producer = 5,
+    BurnPower = 10,
+    PowerPole = 11,
+    PowerTerminal = 18,
+    PowerPort = 19
 }
 
-public sealed record FactoryNodeDefinition(FactoryBuildingDef Building, FactoryNodeKind Kind, long PowerGeneration);
+public sealed record FactoryNodeDefinition(FactoryBuildingDef Building, FactoryNodeKind Kind, long PowerGeneration)
+{
+    public string InteractiveTemplateId { get; init; } = string.Empty;
+}
+
+public sealed class FactorySceneNodeDefinition
+{
+    public string SceneId { get; set; } = string.Empty;
+    public string TemplateId { get; set; } = string.Empty;
+    public string InstKey { get; set; } = string.Empty;
+    public ulong InteractiveObjectId { get; set; }
+    public string InteractiveTemplateId { get; set; } = string.Empty;
+    public ulong AnchorId { get; set; }
+    public LvVector3 Offset { get; set; } = new();
+    public string Provenance { get; set; } = string.Empty;
+}
 
 public sealed class FactoryBuildingPortDef
 {

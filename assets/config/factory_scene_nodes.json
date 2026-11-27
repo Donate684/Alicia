@@ -1,0 +1,12 @@
+[
+  {
+    "SceneId": "map01_lv001",
+    "TemplateId": "power_terminal_1",
+    "InstKey": "map01_lv001_power_terminal_1",
+    "InteractiveObjectId": 950001,
+    "InteractiveTemplateId": "int_fac_power_terminal_1",
+    "AnchorId": 20140,
+    "Offset": { "x": 0, "y": -2, "z": 0 },
+    "Provenance": "Reconstructed position at scene marker 20140 with base 2m below it. FactoryTable.specialPowerPole identifies map01_lv001_power_terminal_1 as Relay Coil (Temporary Power Unit), a supply; power_port_1 is a warehouse receiver and must not supply power. Original int_fac_power_terminal_1 has LinkWireBeginLink. Position still needs live verification."
+  }
+]

@@ -11,6 +11,7 @@ public sealed class ConditionDefinition
     public string? PropertyKey { get; init; }
     public bool? TargetBool { get; init; }
     public int? TargetInt { get; init; }
+    public int? BuildingState { get; init; }
     public int? CompareOp { get; init; }
     public string? AreaId { get; init; }
     public string? DialogId { get; init; }
@@ -334,6 +335,7 @@ public sealed class MissionConfigLoader
             PropertyKey = GetStringOrNull(el, "PropertyKey"),
             TargetBool = el.TryGetProperty("TargetBool", out var tb) && tb.ValueKind is JsonValueKind.True or JsonValueKind.False ? tb.GetBoolean() : null,
             TargetInt = el.TryGetProperty("TargetInt", out var ti) && ti.ValueKind == JsonValueKind.Number ? ti.GetInt32() : null,
+            BuildingState = el.TryGetProperty("BuildingState", out var bs) && bs.ValueKind == JsonValueKind.Number ? bs.GetInt32() : null,
             CompareOp = el.TryGetProperty("CompareOp", out var co) && co.ValueKind == JsonValueKind.Number ? co.GetInt32() : null,
             AreaId = GetStringOrNull(el, "AreaId"),
             DialogId = GetStringOrNull(el, "DialogId"),

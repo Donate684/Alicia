@@ -55,7 +55,7 @@ public sealed partial class SceneInterestManager
             }
         }
 
-        foreach (var item in scene.Interactives)
+        foreach (var item in EnumerateSceneInteractives(scene))
         {
             if (_deadEntities.Contains(item.LevelLogicId) || _visible.ContainsKey(item.LevelLogicId))
                 continue;

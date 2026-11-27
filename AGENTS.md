@@ -295,10 +295,10 @@ Read the story handoff before continuing gameplay debugging: `Alicia/docs/CONTIN
 - Preserve the actual quest-linked activation of scripts such as 14. Do not globally skip client cutscenes or guides to avoid a freeze.
 - Keep the TCP and asset regressions in `PrologueActivationTests.cs`: an early Patriot vista event must not start script 14 or skip q#5, while the legitimate arena/statue stages remain reachable.
 
-### Localization exchange uses ASS (user request, 2026-11-27)
+### Localization exchange uses Chinese-only ASS (user request, 2026-11-28)
 
-- GUI and CLI use `AssExchange` for export/import and watch `*.ass`. `LocalizationWorkspace.Update` defaults to ASS, layout version 15.
-- Each Dialogue Text contains EN: and CN: references joined by ASS \N where Chinese exists for the same ID. Replace both with one Russian text without language labels; retain one set of EN tokens. CN is reference only; multiple distinct CN variants of a deduplicated EN row remain visible. Untouched pairs are skipped and partially translated labeled pairs are rejected. CN-only reference changes regenerate exports without staling Russian translations.
+- GUI and CLI use `AssExchange` for export/import and watch `*.ass`. `LocalizationWorkspace.Update` defaults to ASS, layout version 17; catalog grouping version 7.
+- Dialogue Text and the main UI source column contain Chinese only, without EN:/CN: labels. English stays in the catalog/manifest for exact EN → RU runtime mappings and original hash validation. Chinese variants of an exact EN duplicate remain visible in one row. Protected tokens occur once and restore the English formatting/parameters; retain them in Russian. Missing Chinese is marked 【中文缺失】, never filled with English. Leave such rows untouched. Chinese reference changes regenerate exports without staling Russian translations. Before replacing active filename mappings, AssOriginalStore pins metadata-stripped translated files to their previous bundle/key and backs up the modified ASS; historical bilingual translations remain importable.
 - Translate only Dialogue Text. Preserve Alicia-Bundle/Alicia-File headers, row count, ordering, synthetic times, and AliciaSection separator styles. Name contains the speaker; protected tokens must remain intact.
 - Exact duplicate source texts share translation rows within each export partition; preserve all occurrences, contexts and target IDs in the catalog/manifest. Do not normalize similar text.
 - Validate source freshness, formatting tokens and batch conflicts. A malformed file must not be partially applied.

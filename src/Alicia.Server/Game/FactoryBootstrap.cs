@@ -38,6 +38,69 @@ public static class FactoryBootstrap
             });
             changed = true;
         }
+        changed |= EnsureSceneNodes(inventory, tables, levels, regions);
+        foreach (var node in inventory.FactoryNodes)
+        {
+            string actor = tables.GetFactoryNodeDefinition(node.TemplateId).InteractiveTemplateId;
+            if (string.IsNullOrEmpty(actor)) continue;
+            if (node.InteractiveObjectId == 0)
+            {
+                node.InteractiveObjectId = 1_000_000UL + node.NodeId;
+                changed = true;
+            }
+            if (node.InteractiveTemplateId != actor)
+            {
+                node.InteractiveTemplateId = actor;
+                changed = true;
+            }
+        }
         return (home.RegionId, changed);
+    }
+
+    private static bool EnsureSceneNodes(InventoryManager inventory, TableAssetsLoader tables,
+        LevelDataLoader levels, List<string?> regions)
+    {
+        bool changed = false;
+        foreach (var preset in tables.FactorySceneNodes)
+        {
+            if (!regions.Contains(tables.GetFactoryRegion(preset.SceneId))) continue;
+            var scene = levels.GetScene(preset.SceneId);
+            if (scene == null || !scene.InteractivesById.TryGetValue(preset.AnchorId, out var anchor))
+                throw new InvalidDataException($"Missing factory source anchor {preset.SceneId}/{preset.AnchorId}.");
+            var position = new LvVector3 { X = anchor.Position.X + preset.Offset.X,
+                Y = anchor.Position.Y + preset.Offset.Y, Z = anchor.Position.Z + preset.Offset.Z };
+            var existing = inventory.FactoryNodes.FirstOrDefault(n => n.SceneName == preset.SceneId &&
+                (n.InstKey == preset.InstKey || n.InteractiveObjectId == preset.InteractiveObjectId));
+            if (existing != null)
+            {
+                if (existing.TemplateId != preset.TemplateId || existing.InstKey != preset.InstKey)
+                {
+                    existing.TemplateId = preset.TemplateId;
+                    existing.InstKey = preset.InstKey;
+                    var replacement = tables.GetFactoryNodeDefinition(preset.TemplateId);
+                    existing.NodeType = (int)replacement.Kind;
+                    existing.Width = replacement.Building.Range!.Width;
+                    existing.Height = replacement.Building.Range.Height;
+                    changed = true;
+                }
+                continue;
+            }
+            var definition = tables.GetFactoryNodeDefinition(preset.TemplateId);
+            var region = scene.FactoryRegions.First(r => r.RegionId == tables.GetFactoryRegion(preset.SceneId));
+            // Inverse horizontal rotation of the level's factory grid; position remains authoritative.
+            double angle = -region.Rotation.Y * Math.PI / 180;
+            double dx = position.X - region.Position.X, dz = position.Z - region.Position.Z;
+            inventory.FactoryNodes.Add(new SavedFactoryNode { NodeId = inventory.AllocateFactoryNodeId(),
+                NodeType = (int)definition.Kind, TemplateId = preset.TemplateId, SceneName = preset.SceneId,
+                InstKey = preset.InstKey, InteractiveObjectId = preset.InteractiveObjectId,
+                InteractiveTemplateId = preset.InteractiveTemplateId,
+                GridX = (int)Math.Round(dx * Math.Cos(angle) + dz * Math.Sin(angle)),
+                GridY = (int)Math.Round(-dx * Math.Sin(angle) + dz * Math.Cos(angle)),
+                Width = definition.Building.Range!.Width, Height = definition.Building.Range.Height,
+                WorldPosition = new() { X = position.X, Y = position.Y, Z = position.Z },
+                WorldRotation = new() { X = anchor.Rotation.X, Y = anchor.Rotation.Y, Z = anchor.Rotation.Z } });
+            changed = true;
+        }
+        return changed;
     }
 }

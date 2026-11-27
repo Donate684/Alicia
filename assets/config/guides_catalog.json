@@ -7,5 +7,14 @@
       "SourceAsset": "Assets/Beyond/DynamicAssets/Gameplay/Guide/guide_group_hdwork_medic",
       "Provenance": "Guide identity and seven UI steps extracted from the TAlpha asset. Quest trigger reconstructed from the treatment-item objective; server accept rules are absent from that client asset."
     }
+  ],
+  "SceneRequirements": [
+    {
+      "GuideGroupId": "guide_group_ppole_place",
+      "SceneId": "map01_lv001",
+      "MissionAreaIds": [ "ma_e1m2_q1_07" ],
+      "SourceAsset": "Assets/Beyond/DynamicAssets/Gameplay/Guide/guide_group_ppole_place",
+      "Provenance": "TAlpha bundle main/3240fe0668.ab: step 2 finishCondition OnFacPrepareBuildingEnterArea (cf1ff31a) references power_pole_2 and ma_e1m2_q1_07; ToggleBuildingPosHint actions 10/13 reference the same area. Scene entity 20078 is defaultHide=true."
+    }
   ]
 }

@@ -185,7 +185,7 @@ public sealed partial class SceneInterestManager
             monsters.Add(ToSceneMonster(enemy));
         }
 
-        foreach (var item in scene.Interactives)
+        foreach (var item in EnumerateSceneInteractives(scene))
         {
             MergeDefaultInteractiveProperties(item);
 

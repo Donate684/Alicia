@@ -47,10 +47,19 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
     let find = api!("class_from_name", unsafe extern "C" fn(*const c_void, *const i8, *const i8) -> *mut c_void);
     let methods = api!("class_get_methods", unsafe extern "C" fn(*mut c_void, *mut *mut c_void) -> *const c_void);
     let method_name = api!("method_get_name", unsafe extern "C" fn(*const c_void) -> *const i8);
+    let method_return = api!("method_get_return_type", unsafe extern "C" fn(*const c_void) -> *const c_void);
+    let type_name = api!("type_get_name", unsafe extern "C" fn(*const c_void) -> *mut i8);
+    let free = api!("free", unsafe extern "C" fn(*mut c_void));
+    let class_count = api!("image_get_class_count", unsafe extern "C" fn(*const c_void) -> usize);
+    let class_at = api!("image_get_class", unsafe extern "C" fn(*const c_void, usize) -> *const c_void);
+    let class_name = api!("class_get_name", unsafe extern "C" fn(*const c_void) -> *const i8);
+    let class_namespace = api!("class_get_namespace", unsafe extern "C" fn(*const c_void) -> *const i8);
     let fields = api!("class_get_fields", unsafe extern "C" fn(*mut c_void, *mut *mut c_void) -> *mut c_void);
     let field_name = api!("field_get_name", unsafe extern "C" fn(*mut c_void) -> *const i8);
     let field_value = api!("field_static_get_value", unsafe extern "C" fn(*mut c_void, *mut c_void));
     let field_flags = api!("field_get_flags", unsafe extern "C" fn(*mut c_void) -> i32);
+    let field_type = api!("field_get_type", unsafe extern "C" fn(*mut c_void) -> *const c_void);
+    let field_offset = api!("field_get_offset", unsafe extern "C" fn(*mut c_void) -> usize);
     let epoch = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis();
     let output = root.join("AliciaDiagnostics").join(epoch.to_string());
     std::fs::create_dir_all(&output)?;
@@ -65,6 +74,21 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         let ns = CString::new(parts[0])?;
         let name = CString::new(parts[1])?;
+        if parts[2] == "@classes" {
+            for &assembly in std::slice::from_raw_parts(assemblies, count) {
+                let image = get_image(assembly);
+                for index in 0..class_count(image) {
+                    let class = class_at(image, index);
+                    if class.is_null() { continue; }
+                    let label = CStr::from_ptr(class_name(class)).to_string_lossy();
+                    let namespace = CStr::from_ptr(class_namespace(class)).to_string_lossy();
+                    if (parts[0] == "*" || namespace.starts_with(parts[0])) && label.contains(parts[1]) {
+                        writeln!(log, "CLASS {namespace}.{label} image={}", CStr::from_ptr(image_name(image)).to_string_lossy())?;
+                    }
+                }
+            }
+            continue;
+        }
         let mut found = false;
         for &assembly in std::slice::from_raw_parts(assemblies, count) {
             let image = get_image(assembly);
@@ -72,6 +96,20 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
             if class.is_null() { continue; }
             found = true;
             writeln!(log, "CLASS {}.{} image={}", parts[0], parts[1], CStr::from_ptr(image_name(image)).to_string_lossy())?;
+            if parts[2] == "@fields" {
+                let mut it = std::ptr::null_mut();
+                loop {
+                    let field = fields(class, &mut it);
+                    if field.is_null() { break; }
+                    let label = type_name(field_type(field));
+                    if !label.is_null() {
+                        writeln!(log, " FIELD {} offset={:X} type={}", CStr::from_ptr(field_name(field)).to_string_lossy(),
+                            field_offset(field), CStr::from_ptr(label).to_string_lossy())?;
+                        free(label.cast());
+                    }
+                }
+                continue;
+            }
             if parts[2] == "@enum" {
                 // @enum is for 32-bit enums only; do not point it at arbitrary static fields.
                 let mut it = std::ptr::null_mut();
@@ -97,6 +135,11 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
                 let Some(rva) = address.checked_sub(module.0 as usize) else { continue; };
                 if rva >= 0x20000000 { continue; } // Not a method in this GameAssembly image.
                 writeln!(log, " METHOD {method_label} RVA={rva:X}")?;
+                let return_label = type_name(method_return(method));
+                if !return_label.is_null() {
+                    writeln!(log, " RETURN {}", CStr::from_ptr(return_label).to_string_lossy())?;
+                    free(return_label.cast());
+                }
                 if parts[2] != "@methods" {
                     // This is a code window, not a discovered function boundary; it may include neighbours.
                     let mut region = MEMORY_BASIC_INFORMATION::default();

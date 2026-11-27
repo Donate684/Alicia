@@ -27,7 +27,8 @@ public sealed class LocalizationLineViewModel
         ? Occurrence.ContextLabel + " · " + Occurrence.SectionTitle : Occurrence.SectionTitle;
     public string Speaker => Occurrence.Speaker;
     public string Role => Occurrence.Role;
-    public string Original => Entry.Original;
+    public string Original => string.Join("\n", Entries.Select(entry => entry.SourceLanguage == "CN" ? entry.Original : entry.ChineseOriginal)
+        .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.Ordinal)) is { Length: > 0 } chinese ? chinese : "【中文缺失】";
     public string Translation { get; }
     public string SearchText { get; }
     public bool HasConflicts { get; }
@@ -50,7 +51,7 @@ public sealed class LocalizationLineViewModel
             .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.Ordinal).ToList();
         HasConflicts = variants.Count > 1;
         Translation = HasConflicts ? string.Join(" / ", variants) : variants.FirstOrDefault() ?? "";
-        SearchText = string.Join(" ", new[] { Original, Translation, Section, Speaker, Role }.Concat(Row.TargetIds)
+        SearchText = string.Join(" ", new[] { Original, Entry.Original, Translation, Section, Speaker, Role }.Concat(Row.TargetIds)
             .Concat(Row.Occurrences.SelectMany(o => new[] { o.SectionKey, o.SectionTitle, o.ContextLabel, o.Speaker, o.Node, o.Source })));
     }
 

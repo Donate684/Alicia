@@ -6,6 +6,7 @@ namespace Alicia.Server.Data;
 public sealed class GuideConfigLoader
 {
     public List<QuestGuideTrigger> QuestTriggers { get; init; } = [];
+    public List<GuideSceneRequirement> SceneRequirements { get; init; } = [];
 
     public static GuideConfigLoader Load(string assetsRoot, Action<string, string, string>? log)
     {
@@ -28,6 +29,16 @@ public sealed class QuestGuideTrigger
     public string QuestId { get; init; } = string.Empty;
     public string GuideGroupId { get; init; } = string.Empty;
     public string SceneId { get; init; } = string.Empty;
+    public string SourceAsset { get; init; } = string.Empty;
+    public string Provenance { get; init; } = string.Empty;
+}
+
+/// <summary>Hidden scene entities referenced by the client's guide actions and conditions.</summary>
+public sealed class GuideSceneRequirement
+{
+    public string GuideGroupId { get; init; } = string.Empty;
+    public string SceneId { get; init; } = string.Empty;
+    public List<string> MissionAreaIds { get; init; } = [];
     public string SourceAsset { get; init; } = string.Empty;
     public string Provenance { get; init; } = string.Empty;
 }

@@ -152,7 +152,7 @@ public sealed class LocalizationExchangeTests : IDisposable
         for (int i = 205; i >= 1; i--)
         {
             string id = "npc_" + i;
-            catalog.Entries[id] = new TextEntry { Id = id, Original = $"Name {i:D3}" };
+            catalog.Entries[id] = new TextEntry { Id = id, Original = $"Name {i:D3}", ChineseOriginal = $"Name {i:D3}" };
             var group = catalog.Group("NPC и противники", id, "NPC " + i);
             group.Add(id, "name", id);
         }
@@ -189,7 +189,7 @@ public sealed class LocalizationExchangeTests : IDisposable
         var catalog = new TextCatalog();
         foreach (string id in new[] { "andre_1", "andre_2", "andre_3" })
         {
-            catalog.Entries[id] = new TextEntry { Id = id, Original = "Andre" };
+            catalog.Entries[id] = new TextEntry { Id = id, Original = "Andre", ChineseOriginal = "Andre" };
             catalog.Group("NPC и противники", id, id).Add(id, "name", id);
         }
         var workspace = new LocalizationWorkspace(_root);
@@ -288,12 +288,13 @@ public sealed class LocalizationExchangeTests : IDisposable
     private static TextCatalog Catalog(string first, string? second)
     {
         var catalog = new TextCatalog();
-        catalog.Entries["text_a"] = new TextEntry { Id = "text_a", Original = first };
+        // Language-neutral wire fixtures deliberately use the same reference in both languages.
+        catalog.Entries["text_a"] = new TextEntry { Id = "text_a", Original = first, ChineseOriginal = first };
         var group = catalog.Group("Интерфейс", "fixture", "Fixture");
         group.Add("text_a", "Text", "fixture");
         if (second != null)
         {
-            catalog.Entries["text_b"] = new TextEntry { Id = "text_b", Original = second };
+            catalog.Entries["text_b"] = new TextEntry { Id = "text_b", Original = second, ChineseOriginal = second };
             group.Add("text_b", "Text", "fixture-b");
         }
         return catalog;

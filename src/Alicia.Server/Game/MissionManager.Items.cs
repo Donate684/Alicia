@@ -118,9 +118,11 @@ public sealed partial class MissionManager
         InventoryManager inventory,
         MissionConfigLoader catalog,
         LevelDataLoader levelData,
-        RoleBaseInfo? roleInfo)
+        RoleBaseInfo? roleInfo,
+        TableAssetsLoader? tables = null)
     {
         var aggregate = new MissionUpdateResult();
+        FactoryPowerState? power = null;
         foreach (var qp in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
         {
             var qDef = FindQuestDef(qp.QuestId, catalog);
@@ -133,7 +135,12 @@ public sealed partial class MissionManager
                 string condId = cond.ConditionId;
                 if (qp.Objectives.TryGetValue(condId, out var existing) && existing.IsComplete) continue;
 
-                int count = CountBuildingsInArea(cond, inventory, levelData);
+                if (cond.BuildingState != null)
+                {
+                    if (tables == null) continue;
+                    power ??= FactoryPowerGraph.Evaluate(inventory.FactoryNodes, inventory.FactoryConnections, tables);
+                }
+                int count = CountBuildingsInArea(cond, inventory, levelData, power);
                 int required = GetRequiredObjectiveTargetCount(qDef, condId);
                 int prevVal = existing?.Values.GetValueOrDefault(condId) ?? 0;
                 bool prevComplete = existing?.IsComplete ?? false;
@@ -149,7 +156,8 @@ public sealed partial class MissionManager
         return aggregate;
     }
 
-    private static int CountBuildingsInArea(ConditionDefinition cond, InventoryManager inventory, LevelDataLoader levelData)
+    private static int CountBuildingsInArea(ConditionDefinition cond, InventoryManager inventory,
+        LevelDataLoader levelData, FactoryPowerState? power)
     {
         if (string.IsNullOrEmpty(cond.PropertyKey)) return 0;
         var sceneData = !string.IsNullOrEmpty(cond.SceneId) ? levelData.GetScene(cond.SceneId) : null;
@@ -167,6 +175,11 @@ public sealed partial class MissionManager
         {
             if (!string.Equals(node.TemplateId, cond.PropertyKey, StringComparison.OrdinalIgnoreCase)) continue;
             if (!string.IsNullOrEmpty(cond.SceneId) && !string.Equals(node.SceneName, cond.SceneId, StringComparison.OrdinalIgnoreCase)) continue;
+            // FCBuildingStateShowType.Normal=0, NoInPowerNet=5, Any=10.
+            // Other state predicates need their own evaluator; do not count them as plain placement.
+            if (cond.BuildingState is int state && state != 10 &&
+                (state == 0 ? power?.PoweredNodes.Contains(node.NodeId) != true :
+                 state == 5 ? power?.PoweredNodes.Contains(node.NodeId) != false : true)) continue;
             if (areaEntity != null && node.WorldPosition != null)
             {
                 float dx = Math.Abs(node.WorldPosition.X - areaEntity.Position.X);

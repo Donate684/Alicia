@@ -33,6 +33,11 @@ Beyond.GEnums|FCQuickBarType|@enum
 
 An exact method name saves RVAs and up to 8 KiB of code for each matching overload, bounded by the readable memory region. `@methods` lists methods without saving their code. `@enum` reads literal values of a 32-bit enum; use it only with actual enum classes. Targets are searched across the loaded IL2CPP images, so the script is not tied to a specific assembly name.
 
+`@fields` lists field names, offsets and types without reading object instances.
+`@classes` treats the namespace as a prefix (or `*`) and the class column as a
+case-sensitive name fragment, listing matching loaded classes. Method captures
+also report return types. These modes query metadata without changing game state.
+
 Each capture contains `targets.tsv`, `symbols.log`, and `<RVA>.bin`. Addresses in the log are RVAs relative to the loaded GameAssembly. A code window may contain neighbouring functions; use the method map to identify boundaries. The collector does not automatically resolve called methods or interpret protobuf layouts.
 
 For offline disassembly, open a saved code window in an x64 disassembler using its filename RVA as the base address. The first collector's source, saved code windows and original DLL backup also remain under the local client diagnostics/backup directories.

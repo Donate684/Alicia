@@ -18,7 +18,7 @@ public sealed partial class GameServer
         string sceneName, Data.SceneData sceneData, SceneInterestManager interest)
     {
         var revealIds = new List<ulong>();
-        foreach (string areaId in interest.Missions.GetRequiredMissionAreaIds(_tables.Missions, sceneName))
+        foreach (string areaId in interest.Missions.GetRequiredMissionAreaIds(_tables.Missions, sceneName, _tables.Guides))
         {
             var inter = sceneData.FindInteractiveByMissionArea(areaId);
             if (inter != null) revealIds.Add(inter.LevelLogicId);

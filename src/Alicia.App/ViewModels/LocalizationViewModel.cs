@@ -244,7 +244,8 @@ public partial class LocalizationViewModel : ObservableObject
         string? selectedId = SelectedGroup?.Id;
         var found = _allGroups.Where(g => SelectedCategory == "Все категории" || g.Category == SelectedCategory)
             .Where(g => search.Length == 0 || _searchIndex[g.Id].Contains(search, StringComparison.OrdinalIgnoreCase))
-            .Where(g => VisibleRows(g).Any()).ToList();
+            .Where(g => VisibleRows(g).Any())
+            .OrderBy(g => g.Coverage.Ready > 0).ToList();
         Groups.Clear();
         foreach (var group in found) Groups.Add(group);
         SelectedGroup = Groups.FirstOrDefault(g => g.Id == selectedId) ?? Groups.FirstOrDefault();
@@ -279,7 +280,8 @@ public partial class LocalizationViewModel : ObservableObject
         bool groupMatches = search.Length == 0 || (group.Title + " " + group.Group.Key + " " +
             string.Join(" ", group.Group.Context.Select(c => c.Value))).Contains(search, StringComparison.OrdinalIgnoreCase);
         return _rows[group.Id].Where(row => !PendingOnly || row.NeedsTranslation)
-            .Where(row => groupMatches || row.Matches(search));
+            .Where(row => groupMatches || row.Matches(search))
+            .OrderBy(row => !row.NeedsTranslation);
     }
 
     partial void OnSelectedLineChanged(LocalizationLineViewModel? value)

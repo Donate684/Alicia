@@ -132,7 +132,7 @@ public sealed class LocalizationTxtTests : IDisposable
         var group = catalog.Group("Сюжет", "intro", "файл 001");
         foreach (var (id, original) in new[] { ("a", "Hello, {0}!\nPath \\N"), ("duplicate", "Hello, {0}!\nPath \\N"), ("b", "Next") })
         {
-            catalog.Entries[id] = new TextEntry { Id = id, Original = original };
+            catalog.Entries[id] = new TextEntry { Id = id, Original = original, ChineseOriginal = original };
             group.Add(id, "Реплика", "fixture/" + id);
             group.Lines[^1].Speaker = id == "b" ? "" : "Вася";
         }

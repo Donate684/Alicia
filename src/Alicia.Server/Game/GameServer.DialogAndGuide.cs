@@ -63,14 +63,22 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsCompleteGuideGroup>(ms);
         interest.Missions.MarkGuideGroupCompleted(req.GuideGroupId);
 
+        // Finish the client's pending guide RPC before any script/quest notification
+        // can accept the next guide. Otherwise the old completion arrives after
+        // the next guide's activation and overlaps their client lifecycle.
+        await SendPacketAsync(stream, CmdId.ScCompleteGuideGroup, head.UpSeqId,
+            new ScCompleteGuideGroup { GuideGroupId = req.GuideGroupId }, ct);
+
         var sceneData = _levelData.GetScene(interest.CurrentScene);
         var activeEffects = interest.LevelScripts.ExecuteOnActiveScripts(
-            interest.CurrentScene, sceneData, "OnGuideGroupComplete", guideGroupId: req.GuideGroupId);
-        var activated = interest.LevelScripts.OnGuideGroupCompleted(interest.CurrentScene, sceneData);
-        var newEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(interest.CurrentScene, sceneData, activated);
+            interest.CurrentScene, sceneData, "OnGuideGroupComplete", guideGroupId: req.GuideGroupId,
+            getEntityBool: (eid, key) => interest.TryGetInteractiveBool(eid, key, out bool value) ? value : null,
+            isGuideCompleted: interest.Missions.IsGuideGroupCompleted);
 
-        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, activeEffects, ct);
-        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], newEffects, ct);
+        // A level event is delivered to running scripts; its header is not a start condition.
+        // Starting every subscriber here replays OnScriptActive/OnScriptStart, including
+        // the battery repair tutorial and the later character-level tutorial.
+        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], activeEffects, ct);
 
         var guideUpdate = interest.Missions.EvaluateGuideConditions(req.GuideGroupId, _tables.Missions, BuildRoleBaseInfo(interest));
         if (guideUpdate.HasAnyChange)
@@ -78,8 +86,6 @@ public sealed partial class GameServer
             await DispatchMissionUpdateNotificationsAsync(stream, interest, guideUpdate, sendReplyAsNotify: true, ct);
         }
 
-        await SendPacketAsync(stream, CmdId.ScCompleteGuideGroup, head.UpSeqId,
-            new ScCompleteGuideGroup { GuideGroupId = req.GuideGroupId }, ct);
         PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
     }
 

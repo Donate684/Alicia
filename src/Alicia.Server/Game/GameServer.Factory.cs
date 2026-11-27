@@ -110,6 +110,8 @@ public partial class GameServer
             GridX = p.Position?.X ?? 0,
             GridY = p.Position?.Y ?? 0,
             Direction = p.Direction,
+            InteractiveObjectId = string.IsNullOrEmpty(definition.InteractiveTemplateId) ? 0 : 1_000_000UL + nodeId,
+            InteractiveTemplateId = definition.InteractiveTemplateId,
             Width = def.Range!.Width,
             Height = def.Range.Height,
             WorldPosition = new SavedVector3 { X = worldPos.X, Y = worldPos.Y, Z = worldPos.Z },
@@ -123,6 +125,10 @@ public partial class GameServer
 
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
             InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
+
+        var actor = interest.RevealFactoryInteractive(saved);
+        if (actor != null)
+            await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), actor, ct);
 
         await SendPacketAsync(stream, CmdId.ScFactoryModifyRegionNodes, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyRegionNodes
@@ -170,8 +176,11 @@ public partial class GameServer
         }
 
         interest.Inventory.FactoryNodes.Remove(node);
+        var actorLeave = interest.HideEntities([node.InteractiveObjectId]);
+        if (actorLeave != null)
+            await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), actorLeave, ct);
         var removedConnIds = interest.Inventory.FactoryConnections
-            .Where(c => c.Ports.Any(pt => pt.Id == nodeId))
+            .Where(c => c.Ports.Any(pt => pt.Id == nodeId || pt.Id == (ulong)nodeId * 100 + 1))
             .Select(c => c.Index)
             .ToList();
         if (removedConnIds.Count > 0)
@@ -325,11 +334,14 @@ public partial class GameServer
         var roleInfo = BuildRoleBaseInfo(interest);
         var aggregate = new MissionUpdateResult();
 
-        aggregate.AbsorbChild(interest.Missions.EvaluateBuildingConditions(interest.Inventory, _tables.Missions, _levelData, roleInfo));
+        aggregate.AbsorbChild(interest.Missions.EvaluateBuildingConditions(interest.Inventory, _tables.Missions, _levelData, roleInfo, _tables));
         aggregate.AbsorbChild(interest.Missions.EvaluateItemConditions(interest.Inventory, _tables.Missions, roleInfo));
 
         if (aggregate.HasAnyChange)
+        {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, aggregate, sendReplyAsNotify: true, ct);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
     }
 
 }

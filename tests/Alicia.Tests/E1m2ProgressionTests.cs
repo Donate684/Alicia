@@ -262,7 +262,7 @@ public sealed class E1m2ProgressionTests
     }
 
     [Fact]
-    public void Quest112h2_FactoryBuildingInAreaCompletesObjective()
+    public void Quest112h2_RequiresRealPowerConnectionToBuildingInArea()
     {
         string assetsRoot = ResolveAssetsRoot();
         var tables = new TableAssetsLoader();
@@ -281,6 +281,8 @@ public sealed class E1m2ProgressionTests
             Missions = [new SavedMission { MissionId = "mission_mai_e1m2", MissionState = 2 }],
             Quests = [new SavedQuest { QuestId = "mission_mai_e1m2_q#112h2", QuestState = 2 }]
         }, tables.Missions);
+        FactoryBootstrap.Ensure(interest.Inventory, tables, lvData);
+        var source = interest.Inventory.FactoryNodes.Single(n => n.TemplateId == "power_terminal_1");
 
         // Outside building_area_e1m2 -> does not complete
         interest.Inventory.FactoryNodes.Add(new SavedFactoryNode
@@ -291,11 +293,11 @@ public sealed class E1m2ProgressionTests
             SceneName = "map01_lv001",
             WorldPosition = new SavedVector3 { X = 100f, Y = 100f, Z = 100f }
         });
-        var outsideRes = interest.Missions.EvaluateBuildingConditions(interest.Inventory, tables.Missions, lvData, null);
+        var outsideRes = interest.Missions.EvaluateBuildingConditions(interest.Inventory, tables.Missions, lvData, null, tables);
         Assert.False(outsideRes.HasAnyChange);
         Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#112h2"));
 
-        // Inside building_area_e1m2 (center 445.4, 108.84, 257.5, size 70x10x20) -> completes q#112h2
+        // A relay inside the area is still incomplete until actually connected to supply.
         interest.Inventory.FactoryNodes.Add(new SavedFactoryNode
         {
             NodeId = interest.Inventory.AllocateFactoryNodeId(),
@@ -304,7 +306,14 @@ public sealed class E1m2ProgressionTests
             SceneName = "map01_lv001",
             WorldPosition = new SavedVector3 { X = 431.12f, Y = 106.04f, Z = 258.52f }
         });
-        var insideRes = interest.Missions.EvaluateBuildingConditions(interest.Inventory, tables.Missions, lvData, null);
+        var insideRes = interest.Missions.EvaluateBuildingConditions(interest.Inventory, tables.Missions, lvData, null, tables);
+        Assert.False(insideRes.HasAnyChange);
+        var relay = interest.Inventory.FactoryNodes.Last();
+        interest.Inventory.FactoryConnections.Add(new SavedFactoryConnection { Index = 1,
+            SceneName = "map01_lv001", Type = 0, Ports = [
+                new() { Type = 1, Id = source.NodeId * 100UL + 1 },
+                new() { Type = 1, Id = relay.NodeId * 100UL + 1 }] });
+        insideRes = interest.Missions.EvaluateBuildingConditions(interest.Inventory, tables.Missions, lvData, null, tables);
         Assert.True(insideRes.HasAnyChange);
         Assert.True(interest.Missions.IsQuestCompletedOrPassed("mission_mai_e1m2_q#112h2", tables.Missions));
     }

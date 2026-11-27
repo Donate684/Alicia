@@ -16,7 +16,7 @@ public sealed class LocalizationExactDedupTests
             var group = catalog.Group("Сюжет", "mission/rift", "Rift Space");
             for (int i = 0; i < 100; i++)
                 Add(catalog, group, "quest_" + i, instruction);
-            catalog.Entries["alias"] = new TextEntry { Id = "alias", Original = instruction };
+            catalog.Entries["alias"] = new TextEntry { Id = "alias", Original = instruction, ChineseOriginal = instruction };
             group.Lines[0].Aliases.Add("alias");
             string[] variants = [instruction + " ", instruction.ToLowerInvariant(), "<b>" + instruction + "</b>",
                 instruction + " {0}", instruction + " {1}", "Interact with the Rift portal."];
@@ -64,7 +64,7 @@ public sealed class LocalizationExactDedupTests
 
     private static void Add(TextCatalog catalog, TextGroup group, string id, string text)
     {
-        catalog.Entries[id] = new TextEntry { Id = id, Original = text };
+        catalog.Entries[id] = new TextEntry { Id = id, Original = text, ChineseOriginal = text };
         group.Add(id, "Цель", "fixture/" + id, node: id);
         group.Lines[^1].SectionKey = "mission/" + id;
         group.Lines[^1].SectionTitle = id;
