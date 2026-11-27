@@ -24,6 +24,13 @@ public sealed class TcpProtocolIntegrationTests : IDisposable
         _server.Stop();
         _server.Dispose();
 
+        // Session shutdown persists state asynchronously. Delete test data only after that save finishes,
+        // otherwise it reappears in the user's Save Manager after fixture disposal.
+        var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
+            typeof(GameServer).GetField("_sessions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(_server)!;
+        if (!SpinWait.SpinUntil(() => sessions.IsEmpty, TimeSpan.FromSeconds(5)))
+            throw new TimeoutException("Test session did not finish saving before cleanup.");
+
         string saveDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "Alicia", "saves", _testUid);
