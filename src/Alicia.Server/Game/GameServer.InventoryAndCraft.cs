@@ -256,6 +256,12 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsFactoryQuickbarSetOne>(ms);
+        if (!InventoryManager.IsValidFactoryQuickbarSlot(req.Type, req.Index))
+        {
+            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
+                new ScFactoryCommonRet { Success = false }, ct);
+            return;
+        }
         var qb = interest.Inventory.SetFactoryQuickbarOne(req.Type, req.Index, req.ItemId);
         PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         OnLog?.Invoke("INFO", "Factory", $"QuickBar set type={req.Type}, index={req.Index}, item='{req.ItemId}'.");
@@ -267,18 +273,6 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
             new ScFactoryCommonRet { Success = true }, ct);
 
-        if (string.Equals(req.ItemId, "item_port_power_pole_2", StringComparison.OrdinalIgnoreCase) &&
-            interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#110"))
-        {
-            interest.Missions.MarkGuideGroupCompleted("guide_group_ppole_qkbar");
-            var guideUpdate = interest.Missions.EvaluateGuideConditions(
-                "guide_group_ppole_qkbar", _tables.Missions, BuildRoleBaseInfo(interest));
-            if (guideUpdate.HasAnyChange)
-            {
-                await DispatchMissionUpdateNotificationsAsync(stream, interest, guideUpdate, sendReplyAsNotify: true, ct);
-                PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
-            }
-        }
     }
 
     private async Task HandleFactoryQuickbarMoveOneAsync(
@@ -286,6 +280,13 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsFactoryQuickbarMoveOne>(ms);
+        if (!InventoryManager.IsValidFactoryQuickbarSlot(req.Type, req.FromIndex) ||
+            !InventoryManager.IsValidFactoryQuickbarSlot(req.Type, req.ToIndex))
+        {
+            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
+                new ScFactoryCommonRet { Success = false }, ct);
+            return;
+        }
         var qb = interest.Inventory.MoveFactoryQuickbarOne(req.Type, req.FromIndex, req.ToIndex);
         PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         OnLog?.Invoke("INFO", "Factory", $"QuickBar move type={req.Type}, {req.FromIndex} -> {req.ToIndex}.");

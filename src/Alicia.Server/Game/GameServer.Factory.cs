@@ -142,7 +142,7 @@ public partial class GameServer
             Place = new ScdFactoryOpRetPlace { NodeId = nodeId }
         }, ct);
 
-        await AdvanceQuestsAfterFactoryOpAsync(stream, interest, p.TemplateId, ct);
+        await AdvanceQuestsAfterFactoryOpAsync(stream, interest, ct);
     }
 
     private async Task HandleFactoryDismantleAsync(
@@ -274,7 +274,7 @@ public partial class GameServer
             AddConnection = new ScdFactoryOpRetAddConnection { Index = connIndex }
         }, ct);
 
-        await AdvanceQuestsAfterFactoryOpAsync(stream, interest, null, ct);
+        await AdvanceQuestsAfterFactoryOpAsync(stream, interest, ct);
     }
 
     private async Task HandleFactoryDelConnectionAsync(
@@ -320,18 +320,10 @@ public partial class GameServer
     private async Task AdvanceQuestsAfterFactoryOpAsync(
         NetworkStream stream,
         SceneInterestManager interest,
-        string? placedTemplateId,
         CancellationToken ct)
     {
         var roleInfo = BuildRoleBaseInfo(interest);
         var aggregate = new MissionUpdateResult();
-
-        if (string.Equals(placedTemplateId, "power_pole_2", StringComparison.OrdinalIgnoreCase) &&
-            interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#110"))
-        {
-            interest.Missions.MarkGuideGroupCompleted("guide_group_ppole_qkbar");
-            aggregate.AbsorbChild(interest.Missions.EvaluateGuideConditions("guide_group_ppole_qkbar", _tables.Missions, roleInfo));
-        }
 
         aggregate.AbsorbChild(interest.Missions.EvaluateBuildingConditions(interest.Inventory, _tables.Missions, _levelData, roleInfo));
         aggregate.AbsorbChild(interest.Missions.EvaluateItemConditions(interest.Inventory, _tables.Missions, roleInfo));

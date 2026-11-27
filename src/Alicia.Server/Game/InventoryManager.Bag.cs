@@ -7,6 +7,12 @@ namespace Alicia.Server.Game;
 public sealed partial class InventoryManager
 {
     public const int QuickBarSlotCount = 3;
+    // TAlpha RemoteFactoryCoreSystem.SyncFactoryContext reads four 8-slot bars per type.
+    // FCQuickBarType: Inner=0, Outer=1, Max=2 (sentinel, never a wire entry).
+    public const int FactoryQuickbarTypeCount = 2;
+    public const int FactoryQuickbarSlotsPerBar = 8;
+    public const int FactoryQuickbarBarsPerType = 4;
+    public const int FactoryQuickbarFlatSlotCount = FactoryQuickbarSlotsPerBar * FactoryQuickbarBarsPerType;
 
     private readonly Dictionary<int, (string Id, long Count)> _bagGrids = [];
     private readonly List<string> _quickBarItems = [];
@@ -94,28 +100,41 @@ public sealed partial class InventoryManager
 
     public ScdFactorySyncQuickbar SetFactoryQuickbarOne(int type, int index, string itemId)
     {
+        ValidateFactoryQuickbarSlot(type, index);
         var list = EnsureFactoryQuickbarList(type);
-        if (index >= 0 && index < 8)
-            list[index] = itemId ?? string.Empty;
-        return new ScdFactorySyncQuickbar { Type = type, List = [.. list] };
+        list[index] = itemId ?? string.Empty;
+        return new ScdFactorySyncQuickbar { Type = type, List = [.. list.Take(FactoryQuickbarFlatSlotCount)] };
     }
 
     public ScdFactorySyncQuickbar MoveFactoryQuickbarOne(int type, int fromIndex, int toIndex)
     {
+        ValidateFactoryQuickbarSlot(type, fromIndex);
+        ValidateFactoryQuickbarSlot(type, toIndex);
         var list = EnsureFactoryQuickbarList(type);
-        if (fromIndex >= 0 && fromIndex < list.Count && toIndex >= 0 && toIndex < list.Count)
-            (list[fromIndex], list[toIndex]) = (list[toIndex], list[fromIndex]);
-        return new ScdFactorySyncQuickbar { Type = type, List = [.. list] };
+        (list[fromIndex], list[toIndex]) = (list[toIndex], list[fromIndex]);
+        return new ScdFactorySyncQuickbar { Type = type, List = [.. list.Take(FactoryQuickbarFlatSlotCount)] };
     }
 
     public List<ScdFactorySyncQuickbar> BuildFactoryQuickbars()
     {
-        EnsureFactoryQuickbarList(0);
-        EnsureFactoryQuickbarList(1);
-        EnsureFactoryQuickbarList(2);
-        return _factoryQuickbars.OrderBy(kv => kv.Key)
-            .Select(kv => new ScdFactorySyncQuickbar { Type = kv.Key, List = [.. kv.Value] })
+        return Enumerable.Range(0, FactoryQuickbarTypeCount)
+            .Select(type => new ScdFactorySyncQuickbar
+            {
+                Type = type,
+                List = [.. EnsureFactoryQuickbarList(type).Take(FactoryQuickbarFlatSlotCount)]
+            })
             .ToList();
+    }
+
+    public static bool IsValidFactoryQuickbarSlot(int type, int index) =>
+        type >= 0 && type < FactoryQuickbarTypeCount && index >= 0 && index < FactoryQuickbarFlatSlotCount;
+
+    private static void ValidateFactoryQuickbarSlot(int type, int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(type);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(type, FactoryQuickbarTypeCount);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, FactoryQuickbarFlatSlotCount);
     }
 
     private List<string> EnsureFactoryQuickbarList(int type)
@@ -125,7 +144,7 @@ public sealed partial class InventoryManager
             list = [];
             _factoryQuickbars[type] = list;
         }
-        while (list.Count < 8) list.Add(string.Empty);
+        while (list.Count < FactoryQuickbarFlatSlotCount) list.Add(string.Empty);
         return list;
     }
 

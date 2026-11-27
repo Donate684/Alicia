@@ -95,15 +95,7 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, ++serverSeqId, BuildCharBagSyncPacket(interest, now), ct);
 
         // 5. ScSyncAllUnlock (CmdId: 160)
-        await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, new ScSyncAllUnlock
-        {
-            UnlockSystems =
-            [
-                0, 1, 2, 3, 4, 51, 52, 53, 54, 55, 56, 57, 58, 59,
-                101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114,
-                201, 202, 203, 251, 252, 301, 302, 303
-            ]
-        }, ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, BuildClientUnlocks(), ct);
 
         // 6. ScSyncAllGuide (CmdId: 140)
         await SendPacketAsync(stream, CmdId.ScSyncAllGuide, ++serverSeqId, interest.Missions.BuildSyncGuidePacket(), ct);

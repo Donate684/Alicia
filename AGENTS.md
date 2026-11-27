@@ -278,3 +278,7 @@ Alicia/
   dotnet run --project "$env:USERPROFILE\.gemini\antigravity\brain\627e4d63-9ec2-4c26-abf2-27edfd723a05\scratch\E1m2SmokeTest\E1m2SmokeTest.csproj" -c Debug --no-restore
   dotnet run --project "$env:USERPROFILE\.gemini\antigravity\brain\e8ce4552-f863-4472-a56e-514ffad5671a\scratch\StoryProgressionSmokeTest\StoryProgressionSmokeTest.csproj" -c Debug --no-restore
   ```
+
+### Factory quickbar wire layout (verified TAlpha native)
+
+`ScdFactorySyncQuickbar.List` contains 32 flattened entries: 4 bars x 8 slots. Send only `FCQuickBarType.Inner=0` and `Outer=1`; `Max=2` is a sentinel. Native `SyncFactoryContext` reads all 32 entries unconditionally, even though the Lua UI currently opens bar 0 only. Login and GM unlock sync include legacy `SystemType.FacQuickBar=121`. Relay Tower `guide_group_ppole_qkbar` is enabled; never complete it merely because an item was placed in a slot or a building was placed. Live panel, drag and tutorial progression were confirmed on the original client. Details: docs/factory_quickbar_wire.md.

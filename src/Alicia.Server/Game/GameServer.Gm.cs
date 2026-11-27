@@ -49,15 +49,8 @@ public sealed partial class GameServer
                     return $"Healed {interest.OwnedChars.Count} squad operator(s) (HP=1500, SP=1.0) for {endpoint}.";
 
                 case "unlock":
-                    await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, Interlocked.Increment(ref _serverNotifySeqId), new ScSyncAllUnlock
-                    {
-                        UnlockSystems =
-                        [
-                            0, 1, 2, 3, 4, 51, 52, 53, 54, 55, 56, 57, 58, 59,
-                            101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114,
-                            201, 202, 203, 251, 252, 301, 302, 303
-                        ]
-                    }, ct);
+                    await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, Interlocked.Increment(ref _serverNotifySeqId),
+                        BuildClientUnlocks(), ct);
                     return $"Pushed ScSyncAllUnlock (all systems) to {endpoint}.";
 
                 case "tp":

@@ -95,13 +95,6 @@ public sealed partial class GameServer
         PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
     }
 
-    private static readonly HashSet<string> BlockedForceGuideGroups = new(StringComparer.Ordinal)
-    {
-        // Force-guide preconditions for AIC quickbar tutorial lock GuideCtrl.emptyMask indefinitely in Alpha 0.1.4;
-        // q#110 advances instead when power_pole_2 is placed or equipped on quickbar.
-        "guide_group_ppole_qkbar"
-    };
-
     private async Task AcceptRequiredGuideGroupsAsync(
         NetworkStream stream,
         SceneInterestManager interest,
@@ -110,8 +103,6 @@ public sealed partial class GameServer
         foreach (string guideId in interest.Missions.GetRequiredGuideGroupIds(
                      _tables.Missions, _tables.Guides, interest.CurrentScene))
         {
-            if (BlockedForceGuideGroups.Contains(guideId))
-                continue;
             if (!interest.AcceptedGuideGroups.Add(guideId))
                 continue;
 
