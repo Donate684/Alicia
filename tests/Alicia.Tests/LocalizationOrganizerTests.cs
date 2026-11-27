@@ -27,7 +27,7 @@ public sealed class LocalizationOrganizerTests : IDisposable
         Assert.Equal("Mail/mail_1", mail.Lines[0].SectionKey);
         Assert.Equal(mail.Lines[0].SectionKey, mail.Lines[1].SectionKey);
         var workspace = new LocalizationWorkspace(_root);
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         Assert.Single(CatalogJson.Read<AssManifest>(Path.Combine(workspace.OriginalsDirectory, "manifest.json")).Files);
     }
 
@@ -52,7 +52,7 @@ public sealed class LocalizationOrganizerTests : IDisposable
         CatalogOrganizer.Organize(catalog);
         Assert.Equal(organized, JsonSerializer.Serialize(catalog));
         var workspace = new LocalizationWorkspace(_root);
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         string file = Assert.Single(Directory.GetFiles(workspace.OriginalsDirectory, "*.ass", SearchOption.AllDirectories));
         Directory.CreateDirectory(workspace.Settings.TranslatedDirectory);
         File.WriteAllText(Path.Combine(workspace.Settings.TranslatedDirectory, "orders.ass"), File.ReadAllText(file)

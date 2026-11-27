@@ -14,6 +14,13 @@ public sealed partial class LevelScriptManager
         if (GetState(sceneName, scriptId) == LevelScriptState.Disabled)
             return false;
 
+        // Arena ActiveShapeList describes monster streaming ranges, not a quest start trigger.
+        // Start combat only after the pre-battle sequence has advanced to an actual wave quest.
+        if (isQuestProcessing != null && scriptId == 10000 &&
+            string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            !Enumerable.Range(100, 6).Any(wave => isQuestProcessing($"mission_mai_e0m1_q#{wave}")))
+            return false;
+
         if (isQuestProcessing == null || sceneData == null || !sceneData.ScriptsById.TryGetValue(scriptId, out var script))
             return true;
         if (string.IsNullOrEmpty(script.EmbeddedActionMap))
@@ -51,6 +58,8 @@ public sealed partial class LevelScriptManager
             bool inZone = script.StartShapeList.Any(s => ShapeContains(s, playerPos))
                        || script.ActiveShapeList.Any(s => ShapeContains(s, playerPos));
             if (!inZone || string.IsNullOrEmpty(script.EmbeddedActionMap))
+                continue;
+            if (!CanActivateScript(sceneName, script.ScriptId, sceneData, isQuestProcessing))
                 continue;
 
             try

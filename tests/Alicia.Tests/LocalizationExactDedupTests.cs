@@ -30,7 +30,7 @@ public sealed class LocalizationExactDedupTests
             Assert.Equal(107, catalog.Entries.Count);
 
             var workspace = new LocalizationWorkspace(folder);
-            workspace.Update(catalog);
+            workspace.UpdateLegacyAss(catalog);
             var manifest = CatalogJson.Read<AssManifest>(Path.Combine(workspace.OriginalsDirectory, "manifest.json"));
             var file = Assert.Single(manifest.Files);
             Assert.Equal(7, file.Tokens.Count);

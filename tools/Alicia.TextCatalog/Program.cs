@@ -2,7 +2,7 @@ using Alicia.Localization;
 
 if (args.Length == 0)
 {
-    Console.WriteLine("Alicia.TextCatalog scan|regroup|export|import|dictionary|status [--root PATH] [--database PATH] [--translated PATH] [--category NAME] [--group KEY] [--pending]");
+    Console.WriteLine("Alicia.TextCatalog scan|regroup|export|import|dictionary|install|disable|status [--root PATH] [--database PATH] [--translated PATH] [--client PATH] [--patch PATH] [--category NAME] [--group KEY] [--pending]");
     return 0;
 }
 try
@@ -34,6 +34,8 @@ try
             Console.WriteLine("Scope: " + catalog.Scope);
             break;
         case "export":
+            if (workspace.Catalog != null && workspace.Settings.OriginalsLayoutVersion != AssExchange.ExportLayoutVersion)
+                workspace.Update(workspace.Catalog);
             var selected = workspace.Catalog?.Groups.Where(g =>
                 (Option("--category") is not { } category || g.Category == category) &&
                 (Option("--group") is not { } group || g.Key == group)).ToList();
@@ -51,6 +53,18 @@ try
             string destination = Option("--output") ?? Path.Combine(workspace.DirectoryPath, "ru_RU.json");
             CatalogJson.WriteAtomic(destination, workspace.BuildReadyDictionary());
             Console.WriteLine(destination);
+            break;
+        case "install":
+            var imported = AssExchange.Import(workspace);
+            if (imported.Errors.Count + imported.Conflicts.Count > 0)
+                throw new InvalidDataException(string.Join(Environment.NewLine, imported.Errors.Concat(imported.Conflicts)));
+            string client = Option("--client") ?? (workspace.Settings.ClientDirectory.Length > 0 ? workspace.Settings.ClientDirectory :
+                ClientTranslationInstaller.InferClientDirectory(workspace.Settings.GameRoot));
+            Console.WriteLine(new ClientTranslationInstaller().Install(workspace, client, Option("--patch")).Summary);
+            break;
+        case "disable":
+            ClientTranslationInstaller.Disable(workspace, Option("--client") ?? workspace.Settings.ClientDirectory);
+            Console.WriteLine("Перевод отключён. База переводов сохранена.");
             break;
         case "status":
             Console.WriteLine($"Database: {workspace.DirectoryPath}\nTranslated: {workspace.Settings.TranslatedDirectory}\nEntries: {workspace.Catalog?.Entries.Count ?? 0}; translations: {workspace.Translations.Count}");

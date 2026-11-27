@@ -64,7 +64,7 @@ public sealed class LocalizationSeparatorTests : IDisposable
         Add(catalog, group, "c", "Third", "SubtitleTable/fmv_e0m1_3_05-1", "Запись 05-1");
         Add(catalog, group, "d", "Fourth", "SubtitleTable/fmv_e0m1_3_05-2", "Запись 05-2");
         var workspace = new LocalizationWorkspace(_folder);
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         var events = Events(File.ReadAllText(AssFilePath(workspace)));
         Assert.Equal(6, events.Count);
         var headers = events.Where(row => row[3] == "AliciaSection").ToList();
@@ -103,7 +103,7 @@ public sealed class LocalizationSeparatorTests : IDisposable
             Add(catalog, group, "line_3", "Next", "dlg_next", "Следующий разговор");
         }
         var workspace = new LocalizationWorkspace(_folder);
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         return workspace;
     }
 

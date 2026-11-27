@@ -51,17 +51,6 @@ public sealed partial class GameServer
         if (actList.Count > 0)
             PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
 
-        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) && actList.Contains(10000))
-        {
-            var catchUp = interest.Missions.AdvancePrologueToQuestIfBehind(
-                "mission_mai_e0m1_q#100", _tables.Missions, BuildRoleBaseInfo(interest));
-            if (catchUp.HasAnyChange)
-            {
-                await DispatchMissionUpdateNotificationsAsync(stream, interest, catchUp, sendReplyAsNotify: true, ct);
-                PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
-            }
-        }
-
         if (effects == null) return;
 
         var sceneData = _levelData.GetScene(sceneName);

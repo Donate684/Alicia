@@ -49,6 +49,7 @@ internal sealed partial class AssOriginalStore
 
     public void Commit(AssManifest manifest, IEnumerable<string> selectedPartitions, TextCatalog catalog, Dictionary<string, string> contents)
     {
+        var retiredTxt = BackupTxtOriginals();
         SaveMapping(manifest);
         foreach (var file in contents) Write(file.Key, file.Value);
         var selected = selectedPartitions.ToHashSet(StringComparer.Ordinal);
@@ -74,8 +75,37 @@ internal sealed partial class AssOriginalStore
         }
         CatalogJson.WriteAtomic(IndexPath, _active);
         CatalogJson.WriteAtomic(Path.Combine(_workspace.OriginalsDirectory, "manifest.json"), manifest);
+        foreach (string path in retiredTxt) File.Delete(path);
         RemoveLegacySnapshots();
         RemoveEmptyDirectories(_workspace.OriginalsDirectory);
+    }
+
+    private List<string> BackupTxtOriginals()
+    {
+        string mappingPath = Path.Combine(_workspace.DirectoryPath, "txt-mapping.json");
+        if (!File.Exists(mappingPath)) return [];
+        var mapping = CatalogJson.Read<TxtMapping>(mappingPath);
+        var files = mapping.Files.Values.Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(SafePath).Where(File.Exists).ToList();
+        if (files.Count == 0) return [];
+        if (files.Any(path => !Path.GetExtension(path).Equals(".txt", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("Привязка TXT содержит файл другого формата.");
+        string backup = Path.Combine(_workspace.DirectoryPath, "backups", "before-ass-" + Guid.NewGuid().ToString("N"));
+        // Back up generated TXT before replacing originals. Keep the persistent mapping
+        // and all translated files in place so unfinished TXT work remains recoverable.
+        foreach (string path in files.Append(Path.Combine(_workspace.OriginalsDirectory, "README.txt")).Where(File.Exists))
+        {
+            CheckPath(path);
+            string target = Path.Combine(backup, "originals", Path.GetRelativePath(_workspace.OriginalsDirectory, path));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(path, target);
+        }
+        foreach (string name in new[] { "txt-mapping.json", "settings.json", "translations.json" })
+        {
+            string source = Path.Combine(_workspace.DirectoryPath, name);
+            if (File.Exists(source)) File.Copy(source, Path.Combine(backup, name));
+        }
+        return files;
     }
 
     private void RemoveLegacySnapshots()

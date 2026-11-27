@@ -55,6 +55,11 @@ public sealed partial class LevelScriptManager
 
                 if (!HasRootHeader(headers, "OnScriptActive", out _))
                     continue;
+                // OnScriptActive also exists on quest-owned scripts as a resume handler.
+                // It does not authorize starting their OnScriptStart graph on an unrelated event.
+                // In particular, prologue script 14 teleports to the arena and belongs to q#13.
+                if (HasRootHeader(headers, "OnScriptStart", out _))
+                    continue;
 
                 var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
                 if (rt.Properties.TryGetValue("isOver", out var isOver) &&

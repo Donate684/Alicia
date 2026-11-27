@@ -282,3 +282,60 @@ Alicia/
 ### Factory quickbar wire layout (verified TAlpha native)
 
 `ScdFactorySyncQuickbar.List` contains 32 flattened entries: 4 bars x 8 slots. Send only `FCQuickBarType.Inner=0` and `Outer=1`; `Max=2` is a sentinel. Native `SyncFactoryContext` reads all 32 entries unconditionally, even though the Lua UI currently opens bar 0 only. Login and GM unlock sync include legacy `SystemType.FacQuickBar=121`. Relay Tower `guide_group_ppole_qkbar` is enabled; never complete it merely because an item was placed in a slot or a building was placed. Live panel, drag and tutorial progression were confirmed on the original client. Details: docs/factory_quickbar_wire.md.
+
+## Continuation rules — updated 2026-11-27
+
+Read the story handoff before continuing gameplay debugging: `Alicia/docs/CONTINUE_STORY.md` from the workspace root, or `docs/CONTINUE_STORY.md` from the Git repository. It records evidence, current progression, known workarounds, localization migration, and uncommitted changes. Treat saved coordinates and timestamps as a snapshot; re-read current saves/logs before modifying anything.
+
+### Prologue activation and progression
+
+- `ActivateServerTriggeredScripts` MUST NOT treat the mere presence of `OnScriptActive` as permission to execute `OnScriptStart`. Scripts with both headers are excluded from this broad activation path. Prologue script 14 is quest-owned (`q#13`); starting it on an unrelated event teleports the player prematurely and can lock input.
+- Prologue arena script 10000 may activate only during wave quests `mission_mai_e0m1_q#100..105`, through the shared `CanActivateScript` gate for client requests and spatial activation. Its large ActiveShapeList ranges alone do not authorize combat.
+- Do not restore the removed `AdvancePrologueToQuestIfBehind(q#100)` call in `ApplyScriptEffectsAsync`. Starting a script must not silently complete unrelated mission objectives.
+- Preserve the actual quest-linked activation of scripts such as 14. Do not globally skip client cutscenes or guides to avoid a freeze.
+- Keep the TCP and asset regressions in `PrologueActivationTests.cs`: an early Patriot vista event must not start script 14 or skip q#5, while the legitimate arena/statue stages remain reachable.
+
+### Localization exchange uses ASS (user request, 2026-11-27)
+
+- GUI and CLI use `AssExchange` for export/import and watch `*.ass`. `LocalizationWorkspace.Update` defaults to ASS, layout version 15.
+- Each Dialogue Text contains EN: and CN: references joined by ASS \N where Chinese exists for the same ID. Replace both with one Russian text without language labels; retain one set of EN tokens. CN is reference only; multiple distinct CN variants of a deduplicated EN row remain visible. Untouched pairs are skipped and partially translated labeled pairs are rejected. CN-only reference changes regenerate exports without staling Russian translations.
+- Translate only Dialogue Text. Preserve Alicia-Bundle/Alicia-File headers, row count, ordering, synthetic times, and AliciaSection separator styles. Name contains the speaker; protected tokens must remain intact.
+- Exact duplicate source texts share translation rows within each export partition; preserve all occurrences, contexts and target IDs in the catalog/manifest. Do not normalize similar text.
+- Validate source freshness, formatting tokens and batch conflicts. A malformed file must not be partially applied.
+- When replacing generated TXT originals, back them up under `backups/before-ass-*` first. Preserve `txt-mapping.json`, translations and the translated directory. TXT APIs remain for compatibility via `UpdateLegacyTxt`.
+- ASS manifests/history remain persistent import mappings; do not reset or discard them.
+- If an editor removes Alicia-Bundle/Alicia-File, resolve the active mapping by the original ASS filename only. Title may be overwritten or removed. Require an unambiguous filename match and retain all structural/source/token checks.
+
+### Applying translations to the game — agent workflow (user-confirmed 2026-11-27)
+
+When the user asks «применить перевод», «добавить перевод в игру», «вшить перевод» or equivalent, complete the installation, not just ASS import or JSON export. The v2 implementation is confirmed working by the user; fresh runtime evidence showed Loaded=true, KeyHook=true, GetterHook=true, Hits=61. These values and counts are historical evidence, not current-state assumptions.
+
+1. Read `%APPDATA%\Alicia\localization\settings.json` for TranslatedDirectory and ClientDirectory. Default client is `<workspace>\Client`; runtime snapshot is `alicia_ru.json` beside Endfield_TAlpha.exe. The exported database `ru_RU.json` alone is NOT the runtime installation.
+2. If the user supplied new ASS files outside TranslatedDirectory, copy them there preserving their original filenames. Back up an existing same-name file before replacing it. Do not rename ASS to match Title: SONOKO can rewrite/remove Title and service comments. Import resolves missing metadata by the original filename only.
+3. Use the existing installer, which imports ASS, checks errors/conflicts, builds the runtime snapshot, backs up replaced client files, installs the bundled DLL when needed, and persists the client directory. From the Alicia repository run:
+
+   ```powershell
+   dotnet tools\Alicia.TextCatalog\bin\Debug\net11.0\Alicia.TextCatalog.dll install
+   ```
+
+   For another client use `install --client "ABSOLUTE_CLIENT_DIRECTORY"`; use `--database` / `--translated` only when the user intends a different workspace. GUI equivalent: «Локализация» → «Применить в игре». Stop and diagnose actual import errors/conflicts; never bypass validation or apply an incomplete broken file.
+4. For dictionary-only updates, do NOT rebuild Rust or rescan/regroup all assets. If the installed DLL matches the bundled DLL, installation can update the snapshot while the game runs. The patch reloads it within about 2 seconds; cached/open screens may require reopening, scene reload, or restarting the game.
+5. If native source changed or the packaged DLL is missing/stale, first build the patch, then build App and CLI so both package the CURRENT release DLL:
+
+   ```powershell
+   cargo build --manifest-path "Patch Client\Cargo.toml" --release
+   dotnet build Alicia\Alicia.slnx -c Debug
+   ```
+
+   These build commands run from the workspace root. If the running Alicia GUI locks its assemblies, prepare the build and coordinate its restart; do not silently leave the old GUI bundle installed. Before replacing Client/ext.dll the game must be closed. Ask the user to close it if running; never kill their active gameplay. The installer refuses DLL replacement while the game is running. A refused install is NOT a completed update.
+6. After a patch update, compare SHA256 of `Client\ext.dll`, `Patch Client\target\release\ext.dll`, and `Alicia\src\Alicia.App\bin\Debug\net11.0\ClientPatch\ext.dll`. All must correspond to the same current build; ensure the CLI's ClientPatch/ext.dll is current too. Preserve version.dll, ru_font.ttf and uid.txt. Old DLL/snapshot backups live under the localization database's `backups/client-install-*`.
+7. Verify snapshot mappings for examples from the actual supplied translation. Runtime uses exact EN/CN → RU pairs (`ByText`) plus ID lookup (`ById`). Unambiguous translations propagate to all exact English duplicates without modifying the translator database; known conflicting variants stay ID-specific. Do not introduce substring replacement, fuzzy matching, whitespace normalization, or hardcoded translations for individual game entities.
+8. The user performs live game checks. Do NOT automatically launch/play the game or change saves/quests for localization testing. Give one concrete example to check (e.g. Perlica → Перлика / Wulfgard → Вульфгард for the NPC names file). Read fresh `Client\alicia_localization_status.json` after their run: verify ProcessId belongs to the current game process, PatchVersion=alicia-localization-v2, Loaded=true, expected Entries, empty Error and increasing Hits. A stale status file or Loaded=true with zero hits is not proof of displayed translation. Distinguish «installed» from «confirmed in game» in the response.
+9. Report actual installation result and any needed restart/reopen action concisely. If the user wants to disable the translation, GUI «Отключить перевод» or CLI `disable` emits an empty snapshot and preserves ASS, mappings and saved translations. Never clear the profile/catalog/mappings or regenerate sources merely to install a translation.
+
+### Working state and diagnostics
+
+- Do not edit live session saves: disconnect first, back up the affected state, and repair only the affected step. Do not reset the profile or auto-complete a quest without an explicit reason and the user's authorization.
+- Prefer fresh saves, detailed packets and the existing `Alicia.Inspect` CLI before guessing at protocol/UI logic. `state_dump.json` can be stale; check its timestamp.
+- Optional native metadata/code collector: `tools/Alicia.NativeDiagnostics/README.md` in the repository. It is not an always-installed debugger. Close the game before replacing/restoring the client loader and restore the original after diagnostics.
+- Distinguish test success from live client confirmation. Quickbar panel/drag/tutorial is confirmed; subsequent power-link progression still needs live verification.

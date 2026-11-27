@@ -21,6 +21,8 @@ public sealed class AssLine
     public List<string> TargetIds { get; set; } = [];
     public string Original { get; set; } = "";
     public string Encoded { get; set; } = "";
+    public string ExportedText { get; set; } = "";
+    public List<string> ChineseEncoded { get; set; } = [];
     public Dictionary<string, string> Protected { get; set; } = new(StringComparer.Ordinal);
 }
 
@@ -30,7 +32,7 @@ public sealed record ExportResult(string Directory, int Files, int Lines);
 
 public static partial class AssExchange
 {
-    public const int ExportLayoutVersion = 14;
+    public const int ExportLayoutVersion = 15;
     internal const string SeparatorStyle = "AliciaSection";
 
     public static ExportResult Export(LocalizationWorkspace workspace, IEnumerable<TextGroup>? selection = null, bool pendingOnly = false)
@@ -40,6 +42,7 @@ public static partial class AssExchange
         string bundle = CatalogJson.Hash(ExportLayoutVersion + "|" + pendingOnly + "|" + string.Join("\n",
             groups.OrderBy(g => g.Id, StringComparer.Ordinal).SelectMany(g => g.Lines.Select(l =>
                 g.Id + "|" + l.Id + "|" + string.Join(",", l.Aliases) + "|" + CatalogJson.Hash(catalog.Entries[l.TextId].Original) + "|" +
+                string.Join(",", l.Aliases.Append(l.TextId).Select(id => CatalogJson.Hash(catalog.Entries[id].ChineseOriginal))) + "|" +
                 (pendingOnly ? string.Join(",", l.Aliases.Append(l.TextId).Select(id => workspace.TranslationStatus(catalog.Entries[id]))) : "")))));
         string directory = workspace.OriginalsDirectory;
         var store = new AssOriginalStore(workspace);
@@ -75,9 +78,15 @@ public static partial class AssExchange
                     string token = line.Id;
                     var mapped = Encode(entry.Id, entry.Original, token);
                     mapped.TargetIds = targets.ToList();
+                    if (entry.SourceLanguage == "EN")
+                        mapped.ChineseEncoded = targets.Select(id => catalog.Entries[id].ChineseOriginal)
+                            .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.Ordinal)
+                            .Select(text => Encode(entry.Id, text, token).Encoded).ToList();
+                    mapped.ExportedText = mapped.ChineseEncoded.Count == 0 ? mapped.Encoded :
+                        "EN: " + mapped.Encoded + "\\N" + string.Join("\\N", mapped.ChineseEncoded.Select(text => "CN: " + text));
                     manifest.Lines[token] = mapped;
                     tokens.Add(token);
-                    AppendEvent(output, index++, "Default", line.Speaker, mapped.Encoded);
+                    AppendEvent(output, index++, "Default", line.Speaker, mapped.ExportedText);
             }
             if (tokens.Count == 0) continue;
             string[] segments = partition.Key.Split('/').Select(SafeName).ToArray();
@@ -89,7 +98,11 @@ public static partial class AssExchange
         store.Commit(manifest, partitions.Select(p => p.Key), catalog, contents);
         AssOriginalStore.WriteText(Path.Combine(directory, "README.txt"),
             "Переводите только Text строк Dialogue. Effect пустой; привязка по номеру строки хранится в manifest.\r\n" +
+            "В Text: EN: английский оригинал и CN: китайский по тому же ID. Замените оба варианта одним русским текстом без EN:/CN:.\r\n" +
+            "В русском сохраняйте токены ⟦P…⟧ только из EN. Китайские токены — справка; второй комплект в ответ не переносите.\r\n" +
+            "Если у одинакового EN несколько китайских вариантов, они перечислены отдельными CN: внутри той же строки. Без CN экспортируется один оригинал.\r\n" +
             "Сохраните заголовки Alicia-Bundle и Alicia-File. Не меняйте порядок, число строк и времена.\r\n" +
+            "Если редактор удаляет служебные комментарии (SONOKO), сохраняйте исходное имя файла: импорт восстановит текущую привязку по имени. Title можно менять или удалять.\r\n" +
             "Строки стиля AliciaSection — видимые разделители записей/разговоров, не перевод для игры. Их текст можно менять.\r\n" +
             "Не удаляйте разделители, не меняйте их стиль, порядок и времена. Импорт пропускает их по manifest.\r\n" +
             "Остальные строки переводимые. Name — говорящий. Время синтетическое, не тайминг игры.\r\n" +

@@ -28,7 +28,7 @@ public sealed class LocalizationPresentationTests
         try
         {
             var workspace = new LocalizationWorkspace(folder);
-            workspace.Update(catalog);
+            workspace.UpdateLegacyAss(catalog);
             var manifest = CatalogJson.Read<AssManifest>(Path.Combine(workspace.OriginalsDirectory, "manifest.json"));
             Assert.Equal(rows.Count, manifest.Lines.Count);
             Assert.True(rows[0].TargetIds.ToHashSet(StringComparer.Ordinal).SetEquals(
@@ -53,7 +53,7 @@ public sealed class LocalizationPresentationTests
         try
         {
             var workspace = new LocalizationWorkspace(folder);
-            workspace.Update(catalog);
+            workspace.UpdateLegacyAss(catalog);
             string file = Assert.Single(Directory.GetFiles(workspace.OriginalsDirectory, "*.ass", SearchOption.AllDirectories));
             string ass = File.ReadAllText(file);
             Assert.Equal(rows.Count, ass.Split('\n').Count(line => line.StartsWith("Dialogue:", StringComparison.Ordinal)));

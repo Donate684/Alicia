@@ -25,6 +25,8 @@ public partial class LocalizationViewModel : ObservableObject
 
     [ObservableProperty] private string _gameRoot = "";
     [ObservableProperty] private string _translatedDirectory = "";
+    [ObservableProperty] private string _clientDirectory = "";
+    [ObservableProperty] private string _translationRuntimeStatus = "Перевод ещё не установлен в игру.";
     [ObservableProperty] private string _search = "";
     [ObservableProperty] private string _selectedCategory = "Все категории";
     [ObservableProperty] private LocalizationGroupViewModel? _selectedGroup;
@@ -52,9 +54,11 @@ public partial class LocalizationViewModel : ObservableObject
         _watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
         _watchTimer.Tick += async (_, _) =>
         {
-            if (!AutoImport || IsBusy || _workspace?.Catalog == null) return;
+            if (IsBusy || _workspace?.Catalog == null) return;
             try
             {
+                TranslationRuntimeStatus = await Task.Run(() => ClientTranslationInstaller.DescribeStatus(ClientDirectory));
+                if (!AutoImport) return;
                 string fingerprint = await Task.Run(() => Fingerprint(TranslatedDirectory));
                 if (fingerprint == _translatedFingerprint) return;
                 _translatedFingerprint = fingerprint;
@@ -71,6 +75,8 @@ public partial class LocalizationViewModel : ObservableObject
         await WorkAsync(async () =>
         {
             _workspace = await Task.Run(() => new LocalizationWorkspace());
+            if (_workspace.Catalog != null && _workspace.Settings.OriginalsLayoutVersion != AssExchange.ExportLayoutVersion)
+                await Task.Run(() => _workspace.Update(_workspace.Catalog));
             GameRoot = _workspace.Settings.GameRoot;
             if (GameRoot.Length == 0)
             {
@@ -78,6 +84,9 @@ public partial class LocalizationViewModel : ObservableObject
                 catch (DirectoryNotFoundException) { }
             }
             TranslatedDirectory = _workspace.Settings.TranslatedDirectory;
+            ClientDirectory = _workspace.Settings.ClientDirectory.Length > 0 ? _workspace.Settings.ClientDirectory :
+                GameRoot.Length > 0 ? ClientTranslationInstaller.InferClientDirectory(GameRoot) : "";
+            TranslationRuntimeStatus = await Task.Run(() => ClientTranslationInstaller.DescribeStatus(ClientDirectory));
             RefreshCatalog();
             if (_workspace.Catalog != null) Status = "Каталог загружен. Выберите раздел или найдите строку по тексту и ID.";
             _watchTimer.Start();
@@ -129,7 +138,32 @@ public partial class LocalizationViewModel : ObservableObject
         var workspace = RequireWorkspace();
         string file = Path.Combine(workspace.DirectoryPath, "ru_RU.json");
         await Task.Run(() => CatalogJson.WriteAtomic(file, workspace.BuildReadyDictionary()));
-        Status = "Словарь по ID сохранён: " + file + ". Подключение к клиентскому патчу выполняется отдельно.";
+        Status = "Словарь по ID сохранён: " + file + ". Для установки перевода нажмите «Применить в игре».";
+    });
+
+    [RelayCommand]
+    private async Task ApplyTranslationAsync() => await WorkAsync(async () =>
+    {
+        var workspace = RequireWorkspace();
+        SaveSettings();
+        var report = await Task.Run(() => AssExchange.Import(workspace));
+        RefreshCatalog();
+        if (report.Errors.Count + report.Conflicts.Count > 0)
+        {
+            Status = "Установка остановлена: исправьте ошибки импорта. " + report.Errors.Concat(report.Conflicts).First();
+            return;
+        }
+        var result = await Task.Run(() => new ClientTranslationInstaller().Install(workspace, ClientDirectory));
+        TranslationRuntimeStatus = await Task.Run(() => ClientTranslationInstaller.DescribeStatus(ClientDirectory));
+        Status = result.Summary;
+    });
+
+    [RelayCommand]
+    private async Task DisableTranslationAsync() => await WorkAsync(async () =>
+    {
+        await Task.Run(() => ClientTranslationInstaller.Disable(RequireWorkspace(), ClientDirectory));
+        TranslationRuntimeStatus = "Перевод отключён. Открытые экраны обновятся после повторного открытия или перезапуска игры.";
+        Status = "Перевод отключён в игре. База переводов и ASS сохранены.";
     });
 
     [RelayCommand]
@@ -155,6 +189,7 @@ public partial class LocalizationViewModel : ObservableObject
         if (!Path.IsPathFullyQualified(TranslatedDirectory)) throw new InvalidDataException("Укажите полный путь к папке переведённых ASS.");
         workspace.Settings.GameRoot = GameRoot;
         workspace.Settings.TranslatedDirectory = TranslatedDirectory;
+        workspace.Settings.ClientDirectory = ClientDirectory;
         workspace.SaveSettings();
     }
 

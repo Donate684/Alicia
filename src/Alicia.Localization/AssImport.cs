@@ -5,6 +5,7 @@ namespace Alicia.Localization;
 
 public sealed class ImportReport
 {
+    public string Format { get; set; } = "ASS";
     public DateTimeOffset ImportedAt { get; set; } = DateTimeOffset.UtcNow;
     public int Files { get; set; }
     public int Imported { get; set; }
@@ -12,7 +13,7 @@ public sealed class ImportReport
     public int SourceNotTranslated { get; set; }
     public List<string> Errors { get; set; } = [];
     public List<string> Conflicts { get; set; } = [];
-    public string Summary => $"ASS: {Files}; новых/обновлённых переводов: {Imported}; без изменений: {Unchanged}; оригиналов: {SourceNotTranslated}; ошибок: {Errors.Count}; конфликтов: {Conflicts.Count}";
+    public string Summary => $"{Format}: {Files}; новых/обновлённых переводов: {Imported}; без изменений: {Unchanged}; оригиналов: {SourceNotTranslated}; ошибок: {Errors.Count}; конфликтов: {Conflicts.Count}";
 }
 
 public static partial class AssExchange
@@ -49,12 +50,16 @@ public static partial class AssExchange
             {
                 var lines = File.ReadAllLines(file);
                 string bundle = lines.FirstOrDefault(l => l.StartsWith("; Alicia-Bundle: ", StringComparison.Ordinal))?[17..].Trim() ?? "";
+                string fileKey = lines.FirstOrDefault(l => l.StartsWith("; Alicia-File: ", StringComparison.Ordinal))?[15..].Trim() ?? "";
+                if (bundle.Length == 0)
+                    (bundle, fileKey) = ResolveEditorFile(workspace, manifests, file, fileKey);
                 if (!manifests.TryGetValue(bundle, out var manifest)) throw new InvalidDataException("Нет сохранённого manifest или удалена строка Alicia-Bundle.");
                 var parsed = ParseEvents(lines);
                 List<string> orderedTokens;
                 if (manifest.Version == 2)
                 {
-                    string fileKey = lines.FirstOrDefault(l => l.StartsWith("; Alicia-File: ", StringComparison.Ordinal))?[15..].Trim() ?? "";
+                    if (fileKey.Length == 0)
+                        (_, fileKey) = ResolveEditorFile(workspace, manifests, file, fileKey, bundle);
                     var sourceFile = manifest.Files.SingleOrDefault(f => f.Key == fileKey);
                     if (sourceFile == null) throw new InvalidDataException("Нет привязки файла Alicia-File в manifest.");
                     orderedTokens = sourceFile.Tokens;
@@ -91,7 +96,10 @@ public static partial class AssExchange
                     foreach (string id in targetIds)
                         if (!catalog.Entries.TryGetValue(id, out var current) || current.Original != source.Original)
                             throw new InvalidDataException($"Оригинал {id} изменился или удалён. Нужен новый экспорт.");
-                    if (source.Encoded == row.Text) { report.SourceNotTranslated++; continue; }
+                    if (source.Encoded == row.Text || source.ExportedText == row.Text || source.ChineseEncoded.Contains(row.Text, StringComparer.Ordinal))
+                    { report.SourceNotTranslated++; continue; }
+                    if (source.ChineseEncoded.Count > 0 && BilingualLabel().IsMatch(row.Text))
+                        throw new InvalidDataException($"{source.TextId}: замените EN:/CN: одним русским текстом без языковых меток.");
                     string translated = Decode(source, row.Text);
                     if (translated == source.Original) { report.SourceNotTranslated++; continue; }
                     if (string.IsNullOrWhiteSpace(translated)) throw new InvalidDataException("Пустой перевод " + source.TextId);
@@ -138,6 +146,34 @@ public static partial class AssExchange
     }
 
     private sealed record AssEvent(string Token, string Text, string Start, string End, string Style);
+
+    private static (string Bundle, string FileKey) ResolveEditorFile(LocalizationWorkspace workspace,
+        Dictionary<string, AssManifest> manifests, string path, string fileKey, string bundle = "")
+    {
+        // SONOKO strips comment metadata. Resolve only the active export by
+        // its unchanged filename; editors may freely rewrite or remove Title.
+        // Never guess a historical mapping by row count.
+        string indexPath = Path.Combine(workspace.OriginalsDirectory, "index.json");
+        if (!File.Exists(indexPath))
+            throw new InvalidDataException("Редактор удалил Alicia-Bundle/Alicia-File. Для поиска по имени файла нужен индекс оригиналов originals/index.json.");
+        var active = CatalogJson.Read<Dictionary<string, ActiveAssFile>>(indexPath);
+        var candidates = new List<(string Bundle, string FileKey)>();
+        foreach (var entry in active.Values)
+        {
+            if (!Path.GetFileName(entry.File).Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase) ||
+                bundle.Length > 0 && entry.Bundle != bundle ||
+                !manifests.TryGetValue(entry.Bundle, out var mapping) || mapping.Version != 2) continue;
+            foreach (var source in mapping.Files.Where(source => source.File == entry.File && source.Context == entry.Context &&
+                         (fileKey.Length == 0 || source.Key == fileKey)))
+                candidates.Add((entry.Bundle, source.Key));
+        }
+        if (candidates.Count != 1)
+            throw new InvalidDataException("Не удалось однозначно восстановить ASS-привязку по исходному имени файла. Сохраните исходное имя либо Alicia-Bundle/Alicia-File из оригинала.");
+        return candidates[0];
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?:^|\\[Nn])\s*(?:EN|CN):", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex BilingualLabel();
 
     private static decimal Seconds(string value)
     {

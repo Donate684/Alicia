@@ -37,6 +37,7 @@ public sealed class TextEntry
 {
     public string Id { get; set; } = "";
     public string Original { get; set; } = "";
+    public string ChineseOriginal { get; set; } = "";
     public string SourceLanguage { get; set; } = "EN";
     public string Kind { get; set; } = "localized";
     public List<TextReference> References { get; set; } = [];

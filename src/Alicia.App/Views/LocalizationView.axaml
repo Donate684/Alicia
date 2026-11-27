@@ -62,14 +62,20 @@
                 <Button Content="Выбранный раздел → ASS" Command="{Binding ExportSelectedCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,5,4"/>
                 <Button Content="Проверить переводы" Command="{Binding ImportCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,5,4"/>
                 <Button Content="Словарь JSON" Command="{Binding DictionaryCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,0,4"/>
+                <Button Content="Применить в игре" Command="{Binding ApplyTranslationCommand}" IsEnabled="{Binding !IsBusy}" Margin="5,0,5,4"
+                        ToolTip.Tip="Проверить ASS и установить перевод. При первой установке закройте игру; дальнейшие обновления словаря работают без перезапуска."/>
+                <Button Content="Отключить перевод" Command="{Binding DisableTranslationCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,0,4"/>
             </WrapPanel>
+            <TextBlock Text="{Binding TranslationRuntimeStatus}" FontSize="11" TextWrapping="Wrap" Opacity="0.75"/>
             <Expander Header="Папки и настройки" IsExpanded="False" FontSize="11" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="5" ColumnSpacing="8" Margin="0,4,0,6">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="5" ColumnSpacing="8" Margin="0,4,0,6">
                     <TextBlock Text="Ресурсы" VerticalAlignment="Center" FontSize="10"/>
                     <TextBox Grid.Column="1" Text="{Binding GameRoot}" FontSize="11" MinHeight="28"/>
                     <TextBlock Grid.Row="1" Text="Переводы ASS" VerticalAlignment="Center" FontSize="10"/>
                     <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TranslatedDirectory}" FontSize="11" MinHeight="28"/>
-                    <WrapPanel Grid.Row="2" Grid.ColumnSpan="2">
+                    <TextBlock Grid.Row="2" Text="Папка игры" VerticalAlignment="Center" FontSize="10"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ClientDirectory}" FontSize="11" MinHeight="28"/>
+                    <WrapPanel Grid.Row="3" Grid.ColumnSpan="2">
                         <CheckBox Content="Автопроверка папки ASS" IsChecked="{Binding AutoImport}" FontSize="11" Margin="0,0,12,0"/>
                         <Button Content="База" Command="{Binding OpenFolderCommand}" CommandParameter="database" Margin="0,0,5,0"/>
                         <Button Content="Оригиналы" Command="{Binding OpenFolderCommand}" CommandParameter="originals" Margin="0,0,5,0"/>

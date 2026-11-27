@@ -8,6 +8,7 @@ public sealed class WorkspaceSettings
     public int OriginalsLayoutVersion { get; set; }
     public string GameRoot { get; set; } = "";
     public string TranslatedDirectory { get; set; } = "";
+    public string ClientDirectory { get; set; } = "";
 }
 
 public sealed class TranslationRecord
@@ -66,29 +67,48 @@ public sealed class LocalizationWorkspace
 
     public void SaveSettings() => CatalogJson.WriteAtomic(Path.Combine(DirectoryPath, "settings.json"), Settings);
 
-    public CatalogChange Update(TextCatalog catalog)
+    public CatalogChange Update(TextCatalog catalog) => Update(catalog, legacyAss: true);
+
+    // Retain both historical exchange APIs; the app and CLI use ASS by default.
+    public CatalogChange UpdateLegacyAss(TextCatalog catalog) => Update(catalog, legacyAss: true);
+
+    public CatalogChange UpdateLegacyTxt(TextCatalog catalog) => Update(catalog, legacyAss: false);
+
+    private CatalogChange Update(TextCatalog catalog, bool legacyAss)
     {
+        var previousChinese = ReferenceEquals(Catalog, catalog)
+            ? catalog.Entries.ToDictionary(pair => pair.Key, pair => pair.Value.ChineseOriginal, StringComparer.Ordinal) : null;
+        // Also enrich existing catalogs during regroup/layout migration without rescanning assets.
+        CatalogScanner.RefreshChineseReferences(catalog);
         CatalogOrganizer.Organize(catalog);
         var change = Compare(Catalog, catalog);
+        if (previousChinese != null)
+            foreach (var entry in catalog.Entries.Values)
+                if (previousChinese.GetValueOrDefault(entry.Id) != entry.ChineseOriginal && !change.ContextChanged.Contains(entry.Id))
+                    change.ContextChanged.Add(entry.Id);
         change.StaleTranslations = Translations.Values.Count(t => !catalog.Entries.TryGetValue(t.TextId, out var e) || CatalogJson.Hash(e.Original) != t.OriginalHash);
         var affectedIds = change.Added.Concat(change.Changed).Concat(change.ContextChanged).ToHashSet(StringComparer.Ordinal);
         var affectedPartitions = catalog.Groups.Where(g => g.Lines.Any(l => affectedIds.Contains(l.TextId) || l.Aliases.Any(affectedIds.Contains)))
             .Select(AssExchange.Partition).ToHashSet(StringComparer.Ordinal);
-        if (Settings.OriginalsLayoutVersion != AssExchange.ExportLayoutVersion || !Directory.Exists(OriginalsDirectory) ||
-            !Directory.EnumerateFiles(OriginalsDirectory, "manifest.json", SearchOption.AllDirectories).Any())
+        int layoutVersion = legacyAss ? AssExchange.ExportLayoutVersion : TxtExchange.LayoutVersion;
+        if (Settings.OriginalsLayoutVersion != layoutVersion || !Directory.Exists(OriginalsDirectory) ||
+            (legacyAss ? !File.Exists(Path.Combine(OriginalsDirectory, "manifest.json")) : !File.Exists(Path.Combine(DirectoryPath, "txt-mapping.json"))))
             affectedPartitions.UnionWith(catalog.Groups.Select(AssExchange.Partition));
         var previous = Catalog;
         Catalog = catalog;
         try
         {
             if (affectedPartitions.Count > 0 || change.Removed.Count > 0)
-                change.OriginalsExport = AssExchange.Export(this, catalog.Groups.Where(g => affectedPartitions.Contains(AssExchange.Partition(g)))).Directory;
+            {
+                var selection = catalog.Groups.Where(g => affectedPartitions.Contains(AssExchange.Partition(g)));
+                change.OriginalsExport = (legacyAss ? AssExchange.Export(this, selection) : TxtExchange.Export(this, selection)).Directory;
+            }
             Backup("catalog.json");
             CatalogJson.WriteAtomic(Path.Combine(DirectoryPath, "catalog.json"), catalog);
         }
         catch { Catalog = previous; throw; }
         Settings.GameRoot = catalog.Root;
-        Settings.OriginalsLayoutVersion = AssExchange.ExportLayoutVersion;
+        Settings.OriginalsLayoutVersion = layoutVersion;
         SaveSettings();
         CatalogJson.WriteAtomic(Path.Combine(ReportsDirectory, DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff", CultureInfo.InvariantCulture) + "-scan.json"), change);
         CatalogJson.WriteAtomic(Path.Combine(ReportsDirectory, "coverage.json"), new
@@ -109,7 +129,7 @@ public sealed class LocalizationWorkspace
         {
             if (previous == null || !previous.Entries.TryGetValue(id, out var old)) change.Added.Add(id);
             else if (entry.Original != old.Original || entry.SourceLanguage != old.SourceLanguage) change.Changed.Add(id);
-            else if (ReferenceSignature(entry) != ReferenceSignature(old)) change.ContextChanged.Add(id);
+            else if (entry.ChineseOriginal != old.ChineseOriginal || ReferenceSignature(entry) != ReferenceSignature(old)) change.ContextChanged.Add(id);
         }
         if (previous != null)
         {

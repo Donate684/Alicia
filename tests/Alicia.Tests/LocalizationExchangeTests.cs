@@ -46,7 +46,7 @@ public sealed class LocalizationExchangeTests : IDisposable
         var catalog = workspace.Catalog!;
         var other = catalog.Group("Интерфейс", "other", "Other");
         other.Add("text_a", "Text", "fixture-other");
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         var export = AssExchange.Export(workspace);
         var files = Directory.GetFiles(export.Directory, "*.ass", SearchOption.AllDirectories);
         TranslateFile(workspace, files[0], text => text.Replace(",Hello", ",Привет", StringComparison.Ordinal), "first.ass");
@@ -68,7 +68,7 @@ public sealed class LocalizationExchangeTests : IDisposable
         next.Groups[0].Lines.RemoveAll(l => l.TextId == "text_b");
         next.Entries["text_c"] = new TextEntry { Id = "text_c", Original = "New line" };
         next.Groups[0].Add("text_c", "Text", "fixture-c");
-        var change = workspace.Update(next);
+        var change = workspace.UpdateLegacyAss(next);
         Assert.Contains("text_a", change.Changed);
         Assert.Contains("text_b", change.Removed);
         Assert.Contains("text_c", change.Added);
@@ -78,7 +78,7 @@ public sealed class LocalizationExchangeTests : IDisposable
         Assert.Equal("Привет", workspace.Translations["text_a"].Text);
         Assert.Empty(workspace.BuildReadyDictionary());
         Assert.NotEmpty(AssExchange.Import(workspace).Errors);
-        Assert.Empty(workspace.Update(next).OriginalsExport);
+        Assert.Empty(workspace.UpdateLegacyAss(next).OriginalsExport);
         var reopened = new LocalizationWorkspace(workspace.DirectoryPath);
         Assert.Equal("Привет", reopened.Translations["text_a"].Text);
         Assert.Contains("text_c", reopened.Catalog!.Entries.Keys);
@@ -138,7 +138,7 @@ public sealed class LocalizationExchangeTests : IDisposable
             group.Context.Add(new ContextEvidence("scene", key == "dialog-2" ? "scene_b" : "scene_a", "fixture", ""));
             group.Add("text_a", "Реплика", key);
         }
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         var export = AssExchange.Export(workspace);
         Assert.Equal(2, export.Files);
         var manifest = CatalogJson.Read<AssManifest>(Path.Combine(export.Directory, "manifest.json"));
@@ -160,7 +160,7 @@ public sealed class LocalizationExchangeTests : IDisposable
         catalog.Entries["description"] = new TextEntry { Id = "description", Original = "Not a name" };
         catalog.Groups[0].Add("description", "description", "description");
         var workspace = new LocalizationWorkspace(_root);
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         var names = Assert.Single(workspace.Catalog!.Groups, g => g.Key == "npc-names");
         Assert.Equal(205, names.Lines.Count);
         Assert.Equal("npc_1", names.Lines[0].TextId);
@@ -193,7 +193,7 @@ public sealed class LocalizationExchangeTests : IDisposable
             catalog.Group("NPC и противники", id, id).Add(id, "name", id);
         }
         var workspace = new LocalizationWorkspace(_root);
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         string file = SingleAss(workspace);
         string row = Assert.Single(File.ReadLines(file), l => l.StartsWith("Dialogue:", StringComparison.Ordinal));
         Assert.Empty(row.Split(',', 10)[8]);
@@ -273,7 +273,7 @@ public sealed class LocalizationExchangeTests : IDisposable
         Assert.Equal(1, AssExchange.Import(workspace).Imported);
         Assert.Equal("Привет", workspace.Translations["text_a"].Text);
         var next = new TextCatalog();
-        workspace.Update(next);
+        workspace.UpdateLegacyAss(next);
         Assert.Empty(Directory.GetFiles(workspace.OriginalsDirectory, "*.ass", SearchOption.AllDirectories));
         Assert.Equal("Привет", workspace.Translations["text_a"].Text);
     }
@@ -281,7 +281,7 @@ public sealed class LocalizationExchangeTests : IDisposable
     private LocalizationWorkspace Workspace(string first, string? second = null)
     {
         var workspace = new LocalizationWorkspace(_root);
-        workspace.Update(Catalog(first, second));
+        workspace.UpdateLegacyAss(Catalog(first, second));
         return workspace;
     }
 

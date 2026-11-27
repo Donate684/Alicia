@@ -79,7 +79,20 @@ public sealed partial class CatalogScanner
         // CN-only records remain visible, but never masquerade as English.
         if (_tables.TryGetValue("I18nTextTable_CN", out var chinese))
             foreach (var value in chinese.Properties())
+            {
                 _catalog.Entries.TryAdd(value.Name, new TextEntry { Id = value.Name, Original = value.Value.GetString() ?? "", SourceLanguage = "CN" });
+                _catalog.Entries[value.Name].ChineseOriginal = value.Value.GetString() ?? "";
+            }
+    }
+
+    internal static void RefreshChineseReferences(TextCatalog catalog)
+    {
+        if (string.IsNullOrEmpty(catalog.Root)) return;
+        string path = Path.Combine(catalog.Root, "extracted", "TableCfg_Json", "I18nTextTable_CN.json");
+        if (!File.Exists(path)) return; // Offline catalogs retain their cached reference text.
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        foreach (var entry in catalog.Entries.Values)
+            entry.ChineseOriginal = entry.Kind == "localized" ? document.RootElement.TextValue(entry.Id) : "";
     }
 
     private void Walk(JsonElement value, string file, string pointer, string entity, Dictionary<string, string> inherited)
