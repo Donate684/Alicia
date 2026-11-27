@@ -134,6 +134,7 @@ public sealed partial class GameServer
 
         var (spawnPos, spawnRot, teamOverride) = SceneSpawnResolver.Resolve(targetScene, _tables, _levelData);
         int prevOwnedCount = interest.OwnedChars.Count;
+        var previousWeaponIds = interest.Inventory.Weapons.Keys.ToHashSet();
         bool teamChanged = teamOverride != null &&
             !interest.TeamChars.SequenceEqual(teamOverride, StringComparer.Ordinal);
 
@@ -142,13 +143,12 @@ public sealed partial class GameServer
 
         if (teamChanged || interest.OwnedChars.Count != prevOwnedCount)
         {
-            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
-                BuildCharBagSyncPacket(interest, now), ct);
+            await SendStorySquadChangesAsync(stream, interest, prevOwnedCount, previousWeaponIds, ct);
             await GmHealSquadAsync(stream, interest, ct);
         }
 
         Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
 
         await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify

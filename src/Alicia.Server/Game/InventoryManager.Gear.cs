@@ -6,6 +6,10 @@ namespace Alicia.Server.Game;
 
 public sealed partial class InventoryManager
 {
+    public ScItemBagSyncModify BuildAddedWeaponSync(IReadOnlySet<ulong> previousWeaponIds) =>
+        BuildSyncModifyPacket(addedInsts: _weapons.Values.Where(w => !previousWeaponIds.Contains(w.InstId))
+            .Select(w => (ItemDepotType.Weapon, ToGrid(w))).ToList());
+
     public SavedWeaponInstance AddWeapon(string templateId, long ownTime)
     {
         ulong id = NextWeaponInstId++;

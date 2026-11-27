@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Collections.Concurrent;
+using System.Reflection;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Game;
@@ -139,6 +141,30 @@ public sealed class TcpProtocolIntegrationTests : IDisposable
         string debugJson = _server.GetDebugStateJson();
         Assert.Contains(_testUid, debugJson);
         Assert.Contains("map01_dg003", debugJson);
+
+        // A story grant is an incremental update. Replaying the login snapshot duplicates char key 1.
+        var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
+            typeof(GameServer).GetField("_sessions", flags)!.GetValue(_server)!;
+        var session = Assert.Single(sessions.Values);
+        await (Task)typeof(GameServer).GetMethod("TransitionToSceneForStoryAsync", flags)!
+            .Invoke(_server, [session.Stream, session.Interest, "map01_dg001", "mission_mai_e1m1", CancellationToken.None])!;
+        var transition = await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
+        Assert.DoesNotContain(transition, f => f.Head.MsgId == (int)CmdId.ScSyncCharBagInfo);
+        var added = Deserialize<ScCharBagAddChar>(Assert.Single(transition, f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar).Body);
+        Assert.NotNull(added.Character);
+        Assert.Equal(2UL, added.Character.ObjId);
+        Assert.Equal("chr_0004_pelica", added.Character.TemplateId);
+        Assert.NotNull(added.Character.BattleInfo);
+        Assert.NotNull(added.Character.SkillInfo);
+        var team = Deserialize<ScCharBagSetTeam>(Assert.Single(transition, f => f.Head.MsgId == (int)CmdId.ScCharBagSetTeam).Body);
+        Assert.Equal(new ulong[] { 1, 2 }, team.CharTeam);
+        var inventory = Deserialize<ScItemBagSyncModify>(Assert.Single(transition, f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify).Body);
+        Assert.Contains(inventory.Depot.Values.SelectMany(d => d.InstList), g => g.Inst?.InstId == added.Character.WeaponId);
+        Assert.True(transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify) <
+            transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar));
+        Assert.True(transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar) <
+            transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScCharBagSetTeam));
     }
 
     private static int GetFreeTcpPort()

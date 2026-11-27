@@ -6,6 +6,12 @@ namespace Alicia.Core.Network.Packets;
 // ── Character Progression, Skills & Teams ──
 
 [ProtoContract]
+public class ScCharBagAddChar
+{
+    [ProtoMember(1)] public CharInfo? Character { get; set; }
+}
+
+[ProtoContract]
 public class ItemInfo
 {
     [ProtoMember(1)] public string ResId { get; set; } = string.Empty;
@@ -96,14 +102,14 @@ public class ScCharSetTeamSkill
 public class CsCharBagSetTeam
 {
     [ProtoMember(1)] public int TeamIndex { get; set; }
-    [ProtoMember(2)] public List<ulong> CharTeam { get; set; } = [];
+    [ProtoMember(2, IsPacked = false)] public List<ulong> CharTeam { get; set; } = [];
 }
 
 [ProtoContract]
 public class ScCharBagSetTeam
 {
     [ProtoMember(1)] public int TeamIndex { get; set; }
-    [ProtoMember(2)] public List<ulong> CharTeam { get; set; } = [];
+    [ProtoMember(2, IsPacked = false)] public List<ulong> CharTeam { get; set; } = [];
 }
 
 [ProtoContract]
