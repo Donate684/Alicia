@@ -107,7 +107,8 @@ public sealed partial class GameServer
         SceneInterestManager interest,
         CancellationToken ct)
     {
-        foreach (string guideId in interest.Missions.GetRequiredGuideGroupIds(_tables.Missions))
+        foreach (string guideId in interest.Missions.GetRequiredGuideGroupIds(
+                     _tables.Missions, _tables.Guides, interest.CurrentScene))
         {
             if (BlockedForceGuideGroups.Contains(guideId))
                 continue;

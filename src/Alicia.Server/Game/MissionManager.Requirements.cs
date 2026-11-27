@@ -26,7 +26,8 @@ public sealed partial class MissionManager
         return ids;
     }
 
-    public List<string> GetRequiredGuideGroupIds(MissionConfigLoader catalog)
+    public List<string> GetRequiredGuideGroupIds(
+        MissionConfigLoader catalog, GuideConfigLoader? guides = null, string? sceneName = null)
     {
         var ids = new List<string>();
         foreach (var q in _curQuests.Values.Where(x => x.QuestState == 2))
@@ -36,6 +37,20 @@ public sealed partial class MissionManager
 
             foreach (var obj in qDef.Objectives)
                 CollectGuideGroupIds(obj.Condition, ids);
+        }
+        if (guides != null)
+        {
+            foreach (var trigger in guides.QuestTriggers)
+            {
+                if (!IsQuestProcessing(trigger.QuestId) ||
+                    string.IsNullOrWhiteSpace(trigger.GuideGroupId) ||
+                    _completedGuideGroups.Contains(trigger.GuideGroupId) ||
+                    (!string.IsNullOrEmpty(trigger.SceneId) &&
+                     !string.Equals(trigger.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                if (!ids.Contains(trigger.GuideGroupId, StringComparer.Ordinal))
+                    ids.Add(trigger.GuideGroupId);
+            }
         }
         return ids;
     }

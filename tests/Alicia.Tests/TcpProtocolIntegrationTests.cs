@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Alicia.Tests;
 
-public sealed class TcpProtocolIntegrationTests : IDisposable
+public sealed partial class TcpProtocolIntegrationTests : IDisposable
 {
     private readonly string _testUid = $"alicia_test_{Guid.NewGuid():N}"[..20];
     private readonly GameServer _server = new();

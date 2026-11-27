@@ -1,0 +1,11 @@
+{
+  "QuestTriggers": [
+    {
+      "QuestId": "mission_mai_e1m2_q#31",
+      "GuideGroupId": "guide_group_hdwork_medic",
+      "SceneId": "map01_lv001",
+      "SourceAsset": "Assets/Beyond/DynamicAssets/Gameplay/Guide/guide_group_hdwork_medic",
+      "Provenance": "Guide identity and seven UI steps extracted from the TAlpha asset. Quest trigger reconstructed from the treatment-item objective; server accept rules are absent from that client asset."
+    }
+  ]
+}

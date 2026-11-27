@@ -1,0 +1,33 @@
+using System.Text.Json;
+
+namespace Alicia.Server.Data;
+
+/// <summary>Server acceptance rules, separate from the client's guide presentation assets.</summary>
+public sealed class GuideConfigLoader
+{
+    public List<QuestGuideTrigger> QuestTriggers { get; init; } = [];
+
+    public static GuideConfigLoader Load(string assetsRoot, Action<string, string, string>? log)
+    {
+        string path = Path.Combine(assetsRoot, "config", "guides_catalog.json");
+        if (!File.Exists(path)) return new();
+        try
+        {
+            return JsonSerializer.Deserialize<GuideConfigLoader>(File.ReadAllText(path)) ?? new();
+        }
+        catch (JsonException ex)
+        {
+            log?.Invoke("ERROR", "Assets", $"Invalid guide catalog '{path}': {ex.Message}");
+            return new();
+        }
+    }
+}
+
+public sealed class QuestGuideTrigger
+{
+    public string QuestId { get; init; } = string.Empty;
+    public string GuideGroupId { get; init; } = string.Empty;
+    public string SceneId { get; init; } = string.Empty;
+    public string SourceAsset { get; init; } = string.Empty;
+    public string Provenance { get; init; } = string.Empty;
+}

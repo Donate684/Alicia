@@ -60,6 +60,8 @@ public sealed class E1m2ProgressionTests
         interest.Missions.EvaluateDialogConditions("dlg_e1m2q1", tables.Missions, null);
         interest.Missions.EvaluateDialogConditions("dlg_e1m2q2", tables.Missions, null);
         Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#30"));
+        Assert.DoesNotContain("guide_group_hdwork_medic",
+            interest.Missions.GetRequiredGuideGroupIds(tables.Missions, tables.Guides, "map01_lv001"));
 
         var mossBundles = tables.ResolveDoodadBundles("picks_moss_1");
         var modStack = new Dictionary<ItemDepotType, Dictionary<string, long>>();
@@ -70,6 +72,19 @@ public sealed class E1m2ProgressionTests
         interest.Inventory.GrantToBagOrDepot(mossBundles[0].Id, mossBundles[0].Count, tables, modStack, addedInst, modBag);
         interest.Missions.EvaluateItemConditions(interest.Inventory, tables.Missions, null);
         Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#31"));
+        Assert.Contains("guide_group_hdwork_medic",
+            interest.Missions.GetRequiredGuideGroupIds(tables.Missions, tables.Guides, "map01_lv001"));
+        Assert.DoesNotContain("guide_group_hdwork_medic",
+            interest.Missions.GetRequiredGuideGroupIds(tables.Missions, tables.Guides, "map01_dg001"));
+        var restored = new MissionManager();
+        restored.LoadFromSave(interest.Missions.ExportSave(), tables.Missions);
+        Assert.Contains("guide_group_hdwork_medic",
+            restored.GetRequiredGuideGroupIds(tables.Missions, tables.Guides, "map01_lv001"));
+        restored.MarkGuideGroupCompleted("guide_group_hdwork_medic");
+        var completed = new MissionManager();
+        completed.LoadFromSave(restored.ExportSave(), tables.Missions);
+        Assert.DoesNotContain("guide_group_hdwork_medic",
+            completed.GetRequiredGuideGroupIds(tables.Missions, tables.Guides, "map01_lv001"));
 
         var formula = tables.ManualCrafts["handwork_plant_moss_powder_1"];
         var ingList = formula.Ingredients.Select(i => (i.Id, i.Count)).ToList();

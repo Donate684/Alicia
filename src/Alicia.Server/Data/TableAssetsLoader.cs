@@ -34,6 +34,7 @@ public sealed partial class TableAssetsLoader
     public FacRecyclerConstDef FacRecyclerConst { get; private set; } = new();
     public FacSkillConstDef FacSkillConst { get; private set; } = new();
     public MissionConfigLoader Missions { get; } = new();
+    public GuideConfigLoader Guides { get; private set; } = new();
 
     public ulong GetSceneId(string sceneName) =>
         SceneIds.TryGetValue(sceneName, out ulong id) ? id : 0;
@@ -67,6 +68,7 @@ public sealed partial class TableAssetsLoader
         FacSkillConst = LoadSingleton<FacSkillConstDef>(Path.Combine(tablesDir, "FacSkillConst.json"), options, log) ?? new FacSkillConstDef();
         LoadWorldTables(root, options, log);
         Missions.LoadFromAssetsRoot(root, log);
+        Guides = GuideConfigLoader.Load(root, log);
 
         log?.Invoke("SUCCESS", "Assets", $"Loaded tables: {Characters.Count} chars, {SkillPatches.Count} skills, {Weapons.Count} weapons, {Equips.Count} equips, {Items.Count} items, {Rewards.Count} rewards, {SceneIds.Count} scenes, {Missions.Count} missions.");
     }
