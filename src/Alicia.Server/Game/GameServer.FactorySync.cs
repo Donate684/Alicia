@@ -9,6 +9,11 @@ public sealed partial class GameServer
 {
     private string? GetFactoryRegion(string sceneName) => _tables.GetFactoryRegion(sceneName, _levelData.GetScene(sceneName));
 
+    private string? HomeFactoryRegion => _tables.FactoryRegions.Values
+        .Where(r => _tables.FactoryMapRegions.ContainsKey(r.LevelId))
+        .OrderBy(r => r.RegionId, StringComparer.Ordinal).Select(r => r.RegionId).FirstOrDefault();
+
+    private string ToFactoryWireRegion(string region) => region == HomeFactoryRegion ? ClientBootstrapRegionName : region;
     private Task RejectFactoryOpAsync(NetworkStream stream, CsHead head, CsFactoryOp request, string message, CancellationToken ct) =>
         SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { Index = request.Index, OpType = request.OpType,
@@ -18,40 +23,7 @@ public sealed partial class GameServer
     {
         var bootstrap = FactoryBootstrap.Ensure(interest.Inventory, _tables, _levelData, interest.CurrentScene);
         if (bootstrap.Changed) PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
-        var context = new ScFactorySyncContext
-        {
-            Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            CurrentRegion = GetFactoryRegion(interest.CurrentScene) ?? bootstrap.HomeRegion,
-            Quickbars = interest.Inventory.BuildFactoryQuickbars()
-        };
-        foreach (var region in _tables.FactoryRegions.Values.OrderBy(r => r.RegionId, StringComparer.Ordinal))
-        {
-            var nodes = interest.Inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region.RegionId)
-                .OrderBy(n => _tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub ? 0 : 1)
-                .ThenBy(n => n.NodeId).ToList();
-            // Regions with no initialized inventory root must not be advertised to the Alpha client.
-            if (nodes.Count == 0) continue;
-            var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, _tables);
-            var map = _tables.FactoryMapRegions.GetValueOrDefault(region.LevelId)?.List.OrderBy(e => e.Level).FirstOrDefault();
-            context.Regions.Add(new ScdFactorySyncRegion
-            {
-                Name = region.RegionId,
-                Blackboard = BuildFactoryBlackboard(nodes, power),
-                Nodes = nodes.Select(n => FactoryNodeBuilder.Build(n, _tables, power.PoweredNodes.Contains(n.NodeId))).ToList(),
-                Scenes = [new ScdFactorySyncScene
-                {
-                    Name = region.LevelId,
-                    Level = map?.Level ?? 1,
-                    MainMesh = map == null ? (_levelData.GetScene(region.LevelId)?.FactoryRegions
-                        .Where(r => r.RegionId == region.RegionId).SelectMany(r => r.BuildableRange)
-                        .Where(r => r.Level == 1).Select(r => new ScdFactoryRectInt { X = r.X, Y = r.Y, W = r.Width, H = r.Height }).ToList() ?? [])
-                        : [new() { X = map.PosX, Y = map.PosY, W = map.RangeW, H = map.RangeH }],
-                    Connections = interest.Inventory.FactoryConnections.Where(c => c.SceneName == region.LevelId).Select(BuildSyncConnection).ToList(),
-                    Bandwidth = new()
-                }]
-            });
-        }
-        return context;
+        return BuildClientBootstrapContext(interest);
     }
 
     private ScdFactorySyncBlackboard BuildFactoryBlackboard(List<SavedFactoryNode> nodes, FactoryPowerState power) => new()
@@ -72,14 +44,14 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScFactoryModifyRegionComponents, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyRegionComponents
             {
-                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), Name = region,
+                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), Name = ToFactoryWireRegion(region),
                 Components = nodes.SelectMany(n => FactoryNodeBuilder.Build(n, _tables, power.PoweredNodes.Contains(n.NodeId)).Components).ToList()
             }, ct);
         await SendPacketAsync(stream, CmdId.ScFactoryModifyContext, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyContext
             {
-                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), CurrentRegion = region,
-                Regions = [new() { Name = region, Blackboard = BuildFactoryBlackboard(nodes, power) }]
+                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), CurrentRegion = ToFactoryWireRegion(region),
+                Regions = [new() { Name = ToFactoryWireRegion(region), Blackboard = BuildFactoryBlackboard(nodes, power) }]
             }, ct);
         await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId), new ScFlushSync(), ct);
     }

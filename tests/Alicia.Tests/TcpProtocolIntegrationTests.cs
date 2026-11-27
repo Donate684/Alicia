@@ -59,6 +59,8 @@ public sealed class TcpProtocolIntegrationTests : IDisposable
         Assert.Contains(loginFrames, f => f.Head.MsgId == (int)CmdId.ScEnterSceneNotify);
         var factoryFrame = Assert.Single(loginFrames, f => f.Head.MsgId == (int)CmdId.ScFactorySyncContext);
         var factory = Deserialize<ScFactorySyncContext>(factoryFrame.Body);
+        Assert.Equal("test01", factory.CurrentRegion);
+        Assert.Equal(0, factory.Tms);
         Assert.False(string.IsNullOrEmpty(factory.CurrentRegion));
         Assert.Contains(factory.Regions, r => r.Name == factory.CurrentRegion);
         Assert.All(factory.Regions, region =>
@@ -68,7 +70,9 @@ public sealed class TcpProtocolIntegrationTests : IDisposable
             Assert.NotNull(region.Blackboard);
             var inventoryRoot = Assert.Single(region.Nodes, n => n.NodeId == region.Blackboard!.InventoryNodeId);
             Assert.Equal(1, inventoryRoot.NodeType);
-            Assert.Contains(inventoryRoot.Components, c => c.Inventory != null);
+            Assert.Equal(region.Name, inventoryRoot.Transform!.SceneName);
+            Assert.Empty(inventoryRoot.Components);
+            Assert.Empty(inventoryRoot.ComponentPos);
         });
 
         // 2. CsSceneLoadFinish -> expect ScObjectEnterView + ScSyncAttr + ScCharSyncStatus + ScSelfSceneInfo(UpSeqId=2)

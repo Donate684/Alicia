@@ -30,8 +30,10 @@ public static class FactoryNodeBuilder
         switch (definition.Kind)
         {
             case FactoryNodeKind.Hub:
-                Add(10, new ScdFactorySyncComponent { Inventory = new() });
-                Add(19, new ScdFactorySyncComponent { StablePower = new() { InPower = inPower, PowerGenPerSec = definition.PowerGeneration } });
+                // The Alpha inventory root is carried by the region blackboard, not standalone components.
+                // Preserve the baseline Hub wire shape; synthesizing Inventory/StablePower payloads here
+                // does not describe the client's actual component layout.
+                node.Transform.SceneName = tables.GetFactoryRegion(saved.SceneName) ?? saved.SceneName;
                 break;
             case FactoryNodeKind.Collector:
                 Add(13, new ScdFactorySyncComponent { Collector = new() { InPower = inPower, PowerCost = building.PowerConsume } });

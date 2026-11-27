@@ -107,10 +107,11 @@ public sealed class FactoryPowerTests
         Assert.Throws<NotSupportedException>(() => FactoryNodeBuilder.Build(Node(10, "unknown_power_pole"), tables, false));
 
         using var stream = new MemoryStream();
-        Serializer.Serialize(stream, hub);
+        Assert.Empty(hub.Components);
+        Serializer.Serialize(stream, FactoryNodeBuilder.Build(saved, tables, inPower: true));
         stream.Position = 0;
         var restored = Serializer.Deserialize<Alicia.Core.Network.Packets.ScdFactorySyncNode>(stream);
-        Assert.Contains(restored.Components, c => c.StablePower?.PowerGenPerSec == 100);
+        Assert.Contains(restored.Components, c => c.PowerPole?.InPower == true);
     }
 
     [Fact]

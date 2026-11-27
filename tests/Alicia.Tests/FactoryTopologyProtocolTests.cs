@@ -103,7 +103,7 @@ public sealed class FactoryTopologyProtocolTests
                 {
                     Assert.Equal((int)CmdId.ScFactoryModify, frames[^2].Head.MsgId);
                     var context = Read<ScFactoryModifyContext>(Assert.Single(frames, f => f.Head.MsgId == (int)CmdId.ScFactoryModifyContext).Body);
-                    Assert.Equal("region_102", context.CurrentRegion);
+                    Assert.Equal("test01", context.CurrentRegion);
                 }
                 return frames;
             }

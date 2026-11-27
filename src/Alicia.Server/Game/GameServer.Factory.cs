@@ -20,7 +20,8 @@ public partial class GameServer
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsFactoryOp>(ms);
         string? resolvedRegion = GetFactoryRegion(interest.CurrentScene);
-        string regionName = string.IsNullOrEmpty(req.Name) ? resolvedRegion ?? string.Empty : req.Name;
+        string regionName = string.IsNullOrEmpty(req.Name) ? resolvedRegion ?? string.Empty :
+            req.Name == ClientBootstrapRegionName ? HomeFactoryRegion ?? string.Empty : req.Name;
         if (resolvedRegion == null || regionName != resolvedRegion)
         {
             await RejectFactoryOpAsync(stream, head, req, "No matching factory region for the current scene.", ct);
@@ -127,7 +128,7 @@ public partial class GameServer
             new ScFactoryModifyRegionNodes
             {
                 Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-                Name = regionName,
+                Name = ToFactoryWireRegion(regionName),
                 Nodes = [FactoryNodeBuilder.Build(saved, _tables, FactoryPowerGraph.GetGeneration(saved, _tables) > 0)]
             }, ct);
 
@@ -192,7 +193,7 @@ public partial class GameServer
                 new ScFactoryModifyRegionScene
                 {
                     Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-                    Name = regionName,
+                    Name = ToFactoryWireRegion(regionName),
                     SceneName = node.SceneName,
                     Level = 1,
                     RemoveConnections = removedConnIds
@@ -203,7 +204,7 @@ public partial class GameServer
             new ScFactoryModifyRegionNodes
             {
                 Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-                Name = regionName,
+                Name = ToFactoryWireRegion(regionName),
                 RemoveNodes = [nodeId]
             }, ct);
 
@@ -257,7 +258,7 @@ public partial class GameServer
             new ScFactoryModifyRegionScene
             {
                 Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-                Name = regionName,
+                Name = ToFactoryWireRegion(regionName),
                 SceneName = sceneName,
                 Level = 1,
                 Connections = [BuildSyncConnection(saved)]
@@ -299,7 +300,7 @@ public partial class GameServer
             new ScFactoryModifyRegionScene
             {
                 Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-                Name = regionName,
+                Name = ToFactoryWireRegion(regionName),
                 SceneName = sceneName,
                 Level = 1,
                 RemoveConnections = [dc.Index]
