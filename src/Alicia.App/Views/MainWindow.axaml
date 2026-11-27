@@ -5,6 +5,7 @@
         xmlns:material="using:Material.Icons.Avalonia"
         xmlns:controls="using:Alicia.App.Controls"
         xmlns:vm="using:Alicia.App.ViewModels"
+        xmlns:views="using:Alicia.App.Views"
         mc:Ignorable="d" d:DesignWidth="760" d:DesignHeight="470"
         Width="760" Height="470" MinWidth="540" MinHeight="340"
         x:Class="Alicia.App.Views.MainWindow"
@@ -150,6 +151,10 @@
                                 <TextBlock Text="Save Manager" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
+                        <RadioButton Classes="NavTab" IsChecked="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=7}"
+                                     Click="OnNavTabClicked" Tag="7">
+                            <TextBlock Text="Локализация" VerticalAlignment="Center"/>
+                        </RadioButton>
                         </StackPanel>
                     </ScrollViewer>
 
@@ -165,6 +170,9 @@
 
             <!-- ── Right Content Area ── -->
             <Grid Grid.Column="1" Margin="10,8">
+                <Grid IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=7}">
+                    <views:LocalizationView DataContext="{Binding Localization}"/>
+                </Grid>
 
                 <!-- ════ TAB 0: DASHBOARD ════ -->
                 <Grid IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=0}"

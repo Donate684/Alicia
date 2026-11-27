@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Alicia.App.ViewModels"
+             x:Class="Alicia.App.Views.LocalizationView"
+             x:DataType="vm:LocalizationViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="CornerRadius" Value="5"/>
+        </Style>
+        <Style Selector="DataGridCell TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="10,6"/>
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="8">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <TextBlock Text="Локализация" FontSize="18" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="1" Text="{Binding Statistics}" FontSize="10" Opacity="0.65" TextWrapping="Wrap"/>
+            <ProgressBar Grid.Column="1" Grid.RowSpan="2" Width="80" Height="3" IsIndeterminate="True"
+                         IsVisible="{Binding IsBusy}" VerticalAlignment="Center"/>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="1.65*,*,*,*" ColumnSpacing="8">
+            <Border Classes="Card" ToolTip.Tip="Доля уникальных ID с непустым актуальным переводом. Изменившиеся оригиналы требуют проверки.">
+                <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="3">
+                    <TextBlock Text="Завершено" FontSize="10" Opacity="0.7"/>
+                    <TextBlock Grid.Column="1" Text="{Binding CompletionText}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource AccentBlue}"/>
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Value="{Binding CompletionPercentage}" Minimum="0" Maximum="100" Height="4"/>
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding CoverageText}" FontSize="10" Opacity="0.65"/>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Classes="Card">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="Переведено" FontSize="10" Opacity="0.7"/>
+                    <TextBlock Text="{Binding ReadyCount}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreen}"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Classes="Card">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="Осталось" FontSize="10" Opacity="0.7"/>
+                    <TextBlock Text="{Binding PendingCount}" FontSize="19" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Classes="Card" ToolTip.Tip="Перевод сохранён, но исходный текст изменился. Эти ID не входят в число завершённых.">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="На проверку" FontSize="10" Opacity="0.7"/>
+                    <TextBlock Text="{Binding ReviewCount}" FontSize="19" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <StackPanel Grid.Row="2" Spacing="6">
+            <WrapPanel Orientation="Horizontal">
+                <Button Content="Обновить базу" Command="{Binding ScanCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,5,4"/>
+                <Button Content="Экспорт → ASS" Command="{Binding ExportCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,5,4"
+                        ToolTip.Tip="Экспорт разделов в текущем фильтре. Сюжетные реплики и их порядок сохраняются."/>
+                <Button Content="Выбранный раздел → ASS" Command="{Binding ExportSelectedCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,5,4"/>
+                <Button Content="Проверить переводы" Command="{Binding ImportCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,5,4"/>
+                <Button Content="Словарь JSON" Command="{Binding DictionaryCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,0,4"/>
+            </WrapPanel>
+            <Expander Header="Папки и настройки" IsExpanded="False" FontSize="11" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="5" ColumnSpacing="8" Margin="0,4,0,6">
+                    <TextBlock Text="Ресурсы" VerticalAlignment="Center" FontSize="10"/>
+                    <TextBox Grid.Column="1" Text="{Binding GameRoot}" FontSize="11" MinHeight="28"/>
+                    <TextBlock Grid.Row="1" Text="Переводы ASS" VerticalAlignment="Center" FontSize="10"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TranslatedDirectory}" FontSize="11" MinHeight="28"/>
+                    <WrapPanel Grid.Row="2" Grid.ColumnSpan="2">
+                        <CheckBox Content="Автопроверка папки ASS" IsChecked="{Binding AutoImport}" FontSize="11" Margin="0,0,12,0"/>
+                        <Button Content="База" Command="{Binding OpenFolderCommand}" CommandParameter="database" Margin="0,0,5,0"/>
+                        <Button Content="Оригиналы" Command="{Binding OpenFolderCommand}" CommandParameter="originals" Margin="0,0,5,0"/>
+                        <Button Content="Переводы" Command="{Binding OpenFolderCommand}" CommandParameter="translated" Margin="0,0,5,0"/>
+                        <Button Content="Отчёты" Command="{Binding OpenFolderCommand}" CommandParameter="reports"/>
+                    </WrapPanel>
+                </Grid>
+            </Expander>
+            <Grid ColumnDefinitions="180,*,Auto" ColumnSpacing="8">
+                <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" FontSize="11" HorizontalAlignment="Stretch"/>
+                <TextBox Grid.Column="1" Text="{Binding Search}" PlaceholderText="Поиск по тексту, переводу, контексту или ID…" FontSize="11"/>
+                <CheckBox Grid.Column="2" Content="Непереведённое" IsChecked="{Binding PendingOnly}" FontSize="11"/>
+            </Grid>
+        </StackPanel>
+        <Grid Grid.Row="3" ColumnDefinitions="220,5,*" ColumnSpacing="3">
+            <Border Classes="Card" Padding="0" ClipToBounds="True">
+                <Grid RowDefinitions="Auto,*">
+                    <TextBlock Text="РАЗДЕЛЫ" FontSize="9" FontWeight="SemiBold" Opacity="0.6" Margin="10,8"/>
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}" FontSize="11"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LocalizationGroupViewModel">
+                                <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="4" Margin="1,4">
+                                    <TextBlock Text="{Binding Title}" FontSize="11" TextWrapping="Wrap" Grid.ColumnSpan="2"/>
+                                    <TextBlock Grid.Row="1" Text="{Binding Summary}" FontSize="9" Opacity="0.65"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ProgressText}" FontSize="9" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                                    <ProgressBar Grid.Row="2" Grid.ColumnSpan="2" Value="{Binding Percentage}" Maximum="100" Height="3"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+            <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent"/>
+            <Grid Grid.Column="2" RowDefinitions="Auto,2*,5,*" RowSpacing="5">
+                <TextBlock Text="{Binding SelectionStatistics}" FontSize="10" TextWrapping="Wrap" Opacity="0.7"/>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}" IsReadOnly="True"
+                          AutoGenerateColumns="False" GridLinesVisibility="Horizontal" FontSize="11" RowHeight="28"
+                          HeadersVisibility="Column" CanUserReorderColumns="True" CanUserResizeColumns="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding Order}" x:DataType="vm:LocalizationLineViewModel" Width="34"/>
+                        <DataGridTextColumn Header="Оригинал" Binding="{Binding Original}" x:DataType="vm:LocalizationLineViewModel" Width="2*" MinWidth="150"/>
+                        <DataGridTextColumn Header="Перевод" Binding="{Binding Translation}" x:DataType="vm:LocalizationLineViewModel" Width="1.6*" MinWidth="130"/>
+                        <DataGridTextColumn Header="Контекст" Binding="{Binding ContextLabel}" x:DataType="vm:LocalizationLineViewModel" Width="*" MinWidth="100"/>
+                        <DataGridTextColumn Header="ID" Binding="{Binding TargetCount}" x:DataType="vm:LocalizationLineViewModel" Width="38"/>
+                        <DataGridTextColumn Header="Статус" Binding="{Binding Status}" x:DataType="vm:LocalizationLineViewModel" Width="115"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <GridSplitter Grid.Row="2" ResizeDirection="Rows" Background="Transparent"/>
+                <TabControl Grid.Row="3" FontSize="11">
+                    <TabItem Header="Строка и источники" FontSize="11">
+                        <TextBox Text="{Binding LineDetails}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontSize="11"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                    </TabItem>
+                    <TabItem Header="Контекст и граф" FontSize="11">
+                        <TextBox Text="{Binding Context}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontSize="11"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </Grid>
+        <Border Grid.Row="4" BorderBrush="{DynamicResource DividerStrokeColorDefault}" BorderThickness="0,1,0,0" Padding="0,5,0,0">
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="10" MaxHeight="40" Opacity="0.75" ToolTip.Tip="{Binding Status}"/>
+        </Border>
+    </Grid>
+</UserControl>

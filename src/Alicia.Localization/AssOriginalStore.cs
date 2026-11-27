@@ -1,0 +1,143 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace Alicia.Localization;
+
+internal sealed record ActiveAssFile(string File, string Context, string Bundle);
+
+internal sealed partial class AssOriginalStore
+{
+    private readonly LocalizationWorkspace _workspace;
+    private readonly Dictionary<string, ActiveAssFile> _active;
+    private string IndexPath => Path.Combine(_workspace.OriginalsDirectory, "index.json");
+
+    public AssOriginalStore(LocalizationWorkspace workspace)
+    {
+        _workspace = workspace;
+        Directory.CreateDirectory(workspace.OriginalsDirectory);
+        Directory.CreateDirectory(workspace.AssManifestsDirectory);
+        _active = File.Exists(IndexPath) ? CatalogJson.Read<Dictionary<string, ActiveAssFile>>(IndexPath) : new(StringComparer.Ordinal);
+        // Preserve import mappings before removing any old snapshot files.
+        foreach (string file in Directory.EnumerateFiles(workspace.OriginalsDirectory, "manifest.json", SearchOption.AllDirectories))
+        {
+            var manifest = CatalogJson.Read<AssManifest>(file);
+            SaveMapping(manifest);
+        }
+    }
+
+    private void SaveMapping(AssManifest manifest)
+    {
+        if (!Regex.IsMatch(manifest.Bundle, "^[A-Fa-f0-9]{24,32}$", RegexOptions.CultureInvariant))
+            throw new InvalidDataException("Invalid ASS bundle key: " + manifest.Bundle);
+        string path = Path.Combine(_workspace.AssManifestsDirectory, manifest.Bundle + ".json");
+        if (File.Exists(path)) return;
+        // Historical mappings need source rows and target IDs; context remains in the catalog.
+        CatalogJson.WriteAtomic(path, new AssManifest
+        {
+            Version = manifest.Version, Bundle = manifest.Bundle, CreatedAt = manifest.CreatedAt,
+            Lines = manifest.Lines, Files = manifest.Files
+        });
+    }
+
+    public void Write(string relativeFile, string text)
+    {
+        string path = SafePath(relativeFile);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        WriteText(path, text);
+    }
+
+    public void Commit(AssManifest manifest, IEnumerable<string> selectedPartitions, TextCatalog catalog, Dictionary<string, string> contents)
+    {
+        SaveMapping(manifest);
+        foreach (var file in contents) Write(file.Key, file.Value);
+        var selected = selectedPartitions.ToHashSet(StringComparer.Ordinal);
+        var valid = catalog.Groups.Where(g => g.Lines.Count > 0).Select(AssExchange.Partition).ToHashSet(StringComparer.Ordinal);
+        var produced = manifest.Files.Select(f => f.Context).ToHashSet(StringComparer.Ordinal);
+        foreach (var pair in _active.ToList())
+        {
+            if (!valid.Contains(pair.Key) || selected.Contains(pair.Key) && !produced.Contains(pair.Key))
+            {
+                string path = SafePath(pair.Value.File);
+                if (File.Exists(path)) File.Delete(path);
+                _active.Remove(pair.Key);
+            }
+        }
+        foreach (var file in manifest.Files)
+        {
+            if (_active.TryGetValue(file.Context, out var previous) && previous.File != file.File)
+            {
+                string oldPath = SafePath(previous.File);
+                if (File.Exists(oldPath)) File.Delete(oldPath);
+            }
+            _active[file.Context] = new ActiveAssFile(file.File, file.Context, manifest.Bundle);
+        }
+        CatalogJson.WriteAtomic(IndexPath, _active);
+        CatalogJson.WriteAtomic(Path.Combine(_workspace.OriginalsDirectory, "manifest.json"), manifest);
+        RemoveLegacySnapshots();
+        RemoveEmptyDirectories(_workspace.OriginalsDirectory);
+    }
+
+    private void RemoveLegacySnapshots()
+    {
+        foreach (string directory in Directory.EnumerateDirectories(_workspace.OriginalsDirectory))
+        {
+            if (!SnapshotName().IsMatch(Path.GetFileName(directory))) continue;
+            CheckPath(directory);
+            foreach (string file in EnumerateSafeFiles(directory))
+                if (Path.GetExtension(file).Equals(".ass", StringComparison.OrdinalIgnoreCase) ||
+                    Path.GetFileName(file) is "manifest.json" or "README.txt") File.Delete(file);
+        }
+    }
+
+    private IEnumerable<string> EnumerateSafeFiles(string directory)
+    {
+        CheckPath(directory);
+        foreach (string file in Directory.EnumerateFiles(directory)) { CheckPath(file); yield return file; }
+        foreach (string child in Directory.EnumerateDirectories(directory))
+            foreach (string file in EnumerateSafeFiles(child)) yield return file;
+    }
+
+    private void RemoveEmptyDirectories(string directory)
+    {
+        foreach (string child in Directory.EnumerateDirectories(directory).ToList())
+        {
+            CheckPath(child);
+            RemoveEmptyDirectories(child);
+            if (!Directory.EnumerateFileSystemEntries(child).Any()) Directory.Delete(child);
+        }
+    }
+
+    private string SafePath(string relative)
+    {
+        if (Path.IsPathRooted(relative)) throw new InvalidDataException("Absolute ASS path in index.");
+        string path = Path.GetFullPath(Path.Combine(_workspace.OriginalsDirectory, relative));
+        CheckPath(path);
+        return path;
+    }
+
+    private void CheckPath(string path)
+    {
+        string root = Path.GetFullPath(_workspace.OriginalsDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        string full = Path.GetFullPath(path);
+        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("ASS path escapes originals: " + full);
+        for (string? current = full; current != null && current.Length >= root.Length; current = Path.GetDirectoryName(current))
+            if ((File.Exists(current) || Directory.Exists(current)) && File.GetAttributes(current).HasFlag(FileAttributes.ReparsePoint))
+                throw new InvalidDataException("ASS cleanup does not follow links: " + current);
+    }
+
+    internal static void WriteText(string path, string text)
+    {
+        if (File.Exists(path) && File.ReadAllText(path) == text) return;
+        string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temporary, text, new UTF8Encoding(true));
+            File.Move(temporary, path, true);
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+    }
+
+    [GeneratedRegex("^[0-9]{8}-[0-9]{6}-[A-Fa-f0-9]{8}$")]
+    private static partial Regex SnapshotName();
+}

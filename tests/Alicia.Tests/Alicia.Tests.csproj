@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Alicia.Core\Alicia.Core.csproj" />
+    <ProjectReference Include="..\..\src\Alicia.Localization\Alicia.Localization.csproj" />
     <ProjectReference Include="..\..\src\Alicia.Server\Alicia.Server.csproj" />
   </ItemGroup>
   <ItemGroup>
