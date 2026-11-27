@@ -16,15 +16,21 @@ public sealed partial class GameServer
 
     private ScFactorySyncContext BuildFactorySyncContext(SceneInterestManager interest)
     {
+        var bootstrap = FactoryBootstrap.Ensure(interest.Inventory, _tables, _levelData, interest.CurrentScene);
+        if (bootstrap.Changed) PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         var context = new ScFactorySyncContext
         {
             Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            CurrentRegion = GetFactoryRegion(interest.CurrentScene) ?? string.Empty,
+            CurrentRegion = GetFactoryRegion(interest.CurrentScene) ?? bootstrap.HomeRegion,
             Quickbars = interest.Inventory.BuildFactoryQuickbars()
         };
         foreach (var region in _tables.FactoryRegions.Values.OrderBy(r => r.RegionId, StringComparer.Ordinal))
         {
-            var nodes = interest.Inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region.RegionId).ToList();
+            var nodes = interest.Inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region.RegionId)
+                .OrderBy(n => _tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub ? 0 : 1)
+                .ThenBy(n => n.NodeId).ToList();
+            // Regions with no initialized inventory root must not be advertised to the Alpha client.
+            if (nodes.Count == 0) continue;
             var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, _tables);
             var map = _tables.FactoryMapRegions.GetValueOrDefault(region.LevelId)?.List.OrderBy(e => e.Level).FirstOrDefault();
             context.Regions.Add(new ScdFactorySyncRegion

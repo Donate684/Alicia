@@ -168,3 +168,11 @@
 | `tests/Alicia.Tests/FactoryTopologyProtocolTests.cs` | 131 |
 | `tests/Alicia.Tests/WorldProgressionTests.cs` | 147 |
 | `ROADMAP.md` и синхронная корневая копия | 170 |
+
+## Регрессия первого входа на 20%: обязательный корень фабрики
+
+Живой прогон выявил ArgumentOutOfRangeException в RemoteFactoryCoreSystem.SyncFactoryContext, затем NullReferenceException в RemoteFactoryNearBuildingQuery.InitCurScene. Контекст с CurrentRegion="" и пустыми Nodes несовместим с TAlpha даже при входе в пролог без фабрики.
+
+FactoryBootstrap теперь инициализирует обязательный inventory hub из FactoryTable.hubData и выбирает home-region из FactoryMapTable/regionData. Корень сохраняется в inventory.json, позиция привязана к экспортированному origin фабричного региона. При повторном входе он не дублируется, существующие здания сохраняются. Неинициализированные регионы с пустыми Nodes не отправляются; CurrentRegion всегда присутствует в Regions. Точное физическое размещение bootstrap-хаба в открытом мире ещё требует живой проверки.
+
+TCP login regression проверяет непустые Regions/Nodes/Scenes, валидный InventoryNodeId и Inventory-компонент. Отдельный тест проверяет idempotence, reload и инициализацию текущего региона. Итог: 17 passed, 0 failed, оба внешних smoke-теста прошли. Полное решение собрано с 0 warnings/0 errors в отдельный OutDir, поскольку запущенный Alicia.App блокирует собственные exe/dll. Alicia.Server.dll отдельно собрана в штатный bin/Debug/net11.0 для Hot Reload; Core не изменён. Снятие зависания в живом клиенте требует повторного входа после Hot Reload.

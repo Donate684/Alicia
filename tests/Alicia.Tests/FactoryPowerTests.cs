@@ -7,6 +7,27 @@ namespace Alicia.Tests;
 
 public sealed class FactoryPowerTests
 {
+    [Fact]
+    public void FactoryBootstrap_CreatesInventoryRoots_Once_AndPreservesSavedNodes()
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var inventory = new InventoryManager();
+        var first = FactoryBootstrap.Ensure(inventory, tables, levels);
+        Assert.True(first.Changed);
+        Assert.Equal("region_102", first.HomeRegion);
+        var root = Assert.Single(inventory.FactoryNodes);
+        Assert.Equal(FactoryNodeKind.Hub, tables.GetFactoryNodeDefinition(root.TemplateId).Kind);
+        Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels).Changed);
+        Assert.Same(root, Assert.Single(inventory.FactoryNodes));
+        inventory.FactoryNodes.Add(Node(inventory.AllocateFactoryNodeId(), "power_pole_2"));
+        var restored = new InventoryManager();
+        restored.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.False(FactoryBootstrap.Ensure(restored, tables, levels).Changed);
+        Assert.Equal(2, restored.FactoryNodes.Count);
+        Assert.True(FactoryBootstrap.Ensure(restored, tables, levels, "map01_lv002").Changed);
+        Assert.Contains(restored.FactoryNodes, n => n.SceneName == "map01_lv002" && n.NodeType == (int)FactoryNodeKind.Hub);
+    }
+
     private static SavedFactoryNode Node(uint id, string template, string scene = "map01_lv001") =>
         new() { NodeId = id, TemplateId = template, SceneName = scene };
 
