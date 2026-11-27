@@ -132,7 +132,7 @@ public sealed partial class GameServer
         ulong resolvedSceneId = _tables.GetSceneId(targetScene);
         if (resolvedSceneId == 0) resolvedSceneId = interest.CurrentSceneId;
 
-        var (spawnPos, spawnRot, teamOverride) = SceneSpawnResolver.Resolve(targetScene, _tables, _levelData);
+        var (spawnPos, spawnRot, teamOverride) = SceneSpawnResolver.ResolveStoryEntry(targetScene, triggerMissionId, _tables, _levelData);
         int prevOwnedCount = interest.OwnedChars.Count;
         var previousWeaponIds = interest.Inventory.Weapons.Keys.ToHashSet();
         bool teamChanged = teamOverride != null &&

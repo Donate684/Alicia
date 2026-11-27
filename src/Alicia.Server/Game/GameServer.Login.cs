@@ -31,7 +31,7 @@ public sealed partial class GameServer
         var recovery = interest.Missions.ReconcileSceneTransition(interest.CurrentScene, _tables.Missions, null);
         if (recovery.NewlyAcceptedMissions.FirstOrDefault() is { SceneId: { Length: > 0 } nextScene } next)
         {
-            var spawn = SceneSpawnResolver.Resolve(nextScene, _tables, _levelData);
+            var spawn = SceneSpawnResolver.ResolveStoryEntry(nextScene, next.MissionId, _tables, _levelData);
             interest.TransitionToScene(nextScene, _tables.GetSceneId(nextScene), spawn.Position, spawn.Rotation, spawn.Team);
             interest.EnsureCharProfilesAndTeams(_tables);
             Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());

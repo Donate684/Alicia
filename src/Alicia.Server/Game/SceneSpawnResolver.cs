@@ -8,6 +8,27 @@ public sealed record SceneSpawn(Vector Position, Vector Rotation, string[]? Team
 
 public static class SceneSpawnResolver
 {
+    public static SceneSpawn ResolveStoryEntry(string sceneName, string? missionId,
+        TableAssetsLoader tables, LevelDataLoader levels)
+    {
+        var spawn = Resolve(sceneName, tables, levels);
+        var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var mission = missionId == null ? null : tables.Missions.Get(missionId);
+        // The exit event may arrive before the target mission is accepted (e.g. a CheckMapEnter objective).
+        while (mission != null && !string.Equals(mission.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
+        {
+            if (!visited.Add(mission.MissionId)) return spawn;
+            string? next = tables.Missions.GetNextMissionId(mission.MissionId);
+            mission = next == null ? null : tables.Missions.Get(next);
+        }
+        var firstQuest = mission?.Quests.Where(q => !q.Hidden && !q.Optional).OrderBy(q => q.OrderIndex).FirstOrDefault();
+        if (string.IsNullOrEmpty(firstQuest?.EnterMissionAreaId) ||
+            (!string.IsNullOrEmpty(firstQuest.MissionAreaLevelId) &&
+             !string.Equals(firstQuest.MissionAreaLevelId, sceneName, StringComparison.OrdinalIgnoreCase))) return spawn;
+        var entry = levels.GetScene(sceneName)?.FindInteractiveByMissionArea(firstQuest.EnterMissionAreaId);
+        return entry == null ? spawn : spawn with { Position = new(entry.Position.X, entry.Position.Y, entry.Position.Z) };
+    }
+
     public static SceneSpawn Resolve(string sceneName, TableAssetsLoader tables, LevelDataLoader levels)
     {
         if (!tables.SceneDefinitions.TryGetValue(sceneName, out var definition) ||

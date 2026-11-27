@@ -98,6 +98,30 @@ public sealed class WorldProgressionTests
     }
 
     [Fact]
+    public void StoryEntry_UsesNextMissionArea_BeforeMapEnterCompletes_AndActivatesIntroTrigger()
+    {
+        var (tables, levels) = LoadAssets();
+        var entry = SceneSpawnResolver.ResolveStoryEntry("map01_lv001", "mission_mai_e1m1", tables, levels);
+        Assert.Equal(518.77f, entry.Position.X);
+        Assert.Equal(105.95f, entry.Position.Y);
+        Assert.Equal(218.43f, entry.Position.Z);
+        var sameEntry = SceneSpawnResolver.ResolveStoryEntry("map01_lv001", "mission_mai_e1m2", tables, levels);
+        Assert.Equal(entry.Position.X, sameEntry.Position.X);
+        Assert.Equal(469f, SceneSpawnResolver.Resolve("map01_lv001", tables, levels).Position.X);
+        var missions = new MissionManager();
+        missions.AcceptMission("mission_mai_e1m2", tables.Missions, null);
+        var scripts = new LevelScriptManager();
+        var activated = scripts.ActivateEligibleProximateScripts("map01_lv001", entry.Position,
+            levels.GetScene("map01_lv001"), missions.IsQuestProcessing);
+        Assert.Contains(20009, activated);
+        var area = levels.GetScene("map01_lv001")!.FindInteractiveByMissionArea("ma_e1m2_00")!;
+        area.Position = new() { X = 525, Y = 106, Z = 220 };
+        Assert.Equal(525f, SceneSpawnResolver.ResolveStoryEntry("map01_lv001", "mission_mai_e1m1", tables, levels).Position.X);
+        var eastPassage = SceneSpawnResolver.ResolveStoryEntry("map01_dg001", "mission_mai_e1m1", tables, levels);
+        Assert.Equal(756.4719f, eastPassage.Position.X);
+    }
+
+    [Fact]
     public void E0m1_RealCatalogObjectives_ReachE1m1_InOrder_WithoutDirectQuestCompletion()
     {
         var (tables, _) = LoadAssets();

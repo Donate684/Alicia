@@ -172,6 +172,13 @@ public sealed class TcpProtocolIntegrationTests : IDisposable
             transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar));
         Assert.True(transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar) <
             transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScCharBagSetTeam));
+        await (Task)typeof(GameServer).GetMethod("TransitionToSceneForStoryAsync", flags)!
+            .Invoke(_server, [session.Stream, session.Interest, "map01_lv001", "mission_mai_e1m1", CancellationToken.None])!;
+        var enteredWorld = await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
+        var sceneEntry = Deserialize<ScEnterSceneNotify>(Assert.Single(enteredWorld, f => f.Head.MsgId == (int)CmdId.ScEnterSceneNotify).Body);
+        Assert.Equal(518.77f, sceneEntry.Position!.X);
+        Assert.Equal(105.95f, sceneEntry.Position.Y);
+        Assert.Equal(218.43f, sceneEntry.Position.Z);
     }
 
     private static int GetFreeTcpPort()

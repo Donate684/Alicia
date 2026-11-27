@@ -117,8 +117,9 @@ public sealed partial class LevelScriptManager
         if (headers.ValueKind != JsonValueKind.Array) return false;
         foreach (var h in headers.EnumerateArray())
         {
-            if (ShortTypeName(h) == expectedType &&
-                h.TryGetProperty("_ID", out var idProp) && idProp.TryGetInt64(out long idVal) && idVal == 0)
+            // Header IDs are graph-local identifiers, not priorities. An OnScriptStart can follow
+            // an OnScriptActive in the export and therefore have any nonzero ID.
+            if (ShortTypeName(h) == expectedType)
             {
                 matched = h;
                 return true;
