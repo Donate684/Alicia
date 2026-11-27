@@ -1,0 +1,7 @@
+# namespace|class|method name; @enum dumps literal enum values, @methods lists method RVAs
+Beyond.Gameplay|RemoteFactoryCoreSystem|SyncFactoryContext
+Beyond.Gameplay|RemoteFactoryCoreSystem|GetQuickBar
+Beyond.Gameplay|RemoteFactoryCoreSystem|ModifyFactoryQuickbar
+Beyond.GEnums|FCQuickBarType|@enum
+Beyond.GEnums|SystemType|@enum
+Beyond.Gameplay.Core|PlayerDataUtil|IsSystemUnlocked

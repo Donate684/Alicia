@@ -1,0 +1,42 @@
+# Optional TAlpha native diagnostics
+
+This collector queries IL2CPP metadata and saves native code windows from the running client. It is useful when `GameAssembly.dll` is packed on disk. It does not pause the process, set breakpoints, modify gameplay state, or dump the player heap. It is a diagnostics collector rather than a full interactive debugger.
+
+The original collector exposed the Relay Tower failure: `FCQuickBarType.Inner=0`, `Outer=1`, `Max=2`; native `SyncFactoryContext` reads four bars of eight slots per type. The resulting fix is server-only; the working client retains its original loader and Lua.
+
+## Build, enable, restore
+
+From the Alicia repository in PowerShell:
+
+```powershell
+.\tools\Alicia.NativeDiagnostics\Manage-Diagnostics.ps1 -Action Build
+# Close the game before the next command. Alicia may stay open.
+.\tools\Alicia.NativeDiagnostics\Manage-Diagnostics.ps1 -Action Install
+# Launch the game normally; examine Client/AliciaDiagnostics/<capture>/.
+# Close the game before restoring the original loader.
+.\tools\Alicia.NativeDiagnostics\Manage-Diagnostics.ps1 -Action Restore
+```
+
+Build compiles a copy of the existing `Patch Client` project. It leaves the project's real sources and output untouched. Install verifies a per-installation rollback copy under `%APPDATA%/Alicia/native_diagnostics/`; Restore refuses to overwrite a DLL that differs from the recorded original or diagnostic version. The collector is not installed by a server build or Hot Reload.
+
+## Select targets without rebuilding
+
+Edit `Client/AliciaDiagnostics.targets.tsv` while a diagnostic loader is running. The background collector checks once per second and captures each changed request into a new directory. To request the same targets again, change a comment. Remove the request file to leave the collector idle.
+
+Each non-comment line has three fields separated by `|`:
+
+```text
+Beyond.Gameplay|RemoteFactoryCoreSystem|SyncFactoryContext
+Beyond.Gameplay|RemoteFactoryCoreSystem|@methods
+Beyond.GEnums|FCQuickBarType|@enum
+```
+
+An exact method name saves RVAs and up to 8 KiB of code for each matching overload, bounded by the readable memory region. `@methods` lists methods without saving their code. `@enum` reads literal values of a 32-bit enum; use it only with actual enum classes. Targets are searched across the loaded IL2CPP images, so the script is not tied to a specific assembly name.
+
+Each capture contains `targets.tsv`, `symbols.log`, and `<RVA>.bin`. Addresses in the log are RVAs relative to the loaded GameAssembly. A code window may contain neighbouring functions; use the method map to identify boundaries. The collector does not automatically resolve called methods or interpret protobuf layouts.
+
+For offline disassembly, open a saved code window in an x64 disassembler using its filename RVA as the base address. The first collector's source, saved code windows and original DLL backup also remain under the local client diagnostics/backup directories.
+
+## Validation
+
+The original collector was exercised against the real TAlpha client and its output led to the verified quickbar fix. The reusable collector and isolated build script are compiled as a separate development tool. Installing the generalized collector is optional; it is left disabled in the working client.
