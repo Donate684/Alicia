@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Alicia.Localization;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -16,57 +14,27 @@ namespace Alicia.App.ViewModels;
 public partial class LocalizationViewModel : ObservableObject
 {
     private LocalizationWorkspace? _workspace;
-    private readonly DispatcherTimer _watchTimer;
-    private string _translatedFingerprint = "";
     private bool _initialized;
     private List<LocalizationGroupViewModel> _allGroups = [];
     private readonly Dictionary<string, List<LocalizationLineViewModel>> _rows = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _searchIndex = new(StringComparer.Ordinal);
 
-    [ObservableProperty] private string _gameRoot = "";
-    [ObservableProperty] private string _translatedDirectory = "";
-    [ObservableProperty] private string _clientDirectory = "";
-    [ObservableProperty] private string _translationRuntimeStatus = "Перевод ещё не установлен в игру.";
     [ObservableProperty] private string _search = "";
     [ObservableProperty] private string _selectedCategory = "Все категории";
     [ObservableProperty] private LocalizationGroupViewModel? _selectedGroup;
     [ObservableProperty] private LocalizationLineViewModel? _selectedLine;
-    [ObservableProperty] private string _status = "Просканируйте ресурсы, чтобы создать базу переводов.";
+    [ObservableProperty] private string _status = "Загрузка базы переводов…";
     [ObservableProperty] private string _statistics = "Каталог ещё не загружен";
     [ObservableProperty] private string _context = "Выберите разговор, задание, профиль или раздел интерфейса.";
     [ObservableProperty] private string _lineDetails = "";
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private bool _pendingOnly;
-    [ObservableProperty] private bool _autoImport = true;
-    [ObservableProperty] private double _completionPercentage;
     [ObservableProperty] private string _completionText = "0%";
-    [ObservableProperty] private string _readyCount = "0";
-    [ObservableProperty] private string _pendingCount = "0";
-    [ObservableProperty] private string _reviewCount = "0";
     [ObservableProperty] private string _coverageText = "Каталог ещё не загружен";
     [ObservableProperty] private string _selectionStatistics = "Нет выбранного раздела";
     public ObservableCollection<string> Categories { get; } = ["Все категории"];
     public ObservableCollection<LocalizationGroupViewModel> Groups { get; } = [];
     public ObservableCollection<LocalizationLineViewModel> Lines { get; } = [];
-
-    public LocalizationViewModel()
-    {
-        _watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
-        _watchTimer.Tick += async (_, _) =>
-        {
-            if (IsBusy || _workspace?.Catalog == null) return;
-            try
-            {
-                TranslationRuntimeStatus = await Task.Run(() => ClientTranslationInstaller.DescribeStatus(ClientDirectory));
-                if (!AutoImport) return;
-                string fingerprint = await Task.Run(() => Fingerprint(TranslatedDirectory));
-                if (fingerprint == _translatedFingerprint) return;
-                _translatedFingerprint = fingerprint;
-                await ImportAsync();
-            }
-            catch (Exception ex) { Status = "Проверка папки переводов: " + ex.Message; }
-        };
-    }
 
     public async Task InitializeAsync()
     {
@@ -75,123 +43,25 @@ public partial class LocalizationViewModel : ObservableObject
         await WorkAsync(async () =>
         {
             _workspace = await Task.Run(() => new LocalizationWorkspace());
-            if (_workspace.Catalog != null && _workspace.Settings.OriginalsLayoutVersion != AssExchange.ExportLayoutVersion)
+            if (_workspace.Catalog != null && _workspace.Settings.OriginalsLayoutVersion != TxtExchange.LayoutVersion)
                 await Task.Run(() => _workspace.Update(_workspace.Catalog));
-            GameRoot = _workspace.Settings.GameRoot;
-            if (GameRoot.Length == 0)
+            string gameRoot = _workspace.Settings.GameRoot;
+            if (gameRoot.Length == 0)
             {
-                try { GameRoot = CatalogJson.FindRoot(); }
+                try { gameRoot = CatalogJson.FindRoot(); }
                 catch (DirectoryNotFoundException) { }
             }
-            TranslatedDirectory = _workspace.Settings.TranslatedDirectory;
-            ClientDirectory = _workspace.Settings.ClientDirectory.Length > 0 ? _workspace.Settings.ClientDirectory :
-                GameRoot.Length > 0 ? ClientTranslationInstaller.InferClientDirectory(GameRoot) : "";
-            TranslationRuntimeStatus = await Task.Run(() => ClientTranslationInstaller.DescribeStatus(ClientDirectory));
+            if (_workspace.Catalog == null && gameRoot.Length > 0)
+                await Task.Run(() => _workspace.Update(new CatalogScanner().Scan(gameRoot)));
+            if (_workspace.Catalog == null)
+                throw new DirectoryNotFoundException("Не найдена база перевода или ресурсы игры рядом с сервером.");
+            LoadReferenceBook();
             RefreshCatalog();
             if (_workspace.Catalog != null) Status = "Каталог загружен. Выберите раздел или найдите строку по тексту и ID.";
-            _watchTimer.Start();
         });
     }
 
-    [RelayCommand]
-    private async Task ScanAsync() => await WorkAsync(async () =>
-    {
-        var workspace = RequireWorkspace();
-        SaveSettings();
-        string root = GameRoot;
-        Status = "Чтение таблиц, диалогов, заданий и сцен…";
-        var progress = new Progress<string>(message => Status = message);
-        var change = await Task.Run(() => workspace.Update(new CatalogScanner().Scan(root, progress)));
-        RefreshCatalog();
-        Status = change.Summary + (change.OriginalsExport.Length > 0 ? ". Оригинальные ASS обновлены на месте." : ". ASS без изменений.");
-    });
-
-    [RelayCommand]
-    private async Task ExportAsync() => await ExportGroupsAsync(false);
-    [RelayCommand]
-    private async Task ExportSelectedAsync() => await ExportGroupsAsync(true);
-
-    private async Task ExportGroupsAsync(bool selected) => await WorkAsync(async () =>
-    {
-        var workspace = RequireWorkspace();
-        SaveSettings();
-        var groups = selected ? SelectedGroup == null ? [] : new List<TextGroup> { SelectedGroup.Group } : Groups.Select(g => g.Group).ToList();
-        if (groups.Count == 0) { Status = "Нет выбранных разделов для экспорта."; return; }
-        bool pending = PendingOnly;
-        var result = await Task.Run(() => AssExchange.Export(workspace, groups, pending));
-        Status = $"Экспорт: {result.Files} ASS, {result.Lines} строк. {result.Directory}";
-    });
-
-    [RelayCommand]
-    private async Task ImportAsync() => await WorkAsync(async () =>
-    {
-        var workspace = RequireWorkspace();
-        SaveSettings();
-        var report = await Task.Run(() => AssExchange.Import(workspace));
-        RefreshCatalog();
-        Status = report.Summary + (report.Errors.Count + report.Conflicts.Count > 0 ? ". Откройте reports для подробностей." : "");
-    });
-
-    [RelayCommand]
-    private async Task DictionaryAsync() => await WorkAsync(async () =>
-    {
-        var workspace = RequireWorkspace();
-        string file = Path.Combine(workspace.DirectoryPath, "ru_RU.json");
-        await Task.Run(() => CatalogJson.WriteAtomic(file, workspace.BuildReadyDictionary()));
-        Status = "Словарь по ID сохранён: " + file + ". Для установки перевода нажмите «Применить в игре».";
-    });
-
-    [RelayCommand]
-    private async Task ApplyTranslationAsync() => await WorkAsync(async () =>
-    {
-        var workspace = RequireWorkspace();
-        SaveSettings();
-        var report = await Task.Run(() => AssExchange.Import(workspace));
-        RefreshCatalog();
-        if (report.Errors.Count + report.Conflicts.Count > 0)
-        {
-            Status = "Установка остановлена: исправьте ошибки импорта. " + report.Errors.Concat(report.Conflicts).First();
-            return;
-        }
-        var result = await Task.Run(() => new ClientTranslationInstaller().Install(workspace, ClientDirectory));
-        TranslationRuntimeStatus = await Task.Run(() => ClientTranslationInstaller.DescribeStatus(ClientDirectory));
-        Status = result.Summary;
-    });
-
-    [RelayCommand]
-    private async Task DisableTranslationAsync() => await WorkAsync(async () =>
-    {
-        await Task.Run(() => ClientTranslationInstaller.Disable(RequireWorkspace(), ClientDirectory));
-        TranslationRuntimeStatus = "Перевод отключён. Открытые экраны обновятся после повторного открытия или перезапуска игры.";
-        Status = "Перевод отключён в игре. База переводов и ASS сохранены.";
-    });
-
-    [RelayCommand]
-    private void OpenFolder(string? folder)
-    {
-        try
-        {
-            var workspace = RequireWorkspace();
-            string path = folder switch { "translated" => TranslatedDirectory, "originals" => workspace.OriginalsDirectory,
-                "reports" => workspace.ReportsDirectory, _ => workspace.DirectoryPath };
-            Directory.CreateDirectory(path);
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-        }
-        catch (Exception ex) { Status = ex.Message; }
-    }
-
     private LocalizationWorkspace RequireWorkspace() => _workspace ?? throw new InvalidOperationException("База ещё загружается.");
-
-    private void SaveSettings()
-    {
-        var workspace = RequireWorkspace();
-        if (!Path.IsPathFullyQualified(GameRoot)) throw new InvalidDataException("Укажите полный путь к Endfield Alpha.");
-        if (!Path.IsPathFullyQualified(TranslatedDirectory)) throw new InvalidDataException("Укажите полный путь к папке переведённых ASS.");
-        workspace.Settings.GameRoot = GameRoot;
-        workspace.Settings.TranslatedDirectory = TranslatedDirectory;
-        workspace.Settings.ClientDirectory = ClientDirectory;
-        workspace.SaveSettings();
-    }
 
     private async Task WorkAsync(Func<Task> operation)
     {
@@ -208,10 +78,12 @@ public partial class LocalizationViewModel : ObservableObject
         if (catalog == null) return;
         _rows.Clear();
         _allGroups = [];
+        var numbers = ChineseTxtExchange.NumberIndex(_workspace!);
         foreach (var group in catalog.Groups)
         {
-            var rows = CatalogPresentation.Rows(catalog, group).Select((row, index) =>
-                new LocalizationLineViewModel(row, catalog, _workspace!.Translations, index + 1)).ToList();
+            var rows = CatalogPresentation.UniqueRows(catalog, group).Select((row, index) =>
+                new LocalizationLineViewModel(row, catalog, _workspace!.Translations,
+                    numbers.GetValueOrDefault(ChineseTxtExchange.Identity(catalog, row), index + 1))).ToList();
             _rows[group.Id] = rows;
             _allGroups.Add(new LocalizationGroupViewModel(group, rows.Count,
                 TranslationCoverage.Measure(catalog, _workspace!.Translations, rows.SelectMany(row => row.Row.TargetIds))));
@@ -245,7 +117,7 @@ public partial class LocalizationViewModel : ObservableObject
         var found = _allGroups.Where(g => SelectedCategory == "Все категории" || g.Category == SelectedCategory)
             .Where(g => search.Length == 0 || _searchIndex[g.Id].Contains(search, StringComparison.OrdinalIgnoreCase))
             .Where(g => VisibleRows(g).Any())
-            .OrderBy(g => g.Coverage.Ready > 0).ToList();
+            .OrderBy(g => g.Category != "Сюжет" && g.Coverage.Ready > 0).ToList();
         Groups.Clear();
         foreach (var group in found) Groups.Add(group);
         SelectedGroup = Groups.FirstOrDefault(g => g.Id == selectedId) ?? Groups.FirstOrDefault();
@@ -271,6 +143,7 @@ public partial class LocalizationViewModel : ObservableObject
         }
         foreach (var row in VisibleRows(SelectedGroup)) Lines.Add(row);
         SelectionStatistics = $"{SelectedGroup.Title} · показано {Lines.Count:N0} из {SelectedGroup.RowCount:N0} строк · {SelectedGroup.Coverage.Ready:N0}/{SelectedGroup.Coverage.Total:N0} ID · {SelectedGroup.ProgressText}";
+        if (SelectedGroup.Category == "Сюжет") SelectionStatistics += " · читать сверху вниз; # — постоянный ID";
         SelectedLine = Lines.FirstOrDefault(l => l.Occurrence.Id == selectedId) ?? Lines.FirstOrDefault();
     }
 
@@ -279,9 +152,12 @@ public partial class LocalizationViewModel : ObservableObject
         string search = Search.Trim();
         bool groupMatches = search.Length == 0 || (group.Title + " " + group.Group.Key + " " +
             string.Join(" ", group.Group.Context.Select(c => c.Value))).Contains(search, StringComparison.OrdinalIgnoreCase);
+        if (group.Category == "Сюжет")
+            return _rows[group.Id].GroupBy(row => row.Occurrence.SectionKey, StringComparer.Ordinal)
+                .Where(scene => scene.Any(row => (!PendingOnly || row.NeedsTranslation) && (groupMatches || row.Matches(search))))
+                .SelectMany(scene => scene);
         return _rows[group.Id].Where(row => !PendingOnly || row.NeedsTranslation)
-            .Where(row => groupMatches || row.Matches(search))
-            .OrderBy(row => !row.NeedsTranslation);
+            .Where(row => groupMatches || row.Matches(search));
     }
 
     partial void OnSelectedLineChanged(LocalizationLineViewModel? value)
@@ -304,17 +180,9 @@ public partial class LocalizationViewModel : ObservableObject
         var catalog = _workspace?.Catalog;
         if (catalog == null) return;
         var coverage = TranslationCoverage.Measure(catalog, _workspace!.Translations);
-        CompletionPercentage = coverage.Percentage;
         CompletionText = $"{coverage.Percentage:0.0}%";
-        ReadyCount = $"{coverage.Ready:N0}";
-        PendingCount = $"{coverage.Pending:N0}";
-        ReviewCount = $"{coverage.Stale:N0}";
         CoverageText = $"{coverage.Ready:N0} из {coverage.Total:N0} ID";
-        Statistics = $"EN: {catalog.EnglishEntries:N0} · разделов: {catalog.Groups.Count:N0} · замечаний при сканировании: {catalog.Issues.Count:N0}";
+        Statistics = $"CN: {catalog.Entries.Count:N0} · разделов: {catalog.Groups.Count:N0} · замечаний при сканировании: {catalog.Issues.Count:N0}";
     }
 
-    private static string Fingerprint(string folder) => !Directory.Exists(folder) ? "" : string.Join("|",
-        Directory.EnumerateFiles(folder, "*.ass", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
-            .Select(path => { var file = new FileInfo(path); return $"{path}:{file.Length}:{file.LastWriteTimeUtc.Ticks}"; }));
 }
-

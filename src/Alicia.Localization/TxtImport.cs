@@ -8,6 +8,7 @@ public static partial class TxtExchange
 {
     public static ImportReport Import(LocalizationWorkspace workspace)
     {
+        if (workspace.Catalog?.SourceLanguage == "CN") return ChineseTxtExchange.Import(workspace);
         var catalog = workspace.Catalog ?? throw new InvalidOperationException("Каталог ещё не создан.");
         var mapping = LoadMapping(workspace);
         var report = new ImportReport { Format = "TXT" };
@@ -77,7 +78,7 @@ public static partial class TxtExchange
             if (conflicts.Contains(id)) continue;
             if (workspace.Translations.TryGetValue(id, out var old))
             {
-                if (old.Text == record.Text && old.OriginalHash == record.OriginalHash) { report.Unchanged++; continue; }
+                if (old.NotRequiredHash.Length == 0 && old.Text == record.Text && old.OriginalHash == record.OriginalHash) { report.Unchanged++; continue; }
             }
             updates[id] = record;
         }

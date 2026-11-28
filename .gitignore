@@ -13,3 +13,6 @@ TestResults/
 logs/
 saves/
 localization-workspace/
+localization-workspace.migration.lock
+localization-workspace.before-migration-*/
+localization-workspace.migrating-*/

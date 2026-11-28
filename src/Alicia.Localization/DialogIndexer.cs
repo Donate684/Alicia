@@ -139,19 +139,7 @@ internal sealed partial class DialogIndexer(TextCatalog catalog, Dictionary<stri
 
     private static IEnumerable<JsonElement> OrderedNodes(Dictionary<string, JsonElement> nodes, List<DialogEdge> edges)
     {
-        var incoming = edges.Select(e => e.Target).ToHashSet(StringComparer.Ordinal);
-        var outgoing = edges.GroupBy(e => e.Source).ToDictionary(g => g.Key, g => g.Select(e => e.Target).ToList(), StringComparer.Ordinal);
-        var visited = new HashSet<string>(StringComparer.Ordinal);
-        IEnumerable<JsonElement> Visit(string id)
-        {
-            if (!visited.Add(id) || !nodes.TryGetValue(id, out var node)) yield break;
-            yield return node;
-            if (outgoing.TryGetValue(id, out var targets))
-                foreach (string target in targets)
-                    foreach (var child in Visit(target)) yield return child;
-        }
-        foreach (string id in nodes.Keys.Where(k => !incoming.Contains(k)).Concat(nodes.Keys))
-            foreach (var node in Visit(id)) yield return node;
+        foreach (string key in DialogFlowOrder.Order(nodes.Keys, edges)) yield return nodes[key];
     }
 
     private static string NodeKey(JsonElement node) => node.TextValue("$ref") is { Length: > 0 } reference ? reference :

@@ -30,21 +30,22 @@ try
             string root = Option("--root") ?? CatalogJson.FindRoot();
             var catalog = new CatalogScanner().Scan(root, new Progress<string>(Console.WriteLine));
             Console.WriteLine(workspace.Update(catalog).Summary);
-            Console.WriteLine($"Files={catalog.FilesScanned}; EN={catalog.EnglishEntries}; entries={catalog.Entries.Count}; groups={catalog.Groups.Count}; candidates={catalog.CandidateEntries}; issues={catalog.Issues.Count}");
-            Console.WriteLine("Scope: " + catalog.Scope);
+            var indexed = workspace.Catalog!;
+            Console.WriteLine($"Files={indexed.FilesScanned}; CN={indexed.Entries.Count}; groups={indexed.Groups.Count}; issues={indexed.Issues.Count}");
+            Console.WriteLine("Scope: " + indexed.Scope);
             break;
         case "export":
-            if (workspace.Catalog != null && workspace.Settings.OriginalsLayoutVersion != AssExchange.ExportLayoutVersion)
+            if (workspace.Catalog != null && workspace.Settings.OriginalsLayoutVersion != TxtExchange.LayoutVersion)
                 workspace.Update(workspace.Catalog);
             var selected = workspace.Catalog?.Groups.Where(g =>
                 (Option("--category") is not { } category || g.Category == category) &&
                 (Option("--group") is not { } group || g.Key == group)).ToList();
             if (selected == null || selected.Count == 0) throw new InvalidOperationException("Нет разделов для экспорта.");
-            var result = AssExchange.Export(workspace, selected, pendingOnly: args.Contains("--pending", StringComparer.Ordinal));
-            Console.WriteLine($"{result.Files} ASS; {result.Lines} occurrences; {result.Directory}");
+            var result = TxtExchange.Export(workspace, selected, pendingOnly: args.Contains("--pending", StringComparer.Ordinal));
+            Console.WriteLine($"{result.Files} TXT; {result.Lines} occurrences; {result.Directory}");
             break;
         case "import":
-            var report = AssExchange.Import(workspace);
+            var report = TxtExchange.Import(workspace);
             Console.WriteLine(report.Summary);
             foreach (string error in report.Errors.Concat(report.Conflicts)) Console.WriteLine(error);
             if (report.Errors.Count + report.Conflicts.Count > 0) return 2;
@@ -55,7 +56,7 @@ try
             Console.WriteLine(destination);
             break;
         case "install":
-            var imported = AssExchange.Import(workspace);
+            var imported = TxtExchange.Import(workspace);
             if (imported.Errors.Count + imported.Conflicts.Count > 0)
                 throw new InvalidDataException(string.Join(Environment.NewLine, imported.Errors.Concat(imported.Conflicts)));
             string client = Option("--client") ?? (workspace.Settings.ClientDirectory.Length > 0 ? workspace.Settings.ClientDirectory :

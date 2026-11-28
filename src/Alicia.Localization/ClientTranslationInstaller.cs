@@ -11,6 +11,13 @@ public sealed class ClientTranslationSnapshot
     public Dictionary<string, string> ByText { get; set; } = new(StringComparer.Ordinal);
 }
 
+// Chinese originals are language resources, separate from Russian replacements.
+public sealed class ClientChineseSources
+{
+    public int Version { get; set; } = 1;
+    public Dictionary<string, string> ById { get; set; } = new(StringComparer.Ordinal);
+}
+
 public sealed class ClientTranslationRuntimeStatus
 {
     public int ProcessId { get; set; }
@@ -23,7 +30,7 @@ public sealed class ClientTranslationRuntimeStatus
 
 public sealed record ClientTranslationInstallResult(string ClientDirectory, int Entries, bool PatchUpdated, bool GameRunning)
 {
-    public string Summary => $"Применено: {Entries} игровых ID. " + (GameRunning
+    public string Summary => $"Применено: {Entries} записей перевода. " + (GameRunning
         ? "Игра подхватит словарь в течение нескольких секунд. Уже открытые экраны обновятся при повторном открытии."
         : "Перевод включится при следующем запуске игры.");
 }
@@ -32,14 +39,37 @@ public sealed record ClientTranslationInstallResult(string ClientDirectory, int 
 public sealed class ClientTranslationInstaller(Func<string, bool>? gameIsRunning = null)
 {
     public const string SnapshotName = "alicia_ru.json";
+    public const string ChineseSourcesName = "alicia_cn.json";
+    public const string LanguageSettingsName = "alicia_language.json";
     public const string ExecutableName = "Endfield_TAlpha.exe";
     private readonly Func<string, bool> _gameIsRunning = gameIsRunning ?? IsGameRunning;
+
+    public static ClientChineseSources BuildChineseSources(LocalizationWorkspace workspace) => new()
+    {
+        ById = workspace.Catalog?.SourceLanguage == "CN" ? workspace.Catalog.Entries.Values
+            .Where(entry => entry.Kind == "localized" && entry.SourceLanguage == "CN" && entry.Original.Length > 0)
+            .OrderBy(entry => entry.Id, StringComparer.Ordinal)
+            .ToDictionary(entry => entry.Id, entry => entry.Original, StringComparer.Ordinal) : new(StringComparer.Ordinal)
+    };
 
     public static string InferClientDirectory(string gameRoot) => File.Exists(Path.Combine(gameRoot, ExecutableName))
         ? Path.GetFullPath(gameRoot) : Path.GetFullPath(Path.Combine(gameRoot, "Client"));
 
     public static ClientTranslationSnapshot BuildSnapshot(LocalizationWorkspace workspace)
     {
+        if (workspace.Catalog?.SourceLanguage == "CN")
+        {
+            var ready = workspace.BuildReadyDictionary();
+            // No ID overrides: English output with the same game ID must remain untouched.
+            var chinese = new ClientTranslationSnapshot();
+            foreach (var group in workspace.Catalog.Entries.Values.GroupBy(entry => entry.Original, StringComparer.Ordinal))
+            {
+                var values = group.Where(entry => ready.ContainsKey(entry.Id)).Select(entry => ready[entry.Id])
+                    .Distinct(StringComparer.Ordinal).ToList();
+                if (values.Count == 1 && group.Key != values[0]) chinese.ByText[group.Key] = values[0];
+            }
+            return chinese;
+        }
         var snapshot = new ClientTranslationSnapshot { ById = workspace.BuildReadyDictionary() };
         var catalog = workspace.Catalog!;
         // One exact source may have many IDs (including speaker labels outside the
@@ -72,7 +102,8 @@ public sealed class ClientTranslationInstaller(Func<string, bool>? gameIsRunning
     {
         string client = ValidateClient(clientDirectory);
         var snapshot = BuildSnapshot(workspace);
-        if (snapshot.ById.Count == 0) throw new InvalidOperationException("Нет актуальных переводов для установки. Сначала импортируйте ASS.");
+        int entries = workspace.Catalog?.SourceLanguage == "CN" ? snapshot.ByText.Count : snapshot.ById.Count;
+        if (entries == 0) throw new InvalidOperationException("Нет актуальных переводов для установки. Сначала импортируйте TXT.");
         string patch = Path.GetFullPath(patchPath ?? Path.Combine(AppContext.BaseDirectory, "ClientPatch", "ext.dll"));
         if (!File.Exists(patch)) throw new FileNotFoundException("В сборке Alicia отсутствует клиентский патч ClientPatch/ext.dll.", patch);
         if (!File.Exists(Path.Combine(client, "version.dll")))
@@ -85,10 +116,17 @@ public sealed class ClientTranslationInstaller(Func<string, bool>? gameIsRunning
 
         Backup(workspace, client, updatePatch);
         if (updatePatch) CopyAtomic(patch, target);
+        if (workspace.Catalog?.SourceLanguage == "CN")
+        {
+            CatalogJson.WriteAtomic(Path.Combine(client, ChineseSourcesName), BuildChineseSources(workspace));
+            string languageSettings = Path.Combine(client, LanguageSettingsName);
+            if (!File.Exists(languageSettings))
+                CatalogJson.WriteAtomic(languageSettings, new { TextLanguage = "ChineseSimplified" });
+        }
         CatalogJson.WriteAtomic(Path.Combine(client, SnapshotName), snapshot);
         workspace.Settings.ClientDirectory = client;
         workspace.SaveSettings();
-        return new ClientTranslationInstallResult(client, snapshot.ById.Count, updatePatch, running);
+        return new ClientTranslationInstallResult(client, entries, updatePatch, running);
     }
 
     public static void Disable(LocalizationWorkspace workspace, string clientDirectory)
@@ -130,7 +168,7 @@ public sealed class ClientTranslationInstaller(Func<string, bool>? gameIsRunning
     {
         string backup = Path.Combine(workspace.DirectoryPath, "backups", "client-install-" +
             DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff", CultureInfo.InvariantCulture));
-        foreach (string name in includePatch ? new[] { "ext.dll", SnapshotName } : new[] { SnapshotName })
+        foreach (string name in includePatch ? new[] { "ext.dll", SnapshotName, ChineseSourcesName, LanguageSettingsName } : new[] { SnapshotName, ChineseSourcesName, LanguageSettingsName })
         {
             string source = Path.Combine(client, name);
             if (!File.Exists(source)) continue;
@@ -173,6 +211,12 @@ public sealed class ClientTranslationInstaller(Func<string, bool>? gameIsRunning
             if (status.PatchVersion != "alicia-localization-v2")
                 return "Игра использует старый патч перевода. Закройте игру и нажмите «Применить в игре».";
             if (status.Error.Length > 0) return "Игра не смогла обновить словарь: " + status.Error;
+            if (status.Loaded && status.Entries == 0 && File.Exists(snapshotPath))
+            {
+                var snapshot = CatalogJson.Read<ClientTranslationSnapshot>(snapshotPath);
+                if (snapshot.ByText.Count > 0)
+                    return $"Китайский → русский: {snapshot.ByText.Count} точных текстов; подстановок: {status.Hits}.";
+            }
             return !status.Loaded ? "Ожидается загрузка словаря в игре." : status.Entries == 0 ? "Перевод отключён." :
                 $"В игре загружено {status.Entries} ID; подстановок текста: {status.Hits}.";
         }

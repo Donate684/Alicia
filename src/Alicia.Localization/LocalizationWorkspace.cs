@@ -13,6 +13,8 @@ public sealed class WorkspaceSettings
 
 public sealed class TranslationRecord
 {
+    public string NotRequiredHash { get; set; } = "";
+    public bool IsNotRequired(TextEntry entry) => NotRequiredHash == CatalogJson.Hash(entry.Original);
     public string TextId { get; set; } = "";
     public string OriginalHash { get; set; } = "";
     public string Text { get; set; } = "";
@@ -44,13 +46,14 @@ public sealed class LocalizationWorkspace
 
     public LocalizationWorkspace(string? directory = null)
     {
-        DirectoryPath = Path.GetFullPath(directory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Alicia", "localization"));
+        DirectoryPath = Path.GetFullPath(directory ?? LocalizationStorage.DefaultDirectory());
         Directory.CreateDirectory(DirectoryPath);
         Settings = ReadOrDefault<WorkspaceSettings>("settings.json") ?? new WorkspaceSettings();
         Translations = ReadOrDefault<Dictionary<string, TranslationRecord>>("translations.json") ?? new(StringComparer.Ordinal);
         Catalog = ReadOrDefault<TextCatalog>("catalog.json");
         if (Catalog != null) CatalogOrganizer.Organize(Catalog);
-        if (string.IsNullOrWhiteSpace(Settings.TranslatedDirectory)) Settings.TranslatedDirectory = Path.Combine(DirectoryPath, "translated");
+        if (directory == null || string.IsNullOrWhiteSpace(Settings.TranslatedDirectory))
+            Settings.TranslatedDirectory = Path.Combine(DirectoryPath, "translated");
     }
 
     private T? ReadOrDefault<T>(string name)
@@ -67,9 +70,9 @@ public sealed class LocalizationWorkspace
 
     public void SaveSettings() => CatalogJson.WriteAtomic(Path.Combine(DirectoryPath, "settings.json"), Settings);
 
-    public CatalogChange Update(TextCatalog catalog) => Update(catalog, legacyAss: true);
+    public CatalogChange Update(TextCatalog catalog) => Update(ChineseCatalog.Create(catalog), legacyAss: false);
 
-    // Retain both historical exchange APIs; the app and CLI use ASS by default.
+    // Historical exchange APIs remain explicit; the app and CLI use Chinese TXT.
     public CatalogChange UpdateLegacyAss(TextCatalog catalog) => Update(catalog, legacyAss: true);
 
     public CatalogChange UpdateLegacyTxt(TextCatalog catalog) => Update(catalog, legacyAss: false);
@@ -86,13 +89,15 @@ public sealed class LocalizationWorkspace
             foreach (var entry in catalog.Entries.Values)
                 if (previousChinese.GetValueOrDefault(entry.Id) != entry.ChineseOriginal && !change.ContextChanged.Contains(entry.Id))
                     change.ContextChanged.Add(entry.Id);
-        change.StaleTranslations = Translations.Values.Count(t => !catalog.Entries.TryGetValue(t.TextId, out var e) || CatalogJson.Hash(e.Original) != t.OriginalHash);
+        change.StaleTranslations = Translations.Values.Count(t => !catalog.Entries.TryGetValue(t.TextId, out var e) ||
+            (t.NotRequiredHash.Length > 0 ? !t.IsNotRequired(e) : CatalogJson.Hash(e.Original) != t.OriginalHash));
         var affectedIds = change.Added.Concat(change.Changed).Concat(change.ContextChanged).ToHashSet(StringComparer.Ordinal);
         var affectedPartitions = catalog.Groups.Where(g => g.Lines.Any(l => affectedIds.Contains(l.TextId) || l.Aliases.Any(affectedIds.Contains)))
             .Select(AssExchange.Partition).ToHashSet(StringComparer.Ordinal);
         int layoutVersion = legacyAss ? AssExchange.ExportLayoutVersion : TxtExchange.LayoutVersion;
         if (Settings.OriginalsLayoutVersion != layoutVersion || !Directory.Exists(OriginalsDirectory) ||
-            (legacyAss ? !File.Exists(Path.Combine(OriginalsDirectory, "manifest.json")) : !File.Exists(Path.Combine(DirectoryPath, "txt-mapping.json"))))
+            (legacyAss ? !File.Exists(Path.Combine(OriginalsDirectory, "manifest.json")) :
+                !File.Exists(Path.Combine(DirectoryPath, catalog.SourceLanguage == "CN" ? "cn-txt-mapping.json" : "txt-mapping.json"))))
             affectedPartitions.UnionWith(catalog.Groups.Select(AssExchange.Partition));
         var previous = Catalog;
         Catalog = catalog;
@@ -165,7 +170,12 @@ public sealed class LocalizationWorkspace
     }
 
     public string TranslationStatus(TextEntry entry) => !Translations.TryGetValue(entry.Id, out var translation) ? "Не переведено" :
+        translation.IsNotRequired(entry) ? "Не требует перевода" :
+        translation.NotRequiredHash.Length > 0 ? "Оригинал изменился" :
+        string.IsNullOrWhiteSpace(translation.Text) ? "Не переведено" :
         translation.OriginalHash != CatalogJson.Hash(entry.Original) ? "Оригинал изменился" : "Переведено";
+
+    public bool IsComplete(TextEntry entry) => TranslationStatus(entry) is "Переведено" or "Не требует перевода";
 
     public void SaveTranslations(Dictionary<string, TranslationRecord> updates)
     {
@@ -189,7 +199,8 @@ public sealed class LocalizationWorkspace
     {
         if (Catalog == null) throw new InvalidOperationException("Сначала просканируйте ресурсы.");
         return Translations.Values.Where(t => Catalog.Entries.TryGetValue(t.TextId, out var e) &&
-                e.Kind == "localized" && t.OriginalHash == CatalogJson.Hash(e.Original))
+                e.Kind == "localized" && t.NotRequiredHash.Length == 0 && !string.IsNullOrWhiteSpace(t.Text) &&
+                t.OriginalHash == CatalogJson.Hash(e.Original))
             .OrderBy(t => t.TextId, StringComparer.Ordinal).ToDictionary(t => t.TextId, t => t.Text, StringComparer.Ordinal);
     }
 }

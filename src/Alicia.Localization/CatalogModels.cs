@@ -8,6 +8,7 @@ namespace Alicia.Localization;
 
 public sealed class TextCatalog
 {
+    public string SourceLanguage { get; set; } = "EN";
     public int Version { get; set; } = 1;
     public int GroupingVersion { get; set; }
     public string Root { get; set; } = "";

@@ -130,7 +130,7 @@ public static partial class AssExchange
         {
             if (workspace.Translations.TryGetValue(id, out var old))
             {
-                if (old.Text == record.Text && old.OriginalHash == record.OriginalHash) { report.Unchanged++; continue; }
+                if (old.NotRequiredHash.Length == 0 && old.Text == record.Text && old.OriginalHash == record.OriginalHash) { report.Unchanged++; continue; }
                 if (old.SourceFile != record.SourceFile && old.OriginalHash == record.OriginalHash)
                 {
                     report.Conflicts.Add($"{id}: новый перевод отличается от сохранённого ({old.SourceFile}). Сохранённый перевод оставлен.");

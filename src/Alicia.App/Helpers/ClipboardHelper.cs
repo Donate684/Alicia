@@ -7,6 +7,14 @@ namespace Alicia.App.Helpers;
 
 public static class ClipboardHelper
 {
+    public static async Task<string> ReadTextAsync()
+    {
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop &&
+            desktop.MainWindow?.Clipboard != null)
+            return await desktop.MainWindow.Clipboard.TryGetTextAsync() ?? "";
+        return "";
+    }
+
     public static async Task CopyTextAsync(string text)
     {
         if (string.IsNullOrEmpty(text)) return;

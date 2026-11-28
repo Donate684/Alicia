@@ -12,6 +12,7 @@ public sealed class TxtMapping
 
 public sealed class TxtSourceLine
 {
+    public string Identity { get; set; } = "";
     public string Original { get; set; } = "";
     public string Speaker { get; set; } = "";
     public List<string> TargetIds { get; set; } = [];
@@ -20,7 +21,7 @@ public sealed class TxtSourceLine
 /// <summary>Plain text exchange. Numeric identities live in the database, never in editor-specific metadata.</summary>
 public static partial class TxtExchange
 {
-    public const int LayoutVersion = 100;
+    public const int LayoutVersion = 105;
     private static string MappingPath(LocalizationWorkspace workspace) => Path.Combine(workspace.DirectoryPath, "txt-mapping.json");
 
     private static TxtMapping LoadMapping(LocalizationWorkspace workspace)
@@ -33,6 +34,7 @@ public static partial class TxtExchange
 
     public static ExportResult Export(LocalizationWorkspace workspace, IEnumerable<TextGroup>? selection = null, bool pendingOnly = false)
     {
+        if (workspace.Catalog?.SourceLanguage == "CN") return ChineseTxtExchange.Export(workspace, selection, pendingOnly);
         var catalog = workspace.Catalog ?? throw new InvalidOperationException("Каталог ещё не создан.");
         var groups = (selection ?? catalog.Groups).ToList();
         var mapping = LoadMapping(workspace);
@@ -49,7 +51,7 @@ public static partial class TxtExchange
                 NumberStyles.Integer, CultureInfo.InvariantCulture, out int order) ? order : int.MaxValue)
                 .ThenBy(group => group.Title, NaturalOrder.Instance).ToList();
             var rows = CatalogPresentation.Rows(catalog, ordered).Where(row => !pendingOnly ||
-                row.TargetIds.Any(id => workspace.TranslationStatus(catalog.Entries[id]) != "Переведено")).ToList();
+                row.TargetIds.Any(id => !workspace.IsComplete(catalog.Entries[id]))).ToList();
             if (rows.Count == 0) continue;
             var sections = AssSectionHeaders.ForRows(ordered, rows);
             var output = new StringBuilder();

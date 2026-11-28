@@ -130,7 +130,7 @@ public sealed class ClientTranslationInstallerTests : IDisposable
         catalog.Entries["a"] = new TextEntry { Id = "a", Original = "<color=red>Hello {0}</color>", ChineseOriginal = "你好{0}" };
         catalog.Group("Интерфейс", "fixture", "fixture").Add("a", "Text", "fixture");
         var workspace = new LocalizationWorkspace(Path.Combine(_root, "database"));
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         workspace.SaveTranslations(new()
         {
             ["a"] = new TranslationRecord

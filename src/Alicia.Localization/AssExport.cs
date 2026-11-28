@@ -61,7 +61,7 @@ public static partial class AssExchange
                 int.TryParse(g.Context.FirstOrDefault(c => c.Kind == "quest-order")?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int order) ? order : int.MaxValue)
                 .ThenBy(g => g.Title, NaturalOrder.Instance).ToList();
             var rows = CatalogPresentation.Rows(catalog, orderedGroups)
-                .Where(row => !pendingOnly || row.TargetIds.Any(id => workspace.TranslationStatus(catalog.Entries[id]) != "Переведено")).ToList();
+                .Where(row => !pendingOnly || row.TargetIds.Any(id => !workspace.IsComplete(catalog.Entries[id]))).ToList();
             var sections = AssSectionHeaders.ForRows(orderedGroups, rows);
             string previousSection = "";
             foreach (var row in rows)

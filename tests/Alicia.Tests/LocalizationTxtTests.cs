@@ -91,7 +91,7 @@ public sealed class LocalizationTxtTests : IDisposable
     }
 
     [Fact]
-    public void DefaultUpdate_MigratesTxtToAss_WithBackupAndExistingTranslations()
+    public void LegacyAssUpdate_MigratesTxtToAss_WithBackupAndExistingTranslations()
     {
         var workspace = Workspace();
         string original = Original(workspace);
@@ -99,7 +99,7 @@ public sealed class LocalizationTxtTests : IDisposable
         Write(workspace, "unfinished.txt", original.Replace("Next", "Далее", StringComparison.Ordinal));
         Assert.Equal(1, TxtExchange.Import(workspace).Imported);
 
-        workspace.Update(workspace.Catalog!);
+        workspace.UpdateLegacyAss(workspace.Catalog!);
 
         Assert.Equal(AssExchange.ExportLayoutVersion, workspace.Settings.OriginalsLayoutVersion);
         string ass = File.ReadAllText(Assert.Single(Directory.GetFiles(workspace.OriginalsDirectory, "*.ass", SearchOption.AllDirectories)));
@@ -122,7 +122,7 @@ public sealed class LocalizationTxtTests : IDisposable
         Assert.Equal(2, report.Imported);
         Assert.Equal("Далее", workspace.Translations["b"].Text);
         Assert.Equal(workspace.Translations["a"].Text, workspace.Translations["duplicate"].Text);
-        Assert.Empty(workspace.Update(workspace.Catalog!).OriginalsExport);
+        Assert.Empty(workspace.UpdateLegacyAss(workspace.Catalog!).OriginalsExport);
         Assert.Single(Directory.GetDirectories(Path.Combine(_folder, "backups"), "before-ass-*"));
     }
 

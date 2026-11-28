@@ -271,7 +271,7 @@ public sealed class LocalizationOrganizerTests : IDisposable
         // Export the previous layout, simulating a file saved by SONOKO without metadata.
         catalog.GroupingVersion = CatalogOrganizer.Version;
         var workspace = new LocalizationWorkspace(_root);
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         string file = Directory.GetFiles(workspace.OriginalsDirectory, "*.ass", SearchOption.AllDirectories)
             .Single(path => Path.GetFileName(path).StartsWith("Все субтитры", StringComparison.Ordinal));
         Directory.CreateDirectory(workspace.Settings.TranslatedDirectory);
@@ -279,7 +279,7 @@ public sealed class LocalizationOrganizerTests : IDisposable
             .Replace("Movie line", "Переведённая реплика", StringComparison.Ordinal);
         File.WriteAllText(Path.Combine(workspace.Settings.TranslatedDirectory, Path.GetFileName(file)), translated);
         catalog.GroupingVersion = 6;
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         var combined = Assert.Single(catalog.Groups, group => group.Category == "Интерфейс");
         Assert.Equal(2, combined.Lines.Count);
         Assert.Equal(2, combined.Edges.Count);

@@ -117,7 +117,7 @@ public sealed class LocalizationBilingualTests : IDisposable
         string oldBundle = Manifest(workspace).Bundle;
         Tables(new() { ["a"] = "Hello" }, new() { ["a"] = "您好" });
 
-        var change = workspace.Update(workspace.Catalog!);
+        var change = workspace.UpdateLegacyAss(workspace.Catalog!);
 
         Assert.Contains("a", change.ContextChanged);
         Assert.NotEmpty(change.OriginalsExport);
@@ -130,7 +130,7 @@ public sealed class LocalizationBilingualTests : IDisposable
         var historical = AssExchange.Import(workspace);
         Assert.Empty(historical.Errors);
         Assert.Equal(1, historical.Unchanged);
-        Assert.Empty(workspace.Update(workspace.Catalog!).OriginalsExport);
+        Assert.Empty(workspace.UpdateLegacyAss(workspace.Catalog!).OriginalsExport);
     }
 
     [Theory]
@@ -199,7 +199,7 @@ public sealed class LocalizationBilingualTests : IDisposable
         string translated = Path.Combine(workspace.Settings.TranslatedDirectory, Path.GetFileName(original));
         File.WriteAllText(translated, edited);
         Tables(new() { ["a"] = "Hello" }, new() { ["a"] = "您好" });
-        workspace.Update(workspace.Catalog!);
+        workspace.UpdateLegacyAss(workspace.Catalog!);
         Assert.Contains("; Alicia-Bundle: " + oldBundle, File.ReadAllText(translated), StringComparison.Ordinal);
         Assert.NotEqual(oldBundle, Manifest(workspace).Bundle);
         var report = AssExchange.Import(workspace);
@@ -219,7 +219,7 @@ public sealed class LocalizationBilingualTests : IDisposable
             group.Add(id, "Реплика", "fixture/" + id, speaker: "Вася");
         }
         var workspace = new LocalizationWorkspace(Path.Combine(_root, "database"));
-        workspace.Update(catalog);
+        workspace.UpdateLegacyAss(catalog);
         return workspace;
     }
 
