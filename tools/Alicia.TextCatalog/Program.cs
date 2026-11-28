@@ -55,13 +55,23 @@ try
             CatalogJson.WriteAtomic(destination, workspace.BuildReadyDictionary());
             Console.WriteLine(destination);
             break;
+        case "install-en-test":
+            var bridge = EnglishTranslationBridge.Build(workspace);
+            string englishClient = Option("--client") ?? workspace.Settings.ClientDirectory;
+            Console.WriteLine(new ClientTranslationInstaller().Install(workspace, englishClient, Option("--patch"), bridge.Snapshot).Summary);
+            ClientLanguagePreferences.Save(englishClient, ClientLanguageMode.Russian);
+            Console.WriteLine($"EN → RU: {bridge.Snapshot.ById.Count} ID / {bridge.Snapshot.ByText.Count} exact texts; missing EN={bridge.MissingEnglish}; unsafe formatting={bridge.UnsafeFormatting}; ambiguous text groups={bridge.AmbiguousTexts}");
+            break;
         case "install":
             var imported = TxtExchange.Import(workspace);
             if (imported.Errors.Count + imported.Conflicts.Count > 0)
                 throw new InvalidDataException(string.Join(Environment.NewLine, imported.Errors.Concat(imported.Conflicts)));
             string client = Option("--client") ?? (workspace.Settings.ClientDirectory.Length > 0 ? workspace.Settings.ClientDirectory :
                 ClientTranslationInstaller.InferClientDirectory(workspace.Settings.GameRoot));
-            Console.WriteLine(new ClientTranslationInstaller().Install(workspace, client, Option("--patch")).Summary);
+            var runtimeDictionary = workspace.Catalog?.SourceLanguage == "CN" ? EnglishTranslationBridge.Build(workspace).Snapshot : null;
+            Console.WriteLine(new ClientTranslationInstaller().Install(workspace, client, Option("--patch"), runtimeDictionary).Summary);
+            if (!File.Exists(Path.Combine(client, ClientTranslationInstaller.LanguageSettingsName)))
+                ClientLanguagePreferences.Save(client, ClientLanguageMode.Russian);
             break;
         case "disable":
             ClientTranslationInstaller.Disable(workspace, Option("--client") ?? workspace.Settings.ClientDirectory);

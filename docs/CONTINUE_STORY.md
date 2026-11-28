@@ -1,5 +1,95 @@
 # Передача работы: Alicia / Endfield TAlpha
 
+## EN → RU и переключатель ru/en подтверждены, фиксируем в Git — 28 ноября
+
+Пользователь сообщил «всё работает» и запросил commit/push/завершение.
+Текущий runtime status процесса 22044 показывает Mode=en, EngineLanguage=Unchanged,
+SourceOverride=false, TranslationEnabled=false, Hits=0, Error пустой; словарь
+загружен с 7554 ID, оба key/getter hooks активны. Это соответствует проверке
+английского режима без русских подстановок. Пользователь подтвердил работу
+итогового решения; ожидания теста ниже читать как историю.
+
+Проверенный EN-runtime путь теперь используется обычной CLI командой install
+для CN каталога. install-en-test сохранена как совместимый явный тестовый вход,
+выбирающий ru. Обычный install сохраняет существующий выбор ru/en и создаёт ru
+только при отсутствии настроек. Chinese-only workflow редактора неизменен.
+Не возвращать CN runtime snapshot в обычную установку; статический старый
+BuildSnapshot оставлен для совместимости legacy API/tests.
+
+Рабочие словари/исходники, настройки языка, реестр и переводческая база при
+финальной фиксации не меняются. Коммитить только исходники, тесты и документацию.
+Нативная часть зафиксирована в Alicia.Patch:
+0453ac0022df36e7c57b47ca6c0d16530858a409. Финальная проверка: 151 .NET-тест,
+4 Rust-теста прошли, CLI собран без ошибок и предупреждений.
+
+## ТЕСТ: английский клиент, переводчик CN, словарь EN → RU — 28 ноября
+
+Последний запрос пользователя заменяет прежний CN-runtime pipeline: не
+переключать клиент на китайский. Редактор, китайские оригиналы, постоянные
+номера, справочник и пользовательские переводы остаются без изменений.
+EnglishTranslationBridge читает настоящую I18nTextTable_EN.json и связывает
+готовый RU с EN по точному игровому ID. По одинаковому CN допускается прежнее
+однозначное распространение. Токены/разметка EN сравниваются с RU: несовпадение
+пропускается. Конфликтующие и частично покрытые дубли EN используют ById;
+ByText содержит только полностью однозначные точные EN → RU пары.
+
+Экспериментальная установка: Alicia.TextCatalog install-en-test. Обычный install
+пока исторический CN-путь; до подтверждения теста использовать именно новый
+явный install-en-test, без повторного импорта/сброса базы. Его русский словарь
+сейчас имеет 7554 ById и 2816 ByText, missing EN=0, skipped formatting=8,
+ambiguous text groups=117 (они обслуживаются по ID). Трансляторские записи
+при построении и установке не меняются. 151 .NET-тест и 4 Rust-теста прошли.
+
+Из native убраны модули language/source_table и их вызовы. Нет SwitchEnvLang,
+GetEnvLang hooks, CN source override или prototype string replacements.
+mode.rs читает Client/alicia_language.json с Mode=ru/en, включает/выключает
+только русский словарь. Alicia сохраняет этот выбор атомарно; старый
+TranslationEnabled читается для совместимости. Mode en всегда отключает
+подмену, Mode ru включает. Настройка читается при запуске игры.
+
+Выяснена причина оставшегося китайского: настоящий game PlayerPrefs
+HKCU/Software/Hypergryph/Endfield_TAlpha, PLDK_curI18nEnvType_h2487544166,
+DWORD=0 (CN). При закрытой игре значение сохранено и возвращено в 1 (EN).
+Это однократный возврат настроек игры, системная локаль Windows не менялась.
+Скриптом Restore-LocaleTest восстановлен исходный version.dll SHA256
+7B4DECA1566AA25BF61B2D8F7EEC3E6E514E8AEBE242B7EE995E454777A856A9.
+
+Бэкап перед тестом: localization-workspace/backups/before-en-bridge-20261128-102521
+(старые DLL, словари, language config и game-text-language.json с прежним
+значением реестра). Новый ext.dll SHA256 во всех четырёх копиях:
+108578251C20BFADEAD8F52AEA869ED6C2DB1A392BE1A051F9AE7187C19764AD.
+Full build успешен без ошибок/предупреждений, translations.json побайтово
+сохранён. Выбран Mode=ru. Агент игру не запускал; живой тест ещё впереди.
+Старые статусы CN/EnvLang ниже исторические; новый language_status содержит
+Mode, EngineLanguage=Unchanged, SourceOverride=false и новый PID.
+
+## Выбор Русский / English в Alicia — 28 ноября
+
+Над кнопками сервера добавлен ComboBox «Язык игры», GameLanguageViewModel.
+Он читает/атомарно сохраняет Client/alicia_language.json через
+ClientLanguagePreferences, без загрузки каталога и без импорта/установки перевода.
+Выбор сохраняется сразу и применяется при следующем запуске игры. При ошибке
+записи возвращается предыдущий выбор. Старый файл настроек перед изменением
+сохраняется в Client/language-backups/<guid>.json. Словари и база не меняются.
+
+Русский: TextLanguage=ChineseSimplified, TranslationEnabled=true. English:
+TextLanguage=English, TranslationEnabled=false. Native language.rs распознаёт
+EN по имени enum, вызывает SwitchEnvLang на Update и проверяет реальный getter.
+Режим English отключает translate_id/translate_text и prototype UI replacements;
+Chinese source routing разрешён только при явно выбранном русском режиме.
+Настройка загружается один раз на процесс, поэтому после изменения нужен новый
+запуск игры. Status содержит Requested и TranslationEnabled соответственно.
+Default остаётся совместимым старым режимом; отсутствие TranslationEnabled
+означает true, но явный English всегда отключает перевод даже при true в файле.
+
+Пользователь закрыл Alicia. Full build без ошибок/предупреждений, 148 .NET-
+и 8 Rust-тестов прошли. CLI install обновил native patch, hashes Client/release/
+App bundle/CLI bundle совпали:
+4634C7751FAF538E2D991DA02872BC97001A758B641EA4412C07F8432EBFDF9F.
+translations.json, alicia_ru.json, текущая настройка языка и version.dll не
+изменились. Сохранён текущий русский режим. Новый переключатель/English режим
+в самой игре пользователь ещё не проверял. Игру агент не запускал.
+
 ## CN → RU подтверждён в игре — 28 ноября
 
 Пользователь сообщил «работает» и запросил commit/push. Свежие статусы одного

@@ -98,11 +98,12 @@ public sealed class ClientTranslationInstaller(Func<string, bool>? gameIsRunning
         return snapshot;
     }
 
-    public ClientTranslationInstallResult Install(LocalizationWorkspace workspace, string clientDirectory, string? patchPath = null)
+    public ClientTranslationInstallResult Install(LocalizationWorkspace workspace, string clientDirectory, string? patchPath = null,
+        ClientTranslationSnapshot? runtimeSnapshot = null)
     {
         string client = ValidateClient(clientDirectory);
-        var snapshot = BuildSnapshot(workspace);
-        int entries = workspace.Catalog?.SourceLanguage == "CN" ? snapshot.ByText.Count : snapshot.ById.Count;
+        var snapshot = runtimeSnapshot ?? BuildSnapshot(workspace);
+        int entries = runtimeSnapshot != null ? snapshot.ById.Count : workspace.Catalog?.SourceLanguage == "CN" ? snapshot.ByText.Count : snapshot.ById.Count;
         if (entries == 0) throw new InvalidOperationException("Нет актуальных переводов для установки. Сначала импортируйте TXT.");
         string patch = Path.GetFullPath(patchPath ?? Path.Combine(AppContext.BaseDirectory, "ClientPatch", "ext.dll"));
         if (!File.Exists(patch)) throw new FileNotFoundException("В сборке Alicia отсутствует клиентский патч ClientPatch/ext.dll.", patch);
@@ -116,12 +117,12 @@ public sealed class ClientTranslationInstaller(Func<string, bool>? gameIsRunning
 
         Backup(workspace, client, updatePatch);
         if (updatePatch) CopyAtomic(patch, target);
-        if (workspace.Catalog?.SourceLanguage == "CN")
+        if (workspace.Catalog?.SourceLanguage == "CN" && runtimeSnapshot == null)
         {
             CatalogJson.WriteAtomic(Path.Combine(client, ChineseSourcesName), BuildChineseSources(workspace));
             string languageSettings = Path.Combine(client, LanguageSettingsName);
             if (!File.Exists(languageSettings))
-                CatalogJson.WriteAtomic(languageSettings, new { TextLanguage = "ChineseSimplified" });
+                CatalogJson.WriteAtomic(languageSettings, new { TextLanguage = "ChineseSimplified", TranslationEnabled = true });
         }
         CatalogJson.WriteAtomic(Path.Combine(client, SnapshotName), snapshot);
         workspace.Settings.ClientDirectory = client;

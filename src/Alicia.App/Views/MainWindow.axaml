@@ -67,6 +67,11 @@
 
                     <!-- Server Control Buttons -->
                     <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,10">
+                        <TextBlock Text="Язык игры" FontSize="10" Opacity="0.7"/>
+                        <ComboBox ItemsSource="{Binding GameLanguage.Options}" SelectedIndex="{Binding GameLanguage.SelectedIndex}"
+                                  PlaceholderText="Выберите язык" FontSize="11" HorizontalAlignment="Stretch"
+                                  ToolTip.Tip="Русский — наш перевод, English — оригинальный английский текст. Применится при следующем запуске игры."/>
+                        <TextBlock Text="{Binding GameLanguage.Status}" FontSize="9" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,4"/>
                         <Button Classes="SuccessButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Command="{Binding StartServerCommand}" IsVisible="{Binding !IsServerRunning}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
