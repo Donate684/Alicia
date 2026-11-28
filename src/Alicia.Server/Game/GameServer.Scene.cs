@@ -307,6 +307,7 @@ public sealed partial class GameServer
             Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
         foreach (var (eid, props) in initEffects.UpdatedInteractiveProperties)
             interest.UpdateInteractiveProperties(eid, props);
+        SyncCompletedStoryBarriers(sceneName, sceneData, interest);
 
         var revealIds = new List<ulong>(initEffects.ShowEntityIds);
         revealIds.AddRange(CollectMissionRequiredEntityIds(sceneName, sceneData, interest));

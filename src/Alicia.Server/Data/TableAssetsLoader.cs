@@ -264,6 +264,8 @@ public sealed partial class TableAssetsLoader
             var w = JsonSerializer.Deserialize<DoodadTableWrapper>(File.ReadAllText(path), options);
             if (w?.GeneralTable != null)
                 foreach (var (k, v) in w.GeneralTable) Doodads[k] = v;
+            if (w?.TreeTable != null)
+                foreach (var (k, v) in w.TreeTable) Doodads[k] = v;
         }
         catch (Exception ex)
         {
@@ -306,6 +308,11 @@ public sealed partial class TableAssetsLoader
     public List<RewardBundle> ResolveDoodadBundles(string doodadId)
     {
         if (string.IsNullOrWhiteSpace(doodadId)) return [];
+        // Trees use an explicit reward reference; their visual variant number is not a reward suffix.
+        if (Doodads.TryGetValue(doodadId, out var doodad) &&
+            !string.IsNullOrEmpty(doodad.BreakedDropRewardId) &&
+            Rewards.TryGetValue(doodad.BreakedDropRewardId, out var breakReward))
+            return breakReward.ItemBundles;
         string suffix = doodadId.StartsWith("picks_", StringComparison.OrdinalIgnoreCase)
             ? doodadId["picks_".Length..]
             : doodadId;

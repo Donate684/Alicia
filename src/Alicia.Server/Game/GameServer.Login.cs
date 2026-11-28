@@ -27,6 +27,8 @@ public sealed partial class GameServer
         var mailSave = Data.PlayerSaveManager.LoadMail(req.Uid);
         interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
         interest.IsAuthenticated = true;
+        if (interest.Inventory.UnlockOwnedBlueprintFormulas(_tables).Count > 0)
+            Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
 
         // Recover already-earned roster rewards in older saves before the full bag sync.
         if (StoryCharacterRewards.Reconcile(interest, _tables).Count > 0)

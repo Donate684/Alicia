@@ -304,7 +304,15 @@ public sealed partial class GameServer
         var sceneData = _levelData.GetScene(targetScene);
         if (sceneChanged)
         {
-            interest.InitializeScene(sceneData, targetScene, interest.CurrentSceneId, targetPos, targetRot, resetDead: true);
+            ulong targetSceneId = _tables.GetSceneId(targetScene);
+            if (sceneData == null || targetSceneId == 0)
+            {
+                OnLog?.Invoke("WARN", "Teleport", $"Cannot enter unknown scene '{targetScene}'.");
+                return;
+            }
+            // Cross-map travel must run the scene-load handshake. Do not stream target
+            // entities into the old Unity scene or retain its numeric scene ID.
+            interest.TransitionToScene(targetScene, targetSceneId, targetPos, targetRot);
         }
         else
         {
@@ -317,12 +325,22 @@ public sealed partial class GameServer
 
         await SendPacketAsync(stream, CmdId.ScSceneTeleport, head.UpSeqId, new ScSceneTeleport
         {
-            ObjIdList = [1, 2, 3, 4],
+            ObjIdList = [.. Enumerable.Range(1, interest.OwnedChars.Count).Select(i => (ulong)i)],
             SceneName = targetScene,
             Position = targetPos,
             Rotation = targetRot,
             ServerTime = (uint)(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF),
             TeleportReason = req.TeleportReason
         }, ct);
+
+        Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        if (sceneChanged)
+        {
+            await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScEnterSceneNotify
+                {
+                    RoleId = 1, SceneName = targetScene, SceneId = interest.CurrentSceneId, Position = targetPos
+                }, ct);
+        }
     }
 }

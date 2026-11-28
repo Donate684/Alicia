@@ -19,6 +19,7 @@ public sealed partial class GameServer
         SceneInterestManager interest,
         CancellationToken ct)
     {
+        await SyncOwnedBlueprintFormulasAsync(stream, interest, ct);
         var update = interest.Missions.EvaluateItemConditions(interest.Inventory, _tables.Missions, BuildRoleBaseInfo(interest));
         if (!update.HasAnyChange)
             return;
@@ -134,9 +135,11 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsFactoryManuallyWorkAppend>(ms);
         int mult = Math.Max(1, req.Count);
 
-        if (!_tables.ManualCrafts.TryGetValue(req.FormulaId, out var formula))
+        await SyncOwnedBlueprintFormulasAsync(stream, interest, ct);
+        if (!_tables.ManualCrafts.TryGetValue(req.FormulaId, out var formula) ||
+            !interest.Inventory.UnlockedFormulas.Contains(req.FormulaId))
         {
-            OnLog?.Invoke("WARN", "Craft", $"Unknown manual craft formula '{req.FormulaId}'.");
+            OnLog?.Invoke("WARN", "Craft", $"Unavailable manual craft formula '{req.FormulaId}'.");
             await SendPacketAsync(stream, CmdId.ScFactoryModifyManuallyWork, head.UpSeqId,
                 new ScFactoryModifyManuallyWork(), ct);
             return;

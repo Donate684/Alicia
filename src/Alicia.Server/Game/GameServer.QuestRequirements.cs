@@ -107,6 +107,13 @@ public sealed partial class GameServer
             await ApplyScriptEffectsAsync(stream, interest, sceneName, proxActivated, proxEffects, ct);
         }
 
+        foreach (var (entityId, properties) in SyncCompletedStoryBarriers(sceneName, sceneData, interest))
+        {
+            await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScSceneUpdateInteractiveProperty
+                { SceneName = sceneName, Id = entityId, Properties = properties, ClientOperate = false }, ct);
+        }
+
         var talkProps = SyncMissionNpcTalkProperties(sceneName, sceneData, interest);
         if (talkProps.Count > 0)
         {
@@ -119,6 +126,7 @@ public sealed partial class GameServer
             PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
         }
 
+        await SyncOwnedBlueprintFormulasAsync(stream, interest, ct);
         await AcceptRequiredGuideGroupsAsync(stream, interest, ct);
 
         // Also recover a terminal stage saved by an older server, after scene/bag sync.

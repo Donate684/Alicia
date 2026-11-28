@@ -282,10 +282,14 @@ public sealed class DoodadTableWrapper
 {
     [JsonPropertyName("GeneralTable")]
     public Dictionary<string, DoodadDef>? GeneralTable { get; set; }
+
+    [JsonPropertyName("TreeTable")]
+    public Dictionary<string, DoodadDef>? TreeTable { get; set; }
 }
 
 public sealed class DoodadDef
 {
+    [JsonPropertyName("breakedDropRewardId")] public string BreakedDropRewardId { get; set; } = string.Empty;
     [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
     [JsonPropertyName("isBreakable")] public bool IsBreakable { get; set; }
     [JsonPropertyName("isPickable")] public bool IsPickable { get; set; }
@@ -339,6 +343,7 @@ public sealed class FactoryBuildingItemRef
 
 public sealed class ManualCraftFormulaDef
 {
+    [JsonPropertyName("itemId")] public string UnlockItemId { get; set; } = string.Empty;
     [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
     [JsonPropertyName("defaultUnlock")] public bool DefaultUnlock { get; set; }
     [JsonPropertyName("showingType")] public int ShowingType { get; set; }
