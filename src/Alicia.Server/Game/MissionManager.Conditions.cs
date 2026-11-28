@@ -76,10 +76,24 @@ public sealed partial class MissionManager
         return cond.SubConditions.Any(sub => ReferencesInteractive(sub, entityId));
     }
 
-    public MissionUpdateResult EvaluateDialogConditions(string dialogId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>
-        EvaluateMatchingConditions(catalog, roleInfo, cond =>
+    public MissionUpdateResult EvaluateDialogConditions(string dialogId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        // Some original client action graphs end in a dialog without an objective.
+        // Snapshot only quests already processing when this dialog ended; never complete
+        // a later quest accepted by evaluating this same event.
+        var actionQuests = _curQuests.Values.Where(q => q.QuestState == 2)
+            .Where(q => FindQuestDef(q.QuestId, catalog) is { AutoSucceed: true, Objectives.Count: 0 } definition &&
+                string.Equals(definition.CompletionDialogId, dialogId, StringComparison.Ordinal) &&
+                (string.IsNullOrEmpty(roleInfo?.SceneName) || string.IsNullOrEmpty(definition.LevelId) ||
+                 string.Equals(definition.LevelId, roleInfo.SceneName, StringComparison.OrdinalIgnoreCase)))
+            .Select(q => q.QuestId).ToList();
+        var result = EvaluateMatchingConditions(catalog, roleInfo, cond =>
             (cond.Type is "CheckTalkFinish" or "CheckRepeatableTalkFinish") &&
             string.Equals(cond.DialogId, dialogId, StringComparison.Ordinal) ? 1 : null);
+        foreach (string questId in actionQuests)
+            result.AbsorbChild(CompleteZeroObjectiveQuest(questId, catalog, roleInfo));
+        return result;
+    }
 
     public MissionUpdateResult EvaluateGuideConditions(string guideGroupId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>
         EvaluateMatchingConditions(catalog, roleInfo, cond =>

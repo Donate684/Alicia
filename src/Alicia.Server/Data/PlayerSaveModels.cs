@@ -112,6 +112,7 @@ public sealed class SavedFactoryNode
     public string InstKey { get; set; } = string.Empty;
     public ulong InteractiveObjectId { get; set; }
     public string InteractiveTemplateId { get; set; } = string.Empty;
+    public ulong LogicTargetId { get; set; }
     public int GridY { get; set; }
     public int Direction { get; set; }
     public int Width { get; set; } = 1;

@@ -59,12 +59,21 @@
             <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*,5,1.4*" RowSpacing="5">
                 <TextBlock Text="{Binding SelectionStatistics}" FontSize="10" TextWrapping="Wrap" Opacity="0.7"/>
                 <WrapPanel Grid.Row="1" Orientation="Horizontal">
-                    <Button Content="Копировать список" Command="{Binding CopySectionCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,5,0"/>
+                    <Button Content="Копировать список" Command="{Binding CopySectionCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,5,0"
+                            ToolTip.Tip="Копировать только строки из текущего списка, требующие перевода или проверки. Готовые и «Не требует перевода» пропускаются."/>
                     <Button Content="Копировать выделенное" Click="OnCopySelection" IsEnabled="{Binding !IsBusy}" Margin="0,0,5,0"
                             ToolTip.Tip="Выделение строк: Ctrl или Shift. Точные дубли копируются один раз."/>
                     <Button Content="Вставить из буфера" Command="{Binding PasteClipboardCommand}" IsEnabled="{Binding !IsBusy}"/>
+                    <Button Content="Перепроверка" Command="{Binding CopyReviewSectionCommand}" IsEnabled="{Binding !IsBusy}" Margin="5,0,0,0"
+                            ToolTip.Tip="Скопировать китайский оригинал и под ним русский перевод для переведённых строк всего раздела. ПКМ — только выделенные строки.">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Перепроверить выделенное" Click="OnCopyReviewSelection"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
                     <Button Content="Карточки + глоссарий" Command="{Binding CopyReferenceContextCommand}" IsEnabled="{Binding !IsBusy}" Margin="5,0,0,0"
-                            ToolTip.Tip="Скопировать все сохранённые карточки и стайлгид, а также термины из последнего скопированного набора строк. Без скопированного набора — из текущего списка."/>
+                            ToolTip.Tip="Скопировать все сохранённые карточки, весь глоссарий и общие правила целиком, без фильтра по выбранным строкам."/>
                     <Button Content="Не требует перевода" Click="OnMarkNotRequired" IsEnabled="{Binding !IsBusy}" Margin="5,0,0,0"
                             ToolTip.Tip="Для выделенных строк и всех точных дублей: оставить оригинал и засчитать в прогресс. Перевод сохранится для отмены отметки."/>
                     <Button Content="Снять отметку" Click="OnClearNotRequired" IsEnabled="{Binding !IsBusy}" Margin="5,0,0,0"
@@ -87,7 +96,7 @@
                 <TabControl Grid.Row="4" FontSize="11" SelectedIndex="{Binding SelectedDetailsTab}">
                     <TabItem Header="Редактор перевода" FontSize="11">
                         <Grid RowDefinitions="Auto,*,Auto,Auto,*" RowSpacing="5" Margin="0,4,0,0">
-                            <TextBlock Text="Вставьте #номер Перевод или #номер Имя: Перевод для известных говорящих. Пропущенные номера не меняются." FontSize="10" TextWrapping="Wrap"/>
+                            <TextBlock Text="Вставьте #номер Перевод или #номер Имя: Перевод. Имя говорящего можно опустить. Пропущенные номера не меняются." FontSize="10" TextWrapping="Wrap"/>
                             <TextBox Grid.Row="1" Text="{Binding TranslationInput}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="11"
                                      PlaceholderText="#11154 Русский перевод…" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
                             <WrapPanel Grid.Row="2" Orientation="Horizontal">
@@ -100,7 +109,13 @@
                                       HeadersVisibility="Column" GridLinesVisibility="Horizontal" ScrollViewer.VerticalScrollBarVisibility="Auto">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="#" Binding="{Binding Number}" x:DataType="loc:ClipboardTranslationChange" Width="65"/>
-                                    <DataGridTextColumn Header="Изменение" Binding="{Binding Status}" x:DataType="loc:ClipboardTranslationChange" Width="140"/>
+                                    <DataGridTemplateColumn Header="Изменение" Width="210">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="loc:ClipboardTranslationChange">
+                                                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" ToolTip.Tip="{Binding Status}" Margin="4"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                     <DataGridTextColumn Header="Китайский" Binding="{Binding Original}" x:DataType="loc:ClipboardTranslationChange" Width="*"/>
                                     <DataGridTextColumn Header="Было" Binding="{Binding Previous}" x:DataType="loc:ClipboardTranslationChange" Width="*"/>
                                     <DataGridTextColumn Header="Станет" Binding="{Binding Incoming}" x:DataType="loc:ClipboardTranslationChange" Width="*"/>

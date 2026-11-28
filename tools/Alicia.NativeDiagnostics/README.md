@@ -38,6 +38,13 @@ An exact method name saves RVAs and up to 8 KiB of code for each matching overlo
 case-sensitive name fragment, listing matching loaded classes. Method captures
 also report return types. These modes query metadata without changing game state.
 
+For an exact string-literal slot identified in saved native code, use
+`@literal|6E8AFA8|wrapper_property_key` (hexadecimal GameAssembly RVA, diagnostic
+label). This reads a bounded UTF-16 string through the initialized slot; it never
+calls a gameplay method or initializes an unresolved slot. An unresolved result
+may require entering the relevant scene and changing a request comment to retry.
+This mode requires the collector build that includes `read_string_slot`.
+
 Each capture contains `targets.tsv`, `symbols.log`, and `<RVA>.bin`. Addresses in the log are RVAs relative to the loaded GameAssembly. A code window may contain neighbouring functions; use the method map to identify boundaries. The collector does not automatically resolve called methods or interpret protobuf layouts.
 
 For offline disassembly, open a saved code window in an x64 disassembler using its filename RVA as the base address. The first collector's source, saved code windows and original DLL backup also remain under the local client diagnostics/backup directories.

@@ -1,0 +1,290 @@
+{
+  "dlg_crestfallen1": {
+    "SourceBundle": "main/346528b40b.ab",
+    "NpcIds": [
+      "npc_2002_crestfallen_g01_i001"
+    ]
+  },
+  "dlg_e1m10q1": {
+    "SourceBundle": "main/c85fe4be1c.ab",
+    "NpcIds": [
+      "npc_0001_qinjc_g01_i004"
+    ]
+  },
+  "dlg_e1m2_terminal_opendoor": {
+    "SourceBundle": "main/ec8c02193a.ab",
+    "NpcIds": [
+      "npc_0011_terminal_g01_i001"
+    ]
+  },
+  "dlg_e1m2q2": {
+    "SourceBundle": "main/e33cae7479.ab",
+    "NpcIds": [
+      "npc_0010_qinjc_g01_i001"
+    ]
+  },
+  "dlg_e1m2q3": {
+    "SourceBundle": "main/a476cd60d9.ab",
+    "NpcIds": [
+      "npc_0010_qinjc_g01_i001"
+    ]
+  },
+  "dlg_e1m2q4_end": {
+    "SourceBundle": "main/31c572a64f.ab",
+    "NpcIds": [
+      "npc_0010_qinjc_g01_i003"
+    ]
+  },
+  "dlg_e1m2q5": {
+    "SourceBundle": "main/934c3d4ed8.ab",
+    "NpcIds": [
+      "npc_2032_repairman_g01_i001",
+      "npc_2033_repairman_g01_i001"
+    ]
+  },
+  "dlg_e1m2q8": {
+    "SourceBundle": "main/5a72c3f67a.ab",
+    "NpcIds": [
+      "npc_2032_repairman_g01_i001"
+    ]
+  },
+  "dlg_e1m4q10": {
+    "SourceBundle": "main/0ab0effad6.ab",
+    "NpcIds": [
+      "npc_0037_engineer_g01_i001"
+    ]
+  },
+  "dlg_e1m4q13": {
+    "SourceBundle": "main/aa770432d0.ab",
+    "NpcIds": [
+      "npc_0037_engineer_g01_i001"
+    ]
+  },
+  "dlg_e1m4q15": {
+    "SourceBundle": "main/1e8ac8e2ab.ab",
+    "NpcIds": [
+      "npc_0014_wolfgd_g01_i001"
+    ]
+  },
+  "dlg_e1m4q7": {
+    "SourceBundle": "main/ae7b7c3349.ab",
+    "NpcIds": [
+      "npc_0035_bigbro_g01_i001",
+      "npc_0036_littlebro_g01_i001"
+    ]
+  },
+  "dlg_e1m4q9": {
+    "SourceBundle": "main/fcbd29b134.ab",
+    "NpcIds": [
+      "npc_0035_bigbro_g01_i001",
+      "npc_0036_littlebro_g01_i001"
+    ]
+  },
+  "dlg_e1m5q7_2": {
+    "SourceBundle": "main/0e5a8dae0f.ab",
+    "NpcIds": [
+      "npc_0014_wolfgd_g01_i002"
+    ]
+  },
+  "dlg_e1m8q11": {
+    "SourceBundle": "main/c755327801.ab",
+    "NpcIds": [
+      "npc_2001_arknight_g01_i001"
+    ]
+  },
+  "dlg_e2m1q1_new": {
+    "SourceBundle": "main/05d1e762c8.ab",
+    "NpcIds": [
+      "npc_0010_qinjc_g01_i005",
+      "npc_3002_shawna_g01_i001"
+    ]
+  },
+  "dlg_e2m1q2_new": {
+    "SourceBundle": "main/77a87313b9.ab",
+    "NpcIds": [
+      "npc_0010_qinjc_g01_i005",
+      "npc_3002_shawna_g01_i001"
+    ]
+  },
+  "dlg_e2m2q3": {
+    "SourceBundle": "main/6544b16ac8.ab",
+    "NpcIds": [
+      "npc_0010_e2m2_ACollins_02",
+      "npc_2002_e2m2_FCollins_01"
+    ]
+  },
+  "dlg_e2m2q4": {
+    "SourceBundle": "main/7c64538568.ab",
+    "NpcIds": [
+      "npc_2040_e2m2_borrell_g01_i001"
+    ]
+  },
+  "dlg_e2m5q20": {
+    "SourceBundle": "main/341580587a.ab",
+    "NpcIds": [
+      "npc_2025_richard_g01_i001"
+    ]
+  },
+  "dlg_lv001_dn6": {
+    "SourceBundle": "main/3413552e63.ab",
+    "NpcIds": [
+      "npc_3009_male01_g01_i002"
+    ]
+  },
+  "dlg_lv005_Dn8": {
+    "SourceBundle": "main/445f92921e.ab",
+    "NpcIds": [
+      "npc_lv005_YuanshiArea_01"
+    ]
+  },
+  "dlg_sid_e1m4q1": {
+    "SourceBundle": "main/b81e1aca94.ab",
+    "NpcIds": [
+      "npc_0029_zoids_g01_i005"
+    ]
+  },
+  "dlg_sid_e1m4q2": {
+    "SourceBundle": "main/2ed4d8e1d8.ab",
+    "NpcIds": [
+      "npc_0029_zoids_g01_i005"
+    ]
+  },
+  "dlg_sid_e2m2q2": {
+    "SourceBundle": "main/80bd8eb7a0.ab",
+    "NpcIds": [
+      "npc_2013_crazyWang_i001"
+    ]
+  },
+  "dlg_sid_e2m2q3": {
+    "SourceBundle": "main/0721a39954.ab",
+    "NpcIds": [
+      "npc_2013_crazyWang_i002"
+    ]
+  },
+  "dlg_sid_e2m3q2": {
+    "SourceBundle": "main/23a2a8b816.ab",
+    "NpcIds": [
+      "npc_0029_rubbishKing_i001"
+    ]
+  },
+  "dlg_sid_e2m3q4": {
+    "SourceBundle": "main/1ac2539f01.ab",
+    "NpcIds": [
+      "npc_0029_rubbishKing_i001"
+    ]
+  },
+  "dlg_side_e1m1q1": {
+    "SourceBundle": "main/5400a3cbd3.ab",
+    "NpcIds": [
+      "npc_0043_temp_side"
+    ]
+  },
+  "dlg_side_e1m1q2": {
+    "SourceBundle": "main/dfc77a342e.ab",
+    "NpcIds": [
+      "npc_0043_temp_side"
+    ]
+  },
+  "dlg_side_e1m2q1": {
+    "SourceBundle": "main/1f7c3d6671.ab",
+    "NpcIds": [
+      "npc_0043_temp_side003"
+    ]
+  },
+  "dlg_side_e1m2q2": {
+    "SourceBundle": "main/74dbebfd2c.ab",
+    "NpcIds": [
+      "npc_0043_temp_side003"
+    ]
+  },
+  "dlg_side_e1m2q3": {
+    "SourceBundle": "main/fa33de84cb.ab",
+    "NpcIds": [
+      "npc_0043_temp_side003"
+    ]
+  },
+  "dlg_side_e1m2q4": {
+    "SourceBundle": "main/391a284339.ab",
+    "NpcIds": [
+      "npc_0043_temp_side003"
+    ]
+  },
+  "dlg_side_e1m2q5": {
+    "SourceBundle": "main/ffc0275d4b.ab",
+    "NpcIds": [
+      "npc_0043_temp_side002"
+    ]
+  },
+  "dlg_side_e1m2q6": {
+    "SourceBundle": "main/7b492478c7.ab",
+    "NpcIds": [
+      "npc_0043_temp_side003"
+    ]
+  },
+  "dlg_side_e1m2q7": {
+    "SourceBundle": "main/a5423bc5f6.ab",
+    "NpcIds": [
+      "npc_0043_temp_side002"
+    ]
+  },
+  "dlg_side_e1m2q8": {
+    "SourceBundle": "main/6e2ef29f28.ab",
+    "NpcIds": [
+      "npc_0043_temp_side003"
+    ]
+  },
+  "dlg_side_e1m3q1": {
+    "SourceBundle": "main/72756a2535.ab",
+    "NpcIds": [
+      "npc_0043_temp_side"
+    ]
+  },
+  "dlg_side_e1m3q2": {
+    "SourceBundle": "main/be4b229486.ab",
+    "NpcIds": [
+      "npc_0043_temp_side"
+    ]
+  },
+  "dlg_side_e1m3q3": {
+    "SourceBundle": "main/8e21484e27.ab",
+    "NpcIds": [
+      "npc_0043_temp_side"
+    ]
+  },
+  "dlg_side_new_e1m1q1": {
+    "SourceBundle": "main/e3b9f86e89.ab",
+    "NpcIds": [
+      "npc_0043_temp_side"
+    ]
+  },
+  "dlg_side_new_e1m1q2": {
+    "SourceBundle": "main/2daf651409.ab",
+    "NpcIds": [
+      "npc_0043_temp_side"
+    ]
+  },
+  "dlg_side1m1q2": {
+    "SourceBundle": "main/c35f83e497.ab",
+    "NpcIds": [
+      "npc_2036_male01_g01_i001"
+    ]
+  },
+  "dlg_side1m9q0": {
+    "SourceBundle": "main/5132484bbe.ab",
+    "NpcIds": [
+      "npc_2005_Male01_g01_i003"
+    ]
+  },
+  "dlg_side1m9q1": {
+    "SourceBundle": "main/e4daf6e3d3.ab",
+    "NpcIds": [
+      "npc_2005_Male01_g01_i003"
+    ]
+  },
+  "dlg_side1m9q10": {
+    "SourceBundle": "main/d2905c08b0.ab",
+    "NpcIds": [
+      "npc_2005_Male01_g01_i0035"
+    ]
+  }
+}

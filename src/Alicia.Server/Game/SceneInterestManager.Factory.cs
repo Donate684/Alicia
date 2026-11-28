@@ -21,7 +21,11 @@ public sealed partial class SceneInterestManager
             EntityType = 32,
             EntityDataIdKey = node.InteractiveTemplateId,
             Position = new() { X = node.WorldPosition.X, Y = node.WorldPosition.Y, Z = node.WorldPosition.Z },
-            Rotation = new() { X = node.WorldRotation?.X ?? 0, Y = node.WorldRotation?.Y ?? 0, Z = node.WorldRotation?.Z ?? 0 }
+            Rotation = new() { X = node.WorldRotation?.X ?? 0, Y = node.WorldRotation?.Y ?? 0, Z = node.WorldRotation?.Z ?? 0 },
+            // Native FactoryBuildingWrapperComponent.OnInit reads this UInt from the
+            // actor blackboard before OnFactoryInstSetup. InteractiveObject is not enough.
+            Properties = [new() { Key = "factory_inst_id", Value = new() { Type = 17,
+                ValueArray = [new() { ValueBit64 = node.NodeId }] } }]
         };
     }
 
@@ -29,6 +33,7 @@ public sealed partial class SceneInterestManager
     {
         var actor = BuildFactoryInteractive(node);
         if (actor == null || _visible.ContainsKey(actor.LevelLogicId)) return null;
+        MergeDefaultInteractiveProperties(actor);
         _visible[actor.LevelLogicId] = (actor.EntityType, actor.Position);
         return new ScObjectEnterView { SceneName = CurrentScene, SceneId = CurrentSceneId,
             Detail = new() { InteractiveList = [ToSceneInteractive(actor)] } };

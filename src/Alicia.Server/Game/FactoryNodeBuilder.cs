@@ -31,6 +31,11 @@ public static class FactoryNodeBuilder
             node.InteractiveObject = new() { ObjectId = saved.InteractiveObjectId };
         if (!string.IsNullOrEmpty(saved.InstKey))
             node.DynamicProperty = new() { Values = new() { [2] = new() { StringValue = saved.InstKey } } };
+        if (saved.LogicTargetId != 0)
+        {
+            node.DynamicProperty ??= new();
+            node.DynamicProperty.Values[3] = new() { UintValue = saved.LogicTargetId };
+        }
         switch (definition.Kind)
         {
             case FactoryNodeKind.Hub:

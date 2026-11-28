@@ -72,6 +72,22 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
             writeln!(log, "INVALID TARGET {line}")?;
             continue;
         }
+        if parts[0] == "@literal" {
+            // Explicit GameAssembly RVA of an initialized IL2CPP string-literal slot.
+            // Do not invoke initialization or any gameplay method to resolve an empty slot.
+            match usize::from_str_radix(parts[1].trim_start_matches("0x"), 16) {
+                Ok(rva) if rva < 0x20000000 => {
+                    let slot = (module.0 as usize).checked_add(rva).ok_or("Invalid slot RVA")?;
+                    if let Some(value) = read_string_slot(slot) {
+                        writeln!(log, " LITERAL {} RVA={rva:X} {value:?}", parts[2])?;
+                    } else {
+                        writeln!(log, " LITERAL {} RVA={rva:X} unresolved/unreadable", parts[2])?;
+                    }
+                }
+                _ => writeln!(log, "INVALID LITERAL TARGET {line}")?,
+            }
+            continue;
+        }
         let ns = CString::new(parts[0])?;
         let name = CString::new(parts[1])?;
         if parts[2] == "@classes" {
@@ -161,4 +177,28 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
     log.flush()?;
     println!("Alicia native diagnostics saved to {}", output.display());
     Ok(())
+}
+
+unsafe fn readable(address: usize, size: usize) -> bool {
+    let mut region = MEMORY_BASIC_INFORMATION::default();
+    if size == 0 || VirtualQuery(Some(address as *const c_void), &mut region, std::mem::size_of_val(&region)) == 0 ||
+        region.State != MEM_COMMIT || region.Protect.0 & (PAGE_GUARD.0 | PAGE_NOACCESS.0) != 0 {
+        return false;
+    }
+    match (address.checked_add(size), (region.BaseAddress as usize).checked_add(region.RegionSize)) {
+        (Some(end), Some(region_end)) => end <= region_end,
+        _ => false,
+    }
+}
+
+unsafe fn read_string_slot(slot: usize) -> Option<String> {
+    if !readable(slot, std::mem::size_of::<usize>()) { return None; }
+    let address = std::ptr::read_unaligned(slot as *const usize);
+    if address == 0 || address % 8 != 0 || !readable(address, 20) { return None; }
+    let length = std::ptr::read_unaligned((address + 16) as *const i32);
+    if !(0..=1024).contains(&length) { return None; }
+    if length == 0 { return Some(String::new()); }
+    let size = 20 + length as usize * 2;
+    if !readable(address, size) { return None; }
+    String::from_utf16(std::slice::from_raw_parts((address + 20) as *const u16, length as usize)).ok()
 }

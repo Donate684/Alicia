@@ -170,14 +170,19 @@ public static partial class ChineseTxtExchange
     private static string Escape(string text) => text.Replace("\\", "\\\\", StringComparison.Ordinal)
         .Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
 
-    private static string Unescape(string text)
+    private static string Unescape(string text, bool allowMarkdownEscapes = false)
     {
         var result = new StringBuilder();
         for (int i = 0; i < text.Length; i++)
         {
             if (text[i] != '\\') { result.Append(text[i]); continue; }
             if (++i == text.Length) throw new InvalidDataException("Незавершённый обратный слеш.");
-            result.Append(text[i] switch { 'n' => '\n', 'r' => '\r', '\\' => '\\', _ => throw new InvalidDataException("Неизвестная escape-последовательность.") });
+            result.Append(text[i] switch
+            {
+                'n' => '\n', 'r' => '\r', '\\' => '\\',
+                var c when allowMarkdownEscapes && "<>#*_[]()!`-.:/".Contains(c) => c,
+                _ => throw new InvalidDataException($"Неизвестная escape-последовательность: \\{text[i]}.")
+            });
         }
         return result.ToString();
     }

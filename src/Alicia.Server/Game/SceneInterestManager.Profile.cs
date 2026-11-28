@@ -135,46 +135,7 @@ public sealed partial class SceneInterestManager
             string tpl = OwnedChars[i];
             ulong objId = (ulong)(i + 1);
 
-            if (!CharProfiles.TryGetValue(tpl, out var prof))
-            {
-                var stats = tables.GetCharStats(tpl, 1, 0);
-                prof = new SavedCharProfile
-                {
-                    Level = 1,
-                    Exp = 0,
-                    BreakStage = 0,
-                    Hp = stats?.Hp ?? 1500.0,
-                    UltimateSp = 0.0f,
-                    IsDead = false,
-                    OwnTime = now,
-                    NormalSkill = tables.GetNormalSkillId(tpl)
-                };
-                CharProfiles[tpl] = prof;
-            }
-
-            if (string.IsNullOrEmpty(prof.NormalSkill))
-                prof.NormalSkill = tables.GetNormalSkillId(tpl);
-
-            foreach (var bundle in tables.GetCharSkills(tpl))
-            {
-                string? firstId = bundle.Entries.FirstOrDefault()?.SkillId;
-                if (!string.IsNullOrEmpty(firstId) && !prof.SkillLevels.ContainsKey(firstId))
-                    prof.SkillLevels[firstId] = 1;
-            }
-
-            if (Inventory.GetEquippedWeaponId(objId) == 0 && tables.Weapons.Count > 0)
-            {
-                int weaponType = tables.Characters.TryGetValue(tpl, out var cDef) ? cDef.WeaponType : 1;
-                var wDef = tables.GetBestWeaponForChar(weaponType)
-                    ?? (tables.Weapons.TryGetValue("wpn_0002", out var defW) ? defW : tables.Weapons.Values.FirstOrDefault());
-                if (wDef != null)
-                {
-                    var inst = Inventory.AddWeapon(wDef.WeaponId, now);
-                    Inventory.EquipWeapon(objId, inst.InstId);
-                }
-            }
-
-            CharStates[objId] = (prof.Hp, prof.UltimateSp, prof.IsDead);
+            EnsureOwnedCharProfile(tables, tpl, objId, now);
         }
 
         if (Teams.Count == 0)
@@ -203,6 +164,50 @@ public sealed partial class SceneInterestManager
         }
 
         SyncActiveTeamFromTeams();
+    }
+
+    internal void EnsureOwnedCharProfile(TableAssetsLoader tables, string tpl, ulong objId, long now)
+    {
+        if (!CharProfiles.TryGetValue(tpl, out var prof))
+        {
+            var stats = tables.GetCharStats(tpl, 1, 0);
+            prof = new SavedCharProfile
+            {
+                Level = 1,
+                Exp = 0,
+                BreakStage = 0,
+                Hp = stats?.Hp ?? 1500.0,
+                UltimateSp = 0.0f,
+                IsDead = false,
+                OwnTime = now,
+                NormalSkill = tables.GetNormalSkillId(tpl)
+            };
+            CharProfiles[tpl] = prof;
+        }
+
+        if (string.IsNullOrEmpty(prof.NormalSkill))
+            prof.NormalSkill = tables.GetNormalSkillId(tpl);
+
+        foreach (var bundle in tables.GetCharSkills(tpl))
+        {
+            string? firstId = bundle.Entries.FirstOrDefault()?.SkillId;
+            if (!string.IsNullOrEmpty(firstId) && !prof.SkillLevels.ContainsKey(firstId))
+                prof.SkillLevels[firstId] = 1;
+        }
+
+        if (Inventory.GetEquippedWeaponId(objId) == 0 && tables.Weapons.Count > 0)
+        {
+            int weaponType = tables.Characters.TryGetValue(tpl, out var cDef) ? cDef.WeaponType : 1;
+            var wDef = tables.GetBestWeaponForChar(weaponType)
+                ?? (tables.Weapons.TryGetValue("wpn_0002", out var defW) ? defW : tables.Weapons.Values.FirstOrDefault());
+            if (wDef != null)
+            {
+                var inst = Inventory.AddWeapon(wDef.WeaponId, now);
+                Inventory.EquipWeapon(objId, inst.InstId);
+            }
+        }
+
+        CharStates[objId] = (prof.Hp, prof.UltimateSp, prof.IsDead);
     }
 
     public void SyncActiveTeamFromTeams()

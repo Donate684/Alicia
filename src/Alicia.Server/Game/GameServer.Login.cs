@@ -28,6 +28,13 @@ public sealed partial class GameServer
         interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
         interest.IsAuthenticated = true;
 
+        // Recover already-earned roster rewards in older saves before the full bag sync.
+        if (StoryCharacterRewards.Reconcile(interest, _tables).Count > 0)
+        {
+            Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
+            Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
+        }
+
         var recovery = interest.Missions.ReconcileSceneTransition(interest.CurrentScene, _tables.Missions, null);
         if (recovery.NewlyAcceptedMissions.FirstOrDefault() is { SceneId: { Length: > 0 } nextScene } next)
         {
@@ -86,6 +93,8 @@ public sealed partial class GameServer
                 new MoneyInfo { Id = "item_diamond", Amount = interest.Wallet.Diamond }
             ]
         }, ct);
+
+        await SendPacketAsync(stream, CmdId.ScSyncFullDungeonStatus, ++serverSeqId, BuildDungeonStatus(), ct);
 
         // 3. ScItemBagSync (CmdId: 100) + QuickBar (CmdId: 103)
         await SendPacketAsync(stream, CmdId.ScItemBagSync, ++serverSeqId, interest.Inventory.BuildFullBagSync(_tables), ct);

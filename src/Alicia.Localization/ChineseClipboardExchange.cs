@@ -16,6 +16,8 @@ public sealed class ClipboardTranslationReview
 
 public static partial class ChineseTxtExchange
 {
+    private static readonly System.Buffers.SearchValues<char> SentenceCharacters =
+        System.Buffers.SearchValues.Create("<>[]{}\\.!?;,。！？；，…");
     public static string Identity(TextCatalog catalog, CatalogDisplayRow row)
     {
         string speaker = Speaker(row);
@@ -55,7 +57,12 @@ public static partial class ChineseTxtExchange
             return value[prefix.Length..];
         }
         int colon = value.AsSpan().IndexOfAny(':', '：');
-        if (colon < 0) throw new InvalidDataException("нет двоеточия после имени");
+        // Clipboard identity is the persistent number; the speaker label is optional.
+        if (colon < 0) return value;
+        string candidate = value[..colon];
+        // A sentence or markup before a colon is part of a nameless reply, not a speaker label.
+        if (candidate != source.Speaker && (candidate.Length > 64 || candidate.AsSpan().IndexOfAny(SentenceCharacters) >= 0))
+            return value;
         string result = value[(colon + 1)..];
         return result.StartsWith(' ') ? result[1..] : result;
     }
@@ -132,7 +139,7 @@ public static partial class ChineseTxtExchange
                 original = source.Original;
                 // Number is the identity. A model may translate the speaker's display name.
                 string encoded = TranslationPayload(source, match.Groups[2].Value, translatedSpeaker: true);
-                incoming = Unescape(encoded);
+                incoming = Unescape(encoded, allowMarkdownEscapes: true);
                 if (seen.TryGetValue(number, out string? duplicate))
                 {
                     if (duplicate != incoming) { conflictingNumbers.Add(number); throw new InvalidDataException("разные переводы одного номера"); }

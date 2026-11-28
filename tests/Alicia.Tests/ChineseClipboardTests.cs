@@ -165,6 +165,45 @@ public sealed class ChineseClipboardTests : IDisposable
         Assert.Empty(workspace.Translations);
     }
 
+    [Fact]
+    public void KnownSpeaker_CanBeOmitted_WhileNumbersTokensAndDuplicateTargetsStillApply()
+    {
+        var workspace = Workspace();
+        var mapping = CatalogJson.Read<ChineseTxtMapping>(Path.Combine(_root, "cn-txt-mapping.json"));
+        int number = mapping.Lines.First(pair => pair.Value.Original == "你好{0}").Key;
+        var review = ChineseTxtExchange.ApplyClipboard(workspace, $"#{number} Привет {{0}}");
+        Assert.Equal(0, review.Errors);
+        Assert.Equal(2, review.ImportedIds);
+        Assert.Equal("Привет {0}", workspace.Translations["a"].Text);
+        Assert.Equal("Привет {0}", workspace.Translations["b"].Text);
+        review = ChineseTxtExchange.ApplyClipboard(workspace, $"#{number} Привет");
+        Assert.Equal(1, review.Errors);
+        Assert.Equal("Привет {0}", workspace.Translations["a"].Text);
+        review = ChineseTxtExchange.ApplyClipboard(workspace, $"#{number} Перлика: Примечание: привет {{0}}");
+        Assert.Equal(0, review.Errors);
+        Assert.Equal("Примечание: привет {0}", workspace.Translations["a"].Text);
+    }
+
+    [Fact]
+    public void NamelessKnownSpeakerReply_PreservesSentenceColons_AndAcceptsMarkdownEscapedTags()
+    {
+        var workspace = Workspace();
+        var entry = workspace.Catalog!.Entries["goodbye"];
+        entry.Original = "这就是<@qu.key>协议核心</>了。";
+        entry.ChineseOriginal = entry.Original;
+        workspace.Update(workspace.Catalog);
+        TxtExchange.Export(workspace);
+        var mapping = CatalogJson.Read<ChineseTxtMapping>(Path.Combine(_root, "cn-txt-mapping.json"));
+        int number = mapping.Lines.First(pair => pair.Value.Original == entry.Original).Key;
+        string text = "Вот и <@qu.key>Ядро протокола\\</>, сейчас быстро гляну. Хорошая новость: починить можно. Плохая новость: хлопот много.";
+        var review = ChineseTxtExchange.ApplyClipboard(workspace, $"\\#{number} {text}");
+        Assert.Equal(0, review.Errors);
+        Assert.Equal(text.Replace("\\</>", "</>", StringComparison.Ordinal), workspace.Translations["goodbye"].Text);
+        review = ChineseTxtExchange.ApplyClipboard(workspace, $"#{number} Вот и Ядро протокола, хорошая новость: починить можно.");
+        Assert.Equal(1, review.Errors);
+        Assert.Contains("разметка", review.Changes[0].Status, StringComparison.Ordinal);
+    }
+
     private static string Copy(LocalizationWorkspace workspace) => ChineseTxtExchange.CopyRows(workspace,
         CatalogPresentation.UniqueRows(workspace.Catalog!, workspace.Catalog!.Groups[0]));
 

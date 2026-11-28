@@ -95,6 +95,9 @@ public class LvEntityBase
 
     [JsonPropertyName("rotation")]
     public LvVector3 Rotation { get; set; } = new();
+
+    [JsonPropertyName("scale")]
+    public LvVector3 Scale { get; set; } = new() { X = 1, Y = 1, Z = 1 };
 }
 
 public sealed class LvEnemy : LvEntityBase

@@ -73,6 +73,7 @@ public sealed partial class MissionManager
         MissionConfigLoader catalog, string sceneName, GuideConfigLoader? guides = null)
     {
         var areas = new List<string>();
+        areas.AddRange(GetPendingAreaStarts(catalog, sceneName).Select(q => q.EnterMissionAreaId!));
         foreach (var q in _curQuests.Values.Where(x => x.QuestState == 2))
         {
             var qDef = FindQuestDef(q.QuestId, catalog);
@@ -129,6 +130,11 @@ public sealed partial class MissionManager
 
             foreach (var obj in qDef.Objectives)
                 CollectEnemyIds(obj.Condition, sceneName, missionScene, enemies);
+            // Some original stages finish by collecting guarded supplies rather
+            // than counting kills. Their reconstructed encounter is explicit data.
+            if (string.Equals(qDef.LevelId ?? qDef.MissionAreaLevelId ?? missionScene, sceneName,
+                    StringComparison.OrdinalIgnoreCase))
+                enemies.AddRange(qDef.RequiredEnemyIds.Where(id => id > 0));
         }
         return enemies;
     }

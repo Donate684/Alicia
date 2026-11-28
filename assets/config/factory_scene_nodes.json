@@ -8,5 +8,16 @@
     "AnchorId": 20140,
     "Offset": { "x": 0, "y": -2, "z": 0 },
     "Provenance": "Reconstructed position at scene marker 20140 with base 2m below it. FactoryTable.specialPowerPole identifies map01_lv001_power_terminal_1 as Relay Coil (Temporary Power Unit), a supply; power_port_1 is a warehouse receiver and must not supply power. Original int_fac_power_terminal_1 has LinkWireBeginLink. Position still needs live verification."
+  },
+  {
+    "SceneId": "map01_lv001",
+    "TemplateId": "power_port_1",
+    "InstKey": "map01_lv001_power_port_1",
+    "InteractiveObjectId": 950002,
+    "InteractiveTemplateId": "int_fac_power_port_1",
+    "AnchorId": 20138,
+    "Offset": { "x": 0, "y": -3, "z": 0 },
+    "LogicTargetId": 70737,
+    "Provenance": "Warehouse receiver identified by FactoryTable.specialPowerPole. Position reconstructed below quest marker 20138 at floor height near wire 70737; not an original server snapshot. Original int_fac_power_port_1 reads FCPropertyKey.LogicTarget, then ElectricNodeSetConnection. Switch 70693 connects to wire 70737 in lv_data and targets gate 70692."
   }
 ]

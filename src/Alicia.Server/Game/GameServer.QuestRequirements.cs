@@ -18,6 +18,14 @@ public sealed partial class GameServer
         string sceneName, Data.SceneData sceneData, SceneInterestManager interest)
     {
         var revealIds = new List<ulong>();
+        foreach (string dialogId in interest.Missions.GetRequiredDialogIds(_tables.Missions, sceneName))
+        {
+            if (!_tables.DialogSceneActors.TryGetValue(dialogId, out var participants)) continue;
+            foreach (var npc in sceneData.Npcs.Where(n => participants.NpcIds.Contains(n.EntityDataIdKey)))
+                if (!interest.IsEntityDead(npc.LevelLogicId)) revealIds.Add(npc.LevelLogicId);
+        }
+        revealIds.AddRange(interest.Missions.GetRequiredTrackingEntityIds(_tables.Missions, sceneName, sceneData)
+            .Where(id => !interest.IsEntityDead(id)));
         foreach (string areaId in interest.Missions.GetRequiredMissionAreaIds(_tables.Missions, sceneName, _tables.Guides))
         {
             var inter = sceneData.FindInteractiveByMissionArea(areaId);
@@ -54,6 +62,18 @@ public sealed partial class GameServer
                 OnLog?.Invoke("INFO", "Mission", $"Revealed mission entity [{string.Join(',', revealIds)}] for active quest.");
                 PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
             }
+        }
+
+        await ProcessAreaQuestStartsAsync(stream, interest, ct);
+
+        // An event can finish the previous stage and accept another objective on
+        // the same actor. Evaluate its actual persisted value, not only later deltas.
+        var interactive = interest.Missions.EvaluateCurrentInteractiveState(sceneName,
+            interest.GetInteractiveProperties, _tables.Missions, BuildRoleBaseInfo(interest));
+        if (interactive.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(stream, interest, interactive, sendReplyAsNotify: true, ct);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
 
         var reqScripts = interest.Missions.GetRequiredActiveScriptIds(_tables.Missions, sceneName);
@@ -100,6 +120,14 @@ public sealed partial class GameServer
         }
 
         await AcceptRequiredGuideGroupsAsync(stream, interest, ct);
+
+        // Also recover a terminal stage saved by an older server, after scene/bag sync.
+        var terminal = interest.Missions.ReconcileTerminalQuests(_tables.Missions, BuildRoleBaseInfo(interest));
+        if (terminal.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(stream, interest, terminal, sendReplyAsNotify: true, ct);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
     }
 
     private static readonly (string Scene, int ScriptId, string PropertyKey, string RequiredCompletedQuest)[] NpcTalkPropertyRules =
@@ -108,6 +136,17 @@ public sealed partial class GameServer
         ("map01_lv001", 20006, "cantTalk", "mission_mai_e1m2_q#45"),
         ("map01_lv001", 20007, "canworktalk", "mission_mai_e1m2_q#705")
     ];
+
+    private async Task ProcessAreaQuestStartsAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    {
+        var update = interest.Missions.EvaluateAreaQuestStarts(interest.CurrentScene, interest.Position,
+            _levelData.GetScene(interest.CurrentScene), _tables.Missions, BuildRoleBaseInfo(interest));
+        update.AbsorbChild(interest.Missions.EvaluateCurrentMissionAreas(interest.CurrentScene, interest.Position,
+            _levelData.GetScene(interest.CurrentScene), _tables.Missions, BuildRoleBaseInfo(interest)));
+        if (!update.HasAnyChange) return;
+        await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
+        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+    }
 
     private Dictionary<int, Dictionary<string, DynamicParameter>> SyncMissionNpcTalkProperties(
         string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)

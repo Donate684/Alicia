@@ -27,4 +27,11 @@ public partial class LocalizationView : UserControl
         if (DataContext is LocalizationViewModel model)
             await model.SetNotRequiredAsync(TranslationRowsGrid.SelectedItems.OfType<LocalizationLineViewModel>().ToList(), false);
     }
+
+    private async void OnCopyReviewSelection(object? sender, RoutedEventArgs args)
+    {
+        if (DataContext is LocalizationViewModel model)
+            await model.CopyReviewSelectionAsync(TranslationRowsGrid.SelectedItems.OfType<LocalizationLineViewModel>()
+                .OrderBy(line => model.Lines.IndexOf(line)).ToList());
+    }
 }

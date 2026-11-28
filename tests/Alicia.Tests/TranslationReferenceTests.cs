@@ -9,6 +9,24 @@ public sealed class TranslationReferenceTests : IDisposable
     private TranslationReferenceLibrary Library => new(_root);
 
     [Fact]
+    public void FullContext_IncludesAllTermsAliasesNotesCardsAndRules_WithoutSourceFiltering()
+    {
+        var book = new TranslationReferenceBook
+        {
+            Styleguide = "Сохранённые правила",
+            Cards = [new("Первый", "Полный текст первой карточки"), new("Другой", "Полный текст другой карточки")],
+            Terms = [new("源石", ["源石矿"], "Ориджиний"), new("工厂", [], "Фабрика")]
+        };
+        var context = TranslationReferenceLibrary.BuildFullContext(book);
+        Assert.Equal(book.Cards.Count, context.Cards);
+        Assert.Equal(book.Terms.Count, context.MatchedTerms);
+        Assert.Equal(context.TotalTerms, context.MatchedTerms);
+        Assert.Contains(book.Styleguide, context.Text, StringComparison.Ordinal);
+        foreach (var card in book.Cards) Assert.Contains(card.Body, context.Text, StringComparison.Ordinal);
+        foreach (var term in book.Terms) Assert.Contains(term.Canonical, context.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Context_AlwaysIncludesEveryCardAndRules_ButOnlyTermsPresentInTheSource()
     {
         var book = new TranslationReferenceBook

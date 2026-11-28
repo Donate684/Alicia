@@ -13,6 +13,51 @@ namespace Alicia.Tests;
 public sealed partial class TcpProtocolIntegrationTests
 {
     [Fact]
+    public async Task WarehouseFinalDialog_CompletesOnlyItsActiveQuest_AndAcceptsNextMission()
+    {
+        int port = GetFreeTcpPort();
+        _server.Start(port);
+        _client = new TcpClient();
+        await _client.ConnectAsync(IPAddress.Loopback, port);
+        _stream = _client.GetStream();
+        await SendFrameAsync(_stream, CmdId.CsLogin, 1,
+            new CsLogin { Uid = _testUid, Token = "test_token", ClientVersion = "0.1.4" });
+        await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
+            typeof(GameServer).GetField("_sessions", flags)!.GetValue(_server)!;
+        var interest = Assert.Single(sessions.Values).Interest;
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", flags)!.GetValue(_server)!;
+        interest.TransitionToScene("map01_lv001", 21, new Vector(544, 106, 286), new Vector());
+        interest.Missions.LoadFromSave(new MissionsSaveState
+        {
+            TrackMissionId = "mission_mai_e1m2",
+            Missions = [new() { MissionId = "mission_mai_e1m2", MissionState = 2 }],
+            Quests = [new() { QuestId = "mission_mai_e1m2_q#140", QuestState = 2 }]
+        }, tables.Missions);
+        await SendFrameAsync(_stream, CmdId.CsFinishDialog, 2, new CsFinishDialog { DialogId = "dlg_e1m2q7" });
+        await SendFrameAsync(_stream, CmdId.CsPing, 3, new CsPing());
+        var unrelated = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#140"));
+        Assert.DoesNotContain(unrelated, f => f.Head.MsgId == (int)CmdId.ScMissionStateUpdate);
+
+        await SendFrameAsync(_stream, CmdId.CsFinishDialog, 4, new CsFinishDialog
+            { DialogId = "dlg_e1m2q11", TrunkIdList = ["dlg_e1m2q11_004"] });
+        await SendFrameAsync(_stream, CmdId.CsPing, 5, new CsPing());
+        var finished = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        Assert.Equal(4UL, Assert.Single(finished, f => f.Head.MsgId == (int)CmdId.ScFinishDialog).Head.UpSeqId);
+        Assert.Contains(finished.Where(f => f.Head.MsgId == (int)CmdId.ScQuestStateUpdate)
+            .Select(f => Deserialize<ScQuestStateUpdate>(f.Body)),
+            q => q.QuestId == "mission_mai_e1m2_q#140" && q.QuestState == 3);
+        var updates = finished.Where(f => f.Head.MsgId == (int)CmdId.ScMissionStateUpdate)
+            .Select(f => Deserialize<ScMissionStateUpdate>(f.Body)).ToList();
+        Assert.Contains(updates, m => m.MissionId == "mission_mai_e1m2" && m.MissionState == 3);
+        Assert.Contains(updates, m => m.MissionId == "mission_mai_e1m3" && m.MissionState == 2);
+        Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m3_q#default"));
+        Assert.False(interest.Missions.EvaluateDialogConditions("dlg_e1m2q11", tables.Missions, null).HasAnyChange);
+    }
+
+    [Fact]
     public void ActiveRepairScript_ReceivesGuideEvent_WithoutReplayingActivation()
     {
         var (_, levels) = WorldProgressionTests.LoadAssets();
@@ -142,9 +187,12 @@ public sealed partial class TcpProtocolIntegrationTests
             f => f.Head.MsgId == (int)CmdId.ScFactoryModifyRegionNodes).Body).Nodes);
         var actorId = relayNode.InteractiveObject!.ObjectId;
         Assert.NotEqual(0UL, actorId);
-        Assert.Contains(placement.Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
+        var relayActor = Assert.Single(placement.Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
             .SelectMany(f => Deserialize<ScObjectEnterView>(f.Body).Detail!.InteractiveList),
             entity => entity.CommonInfo?.Id == actorId && entity.CommonInfo.TemplateId == "int_fac_powerpole_large");
+        var factoryId = relayActor.Properties["factory_inst_id"];
+        Assert.Equal(17, factoryId.RealType);
+        Assert.Equal((long)relayNode.NodeId, Assert.Single(factoryId.ValueIntList));
         Assert.True(session.Interest.Missions.IsQuestProcessing("mission_mai_e1m2_q#111"));
 
         await SendFrameAsync(_stream, CmdId.CsCompleteGuideGroup, 5,

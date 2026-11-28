@@ -51,6 +51,8 @@ public sealed partial class TableAssetsLoader
         }
 
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        LoadDungeonConst(tablesDir, options, log);
+        LoadDialogSceneActors(root, options, log);
 
         LoadCharacters(Path.Combine(tablesDir, "Character.json"), options, log);
         LoadSkills(Path.Combine(tablesDir, "SkillPatchTable.json"), options, log);

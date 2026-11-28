@@ -409,6 +409,10 @@ public sealed partial class GameServer
                 await HandleGetAllMailAttachmentAsync(stream, bodyBuf, head, interest, ct);
                 break;
 
+            case CmdId.CsDungeonRecoverAp:
+                await SyncUnlimitedStaminaAsync(stream, head, ct);
+                break;
+
             default:
             {
                 string fields = bodyBuf.Length > 0 ? $" Fields: [{PacketDebugFormatter.FormatWireFields(bodyBuf, 0, 12)}]" : string.Empty;

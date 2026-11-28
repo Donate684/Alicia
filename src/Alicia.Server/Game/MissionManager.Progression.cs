@@ -107,7 +107,9 @@ public sealed partial class MissionManager
             }
         }
 
-        if (_missions.TryGetValue(missionId, out var mission))
+        // A quest transition does not accept the mission again. The original HUD
+        // treats every Processing mission notification as a fresh "New Mission".
+        if (missionCompleted && _missions.TryGetValue(missionId, out var mission))
         {
             result.MissionUpdates.Add(new ScMissionStateUpdate
             {
@@ -213,7 +215,8 @@ public sealed partial class MissionManager
             }
         }
 
-        var next = def.Quests.Skip(idx + 1).FirstOrDefault(q => !q.Hidden);
+        var next = string.Equals(def.CompletionQuestId, questId, StringComparison.Ordinal)
+            ? null : def.Quests.Skip(idx + 1).FirstOrDefault(q => !q.Hidden);
         if (next != null)
         {
             _curQuests[next.QuestId] = BuildQuestProgress(next);

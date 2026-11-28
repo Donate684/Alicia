@@ -113,6 +113,7 @@ public sealed partial class MissionManager
         foreach (string k in save.CompletedGuideKeySteps) _completedGuideKeySteps.Add(k);
 
         EnsureBootstrap(catalog);
+        ReconcileAreaEntryQuests(catalog, null);
     }
 
     public MissionsSaveState ExportSave() => new()
@@ -178,6 +179,7 @@ public sealed partial class MissionManager
     public bool IsQuestCompletedOrPassed(string questId, MissionConfigLoader catalog)
     {
         if (string.IsNullOrEmpty(questId)) return false;
+        if (_curQuests.TryGetValue(questId, out var finished) && finished.QuestState == 3) return true;
         if (_curQuests.TryGetValue(questId, out var active) && active.QuestState == 2)
             return false;
 

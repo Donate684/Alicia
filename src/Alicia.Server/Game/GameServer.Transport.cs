@@ -106,6 +106,8 @@ public sealed partial class GameServer
                     await SendPacketAsync(stream, CmdId.ScObjectLeaveView, seq, leaveView, ct);
                 }
 
+                await ProcessAreaQuestStartsAsync(stream, interest, ct);
+
                 var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(
                     interest.CurrentScene, pos, sceneData, interest.Missions.IsQuestProcessing);
                 if (proxActivated.Count > 0 || proxEffects.ShowEntityIds.Count > 0 || proxEffects.HideEntityIds.Count > 0)

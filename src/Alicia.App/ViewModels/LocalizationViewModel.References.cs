@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -14,7 +13,6 @@ namespace Alicia.App.ViewModels;
 public partial class LocalizationViewModel
 {
     private TranslationReferenceBook _referenceBook = new();
-    private List<string>? _referenceScope;
     private string? _referencePreviewRevision;
     [ObservableProperty] private string _styleguideText = "";
     [ObservableProperty] private string _glossaryText = "";
@@ -23,7 +21,7 @@ public partial class LocalizationViewModel
     [ObservableProperty] private TranslationCard? _selectedReferenceCard;
     [ObservableProperty] private string _referencePatchText = "";
     [ObservableProperty] private string _referencePatchSummary = "Патч изменяет только перечисленные записи. Сначала проверьте изменения.";
-    [ObservableProperty] private string _referenceStatus = "Карточки копируются все. Термины — только найденные в последнем скопированном наборе строк.";
+    [ObservableProperty] private string _referenceStatus = "Копируются все карточки, весь глоссарий и сохранённый стайлгид.";
     [ObservableProperty] private int _referenceTabIndex;
     public ObservableCollection<TranslationCard> ReferenceCards { get; } = [];
     public ObservableCollection<ReferencePatchChange> ReferenceChanges { get; } = [];
@@ -41,26 +39,16 @@ public partial class LocalizationViewModel
         SelectedReferenceCard = ReferenceCards.FirstOrDefault(card => card.Name == selected);
         _referencePreviewRevision = null;
         ReferenceChanges.Clear();
-        ReferenceStatus = $"Карточек: {_referenceBook.Cards.Count}; терминов: {_referenceBook.Terms.Count}. Карточки копируются все, термины — по тексту.";
-    }
-
-    private void SetReferenceScope(IEnumerable<CatalogDisplayRow> rows)
-    {
-        var catalog = RequireWorkspace().Catalog!;
-        _referenceScope = rows.SelectMany(row => row.Occurrences.Select(line => ChineseTxtExchange.DisplaySpeaker(line.Speaker))
-            .Prepend(catalog.Entries[row.Occurrence.TextId].Original)).ToList();
-        ReferenceStatus = "Контекст будет подобран для последнего скопированного набора. Все карточки включаются целиком.";
+        ReferenceStatus = $"Карточек: {_referenceBook.Cards.Count}; терминов: {_referenceBook.Terms.Count}. Копируется весь справочник.";
     }
 
     [RelayCommand]
     private async Task CopyReferenceContextAsync() => await WorkAsync(async () =>
     {
-        // Source scope follows the copied translation batch; no occurrence is guessed from a character card.
-        if (_referenceScope == null) SetReferenceScope(Lines.Select(line => line.Row));
-        var context = await Task.Run(() => TranslationReferenceLibrary.BuildContext(ReferenceLibrary().Load(), _referenceScope!));
-        if (context.Text.Length == 0) { Status = "Нет сохранённых карточек/правил или подходящих терминов."; return; }
+        var context = await Task.Run(() => TranslationReferenceLibrary.BuildFullContext(ReferenceLibrary().Load()));
+        if (context.Text.Length == 0) { Status = "Нет сохранённых карточек, правил или терминов."; return; }
         await ClipboardHelper.CopyTextAsync(context.Text);
-        ReferenceStatus = $"Скопировано: все карточки ({context.Cards}), термины {context.MatchedTerms}/{context.TotalTerms}, сохранённый стайлгид.";
+        ReferenceStatus = $"Скопировано: все карточки ({context.Cards}), весь глоссарий ({context.TotalTerms}), сохранённый стайлгид.";
         Status = ReferenceStatus;
     });
 

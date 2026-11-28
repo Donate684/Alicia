@@ -78,10 +78,12 @@ public sealed class TranslationReferenceLibrary(string workspaceDirectory)
         return Load();
     }
 
-    public static TranslationContext BuildContext(TranslationReferenceBook book, IEnumerable<string> sourceTexts)
+    public static TranslationContext BuildFullContext(TranslationReferenceBook book) => BuildContext(book, [], includeAllTerms: true);
+
+    public static TranslationContext BuildContext(TranslationReferenceBook book, IEnumerable<string> sourceTexts, bool includeAllTerms = false)
     {
         var texts = sourceTexts.Where(text => !string.IsNullOrEmpty(text)).ToList();
-        var matched = book.Terms.Where(term => term.Aliases.Prepend(term.Term)
+        var matched = book.Terms.Where(term => includeAllTerms || term.Aliases.Prepend(term.Term)
             .Any(key => texts.Any(text => ContainsTerm(text, key)))).OrderBy(term => term.Term, StringComparer.Ordinal).ToList();
         var blocks = new List<string>();
         if (!string.IsNullOrWhiteSpace(book.Styleguide)) blocks.Add("## Стайлгид\n" + book.Styleguide);
@@ -89,7 +91,7 @@ public sealed class TranslationReferenceLibrary(string workspaceDirectory)
         if (book.Cards.Count > 0)
             blocks.Add("## Карточки персонажей\n" + string.Join("\n\n", book.Cards.OrderBy(card => card.Name, StringComparer.Ordinal)
                 .Select(card => "### " + card.Name + "\n" + card.Body)));
-        if (matched.Count > 0) blocks.Add("## Глоссарий для выбранного текста\n" + string.Join("\n", matched.Select(term => term.Canonical)));
+        if (matched.Count > 0) blocks.Add((includeAllTerms ? "## Глоссарий\n" : "## Глоссарий для выбранного текста\n") + string.Join("\n", matched.Select(term => term.Canonical)));
         return new TranslationContext(string.Join("\n\n", blocks), book.Cards.Count, matched.Count, book.Terms.Count);
     }
 

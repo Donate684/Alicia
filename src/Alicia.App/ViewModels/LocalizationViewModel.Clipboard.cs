@@ -13,7 +13,7 @@ namespace Alicia.App.ViewModels;
 public partial class LocalizationViewModel
 {
     [ObservableProperty] private string _translationInput = "";
-    [ObservableProperty] private string _clipboardReviewSummary = "Вставьте #номер Перевод; известное имя сохраните перед двоеточием. Пропущенные номера не меняются.";
+    [ObservableProperty] private string _clipboardReviewSummary = "Вставьте #номер Перевод; имя говорящего необязательно. Пропущенные номера не меняются.";
     [ObservableProperty] private int _selectedDetailsTab;
     public ObservableCollection<ClipboardTranslationChange> ClipboardChanges { get; } = [];
 
@@ -33,13 +33,17 @@ public partial class LocalizationViewModel
     }
 
     [RelayCommand]
-    private async Task CopySectionAsync() => await CopySelectionAsync(Lines.ToList());
+    private async Task CopySectionAsync()
+    {
+        var pending = Lines.Where(line => line.NeedsTranslation).ToList();
+        if (pending.Count == 0) { Status = "В показанном списке нет строк, требующих перевода."; return; }
+        await CopySelectionAsync(pending);
+    }
 
     public async Task CopySelectionAsync(IEnumerable<LocalizationLineViewModel> selection) => await WorkAsync(async () =>
     {
         var rows = selection.Select(line => line.Row).ToList();
         if (rows.Count == 0) { Status = "Выделите строки или скопируйте весь раздел."; return; }
-        SetReferenceScope(rows);
         string text = await Task.Run(() => ChineseTxtExchange.CopyRows(RequireWorkspace(), rows));
         await ClipboardHelper.CopyTextAsync(text);
         RefreshCatalog();

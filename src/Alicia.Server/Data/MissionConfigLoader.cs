@@ -1,5 +1,4 @@
 using System.Text.Json;
-
 namespace Alicia.Server.Data;
 
 public sealed class ConditionDefinition
@@ -27,6 +26,7 @@ public sealed class ConditionDefinition
 
 public sealed class QuestObjectiveDef
 {
+    public List<QuestTrackingDefinition> Tracking { get; init; } = [];
     public int ProgressType { get; init; }
     public string DescriptionKey { get; init; } = string.Empty;
     public ConditionDefinition? Condition { get; init; }
@@ -66,6 +66,9 @@ public sealed class QuestDefinition
     public string? LevelId { get; init; }
     public string? RewardId { get; init; }
     public int OrderIndex { get; init; }
+    public string? CompletionDialogId { get; init; }
+    public List<string> CharacterRewardIds { get; } = [];
+    public List<ulong> RequiredEnemyIds { get; init; } = [];
     public bool Optional { get; init; }
     public List<QuestObjectiveDef> Objectives { get; } = [];
     public List<string> ObjectiveKeys { get; } = [];
@@ -73,6 +76,7 @@ public sealed class QuestDefinition
 
 public sealed class MissionDefinition
 {
+    public string? CompletionQuestId { get; init; }
     public string MissionId { get; init; } = string.Empty;
     public string? EpisodeId { get; set; }
     public string NameKey { get; init; } = string.Empty;
@@ -190,6 +194,7 @@ public sealed class MissionConfigLoader
                     DescriptionKey = $"{mId}_description",
                     SceneId = GetStringOrNull(mEl, "SceneId"),
                     RewardId = GetStringOrNull(mEl, "RewardId"),
+                    CompletionQuestId = GetStringOrNull(mEl, "CompletionQuestId"),
                     MissionType = mEl.TryGetProperty("MissionType", out var mt) ? mt.GetInt32() : 0,
                     RequirePrev = mEl.TryGetProperty("RequirePrev", out var rp) && rp.GetBoolean(),
                     IsLastMission = mEl.TryGetProperty("IsLastMission", out var ilm) && ilm.GetBoolean(),
@@ -222,10 +227,14 @@ public sealed class MissionConfigLoader
                             MissionAreaLevelId = GetStringOrNull(qEl, "MissionAreaLevelId"),
                             LevelId = GetStringOrNull(qEl, "LevelId"),
                             RewardId = GetStringOrNull(qEl, "RewardId"),
+                            CompletionDialogId = GetStringOrNull(qEl, "CompletionDialogId"),
+                            RequiredEnemyIds = qEl.TryGetProperty("RequiredEnemyIds", out var requiredEnemies)
+                                ? JsonSerializer.Deserialize<List<ulong>>(requiredEnemies.GetRawText()) ?? [] : [],
                             OrderIndex = qEl.TryGetProperty("OrderIndex", out var oi) ? oi.GetInt32() : mDef.Quests.Count,
                             Optional = qEl.TryGetProperty("Optional", out var opt) && opt.GetBoolean()
                         };
 
+                        ReadStringArray(qEl, "CharacterRewardIds", qDef.CharacterRewardIds);
                         if (qEl.TryGetProperty("Objectives", out var objsEl) && objsEl.ValueKind == JsonValueKind.Array)
                         {
                             foreach (var oEl in objsEl.EnumerateArray())
@@ -238,6 +247,8 @@ public sealed class MissionConfigLoader
                                 {
                                     ProgressType = oEl.TryGetProperty("ProgressType", out var pt) ? pt.GetInt32() : 0,
                                     DescriptionKey = GetStringOrNull(oEl, "DescriptionKey") ?? string.Empty,
+                                    Tracking = oEl.TryGetProperty("Tracking", out var tracking)
+                                        ? JsonSerializer.Deserialize<List<QuestTrackingDefinition>>(tracking.GetRawText()) ?? [] : [],
                                     Condition = cond
                                 });
 

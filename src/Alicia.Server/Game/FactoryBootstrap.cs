@@ -67,12 +67,19 @@ public static class FactoryBootstrap
             var scene = levels.GetScene(preset.SceneId);
             if (scene == null || !scene.InteractivesById.TryGetValue(preset.AnchorId, out var anchor))
                 throw new InvalidDataException($"Missing factory source anchor {preset.SceneId}/{preset.AnchorId}.");
+            if (preset.LogicTargetId != 0 && !scene.InteractivesById.ContainsKey(preset.LogicTargetId))
+                throw new InvalidDataException($"Missing factory logic target {preset.SceneId}/{preset.LogicTargetId}.");
             var position = new LvVector3 { X = anchor.Position.X + preset.Offset.X,
                 Y = anchor.Position.Y + preset.Offset.Y, Z = anchor.Position.Z + preset.Offset.Z };
             var existing = inventory.FactoryNodes.FirstOrDefault(n => n.SceneName == preset.SceneId &&
                 (n.InstKey == preset.InstKey || n.InteractiveObjectId == preset.InteractiveObjectId));
             if (existing != null)
             {
+                if (existing.LogicTargetId != preset.LogicTargetId)
+                {
+                    existing.LogicTargetId = preset.LogicTargetId;
+                    changed = true;
+                }
                 if (existing.TemplateId != preset.TemplateId || existing.InstKey != preset.InstKey)
                 {
                     existing.TemplateId = preset.TemplateId;
@@ -93,6 +100,7 @@ public static class FactoryBootstrap
             inventory.FactoryNodes.Add(new SavedFactoryNode { NodeId = inventory.AllocateFactoryNodeId(),
                 NodeType = (int)definition.Kind, TemplateId = preset.TemplateId, SceneName = preset.SceneId,
                 InstKey = preset.InstKey, InteractiveObjectId = preset.InteractiveObjectId,
+                LogicTargetId = preset.LogicTargetId,
                 InteractiveTemplateId = preset.InteractiveTemplateId,
                 GridX = (int)Math.Round(dx * Math.Cos(angle) + dz * Math.Sin(angle)),
                 GridY = (int)Math.Round(-dx * Math.Sin(angle) + dz * Math.Cos(angle)),

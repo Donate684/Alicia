@@ -246,7 +246,7 @@ public static partial class LevelScriptGraphExecutor
         int nextId = a.TryGetProperty("_nextID", out var nEl) ? nEl.GetInt32() : -1;
 
         // Client-driven blocking nodes: stop server graph traversal and await client property update
-        if (type is "PlayFmvAction" or "PlayCutsceneAction" or "MainCharMoveTo" or "StartDialogAction")
+        if (type is "PlayFmvAction" or "PlayCutsceneAction" or "MainCharMoveTo" or "StartDialogAction" or "ShowUIReadingPopPanel")
             return;
 
         if (type == "WaitForSeconds")

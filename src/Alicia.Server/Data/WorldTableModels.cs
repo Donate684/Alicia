@@ -58,6 +58,7 @@ public sealed class FactorySceneNodeDefinition
     public ulong InteractiveObjectId { get; set; }
     public string InteractiveTemplateId { get; set; } = string.Empty;
     public ulong AnchorId { get; set; }
+    public ulong LogicTargetId { get; set; }
     public LvVector3 Offset { get; set; } = new();
     public string Provenance { get; set; } = string.Empty;
 }

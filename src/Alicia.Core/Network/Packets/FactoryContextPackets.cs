@@ -80,6 +80,7 @@ public class ScdFactorySyncDynamicProperty
 [ProtoContract]
 public class ScdFactorySyncDynamicPropertyValue
 {
+    [ProtoMember(3)] public ulong? UintValue { get; set; }
     [ProtoMember(5)] public string? StringValue { get; set; }
 }
 

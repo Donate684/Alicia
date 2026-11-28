@@ -75,6 +75,9 @@ public sealed partial class GameServer
         CancellationToken ct)
     {
         update.AbsorbChild(interest.Missions.ReconcileSceneTransition(interest.CurrentScene, _tables.Missions, BuildRoleBaseInfo(interest)));
+        update.AbsorbChild(interest.Missions.ReconcileTerminalQuests(_tables.Missions, BuildRoleBaseInfo(interest)));
+        // Recruit before the next quest/guide tells the player to add that operator to a team.
+        await SyncStoryCharacterRewardsAsync(stream, interest, ct);
 
         if (sendReplyAsNotify && update.ReplyObjectiveUpdate != null)
             await SendPacketAsync(stream, CmdId.ScQuestObjectivesUpdate, Interlocked.Increment(ref _serverNotifySeqId), update.ReplyObjectiveUpdate, ct);

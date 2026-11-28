@@ -152,9 +152,9 @@ public partial class LocalizationViewModel : ObservableObject
         string search = Search.Trim();
         bool groupMatches = search.Length == 0 || (group.Title + " " + group.Group.Key + " " +
             string.Join(" ", group.Group.Context.Select(c => c.Value))).Contains(search, StringComparison.OrdinalIgnoreCase);
-        if (group.Category == "Сюжет")
+        if (group.Category == "Сюжет" && !PendingOnly)
             return _rows[group.Id].GroupBy(row => row.Occurrence.SectionKey, StringComparer.Ordinal)
-                .Where(scene => scene.Any(row => (!PendingOnly || row.NeedsTranslation) && (groupMatches || row.Matches(search))))
+                .Where(scene => scene.Any(row => groupMatches || row.Matches(search)))
                 .SelectMany(scene => scene);
         return _rows[group.Id].Where(row => !PendingOnly || row.NeedsTranslation)
             .Where(row => groupMatches || row.Matches(search));
