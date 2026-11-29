@@ -14,7 +14,7 @@ namespace Alicia.Server.Game;
 
 public sealed partial class GameServer
 {
-    private async Task SendErrorCodeAsync(NetworkStream stream, ErrCode code, string details, CancellationToken ct)
+    private async Task SendErrorCodeAsync(Stream stream, ErrCode code, string details, CancellationToken ct)
     {
         await SendPacketAsync(stream, CmdId.ScNtfErrorCode, Interlocked.Increment(ref _serverNotifySeqId), new ScNtfErrorCode
         {
@@ -23,7 +23,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleCharLevelUpAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleCharLevelUpAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharLevelUp>(ms);
@@ -103,7 +103,7 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScCharLevelUp, head.UpSeqId, new ScCharLevelUp { CharObjId = req.CharObjId }, ct);
     }
 
-    private async Task HandleCharBreakAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleCharBreakAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharBreak>(ms);
@@ -141,7 +141,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleCharSetNormalSkillAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleCharSetNormalSkillAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharSetNormalSkill>(ms);
@@ -174,7 +174,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleCharSkillLevelUpAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleCharSkillLevelUpAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharSkillLevelUp>(ms);
@@ -200,7 +200,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleCharSetTeamSkillAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleCharSetTeamSkillAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharSetTeamSkill>(ms);
@@ -233,7 +233,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleCharBagSetTeamLeaderAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleCharBagSetTeamLeaderAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharBagSetTeamLeader>(ms);
@@ -255,7 +255,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleCharBagSetCurrTeamIndexAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleCharBagSetCurrTeamIndexAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharBagSetCurrTeamIndex>(ms);
@@ -275,7 +275,7 @@ public sealed partial class GameServer
         PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 
-    private async Task HandleCharBagSetTeamAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleCharBagSetTeamAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharBagSetTeam>(ms);
@@ -323,7 +323,7 @@ public sealed partial class GameServer
         PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 
-    private async Task HandleCharBagSetTeamNameAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleCharBagSetTeamNameAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCharBagSetTeamName>(ms);
@@ -347,7 +347,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task PushActiveTeamSceneSwapAsync(NetworkStream stream, SceneInterestManager interest, List<ulong> oldIds, List<ulong> newIds, CancellationToken ct)
+    private async Task PushActiveTeamSceneSwapAsync(Stream stream, SceneInterestManager interest, List<ulong> oldIds, List<ulong> newIds, CancellationToken ct)
     {
         var removed = oldIds.Where(id => !newIds.Contains(id)).Select(id => new LeaveObjectInfo { ObjType = 8, ObjId = id }).ToList();
         if (removed.Count > 0)
@@ -374,7 +374,7 @@ public sealed partial class GameServer
             SceneId = interest.CurrentSceneId,
             Detail = new SceneObjectDetailContainer { CharList = sceneChars },
             LastCampId = interest.LastCampId,
-            UnlockArea = [interest.CurrentScene],
+            UnlockArea = CurrentUnlockedAreas(interest),
             Empty = new SceneImplEmpty(),
             RevivalMode = interest.RevivalMode
         }, ct);

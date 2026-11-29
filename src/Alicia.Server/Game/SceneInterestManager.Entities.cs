@@ -61,7 +61,7 @@ public sealed partial class SceneInterestManager
             }
             else if (scene.NpcsById.TryGetValue(id, out var npc))
             {
-                _visible[id] = (npc.EntityType, npc.Position);
+                _visible[id] = (npc.EntityType, GetNpcPosition(npc));
                 npcs.Add(ToSceneNpc(npc));
             }
         }

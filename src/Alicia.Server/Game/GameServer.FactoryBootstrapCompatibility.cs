@@ -7,7 +7,7 @@ public sealed partial class GameServer
     // TAlpha's native bootstrap was verified with this wire-world identifier.
     // Keep the compatibility profile separate from table region IDs until native context loading is decoded.
     private const string ClientBootstrapRegionName = "test01";
-    private ScFactorySyncContext BuildClientBootstrapContext(SceneInterestManager interest) => new()
+    private ScFactorySyncContext BuildHomeFactoryCompatibilityContext(SceneInterestManager interest) => new()
     {
         Tms = 0,
         CurrentRegion = ClientBootstrapRegionName,

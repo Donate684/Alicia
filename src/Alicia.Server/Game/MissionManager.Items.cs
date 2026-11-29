@@ -169,7 +169,7 @@ public sealed partial class MissionManager
                 i.Properties.Any(p => p.Key == "area_id" && p.Value?.ValueArray.Any(v => v.ValueString == cond.AreaId) == true));
         }
 
-        (float halfX, float halfY, float halfZ) = ExtractTriggerHalfExtents(areaEntity);
+        if (!string.IsNullOrEmpty(cond.AreaId) && areaEntity == null) return 0;
         int count = 0;
         foreach (var node in inventory.FactoryNodes)
         {
@@ -180,28 +180,11 @@ public sealed partial class MissionManager
             if (cond.BuildingState is int state && state != 10 &&
                 (state == 0 ? power?.PoweredNodes.Contains(node.NodeId) != true :
                  state == 5 ? power?.PoweredNodes.Contains(node.NodeId) != false : true)) continue;
-            if (areaEntity != null && node.WorldPosition != null)
-            {
-                float dx = Math.Abs(node.WorldPosition.X - areaEntity.Position.X);
-                float dy = Math.Abs(node.WorldPosition.Y - areaEntity.Position.Y);
-                float dz = Math.Abs(node.WorldPosition.Z - areaEntity.Position.Z);
-                if (dx > halfX || dy > halfY || dz > halfZ) continue;
-            }
+            if (areaEntity != null && (node.WorldPosition == null || !SceneTriggerGeometry.Contains(areaEntity,
+                    new Vector { X = node.WorldPosition.X, Y = node.WorldPosition.Y, Z = node.WorldPosition.Z }))) continue;
             count++;
         }
         return count;
     }
 
-    private static (float HalfX, float HalfY, float HalfZ) ExtractTriggerHalfExtents(LvInteractive? areaEntity)
-    {
-        if (areaEntity == null || !areaEntity.ComponentProperties.TryGetValue("TriggerObserver", out var props))
-            return (40f, 10f, 20f);
-        var sizeProp = props.FirstOrDefault(p => p.Key == "size")?.Value?.ValueArray;
-        if (sizeProp == null || sizeProp.Count < 3)
-            return (40f, 10f, 20f);
-        float sx = BitConverter.Int32BitsToSingle((int)sizeProp[0].ValueBit64) * 0.5f;
-        float sy = BitConverter.Int32BitsToSingle((int)sizeProp[1].ValueBit64) * 0.5f;
-        float sz = BitConverter.Int32BitsToSingle((int)sizeProp[2].ValueBit64) * 0.5f;
-        return (Math.Max(sx, 1f), Math.Max(sy, 1f), Math.Max(sz, 1f));
-    }
 }

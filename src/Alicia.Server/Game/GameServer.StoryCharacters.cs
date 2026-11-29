@@ -7,7 +7,7 @@ namespace Alicia.Server.Game;
 
 public sealed partial class GameServer
 {
-    private async Task SyncStoryCharacterRewardsAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    private async Task SyncStoryCharacterRewardsAsync(Stream stream, SceneInterestManager interest, CancellationToken ct)
     {
         var previousWeapons = interest.Inventory.Weapons.Keys.ToHashSet();
         var grants = StoryCharacterRewards.Reconcile(interest, _tables);
@@ -22,7 +22,7 @@ public sealed partial class GameServer
         {
             await SendPacketAsync(stream, CmdId.ScCharBagAddChar, Interlocked.Increment(ref _serverNotifySeqId),
                 new ScCharBagAddChar { Character = CreateCharInfo(grant.ObjectId, grant.TemplateId, interest,
-                    DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) }, ct);
+                    Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()) }, ct);
             await SendPacketAsync(stream, CmdId.ScSyncAttr, Interlocked.Increment(ref _serverNotifySeqId),
                 new ScSyncAttr { ObjId = grant.ObjectId, AttrList = BuildAttributesForChar(interest, grant.ObjectId) }, ct);
             var state = interest.CharStates[grant.ObjectId];

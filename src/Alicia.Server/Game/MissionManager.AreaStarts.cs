@@ -83,19 +83,5 @@ public sealed partial class MissionManager
     }
 
     private static bool ContainsLeader(LvInteractive area, Vector position)
-    {
-        if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z) ||
-            !area.ComponentProperties.TryGetValue("TriggerObserver", out var properties)) return false;
-        var size = properties.FirstOrDefault(p => p.Key == "size")?.Value?.ValueArray;
-        if (size == null || size.Count != 3) return false;
-        float x = BitConverter.Int32BitsToSingle((int)size[0].ValueBit64) * Math.Abs(area.Scale.X) / 2;
-        float y = BitConverter.Int32BitsToSingle((int)size[1].ValueBit64) * Math.Abs(area.Scale.Y) / 2;
-        float z = BitConverter.Int32BitsToSingle((int)size[2].ValueBit64) * Math.Abs(area.Scale.Z) / 2;
-        if (!float.IsFinite(x) || !float.IsFinite(y) || !float.IsFinite(z) || x <= 0 || y <= 0 || z <= 0) return false;
-        double angle = area.Rotation.Y * Math.PI / 180;
-        double dx = position.X - area.Position.X, dz = position.Z - area.Position.Z;
-        return Math.Abs(dx * Math.Cos(angle) - dz * Math.Sin(angle)) <= x &&
-            Math.Abs(position.Y - area.Position.Y) <= y &&
-            Math.Abs(dx * Math.Sin(angle) + dz * Math.Cos(angle)) <= z;
-    }
+        => SceneTriggerGeometry.Contains(area, position);
 }

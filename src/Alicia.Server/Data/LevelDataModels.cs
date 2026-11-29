@@ -39,6 +39,9 @@ public sealed class LvShape
 
 public sealed class LvLevelScript
 {
+    [JsonPropertyName("refActionMapPath")]
+    public string? RefActionMapPath { get; set; }
+
     [JsonPropertyName("scriptId")]
     public int ScriptId { get; set; }
 

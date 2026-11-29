@@ -319,6 +319,16 @@
                     <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,6">
                         <TextBlock Grid.Column="0" Text="Live Server Console" FontSize="15" FontWeight="Bold"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <Button Classes="IconButton" Content="Diagnostics" ToolTip.Tip="Rolling capture is automatic. Start a longer episode before reproducing a bug.">
+                                <Button.Flyout>
+                                    <MenuFlyout>
+                                        <MenuItem Header="Start recording episode" Command="{Binding StartDiagnosticRecordingCommand}"/>
+                                        <MenuItem Header="Stop recording episode" Command="{Binding StopDiagnosticRecordingCommand}"/>
+                                        <MenuItem Header="Recording status" Command="{Binding DiagnosticRecordingStatusCommand}"/>
+                                        <MenuItem Header="Export diagnostic bundle" Command="{Binding ExportDiagnosticRecordingCommand}"/>
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                            </Button>
                             <Button Classes="IconButton" Command="{Binding DumpStateCommand}" ToolTip.Tip="Dump live session state to %APPDATA%\Alicia\logs\state_dump.json">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <material:MaterialIcon Kind="DatabaseExport" Width="14" Height="14"/>

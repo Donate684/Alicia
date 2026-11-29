@@ -10,6 +10,10 @@ public static partial class LevelScriptGraphExecutor
         if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g))
             return EvalBoolGetter(g, rt, getters, ctx);
 
+        if (el.TryGetProperty("idRef", out var unresolved) && unresolved.TryGetInt32(out int missing) && missing >= 0 &&
+            el.TryGetProperty("paramSource", out var source) && source.TryGetInt32(out int sourceType) && sourceType == -1)
+            throw new ScriptEvaluationException($"Missing getter reference: {missing}");
+
         if (el.TryGetProperty("path", out var pEl) && pEl.GetString() is string path && !string.IsNullOrEmpty(path))
         {
             if (ctx.HeaderLocals.TryGetValue(path, out var localVal) && localVal is bool lb)
@@ -24,7 +28,9 @@ public static partial class LevelScriptGraphExecutor
 
     private static bool EvalBoolGetter(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
     {
+        EvaluationGuard(ctx);
         string type = ShortType(g);
+        RecordGetter(ctx, g, type);
         return type switch
         {
             "BoolGetter" => g.TryGetProperty("_value", out var v) && EvalBoolParam(v, rt, getters, ctx),
@@ -42,11 +48,13 @@ public static partial class LevelScriptGraphExecutor
                 ReadStringParam(g, "_valueA", rt, getters, ctx),
                 ReadStringParam(g, "_valueB", rt, getters, ctx),
                 StringComparison.Ordinal),
-            "IntCompare" => EvalIntCompare(g, rt, getters, ctx),
+            "IntCompare" or "CompareQuestState" or "CompareMissionState" => EvalIntCompare(g, rt, getters, ctx),
+            "CheckMissionOrQuestIsProcessing" => CheckStoryState(g, 2, rt, getters, ctx),
+            "CheckMissionOrQuestIsComplete" => CheckStoryState(g, 3, rt, getters, ctx),
             "IntEqual" => (g.TryGetProperty("_valueA", out var ea) ? EvalIntParam(ea, rt, getters, ctx) : 0) ==
                           (g.TryGetProperty("_valueB", out var eb) ? EvalIntParam(eb, rt, getters, ctx) : 0),
             "EntityCompare" => EvalEntityCompare(g, rt, getters, ctx),
-            _ => false
+            _ => throw new ScriptEvaluationException($"Unsupported bool getter: {type}")
         };
     }
 
@@ -84,7 +92,7 @@ public static partial class LevelScriptGraphExecutor
                 : string.Empty;
             return !string.IsNullOrEmpty(gid) && (ctx.IsGuideCompleted?.Invoke(gid) ?? false);
         }
-        return false;
+        throw new ScriptEvaluationException($"Unsupported nested condition: {ShortType(cEl)}");
     }
 
     private static bool MatchesTargetEntityList(JsonElement header, ulong entityId)
@@ -133,9 +141,15 @@ public static partial class LevelScriptGraphExecutor
     {
         if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g))
         {
+            EvaluationGuard(ctx);
             string type = ShortType(g);
+            RecordGetter(ctx, g, type);
             return type switch
             {
+                "GetQuestState" => ReadStoryState(g, true, rt, getters, ctx),
+                "GetMissionState" => ReadStoryState(g, false, rt, getters, ctx),
+                "IntGetterMinus" => (g.TryGetProperty("_valueA", out var ma) ? EvalIntParam(ma, rt, getters, ctx) : 0) -
+                                    (g.TryGetProperty("_valueB", out var mb) ? EvalIntParam(mb, rt, getters, ctx) : 0),
                 "IntGetter" => g.TryGetProperty("_value", out var v) ? EvalIntParam(v, rt, getters, ctx) : 0,
                 "IntGetterPlus" => (g.TryGetProperty("_valueA", out var a) ? EvalIntParam(a, rt, getters, ctx) : 0) +
                                    (g.TryGetProperty("_valueB", out var b) ? EvalIntParam(b, rt, getters, ctx) : 0),
@@ -146,12 +160,13 @@ public static partial class LevelScriptGraphExecutor
                         ? added
                         : rt.EntityLists.TryGetValue(lk, out var list) ? list.Count : 0)
                     : 0,
-                _ => 0
+                _ => throw new ScriptEvaluationException($"Unsupported int getter: {type}")
             };
         }
 
         if (el.TryGetProperty("path", out var pEl) && pEl.GetString() is string path && !string.IsNullOrEmpty(path))
         {
+            if (ctx.HeaderLocals.TryGetValue(path, out var local) && local is long number) return number;
             var param = ResolveVariable(rt, StripScopePrefix(path));
             if (param != null && param.ValueIntList.Count > 0)
                 return param.ValueIntList[0];

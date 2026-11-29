@@ -15,8 +15,8 @@ public sealed partial class GameServer
 {
     private ulong _serverNotifySeqId = 5000;
 
-    private async Task DispatchCommandAsync(
-        NetworkStream stream,
+    private async Task DispatchCommandCoreAsync(
+        Stream stream,
         int cmdId,
         byte[] bodyBuf,
         CsHead head,
@@ -343,7 +343,7 @@ public sealed partial class GameServer
                 OnLog?.Invoke("INFO", "Factory", $"Factory HS focus: name='{req.Name}', undo={req.Undo}, nodes=[{string.Join(',', req.NodeIdList)}]");
                 await SendPacketAsync(stream, CmdId.ScFactoryHs, head.UpSeqId, new ScFactoryHs
                 {
-                    Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                    Tms = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()
                 }, ct);
                 break;
             }

@@ -14,7 +14,7 @@ namespace Alicia.Server.Game;
 public sealed partial class GameServer
 {
     private async Task HandleSetLevelScriptActiveAsync(
-        NetworkStream stream, byte[] bodyBuf, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneSetLevelScriptActive>(ms);
@@ -45,7 +45,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleUpdateLevelScriptPropertyAsync(
-        NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneUpdateLevelScriptProperty>(ms);
@@ -115,7 +115,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleLevelScriptEventTriggerAsync(
-        NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneLevelScriptEventTrigger>(ms);
@@ -188,7 +188,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleCommitLevelScriptCacheStepAsync(
-        NetworkStream stream, byte[] bodyBuf, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneCommitLevelScriptCacheStep>(ms);
@@ -205,7 +205,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleResetLevelScriptAsync(
-        NetworkStream stream, byte[] bodyBuf, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneResetLevelScript>(ms);

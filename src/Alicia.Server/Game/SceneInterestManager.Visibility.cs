@@ -78,9 +78,9 @@ public sealed partial class SceneInterestManager
             if (npc.DefaultHide && !_revealedHiddenEntities.Contains(npc.LevelLogicId))
                 continue;
 
-            if (DistanceSq(npc.Position, newPos) <= EnterRadiusSq)
+            if (DistanceSq(GetNpcPosition(npc), newPos) <= EnterRadiusSq)
             {
-                _visible[npc.LevelLogicId] = (npc.EntityType, npc.Position);
+                _visible[npc.LevelLogicId] = (npc.EntityType, GetNpcPosition(npc));
                 enterNpcs.Add(ToSceneNpc(npc));
             }
         }
@@ -144,14 +144,14 @@ public sealed partial class SceneInterestManager
             : LevelScriptManager.ConvertProperties(item.Properties)
     };
 
-    private static SceneNpc ToSceneNpc(LvNpc npc) => new()
+    private SceneNpc ToSceneNpc(LvNpc npc) => new()
     {
         CommonInfo = new SceneObjectCommonInfo
         {
             Id = npc.LevelLogicId,
             TemplateId = npc.EntityDataIdKey,
-            Position = new Vector(npc.Position.X, npc.Position.Y, npc.Position.Z),
-            Rotation = new Vector(npc.Rotation.X, npc.Rotation.Y, npc.Rotation.Z),
+            Position = GetNpcTransform(npc.LevelLogicId)?.Copy().Position ?? new Vector(npc.Position.X, npc.Position.Y, npc.Position.Z),
+            Rotation = GetNpcTransform(npc.LevelLogicId)?.Copy().Rotation ?? new Vector(npc.Rotation.X, npc.Rotation.Y, npc.Rotation.Z),
             Type = npc.EntityType,
             BelongLevelScriptId = npc.BelongLevelScriptId
         }

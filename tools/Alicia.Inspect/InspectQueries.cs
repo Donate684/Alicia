@@ -209,7 +209,7 @@ internal static class InspectQueries
         return 0;
     }
 
-    private static string ResolveAssetsRoot() => ResolveRepoPath("Alicia", "assets");
+    internal static string ResolveAssetsRoot() => ResolveRepoPath("Alicia", "assets");
 
     private static string ResolveRepoPath(params string[] parts)
     {

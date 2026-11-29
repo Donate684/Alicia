@@ -2,7 +2,9 @@ param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('Build', 'Install', 'Restore')]
     [string]$Action,
-    [string]$WorkspaceRoot = (Join-Path $PSScriptRoot '..\..\..')
+    [string]$WorkspaceRoot = (Join-Path $PSScriptRoot '..\..\..'),
+    [ValidatePattern('^[0-9A-Fa-f]{64}$')]
+    [string]$BaselineSha256
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,6 +18,12 @@ try {
     $taskPathHash = [BitConverter]::ToString($taskSha.ComputeHash([Text.Encoding]::UTF8.GetBytes($taskClient.ToLowerInvariant()))).Replace('-', '').Substring(0, 12)
 } finally { $taskSha.Dispose() }
 $taskStore = Join-Path $env:APPDATA "Alicia\native_diagnostics\$taskKey-$taskPathHash"
+if ($BaselineSha256) {
+    $BaselineSha256 = $BaselineSha256.ToUpperInvariant()
+    # A newly verified normal loader gets a separate rollback slot. Never replace
+    # an earlier installation's original backup or silently adopt an unknown DLL.
+    $taskStore += '-' + $BaselineSha256.Substring(0, 12)
+}
 $taskPrepared = Join-Path $taskStore 'prepared.ext.dll'
 $taskOriginal = Join-Path $taskStore 'original.ext.dll'
 $taskManifest = Join-Path $taskStore 'installation.json'
@@ -58,6 +66,9 @@ if ($Action -eq 'Restore') {
     if ((Get-FileHash -LiteralPath $taskOriginal -Algorithm SHA256).Hash -ne $taskState.OriginalSha256) {
         throw 'Original loader backup failed verification.'
     }
+    if ($BaselineSha256 -and $taskState.OriginalSha256 -ne $BaselineSha256) {
+        throw 'Original loader does not match the explicitly selected baseline.'
+    }
     $taskCurrentHash = (Get-FileHash -LiteralPath $taskClient -Algorithm SHA256).Hash
     if ($taskCurrentHash -ne $taskState.OriginalSha256 -and $taskCurrentHash -ne $taskState.DiagnosticSha256) {
         throw 'Installed DLL has changed; refusing to overwrite an unknown loader.'
@@ -75,6 +86,9 @@ $taskCurrentHash = (Get-FileHash -LiteralPath $taskClient -Algorithm SHA256).Has
 $taskPreparedHash = (Get-FileHash -LiteralPath $taskPrepared -Algorithm SHA256).Hash
 if (Test-Path -LiteralPath $taskManifest) {
     $taskState = Get-Content -LiteralPath $taskManifest -Raw | ConvertFrom-Json
+    if ($BaselineSha256 -and $taskState.OriginalSha256 -ne $BaselineSha256) {
+        throw 'Installation rollback does not match the explicitly selected baseline.'
+    }
     if ($taskState.Client -ne $taskClient -or
         ($taskCurrentHash -ne $taskState.OriginalSha256 -and $taskCurrentHash -ne $taskState.DiagnosticSha256)) {
         throw 'Installed loader differs from the verified installation.'
@@ -83,6 +97,9 @@ if (Test-Path -LiteralPath $taskManifest) {
         throw 'Original loader backup failed verification.'
     }
 } else {
+    if ($BaselineSha256 -and $taskCurrentHash -ne $BaselineSha256) {
+        throw 'Current loader does not match the explicitly selected baseline.'
+    }
     Copy-Item -LiteralPath $taskClient -Destination $taskOriginal
     if ((Get-FileHash -LiteralPath $taskOriginal -Algorithm SHA256).Hash -ne $taskCurrentHash) {
         throw 'Original loader backup failed verification.'

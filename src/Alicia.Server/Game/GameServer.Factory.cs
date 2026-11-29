@@ -11,7 +11,7 @@ public partial class GameServer
 
 
     private async Task HandleFactoryOpAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -60,7 +60,7 @@ public partial class GameServer
     }
 
     private async Task HandleFactoryPlaceAsync(
-        NetworkStream stream,
+        Stream stream,
         CsHead head,
         SceneInterestManager interest,
         CsFactoryOp req,
@@ -133,7 +133,7 @@ public partial class GameServer
         await SendPacketAsync(stream, CmdId.ScFactoryModifyRegionNodes, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyRegionNodes
             {
-                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                Tms = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
                 Name = ToFactoryWireRegion(regionName),
                 Nodes = [FactoryNodeBuilder.Build(saved, _tables, FactoryPowerGraph.GetGeneration(saved, _tables) > 0)]
             }, ct);
@@ -152,7 +152,7 @@ public partial class GameServer
     }
 
     private async Task HandleFactoryDismantleAsync(
-        NetworkStream stream,
+        Stream stream,
         CsHead head,
         SceneInterestManager interest,
         CsFactoryOp req,
@@ -201,7 +201,7 @@ public partial class GameServer
             await SendPacketAsync(stream, CmdId.ScFactoryModifyRegionScene, Interlocked.Increment(ref _serverNotifySeqId),
                 new ScFactoryModifyRegionScene
                 {
-                    Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                    Tms = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
                     Name = ToFactoryWireRegion(regionName),
                     SceneName = node.SceneName,
                     Level = 1,
@@ -212,7 +212,7 @@ public partial class GameServer
         await SendPacketAsync(stream, CmdId.ScFactoryModifyRegionNodes, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyRegionNodes
             {
-                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                Tms = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
                 Name = ToFactoryWireRegion(regionName),
                 RemoveNodes = [nodeId]
             }, ct);
@@ -229,7 +229,7 @@ public partial class GameServer
     }
 
     private async Task HandleFactoryAddConnectionAsync(
-        NetworkStream stream,
+        Stream stream,
         CsHead head,
         SceneInterestManager interest,
         CsFactoryOp req,
@@ -266,7 +266,7 @@ public partial class GameServer
         await SendPacketAsync(stream, CmdId.ScFactoryModifyRegionScene, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyRegionScene
             {
-                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                Tms = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
                 Name = ToFactoryWireRegion(regionName),
                 SceneName = sceneName,
                 Level = 1,
@@ -287,7 +287,7 @@ public partial class GameServer
     }
 
     private async Task HandleFactoryDelConnectionAsync(
-        NetworkStream stream,
+        Stream stream,
         CsHead head,
         SceneInterestManager interest,
         CsFactoryOp req,
@@ -308,7 +308,7 @@ public partial class GameServer
         await SendPacketAsync(stream, CmdId.ScFactoryModifyRegionScene, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyRegionScene
             {
-                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                Tms = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
                 Name = ToFactoryWireRegion(regionName),
                 SceneName = sceneName,
                 Level = 1,
@@ -327,7 +327,7 @@ public partial class GameServer
     }
 
     private async Task AdvanceQuestsAfterFactoryOpAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         CancellationToken ct)
     {

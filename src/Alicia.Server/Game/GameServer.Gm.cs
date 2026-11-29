@@ -12,84 +12,6 @@ public sealed partial class GameServer
 {
     private ulong _gmSpawnEntityCounter = 900_000;
 
-    public async Task<string> ExecuteGmCommandAsync(string command)
-    {
-        if (string.IsNullOrWhiteSpace(command))
-            return "Empty command.";
-
-        string[] parts = command.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        string op = parts[0].ToLowerInvariant();
-
-        if (op == "help")
-            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | level <1..100> | heal | spawn <templateId> [x y z] | pos | dump | unlock | prologue | freeroam | quest next | save | backup save [name] | backup load [name] | backup list | backup delete [name] | reload | cls";
-
-        if (_sessions.IsEmpty)
-            return "No active player session connected.";
-
-        foreach (var (endpoint, session) in _sessions)
-        {
-            var stream = session.Stream;
-            var interest = session.Interest;
-            var ct = _cts?.Token ?? CancellationToken.None;
-
-            switch (op)
-            {
-                case "pos":
-                    return $"[{endpoint}] Scene='{interest.CurrentScene}' Pos=({interest.Position.X:F2}, {interest.Position.Y:F2}, {interest.Position.Z:F2})";
-
-                case "dump":
-                {
-                    string dumpPath = DumpStateToDisk(interest, endpoint);
-                    string quests = string.Join(", ", interest.Missions.ActiveQuests.Values.Where(q => q.QuestState == 2).Select(q => q.QuestId));
-                    return $"Dumped live state -> {dumpPath} | Scene='{interest.CurrentScene}' ({interest.Position.X:F1},{interest.Position.Y:F1},{interest.Position.Z:F1}) | Quests=[{quests}]";
-                }
-
-                case "heal":
-                    await GmHealSquadAsync(stream, interest, ct);
-                    return $"Healed {interest.OwnedChars.Count} squad operator(s) (HP=1500, SP=1.0) for {endpoint}.";
-
-                case "unlock":
-                    await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, Interlocked.Increment(ref _serverNotifySeqId),
-                        BuildClientUnlocks(), ct);
-                    return $"Pushed ScSyncAllUnlock (all systems) to {endpoint}.";
-
-                case "tp":
-                    return await GmTeleportAsync(stream, interest, parts, ct);
-
-                case "spawn":
-                    return await GmSpawnMonsterAsync(stream, interest, parts, ct);
-
-                case "give":
-                    return await GmGiveItemAsync(stream, interest, parts, ct);
-
-                case "level":
-                case "setlevel":
-                    return await GmSetLevelAsync(stream, interest, parts, ct);
-
-                case "prologue":
-                    return await GmPrologueAsync(stream, interest, ct);
-
-                case "freeroam":
-                    return await GmFreeroamAsync(stream, interest, ct);
-
-                case "quest":
-                    return await GmQuestAsync(stream, interest, parts, ct);
-
-                case "save":
-                    SaveAllPlayerState(interest);
-                    return $"Saved world, inventory, mission & script state for UID '{interest.Uid}'.";
-
-                case "backup":
-                    return await GmBackupCommandAsync(interest, parts);
-
-                default:
-                    return $"Unknown GM command '{op}'. Type 'help' for usage.";
-            }
-        }
-
-        return "No active session.";
-    }
-
     private static void SaveAllPlayerState(SceneInterestManager interest)
     {
         Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
@@ -101,7 +23,7 @@ public sealed partial class GameServer
         Data.PlayerSaveManager.SaveMail(interest.Uid, interest.Mail.ExportSave());
     }
 
-    private async Task GmHealSquadAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    private async Task GmHealSquadAsync(Stream stream, SceneInterestManager interest, CancellationToken ct)
     {
         for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
         {
@@ -118,12 +40,12 @@ public sealed partial class GameServer
         }
     }
 
-    private async Task<string> GmPrologueAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    private async Task<string> GmPrologueAsync(Stream stream, SceneInterestManager interest, CancellationToken ct)
     {
         interest.ResetToPrologue(_tables);
         SaveAllPlayerState(interest);
 
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
         await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
             BuildCharBagSyncPacket(interest, now), ct);
         await GmHealSquadAsync(stream, interest, ct);
@@ -140,12 +62,12 @@ public sealed partial class GameServer
         return $"Reset to Prologue: scene='{interest.CurrentScene}' (id={interest.CurrentSceneId}), char='chr_0003_endmin', mission='{interest.Missions.TrackMissionId}'.";
     }
 
-    private async Task<string> GmFreeroamAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    private async Task<string> GmFreeroamAsync(Stream stream, SceneInterestManager interest, CancellationToken ct)
     {
         interest.ResetToFreeroam(_tables);
         SaveAllPlayerState(interest);
 
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
         await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
             BuildCharBagSyncPacket(interest, now), ct);
         await GmHealSquadAsync(stream, interest, ct);
@@ -160,7 +82,7 @@ public sealed partial class GameServer
         return $"Switched to Free-Roam: scene='{interest.CurrentScene}' (id={interest.CurrentSceneId}), squad=4 operators.";
     }
 
-    private async Task<string> GmQuestAsync(NetworkStream stream, SceneInterestManager interest, string[] parts, CancellationToken ct)
+    private async Task<string> GmQuestAsync(Stream stream, SceneInterestManager interest, string[] parts, CancellationToken ct)
     {
         if (parts.Length < 2 || !string.Equals(parts[1], "next", StringComparison.OrdinalIgnoreCase))
             return "Usage: quest next";
@@ -173,7 +95,7 @@ public sealed partial class GameServer
     }
 
     private async Task<string> GmTeleportAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         string[] parts,
         CancellationToken ct)
@@ -231,7 +153,7 @@ public sealed partial class GameServer
                 SceneName = scene,
                 Position = targetPos,
                 Rotation = interest.Rotation,
-                ServerTime = (uint)(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF),
+                ServerTime = (uint)(Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF),
                 TeleportReason = 1
             }, ct);
         }
@@ -240,7 +162,7 @@ public sealed partial class GameServer
     }
 
     private async Task<string> GmSpawnMonsterAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         string[] parts,
         CancellationToken ct)
@@ -294,7 +216,7 @@ public sealed partial class GameServer
     }
 
     private async Task<string> GmGiveItemAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         string[] parts,
         CancellationToken ct)
@@ -324,7 +246,7 @@ public sealed partial class GameServer
     }
 
     private async Task<string> GmSetLevelAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         string[] parts,
         CancellationToken ct)
@@ -342,7 +264,7 @@ public sealed partial class GameServer
             RoleName = "AliciaPlayer",
             Level = (uint)level,
             Exp = 0,
-            ServerTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            ServerTime = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
             ServerTimeZone = 0
         }, ct);
 

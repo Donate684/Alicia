@@ -47,12 +47,14 @@ public sealed partial class GameServer
     }
 
     private async Task SyncActiveQuestRequirementsAsync(
-        NetworkStream stream, SceneInterestManager interest, string sceneName, CancellationToken ct)
+        Stream stream, SceneInterestManager interest, string sceneName, CancellationToken ct)
     {
         var sceneData = _levelData.GetScene(sceneName);
         if (sceneData == null) return;
 
         var revealIds = CollectMissionRequiredEntityIds(sceneName, sceneData, interest);
+        var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData, revealIds, interest.Missions.IsQuestProcessing);
+        await ApplyScriptEffectsAsync(stream, interest, sceneName, [], placement, ct);
         if (revealIds.Count > 0)
         {
             var enter = interest.RevealEntities(sceneData, revealIds);
@@ -145,7 +147,7 @@ public sealed partial class GameServer
         ("map01_lv001", 20007, "canworktalk", "mission_mai_e1m2_q#705")
     ];
 
-    private async Task ProcessAreaQuestStartsAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    private async Task ProcessAreaQuestStartsAsync(Stream stream, SceneInterestManager interest, CancellationToken ct)
     {
         var update = interest.Missions.EvaluateAreaQuestStarts(interest.CurrentScene, interest.Position,
             _levelData.GetScene(interest.CurrentScene), _tables.Missions, BuildRoleBaseInfo(interest));

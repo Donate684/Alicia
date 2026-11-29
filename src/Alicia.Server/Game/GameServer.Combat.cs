@@ -14,7 +14,7 @@ namespace Alicia.Server.Game;
 public sealed partial class GameServer
 {
     private async Task HandleKillMonsterAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         SceneInterestManager interest,
         CancellationToken ct)
@@ -58,7 +58,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleKillCharAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         SceneInterestManager interest,
         CancellationToken ct)
@@ -89,7 +89,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleCreateEntityAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -140,7 +140,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleDestroyEntityAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         SceneInterestManager interest,
         CancellationToken ct)
@@ -196,7 +196,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleRestAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         CancellationToken ct)
     {
@@ -220,7 +220,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleRevivalAsync(
-        NetworkStream stream,
+        Stream stream,
         CsHead head,
         SceneInterestManager interest,
         CancellationToken ct)
@@ -265,7 +265,7 @@ public sealed partial class GameServer
             LastCampId = interest.LastCampId,
             ReviveChars = revivedIds,
             SelfInfoReason = 1,
-            UnlockArea = [interest.CurrentScene],
+            UnlockArea = CurrentUnlockedAreas(interest),
             Empty = new SceneImplEmpty(),
             RevivalMode = interest.RevivalMode
         }, ct);
@@ -285,7 +285,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleSceneTeleportAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -329,7 +329,7 @@ public sealed partial class GameServer
             SceneName = targetScene,
             Position = targetPos,
             Rotation = targetRot,
-            ServerTime = (uint)(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF),
+            ServerTime = (uint)(Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF),
             TeleportReason = req.TeleportReason
         }, ct);
 

@@ -12,7 +12,7 @@ namespace Alicia.Server.Game;
 
 public sealed partial class GameServer
 {
-    private async Task HandleLoginAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleLoginAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsLogin>(bodyMs);
@@ -69,10 +69,10 @@ public sealed partial class GameServer
         await SendLoginSequenceAsync(stream, req.Uid, interest, ct);
     }
 
-    private async Task SendLoginSequenceAsync(NetworkStream stream, string uid, SceneInterestManager interest, CancellationToken ct)
+    private async Task SendLoginSequenceAsync(Stream stream, string uid, SceneInterestManager interest, CancellationToken ct)
     {
         ulong serverSeqId = 2000;
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
         OnLog?.Invoke("INFO", "LoginSequence", $"Executing login state machine for UID '{uid}'...");
 
         // 1. ScSyncBaseData (CmdId: 2)
@@ -147,7 +147,7 @@ public sealed partial class GameServer
         {
             SubmitEtherLevel = 1,
             SubmitEtherCount = 0,
-            UnlockAreaInfo = [new AreaUnlockInfo { SceneId = "map01_lv001", UnlockAreaId = ["areaId101"] }]
+            UnlockAreaInfo = BuildKnownSceneAreas(interest)
         }, ct);
         await SendPacketAsync(stream, CmdId.ScSceneMapMarkSync, ++serverSeqId, BuildMapMarkSyncPacket(interest), ct);
 

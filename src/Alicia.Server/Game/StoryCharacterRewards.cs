@@ -24,7 +24,7 @@ public static class StoryCharacterRewards
         {
             interest.OwnedChars.Add(id);
             ulong objectId = (ulong)interest.OwnedChars.Count;
-            interest.EnsureOwnedCharProfile(tables, id, objectId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            interest.EnsureOwnedCharProfile(tables, id, objectId, Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds());
             grants.Add(new(objectId, id));
         }
         return grants;

@@ -30,10 +30,15 @@ public sealed partial class LevelScriptManager
 {
     private readonly Dictionary<string, Dictionary<int, ScriptRuntimeState>> _byScene = new(StringComparer.OrdinalIgnoreCase);
 
-    public void ResetAll() => _byScene.Clear();
+    public void ResetAll()
+    {
+        _byScene.Clear();
+        ClearExecutionTrace();
+    }
 
     public void LoadFromSave(LevelScriptSaveState save)
     {
+        ClearExecutionTrace();
         _byScene.Clear();
         foreach (var (scene, states) in save.StatesByScene)
         {

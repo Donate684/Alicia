@@ -15,19 +15,25 @@ public sealed partial class GameServer
 {
 
     private async Task HandleFinishDialogAsync(
-        NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsFinishDialog>(ms);
         OnLog?.Invoke("INFO", "Dialog", $"Finished dialog '{req.DialogId}' (trunks={req.TrunkIdList.Count})");
 
-        var sceneData = _levelData.GetScene(interest.CurrentScene);
-        var activeEffects = interest.LevelScripts.ExecuteOnActiveScripts(interest.CurrentScene, sceneData, "OnServerDialogExit");
-        var activated = interest.LevelScripts.OnDialogFinished(interest.CurrentScene, sceneData);
-        var newEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(interest.CurrentScene, sceneData, activated);
+        // Close the client's pending dialog lifecycle before publishing quest changes,
+        // new actors or another dialog. Those notifications can run client actions
+        // immediately, while the previous RPC is otherwise still awaiting completion.
+        await SendPacketAsync(stream, CmdId.ScFinishDialog, head.UpSeqId, new ScFinishDialog
+        {
+            DialogId = req.DialogId,
+            TrunkIdList = req.TrunkIdList
+        }, ct);
 
-        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, activeEffects, ct);
-        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], newEffects, ct);
+        var sceneData = _levelData.GetScene(interest.CurrentScene);
+        var (activated, effects) = interest.LevelScripts.DispatchStateEvent(interest.CurrentScene, sceneData,
+            new("OnServerDialogExit", req.DialogId, -2), interest.Missions.IsQuestProcessing);
+        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, effects, ct);
 
         var dlgUpdate = interest.Missions.EvaluateDialogConditions(req.DialogId, _tables.Missions, BuildRoleBaseInfo(interest));
         if (string.Equals(req.DialogId, "dlg_e1m1q1", StringComparison.OrdinalIgnoreCase) &&
@@ -48,16 +54,10 @@ public sealed partial class GameServer
             await DispatchMissionUpdateNotificationsAsync(stream, interest, dlgUpdate, sendReplyAsNotify: true, ct);
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
-
-        await SendPacketAsync(stream, CmdId.ScFinishDialog, head.UpSeqId, new ScFinishDialog
-        {
-            DialogId = req.DialogId,
-            TrunkIdList = req.TrunkIdList
-        }, ct);
     }
 
     private async Task HandleCompleteGuideGroupAsync(
-        NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCompleteGuideGroup>(ms);
@@ -90,7 +90,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleCompleteGuideGroupKeyStepAsync(
-        NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsCompleteGuideGroupKeyStep>(ms);
@@ -102,7 +102,7 @@ public sealed partial class GameServer
     }
 
     private async Task AcceptRequiredGuideGroupsAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         CancellationToken ct)
     {

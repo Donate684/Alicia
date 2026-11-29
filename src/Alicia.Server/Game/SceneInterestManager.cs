@@ -62,6 +62,7 @@ public sealed partial class SceneInterestManager
         _savedInteractivePropsByScene.Clear();
         AcceptedGuideGroups.Clear();
         LevelScripts.ResetAll();
+        _npcTransforms.Clear();
         Missions.ResetToStarter(tables.Missions);
     }
 
@@ -121,6 +122,7 @@ public sealed partial class SceneInterestManager
 
     public void ResetToFreeroam(TableAssetsLoader tables)
     {
+        _npcTransforms.Clear();
         CurrentScene = "map01_lv001";
         ulong sid = tables.GetSceneId("map01_lv001");
         CurrentSceneId = sid != 0 ? sid : 21;
@@ -144,7 +146,15 @@ public sealed partial class SceneInterestManager
     };
 
     private MissionConfigLoader? _activeMissionCatalog;
-    public void BindMissionCatalog(MissionConfigLoader catalog) => _activeMissionCatalog = catalog;
+    public void BindMissionCatalog(MissionConfigLoader catalog)
+    {
+        _activeMissionCatalog = catalog;
+        LevelScripts.StateContext = new ScriptStateContext
+        {
+            QuestState = id => Missions.GetScriptQuestState(id, catalog),
+            MissionState = Missions.GetScriptMissionState
+        };
+    }
 
     public (List<SceneMonster> Monsters, List<SceneInteractive> Interactives, List<SceneNpc> Npcs) InitializeScene(
         SceneData? scene, string sceneName, ulong sceneId, Vector spawnPos, Vector spawnRot, bool resetDead = true)
@@ -210,10 +220,10 @@ public sealed partial class SceneInterestManager
             if (npc.DefaultHide && !_revealedHiddenEntities.Contains(npc.LevelLogicId))
                 continue;
 
-            if (DistanceSq(npc.Position, spawnPos) > EnterRadiusSq)
+            if (DistanceSq(GetNpcPosition(npc), spawnPos) > EnterRadiusSq)
                 continue;
 
-            _visible[npc.LevelLogicId] = (npc.EntityType, npc.Position);
+            _visible[npc.LevelLogicId] = (npc.EntityType, GetNpcPosition(npc));
             npcs.Add(ToSceneNpc(npc));
         }
 

@@ -13,6 +13,18 @@ public static class PlayerSaveManager
         WriteIndented = true
     };
 
+    private static readonly AsyncLocal<string?> OverrideRoot = new();
+    public static IDisposable UseIsolatedRoot(string path)
+    {
+        string? previous = OverrideRoot.Value;
+        OverrideRoot.Value = Path.GetFullPath(path);
+        return new SaveRootLease(() => OverrideRoot.Value = previous);
+    }
+    private sealed class SaveRootLease(Action restore) : IDisposable
+    {
+        public void Dispose() => restore();
+    }
+
     private static string GetPlayerDir(string uid)
     {
         string safeUid = string.Concat(uid.Where(c => char.IsLetterOrDigit(c) || c is '_' or '-'));
@@ -20,7 +32,7 @@ public static class PlayerSaveManager
             safeUid = "default";
 
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "Alicia", "saves", safeUid);
+        return Path.Combine(OverrideRoot.Value ?? Path.Combine(appData, "Alicia", "saves"), safeUid);
     }
 
     public static WorldSaveState LoadWorld(string uid, out bool isNewPlayer)

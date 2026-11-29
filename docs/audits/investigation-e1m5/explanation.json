@@ -1,0 +1,2667 @@
+{
+  "Target": "quest:mission_mai_e1m5_q#1",
+  "HasRecordedState": false,
+  "Findings": [
+    {
+      "Certainty": "exported-fact",
+      "Subject": "quest:mission_mai_e1m5_q#1",
+      "Message": "config/missions_catalog.json / mission_mai_e1m5_q#1"
+    },
+    {
+      "Certainty": "unknown",
+      "Subject": "quest:mission_mai_e1m5_q#1",
+      "Message": "No recording supplied: dependencies only, no claim about current gameplay state."
+    },
+    {
+      "Certainty": "unknown",
+      "Subject": "quest:mission_mai_e1m5_q#1",
+      "Message": "Quest is absent from retained runtime state; absence alone does not identify its completion history."
+    },
+    {
+      "Certainty": "exported-fact",
+      "Subject": "1efcc4bc CheckTalkFinish",
+      "Message": "{\u0022Type\u0022:\u0022CheckTalkFinish\u0022,\u0022ConditionId\u0022:\u00221efcc4bc\u0022,\u0022SceneId\u0022:null,\u0022ScriptId\u0022:null,\u0022PropertyKey\u0022:null,\u0022TargetBool\u0022:null,\u0022TargetInt\u0022:null,\u0022BuildingState\u0022:null,\u0022CompareOp\u0022:null,\u0022AreaId\u0022:null,\u0022DialogId\u0022:\u0022dlg_e1m5q1\u0022,\u0022GuideGroupId\u0022:null,\u0022TargetMissionId\u0022:null,\u0022TargetQuestId\u0022:null,\u0022ItemId\u0022:null,\u0022SubmitId\u0022:null,\u0022TargetId\u0022:null,\u0022TargetIds\u0022:[],\u0022SubConditions\u0022:[]}"
+    }
+  ],
+  "Links": [
+    {
+      "From": "mission:mission_e1m5",
+      "Relation": "grants",
+      "To": "reward:reward_mission_main_e1m5",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#0",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#1",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#1-1",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#1-2",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#1-3",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#10",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#10-1",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#10-2",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#10-3",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#10-4",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#11",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#11-1",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#12",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#2",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#2-1",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#3",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#4",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#5",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#5-1",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#6",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#7",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#7-1",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#8",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#8-1",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#8-2",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#9",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "contains",
+      "To": "quest:mission_mai_e1m5_q#default",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_mai_e1m5",
+      "Relation": "grants",
+      "To": "reward:reward_mission_main_e1m5",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "mission:mission_msc_e1m1",
+      "Relation": "contains",
+      "To": "quest:mission_msc_e1m1_q#5",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#1",
+      "Relation": "requires-dialog",
+      "To": "dialog:dlg_e1m5q1",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#1",
+      "Relation": "tracks-npc",
+      "To": "entity:map01_lv002/10006",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#10",
+      "Relation": "checks-entity",
+      "To": "entity:map01_lv002/1065",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#10-2",
+      "Relation": "checks-entity",
+      "To": "entity:map01_lv002/1065",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#11",
+      "Relation": "checks-entity",
+      "To": "entity:map01_lv002/1065",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#2",
+      "Relation": "requires-dialog",
+      "To": "dialog:dlg_e1m5q3",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#3",
+      "Relation": "requires-dialog",
+      "To": "dialog:dlg_e1m5q6",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#3",
+      "Relation": "tracks-npc",
+      "To": "entity:map01_lv002/10035",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#3",
+      "Relation": "grants",
+      "To": "reward:reward_quest_e1m5_storager",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#5",
+      "Relation": "requires-item",
+      "To": "item:item_quest_e1m5_inhibit",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#6",
+      "Relation": "tracks-npc",
+      "To": "entity:map01_lv002/10008",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#6",
+      "Relation": "checks-script",
+      "To": "script:map01_lv002/10016",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#7",
+      "Relation": "requires-dialog",
+      "To": "dialog:dlg_e1m5q7_2",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#7",
+      "Relation": "tracks-npc",
+      "To": "entity:map01_lv002/10068",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#8",
+      "Relation": "requires-dialog",
+      "To": "dialog:dlg_e1m5q8",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#8",
+      "Relation": "tracks-npc",
+      "To": "entity:map01_lv002/10010",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#9",
+      "Relation": "requires-dialog",
+      "To": "dialog:dlg_e1m5q9",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_mai_e1m5_q#9",
+      "Relation": "checks-entity",
+      "To": "entity:map01_lv002/1065",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_msc_e1m1_q#5",
+      "Relation": "requires-mission",
+      "To": "mission:mission_mai_e1m5",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "quest:mission_msc_e1m9_q#4",
+      "Relation": "requires-quest",
+      "To": "quest:mission_mai_e1m5_q#4",
+      "Source": "config/missions_catalog.json",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "reward:reward_mission_main_e1m5",
+      "Relation": "grants",
+      "To": "item:item_expcard_1",
+      "Source": "tables/RewardTable.json",
+      "Evidence": "count=28"
+    },
+    {
+      "From": "reward:reward_mission_main_e1m5",
+      "Relation": "grants",
+      "To": "item:item_gold",
+      "Source": "tables/RewardTable.json",
+      "Evidence": "count=395"
+    },
+    {
+      "From": "reward:reward_mission_main_e1m5",
+      "Relation": "grants",
+      "To": "item:item_mtl_skillup_normal_02",
+      "Source": "tables/RewardTable.json",
+      "Evidence": "count=19"
+    },
+    {
+      "From": "reward:reward_mission_main_e1m5",
+      "Relation": "grants",
+      "To": "item:item_weapon_upgrade_low",
+      "Source": "tables/RewardTable.json",
+      "Evidence": "count=24"
+    },
+    {
+      "From": "reward:reward_mission_main_e1m5",
+      "Relation": "grants",
+      "To": "item:wpn_0019",
+      "Source": "tables/RewardTable.json",
+      "Evidence": "count=1"
+    },
+    {
+      "From": "script:map01_lv002/10011/getterList/10",
+      "Relation": "references",
+      "To": "quest:mission_mai_e1m5_q#4",
+      "Source": "config/level_data",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "script:map01_lv002/10011/getterList/5",
+      "Relation": "references",
+      "To": "quest:mission_mai_e1m5_q#6",
+      "Source": "config/level_data",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "script:map01_lv002/10011/getterList/8",
+      "Relation": "references",
+      "To": "quest:mission_mai_e1m5_q#5",
+      "Source": "config/level_data",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "script:map01_lv002/10011/getterList/9",
+      "Relation": "references",
+      "To": "quest:mission_mai_e1m5_q#3",
+      "Source": "config/level_data",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "script:map01_lv002/10012/getterList/3",
+      "Relation": "references",
+      "To": "quest:mission_mai_e1m5_q#7",
+      "Source": "config/level_data",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "script:map01_lv002/10012/getterList/4",
+      "Relation": "references",
+      "To": "quest:mission_mai_e1m5_q#8",
+      "Source": "config/level_data",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "script:map01_lv002/10016/getterList/0",
+      "Relation": "references",
+      "To": "quest:mission_mai_e1m5_q#5",
+      "Source": "config/level_data",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "script:map01_lv002/3/getterList/1",
+      "Relation": "references",
+      "To": "quest:mission_mai_e1m5_q#7",
+      "Source": "config/level_data",
+      "Evidence": "exported-reference"
+    },
+    {
+      "From": "script:map01_lv002/3/headerList/0",
+      "Relation": "references",
+      "To": "quest:mission_mai_e1m5_q#7",
+      "Source": "config/level_data",
+      "Evidence": "exported-reference"
+    }
+  ],
+  "Definitions": [
+    {
+      "Id": "item:item_expcard_1",
+      "Kind": "item",
+      "Source": "tables/Item.json",
+      "Locator": "item_expcard_1",
+      "Data": {
+        "id": "item_expcard_1",
+        "type": 7,
+        "showingType": 14,
+        "rarity": 2,
+        "maxBackpackStackCount": 50,
+        "maxStackCount": -1,
+        "valuableTabType": 4,
+        "backpackCanDiscard": true,
+        "price": 0,
+        "DepotType": 4,
+        "CraftSlot": 14
+      }
+    },
+    {
+      "Id": "item:item_gold",
+      "Kind": "item",
+      "Source": "tables/Item.json",
+      "Locator": "item_gold",
+      "Data": {
+        "id": "item_gold",
+        "type": 1,
+        "showingType": 0,
+        "rarity": 2,
+        "maxBackpackStackCount": -1,
+        "maxStackCount": -1,
+        "valuableTabType": 6,
+        "backpackCanDiscard": false,
+        "price": 0,
+        "DepotType": 6,
+        "CraftSlot": 0
+      }
+    },
+    {
+      "Id": "item:item_mtl_skillup_normal_02",
+      "Kind": "item",
+      "Source": "tables/Item.json",
+      "Locator": "item_mtl_skillup_normal_02",
+      "Data": {
+        "id": "item_mtl_skillup_normal_02",
+        "type": 27,
+        "showingType": 0,
+        "rarity": 4,
+        "maxBackpackStackCount": 50,
+        "maxStackCount": 10000,
+        "valuableTabType": 4,
+        "backpackCanDiscard": true,
+        "price": 0,
+        "DepotType": 4,
+        "CraftSlot": 0
+      }
+    },
+    {
+      "Id": "item:item_quest_e1m5_inhibit",
+      "Kind": "item",
+      "Source": "tables/Item.json",
+      "Locator": "item_quest_e1m5_inhibit",
+      "Data": {
+        "id": "item_quest_e1m5_inhibit",
+        "type": 8,
+        "showingType": 0,
+        "rarity": 6,
+        "maxBackpackStackCount": 1,
+        "maxStackCount": 10000,
+        "valuableTabType": 6,
+        "backpackCanDiscard": false,
+        "price": 0,
+        "DepotType": 6,
+        "CraftSlot": 0
+      }
+    },
+    {
+      "Id": "item:item_weapon_upgrade_low",
+      "Kind": "item",
+      "Source": "tables/Item.json",
+      "Locator": "item_weapon_upgrade_low",
+      "Data": {
+        "id": "item_weapon_upgrade_low",
+        "type": 25,
+        "showingType": 0,
+        "rarity": 2,
+        "maxBackpackStackCount": 50,
+        "maxStackCount": -1,
+        "valuableTabType": 4,
+        "backpackCanDiscard": true,
+        "price": 0,
+        "DepotType": 4,
+        "CraftSlot": 0
+      }
+    },
+    {
+      "Id": "item:wpn_0019",
+      "Kind": "item",
+      "Source": "tables/Item.json",
+      "Locator": "wpn_0019",
+      "Data": {
+        "id": "wpn_0019",
+        "type": 5,
+        "showingType": 0,
+        "rarity": 3,
+        "maxBackpackStackCount": -1,
+        "maxStackCount": -1,
+        "valuableTabType": 1,
+        "backpackCanDiscard": false,
+        "price": 0,
+        "DepotType": 1,
+        "CraftSlot": 0
+      }
+    },
+    {
+      "Id": "reward:reward_mission_main_e1m5",
+      "Kind": "reward",
+      "Source": "tables/RewardTable.json",
+      "Locator": "reward_mission_main_e1m5",
+      "Data": {
+        "rewardId": "reward_mission_main_e1m5",
+        "itemBundles": [
+          {
+            "id": "item_gold",
+            "count": 395
+          },
+          {
+            "id": "item_expcard_1",
+            "count": 28
+          },
+          {
+            "id": "item_weapon_upgrade_low",
+            "count": 24
+          },
+          {
+            "id": "wpn_0019",
+            "count": 1
+          },
+          {
+            "id": "item_mtl_skillup_normal_02",
+            "count": 19
+          }
+        ]
+      }
+    },
+    {
+      "Id": "reward:reward_quest_e1m5_storager",
+      "Kind": "reward",
+      "Source": "tables/RewardTable.json",
+      "Locator": "reward_quest_e1m5_storager",
+      "Data": {
+        "rewardId": "reward_quest_e1m5_storager",
+        "itemBundles": [
+          {
+            "id": "item_port_storager_1",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "Id": "dialog:dlg_e1m5q7_2",
+      "Kind": "dialog",
+      "Source": "config/dialog_scene_actors.json",
+      "Locator": "dlg_e1m5q7_2",
+      "Data": {
+        "SourceBundle": "main/0e5a8dae0f.ab",
+        "NpcIds": [
+          "npc_0014_wolfgd_g01_i002"
+        ]
+      }
+    },
+    {
+      "Id": "mission:mission_e1m5",
+      "Kind": "mission",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_e1m5",
+      "Data": {
+        "MissionId": "mission_e1m5",
+        "SceneId": "",
+        "RewardId": "reward_mission_main_e1m5"
+      }
+    },
+    {
+      "Id": "mission:mission_mai_e1m5",
+      "Kind": "mission",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5",
+      "Data": {
+        "MissionId": "mission_mai_e1m5",
+        "SceneId": "",
+        "RewardId": "reward_mission_main_e1m5"
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#default",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#default",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#default",
+        "OrdinalKey": "default",
+        "NumericOrdinal": null,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 1,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 0,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [],
+        "ObjectiveKeys": []
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#1",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#1",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#1",
+        "OrdinalKey": "1",
+        "NumericOrdinal": 1,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 3,
+        "EnterMissionAreaId": "ma_e1m5_start",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 1,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "NPCTrackingInfo",
+                "SceneId": "map01_lv002",
+                "Radius": 15,
+                "EntityId": 0,
+                "NpcId": "npc_0029_zoids_g01_i001",
+                "Position": null
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#1_obj_0_description",
+            "Condition": {
+              "Type": "CheckTalkFinish",
+              "ConditionId": "1efcc4bc",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": "dlg_e1m5q1",
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "1efcc4bc"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#2",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#2",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#2",
+        "OrdinalKey": "2",
+        "NumericOrdinal": 2,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 1,
+        "EnterMissionAreaId": "ma_e1m5_campentrance",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 2,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "EntityTrackingInfo",
+                "SceneId": "map01_lv002",
+                "Radius": 0,
+                "EntityId": 10026,
+                "NpcId": null,
+                "Position": null
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#2_obj_0_description",
+            "Condition": {
+              "Type": "CheckTalkFinish",
+              "ConditionId": "43fb16e0",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": "dlg_e1m5q3",
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "43fb16e0"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#2-1",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#2-1",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#2-1",
+        "OrdinalKey": "2-1",
+        "NumericOrdinal": null,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 3,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [],
+        "ObjectiveKeys": []
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#3",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#3",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#3",
+        "OrdinalKey": "3",
+        "NumericOrdinal": 3,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_zoids",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": "reward_quest_e1m5_storager",
+        "OrderIndex": 4,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "NPCTrackingInfo",
+                "SceneId": "map01_lv002",
+                "Radius": 0,
+                "EntityId": 0,
+                "NpcId": "npc_0029_zoids_g01_i002",
+                "Position": null
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#3_obj_0_description",
+            "Condition": {
+              "Type": "CheckTalkFinish",
+              "ConditionId": "3b2bf040",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": "dlg_e1m5q6",
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "3b2bf040"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#4",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#4",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#4",
+        "OrdinalKey": "4",
+        "NumericOrdinal": 4,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_storagebox",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 5,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "PosTrackingInfo",
+                "SceneId": "map01_lv002",
+                "Radius": 20,
+                "EntityId": 0,
+                "NpcId": null,
+                "Position": {
+                  "X": 273.87,
+                  "Y": 26.36031,
+                  "Z": 12.15959
+                }
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#4_obj_0_description",
+            "Condition": {
+              "Type": "CheckBuildingStateInArea",
+              "ConditionId": "08a8c108",
+              "SceneId": "map01_lv002",
+              "ScriptId": null,
+              "PropertyKey": "storager_1",
+              "TargetBool": null,
+              "TargetInt": 1,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": "buildingarea_e1m5_storagebox",
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "08a8c108"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#5",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#5",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#5",
+        "OrdinalKey": "5",
+        "NumericOrdinal": 5,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 1,
+        "EnterMissionAreaId": "ma_e1m5_storagebox",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 6,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#5_obj_0_description",
+            "Condition": {
+              "Type": "OnBuildingPanelOpen",
+              "ConditionId": "5919fb27",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          },
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#5_obj_1_description",
+            "Condition": {
+              "Type": "PlayerHasItemInItemBag",
+              "ConditionId": "ed536f3f",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": 1,
+              "BuildingState": null,
+              "CompareOp": 3,
+              "AreaId": null,
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": "item_quest_e1m5_inhibit",
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "5919fb27",
+          "ed536f3f"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#6",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#6",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#6",
+        "OrdinalKey": "6",
+        "NumericOrdinal": 6,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_aji",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 7,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "NPCTrackingInfo",
+                "SceneId": "map01_lv002",
+                "Radius": 0,
+                "EntityId": 0,
+                "NpcId": "npc_0033_aji_g01_i001",
+                "Position": null
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#6_obj_0_description",
+            "Condition": {
+              "Type": "CheckLevelScriptPropertyBool",
+              "ConditionId": "250159da",
+              "SceneId": "map01_lv002",
+              "ScriptId": 10016,
+              "PropertyKey": "isdone",
+              "TargetBool": true,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "250159da"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#7",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#7",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#7",
+        "OrdinalKey": "7",
+        "NumericOrdinal": 7,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 1,
+        "EnterMissionAreaId": "ma_e1m5_aji",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 8,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "NPCTrackingInfo",
+                "SceneId": "map01_lv002",
+                "Radius": 0,
+                "EntityId": 0,
+                "NpcId": "npc_0014_wolfgd_g01_i002",
+                "Position": null
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#7_obj_0_description",
+            "Condition": {
+              "Type": "CheckTalkFinish",
+              "ConditionId": "a7969dce",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": "dlg_e1m5q7_2",
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "a7969dce"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#8",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#8",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#8",
+        "OrdinalKey": "8",
+        "NumericOrdinal": 8,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 2,
+        "EnterMissionAreaId": "ma_e1m5_intersection",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 9,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "NPCTrackingInfo",
+                "SceneId": "map01_lv002",
+                "Radius": 0,
+                "EntityId": 0,
+                "NpcId": "npc_0030_refugee_male_g01_i002",
+                "Position": null
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#8_obj_0_description",
+            "Condition": {
+              "Type": "CheckTalkFinish",
+              "ConditionId": "27c575bd",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": "dlg_e1m5q8",
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "27c575bd"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#9",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#9",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#9",
+        "OrdinalKey": "9",
+        "NumericOrdinal": 9,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_holestart",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 10,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "EntityTrackingInfo",
+                "SceneId": "map01_lv002",
+                "Radius": 0,
+                "EntityId": 10037,
+                "NpcId": null,
+                "Position": null
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#9_obj_0_description",
+            "Condition": {
+              "Type": "CombineCondition",
+              "ConditionId": "f28c3d64",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": "{0} or {1}",
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": [
+                {
+                  "Type": "CheckTalkFinish",
+                  "ConditionId": "e2164732",
+                  "SceneId": null,
+                  "ScriptId": null,
+                  "PropertyKey": null,
+                  "TargetBool": null,
+                  "TargetInt": null,
+                  "BuildingState": null,
+                  "CompareOp": null,
+                  "AreaId": null,
+                  "DialogId": "dlg_e1m5q9",
+                  "GuideGroupId": null,
+                  "TargetMissionId": null,
+                  "TargetQuestId": null,
+                  "ItemId": null,
+                  "SubmitId": null,
+                  "TargetId": null,
+                  "TargetIds": [],
+                  "SubConditions": []
+                },
+                {
+                  "Type": "CheckInteractiveDestroyed",
+                  "ConditionId": "fcba40db",
+                  "SceneId": "map01_lv002",
+                  "ScriptId": null,
+                  "PropertyKey": null,
+                  "TargetBool": null,
+                  "TargetInt": null,
+                  "BuildingState": null,
+                  "CompareOp": null,
+                  "AreaId": null,
+                  "DialogId": null,
+                  "GuideGroupId": null,
+                  "TargetMissionId": null,
+                  "TargetQuestId": null,
+                  "ItemId": null,
+                  "SubmitId": null,
+                  "TargetId": 1065,
+                  "TargetIds": [],
+                  "SubConditions": []
+                }
+              ]
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "f28c3d64"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#10",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#10",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#10",
+        "OrdinalKey": "10",
+        "NumericOrdinal": 10,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 1,
+        "EnterMissionAreaId": "ma_e1m5_jumpstart",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 11,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#10_obj_0_description",
+            "Condition": {
+              "Type": "CombineCondition",
+              "ConditionId": "aeb5c115",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": "{0} or {1}",
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": [
+                {
+                  "Type": "ReachDestination",
+                  "ConditionId": "7eebba4f",
+                  "SceneId": "map01_lv002",
+                  "ScriptId": null,
+                  "PropertyKey": null,
+                  "TargetBool": null,
+                  "TargetInt": null,
+                  "BuildingState": null,
+                  "CompareOp": null,
+                  "AreaId": "ma_e1m5_jumpstart",
+                  "DialogId": null,
+                  "GuideGroupId": null,
+                  "TargetMissionId": null,
+                  "TargetQuestId": null,
+                  "ItemId": null,
+                  "SubmitId": null,
+                  "TargetId": null,
+                  "TargetIds": [],
+                  "SubConditions": []
+                },
+                {
+                  "Type": "CheckInteractiveDestroyed",
+                  "ConditionId": "c3bc6402",
+                  "SceneId": "map01_lv002",
+                  "ScriptId": null,
+                  "PropertyKey": null,
+                  "TargetBool": null,
+                  "TargetInt": null,
+                  "BuildingState": null,
+                  "CompareOp": null,
+                  "AreaId": null,
+                  "DialogId": null,
+                  "GuideGroupId": null,
+                  "TargetMissionId": null,
+                  "TargetQuestId": null,
+                  "ItemId": null,
+                  "SubmitId": null,
+                  "TargetId": 1065,
+                  "TargetIds": [],
+                  "SubConditions": []
+                }
+              ]
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "aeb5c115"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#10-1",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#10-1",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#10-1",
+        "OrdinalKey": "10-1",
+        "NumericOrdinal": null,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 12,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [],
+        "ObjectiveKeys": []
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#10-2",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#10-2",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#10-2",
+        "OrdinalKey": "10-2",
+        "NumericOrdinal": null,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 2,
+        "EnterMissionAreaId": "ma_e1m5_jumpcore",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 13,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#10-2_obj_0_description",
+            "Condition": {
+              "Type": "CombineCondition",
+              "ConditionId": "d1f4af52",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": "{0} or {1}",
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": [
+                {
+                  "Type": "ReachDestination",
+                  "ConditionId": "02c38898",
+                  "SceneId": "map01_lv002",
+                  "ScriptId": null,
+                  "PropertyKey": null,
+                  "TargetBool": null,
+                  "TargetInt": null,
+                  "BuildingState": null,
+                  "CompareOp": null,
+                  "AreaId": "ma_e1m5_jumpcore",
+                  "DialogId": null,
+                  "GuideGroupId": null,
+                  "TargetMissionId": null,
+                  "TargetQuestId": null,
+                  "ItemId": null,
+                  "SubmitId": null,
+                  "TargetId": null,
+                  "TargetIds": [],
+                  "SubConditions": []
+                },
+                {
+                  "Type": "CheckInteractiveDestroyed",
+                  "ConditionId": "eefdda6c",
+                  "SceneId": "map01_lv002",
+                  "ScriptId": null,
+                  "PropertyKey": null,
+                  "TargetBool": null,
+                  "TargetInt": null,
+                  "BuildingState": null,
+                  "CompareOp": null,
+                  "AreaId": null,
+                  "DialogId": null,
+                  "GuideGroupId": null,
+                  "TargetMissionId": null,
+                  "TargetQuestId": null,
+                  "ItemId": null,
+                  "SubmitId": null,
+                  "TargetId": 1065,
+                  "TargetIds": [],
+                  "SubConditions": []
+                }
+              ]
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "d1f4af52"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#10-3",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#10-3",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#10-3",
+        "OrdinalKey": "10-3",
+        "NumericOrdinal": null,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 14,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [],
+        "ObjectiveKeys": []
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#10-4",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#10-4",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#10-4",
+        "OrdinalKey": "10-4",
+        "NumericOrdinal": null,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 15,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [],
+        "ObjectiveKeys": []
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#11",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#11",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#11",
+        "OrdinalKey": "11",
+        "NumericOrdinal": 11,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 16,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "PosTrackingInfo",
+                "SceneId": "map01_lv002",
+                "Radius": 10,
+                "EntityId": 0,
+                "NpcId": null,
+                "Position": {
+                  "X": 284.44,
+                  "Y": 36.03895,
+                  "Z": 139.9644
+                }
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#11_obj_0_description",
+            "Condition": {
+              "Type": "CheckInteractiveDestroyed",
+              "ConditionId": "0d63d2cd",
+              "SceneId": "map01_lv002",
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": 1065,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "0d63d2cd"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#11-1",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#11-1",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#11-1",
+        "OrdinalKey": "11-1",
+        "NumericOrdinal": null,
+        "TriggerReason": 3,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 17,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [],
+        "ObjectiveKeys": []
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#12",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#12",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#12",
+        "OrdinalKey": "12",
+        "NumericOrdinal": 12,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": false,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_landbreaker",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 18,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "mission_mai_e1m5_q#12_obj_0_description",
+            "Condition": {
+              "Type": "ReachDestination",
+              "ConditionId": "3abad33c",
+              "SceneId": "map01_lv002",
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": "ma_e1m5_landbreaker",
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "3abad33c"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#8-1",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#8-1",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#8-1",
+        "OrdinalKey": "8-1",
+        "NumericOrdinal": null,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_tothehole",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 19,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [],
+        "ObjectiveKeys": []
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#8-2",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#8-2",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#8-2",
+        "OrdinalKey": "8-2",
+        "NumericOrdinal": null,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_corruption",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 20,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "",
+            "Condition": {
+              "Type": "ReachDestination",
+              "ConditionId": "8f55777b",
+              "SceneId": "map01_lv002",
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": "ma_e1m5_corruption",
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "8f55777b"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#7-1",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#7-1",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#7-1",
+        "OrdinalKey": "7-1",
+        "NumericOrdinal": null,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 21,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "",
+            "Condition": {
+              "Type": "ReachDestination",
+              "ConditionId": "6fc87f33",
+              "SceneId": "map01_lv002",
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": "ma_e1m5_hidedirk",
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "6fc87f33"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#5-1",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#5-1",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#5-1",
+        "OrdinalKey": "5-1",
+        "NumericOrdinal": null,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 22,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [],
+        "ObjectiveKeys": []
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#1-1",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#1-1",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#1-1",
+        "OrdinalKey": "1-1",
+        "NumericOrdinal": null,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_radio2",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 23,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "",
+            "Condition": {
+              "Type": "ReachDestination",
+              "ConditionId": "d2f49ec1",
+              "SceneId": "map01_lv002",
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": "ma_e1m5_radio2",
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "d2f49ec1"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#1-2",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#1-2",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#1-2",
+        "OrdinalKey": "1-2",
+        "NumericOrdinal": null,
+        "TriggerReason": 1,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 24,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [],
+        "ObjectiveKeys": []
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#1-3",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#1-3",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#1-3",
+        "OrdinalKey": "1-3",
+        "NumericOrdinal": null,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_barrier",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 25,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "",
+            "Condition": {
+              "Type": "ReachDestination",
+              "ConditionId": "65cc5500",
+              "SceneId": "map01_lv002",
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": "ma_e1m5_barrier",
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "65cc5500"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_mai_e1m5_q#0",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_mai_e1m5_q#0",
+      "Data": {
+        "QuestId": "mission_mai_e1m5_q#0",
+        "OrdinalKey": "0",
+        "NumericOrdinal": 0,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": "ma_e1m5_radio1",
+        "MissionAreaLevelId": "map01_lv002",
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 26,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [
+              {
+                "Type": "EntityTrackingInfo",
+                "SceneId": "",
+                "Radius": 0,
+                "EntityId": 0,
+                "NpcId": null,
+                "Position": null
+              }
+            ],
+            "ProgressType": 0,
+            "DescriptionKey": "",
+            "Condition": {
+              "Type": "ReachDestination",
+              "ConditionId": "c7587215",
+              "SceneId": "map01_lv002",
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": null,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": "ma_e1m5_radio1",
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "c7587215"
+        ]
+      }
+    },
+    {
+      "Id": "mission:mission_msc_e1m1",
+      "Kind": "mission",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_msc_e1m1",
+      "Data": {
+        "MissionId": "mission_msc_e1m1",
+        "SceneId": "map01_lv001",
+        "RewardId": ""
+      }
+    },
+    {
+      "Id": "quest:mission_msc_e1m1_q#5",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_msc_e1m1_q#5",
+      "Data": {
+        "QuestId": "mission_msc_e1m1_q#5",
+        "OrdinalKey": "5",
+        "NumericOrdinal": 5,
+        "TriggerReason": 3,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 8,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "",
+            "Condition": {
+              "Type": "CheckMissionState",
+              "ConditionId": "db158307",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": 3,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": "mission_mai_e1m5",
+              "TargetQuestId": null,
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "db158307"
+        ]
+      }
+    },
+    {
+      "Id": "quest:mission_msc_e1m9_q#4",
+      "Kind": "quest",
+      "Source": "config/missions_catalog.json",
+      "Locator": "mission_msc_e1m9_q#4",
+      "Data": {
+        "QuestId": "mission_msc_e1m9_q#4",
+        "OrdinalKey": "4",
+        "NumericOrdinal": 4,
+        "TriggerReason": 4,
+        "AutoSucceed": true,
+        "Hidden": true,
+        "NextHiddenQuestNum": 0,
+        "EnterMissionAreaId": null,
+        "MissionAreaLevelId": null,
+        "LevelId": null,
+        "RewardId": null,
+        "OrderIndex": 4,
+        "CompletionDialogId": null,
+        "CharacterRewardIds": [],
+        "RequiredEnemyIds": [],
+        "Optional": false,
+        "Objectives": [
+          {
+            "Tracking": [],
+            "ProgressType": 0,
+            "DescriptionKey": "",
+            "Condition": {
+              "Type": "CheckQuestState",
+              "ConditionId": "9e47a129",
+              "SceneId": null,
+              "ScriptId": null,
+              "PropertyKey": null,
+              "TargetBool": null,
+              "TargetInt": 3,
+              "BuildingState": null,
+              "CompareOp": null,
+              "AreaId": null,
+              "DialogId": null,
+              "GuideGroupId": null,
+              "TargetMissionId": null,
+              "TargetQuestId": "mission_mai_e1m5_q#4",
+              "ItemId": null,
+              "SubmitId": null,
+              "TargetId": null,
+              "TargetIds": [],
+              "SubConditions": []
+            }
+          }
+        ],
+        "ObjectiveKeys": [
+          "9e47a129"
+        ]
+      }
+    },
+    {
+      "Id": "entity:map01_lv002/1065",
+      "Kind": "entity",
+      "Source": "config/level_data",
+      "Locator": "map01_lv002/1065",
+      "Data": {
+        "properties": [
+          {
+            "key": "target_list",
+            "value": {
+              "type": 14,
+              "valueArray": [
+                {
+                  "valueBit64": 1063,
+                  "valueString": null
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {},
+        "levelLogicId": 1065,
+        "entityType": 32,
+        "entityDataIdKey": "int_mud_core",
+        "defaultHide": false,
+        "belongLevelScriptId": 3,
+        "position": {
+          "x": 286.5032,
+          "y": 36.5,
+          "z": 140.00998
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1.0619,
+          "y": 1.0619,
+          "z": 1.0619
+        }
+      }
+    },
+    {
+      "Id": "entity:map01_lv002/10006",
+      "Kind": "entity",
+      "Source": "config/level_data",
+      "Locator": "map01_lv002/10006",
+      "Data": {
+        "levelLogicId": 10006,
+        "entityType": 256,
+        "entityDataIdKey": "npc_0029_zoids_g01_i001",
+        "defaultHide": true,
+        "belongLevelScriptId": 0,
+        "position": {
+          "x": 356.58,
+          "y": 27.143217,
+          "z": 27.06
+        },
+        "rotation": {
+          "x": 0,
+          "y": 30.750137,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    },
+    {
+      "Id": "entity:map01_lv002/10008",
+      "Kind": "entity",
+      "Source": "config/level_data",
+      "Locator": "map01_lv002/10008",
+      "Data": {
+        "levelLogicId": 10008,
+        "entityType": 256,
+        "entityDataIdKey": "npc_0033_aji_g01_i001",
+        "defaultHide": false,
+        "belongLevelScriptId": 10014,
+        "position": {
+          "x": 269.381,
+          "y": 26.43,
+          "z": 12.47
+        },
+        "rotation": {
+          "x": 0,
+          "y": 94.54385,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    },
+    {
+      "Id": "entity:map01_lv002/10010",
+      "Kind": "entity",
+      "Source": "config/level_data",
+      "Locator": "map01_lv002/10010",
+      "Data": {
+        "levelLogicId": 10010,
+        "entityType": 256,
+        "entityDataIdKey": "npc_0030_refugee_male_g01_i002",
+        "defaultHide": true,
+        "belongLevelScriptId": 0,
+        "position": {
+          "x": 295.125,
+          "y": 31.539562,
+          "z": 54.446
+        },
+        "rotation": {
+          "x": 0,
+          "y": 174.0402,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    },
+    {
+      "Id": "entity:map01_lv002/10035",
+      "Kind": "entity",
+      "Source": "config/level_data",
+      "Locator": "map01_lv002/10035",
+      "Data": {
+        "levelLogicId": 10035,
+        "entityType": 256,
+        "entityDataIdKey": "npc_0029_zoids_g01_i002",
+        "defaultHide": true,
+        "belongLevelScriptId": 10011,
+        "position": {
+          "x": 269.785,
+          "y": 26.345358,
+          "z": 7.528818
+        },
+        "rotation": {
+          "x": 0,
+          "y": 341.4664,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    },
+    {
+      "Id": "entity:map01_lv002/10068",
+      "Kind": "entity",
+      "Source": "config/level_data",
+      "Locator": "map01_lv002/10068",
+      "Data": {
+        "levelLogicId": 10068,
+        "entityType": 256,
+        "entityDataIdKey": "npc_0014_wolfgd_g01_i002",
+        "defaultHide": true,
+        "belongLevelScriptId": 0,
+        "position": {
+          "x": 283.3738,
+          "y": 26.378328,
+          "z": 14.430892
+        },
+        "rotation": {
+          "x": 0,
+          "y": 183.11781,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    },
+    {
+      "Id": "script:map01_lv002/3/headerList/0",
+      "Kind": "graph-node",
+      "Source": "config/level_data",
+      "Locator": "script:map01_lv002/3/headerList/0",
+      "Data": {
+        "$type": "Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond",
+        "_questId": {
+          "paramTarget": 0,
+          "path": "$5@_questId"
+        },
+        "_oldState": {
+          "paramTarget": 0,
+          "path": "$5@_oldState"
+        },
+        "_newState": {
+          "paramTarget": 0,
+          "path": "$5@_newState"
+        },
+        "_filtedQuestId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e1m5_q#7"
+        },
+        "_filtedNewState": {
+          "paramSource": 0,
+          "constValue": 3
+        },
+        "_nextID": 6,
+        "_filterMode": true,
+        "_ID": 5
+      }
+    },
+    {
+      "Id": "script:map01_lv002/3/getterList/1",
+      "Kind": "graph-node",
+      "Source": "config/level_data",
+      "Locator": "script:map01_lv002/3/getterList/1",
+      "Data": {
+        "$type": "Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond",
+        "_questId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e1m5_q#7"
+        },
+        "_ID": 0
+      }
+    },
+    {
+      "Id": "script:map01_lv002/10011/getterList/5",
+      "Kind": "graph-node",
+      "Source": "config/level_data",
+      "Locator": "script:map01_lv002/10011/getterList/5",
+      "Data": {
+        "$type": "Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond",
+        "_questId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e1m5_q#6"
+        },
+        "_ID": 16
+      }
+    },
+    {
+      "Id": "script:map01_lv002/10011/getterList/8",
+      "Kind": "graph-node",
+      "Source": "config/level_data",
+      "Locator": "script:map01_lv002/10011/getterList/8",
+      "Data": {
+        "$type": "Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond",
+        "_questId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e1m5_q#5"
+        },
+        "_ID": 14
+      }
+    },
+    {
+      "Id": "script:map01_lv002/10011/getterList/9",
+      "Kind": "graph-node",
+      "Source": "config/level_data",
+      "Locator": "script:map01_lv002/10011/getterList/9",
+      "Data": {
+        "$type": "Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond",
+        "_questId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e1m5_q#3"
+        },
+        "_ID": 5
+      }
+    },
+    {
+      "Id": "script:map01_lv002/10011/getterList/10",
+      "Kind": "graph-node",
+      "Source": "config/level_data",
+      "Locator": "script:map01_lv002/10011/getterList/10",
+      "Data": {
+        "$type": "Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond",
+        "_questId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e1m5_q#4"
+        },
+        "_ID": 12
+      }
+    },
+    {
+      "Id": "script:map01_lv002/10012/getterList/3",
+      "Kind": "graph-node",
+      "Source": "config/level_data",
+      "Locator": "script:map01_lv002/10012/getterList/3",
+      "Data": {
+        "$type": "Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond",
+        "_questId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e1m5_q#7"
+        },
+        "_ID": 5
+      }
+    },
+    {
+      "Id": "script:map01_lv002/10012/getterList/4",
+      "Kind": "graph-node",
+      "Source": "config/level_data",
+      "Locator": "script:map01_lv002/10012/getterList/4",
+      "Data": {
+        "$type": "Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond",
+        "_questId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e1m5_q#8"
+        },
+        "_ID": 10
+      }
+    },
+    {
+      "Id": "script:map01_lv002/10016",
+      "Kind": "script",
+      "Source": "config/level_data",
+      "Locator": "map01_lv002/10016",
+      "Data": {
+        "ScriptId": 10016,
+        "RefActionMapPath": null,
+        "StartShapeList": [
+          {
+            "type": 2,
+            "offset": {
+              "x": 270.055,
+              "y": 26.40013,
+              "z": 12.47
+            },
+            "size": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "radius": 2
+          }
+        ],
+        "ActiveShapeList": [
+          {
+            "type": 2,
+            "offset": {
+              "x": 270.055,
+              "y": 26.40013,
+              "z": 12.47
+            },
+            "size": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "radius": 77
+          },
+          {
+            "type": 2,
+            "offset": {
+              "x": 269.677,
+              "y": 26.401657,
+              "z": 12.25
+            },
+            "size": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "radius": 75
+          }
+        ]
+      }
+    },
+    {
+      "Id": "script:map01_lv002/10016/getterList/0",
+      "Kind": "graph-node",
+      "Source": "config/level_data",
+      "Locator": "script:map01_lv002/10016/getterList/0",
+      "Data": {
+        "$type": "Beyond.Gameplay.Actions.GetConditionResult, Gameplay.Beyond",
+        "_condition": {
+          "$type": "Beyond.Gameplay.CheckQuestState, Gameplay.Beyond",
+          "_questId": {
+            "paramSource": 0,
+            "constValue": "mission_mai_e1m5_q#5"
+          },
+          "_comparer": {
+            "paramSource": 0,
+            "constValue": 0
+          },
+          "_targetQuestState": {
+            "paramSource": 0,
+            "constValue": 3
+          },
+          "uniqueId": "483b6bae",
+          "detail": null
+        },
+        "_ID": 1
+      }
+    }
+  ]
+}

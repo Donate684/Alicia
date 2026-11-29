@@ -10,7 +10,9 @@ public sealed class ScriptExecutionOutput
     public HashSet<ulong> HideEntityIds { get; } = [];
     public Dictionary<int, Dictionary<string, DynamicParameter>> UpdatedScriptProperties { get; } = [];
     public Dictionary<ulong, Dictionary<string, DynamicParameter>> UpdatedInteractiveProperties { get; } = [];
+    public Dictionary<ulong, NpcTransform> NpcTransforms { get; } = [];
     public List<(int ScriptId, string EventName)> TriggeredServerEvents { get; } = [];
+    public List<ScriptTraceEntry> Trace { get; } = [];
 }
 
 /// <summary>
@@ -32,6 +34,12 @@ public static partial class LevelScriptGraphExecutor
         public Dictionary<string, int> LastShowListAddedCount { get; } = new(StringComparer.Ordinal);
         public Func<ulong, string, bool?>? GetEntityBool { get; init; }
         public Func<string, bool>? IsGuideCompleted { get; init; }
+        public ScriptStateContext? State { get; init; }
+        public ScriptStateEvent? StateEvent { get; init; }
+        public ScriptExecutionOutput Output { get; init; } = new();
+        public int ScriptId { get; init; }
+        public string Header { get; set; } = string.Empty;
+        public int Evaluations { get; set; }
     }
 
     public static void InitializeBlackboard(LvLevelScript script, ScriptRuntimeState rt)
@@ -87,7 +95,9 @@ public static partial class LevelScriptGraphExecutor
         string? propertyKey = null,
         DynamicParameter? newPropertyValue = null,
         Func<ulong, string, bool?>? getEntityBool = null,
-        Func<string, bool>? isGuideCompleted = null)
+        Func<string, bool>? isGuideCompleted = null,
+        ScriptStateContext? stateContext = null,
+        ScriptStateEvent? stateEvent = null)
     {
         var output = new ScriptExecutionOutput();
         if (string.IsNullOrEmpty(script.EmbeddedActionMap))
@@ -118,7 +128,8 @@ public static partial class LevelScriptGraphExecutor
                 EntityId = entityId,
                 IsMonster = isMonster,
                 GetEntityBool = getEntityBool,
-                IsGuideCompleted = isGuideCompleted
+                IsGuideCompleted = isGuideCompleted, State = stateContext, StateEvent = stateEvent,
+                Output = output, ScriptId = script.ScriptId
             };
 
             RunMatchingHeaders(script.ScriptId, rt, headers, headerKind, ctx, propertyKey, newPropertyValue, actions, getters, output, customQueue);
@@ -127,11 +138,18 @@ public static partial class LevelScriptGraphExecutor
             while (customQueue.Count > 0 && guard++ < 16)
             {
                 string ev = customQueue.Dequeue();
-                var evCtx = new TriggerContext { EventName = ev };
+                var evCtx = new TriggerContext { EventName = ev, State = stateContext, Output = output,
+                    ScriptId = script.ScriptId, GetEntityBool = getEntityBool, IsGuideCompleted = isGuideCompleted };
                 RunMatchingHeaders(script.ScriptId, rt, headers, "OnCustomEvent", evCtx, null, null, actions, getters, output, customQueue);
             }
+            if (customQueue.Count > 0) Record(ctx, -1, "OnCustomEvent", "blocked", "Custom event budget exceeded.");
         }
-        catch { }
+        catch (Exception ex)
+        {
+            var entry = new ScriptTraceEntry(script.ScriptId, headerKind, -1, "graph", "error", ex.Message);
+            if (output.Trace.Count < 256) output.Trace.Add(entry);
+            else output.Trace[^1] = entry;
+        }
 
         return output;
     }
@@ -157,259 +175,29 @@ public static partial class LevelScriptGraphExecutor
 
             int hid = h.TryGetProperty("_ID", out var idEl) ? idEl.GetInt32() : -1;
             int nextId = h.TryGetProperty("_nextID", out var nEl) ? nEl.GetInt32() : -1;
-            if (nextId < 0)
-                continue;
+            ctx.Header = headerKind;
+            ctx.Evaluations = 0;
+            ctx.HeaderLocals.Clear();
+            try
+            {
+                if (!HeaderMatches(h, headerKind, hid, ctx, propertyKey, newPropertyValue, rt, getters))
+                    continue;
 
-            if (!HeaderMatches(h, headerKind, hid, ctx, propertyKey, newPropertyValue, rt, getters))
-                continue;
+                if (h.TryGetProperty("_validate", out var valEl) && !EvalBoolParam(valEl, rt, getters, ctx))
+                {
+                    Record(ctx, hid, headerKind, "condition", "Header validation returned false.");
+                    continue;
+                }
 
-            if (h.TryGetProperty("_validate", out var valEl) && !EvalBoolParam(valEl, rt, getters, ctx))
-                continue;
-
-            int steps = 0;
-            WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+                Record(ctx, hid, headerKind, "matched", ctx.StateEvent is { } ev ? $"id={ev.Id} newState={ev.NewState} succeedId={ev.SucceedId}" : ctx.EventName ?? string.Empty);
+                int steps = 0;
+                WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+            }
+            catch (ScriptEvaluationException ex)
+            {
+                Record(ctx, hid, headerKind, "blocked", ex.Message);
+            }
         }
     }
 
-    private static bool HeaderMatches(
-        JsonElement h,
-        string headerKind,
-        int hid,
-        TriggerContext ctx,
-        string? propertyKey,
-        DynamicParameter? newPropertyValue,
-        ScriptRuntimeState rt,
-        Dictionary<int, JsonElement> getters)
-    {
-        switch (headerKind)
-        {
-            case "OnCustomEvent":
-            {
-                string expected = ReadStringParam(h, "_eventKey", rt, getters, ctx);
-                return string.Equals(expected, ctx.EventName, StringComparison.Ordinal);
-            }
-            case "OnAnyEntityDie":
-            {
-                bool wantMonster = !h.TryGetProperty("_isMonster", out var mEl) || EvalBoolParam(mEl, rt, getters, ctx);
-                if (wantMonster && !ctx.IsMonster) return false;
-                if (hid >= 0) ctx.HeaderLocals[$"${hid}@_entity"] = ctx.EntityId;
-                return true;
-            }
-            case "OnEntityDie":
-            case "OnSpecificEntityDie":
-            {
-                ulong target = ReadEntityIdParam(h, "_targetEntity");
-                return target == 0 || target == ctx.EntityId;
-            }
-            case "OnGuideGroupComplete":
-            {
-                if (hid >= 0) ctx.HeaderLocals[$"${hid}@_guideId"] = ctx.GuideGroupId ?? string.Empty;
-                return true;
-            }
-            case "OnPropertyChanged":
-            {
-                ulong target = ReadEntityIdParam(h, "_targetEntity");
-                if (target != 0 && target != ctx.EntityId) return false;
-                if (target == 0 && !MatchesTargetEntityList(h, ctx.EntityId)) return false;
-                string key0 = h.TryGetProperty("_propertyPath", out var pp) &&
-                              pp.TryGetProperty("constValue", out var cv) &&
-                              cv.TryGetProperty("key0", out var k0)
-                    ? k0.GetString() ?? string.Empty
-                    : string.Empty;
-                if (!string.IsNullOrEmpty(key0) && !string.Equals(key0, propertyKey, StringComparison.Ordinal))
-                    return false;
-                if (hid >= 0)
-                    ctx.HeaderLocals[$"${hid}@_value"] = newPropertyValue != null && LevelScriptManager.IsBoolTrue(newPropertyValue);
-                return true;
-            }
-            default:
-                return true;
-        }
-    }
-
-    private static void WalkAction(
-        int scriptId,
-        ScriptRuntimeState rt,
-        int actionId,
-        Dictionary<int, JsonElement> actions,
-        Dictionary<int, JsonElement> getters,
-        TriggerContext ctx,
-        ScriptExecutionOutput output,
-        Queue<string> customQueue,
-        ref int steps)
-    {
-        if (actionId < 0 || steps >= MaxVisitedPerTrigger || !actions.TryGetValue(actionId, out var a))
-            return;
-
-        steps++;
-        string type = ShortType(a);
-        int nextId = a.TryGetProperty("_nextID", out var nEl) ? nEl.GetInt32() : -1;
-
-        // Client-driven blocking nodes: stop server graph traversal and await client property update
-        if (type is "PlayFmvAction" or "PlayCutsceneAction" or "MainCharMoveTo" or "StartDialogAction" or "ShowUIReadingPopPanel")
-            return;
-
-        if (type == "WaitForSeconds")
-        {
-            double secs = ReadFloatParam(a, "_seconds");
-            if (secs >= 5.0)
-                return;
-            WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
-            return;
-        }
-
-        switch (type)
-        {
-            case "Branch":
-            case "Split":
-            case "Split2Action":
-            case "Split3Action":
-                if (a.TryGetProperty("_idList", out var idList) && idList.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (var child in idList.EnumerateArray())
-                        WalkAction(scriptId, rt, child.GetInt32(), actions, getters, ctx, output, customQueue, ref steps);
-                }
-                break;
-
-            case "CheckBoolIfTrue":
-                if (a.TryGetProperty("_value", out var bt) && EvalBoolParam(bt, rt, getters, ctx))
-                    WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
-                return;
-
-            case "CheckBoolIfFalse":
-                if (a.TryGetProperty("_value", out var bf) && !EvalBoolParam(bf, rt, getters, ctx))
-                    WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
-                return;
-
-            case "IfElseAction":
-            {
-                bool cond = a.TryGetProperty("_condition", out var cEl) && EvalBoolParam(cEl, rt, getters, ctx);
-                int branch = cond
-                    ? (a.TryGetProperty("_onTrueID", out var tEl) ? tEl.GetInt32() : -1)
-                    : (a.TryGetProperty("_onFalseID", out var fEl) ? fEl.GetInt32() : -1);
-                WalkAction(scriptId, rt, branch, actions, getters, ctx, output, customQueue, ref steps);
-                break;
-            }
-
-            case "SwitchInt":
-            {
-                long val = a.TryGetProperty("_value", out var vEl) ? EvalIntParam(vEl, rt, getters, ctx) : 0;
-                int branch = a.TryGetProperty("_defaultID", out var defEl) ? defEl.GetInt32() : -1;
-                if (a.TryGetProperty("_caseValueList", out var cv) &&
-                    a.TryGetProperty("_caseIDList", out var ci) &&
-                    cv.ValueKind == JsonValueKind.Array && ci.ValueKind == JsonValueKind.Array)
-                {
-                    int len = Math.Min(cv.GetArrayLength(), ci.GetArrayLength());
-                    for (int i = 0; i < len; i++)
-                    {
-                        if (cv[i].GetInt64() == val) { branch = ci[i].GetInt32(); break; }
-                    }
-                }
-                if (branch > 0)
-                    WalkAction(scriptId, rt, branch, actions, getters, ctx, output, customQueue, ref steps);
-                break;
-            }
-
-            case "ShowEntity":
-            {
-                ulong tid = ReadEntityIdParam(a, "_target");
-                if (tid > 0 && rt.SpawnedEntityIds.Add(tid)) output.ShowEntityIds.Add(tid);
-                break;
-            }
-
-            case "ShowEntityList":
-            {
-                if (a.TryGetProperty("_targetList", out var tlEl) &&
-                    tlEl.TryGetProperty("path", out var pathEl) &&
-                    pathEl.GetString() is string listKey &&
-                    rt.EntityLists.TryGetValue(listKey, out var ids))
-                {
-                    int added = 0;
-                    foreach (ulong id in ids)
-                    {
-                        if (rt.SpawnedEntityIds.Add(id))
-                        {
-                            output.ShowEntityIds.Add(id);
-                            added++;
-                        }
-                    }
-                    ctx.LastShowListAddedCount[listKey] = added;
-                }
-                break;
-            }
-
-            case "HideEntity":
-            case "DestroyEntity":
-            {
-                ulong tid = ReadEntityIdParam(a, "_target");
-                if (tid > 0) output.HideEntityIds.Add(tid);
-                break;
-            }
-
-            case "SetBool":
-            case "BlackboardSetBool":
-            {
-                if (a.TryGetProperty("_key", out var kEl) && a.TryGetProperty("_value", out var vEl))
-                {
-                    bool val = EvalBoolParam(vEl, rt, getters, ctx);
-                    WriteVariable(scriptId, rt, kEl, MakeBoolParam(val), type == "BlackboardSetBool", output);
-                }
-                break;
-            }
-
-            case "SetInt":
-            case "BlackboardSetInt":
-            case "SetIntIncrease":
-            case "BlackboardSetIntIncrease":
-            case "BlackboardSetIntInc":
-            {
-                if (a.TryGetProperty("_key", out var kEl) && a.TryGetProperty("_value", out var vEl))
-                {
-                    long delta = EvalIntParam(vEl, rt, getters, ctx);
-                    bool isInc = type.Contains("Inc", StringComparison.Ordinal);
-                    long cur = isInc ? ReadVariableInt(rt, kEl) : 0;
-                    WriteVariable(scriptId, rt, kEl, MakeIntParam(cur + delta), type.StartsWith("Blackboard", StringComparison.Ordinal), output);
-                }
-                break;
-            }
-
-            case "SetTargetPropertyBool":
-            {
-                ulong tid = ReadEntityIdParam(a, "_target");
-                string propKey = a.TryGetProperty("_path", out var pEl) &&
-                                 pEl.TryGetProperty("constValue", out var cv) &&
-                                 cv.TryGetProperty("key0", out var k0)
-                    ? k0.GetString() ?? string.Empty
-                    : string.Empty;
-                if (tid > 0 && !string.IsNullOrEmpty(propKey) && a.TryGetProperty("_value", out var vEl))
-                {
-                    bool val = EvalBoolParam(vEl, rt, getters, ctx);
-                    if (!output.UpdatedInteractiveProperties.TryGetValue(tid, out var map))
-                    {
-                        map = [];
-                        output.UpdatedInteractiveProperties[tid] = map;
-                    }
-                    map[propKey] = MakeBoolParam(val);
-                }
-                break;
-            }
-
-            case "RaiseScriptEvent":
-            {
-                string evKey = ReadStringParam(a, "_eventKey", rt, getters, ctx);
-                if (!string.IsNullOrEmpty(evKey)) customQueue.Enqueue(evKey);
-                break;
-            }
-
-            case "TriggerServerEvent":
-            {
-                string evName = ReadStringParam(a, "_eventName", rt, getters, ctx);
-                if (!string.IsNullOrEmpty(evName))
-                    output.TriggeredServerEvents.Add((scriptId, evName));
-                break;
-            }
-        }
-
-        WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
-    }
 }

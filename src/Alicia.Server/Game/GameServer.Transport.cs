@@ -15,7 +15,7 @@ public sealed partial class GameServer
 {
 
     private async Task HandleMergeMsgAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         string endpoint,
         SceneInterestManager interest,
@@ -63,7 +63,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleMoveObjectMoveAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -127,7 +127,7 @@ public sealed partial class GameServer
     private static bool IsFinite(Vector v) =>
         float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
 
-    private async Task HandlePingAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, CancellationToken ct)
+    private async Task HandlePingAsync(Stream stream, byte[] bodyBuf, CsHead head, CancellationToken ct)
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsPing>(bodyMs);
@@ -135,7 +135,7 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScPing, head.UpSeqId, new ScPing
         {
             ClientTime = req.ClientTime,
-            ServerTime = (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+            ServerTime = (ulong)Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()
         }, ct);
     }
 }

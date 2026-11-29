@@ -100,7 +100,7 @@ public sealed class MailManager
 
     public ScSyncAllMail BuildSyncPacket()
     {
-        long nowSec = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long nowSec = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeSeconds();
         return new ScSyncAllMail
         {
             MailIdList = [.. _mails.Select(m => m.MailId)],

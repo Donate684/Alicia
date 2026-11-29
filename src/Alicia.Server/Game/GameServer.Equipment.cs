@@ -12,7 +12,7 @@ namespace Alicia.Server.Game;
 
 public sealed partial class GameServer
 {
-    private async Task HandleWeaponPutonAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleWeaponPutonAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsWeaponPuton>(ms);
@@ -28,7 +28,7 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScWeaponPuton, head.UpSeqId, rsp, ct);
     }
 
-    private async Task HandleWeaponAddExpAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleWeaponAddExpAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsWeaponAddExp>(ms);
@@ -48,7 +48,7 @@ public sealed partial class GameServer
             rsp ?? new ScWeaponAddExp { WeaponId = req.WeaponId, WeaponLv = 1 }, ct);
     }
 
-    private async Task HandleWeaponBreakthroughAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleWeaponBreakthroughAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsWeaponBreakthrough>(ms);
@@ -83,7 +83,7 @@ public sealed partial class GameServer
             new ScWeaponBreakthrough { WeaponId = req.WeaponId, BreakthroughLv = newLv }, ct);
     }
 
-    private async Task HandleWeaponAttachGemAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleWeaponAttachGemAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsWeaponAttachGem>(ms);
@@ -94,7 +94,7 @@ public sealed partial class GameServer
             rsp ?? new ScWeaponAttachGem { WeaponId = req.WeaponId }, ct);
     }
 
-    private async Task HandleWeaponDetachGemAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleWeaponDetachGemAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsWeaponDetachGem>(ms);
@@ -105,7 +105,7 @@ public sealed partial class GameServer
             rsp ?? new ScWeaponDetachGem { WeaponId = req.WeaponId }, ct);
     }
 
-    private async Task HandleEquipPutonAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleEquipPutonAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsEquipPuton>(ms);
@@ -118,7 +118,7 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScEquipPuton, head.UpSeqId, rsp, ct);
     }
 
-    private async Task HandleEquipPutoffAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleEquipPutoffAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsEquipPutoff>(ms);
@@ -128,7 +128,7 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScEquipPutoff, head.UpSeqId, rsp, ct);
     }
 
-    private async Task HandleRemoveItemNewTagsAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleRemoveItemNewTagsAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsRemoveItemNewTags>(ms);

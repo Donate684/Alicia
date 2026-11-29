@@ -34,8 +34,7 @@ public sealed partial class GameServer : IDisposable
     {
         Stop();
 
-        _levelData.LoadFromAssets(log: (level, src, msg) => OnLog?.Invoke(level, src, msg));
-        _tables.LoadFromAssets(log: (level, src, msg) => OnLog?.Invoke(level, src, msg));
+        InitializeDiagnosticAssets();
 
         _cts = new CancellationTokenSource();
         _listener = new TcpListener(IPAddress.Any, port);
@@ -141,7 +140,9 @@ public sealed partial class GameServer : IDisposable
         {
             if (interest.IsAuthenticated)
             {
-                SaveAllPlayerState(interest);
+                await interest.CommandGate.WaitAsync();
+                try { SaveAllPlayerState(interest); }
+                finally { interest.CommandGate.Release(); }
                 OnLog?.Invoke("INFO", "Session", $"Session closed & saved ({interest.Uid}): {endpoint}");
             }
             else
@@ -155,10 +156,11 @@ public sealed partial class GameServer : IDisposable
         }
     }
 
-    private async Task SendPacketAsync<T>(NetworkStream stream, CmdId cmdId, ulong seqId, T payload, CancellationToken ct) where T : class
+    private async Task SendPacketAsync<T>(Stream stream, CmdId cmdId, ulong seqId, T payload, CancellationToken ct) where T : class
     {
         byte[] frame = FrameCodec.Encode(cmdId, seqId, payload);
         await stream.WriteAsync(frame, ct);
+        Alicia.Server.Diagnostics.DiagnosticExecution.Current?.Step.OutgoingFramesBase64.Add(Convert.ToBase64String(frame));
 
         int bodyLen = frame.Length - 3;
         string hexSnippet = BitConverter.ToString(frame, 3, Math.Min(frame.Length - 3, 16)).Replace("-", " ");
@@ -194,7 +196,9 @@ public sealed partial class GameServer : IDisposable
                     safeTarget,
                     StringComparison.OrdinalIgnoreCase))
             {
-                SaveAllPlayerState(session.Interest);
+                session.Interest.CommandGate.Wait();
+                try { SaveAllPlayerState(session.Interest); }
+                finally { session.Interest.CommandGate.Release(); }
             }
         }
     }
@@ -203,7 +207,23 @@ public sealed partial class GameServer : IDisposable
     /// Restores a backup on disk and immediately reloads any active session for that UID
     /// so disconnecting does not overwrite the restored save and the client receives ScEnterSceneNotify.
     /// </summary>
-    public async Task<string> RestoreBackupAndReloadAsync(string uid, string slotName)
+    public async Task<string> RestoreBackupAndReloadAsync(string uid, string slotName, SceneInterestManager? gateAlreadyHeld = null)
+    {
+        var acquired = new List<SceneInterestManager>();
+        string target = Alicia.Core.Server.SaveBackupManager.SanitizeUid(uid);
+        try
+        {
+            foreach (var session in _sessions.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Value.Interest)
+                .Where(i => Alicia.Core.Server.SaveBackupManager.SanitizeUid(i.Uid) == target && i != gateAlreadyHeld))
+            {
+                await session.CommandGate.WaitAsync(); acquired.Add(session);
+            }
+            return await RestoreBackupCoreAsync(uid, slotName);
+        }
+        finally { foreach (var session in acquired) session.CommandGate.Release(); }
+    }
+
+    private async Task<string> RestoreBackupCoreAsync(string uid, string slotName)
     {
         string result = Alicia.Core.Server.SaveBackupManager.RestoreBackup(uid, slotName);
         if (result.StartsWith("ERROR:", StringComparison.Ordinal))
@@ -232,12 +252,13 @@ public sealed partial class GameServer : IDisposable
             var bitsetsSave = PlayerSaveManager.LoadBitsets(interest.Uid);
             var mailSave = PlayerSaveManager.LoadMail(interest.Uid);
             interest.LoadSaves(interest.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
+            interest.Recorder.Discontinue("External save restore; a new replay checkpoint starts after this boundary.");
             reloadedSessions++;
 
             try
             {
                 var stream = session.Stream;
-                long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
                 await SendPacketAsync(stream, CmdId.ScItemBagSync, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Inventory.BuildFullBagSync(_tables), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),

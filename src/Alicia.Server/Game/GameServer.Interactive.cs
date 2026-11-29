@@ -16,7 +16,7 @@ public sealed partial class GameServer
     private const float CampfirePosMaxDelta = 5.0f;
 
     private async Task HandleInteractiveTriggerAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -94,7 +94,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleChestOpenAsync(
-        NetworkStream stream,
+        Stream stream,
         CsHead head,
         SceneInterestManager interest,
         string scene,
@@ -168,7 +168,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleUpdateInteractivePropertyAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -192,7 +192,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleSetLastRecordCampidAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -227,7 +227,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleSetSafeZoneAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, CancellationToken ct)
+    private async Task HandleSetSafeZoneAsync(Stream stream, byte[] bodyBuf, CsHead head, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneSetSafeZone>(ms);
@@ -239,7 +239,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleInteractSpInteractiveAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -274,7 +274,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleInteractTreeAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -294,7 +294,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleSubmitItemAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -369,7 +369,7 @@ public sealed partial class GameServer
     }
 
     private async Task CollectDoodadNodeAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         string scene,
         ulong objId,
@@ -392,7 +392,7 @@ public sealed partial class GameServer
     }
 
     private async Task GrantWorldDropsAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         string sourceTemplateId,
         List<RewardBundle> bundles,

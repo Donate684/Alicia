@@ -1,0 +1,36 @@
+{
+  "Version": 1,
+  "Label": "Synthetic TCP: scene travel with script-derived NPC placement (intentional transform-state fix)",
+  "RecordingFile": "scene-travel.recording.zip",
+  "RecordingSha256": "3621A3B48BCFA18C4E953AF9349755ECE2F6443F50F0FC247A78DA81FB94C13C",
+  "RequireExactReplay": false,
+  "ExpectedStatePointers": {
+    "/World/NpcTransformsByScene/map01_lv002/10035/Position/X": "269.529",
+    "/World/NpcTransformsByScene/map01_lv002/10035/Position/Z": "7.528818"
+  },
+  "ExpectedScene": "map01_lv002",
+  "ExpectedQuestStates": {
+    "mission_mai_e1m5_q#default": 2
+  },
+  "BagAtLeast": {
+    "item_expcard_1": 50,
+    "item_weapon_upgrade_low": 52,
+    "item_weapon_breakthrough_b1": 42
+  },
+  "RequiredOutgoingCommands": [
+    46,
+    24,
+    21,
+    150,
+    87,
+    25,
+    111,
+    37,
+    112,
+    116,
+    115,
+    101,
+    166,
+    5
+  ]
+}

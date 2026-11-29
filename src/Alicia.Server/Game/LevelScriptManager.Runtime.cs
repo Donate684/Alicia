@@ -5,6 +5,8 @@ namespace Alicia.Server.Game;
 
 public sealed partial class LevelScriptManager
 {
+    public ScriptStateContext? StateContext { get; set; }
+
     public (List<int> Activated, ScriptExecutionOutput Effects) ActivateScriptsWithRuntime(
         string sceneName, IEnumerable<int> scriptIds, SceneData? sceneData)
     {
@@ -24,8 +26,8 @@ public sealed partial class LevelScriptManager
             if (SetState(sceneName, id, LevelScriptState.Active))
             {
                 activated.Add(id);
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart"));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive"));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
             }
         }
 
@@ -45,8 +47,8 @@ public sealed partial class LevelScriptManager
             if (sceneData.ScriptsById.TryGetValue(id, out var script))
             {
                 var rt = GetOrCreateRuntime(sceneName, id);
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart"));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive"));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
             }
         }
         return (activated, effects);
@@ -75,7 +77,7 @@ public sealed partial class LevelScriptManager
                 continue;
 
             var outPart = LevelScriptGraphExecutor.ExecuteTrigger(
-                script, rt, headerKind, eventName, guideGroupId, entityId, isMonster, propertyKey, newPropertyValue, getEntityBool, isGuideCompleted);
+                script, rt, headerKind, eventName, guideGroupId, entityId, isMonster, propertyKey, newPropertyValue, getEntityBool, isGuideCompleted, stateContext: StateContext);
             MergeOutput(effects, outPart);
         }
 
@@ -95,8 +97,8 @@ public sealed partial class LevelScriptManager
         {
             if (sceneData.ScriptsById.TryGetValue(id, out var script) && dict.TryGetValue(id, out var rt))
             {
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart"));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive"));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
             }
         }
         return effects;
@@ -118,8 +120,8 @@ public sealed partial class LevelScriptManager
             if (rt.State == LevelScriptState.Active && !rt.InitialStartExecuted && script.ScriptId != 10002)
             {
                 rt.InitialStartExecuted = true;
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart"));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive"));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
             }
         }
         return effects;
@@ -185,9 +187,15 @@ public sealed partial class LevelScriptManager
 
     private static void MergeOutput(ScriptExecutionOutput dst, ScriptExecutionOutput src)
     {
+        foreach (var (id, transform) in src.NpcTransforms) dst.NpcTransforms[id] = transform;
         foreach (ulong id in src.ShowEntityIds) dst.ShowEntityIds.Add(id);
         foreach (ulong id in src.HideEntityIds) dst.HideEntityIds.Add(id);
         dst.TriggeredServerEvents.AddRange(src.TriggeredServerEvents);
+        foreach (var entry in src.Trace)
+        {
+            if (dst.Trace.Count < 256) dst.Trace.Add(entry);
+            else if (entry.Status is "blocked" or "error") dst.Trace[^1] = entry;
+        }
 
         foreach (var (sid, props) in src.UpdatedScriptProperties)
         {

@@ -94,6 +94,7 @@ public sealed partial class SceneInterestManager
         EnsureCharProfilesAndTeams(tables);
         Missions.LoadFromSave(missions, tables.Missions);
         LevelScripts.LoadFromSave(levelScripts);
+        LoadNpcTransforms(world);
     }
 
     public WorldSaveState ExportWorldSave() => new()
@@ -120,14 +121,15 @@ public sealed partial class SceneInterestManager
         CurrTeamIndex = CurrTeamIndex,
         Teams = [.. Teams],
         CharProfiles = new Dictionary<string, SavedCharProfile>(CharProfiles, StringComparer.OrdinalIgnoreCase),
-        InteractivePropertiesByScene = ExportInteractivePropertiesByScene()
+        InteractivePropertiesByScene = ExportInteractivePropertiesByScene(),
+        NpcTransformsByScene = ExportNpcTransforms()
     };
 
     public InventorySaveState ExportInventorySave() => Inventory.ExportSave();
 
     public void EnsureCharProfilesAndTeams(TableAssetsLoader tables)
     {
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
         CharStates.Clear();
 
         for (int i = 0; i < OwnedChars.Count; i++)

@@ -1,0 +1,23 @@
+{
+  "Version": 1,
+  "Label": "Synthetic TCP: acknowledge dialog exit before effects; preserve barrier/quest endpoint (intentional ordering fix)",
+  "RecordingFile": "dialog.recording.zip",
+  "RecordingSha256": "E6D87C6A4D929052E1AA4E8D38E0ED9B6D50A59F6E7BC0EEBF1075C9B73D95DE",
+  "RequireExactReplay": false,
+  "ExpectedFirstOutgoingCommands": { "341": 131 },
+  "ExpectedScene": "map01_lv001",
+  "ExpectedQuestStates": {
+    "mission_mai_e1m4_q#13-1": 2,
+    "mission_mai_e1m4_q#14": 2
+  },
+  "BagAtLeast": {},
+  "RequiredOutgoingCommands": [
+    37,
+    111,
+    28,
+    116,
+    21,
+    131,
+    5
+  ]
+}

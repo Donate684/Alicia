@@ -146,6 +146,8 @@ public class ScdFactorySyncComponent
     [ProtoMember(14)] public ScdFactorySyncComponentProducer? Producer { get; set; }
     [ProtoMember(17)] public ScdFactorySyncComponentBurnPower? BurnPower { get; set; }
     [ProtoMember(19)] public ScdFactorySyncComponentStablePower? StablePower { get; set; }
+    [ProtoMember(18)] public ScdFactorySyncComponentCacheTransport? CacheTransport { get; set; }
+    [ProtoMember(25)] public ScdFactorySyncComponentGridBox? GridBox { get; set; }
 }
 
 [ProtoContract]

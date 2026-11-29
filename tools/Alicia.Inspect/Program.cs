@@ -4,7 +4,7 @@ namespace Alicia.Inspect;
 
 internal static class Program
 {
-    private static int Main(string[] args)
+    private static async Task<int> Main(string[] args)
     {
         if (args.Length < 2)
         {
@@ -14,9 +14,12 @@ internal static class Program
 
         string cmd = args[0].ToLowerInvariant();
         string target = args[1];
+        if (new[] { "replay", "recording", "index", "explain", "reference", "scenario", "resources" }.Contains(cmd, StringComparer.Ordinal))
+            return await DiagnosticQueries.RunAsync(args);
 
         return cmd switch
         {
+            "script-audit" => ScriptAuditQuery.Run(target),
             "quest" => InspectQueries.QueryQuest(target),
             "scene" => RunSceneQuery(target, args.Skip(2).ToArray()),
             "proto" => InspectQueries.QueryProto(target),
@@ -69,6 +72,13 @@ internal static class Program
     {
         Console.WriteLine("Alicia.Inspect — Fast CLI query tool for Endfield Alpha assets & protocol");
         Console.WriteLine("Usage:");
+        Console.WriteLine("  replay <bundle.zip> [--output dir]          Isolated deterministic replay");
+        Console.WriteLine("  recording inspect|report <bundle.zip>      Validate/export an episode report");
+        Console.WriteLine("  index <output_dir>                         Resource links and capability registry");
+        Console.WriteLine("  explain quest <id> [--recording bundle]    Dependencies and recorded evidence");
+        Console.WriteLine("  reference import|compare|from-recording    Reference traces with provenance");
+        Console.WriteLine("  scenario create|run|suite                  Replay regression scenarios");
+        Console.WriteLine("  script-audit <output_directory>             Audit all level graphs and write English Markdown + JSON");
         Console.WriteLine("  quest <mission_or_quest_id>                 Inspect mission/quest chain & conditions");
         Console.WriteLine("  scene <scene> --id <objId>                  Inspect interactive/enemy/NPC entity");
         Console.WriteLine("  scene <scene> --script <scriptId>           Inspect LevelScript triggers & actions");

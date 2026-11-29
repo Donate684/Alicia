@@ -15,7 +15,7 @@ namespace Alicia.Server.Game;
 public sealed partial class GameServer
 {
     private async Task EvaluateAndNotifyItemConditionsAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         CancellationToken ct)
     {
@@ -29,7 +29,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleItemBagUseItemAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -87,7 +87,7 @@ public sealed partial class GameServer
         var bbPatch = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         if (useDef != null && !string.IsNullOrEmpty(useDef.CdGroup))
         {
-            long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            long nowMs = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
             interest.Inventory.RecordItemUseTime(useDef.CdGroup, nowMs);
             bbPatch[useDef.CdGroup] = nowMs;
         }
@@ -125,7 +125,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleFactoryManuallyWorkAppendAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -182,7 +182,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleFactoryManuallyWorkCancelAsync(
-        NetworkStream stream,
+        Stream stream,
         CsHead head,
         CancellationToken ct)
     {
@@ -192,7 +192,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleFactoryManuallyWorkPauseResumeAsync(
-        NetworkStream stream,
+        Stream stream,
         CsHead head,
         bool isPause,
         CancellationToken ct)
@@ -200,12 +200,12 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScFactoryModifyManuallyWork, head.UpSeqId,
             new ScFactoryModifyManuallyWork
             {
-                PauseTms = isPause ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : 0
+                PauseTms = isPause ? Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() : 0
             }, ct);
     }
 
     private async Task HandleFactoryWorkshopMakeAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -255,7 +255,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleFactoryQuickbarSetOneAsync(
-        NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsFactoryQuickbarSetOne>(ms);
@@ -279,7 +279,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleFactoryQuickbarMoveOneAsync(
-        NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsFactoryQuickbarMoveOne>(ms);
@@ -303,7 +303,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleFactoryProcessorMakeItemAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -350,7 +350,7 @@ public sealed partial class GameServer
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
-    private async Task HandleItemBagTidyInBagAsync(NetworkStream stream, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagTidyInBagAsync(Stream stream, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         var modBagGrids = new List<ScdItemGrid>();
         var delBagGrids = new List<int>();
@@ -360,7 +360,7 @@ public sealed partial class GameServer
             InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
     }
 
-    private async Task HandleItemBagMoveInBagAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagMoveInBagAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagMoveInBag>(ms);
@@ -372,7 +372,7 @@ public sealed partial class GameServer
             InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
     }
 
-    private async Task HandleItemBagSplitInBagAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagSplitInBagAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagSplitInBag>(ms);
@@ -383,7 +383,7 @@ public sealed partial class GameServer
             InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids), ct);
     }
 
-    private async Task HandleItemBagFactoryDepotToBagAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagFactoryDepotToBagAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagFactoryDepotToBag>(ms);
@@ -397,7 +397,7 @@ public sealed partial class GameServer
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
-    private async Task HandleItemBagFactoryDepotToBagGridAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagFactoryDepotToBagGridAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagFactoryDepotToBagGrid>(ms);
@@ -411,7 +411,7 @@ public sealed partial class GameServer
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
-    private async Task HandleItemBagBagToFactoryDepotAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagBagToFactoryDepotAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagBagToFactoryDepot>(ms);
@@ -428,7 +428,7 @@ public sealed partial class GameServer
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
-    private async Task HandleItemBagDestroyInBagAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagDestroyInBagAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagDestroyInBag>(ms);
@@ -441,7 +441,7 @@ public sealed partial class GameServer
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
-    private async Task HandleItemBagDestroyInDepotAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagDestroyInDepotAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagDestroyInDepot>(ms);
@@ -453,7 +453,7 @@ public sealed partial class GameServer
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
-    private async Task HandleItemBagSetQuickBarAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagSetQuickBarAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagSetQuickBar>(ms);
@@ -463,7 +463,7 @@ public sealed partial class GameServer
             new ScItemBagSetQuickBar { ItemId = [.. interest.Inventory.QuickBarItems] }, ct);
     }
 
-    private async Task HandleItemBagSetQuickBarPosAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagSetQuickBarPosAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagSetQuickBarPos>(ms);
@@ -473,7 +473,7 @@ public sealed partial class GameServer
             new ScItemBagSetQuickBarPos { Pos = interest.Inventory.QuickBarPos }, ct);
     }
 
-    private async Task HandleItemBagSetItemLockAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleItemBagSetItemLockAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagSetItemLock>(ms);

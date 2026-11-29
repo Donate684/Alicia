@@ -14,7 +14,7 @@ public sealed partial class GameServer
         .OrderBy(r => r.RegionId, StringComparer.Ordinal).Select(r => r.RegionId).FirstOrDefault();
 
     private string ToFactoryWireRegion(string region) => region == HomeFactoryRegion ? ClientBootstrapRegionName : region;
-    private Task RejectFactoryOpAsync(NetworkStream stream, CsHead head, CsFactoryOp request, string message, CancellationToken ct) =>
+    private Task RejectFactoryOpAsync(Stream stream, CsHead head, CsFactoryOp request, string message, CancellationToken ct) =>
         SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { Index = request.Index, OpType = request.OpType,
                 RetCode = (int)FactoryOpRetCode.Fail, ErrMessage = message }, ct);
@@ -37,20 +37,20 @@ public sealed partial class GameServer
         }
     };
 
-    private async Task SyncFactoryPowerAsync(NetworkStream stream, SceneInterestManager interest, string region, CancellationToken ct)
+    private async Task SyncFactoryPowerAsync(Stream stream, SceneInterestManager interest, string region, CancellationToken ct)
     {
         var nodes = interest.Inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region).ToList();
         var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, _tables);
         await SendPacketAsync(stream, CmdId.ScFactoryModifyRegionComponents, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyRegionComponents
             {
-                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), Name = ToFactoryWireRegion(region),
+                Tms = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(), Name = ToFactoryWireRegion(region),
                 Components = nodes.SelectMany(n => FactoryNodeBuilder.Build(n, _tables, power.PoweredNodes.Contains(n.NodeId)).Components).ToList()
             }, ct);
         await SendPacketAsync(stream, CmdId.ScFactoryModifyContext, Interlocked.Increment(ref _serverNotifySeqId),
             new ScFactoryModifyContext
             {
-                Tms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), CurrentRegion = ToFactoryWireRegion(region),
+                Tms = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(), CurrentRegion = ToFactoryWireRegion(region),
                 Regions = [new() { Name = ToFactoryWireRegion(region), Blackboard = BuildFactoryBlackboard(nodes, power) }]
             }, ct);
         await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId), new ScFlushSync(), ct);

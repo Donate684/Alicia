@@ -267,7 +267,7 @@ public sealed partial class InventoryManager
     {
         if (count <= 0) return;
         var depot = ResolveDepotType(itemId, tables);
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
 
         switch (depot)
         {

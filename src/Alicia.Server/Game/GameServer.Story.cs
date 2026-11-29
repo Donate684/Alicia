@@ -14,8 +14,10 @@ namespace Alicia.Server.Game;
 public sealed partial class GameServer
 {
 
+    private readonly HashSet<string> _reportedGraphWarnings = new(StringComparer.Ordinal);
+
     private async Task ProcessInteractivePropertyChangedAsync(
-        NetworkStream stream, SceneInterestManager interest, string sceneName, ulong entityId,
+        Stream stream, SceneInterestManager interest, string sceneName, ulong entityId,
         Dictionary<string, DynamicParameter> props, CancellationToken ct)
     {
         var sceneData = _levelData.GetScene(sceneName);
@@ -39,7 +41,7 @@ public sealed partial class GameServer
     }
 
     private async Task ApplyScriptEffectsAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         string sceneName,
         IEnumerable<int> activatedScripts,
@@ -52,8 +54,24 @@ public sealed partial class GameServer
             PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
 
         if (effects == null) return;
+        interest.LevelScripts.RecordExecutionTrace(sceneName, effects);
 
+        foreach (var entry in effects.Trace.Where(t => t.Status is "blocked" or "error" or "unsupported-continued"))
+        {
+            string warning = $"scene={sceneName} script={entry.ScriptId} header={entry.Header} node={entry.NodeId} type={entry.NodeType} status={entry.Status}: {entry.Message}";
+            lock (_reportedGraphWarnings)
+            {
+                if (_reportedGraphWarnings.Count >= 2048 || !_reportedGraphWarnings.Add(warning)) continue;
+            }
+            OnLog?.Invoke("WARN", "ScriptGraph", warning);
+        }
         var sceneData = _levelData.GetScene(sceneName);
+        var npcMoves = interest.ApplyNpcTransforms(sceneData, effects.NpcTransforms);
+        if (npcMoves.Count > 0)
+            await SendPacketAsync(stream, CmdId.ScMoveObjectMove, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScMoveObjectMove { MoveInfo = npcMoves, ServerNotify = true }, ct);
+        if (effects.NpcTransforms.Count > 0)
+            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         bool worldVisibilityChanged = false;
         if (effects.HideEntityIds.Count > 0)
         {
@@ -93,6 +111,11 @@ public sealed partial class GameServer
                 PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
             }
         }
+
+        // Persist property effects independently of AOI changes. Preparing actors
+        // earlier can leave no later reveal to incidentally save these changes.
+        if (effects.UpdatedInteractiveProperties.Count > 0)
+            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
 
         foreach (var (sid, sProps) in effects.UpdatedScriptProperties)
         {
@@ -134,7 +157,7 @@ public sealed partial class GameServer
     }
 
     private async Task NotifyActivatedScriptsAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         string sceneName,
         IEnumerable<int> scriptIds,

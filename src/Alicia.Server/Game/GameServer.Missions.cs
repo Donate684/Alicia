@@ -15,7 +15,7 @@ public sealed partial class GameServer
 {
 
     private async Task HandleUpdateQuestObjectiveAsync(
-        NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsUpdateQuestObjective>(ms);
@@ -32,7 +32,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleTrackMissionAsync(
-        NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsTrackMission>(ms);
@@ -45,7 +45,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleStopTrackingMissionAsync(
-        NetworkStream stream, CsHead head, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         interest.Missions.StopTracking();
         await SendPacketAsync(stream, CmdId.ScTrackMissionChange, head.UpSeqId,
@@ -54,7 +54,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleAcceptMissionAsync(
-        NetworkStream stream, byte[] bodyBuf, SceneInterestManager interest, CancellationToken ct)
+        Stream stream, byte[] bodyBuf, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsAcceptMission>(ms);
@@ -68,7 +68,7 @@ public sealed partial class GameServer
     }
 
     private async Task DispatchMissionUpdateNotificationsAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         MissionUpdateResult update,
         bool sendReplyAsNotify,
@@ -76,6 +76,7 @@ public sealed partial class GameServer
     {
         update.AbsorbChild(interest.Missions.ReconcileSceneTransition(interest.CurrentScene, _tables.Missions, BuildRoleBaseInfo(interest)));
         update.AbsorbChild(interest.Missions.ReconcileTerminalQuests(_tables.Missions, BuildRoleBaseInfo(interest)));
+        interest.BindMissionCatalog(_tables.Missions);
         // Recruit before the next quest/guide tells the player to add that operator to a team.
         await SyncStoryCharacterRewardsAsync(stream, interest, ct);
 
@@ -83,21 +84,23 @@ public sealed partial class GameServer
             await SendPacketAsync(stream, CmdId.ScQuestObjectivesUpdate, Interlocked.Increment(ref _serverNotifySeqId), update.ReplyObjectiveUpdate, ct);
 
         var sceneData = _levelData.GetScene(interest.CurrentScene);
+        if (sceneData != null)
+            await PrepareQuestActorsBeforeNotificationsAsync(stream, interest, sceneData, update, ct);
         bool questActivated = false;
         foreach (var st in update.StateUpdates)
         {
             await SendPacketAsync(stream, CmdId.ScQuestStateUpdate, Interlocked.Increment(ref _serverNotifySeqId), st, ct);
             if (st.QuestState == 2) questActivated = true;
-            var activated = interest.LevelScripts.OnQuestStateChanged(interest.CurrentScene, st.QuestId, st.QuestState, sceneData);
-            var effects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(interest.CurrentScene, sceneData, activated);
+            var (activated, effects) = interest.LevelScripts.DispatchStateEvent(interest.CurrentScene, sceneData,
+                new("OnQuestStateChanged", st.QuestId, st.QuestState), interest.Missions.IsQuestProcessing);
             await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, effects, ct);
         }
 
         foreach (var ms in update.MissionUpdates)
         {
             await SendPacketAsync(stream, CmdId.ScMissionStateUpdate, Interlocked.Increment(ref _serverNotifySeqId), ms, ct);
-            var activated = interest.LevelScripts.OnMissionStateChanged(interest.CurrentScene, ms.MissionId, ms.MissionState, sceneData);
-            var effects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(interest.CurrentScene, sceneData, activated);
+            var (activated, effects) = interest.LevelScripts.DispatchStateEvent(interest.CurrentScene, sceneData,
+                new("OnMissionStateChanged", ms.MissionId, ms.MissionState, SucceedId: ms.SucceedId), interest.Missions.IsQuestProcessing);
             await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, effects, ct);
         }
 
@@ -139,7 +142,7 @@ public sealed partial class GameServer
     }
 
     private async Task GrantQuestRewardsAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         IReadOnlyList<string> rewardIds,
         CancellationToken ct)
@@ -167,7 +170,7 @@ public sealed partial class GameServer
     }
 
     private async Task ClearBarriersForCompletedQuestsAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         MissionUpdateResult update,
         Data.SceneData? sceneData,
@@ -212,7 +215,7 @@ public sealed partial class GameServer
     }
 
     private async Task DisableAndQueueHideInteractiveAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         ulong interactiveId,
         HashSet<ulong> toHide,
@@ -234,6 +237,6 @@ public sealed partial class GameServer
         LeaderPosition = new Vector(interest.Position.X, interest.Position.Y, interest.Position.Z),
         LeaderRotation = new Vector(interest.Rotation.X, interest.Rotation.Y, interest.Rotation.Z),
         SceneName = interest.CurrentScene,
-        ServerTs = (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+        ServerTs = (ulong)Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()
     };
 }

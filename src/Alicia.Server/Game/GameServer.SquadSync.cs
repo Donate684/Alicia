@@ -6,7 +6,7 @@ namespace Alicia.Server.Game;
 
 public sealed partial class GameServer
 {
-    private async Task SendStorySquadChangesAsync(NetworkStream stream, SceneInterestManager interest,
+    private async Task SendStorySquadChangesAsync(Stream stream, SceneInterestManager interest,
         int previousOwnedCount, IReadOnlySet<ulong> previousWeaponIds, CancellationToken ct)
     {
         // Gear must exist on the client before the new CharInfo references its instance ID.
@@ -14,7 +14,7 @@ public sealed partial class GameServer
         if (gear.Depot.Count > 0)
             await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId), gear, ct);
 
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
         for (int index = previousOwnedCount; index < interest.OwnedChars.Count; index++)
         {
             await SendPacketAsync(stream, CmdId.ScCharBagAddChar, Interlocked.Increment(ref _serverNotifySeqId),

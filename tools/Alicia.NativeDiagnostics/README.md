@@ -4,6 +4,18 @@ This collector queries IL2CPP metadata and saves native code windows from the ru
 
 The original collector exposed the Relay Tower failure: `FCQuickBarType.Inner=0`, `Outer=1`, `Max=2`; native `SyncFactoryContext` reads four bars of eight slots per type. The resulting fix is server-only; the working client retains its original loader and Lua.
 
+## Current-loader rollback slots
+
+When the normal loader has legitimately been rebuilt, the historical installation slot must refuse to overwrite it. Verify the current DLL against its trusted normal build/backup first, then pass `-BaselineSha256 <full SHA256>` to select a separate rollback slot for Build, Install and Restore. A new slot accepts only that exact current DLL, and an existing slot must retain the same full original hash. Earlier slots/backups are preserved. Do not change an old manifest to bypass its guard.
+
+For the Soth guidance investigation installed on2026-11-29, the verified normal-loader baseline is `108578251C20BFADEAD8F52AEA869ED6C2DB1A392BE1A051F9AE7187C19764AD`. Its separate slot is `%APPDATA%/Alicia/native_diagnostics/AF28B2E0D6E4-04D60269287D-108578251C20`. The client DLL matched both the normal `Patch Client/target/release/ext.dll` and the existing binding-20261128 backup. Restore and reinstall were hash-verified before the user-controlled game launch. With the game closed, restore this baseline using:
+
+```powershell
+.\tools\Alicia.NativeDiagnostics\Manage-Diagnostics.ps1 -Action Restore -BaselineSha256 108578251C20BFADEAD8F52AEA869ED6C2DB1A392BE1A051F9AE7187C19764AD
+```
+
+Guidance targets: `guidance-targets.tsv`. The previous client request file was saved in that slot as `guidance-targets-before-20261129-021543.tsv`. Restore the previous request file as well when collection ends. Instrumentation is temporary and is not a gameplay/navigation fix.
+
 ## Build, enable, restore
 
 From the Alicia repository in PowerShell:

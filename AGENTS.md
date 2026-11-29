@@ -65,7 +65,7 @@ This project strictly adheres to the modern C# / Avalonia engineering principles
      * `UnlockAreaInfo` (tag 3) = `List<AreaUnlockInfo>`
   5. **`ScSelfSceneInfo` Requirements:**
      * Must include `Detail.CharList` populated with the 4 squad operators.
-     * Must include `UnlockArea = [ SceneName ]` (e.g. `["map01_lv001"]`).
+     * `UnlockArea` contains actual `SceneAreaTable.areaId` values (e.g. `areaId101`, `areaId201`), never scene names. Preserve later scan/UI gates; entering a map does not unlock every division.
      * Must include `SelfInfoReason = 0` (`EnterScene`).
      * Must include `Empty = new SceneImplEmpty()` (tag 12).
      * Must include `RevivalMode = 0` (tag 13).
@@ -305,9 +305,23 @@ Before localization work, read docs/LOCALIZATION_RULES.md. It preserves the user
 - User controls the game and Hot Reload. Do not launch/play the game, press Hot Reload, kill processes, reset the profile, skip guides or complete quests to bypass failures. Preserve unsaved translation replies before requesting an editor restart.
 - Do not edit live saves. For an authorized targeted repair, disconnect first and back up affected files. Keep gameplay saves, localization data and native loader backups separate.
 - Prefer Alicia.Inspect, fresh /debug/state, detailed packets and current client errors. Stale state_dump.json and old process logs are not current evidence.
-- Server can be built with Alicia running; Core changes require closing Alicia, rebuilding the solution and relaunching. Native diagnostics are optional: tools/Alicia.NativeDiagnostics/README.md. Close the game before replacement and restore the original loader afterward.
+- Server can be built with Alicia running; Core changes require closing Alicia, rebuilding the solution and relaunching. Native diagnostics are optional: tools/Alicia.NativeDiagnostics/README.md. Close the game before replacement. The user explicitly requested keeping the current read-only collector installed for continuing client debugging; preserve its verified rollback and do not remove it automatically.
 - Blueprint unlocks follow original manualCraftData.itemId links from owned type12 items. Sync formula205 + commit202 before accepting the related guide; do not grant tutorial materials or bypass guide completion.
 - Tree drops use Doodad.TreeTable.breakedDropRewardId, not guessed reward names. Grant actual wood into the bag and evaluate inventory conditions.
 - Cross-map CsSceneTeleport resolves the target numeric scene ID, uses TransitionToScene, persists world and sends ScEnterSceneNotify. Wait for CsSceneLoadFinish before streaming destination entities/evaluating map-entered quests. Preserve request UpSeqId, destination transform, local teleports and per-scene properties.
 - Barrier70793 recovery follows original map01_lv001 script5 and completed e1m4 q#13. Disabling it does not hide GroupCar; that decoration action remains unimplemented. Do not globally remove barriers.
 - Report tests separately from actual client confirmation. The unresolved destination spawn issue is documented in the handoff; do not modify saves to hide it.
+
+### Script graph audit and runtime events
+
+- Before batch scenario repairs, read docs/audits/SCRIPT_GRAPH_AUDIT.md and docs/audits/VALIDATION.md; the companion JSON inventories every exported graph and runtime source fingerprint. Regenerate with Alicia.Inspect script-audit <output-directory>. Static node counts are not gameplay completeness.
+- Production quest/mission/dialog state events use LevelScriptManager.DispatchStateEvent, including active subscribers. Never substitute OnScriptStart/OnScriptActive replay for the actual event branch. Preserve disabled/prologue/quest gates and client blocking boundaries.
+- Unknown bool/int getters block their header with diagnostics. Unsupported actions still have explicitly diagnosed legacy pass-through; classify ownership before changing that policy. No generic gameplay continuation scheduler is implemented. Offline diagnostic replay is available; it reproduces recorded server behavior, including bugs.
+- ScriptGraph logs and scriptGraphTrace in the debug snapshot provide bounded diagnostics. Preserve trace limits and critical errors when merging/truncating. OnEntityDie/OnSpecificEntityDie still lack server event producers; do not label a matcher as a fully connected event.
+
+### Restoration tools
+
+- Read docs/RESTORATION_TOOLS.md before recording/replaying failures. Session commands: diag start|stop|status|export|export-current. Stop freezes the explicit episode while rolling capture continues. Copy Bug Report exports the current window; it does not send the ZIP.
+- Alicia.Inspect supports recording/replay, explain, index, scenario, reference and resources. Use the same production handlers with isolated save roots; never replay into a live GameServer or player save directory. Keep login credentials out of recorded inputs. Label log tails with their export-time/session limitations.
+- Scenario fixtures in tests/Scenarios are synthetic Alicia captures, not original-server evidence. Run their suite after diagnostic changes. For intentional behavior changes specify desired endpoint assertions instead of silently regenerating old bugs as passing baselines.
+- Generated English report: docs/audits/restoration/NEURAL_HANDOFF.md; full payload/dependency inventory: restoration-index.json; capability registry: capabilities.json. Regenerate with Alicia.Inspect index docs/audits/restoration. Unresolved links and static handler counts are investigation evidence, not proven gameplay defects/completeness.

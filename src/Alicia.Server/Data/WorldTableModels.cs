@@ -41,6 +41,7 @@ public enum FactoryNodeKind
     Producer = 5,
     BurnPower = 10,
     PowerPole = 11,
+    DepositBox = 13,
     PowerTerminal = 18,
     PowerPort = 19
 }

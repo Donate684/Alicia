@@ -1,0 +1,13 @@
+# NPC guidance versus quest-start area; bounded native code/metadata only.
+Beyond.Gameplay|MissionSystem|GetObjectiveTrackData
+Beyond.Gameplay|MissionSystem|GetMissionTrackDataForScene
+Beyond.Gameplay|MissionSystem|GetObjectiveTrackDistance
+Beyond.Gameplay|MissionSystem|RefreshMapTracker
+Beyond.Gameplay|MissionSystem|RunPendingQuestStartActionForMissionArea
+Beyond.Gameplay|MissionSystem|RunQuestStartAction
+Beyond.Gameplay|MissionSystem|LoadQuest
+*|NPCTracking|@classes
+*|NpcTracking|@classes
+*|SetNpcTransform|@classes
+*|MissionArea|@classes
+*|NpcSystem|@classes

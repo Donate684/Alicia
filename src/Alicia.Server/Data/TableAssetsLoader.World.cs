@@ -9,6 +9,8 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, FactoryRegionDef> FactoryRegions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryHubDef> FactoryHubs { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryPowerStationDef> FactoryPowerStations { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, FactoryStoragerDef> FactoryStoragers { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, SceneAreaDef> SceneAreas { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryNodeDefinition> FactoryNodeDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> FactoryFuelItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<FactorySceneNodeDefinition> FactorySceneNodes { get; private set; } = [];
@@ -16,6 +18,7 @@ public sealed partial class TableAssetsLoader
     private void LoadWorldTables(string root, JsonSerializerOptions options, Action<string, string, string>? log)
     {
         LoadDirect(Path.Combine(root, "tables", "SceneTable.json"), SceneTable, options, log);
+        LoadDirect(Path.Combine(root, "tables", "SceneAreaTable.json"), SceneAreas, options, log);
         foreach (var (id, row) in SceneTable)
         {
             string path = Path.Combine(root, "config", "scenes", Path.GetFileName(row.ConfigPath) + ".json");
@@ -33,6 +36,7 @@ public sealed partial class TableAssetsLoader
         ReadSection("regionData", FactoryRegions);
         ReadSection("hubData", FactoryHubs);
         ReadSection("powerStationData", FactoryPowerStations);
+        ReadSection("storagerData", FactoryStoragers);
 
         // Membership in specialized tables defines the runtime category. No template-name heuristics.
         AddDefinitions("hubData", FactoryNodeKind.Hub);
@@ -40,6 +44,7 @@ public sealed partial class TableAssetsLoader
         AddDefinitions("machineCrafterData", FactoryNodeKind.Producer);
         AddDefinitions("powerStationData", FactoryNodeKind.BurnPower);
         AddDefinitions("powerPoleData", FactoryNodeKind.PowerPole);
+        AddDefinitions("storagerData", FactoryNodeKind.DepositBox);
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 17 or 18))
             FactoryNodeDefinitions[id] = new FactoryNodeDefinition(building,
                 building.Type == 17 ? FactoryNodeKind.PowerTerminal : FactoryNodeKind.PowerPort, 0);

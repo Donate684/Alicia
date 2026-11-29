@@ -13,7 +13,7 @@ namespace Alicia.Server.Game;
 
 public sealed partial class GameServer
 {
-    private async Task HandleGetMailAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleGetMailAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsGetMail>(ms);
@@ -25,7 +25,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleReadMailAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleReadMailAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsReadMail>(ms);
@@ -35,7 +35,7 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScReadMail, head.UpSeqId, new ScReadMail { MailId = req.MailId }, ct);
     }
 
-    private async Task HandleDeleteMailAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleDeleteMailAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsDeleteMail>(ms);
@@ -48,7 +48,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleDeleteAllMailAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleDeleteAllMailAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsDeleteAllMail>(ms);
@@ -62,7 +62,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleGetMailAttachmentAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleGetMailAttachmentAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsGetMailAttachment>(ms);
@@ -86,7 +86,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleGetAllMailAttachmentAsync(NetworkStream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
+    private async Task HandleGetAllMailAttachmentAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsGetAllMailAttachment>(ms);
@@ -104,7 +104,7 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task GrantMailItemsAsync(NetworkStream stream, SceneInterestManager interest, List<SavedMailItem> items, CancellationToken ct)
+    private async Task GrantMailItemsAsync(Stream stream, SceneInterestManager interest, List<SavedMailItem> items, CancellationToken ct)
     {
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();

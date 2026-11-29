@@ -21,7 +21,10 @@ public static class FactoryNodeBuilder
             Transform = new ScdFactorySyncTransform
             {
                 Position = new(saved.GridX, saved.GridY), Direction = saved.Direction, SceneName = saved.SceneName,
-                Mesh = new ScdFactorySyncMesh { Points = [new(x, y), new(x + width, y), new(x + width, y + height), new(x, y + height)] },
+                // FCMeshType.Rect is encoded by two opposite corners. Native
+                // _FillBuildingInfo reads only points[0..1]; a polygon collapses
+                // one axis and skips the client's terrain-height sampling.
+                Mesh = new ScdFactorySyncMesh { Points = [new(x, y), new(x + width, y + height)] },
                 WorldPosition = ToVector(saved.WorldPosition), WorldRotation = ToVector(saved.WorldRotation),
                 BcPortIn = ToPort(building.InputPorts.FirstOrDefault()),
                 BcPortOut = ToPort(building.OutputPorts.FirstOrDefault())
@@ -38,6 +41,13 @@ public static class FactoryNodeBuilder
         }
         switch (definition.Kind)
         {
+            case FactoryNodeKind.DepositBox:
+                var storage = tables.FactoryStoragers[saved.TemplateId];
+                Add(81, 19, new ScdFactorySyncComponent { GridBox = new()
+                { Items = Enumerable.Range(0, storage.Capacity).Select(_ => new ScdFactorySyncItem()).ToList() } });
+                Add(26, 21, new ScdFactorySyncComponent { CacheTransport = new()
+                { TotalProgress = storage.TransferCd, InPower = inPower, PowerCost = building.PowerConsume } });
+                break;
             case FactoryNodeKind.Hub:
                 // The Alpha inventory root is carried by the region blackboard, not standalone components.
                 // Preserve the baseline Hub wire shape; synthesizing Inventory/StablePower payloads here

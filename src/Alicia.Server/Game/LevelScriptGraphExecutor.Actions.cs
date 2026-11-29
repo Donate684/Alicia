@@ -1,0 +1,231 @@
+using System.Text.Json;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+public static partial class LevelScriptGraphExecutor
+{
+    private static void WalkAction(
+        int scriptId,
+        ScriptRuntimeState rt,
+        int actionId,
+        Dictionary<int, JsonElement> actions,
+        Dictionary<int, JsonElement> getters,
+        TriggerContext ctx,
+        ScriptExecutionOutput output,
+        Queue<string> customQueue,
+        ref int steps)
+    {
+        if (actionId < 0) return;
+        if (steps >= MaxVisitedPerTrigger)
+        {
+            Record(ctx, actionId, "action", "blocked", "Action budget exceeded (possible cycle).");
+            return;
+        }
+        if (!actions.TryGetValue(actionId, out var a))
+        {
+            Record(ctx, actionId, "action", "blocked", "Missing action reference.");
+            return;
+        }
+
+        steps++;
+        string type = ShortType(a);
+        int nextId = a.TryGetProperty("_nextID", out var nEl) ? nEl.GetInt32() : -1;
+
+        Record(ctx, actionId, type, "action", "visited");
+
+        // Client-driven blocking nodes: stop server graph traversal and await client property update
+        if (type is "PlayFmvAction" or "PlayCutsceneAction" or "MainCharMoveTo" or "StartDialogAction" or "ShowUIReadingPopPanel")
+        {
+            Record(ctx, actionId, type, "deferred", "Client-owned blocking action.");
+            return;
+        }
+
+        if (type == "WaitForSeconds")
+        {
+            double secs = ReadFloatParam(a, "_seconds");
+            Record(ctx, actionId, type, secs >= 5.0 ? "deferred" : "approximate", "No server timer continuation is scheduled.");
+            if (secs >= 5.0) return;
+            WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+            return;
+        }
+
+        switch (type)
+        {
+            case "SetNpcTransform":
+            {
+                if (!a.TryGetProperty("_target", out var target) || !target.TryGetProperty("paramSource", out var source) || source.GetInt32() != 0)
+                    throw new ScriptEvaluationException("SetNpcTransform requires a constant target.");
+                ulong id = ReadEntityIdParam(a, "_target");
+                if (id == 0) throw new ScriptEvaluationException("SetNpcTransform requires a constant target logicId.");
+                output.NpcTransforms[id] = new NpcTransform
+                {
+                    Position = ReadConstantVector(a, "_position"),
+                    Rotation = ReadConstantVector(a, "_rotation")
+                };
+                break;
+            }
+            case "Branch":
+            case "Split":
+
+                if (a.TryGetProperty("_idList", out var idList) && idList.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var child in idList.EnumerateArray())
+                        WalkAction(scriptId, rt, child.GetInt32(), actions, getters, ctx, output, customQueue, ref steps);
+                }
+                break;
+
+            case "Split2Action":
+            case "Split3Action":
+                foreach (string key in new[] { "_oneID", "_twoID", "_threeID" })
+                    if (a.TryGetProperty(key, out var child))
+                        WalkAction(scriptId, rt, child.GetInt32(), actions, getters, ctx, output, customQueue, ref steps);
+                break;
+
+            case "CheckBoolIfTrue":
+                if (a.TryGetProperty("_value", out var bt) && EvalBoolParam(bt, rt, getters, ctx))
+                    WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+                return;
+
+            case "CheckBoolIfFalse":
+                if (a.TryGetProperty("_value", out var bf) && !EvalBoolParam(bf, rt, getters, ctx))
+                    WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+                return;
+
+            case "IfElseAction":
+            {
+                bool cond = a.TryGetProperty("_condition", out var cEl) && EvalBoolParam(cEl, rt, getters, ctx);
+                Record(ctx, actionId, type, "condition", cond.ToString());
+                int branch = cond
+                    ? (a.TryGetProperty("_onTrueID", out var tEl) ? tEl.GetInt32() : -1)
+                    : (a.TryGetProperty("_onFalseID", out var fEl) ? fEl.GetInt32() : -1);
+                WalkAction(scriptId, rt, branch, actions, getters, ctx, output, customQueue, ref steps);
+                break;
+            }
+
+            case "SwitchInt":
+            {
+                long val = a.TryGetProperty("_value", out var vEl) ? EvalIntParam(vEl, rt, getters, ctx) : 0;
+                int branch = a.TryGetProperty("_defaultID", out var defEl) ? defEl.GetInt32() : -1;
+                if (a.TryGetProperty("_caseValueList", out var cv) &&
+                    a.TryGetProperty("_caseIDList", out var ci) &&
+                    cv.ValueKind == JsonValueKind.Array && ci.ValueKind == JsonValueKind.Array)
+                {
+                    int len = Math.Min(cv.GetArrayLength(), ci.GetArrayLength());
+                    for (int i = 0; i < len; i++)
+                    {
+                        if (cv[i].GetInt64() == val) { branch = ci[i].GetInt32(); break; }
+                    }
+                }
+                if (branch > 0)
+                    WalkAction(scriptId, rt, branch, actions, getters, ctx, output, customQueue, ref steps);
+                break;
+            }
+
+            case "ShowEntity":
+            {
+                ulong tid = ReadEntityIdParam(a, "_target");
+                if (tid > 0 && rt.SpawnedEntityIds.Add(tid)) output.ShowEntityIds.Add(tid);
+                break;
+            }
+
+            case "ShowEntityList":
+            {
+                if (a.TryGetProperty("_targetList", out var tlEl) &&
+                    tlEl.TryGetProperty("path", out var pathEl) &&
+                    pathEl.GetString() is string listKey &&
+                    rt.EntityLists.TryGetValue(listKey, out var ids))
+                {
+                    int added = 0;
+                    foreach (ulong id in ids)
+                    {
+                        if (rt.SpawnedEntityIds.Add(id))
+                        {
+                            output.ShowEntityIds.Add(id);
+                            added++;
+                        }
+                    }
+                    ctx.LastShowListAddedCount[listKey] = added;
+                }
+                break;
+            }
+
+            case "HideEntity":
+            case "DestroyEntity":
+            {
+                ulong tid = ReadEntityIdParam(a, "_target");
+                if (tid > 0) output.HideEntityIds.Add(tid);
+                break;
+            }
+
+            case "SetBool":
+            case "BlackboardSetBool":
+            {
+                if (a.TryGetProperty("_key", out var kEl) && a.TryGetProperty("_value", out var vEl))
+                {
+                    bool val = EvalBoolParam(vEl, rt, getters, ctx);
+                    WriteVariable(scriptId, rt, kEl, MakeBoolParam(val), type == "BlackboardSetBool", output);
+                }
+                break;
+            }
+
+            case "SetInt":
+            case "BlackboardSetInt":
+            case "SetIntIncrease":
+            case "BlackboardSetIntIncrease":
+            case "BlackboardSetIntInc":
+            {
+                if (a.TryGetProperty("_key", out var kEl) && a.TryGetProperty("_value", out var vEl))
+                {
+                    long delta = EvalIntParam(vEl, rt, getters, ctx);
+                    bool isInc = type.Contains("Inc", StringComparison.Ordinal);
+                    long cur = isInc ? ReadVariableInt(rt, kEl) : 0;
+                    WriteVariable(scriptId, rt, kEl, MakeIntParam(cur + delta), type.StartsWith("Blackboard", StringComparison.Ordinal), output);
+                }
+                break;
+            }
+
+            case "SetTargetPropertyBool":
+            {
+                ulong tid = ReadEntityIdParam(a, "_target");
+                string propKey = a.TryGetProperty("_path", out var pEl) &&
+                                 pEl.TryGetProperty("constValue", out var cv) &&
+                                 cv.TryGetProperty("key0", out var k0)
+                    ? k0.GetString() ?? string.Empty
+                    : string.Empty;
+                if (tid > 0 && !string.IsNullOrEmpty(propKey) && a.TryGetProperty("_value", out var vEl))
+                {
+                    bool val = EvalBoolParam(vEl, rt, getters, ctx);
+                    if (!output.UpdatedInteractiveProperties.TryGetValue(tid, out var map))
+                    {
+                        map = [];
+                        output.UpdatedInteractiveProperties[tid] = map;
+                    }
+                    map[propKey] = MakeBoolParam(val);
+                }
+                break;
+            }
+
+            case "RaiseScriptEvent":
+            {
+                string evKey = ReadStringParam(a, "_eventKey", rt, getters, ctx);
+                if (!string.IsNullOrEmpty(evKey)) customQueue.Enqueue(evKey);
+                break;
+            }
+
+            case "TriggerServerEvent":
+            {
+                string evName = ReadStringParam(a, "_eventName", rt, getters, ctx);
+                if (!string.IsNullOrEmpty(evName))
+                    output.TriggeredServerEvents.Add((scriptId, evName));
+                break;
+            }
+            default:
+                Record(ctx, actionId, type, "unsupported-continued", "Legacy pass-through; no server effect was applied.");
+                break;
+        }
+
+        WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+    }
+}

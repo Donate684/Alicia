@@ -12,7 +12,7 @@ namespace Alicia.Server.Game;
 public sealed partial class GameServer
 {
     private async Task HandleSceneLoadFinishAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -83,7 +83,7 @@ public sealed partial class GameServer
             },
             LastCampId = interest.LastCampId,
             LevelScripts = levelScripts,
-            UnlockArea = [sceneName],
+            UnlockArea = CurrentUnlockedAreas(interest),
             SelfInfoReason = 0,
             Empty = new SceneImplEmpty(),
             RevivalMode = interest.RevivalMode
@@ -98,6 +98,22 @@ public sealed partial class GameServer
             interest.PendingTeleportOnSceneLoad = false;
             await TeleportWithinCurrentSceneAsync(stream, interest, spawnPos, spawnRot, ct);
         }
+
+        // A first visit can add a region inventory root. Publish the new region only
+        // after scene-load completion, before construction/tutorial actions run.
+        var factoryBootstrap = FactoryBootstrap.Ensure(interest.Inventory, _tables, _levelData, sceneName);
+        if (factoryBootstrap.Changed)
+        {
+            Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+            await SendPacketAsync(stream, CmdId.ScFactorySyncContext, Interlocked.Increment(ref _serverNotifySeqId),
+                BuildFactorySyncContext(interest), ct);
+        }
+        else if (GetFactoryRegion(sceneName) is string loadedFactoryRegion)
+        {
+            // Revisiting an existing region still changes the client's active factory.
+            await SyncFactoryPowerAsync(stream, interest, loadedFactoryRegion, ct);
+        }
+        await SyncCurrentSceneAreasAsync(stream, interest, ct);
 
         var mapUpdate = interest.Missions.EvaluateMapEnteredConditions(sceneName, _tables.Missions, BuildRoleBaseInfo(interest));
         if (mapUpdate.HasAnyChange)
@@ -126,7 +142,7 @@ public sealed partial class GameServer
     }
 
     private async Task TransitionToSceneForStoryAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         string targetScene,
         string? triggerMissionId,
@@ -166,7 +182,7 @@ public sealed partial class GameServer
     }
 
     private async Task TeleportWithinCurrentSceneAsync(
-        NetworkStream stream,
+        Stream stream,
         SceneInterestManager interest,
         Vector targetPos,
         Vector targetRot,
@@ -187,7 +203,7 @@ public sealed partial class GameServer
             SceneName = interest.CurrentScene,
             Position = targetPos,
             Rotation = targetRot,
-            ServerTime = (uint)(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF),
+            ServerTime = (uint)(Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF),
             TeleportReason = 1
         }, ct);
 
@@ -303,6 +319,8 @@ public sealed partial class GameServer
         }
 
         var initEffects = interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
+        interest.LevelScripts.RecordExecutionTrace(sceneName, initEffects);
+        interest.ApplyNpcTransforms(sceneData, initEffects.NpcTransforms);
         if (SyncMissionNpcTalkProperties(sceneName, sceneData, interest).Count > 0)
             Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
         foreach (var (eid, props) in initEffects.UpdatedInteractiveProperties)
@@ -311,6 +329,9 @@ public sealed partial class GameServer
 
         var revealIds = new List<ulong>(initEffects.ShowEntityIds);
         revealIds.AddRange(CollectMissionRequiredEntityIds(sceneName, sceneData, interest));
+        var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData, revealIds, interest.Missions.IsQuestProcessing);
+        interest.LevelScripts.RecordExecutionTrace(sceneName, placement);
+        interest.ApplyNpcTransforms(sceneData, placement.NpcTransforms);
 
         // Restore East Passage ambush encounter (43, 44 + barrier 90) if reloading during e1m1_q#2 after guide completed
         if (string.Equals(sceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase) &&
@@ -383,7 +404,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleMapMarkUpdateStateAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -426,7 +447,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleMapMarkCreateAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,
@@ -434,7 +455,7 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneMapMarkCreate>(ms);
-        string instId = $"custom_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}_{interest.DynamicMapMarks.Count + 1}";
+        string instId = $"custom_{Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()}_{interest.DynamicMapMarks.Count + 1}";
         var mark = new SceneMapMark
         {
             MarkInstId = instId,
@@ -451,7 +472,7 @@ public sealed partial class GameServer
     }
 
     private async Task HandleSetTrackPointAsync(
-        NetworkStream stream,
+        Stream stream,
         byte[] bodyBuf,
         CsHead head,
         SceneInterestManager interest,

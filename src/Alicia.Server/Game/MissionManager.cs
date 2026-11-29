@@ -169,6 +169,13 @@ public sealed partial class MissionManager
         }
     }
 
+    public int GetScriptQuestState(string questId, MissionConfigLoader catalog) =>
+        _curQuests.TryGetValue(questId, out var quest) ? quest.QuestState :
+        IsQuestCompletedOrPassed(questId, catalog) ? 3 : 0;
+
+    public int GetScriptMissionState(string missionId) =>
+        _missions.TryGetValue(missionId, out var mission) ? mission.MissionState : 0;
+
     public bool HasMission(string missionId) => _missions.ContainsKey(missionId);
     public bool IsQuestProcessing(string questId) => _curQuests.TryGetValue(questId, out var q) && q.QuestState == 2;
 

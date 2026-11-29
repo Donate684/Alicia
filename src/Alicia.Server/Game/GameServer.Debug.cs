@@ -78,6 +78,7 @@ public sealed partial class GameServer
                 .ToList(),
             activeQuests,
             scripts = scriptSnapshots,
+            scriptGraphTrace = interest.LevelScripts.RecentExecutionTrace,
             nearbyEntities = nearby,
             inventory = new
             {

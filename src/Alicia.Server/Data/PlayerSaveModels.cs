@@ -5,6 +5,8 @@ namespace Alicia.Server.Data;
 
 public sealed class WorldSaveState
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, Dictionary<ulong, NpcTransform>>? NpcTransformsByScene { get; set; }
     public string SceneName { get; set; } = "map01_dg003";
     public int RoleLevel { get; set; } = 1;
     public int RoleExp { get; set; }

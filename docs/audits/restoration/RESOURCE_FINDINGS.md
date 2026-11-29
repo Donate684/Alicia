@@ -1,0 +1,733 @@
+# Resource and implementation findings
+
+Unresolved references are investigation candidates, not proof of broken extraction. Graph entity links assume the local scene unless explicitly resolved. Node handlers remain partial. Full findings and source hashes are in restoration-index.json.
+
+- Unresolved reference: quest:mission_blc_e1m10_q#2 -> entity:/50037 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m10_q#2 -> entity:/50039 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m10_q#2 -> entity:/50057 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m10_q#2 -> entity:/50058 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m10_q#2 -> entity:/50059 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m13_q#2 -> entity:/1558 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m14_q#2 -> entity:/1559 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m19_q#2 -> entity:/40315 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m19_q#2 -> entity:/40316 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m20_q#2 -> entity:/40318 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m20_q#2 -> entity:/40319 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m21_q#2 -> entity:/30596 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m21_q#2 -> entity:/30617 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m21_q#2 -> entity:/30618 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m22_q#2 -> entity:/30596 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m22_q#2 -> entity:/30617 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m22_q#2 -> entity:/30618 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m23_q#2 -> entity:/21285 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m24_q#2 -> entity:/30569 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m24_q#2 -> entity:/30570 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m24_q#2 -> entity:/30571 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m3_q#2 -> entity:/30391 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m3_q#2 -> entity:/30404 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m3_q#2 -> entity:/30406 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m3_q#2 -> entity:/30405 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m3_q#2 -> entity:/30407 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m4_q#2 -> entity:/30393 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m4_q#2 -> entity:/30411 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m4_q#2 -> entity:/30408 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m4_q#2 -> entity:/30409 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m4_q#2 -> entity:/30410 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m8_q#2 -> entity:/50044 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m9_q#2 -> entity:/50037 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m9_q#2 -> entity:/50039 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m9_q#2 -> entity:/50057 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m9_q#2 -> entity:/50058 (exported-reference)
+- Unresolved reference: quest:mission_blc_e1m9_q#2 -> entity:/50059 (exported-reference)
+- Unresolved reference: quest:mission_dgn_e01009m1_q#2 -> entity:map01_dg009/23 (exported-reference)
+- Unresolved reference: quest:mission_dgn_e01011m1_q#4ed46f -> entity:/426 (exported-reference)
+- Unresolved reference: quest:mission_dgn_e01011m2_q#9db16c -> entity:/472 (exported-reference)
+- Unresolved reference: quest:mission_dgn_e01011m3_q#fac7af -> entity:/491 (exported-reference)
+- Unresolved reference: quest:mission_dgn_e01011m4_q#71b302 -> entity:/518 (exported-reference)
+- Unresolved reference: quest:mission_e1m10_July_q#9ef297 -> entity:/70610 (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#112 -> guide:guide_group_winder_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#102 -> guide:guide_group_sp_mfg_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#132 -> guide:guide_group_storager_intro2 (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#152 -> guide:guide_group_connector_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#162 -> guide:guide_group_miner2_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#172 -> guide:guide_group_cmpt_mc_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#182 -> guide:guide_group_shaper_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#202 -> guide:guide_group_tools_asm_mc_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#212 -> guide:guide_group_sp_trd_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#222 -> guide:guide_group_power_sta_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#232 -> guide:guide_group_travelpole_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#242 -> guide:guide_group_travelpole_intro2 (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#252 -> guide:guide_group_miner3_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#262 -> guide:guide_group_splitter_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#272 -> guide:guide_group_converger_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#282 -> guide:guide_group_thickener_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#302 -> guide:guide_group_medic_sta_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#312 -> guide:guide_group_open_mfgsta (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#322 -> guide:guide_group_open_miner2 (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#332 -> guide:guide_group_open_sp_trd (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#342 -> guide:guide_group_sp_trd_commit_order (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#352 -> guide:guide_group_power_gate_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#361 -> guide:guide_group_show_electric_out (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#371 -> guide:guide_group_show_loader (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#382 -> guide:guide_group_show_unloader (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#392 -> guide:guide_group_tech_sp_rec (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#401 -> guide:guide_group_open_hub (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#411 -> guide:guide_group_open_statistic (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#421 -> guide:guide_group_open_char_garrison (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#432 -> guide:guide_group_planter_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#441 -> guide:guide_group_open_seedcol (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m1_q#452 -> guide:guide_group_equip_enhance (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m2_q#102 -> guide:guide_group_usb_loader_unloader_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m2_q#202 -> guide:guide_group_belt_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m2_q#302 -> guide:guide_group_fac_field_intro (exported-reference)
+- Unresolved reference: quest:mission_fac_e1m2_q#1002 -> guide:guide_group_belt_del (exported-reference)
+- Unresolved reference: quest:mission_fac_e2m1#16 -> guide:guide_group_open_mfgsta2 (exported-reference)
+- Unresolved reference: quest:mission_fac_e2m2_1#5 -> guide:guide_group_open_miner2 (exported-reference)
+- Unresolved reference: quest:mission_fac_e2m2_1#5 -> guide:guide_group_open_miner2 (exported-reference)
+- Unresolved reference: quest:mission_fac_e2m2_2#3 -> entity:map01_lv001/70738 (exported-reference)
+- Unresolved reference: quest:mission_fac_e2m2_2#2 -> entity:map01_lv001/70738 (exported-reference)
+- Unresolved reference: quest:mission_fac_e2m3#4 -> item:travel_pole_1 (exported-reference)
+- Unresolved reference: quest:mission_gpl_e1m3_q#1 -> guide:guide_group_dungeon (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m1_q#2 -> entity:/43 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m1_q#2 -> entity:/44 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m1_q#8 -> entity:/36 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m1_q#8 -> entity:/76 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m1_q#8 -> entity:/77 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m2_q#41 -> guide:guide_group_use_item (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m2_q#53 -> guide:guide_group_watchmap (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m2_q#62 -> guide:guide_group_camp (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m2_q#90 -> entity:/70625 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m2_q#90 -> entity:/70626 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m2_q#110 -> guide:guide_group_ppole_qkbar (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m2_q#111 -> guide:guide_group_ppole_place (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m2_q#112 -> guide:guide_group_power_link (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m3_q#5 -> entity:/70729 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m3_q#10 -> guide:guide_group_team (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m3_q#10_2 -> guide:guide_group_weapon (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m4_q#10-1 -> guide:guide_group_hdwork_equip (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m7_q6 -> entity:/975 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m7_q2 -> entity:/959 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m7_q2 -> entity:/960 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m7_q2 -> entity:/961 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m7_q2 -> entity:/962 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m7_q2 -> entity:/963 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m7_q2 -> entity:/964 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m7_q2 -> entity:/965 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m7_q2 -> entity:/482 (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#6049f1 -> guide:guide_group_hub_storage (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d80a -> guide:guide_group_make_furnance (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d80b -> guide:guide_group_make_grinder (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d81g -> guide:guide_group_open_furnance (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d81g -> guide:guide_group_open_furnance_storage (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d82g -> guide:guide_group_open_grinder (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d86h -> guide:guide_group_open_procsta (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d88f -> guide:guide_group_start_techtree (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d87b -> guide:guide_group_miner_intro (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d890c -> guide:guide_group_open_miner (exported-reference)
+- Unresolved reference: quest:mission_mai_e1m9_q#d0d97b -> guide:guide_group_show_cando (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m1_q#16 -> entity:/1557 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m3_q2 -> entity:/40154 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m3_q2 -> entity:/40157 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m3_q2 -> entity:/40158 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m3_q7 -> entity:/40038 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m3_q7 -> entity:/40040 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m3_q7 -> entity:/40041 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m3_q25 -> entity:/40281 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m4_q#45 -> entity:/50427 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m4_q#45 -> entity:/50428 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m4_q#45 -> entity:/50429 (exported-reference)
+- Unresolved reference: quest:mission_mai_e2m8_q#2 -> entity:/30311 (exported-reference)
+- Unresolved reference: quest:mission_msc_e1m2_q#31 -> entity:/1077 (exported-reference)
+- Unresolved reference: quest:mission_msc_e1m7_q#6 -> guide:guide_group_hint_travelpole_1 (exported-reference)
+- Unresolved reference: quest:mission_msc_e1m9_q#13 -> quest:mission_mai_e1m3_q#10_2  (exported-reference)
+- Unresolved reference: quest:mission_msc_e1m9_q#17 -> quest:mission_fac_e2m2_1#10_1  (exported-reference)
+- Unresolved reference: quest:mission_fac_e2m5#2 -> guide:guide_group_open_sp_rec (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m4#q0_0 -> entity:/87 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m4#q0_0 -> entity:/88 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m4#q0_0 -> entity:/92 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m4#q0_0 -> entity:/93 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m4#q0_0 -> entity:/573 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#04 -> entity:/30310 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#04 -> entity:/30311 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#04 -> entity:/30312 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#04 -> entity:/30334 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#04 -> entity:/30335 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#05 -> entity:/30323 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#05 -> entity:/30324 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#05 -> entity:/30325 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#05 -> entity:/30344 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#05 -> entity:/30382 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#06 -> entity:/30368 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#06 -> entity:/30379 (exported-reference)
+- Unresolved reference: quest:mission_sid_e1m9_q#06 -> entity:/30380 (exported-reference)
+- Unresolved reference: quest:mission_sid_e2m10_q#3 -> guide:guide_group_bloc (exported-reference)
+- Unresolved reference: quest:mission_sid_e2m10_q#4 -> guide:guide_group_bloc_mission (exported-reference)
+- Unresolved reference: quest:mission_tut_e1m2_q#f1c7f2 -> guide:guide_group_weapon (exported-reference)
+- Unresolved reference: quest:mission_tut_e1m3_q#f51310 -> guide:guide_group_char_equip (exported-reference)
+- Unresolved reference: quest:mission_tut_e1m7_q#27e442 -> guide:guide_group_camp (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#c26c4d -> entity:map01_lv006/30408 (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#c26c4d -> entity:map01_lv006/30409 (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#c26c4d -> entity:map01_lv006/30410 (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#310b32 -> entity:map01_lv006/0 (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#ed6ddd -> entity:/30316 (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#ed6ddd -> entity:/30317 (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#ed6ddd -> entity:/30318 (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#ed6ddd -> entity:/30319 (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#d4a60c -> entity:map01_lv006/30331 (exported-reference)
+- Unresolved reference: quest:misson_mai_e2m6_q#4d7e5c -> entity:/0 (exported-reference)
+- Unresolved reference: script:map01_dg003/2/actionList/7 -> entity:map01_dg003/6 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/12 -> entity:map01_dg003/7 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/16 -> entity:map01_dg003/14 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/17 -> entity:map01_dg003/8 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/22 -> entity:map01_dg003/15 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/23 -> entity:map01_dg003/12 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/24 -> entity:map01_dg003/16 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/33 -> entity:map01_dg003/13 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/38 -> entity:map01_dg003/65 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/40 -> entity:map01_dg003/66 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/42 -> entity:map01_dg003/67 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/58 -> entity:map01_dg003/9 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/61 -> entity:map01_dg003/10 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/72 -> entity:map01_dg003/21 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/75 -> entity:map01_dg003/22 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/92 -> entity:map01_dg003/26 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/95 -> entity:map01_dg003/27 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/98 -> entity:map01_dg003/28 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/111 -> entity:map01_dg003/30 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/114 -> entity:map01_dg003/31 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/2/actionList/117 -> entity:map01_dg003/32 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/6/actionList/7 -> entity:map01_dg003/13 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/6/actionList/12 -> entity:map01_dg003/65 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/6/actionList/13 -> entity:map01_dg003/66 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/6/actionList/14 -> entity:map01_dg003/67 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/1 -> entity:map01_dg003/9 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/3 -> entity:map01_dg003/10 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/12 -> entity:map01_dg003/21 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/14 -> entity:map01_dg003/22 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/23 -> entity:map01_dg003/26 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/25 -> entity:map01_dg003/27 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/27 -> entity:map01_dg003/28 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/34 -> entity:map01_dg003/30 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/36 -> entity:map01_dg003/31 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/38 -> entity:map01_dg003/32 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/7/actionList/48 -> entity:map01_dg003/105 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/22/getterList/3 -> entity:map01_dg003/28 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg003/22/getterList/6 -> entity:map01_dg003/28 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg004/1/actionList/17 -> entity:map01_dg004/88 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg004/1/actionList/26 -> entity:map01_dg004/39 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg004/2/actionList/107 -> entity:map01_dg004/89 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg005/2/actionList/31 -> entity:map01_dg005/398 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg005/2/actionList/41 -> entity:map01_dg005/399 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/10 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/20 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/35 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/36 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/78 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/90 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/91 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/124 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/134 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/149 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/150 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/184 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/194 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/209 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/3/actionList/210 -> entity:map01_dg008/480 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg008/7/actionList/63 -> entity:map01_dg008/479 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg009/1/headerList/1 -> entity:map01_dg009/21 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg009/10000/headerList/8 -> entity:map01_dg009/10023 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg009/10000/actionList/47 -> entity:map01_dg009/10022 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg009/10000/actionList/51 -> entity:map01_dg009/10022 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg009/10000/actionList/80 -> entity:map01_dg009/10023 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg009/10000/actionList/81 -> entity:map01_dg009/10023 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg009/10000/getterList/38 -> entity:map01_dg009/10022 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg010/1/headerList/2 -> entity:map01_dg010/637 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg010/15/actionList/4 -> entity:map01_dg010/491 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg010/15/actionList/11 -> entity:map01_dg010/490 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_dg011/13/actionList/3 -> entity:map01_dg011/479 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: entity:未在关卡表中配置/2 -> entity:map01_lv001/688 (scene_id + target_logic_id)
+- Unresolved reference: entity:map01_lv001/70580 -> entity:map01_fc001/3 (scene_id + target_logic_id)
+- Unresolved reference: script:map01_lv001/40000/actionList/4 -> entity:map01_lv001/40003 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv001/40007/actionList/6 -> entity:map01_lv001/40001 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv001/30001/actionList/15 -> entity:map01_lv001/30004 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv001/30003/getterList/1 -> quest:mission_mai_e1m9_q#01 (exported-reference)
+- Unresolved reference: script:map01_lv001/30009/actionList/1 -> entity:map01_lv001/30004 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv001/30009/actionList/14 -> entity:map01_lv001/30000 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv001/10011/actionList/6 -> entity:map01_lv001/10032 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv002/4/actionList/0 -> entity:map01_lv002/610 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv002/5/actionList/1 -> entity:map01_lv002/611 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv002/12/actionList/0 -> entity:map01_lv002/1134 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv002/20000/actionList/6 -> entity:map01_lv002/20009 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv002/20001/actionList/6 -> entity:map01_lv002/20011 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv002/20001/actionList/10 -> entity:map01_lv002/20024 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv003/1/actionList/5 -> entity:map01_lv003/1 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv003/1/actionList/12 -> entity:map01_lv003/1 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv003/11/actionList/22 -> entity:map01_lv003/4 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv003/11/actionList/25 -> entity:map01_lv003/3 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv003/12/actionList/22 -> entity:map01_lv003/6 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv003/12/actionList/25 -> entity:map01_lv003/5 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv003/10012/actionList/5 -> entity:map01_lv003/10001 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv005/40000/actionList/3 -> entity:map01_lv005/40006 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv005/40006/actionList/0 -> entity:map01_lv005/40005 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv005/30001/actionList/3 -> entity:map01_lv005/30000 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv005/50000/getterList/1 -> mission:mission_side_elv005m1 (exported-reference)
+- Unresolved reference: script:map01_lv005/50022/actionList/5 -> reward:reward_Rabbit1 (exported-reference)
+- Unresolved reference: script:map01_lv005/50022/actionList/12 -> reward:reward_Rabbit3 (exported-reference)
+- Unresolved reference: script:map01_lv005/50022/actionList/19 -> reward:reward_Rabbit3 (exported-reference)
+- Unresolved reference: script:map01_lv005/100009/actionList/6 -> entity:map01_lv005/100048 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv005/100026/actionList/6 -> entity:map01_lv005/100063 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv005/10000/getterList/1 -> quest:mission_gpl_e1m3_q#10 (exported-reference)
+- Unresolved reference: script:map01_lv005/10000/getterList/5 -> quest:mission_gpl_e1m3_q#10 (exported-reference)
+- Unresolved reference: script:map01_lv006/20013/actionList/1 -> mission:mission_sid_e2m2_0 (exported-reference)
+- Unresolved reference: script:map01_lv006/20013/actionList/3 -> mission:mission_sid_e2m2_1 (exported-reference)
+- Unresolved reference: script:map01_lv006/20013/actionList/5 -> mission:mission_sid_e2m2_2 (exported-reference)
+- Unresolved reference: script:map01_lv006/20013/actionList/7 -> mission:mission_sid_e2m2_3 (exported-reference)
+- Unresolved reference: script:map01_lv006/20025/actionList/14 -> mission:mission_mai_e2m5_0 (exported-reference)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30088 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30012 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30013 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30014 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30086 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30089 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30096 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30098 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30100 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30102 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30103 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30104 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30124 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30208 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/5 -> entity:map01_lv006/30267 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30088 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30012 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30013 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30014 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30086 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30089 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30096 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30098 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30100 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30102 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30103 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30104 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30124 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30208 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30001/headerList/6 -> entity:map01_lv006/30267 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30112 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30110 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30111 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30032 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30109 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30210 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30256 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30128 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30187 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/0 -> entity:map01_lv006/30130 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30112 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30110 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30111 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30032 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30109 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30210 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30256 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30128 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30187 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30002/headerList/1 -> entity:map01_lv006/30130 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30131 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30132 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30133 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30134 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30135 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30136 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30137 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30138 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30139 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30140 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30141 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30143 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30209 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30287 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30288 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30289 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30290 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30291 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30292 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30293 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30294 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/0 -> entity:map01_lv006/30295 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30131 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30132 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30133 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30134 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30135 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30136 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30137 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30138 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30139 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30140 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30141 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30143 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30209 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30287 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30288 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30289 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30290 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30291 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30292 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30293 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30294 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30003/headerList/1 -> entity:map01_lv006/30295 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30007/actionList/6 -> entity:map01_lv006/30288 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30007/actionList/10 -> entity:map01_lv006/30289 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30007/actionList/13 -> entity:map01_lv006/30290 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30007/actionList/17 -> entity:map01_lv006/30291 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30007/actionList/20 -> entity:map01_lv006/30292 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30007/actionList/24 -> entity:map01_lv006/30304 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30012/actionList/7 -> entity:map01_lv006/30302 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/30012/actionList/9 -> entity:map01_lv006/30303 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/50000/headerList/4 -> entity:map01_lv006/20957 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/50000/actionList/8 -> entity:map01_lv006/20936 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/50000/actionList/17 -> entity:map01_lv006/20954 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/10000/headerList/3 -> entity:map01_lv006/45 (scene-local-assumption; verify cross-scene parameters)
+- Unresolved reference: script:map01_lv006/10000/headerList/3 -> entity:map01_lv006/46 (scene-local-assumption; verify cross-scene parameters)
+- map01_dg001_lv_data_sub_e1m1.json/10002/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_dg003_lv_data.json/10/getterList: Duplicate node ID 14.
+- map01_dg003_lv_data.json/13/getterList: Duplicate node ID 25.
+- map01_dg003_lv_data.json/21/getterList: Duplicate node ID 0.
+- map01_dg003_lv_data_sub_01.json/10000/getterList: Duplicate node ID 146.
+- map01_dg003_lv_data_sub_01.json/10000/getterList: Duplicate node ID 226.
+- map01_dg003_lv_data_sub_01.json/10000/dataMap.actionList[46]._defaultID: Action 0 is absent.
+- map01_dg004_lv_data.json/2/dataMap.actionList[31]._onFalseID: Action 0 is absent.
+- map01_dg004_lv_data.json/2/dataMap.actionList[85]._onTrueID: Action 0 is absent.
+- map01_dg005_lv_data.json/1/actionList: Duplicate node ID 8.
+- map01_dg006_lv_data.json/1/dataMap.actionList[8]._defaultID: Action 0 is absent.
+- map01_dg006_lv_data.json/3/dataMap.actionList[4]._defaultID: Action 0 is absent.
+- map01_dg006_lv_data.json/4/dataMap.actionList[4]._defaultID: Action 0 is absent.
+- map01_dg006_lv_data.json/4/dataMap.actionList[11]._defaultID: Action 0 is absent.
+- map01_dg006_lv_data.json/5/dataMap.actionList[4]._defaultID: Action 0 is absent.
+- map01_dg007_lv_data.json/1/dataMap.actionList[13]._onFalseID: Action 0 is absent.
+- map01_dg009_lv_data_sub_01.json/10000/dataMap.actionList[26]._defaultID: Action 0 is absent.
+- map01_dg009_lv_data_sub_01.json/10000/dataMap.actionList[66]._defaultID: Action 0 is absent.
+- map01_dg009_lv_data_sub_02.json/20000/dataMap.actionList[37]._defaultID: Action 0 is absent.
+- map01_dg009_lv_data_sub_03.json/30000/dataMap.actionList[36]._defaultID: Action 0 is absent.
+- map01_dg009_lv_data_sub_04.json/40000/dataMap.actionList[36]._defaultID: Action 0 is absent.
+- map01_dg009_lv_data_sub_05.json/50000/dataMap.actionList[27]._defaultID: Action 0 is absent.
+- map01_dg009_lv_data_sub_06.json/60000/dataMap.actionList[27]._defaultID: Action 0 is absent.
+- map01_dg009_lv_data_sub_07.json/70000/dataMap.actionList[23]._defaultID: Action 0 is absent.
+- map01_dg009_lv_data_sub_08.json/80000/dataMap.actionList[23]._defaultID: Action 0 is absent.
+- map01_dg010_lv_data.json/16/dataMap.actionList[18]._defaultID: Action 0 is absent.
+- map01_dg012_lv_data.json/1/dataMap.actionList[33]._onFalseID: Action 0 is absent.
+- map01_dg012_lv_data.json/1/dataMap.actionList[44]._onFalseID: Action 0 is absent.
+- map01_dg012_lv_data.json/1/dataMap.actionList[48]._onFalseID: Action 0 is absent.
+- map01_dg013_lv_data.json/1/getterList: Duplicate node ID 55.
+- map01_dg013_lv_data.json/1/getterList: Duplicate node ID 55.
+- map01_dg013_lv_data.json/1/getterList: Duplicate node ID 55.
+- map01_dg013_lv_data.json/1/dataMap.actionList[25]._defaultID: Action 0 is absent.
+- map01_lv001_lv_data_sub01.json/70004/dataMap.actionList[42]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub01.json/70005/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub01.json/70005/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub01.json/70006/dataMap.actionList[6]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub01.json/70006/dataMap.actionList[29]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_02.json/30003/actionList: Duplicate node ID 2.
+- map01_lv001_lv_data_sub_02.json/30012/dataMap.actionList[8]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_02.json/30012/dataMap.actionList[9]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_02.json/30012/dataMap.actionList[11]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_02.json/30012/dataMap.actionList[12]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_02.json/30015/dataMap.actionList[9]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_02.json/30015/dataMap.actionList[10]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_02.json/30015/dataMap.actionList[12]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_02.json/30015/dataMap.actionList[13]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_e1m10.json/100000/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_env_01.json/80000/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_env_01.json/80000/dataMap.actionList[2]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_env_01.json/80000/dataMap.actionList[5]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20002/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20002/dataMap.actionList[2]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20002/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20003/dataMap.actionList[4]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20003/dataMap.actionList[7]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20004/actionList: Duplicate node ID 1.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/getterList: Duplicate node ID 33.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/getterList: Duplicate node ID 28.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/getterList: Duplicate node ID 31.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/getterList: Duplicate node ID 32.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/getterList: Duplicate node ID 27.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/getterList: Duplicate node ID 30.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/dataMap.actionList[1]._defaultID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/dataMap.actionList[5]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/dataMap.actionList[9]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20005/dataMap.actionList[11]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20006/actionList: Duplicate node ID 1.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20007/actionList: Duplicate node ID 1.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20008/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20012/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m2.json/20013/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10002/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10002/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10002/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10002/dataMap.actionList[3]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10002/dataMap.actionList[6]._defaultID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10002/dataMap.actionList[20]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10003/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10003/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10003/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10003/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10004/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10004/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10005/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10005/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10005/dataMap.actionList[2]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10007/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10008/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10008/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10008/dataMap.actionList[3]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10008/dataMap.actionList[5]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10008/dataMap.actionList[7]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10008/dataMap.actionList[10]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10008/dataMap.actionList[13]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10008/dataMap.actionList[16]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10009/dataMap.actionList[2]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10009/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10010/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10011/actionList: Duplicate node ID 54.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10011/actionList: Duplicate node ID 38.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10011/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10011/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10011/dataMap.actionList[16]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10011/dataMap.actionList[17]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10012/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10012/dataMap.actionList[3]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10012/dataMap.actionList[5]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10013/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_sub_mission_e1m3.json/10013/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_submission_e1m4.json/50000/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_submission_e1m4.json/50000/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_submission_e1m4.json/50001/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_submission_e1m4.json/50001/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_submission_e1m9.json/40004/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv001_lv_data_submission_e1m9.json/40005/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_submission_e1m9.json/40007/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv001_lv_data_submission_e1m9.json/40007/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data.json/1/dataMap.actionList[15]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data.json/10/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_02.json/70000/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_02.json/70000/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_02.json/70000/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_02.json/70000/dataMap.actionList[5]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_bl.json/20000/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_bl.json/20001/getterList: Duplicate node ID 23.
+- map01_lv002_lv_data_sub_mission_ll.json/40001/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_ll.json/40001/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_ll.json/40001/dataMap.actionList[3]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_ll.json/40001/dataMap.actionList[4]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_ll.json/40004/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_ll.json/40004/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_ll.json/40006/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_ll.json/40007/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_ll.json/40007/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_ll.json/40007/dataMap.actionList[2]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_sl.json/10011/actionList: Duplicate node ID 1.
+- map01_lv002_lv_data_sub_mission_sl.json/10012/actionList: Duplicate node ID 1.
+- map01_lv002_lv_data_sub_mission_sl.json/10013/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_sl.json/10013/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_sl.json/10014/actionList: Duplicate node ID 1.
+- map01_lv002_lv_data_sub_mission_sl.json/10014/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_sl.json/10014/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_sl.json/10016/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv002_lv_data_sub_mission_sl.json/10016/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv003_lv_data.json/6/actionList: Duplicate node ID 2.
+- map01_lv003_lv_data.json/6/actionList: Duplicate node ID 2.
+- map01_lv003_lv_data.json/6/actionList: Duplicate node ID 2.
+- map01_lv003_lv_data.json/10/dataMap.actionList[2]._onTrueID: Action 0 is absent.
+- map01_lv003_lv_data.json/10/dataMap.actionList[16]._onFalseID: Action 0 is absent.
+- map01_lv003_lv_data.json/10/dataMap.actionList[19]._onFalseID: Action 0 is absent.
+- map01_lv003_lv_data.json/10/dataMap.actionList[21]._onFalseID: Action 0 is absent.
+- map01_lv003_lv_data.json/10/dataMap.actionList[27]._onFalseID: Action 0 is absent.
+- map01_lv003_lv_data.json/11/dataMap.actionList[0]._defaultID: Action 0 is absent.
+- map01_lv003_lv_data.json/11/dataMap.actionList[9]._defaultID: Action 0 is absent.
+- map01_lv003_lv_data.json/12/dataMap.actionList[0]._defaultID: Action 0 is absent.
+- map01_lv003_lv_data.json/12/dataMap.actionList[9]._defaultID: Action 0 is absent.
+- map01_lv003_lv_data_sub_env_01.json/30000/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv003_lv_data_sub_env_01.json/30000/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv003_lv_data_sub_env_01.json/30000/dataMap.actionList[3]._onTrueID: Action 0 is absent.
+- map01_lv003_lv_data_sub_env_01.json/30000/dataMap.actionList[6]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub01.json/40000/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub01.json/40000/dataMap.actionList[9]._defaultID: Action 0 is absent.
+- map01_lv005_lv_data_sub01.json/40000/dataMap.actionList[16]._defaultID: Action 0 is absent.
+- map01_lv005_lv_data_sub01.json/40000/dataMap.actionList[20]._defaultID: Action 0 is absent.
+- map01_lv005_lv_data_sub01.json/40000/dataMap.actionList[22]._defaultID: Action 0 is absent.
+- map01_lv005_lv_data_sub01.json/40007/dataMap.actionList[34]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50000/actionList: Duplicate node ID 71.
+- map01_lv005_lv_data_sub03.json/50000/actionList: Duplicate node ID 72.
+- map01_lv005_lv_data_sub03.json/50001/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50001/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50006/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50006/dataMap.actionList[3]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50006/dataMap.actionList[6]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50008/actionList: Duplicate node ID 1.
+- map01_lv005_lv_data_sub03.json/50008/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50008/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50015/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50016/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50017/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50022/dataMap.actionList[21]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50022/dataMap.actionList[23]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50022/dataMap.actionList[25]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50023/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub03.json/50023/dataMap.actionList[5]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140002/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140002/dataMap.actionList[6]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140002/dataMap.actionList[13]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140002/dataMap.actionList[14]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140002/dataMap.actionList[15]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140004/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140004/dataMap.actionList[7]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140004/dataMap.actionList[8]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140004/dataMap.actionList[9]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140004/dataMap.actionList[13]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140005/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140005/dataMap.actionList[6]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140005/dataMap.actionList[13]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140005/dataMap.actionList[14]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_factory.json/140005/dataMap.actionList[15]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100009/dataMap.actionList[3]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100010/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100012/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100012/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100012/dataMap.actionList[3]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100013/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100013/dataMap.actionList[4]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100013/dataMap.actionList[7]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100013/dataMap.actionList[12]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100013/dataMap.actionList[13]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100013/dataMap.actionList[16]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100014/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100014/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100015/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100015/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100015/dataMap.actionList[2]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100015/dataMap.actionList[4]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100015/dataMap.actionList[5]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100015/dataMap.actionList[6]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100016/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100016/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100016/dataMap.actionList[3]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100016/dataMap.actionList[4]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100016/dataMap.actionList[6]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100016/dataMap.actionList[7]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100017/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100017/dataMap.actionList[3]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100020/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100020/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100021/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100021/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/getterList: Duplicate node ID 43.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/getterList: Duplicate node ID 14.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/getterList: Duplicate node ID 45.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/getterList: Duplicate node ID 44.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/dataMap.actionList[3]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/dataMap.actionList[6]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/dataMap.actionList[11]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/dataMap.actionList[12]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/dataMap.actionList[15]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/dataMap.actionList[24]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100022/dataMap.actionList[26]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100025/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100025/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100025/dataMap.actionList[3]._onFalseID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100025/dataMap.actionList[4]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100026/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100026/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m2.json/100028/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m4.json/130002/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_e2m4.json/130004/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv005_lv_data_sub_mission_sid_e2m1.json/20003/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30001/actionList: Duplicate node ID 53.
+- map01_lv006_lv_data_sub03.json/30001/actionList: Duplicate node ID 54.
+- map01_lv006_lv_data_sub03.json/30001/actionList: Duplicate node ID 59.
+- map01_lv006_lv_data_sub03.json/30001/dataMap.actionList[27]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30001/dataMap.actionList[37]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30001/dataMap.actionList[59]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30001/dataMap.actionList[62]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30001/dataMap.actionList[97]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30002/dataMap.actionList[17]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30002/dataMap.actionList[17]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30002/dataMap.actionList[40]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30002/dataMap.actionList[63]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30002/dataMap.actionList[66]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30003/dataMap.actionList[4]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30003/dataMap.actionList[4]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30003/dataMap.actionList[18]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30003/dataMap.actionList[18]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30003/dataMap.actionList[42]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30003/dataMap.actionList[64]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30003/dataMap.actionList[67]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30007/dataMap.actionList[33]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[13]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[20]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[25]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[45]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[46]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[49]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[50]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[55]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[60]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[61]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[74]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[75]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[108]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[109]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[114]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[116]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30011/dataMap.actionList[117]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30012/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub03.json/30012/dataMap.actionList[2]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m6.json/10000/dataMap.actionList[5]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m8.json/100001/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m8.json/100001/dataMap.actionList[1]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m8.json/100001/dataMap.actionList[3]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m8.json/100001/dataMap.actionList[4]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m9.json/120001/dataMap.actionList[0]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m9.json/120001/dataMap.actionList[1]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m9.json/120001/dataMap.actionList[6]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m9.json/120001/dataMap.actionList[7]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub_e2m9.json/120001/dataMap.actionList[12]._onFalseID: Action 0 is absent.
+- map01_lv006_lv_data_sub_sid_e2m2.json/110000/dataMap.actionList[1]._defaultID: Action 0 is absent.
+- map01_lv006_lv_data_sub_sid_e2m2.json/110000/dataMap.actionList[2]._defaultID: Action 0 is absent.
+- map01_lv006_lv_data_sub_side_e2m3.json/90000/dataMap.actionList[2]._defaultID: Action 0 is absent.
+- map01_lv006_lv_data_sub_side_e2m3.json/90000/dataMap.actionList[3]._defaultID: Action 0 is absent.
+- map01_lv006_lv_data_sub_side_e2m3.json/90003/getterList: Duplicate node ID 18.
+- map01_lv006_lv_data_sub_side_e2m3.json/90003/getterList: Duplicate node ID 21.
+- map01_lv006_lv_data_sub_side_e2m3.json/90003/getterList: Duplicate node ID 24.
+- map01_lv006_lv_data_sub_side_e2m3.json/90003/getterList: Duplicate node ID 27.
+- map01_lv006_lv_data_sub_side_e2m3.json/90003/getterList: Duplicate node ID 31.
+- map01_lv006_lv_data_sub_side_e2m3.json/90003/getterList: Duplicate node ID 35.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 48.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 49.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 46.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 52.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 53.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 50.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 44.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 45.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 42.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 40.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 41.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 29.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 59.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 60.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 57.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 63.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 64.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 61.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 70.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 71.
+- map01_lv006_lv_data_sub_side_e2m3.json/90004/getterList: Duplicate node ID 68.
+- map01_lv006_lv_data_sub_side_e2m3.json/90007/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub_side_e2m3.json/90008/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub_side_e2m3.json/90009/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub_side_e2m3.json/90010/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub_side_e2m3.json/90011/dataMap.actionList[0]._onTrueID: Action 0 is absent.
+- map01_lv006_lv_data_sub_side_e2m3.json/90012/dataMap.actionList[0]._onTrueID: Action 0 is absent.

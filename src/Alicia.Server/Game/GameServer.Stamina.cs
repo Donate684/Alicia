@@ -16,7 +16,7 @@ public sealed partial class GameServer
         NextRecoverTime = 0
     };
 
-    private Task SyncUnlimitedStaminaAsync(NetworkStream stream, CsHead head, CancellationToken ct) =>
+    private Task SyncUnlimitedStaminaAsync(Stream stream, CsHead head, CancellationToken ct) =>
         SendPacketAsync(stream, CmdId.ScSyncStamina, head.UpSeqId, new ScSyncStamina
         {
             CurStamina = _tables.DungeonConst.InitStaminaLimit,

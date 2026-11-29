@@ -1,0 +1,116 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+using Alicia.Server.Game;
+
+namespace Alicia.Server.Diagnostics;
+
+public static class DiagnosticJson
+{
+    public static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true, IncludeFields = true,
+        PreferredObjectCreationHandling = JsonObjectCreationHandling.Populate
+    };
+    public static T Clone<T>(T value) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, Options), Options)!;
+    public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);
+    public static string Hash(ReadOnlySpan<byte> bytes) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+    public static string Canonical(JsonElement element) => element.ValueKind switch
+    {
+        JsonValueKind.Object => "{" + string.Join(",", element.EnumerateObject().OrderBy(p => p.Name, StringComparer.Ordinal)
+            .Select(p => JsonSerializer.Serialize(p.Name) + ":" + Canonical(p.Value))) + "}",
+        JsonValueKind.Array => "[" + string.Join(",", element.EnumerateArray().Select(Canonical)) + "]",
+        _ => element.GetRawText()
+    };
+}
+
+public sealed class DiagnosticManifest
+{
+    public int Version { get; set; } = 1;
+    public string SessionId { get; set; } = Guid.NewGuid().ToString("N");
+    public string Uid { get; set; } = "";
+    public string ServerVersion { get; set; } = typeof(GameServer).Assembly.GetName().Version?.ToString() ?? "unknown";
+    public string ServerSha256 { get; set; } = "";
+    public Dictionary<string, string> AssetSha256 { get; set; } = new(StringComparer.Ordinal);
+    public string EventFormat { get; set; } = "Flattened logical commands; movement/ping retained; login credentials excluded.";
+    public int SegmentCount { get; set; }
+    public bool ExplicitRecording { get; set; }
+    public bool FrozenEpisode { get; set; }
+    public bool Truncated { get; set; }
+    public List<string> Limitations { get; set; } = [];
+    public Dictionary<string, string> FileSha256 { get; set; } = new(StringComparer.Ordinal);
+}
+
+public sealed class DiagnosticCheckpoint
+{
+    public WorldSaveState World { get; set; } = new();
+    public InventorySaveState Inventory { get; set; } = new();
+    public MissionsSaveState Missions { get; set; } = new();
+    public LevelScriptSaveState Scripts { get; set; } = new();
+    public WalletSaveState Wallet { get; set; } = new();
+    public BitsetSaveState Bitsets { get; set; } = new();
+    public MailSaveState Mail { get; set; } = new();
+    public Dictionary<string, Dictionary<int, ScriptRuntimeState>> ScriptRuntime { get; set; } = [];
+    public Dictionary<string, MissionProgressState> MissionRuntime { get; set; } = [];
+    public Dictionary<string, QuestProgressState> QuestRuntime { get; set; } = [];
+    public List<CountedKill> CountedKills { get; set; } = [];
+    public Dictionary<ulong, VisibleReplayEntity> Visible { get; set; } = [];
+    public Dictionary<ulong, ReplayCharState> CharStates { get; set; } = [];
+    public HashSet<string> AcceptedGuides { get; set; } = [];
+    public Dictionary<string, SceneMapMark> MapMarks { get; set; } = [];
+    public string TrackPoint { get; set; } = "";
+    public ulong NextDynamicId { get; set; }
+    public Vector LastSweep { get; set; } = new();
+    public bool HasSwept { get; set; }
+    public bool PendingTeleport { get; set; }
+    public ulong LeaderId { get; set; }
+    public ulong SceneId { get; set; }
+    public bool Authenticated { get; set; }
+}
+public sealed record CountedKill(string QuestId, ulong EntityId);
+public sealed record VisibleReplayEntity(int EntityType, LvVector3 Position);
+public sealed record ReplayCharState(double Hp, float Sp, bool IsDead);
+
+public sealed class DiagnosticStep
+{
+    public long Sequence { get; set; }
+    public DateTimeOffset UtcTime { get; set; }
+    public int RandomSeed { get; set; }
+    public string Kind { get; set; } = "packet";
+    public int CommandId { get; set; }
+    public string HeaderBase64 { get; set; } = "";
+    public string BodyBase64 { get; set; } = "";
+    public string GmCommand { get; set; } = "";
+    public ulong NotifySequenceBefore { get; set; }
+    public ulong GmCounterBefore { get; set; }
+    public List<string> OutgoingFramesBase64 { get; set; } = [];
+    public string StateSha256 { get; set; } = "";
+    public List<DiagnosticStateChange> StateChanges { get; set; } = [];
+    public bool StateChangesTruncated { get; set; }
+    public List<SceneScriptTraceEntry> Trace { get; set; } = [];
+    public string? HandlerError { get; set; }
+    public string? Result { get; set; }
+}
+public sealed class DiagnosticSegment
+{
+    public DiagnosticCheckpoint Initial { get; set; } = new();
+    public List<DiagnosticStep> Steps { get; set; } = [];
+}
+public sealed class DiagnosticRecording
+{
+    public DiagnosticManifest Manifest { get; set; } = new();
+    public List<DiagnosticSegment> Segments { get; set; } = [];
+    public DiagnosticCheckpoint? Final { get; set; }
+}
+public sealed class ReplayResult
+{
+    public bool Compatible { get; set; }
+    public bool EngineFingerprintMatches { get; set; }
+    public List<string> Notes { get; set; } = [];
+    public bool Matches { get; set; }
+    public int ExecutedSteps { get; set; }
+    public List<string> Issues { get; set; } = [];
+    public List<DiagnosticStep> Actual { get; set; } = [];
+    public DiagnosticCheckpoint? FinalState { get; set; }
+}

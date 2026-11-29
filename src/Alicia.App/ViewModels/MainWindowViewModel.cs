@@ -289,12 +289,21 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task CopyBugReport()
     {
+        string? diagnosticBundle = null;
+        bool freshDump = false;
         if (_serverManager.IsRunning)
         {
-            try { await _serverManager.ExecuteGmCommandAsync("dump"); } catch { }
+            try
+            {
+                string dumpResult = await _serverManager.ExecuteGmCommandAsync("dump");
+                freshDump = dumpResult.StartsWith("Dumped live state", StringComparison.Ordinal);
+                diagnosticBundle = await _serverManager.ExecuteGmCommandAsync("diag export-current");
+            }
+            catch (Exception ex) { AddLog("WARN", "Diagnostics", "Episode export failed: " + ex.Message); }
         }
 
         var sb = new StringBuilder();
+        if (diagnosticBundle != null) sb.AppendLine(diagnosticBundle).AppendLine();
         sb.AppendLine("=== CONSOLE LOGS ===");
         foreach (var l in Logs)
             sb.Append('[').Append(l.Time).Append("] [").Append(l.Level).Append("] [").Append(l.Source).Append("] ").AppendLine(l.Message);
@@ -315,11 +324,12 @@ public partial class MainWindowViewModel : ObservableObject
               .AppendLine(string.IsNullOrEmpty(p.Detail) ? p.Summary : $"{p.Summary} | {p.Detail}");
         }
 
-        AppendStateDumpSection(sb);
+        if (freshDump) AppendStateDumpSection(sb);
+        else sb.AppendLine("No fresh authenticated session dump; stale disk state was excluded.");
         AppendClientPlayerLogTail(sb);
 
         await Helpers.ClipboardHelper.CopyTextAsync(sb.ToString());
-        AddLog("SUCCESS", "System", "Copied Console + Packets + StateDump + Client Player.log tail to clipboard (logs saved under %APPDATA%\\Alicia\\logs).");
+        AddLog("SUCCESS", "System", "Copied diagnostic bundle path + Console + Packets + StateDump + Client Player.log tail to clipboard (logs saved under %APPDATA%\\Alicia\\logs).");
     }
 
     private void AppendStateDumpSection(StringBuilder sb)

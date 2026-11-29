@@ -7,7 +7,7 @@ namespace Alicia.Server.Game;
 
 public sealed partial class GameServer
 {
-    private async Task SyncOwnedBlueprintFormulasAsync(NetworkStream stream, SceneInterestManager interest, CancellationToken ct)
+    private async Task SyncOwnedBlueprintFormulasAsync(Stream stream, SceneInterestManager interest, CancellationToken ct)
     {
         var unlocked = interest.Inventory.UnlockOwnedBlueprintFormulas(_tables);
         if (unlocked.Count == 0) return;
