@@ -47,26 +47,59 @@ public sealed partial class GameServer
         long cumAtCur = CumulativeExp(expTable, prof.Level);
         long totalExpGained = 0;
         var consumed = new Dictionary<ItemDepotType, Dictionary<string, long>>();
-
+        var requested = new Dictionary<string, long>(StringComparer.Ordinal);
+        var stages = _tables.CharacterConst.BreakData;
+        bool valid = req.Items.Count > 0 && prof.BreakStage >= 0 && prof.BreakStage < stages.Count;
         foreach (var item in req.Items)
         {
-            if (item.ResCount <= 0) continue;
-            if (!_tables.CharExpItems.TryGetValue(item.ResId, out long expPerUnit) || expPerUnit <= 0) continue;
-            if (!interest.Inventory.TryConsumeStackableAuto(item.ResId, item.ResCount, out var depot, out long rem)) continue;
-
-            totalExpGained += expPerUnit * item.ResCount;
-            if (!consumed.TryGetValue(depot, out var map))
+            if (!valid || item.ResCount <= 0 || !stages[prof.BreakStage].AvailableExpItems.Contains(item.ResId) ||
+                !_tables.CharExpItems.TryGetValue(item.ResId, out long expPerUnit) || expPerUnit <= 0)
             {
-                map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-                consumed[depot] = map;
+                valid = false;
+                break;
             }
-            map[item.ResId] = rem;
+            long count = requested.GetValueOrDefault(item.ResId);
+            if (count > long.MaxValue - item.ResCount || expPerUnit > (long.MaxValue - totalExpGained) / item.ResCount)
+            { valid = false; break; }
+            requested[item.ResId] = count + item.ResCount;
+            totalExpGained += expPerUnit * item.ResCount;
         }
+
+        // Validate the complete transaction before consuming anything. Valuable
+        // experience cards are counted only in their original SpecialItem depot.
+        valid &= requested.All(p => interest.Inventory.SpecialItems.GetValueOrDefault(p.Key) >= p.Value);
+        long existingExp = cumAtCur + prof.Exp;
+        valid &= existingExp >= 0 && totalExpGained <= long.MaxValue - existingExp;
+        (int plannedLevel, int plannedExp) = valid
+            ? CalculateLevelFromTotalExp(expTable, prof.Level, existingExp + totalExpGained, maxLevel)
+            : (prof.Level, prof.Exp);
+        long goldCost = 0;
+        for (int level = prof.Level; valid && level < plannedLevel; level++)
+        {
+            var costs = _tables.CharacterConst.LevelUpGold;
+            if (level - 1 >= costs.Count || costs[level - 1] < 0) { valid = false; break; }
+            goldCost += costs[level - 1];
+        }
+        valid &= goldCost <= interest.Wallet.Gold;
+        if (!valid)
+        {
+            await SendErrorCodeAsync(stream, ErrCode.ErrCommonParamInvalid, "invalid level-up materials, stage or insufficient resources", ct);
+            await SendPacketAsync(stream, CmdId.ScCharLevelUp, head.UpSeqId, new ScCharLevelUp { CharObjId = req.CharObjId }, ct);
+            return;
+        }
+        foreach (var (id, count) in requested)
+        {
+            long remaining = interest.Inventory.SpecialItems[id] - count;
+            if (remaining == 0) interest.Inventory.SpecialItems.Remove(id); else interest.Inventory.SpecialItems[id] = remaining;
+            if (!consumed.TryGetValue(ItemDepotType.SpecialItem, out var map))
+                consumed[ItemDepotType.SpecialItem] = map = new(StringComparer.Ordinal);
+            map[id] = remaining;
+        }
+        interest.Wallet.Gold -= goldCost;
 
         if (totalExpGained > 0)
         {
-            long newTotal = cumAtCur + prof.Exp + totalExpGained;
-            (int newLv, int remExp) = CalculateLevelFromTotalExp(expTable, prof.Level, newTotal, maxLevel);
+            (int newLv, int remExp) = (plannedLevel, plannedExp);
             prof.Level = newLv;
             prof.Exp = newLv >= maxLevel ? 0 : remExp;
             if (_tables.GetCharStats(tpl, prof.Level, prof.BreakStage) is { } stats)
@@ -97,6 +130,12 @@ public sealed partial class GameServer
 
             PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
             PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+            if (goldCost > 0)
+            {
+                await SendPacketAsync(stream, CmdId.ScSyncWallet, Interlocked.Increment(ref _serverNotifySeqId),
+                    new ScSyncWallet { MoneyList = [new MoneyInfo { Id = "item_gold", Amount = interest.Wallet.Gold }] }, ct);
+                PlayerSaveManager.SaveWallet(interest.Uid, interest.Wallet);
+            }
             OnLog?.Invoke("INFO", "Char", $"CharLevelUp objId={req.CharObjId} ({tpl}) -> Lv.{prof.Level} (exp={prof.Exp}).");
         }
 

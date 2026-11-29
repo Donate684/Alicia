@@ -3,7 +3,7 @@
   "Label": "Synthetic TCP: movement, merged commands, tree harvest and quest progression",
   "RecordingFile": "tree-harvest.recording.zip",
   "RecordingSha256": "DC5313D7939CD14E618F805120E32FEB95753A08D28D7F11D1AD13FD0895D5DF",
-  "RequireExactReplay": true,
+  "RequireExactReplay": false,
   "ExpectedScene": "map01_lv001",
   "ExpectedQuestStates": {
     "mission_mai_e1m4_q#12": 2

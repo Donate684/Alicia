@@ -1,5 +1,16 @@
 # Restoration diagnostics and regression workflow
 
+## NPC script-to-wire audit
+
+`npc-audit <scene|all> [--recording episode.zip] [--output directory]` writes
+NPC_VISIBILITY.md and npc-visibility.json: NPC defaults, explicit script paths,
+branch conditions/getters, bounded reachability, unsupported/dynamic references,
+dialog ownership, recorded graph visits versus actual21/22/32 packets and final
+eligibility. No live gameplay/replay/save mutation. Live debug/Copy Bug Report also
+includes bounded npcVisibilityDecisions with exact per-ID script origin and
+suppression/preparation outcome after user Hot Reload. Prepared is not delivered
+or rendered. Details/results/limitations: audits/NPC_SCRIPT_ANALYSIS.md.
+
 Implemented on 2026-11-28. These tools make failures reproducible and inspectable; they do not implement the remaining game mechanics or prove original-server correctness. See `audits/SCRIPT_GRAPH_AUDIT.md` for graph coverage and `audits/restoration/NEURAL_HANDOFF.md` for the generated English capability report.
 
 ## Record a failure

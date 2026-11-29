@@ -3,13 +3,11 @@
     <Project Path="src/Alicia.Core/Alicia.Core.csproj" />
     <Project Path="src/Alicia.Server/Alicia.Server.csproj" />
     <Project Path="src/Alicia.App/Alicia.App.csproj" />
-    <Project Path="src/Alicia.Localization/Alicia.Localization.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Alicia.Tests/Alicia.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Alicia.Inspect/Alicia.Inspect.csproj" />
-    <Project Path="tools/Alicia.TextCatalog/Alicia.TextCatalog.csproj" />
   </Folder>
 </Solution>

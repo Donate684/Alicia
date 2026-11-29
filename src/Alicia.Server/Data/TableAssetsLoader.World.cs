@@ -10,6 +10,7 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, FactoryHubDef> FactoryHubs { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryPowerStationDef> FactoryPowerStations { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryStoragerDef> FactoryStoragers { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, FactoryItemStorageDef> FactoryItemStorage { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, SceneAreaDef> SceneAreas { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryNodeDefinition> FactoryNodeDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> FactoryFuelItems { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -37,6 +38,7 @@ public sealed partial class TableAssetsLoader
         ReadSection("hubData", FactoryHubs);
         ReadSection("powerStationData", FactoryPowerStations);
         ReadSection("storagerData", FactoryStoragers);
+        ReadSection("itemData", FactoryItemStorage);
 
         // Membership in specialized tables defines the runtime category. No template-name heuristics.
         AddDefinitions("hubData", FactoryNodeKind.Hub);

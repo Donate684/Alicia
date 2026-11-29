@@ -1,0 +1,34 @@
+{
+  "mission": "mission_mai_e1m5",
+  "jsonSha256": "c27651a3a3506531aad3221fcce9aefae3cc063326489a0f8ce3ff1ab1cf543e",
+  "tailSha256": "20d371527e3d6683052ca89d2f795eb428582dfa0443df6c0826866d314791a5",
+  "results": [
+    {
+      "questId": "mission_mai_e1m5_q#11-1",
+      "actionEnum": 0,
+      "triggerFlags": 3,
+      "autoSucceed": 1,
+      "hidden": 0,
+      "objectives": 0,
+      "requireLevel": 0,
+      "requireArea": 0,
+      "completeVerifiedChain": true,
+      "chain": [
+        {
+          "id": 55,
+          "next": 56,
+          "rid": 1008,
+          "type": "PlayAudio",
+          "resource": "au_music_002_cs_tense_ending"
+        },
+        {
+          "id": 56,
+          "next": -1,
+          "rid": 1019,
+          "type": "PlayRadio",
+          "resource": "radio_e1m5q11_3"
+        }
+      ]
+    }
+  ]
+}

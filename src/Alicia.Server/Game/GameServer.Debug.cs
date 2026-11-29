@@ -80,6 +80,7 @@ public sealed partial class GameServer
             scripts = scriptSnapshots,
             scriptGraphTrace = interest.LevelScripts.RecentExecutionTrace,
             nearbyEntities = nearby,
+            npcVisibilityDecisions = interest.NpcVisibilityDecisions,
             inventory = new
             {
                 bagGrids = interest.Inventory.BagGrids
@@ -180,6 +181,7 @@ public sealed partial class GameServer
                 template = entity.EntityDataIdKey,
                 dist = Math.Round(MathF.Sqrt(dSq), 2),
                 visible = interest.IsEntityVisible(entity.LevelLogicId),
+                visibilityReason = interest.GetEntityVisibilityReason(entity),
                 dead = interest.IsEntityDead(entity.LevelLogicId),
                 defaultHide = entity.DefaultHide,
                 scriptId = entity.BelongLevelScriptId,

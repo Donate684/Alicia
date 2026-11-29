@@ -13,7 +13,8 @@ public sealed partial class GameServer
         .Where(r => _tables.FactoryMapRegions.ContainsKey(r.LevelId))
         .OrderBy(r => r.RegionId, StringComparer.Ordinal).Select(r => r.RegionId).FirstOrDefault();
 
-    private string ToFactoryWireRegion(string region) => region == HomeFactoryRegion ? ClientBootstrapRegionName : region;
+    private string ToFactoryWireRegion(string region) => _tables.FactoryRegions.ContainsKey(region)
+        ? ClientBootstrapRegionName : throw new InvalidDataException($"Unknown logical factory region '{region}'.");
     private Task RejectFactoryOpAsync(Stream stream, CsHead head, CsFactoryOp request, string message, CancellationToken ct) =>
         SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { Index = request.Index, OpType = request.OpType,
@@ -22,13 +23,16 @@ public sealed partial class GameServer
     private ScFactorySyncContext BuildFactorySyncContext(SceneInterestManager interest)
     {
         var bootstrap = FactoryBootstrap.Ensure(interest.Inventory, _tables, _levelData, interest.CurrentScene);
-        if (bootstrap.Changed) PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        bool suppliesChanged = FactoryQuestSupplies.Ensure(interest.Inventory, interest.Missions, _tables, _levelData);
+        if (bootstrap.Changed || suppliesChanged) PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         return BuildClientBootstrapContext(interest);
     }
 
     private ScdFactorySyncBlackboard BuildFactoryBlackboard(List<SavedFactoryNode> nodes, FactoryPowerState power) => new()
     {
-        InventoryNodeId = nodes.FirstOrDefault(n => _tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub)?.NodeId ?? 0,
+        // TAlpha's single wire world has one virtual inventory root; logical
+        // scene roots remain in server saves but must not replace this ID.
+        InventoryNodeId = 1,
         Power = new()
         {
             PowerGen = power.Generation, PowerCost = power.Consumption,

@@ -25,6 +25,7 @@ public sealed partial class GameServer
         var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(scene, ids, interest.Missions.IsQuestProcessing);
         await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], placement, ct);
         var enter = interest.RevealEntities(scene, ids);
+        interest.RecordNpcVisibilityDecision(scene, ids, true, "quest-actors-before-notifications", enter: enter);
         if (enter == null) return;
         await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
         PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());

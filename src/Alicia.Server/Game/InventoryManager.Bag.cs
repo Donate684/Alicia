@@ -166,7 +166,7 @@ public sealed partial class InventoryManager
 
         int maxPerSlot = tables.Items.TryGetValue(itemId, out var cfg) ? cfg.MaxBackpackStackCount : 0;
         var depot = ResolveDepotType(itemId, tables);
-        if (maxPerSlot <= 0 || depot is ItemDepotType.Weapon or ItemDepotType.WeaponGem or ItemDepotType.Equip or ItemDepotType.MissionItem)
+        if (maxPerSlot <= 0 || depot is ItemDepotType.Weapon or ItemDepotType.WeaponGem or ItemDepotType.Equip or ItemDepotType.MissionItem or ItemDepotType.SpecialItem)
         {
             GrantItem(itemId, count, tables, modStackables, addedInsts);
             return;
@@ -175,6 +175,24 @@ public sealed partial class InventoryManager
         long remaining = AddToBagSlots(itemId, count, maxPerSlot, modBagGrids);
         if (remaining > 0)
             GrantItem(itemId, remaining, tables, modStackables, addedInsts);
+    }
+
+    // The original Utils.getItemCount ignores physical bag slots for valuable
+    // items. Repair earlier grants only at normal login, before inventory sync.
+    // Unknown items and factory/mission/gear slots are deliberately untouched.
+    public bool ReconcileValuableBagItems(TableAssetsLoader tables)
+    {
+        bool changed = false;
+        foreach (var (index, slot) in _bagGrids.ToList())
+        {
+            if (!tables.Items.TryGetValue(slot.Id, out var item) || item.DepotType != ItemDepotType.SpecialItem) continue;
+            long have = SpecialItems.GetValueOrDefault(slot.Id);
+            if (slot.Count <= 0 || have < 0 || have > long.MaxValue - slot.Count) continue;
+            SpecialItems[slot.Id] = have + slot.Count;
+            _bagGrids.Remove(index);
+            changed = true;
+        }
+        return changed;
     }
 
     private long AddToBagSlots(string itemId, long count, int maxPerSlot, List<ScdItemGrid> modBagGrids)

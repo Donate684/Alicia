@@ -1,0 +1,27 @@
+TAlpha native _Handle_ObjectMove22A5780: base implementation; IFix override remains a general caveat.
+Entity.rootCom offset78 verified from runtime fields. Native RootComponent.set_position=26D0D40.
+ServerNotify at msg+20: false jumps to epilogue22A5C43; true enumerates actors and applies position/euler rotation.
+22A582C test rbx,rbx
+22A582F je near ptr 00000000022A5C5Ch
+22A5835 cmp [rbx+20h],r15b
+22A5839 je near ptr 00000000022A5C43h
+22A583F mov rcx,[rbx+18h]
+22A592A xor ecx,ecx
+22A592C call 000000000284D2C0h ; get_world
+22A5950 call 0000000002660FD0h ; TryGetEntityById
+22A5955 test al,al
+22A5957 je near ptr 00000000022A5870h
+22A596E mov r14,[rax+78h]
+22A5A11 xor r8d,r8d
+22A5A14 lea rdx,[rsp+60h]
+22A5A19 mov rcx,r14
+22A5A1C call 00000000026D0D40h
+22A5AB7 xor r8d,r8d
+22A5ABA lea rdx,[rsp+70h]
+22A5ABF mov rcx,rsi
+22A5AC2 call 00000000026D0B80h
+22A5C43 lea r11,[rsp+0D0h]
+22A5C4B mov rbx,[r11+20h]
+22A5C4F mov rsi,[r11+28h]
+22A5C53 mov rsp,r11
+22A5C56 pop r15

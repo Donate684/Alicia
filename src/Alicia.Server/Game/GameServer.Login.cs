@@ -27,6 +27,8 @@ public sealed partial class GameServer
         var mailSave = Data.PlayerSaveManager.LoadMail(req.Uid);
         interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
         interest.IsAuthenticated = true;
+        if (interest.Inventory.ReconcileValuableBagItems(_tables))
+            Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
         if (interest.Inventory.UnlockOwnedBlueprintFormulas(_tables).Count > 0)
             Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
 

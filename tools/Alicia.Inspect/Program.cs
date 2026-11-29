@@ -19,6 +19,7 @@ internal static class Program
 
         return cmd switch
         {
+            "npc-audit" => NpcVisibilityQuery.Run(args),
             "script-audit" => ScriptAuditQuery.Run(target),
             "quest" => InspectQueries.QueryQuest(target),
             "scene" => RunSceneQuery(target, args.Skip(2).ToArray()),
@@ -72,6 +73,7 @@ internal static class Program
     {
         Console.WriteLine("Alicia.Inspect — Fast CLI query tool for Endfield Alpha assets & protocol");
         Console.WriteLine("Usage:");
+        Console.WriteLine("  npc-audit <scene|all> [--recording zip] [--output dir]  NPC script paths and recorded wire transitions");
         Console.WriteLine("  replay <bundle.zip> [--output dir]          Isolated deterministic replay");
         Console.WriteLine("  recording inspect|report <bundle.zip>      Validate/export an episode report");
         Console.WriteLine("  index <output_dir>                         Resource links and capability registry");

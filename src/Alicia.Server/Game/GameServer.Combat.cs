@@ -167,6 +167,17 @@ public sealed partial class GameServer
                 scene, sceneData, "OnAnyEntityDie", entityId: id, isMonster: isMonster);
             await ApplyScriptEffectsAsync(stream, interest, scene, [], dieEffects, ct);
 
+            if (string.Equals(scene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+            {
+                var destroyed = interest.Missions.EvaluateDestroyedInteractives(scene, sceneData,
+                    interest.IsEntityDead, _tables.Missions, BuildRoleBaseInfo(interest));
+                if (destroyed.HasAnyChange)
+                {
+                    await DispatchMissionUpdateNotificationsAsync(stream, interest, destroyed, sendReplyAsNotify: true, ct);
+                    PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+                }
+            }
+
             if (isMonster)
             {
                 var roleInfo = BuildRoleBaseInfo(interest);
@@ -178,6 +189,7 @@ public sealed partial class GameServer
                 }
             }
         }
+        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 
     private void HandleBattleInfo(byte[] bodyBuf, SceneInterestManager interest)
@@ -197,14 +209,17 @@ public sealed partial class GameServer
 
     private async Task HandleRestAsync(
         Stream stream,
+        CsHead head,
         SceneInterestManager interest,
         CancellationToken ct)
     {
         OnLog?.Invoke("INFO", "Scene", "Squad resting at campfire: restoring full HP.");
+        var revivedIds = new List<ulong>();
         for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
         {
             double maxHp = interest.GetCharMaxHp(id, _tables);
             float sp = interest.CharStates.TryGetValue(id, out var st) ? st.Sp : 0.0f;
+            if (st.IsDead) revivedIds.Add(id);
             interest.CharStates[id] = (maxHp, sp, false);
             interest.SyncCharStateToProfile(id);
 
@@ -216,6 +231,21 @@ public sealed partial class GameServer
                 BattleInfo = new BattleInfo { Hp = maxHp, UltimateSp = sp }
             }, ct);
         }
+        // TAlpha Handle_CharSyncStats updates CharInfo only, not the live actor.
+        // SELF_INFO_REASON_TYPE.SlrReviveRest=2 runs SquadManager's native
+        // refresh/reset path after the healed status records have arrived.
+        await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, new ScSelfSceneInfo
+        {
+            SceneName = interest.CurrentScene,
+            SceneId = interest.CurrentSceneId,
+            Detail = new SceneObjectDetailContainer { CharList = CreateSceneCharacters(interest) },
+            LastCampId = interest.LastCampId,
+            ReviveChars = revivedIds,
+            SelfInfoReason = 2,
+            UnlockArea = CurrentUnlockedAreas(interest),
+            Empty = new SceneImplEmpty(),
+            RevivalMode = interest.RevivalMode
+        }, ct);
         PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 

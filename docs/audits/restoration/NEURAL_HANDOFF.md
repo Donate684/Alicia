@@ -64,7 +64,7 @@ Use restoration-index.json for bidirectional dependencies and exact exported nod
 | action | FinishExecution | unsupported-legacy-pass-through | 3 |
 | action | GetCameraParam | unsupported-legacy-pass-through | 1 |
 | action | HideEntity | implemented | 67 |
-| action | HideEntityList | unsupported-legacy-pass-through | 9 |
+| action | HideEntityList | implemented-local-constant-or-blackboard-list-no-callback | 9 |
 | action | IfElseAction | implemented | 403 |
 | action | LeaveSplineMove | unsupported-legacy-pass-through | 1 |
 | action | MainCharMoveTo | client-boundary | 2 |
@@ -124,7 +124,7 @@ Use restoration-index.json for bidirectional dependencies and exact exported nod
 | action | SetTriggerIsActive | unsupported-legacy-pass-through | 6 |
 | action | ShowEndingToast | unsupported-legacy-pass-through | 1 |
 | action | ShowEntity | implemented | 90 |
-| action | ShowEntityList | implemented | 172 |
+| action | ShowEntityList | implemented-local-constant-or-blackboard-list-no-callback | 172 |
 | action | ShowHideEntireHUD | unsupported-legacy-pass-through | 81 |
 | action | ShowMapName | unsupported-legacy-pass-through | 15 |
 | action | ShowSceneDecoration | unsupported-legacy-pass-through | 20 |

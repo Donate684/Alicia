@@ -79,6 +79,10 @@ public sealed partial class SceneInterestManager
             _deadEntities.Add(deadId);
 
         _revealedHiddenEntities.Clear();
+        _hiddenEntitiesByScene.Clear();
+        if (world.HiddenEntitiesByScene != null)
+            foreach (var (scene, ids) in world.HiddenEntitiesByScene)
+                _hiddenEntitiesByScene[scene] = [.. ids];
         foreach (ulong revId in world.RevealedEntities)
             _revealedHiddenEntities.Add(revId);
 
@@ -122,7 +126,9 @@ public sealed partial class SceneInterestManager
         Teams = [.. Teams],
         CharProfiles = new Dictionary<string, SavedCharProfile>(CharProfiles, StringComparer.OrdinalIgnoreCase),
         InteractivePropertiesByScene = ExportInteractivePropertiesByScene(),
-        NpcTransformsByScene = ExportNpcTransforms()
+        NpcTransformsByScene = ExportNpcTransforms(),
+        HiddenEntitiesByScene = _hiddenEntitiesByScene.Count == 0 ? null :
+            _hiddenEntitiesByScene.ToDictionary(p => p.Key, p => new HashSet<ulong>(p.Value), StringComparer.OrdinalIgnoreCase)
     };
 
     public InventorySaveState ExportInventorySave() => Inventory.ExportSave();

@@ -5,6 +5,25 @@ namespace Alicia.Server.Game;
 
 public sealed partial class SceneInterestManager
 {
+    private readonly Dictionary<string, HashSet<ulong>> _hiddenEntitiesByScene = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool IsExplicitlyHidden(ulong id) =>
+        _hiddenEntitiesByScene.TryGetValue(CurrentScene, out var hidden) && hidden.Contains(id);
+
+    public string GetEntityVisibilityReason(LvEntityBase entity) =>
+        IsEntityDead(entity.LevelLogicId) ? "dead" :
+        IsExplicitlyHidden(entity.LevelLogicId) ? "explicitly-hidden" :
+        entity.DefaultHide && !IsEntityRevealed(entity.LevelLogicId) ? "default-hidden-awaiting-show" :
+        IsEntityVisible(entity.LevelLogicId) ? "streamed" : "not-streamed";
+
+    private void ClearExplicitHide(ulong id)
+    {
+        if (_hiddenEntitiesByScene.TryGetValue(CurrentScene, out var hidden))
+        {
+            hidden.Remove(id);
+            if (hidden.Count == 0) _hiddenEntitiesByScene.Remove(CurrentScene);
+        }
+    }
 
     public void MarkEntityKilled(ulong id)
     {
@@ -29,7 +48,11 @@ public sealed partial class SceneInterestManager
     {
         foreach (ulong id in entityIds)
         {
-            if (id != 0) _revealedHiddenEntities.Add(id);
+            if (id != 0)
+            {
+                ClearExplicitHide(id);
+                _revealedHiddenEntities.Add(id);
+            }
         }
     }
 
@@ -44,6 +67,7 @@ public sealed partial class SceneInterestManager
         foreach (ulong id in entityIds)
         {
             if (id == 0) continue;
+            ClearExplicitHide(id);
             _revealedHiddenEntities.Add(id);
             if (_deadEntities.Contains(id) || _visible.ContainsKey(id))
                 continue;
@@ -88,6 +112,10 @@ public sealed partial class SceneInterestManager
         var leaveList = new List<LeaveObjectInfo>();
         foreach (ulong id in entityIds)
         {
+            if (id == 0) continue;
+            if (!_hiddenEntitiesByScene.TryGetValue(CurrentScene, out var hidden))
+                _hiddenEntitiesByScene[CurrentScene] = hidden = [];
+            hidden.Add(id);
             _revealedHiddenEntities.Remove(id);
             if (_visible.Remove(id, out var info))
             {

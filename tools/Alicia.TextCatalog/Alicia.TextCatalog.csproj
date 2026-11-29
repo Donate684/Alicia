@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../src/Alicia.Localization/Alicia.Localization.csproj" /></ItemGroup>
-  <ItemGroup>
-    <Content Include="..\..\..\Patch Client\target\release\ext.dll" Link="ClientPatch\ext.dll"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Condition="Exists('..\..\..\Patch Client\target\release\ext.dll')" />
-  </ItemGroup>
-</Project>

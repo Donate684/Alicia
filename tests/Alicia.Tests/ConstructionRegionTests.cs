@@ -13,7 +13,7 @@ public sealed class ConstructionRegionTests
     private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
     [Fact]
-    public void Context_PartitionsAllAuthoredRegions_WithoutGrantingScannedAreas()
+    public void Context_ProjectsAllAuthoredScenesIntoNativeWorld_WithoutGrantingScannedAreas()
     {
         using var server = new GameServer();
         var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Private)!.GetValue(server)!;
@@ -25,13 +25,23 @@ public sealed class ConstructionRegionTests
         {
             interest.TransitionToScene(source.LevelId, tables.GetSceneId(source.LevelId), new(), new());
             FactoryBootstrap.Ensure(interest.Inventory, tables, levels, source.LevelId);
+            uint storageId = interest.Inventory.AllocateFactoryNodeId();
+            interest.Inventory.FactoryNodes.Add(new() { NodeId = storageId, TemplateId = "storager_1", SceneName = source.LevelId });
             var context = (ScFactorySyncContext)typeof(GameServer).GetMethod("BuildClientBootstrapContext", Private)!.Invoke(server, [interest])!;
-            var region = Assert.Single(context.Regions, r => r.Name == context.CurrentRegion);
-            var scene = Assert.Single(region.Scenes);
+            // Actual client snapshot selected test01 on lv002 even while context.CurrentRegion=region_301.
+            var region = Assert.Single(context.Regions, r => r.Name == "test01");
+            Assert.Single(context.Regions);
+            Assert.Equal("test01", context.CurrentRegion);
+            var scene = Assert.Single(region.Scenes, s => s.Name == source.LevelId);
             Assert.Equal(source.LevelId, scene.Name);
-            Assert.NotEmpty(scene.MainMesh);
+            if (source.LevelId == "map01_lv001") Assert.NotEmpty(scene.MainMesh);
+            else Assert.Empty(scene.MainMesh); // External construction ranges are not protected main-base land.
             Assert.All(region.Nodes.Where(n => n.NodeId != 1), n =>
-                Assert.Equal(source.LevelId, interest.Inventory.FactoryNodes.Single(s => s.NodeId == n.NodeId).SceneName));
+                Assert.Equal(interest.Inventory.FactoryNodes.Single(s => s.NodeId == n.NodeId).SceneName, n.Transform!.SceneName));
+            Assert.Contains(region.Nodes, n => n.NodeId == storageId && n.Transform!.SceneName == source.LevelId);
+            Assert.Equal(region.Scenes.Count, region.Scenes.Select(s => s.Name).Distinct().Count());
+            Assert.Equal(region.Nodes.Count, region.Nodes.Select(n => n.NodeId).Distinct().Count());
+            Assert.Equal(1u, region.Blackboard!.InventoryNodeId);
             Assert.All(context.Quickbars, b => Assert.Equal(32, b.List.Count));
             var areas = (List<AreaUnlockInfo>)typeof(GameServer).GetMethod("BuildKnownSceneAreas", Private)!.Invoke(server, [interest])!;
             if (source.LevelId == "map01_lv002")
@@ -100,7 +110,7 @@ public sealed class ConstructionRegionTests
             interest.Missions.LoadFromSave(StoryNpcTrackingTests.At("mission_mai_e1m5", "mission_mai_e1m5_q#4"), tables.Missions);
             interest.Inventory.LoadFromSave(new() { BagGrids = [new() { GridIndex = 0, Id = "item_port_storager_1", Count = 1 }] }, tables);
             FactoryBootstrap.Ensure(interest.Inventory, tables, levels, interest.CurrentScene);
-            var request = new CsFactoryOp { Index = "storage", OpType = (int)FactoryOpType.Place, Name = "region_301",
+            var request = new CsFactoryOp { Index = "storage", OpType = (int)FactoryOpType.Place, Name = "test01",
                 Place = new() { TemplateId = "storager_1", SceneName = "map01_lv001", Position = new(-210, -210),
                     InteractiveParam = new() { Position = interest.Position } } };
             var rejected = await Execute(request);
@@ -108,9 +118,16 @@ public sealed class ConstructionRegionTests
             Assert.Equal(1, interest.Inventory.GetTotalCount("item_port_storager_1"));
             Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m5_q#4"));
             request.Place.SceneName = interest.CurrentScene;
+            request.Name = "region_102";
+            var wrongRegion = await Execute(request);
+            Assert.Equal((int)FactoryOpRetCode.Fail, Read<ScFactoryOpRet>(Assert.Single(wrongRegion).Body).RetCode);
+            Assert.Equal(1, interest.Inventory.GetTotalCount("item_port_storager_1"));
+            request.Name = "test01";
             var accepted = await Execute(request);
             var reply = Read<ScFactoryOpRet>(Assert.Single(accepted, f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet).Body);
             Assert.Equal(0, reply.RetCode);
+            Assert.Equal("test01", Read<ScFactoryModifyRegionNodes>(Assert.Single(accepted,
+                f => f.Head.MsgId == (int)CmdId.ScFactoryModifyRegionNodes).Body).Name);
             Assert.Equal(73UL, Assert.Single(accepted, f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet).Head.UpSeqId);
             Assert.Equal(0, interest.Inventory.GetTotalCount("item_port_storager_1"));
             var saved = Assert.Single(PlayerSaveManager.LoadInventory(interest.Uid).FactoryNodes, n => n.TemplateId == "storager_1");
@@ -158,13 +175,13 @@ public sealed class ConstructionRegionTests
             Assert.True(replyIndex >= 0 && contextIndex > replyIndex);
             Assert.Equal(91UL, first[replyIndex].Head.UpSeqId);
             Assert.Equal(["areaId201"], Read<ScSelfSceneInfo>(first[replyIndex].Body).UnlockArea);
-            Assert.Equal("region_301", Read<ScFactorySyncContext>(first[contextIndex].Body).CurrentRegion);
+            Assert.Equal("test01", Read<ScFactorySyncContext>(first[contextIndex].Body).CurrentRegion);
             var area = Read<ScSceneUnlockArea>(Assert.Single(first, f => f.Head.MsgId == (int)CmdId.ScSceneUnlockArea).Body);
             Assert.Equal("map01_lv002", area.SceneName); Assert.Equal("areaId201", area.AreaId);
             var second = await Load();
             Assert.DoesNotContain(second, f => f.Head.MsgId == (int)CmdId.ScFactorySyncContext);
             var switched = Read<ScFactoryModifyContext>(Assert.Single(second, f => f.Head.MsgId == (int)CmdId.ScFactoryModifyContext).Body);
-            Assert.Equal("region_301", switched.CurrentRegion);
+            Assert.Equal("test01", switched.CurrentRegion);
             Assert.Contains(second, f => f.Head.MsgId == (int)CmdId.ScFactoryModify);
 
             async Task<List<(CsHead Head, byte[] Body)>> Load()

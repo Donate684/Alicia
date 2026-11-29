@@ -13,7 +13,7 @@ public static class ScriptGraphCapabilities
     public static readonly IReadOnlySet<string> Actions = new HashSet<string>(StringComparer.Ordinal)
     {
         "Branch", "Split", "Split2Action", "Split3Action", "CheckBoolIfTrue", "CheckBoolIfFalse",
-        "IfElseAction", "SwitchInt", "ShowEntity", "ShowEntityList", "HideEntity", "DestroyEntity",
+        "IfElseAction", "SwitchInt", "ShowEntity", "ShowEntityList", "HideEntity", "HideEntityList", "DestroyEntity",
         "SetBool", "BlackboardSetBool", "SetInt", "BlackboardSetInt", "SetIntIncrease",
         "BlackboardSetIntIncrease", "BlackboardSetIntInc", "SetTargetPropertyBool",
         "RaiseScriptEvent", "TriggerServerEvent", "SetNpcTransform"
@@ -36,6 +36,7 @@ public static class ScriptGraphCapabilities
         "header" when type is "OnEntityDie" or "OnSpecificEntityDie" => "handler-only-missing-server-producer",
         "header" when Headers.Contains(type) => "server-dispatch",
         "action" when type == "SetNpcTransform" => "implemented-constant-parameters",
+        "action" when type is "ShowEntityList" or "HideEntityList" => "implemented-local-constant-or-blackboard-list-no-callback",
         "action" when Actions.Contains(type) => "implemented",
         "action" when Boundaries.Contains(type) => "client-boundary",
         "action" when type == "WaitForSeconds" => "approximate-timing",

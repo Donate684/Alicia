@@ -58,6 +58,7 @@ public sealed partial class GameServer
         if (revealIds.Count > 0)
         {
             var enter = interest.RevealEntities(sceneData, revealIds);
+            interest.RecordNpcVisibilityDecision(sceneData, revealIds, true, "active-quest-requirements", enter: enter);
             if (enter != null)
             {
                 await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
@@ -72,6 +73,9 @@ public sealed partial class GameServer
         // the same actor. Evaluate its actual persisted value, not only later deltas.
         var interactive = interest.Missions.EvaluateCurrentInteractiveState(sceneName,
             interest.GetInteractiveProperties, _tables.Missions, BuildRoleBaseInfo(interest));
+        if (string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+            interactive.AbsorbChild(interest.Missions.EvaluateDestroyedInteractives(sceneName, sceneData,
+                interest.IsEntityDead, _tables.Missions, BuildRoleBaseInfo(interest)));
         if (interactive.HasAnyChange)
         {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, interactive, sendReplyAsNotify: true, ct);
@@ -95,7 +99,7 @@ public sealed partial class GameServer
         if (reqScripts.Count > 0)
         {
             var (activated, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData);
-            if (activated.Count > 0 || effects.ShowEntityIds.Count > 0 || effects.UpdatedScriptProperties.Count > 0)
+            if (activated.Count > 0 || effects.ShowEntityIds.Count > 0 || effects.HideEntityIds.Count > 0 || effects.UpdatedScriptProperties.Count > 0)
             {
                 OnLog?.Invoke("INFO", "Mission", $"Activated quest-linked LevelScripts [{string.Join(',', activated)}] in '{sceneName}'.");
                 await ApplyScriptEffectsAsync(stream, interest, sceneName, activated, effects, ct);
@@ -153,6 +157,10 @@ public sealed partial class GameServer
             _levelData.GetScene(interest.CurrentScene), _tables.Missions, BuildRoleBaseInfo(interest));
         update.AbsorbChild(interest.Missions.EvaluateCurrentMissionAreas(interest.CurrentScene, interest.Position,
             _levelData.GetScene(interest.CurrentScene), _tables.Missions, BuildRoleBaseInfo(interest)));
+        // Runs after initial sync/quest start, also on movement for an already
+        // stuck stage. No timer or client completion RPC is invented.
+        update.AbsorbChild(interest.Missions.ReconcilePresentationStages(interest.CurrentScene,
+            _tables.Missions, BuildRoleBaseInfo(interest)));
         if (!update.HasAnyChange) return;
         await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
         PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());

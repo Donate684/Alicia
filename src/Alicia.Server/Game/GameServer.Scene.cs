@@ -51,6 +51,8 @@ public sealed partial class GameServer
         };
         ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendPacketAsync(stream, CmdId.ScObjectEnterView, seq, enterView, ct);
+        interest.RecordNpcVisibilityDecision(sceneData, npcs.Select(n => n.CommonInfo!.Id), true,
+            "scene-load-initial-stream", enter: enterView);
 
         // 2. Push character status & attributes for owned operators
         for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
@@ -319,6 +321,7 @@ public sealed partial class GameServer
         }
 
         var initEffects = interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
+        interest.HideEntities(initEffects.HideEntityIds);
         interest.LevelScripts.RecordExecutionTrace(sceneName, initEffects);
         interest.ApplyNpcTransforms(sceneData, initEffects.NpcTransforms);
         if (SyncMissionNpcTalkProperties(sceneName, sceneData, interest).Count > 0)
@@ -359,6 +362,8 @@ public sealed partial class GameServer
             foreach (var (eid, props) in effects.UpdatedInteractiveProperties)
                 interest.UpdateInteractiveProperties(eid, props);
             revealIds.AddRange(effects.ShowEntityIds);
+            interest.HideEntities(effects.HideEntityIds);
+            revealIds.RemoveAll(effects.HideEntityIds.Contains);
         }
 
         if (revealIds.Count > 0)

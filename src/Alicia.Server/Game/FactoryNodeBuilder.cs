@@ -22,9 +22,9 @@ public static class FactoryNodeBuilder
             {
                 Position = new(saved.GridX, saved.GridY), Direction = saved.Direction, SceneName = saved.SceneName,
                 // FCMeshType.Rect is encoded by two opposite corners. Native
-                // _FillBuildingInfo reads only points[0..1]; a polygon collapses
-                // one axis and skips the client's terrain-height sampling.
-                Mesh = new ScdFactorySyncMesh { Points = [new(x, y), new(x + width, y + height)] },
+                // _FillBuildingInfo reads only points[0..1], and GridMath adds1
+                // on each axis: both corner cells are inclusive.
+                Mesh = new ScdFactorySyncMesh { Points = [new(x, y), new(x + width - 1, y + height - 1)] },
                 WorldPosition = ToVector(saved.WorldPosition), WorldRotation = ToVector(saved.WorldRotation),
                 BcPortIn = ToPort(building.InputPorts.FirstOrDefault()),
                 BcPortOut = ToPort(building.OutputPorts.FirstOrDefault())
@@ -44,7 +44,10 @@ public static class FactoryNodeBuilder
             case FactoryNodeKind.DepositBox:
                 var storage = tables.FactoryStoragers[saved.TemplateId];
                 Add(81, 19, new ScdFactorySyncComponent { GridBox = new()
-                { Items = Enumerable.Range(0, storage.Capacity).Select(_ => new ScdFactorySyncItem()).ToList() } });
+                { Items = Enumerable.Range(0, storage.Capacity).Select(i =>
+                    saved.GridBoxItems is { } cells && i < cells.Count && cells[i].Count > 0
+                        ? new ScdFactorySyncItem { Id = cells[i].ItemId, Count = cells[i].Count }
+                        : new ScdFactorySyncItem()).ToList() } });
                 Add(26, 21, new ScdFactorySyncComponent { CacheTransport = new()
                 { TotalProgress = storage.TransferCd, InPower = inPower, PowerCost = building.PowerConsume } });
                 break;

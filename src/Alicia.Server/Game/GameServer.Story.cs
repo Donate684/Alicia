@@ -72,10 +72,15 @@ public sealed partial class GameServer
                 new ScMoveObjectMove { MoveInfo = npcMoves, ServerNotify = true }, ct);
         if (effects.NpcTransforms.Count > 0)
             PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
-        bool worldVisibilityChanged = false;
+        // A hidden entity outside AOI still changes persistent eligibility.
+        bool worldVisibilityChanged = effects.HideEntityIds.Count > 0;
+        string VisibilitySource(ulong id) => effects.VisibilityOrigins.TryGetValue(id, out var origin)
+            ? $"script:{origin.ScriptId}/{origin.Header}/{origin.NodeId}" : "script-effects:origin-unavailable";
         if (effects.HideEntityIds.Count > 0)
         {
             var leave = interest.HideEntities(effects.HideEntityIds);
+            foreach (ulong id in effects.HideEntityIds)
+                interest.RecordNpcVisibilityDecision(sceneData, [id], false, VisibilitySource(id), leave: leave);
             if (leave != null)
             {
                 worldVisibilityChanged = true;
@@ -86,6 +91,8 @@ public sealed partial class GameServer
         if (effects.ShowEntityIds.Count > 0)
         {
             var enter = interest.RevealEntities(sceneData, effects.ShowEntityIds);
+            foreach (ulong id in effects.ShowEntityIds)
+                interest.RecordNpcVisibilityDecision(sceneData, [id], true, VisibilitySource(id), enter: enter);
             if (enter != null)
             {
                 worldVisibilityChanged = true;

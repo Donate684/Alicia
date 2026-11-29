@@ -2,6 +2,11 @@ using System.Text.Json.Serialization;
 
 namespace Alicia.Server.Data;
 
+public sealed class FactoryItemStorageDef
+{
+    [JsonPropertyName("buildingBufferStackLimit")] public int BuildingBufferStackLimit { get; set; }
+}
+
 public sealed class FactoryStoragerDef
 {
     [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;

@@ -29,6 +29,7 @@ public sealed partial class InventoryManager
     public ulong NextFactoryConnectionIndex { get; private set; } = 1;
     public List<SavedFactoryNode> FactoryNodes { get; } = [];
     public List<SavedFactoryConnection> FactoryConnections { get; } = [];
+    public HashSet<string> FactorySupplyClaims { get; } = new(StringComparer.Ordinal);
 
     public IReadOnlyDictionary<ulong, SavedWeaponInstance> Weapons => _weapons;
     public IReadOnlyDictionary<ulong, SavedGemInstance> Gems => _gems;
@@ -52,6 +53,7 @@ public sealed partial class InventoryManager
         _useBlackboard.Clear();
         FactoryNodes.Clear();
         FactoryConnections.Clear();
+        FactorySupplyClaims.Clear();
         NextWeaponInstId = 1;
         NextGemInstId = 1;
         NextEquipInstId = 1;
@@ -99,6 +101,7 @@ public sealed partial class InventoryManager
         NextEquipInstId = Math.Max(1, save.NextEquipInstId);
         NextFactoryNodeId = Math.Max(2u, save.NextFactoryNodeId);
         NextFactoryConnectionIndex = Math.Max(1ul, save.NextFactoryConnectionIndex);
+        foreach (string claim in save.FactorySupplyClaims ?? []) FactorySupplyClaims.Add(claim);
         foreach (var node in save.FactoryNodes)
         {
             FactoryNodes.Add(node);
@@ -159,7 +162,8 @@ public sealed partial class InventoryManager
         NextFactoryNodeId = NextFactoryNodeId,
         NextFactoryConnectionIndex = NextFactoryConnectionIndex,
         FactoryNodes = [.. FactoryNodes],
-        FactoryConnections = [.. FactoryConnections]
+        FactoryConnections = [.. FactoryConnections],
+        FactorySupplyClaims = FactorySupplyClaims.Count == 0 ? null : [.. FactorySupplyClaims.Order(StringComparer.Ordinal)]
     };
 
     public uint AllocateFactoryNodeId() => NextFactoryNodeId++;

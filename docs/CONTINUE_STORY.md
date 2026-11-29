@@ -1,5 +1,151 @@
 # Alicia: актуальная передача сюжетной отладки
 
+## Анализ NPC по графам и пакетам — 29 ноября,17:37
+
+User уточнил: нужен анализкогдаскриптпоказывает/скрываетNPC идоходитлидоклиента. Добавлен Inspect npc-audit scene|all --recordingZIP --outputDIR:exactheaders/branches/conditions/getters,source/enginehashes,clientboundaries,unknowns,recordedtracevswire21/22/32/finaleligibility. Generated npc-visibility/all +map01_lv002;описание NPC_SCRIPT_ANALYSIS.md.
+
+154NPC,106defaultHidden,19withexplicitvisibility,8withShow,101hiddenwithoutliteralexportedShow НЕ101provenbugs;otherproducerspossible.7unknowntargets,19duplicateactionIDfindings;nooverwrittenShow/Hide. Katia20008нетShow/Hideвloadedgraphs/publicdemand,privatecutscenehideActorsseparate. Actualnewsession53271/report152059,84inputs,0NPCwire;notdead/notexplicitlyhidden/notrevealed. Userconfirmsвиднавcutscene,нетвмире. ИсходноеусловиежизниpublicNPCещёненайдено,необъявлятьfixed/невыдумыватьpermanentShow.
+
+Newbounded256 npcVisibilityDecisions indebugreport,exactperIDorigin+dedup/dead/prepared/noLeave;resolvedvisibility-requesttrace. Никакихновыхspawnpolicy/packetflowизменений,Core/App/clientDLLunchanged.160tests,обаsmokes,3scenariospassed,Inspectclean. BeforefutureuserHotReload report152059alreadyretained. Journalпоявитсятолькопослеuserreload;previousexportsнеимеютэтойистории. Allpriorworkuncommittedpreserved.
+
+## Общий цикл сущностей и область e1m6 — 29 ноября,17:16
+
+Fresh session62743/report150242/c66d2733...: marker20004 areae1m6_1,6.27m,неNPC. User подошёл к marker и подтвердил запуск сцены;17:15 activequestdd7bea. dlg_e1m6q1 privateActors создаютсяклиентом,publicactors=[]/hideActorsKatia;неподменятьэто permanentNPC. Полные исходные факты/границы/ZIP hashes docs/audits/ENTITY_VISIBILITY_LIFECYCLE.md. Postscene report151035 тойжесессии сохранён до обновления.
+
+Независимые общие дефекты исправлены:15literalShowList ранее молчапропускались,9HideList не поддерживались;sharedresolver поддерживаетlocalconstant/input/self_bb,unknown/callback/crossscene диагностирует. Show больше не подавляетсяlifetimeSpawnedIDs;последний Show/Hide побеждаетвoutput/merge. Explicit hideпереживаетAOI/load/travel черезoptionalHiddenEntitiesByScene отдельноотdeath;outofAOIhide сохраняетсябезLeave. Startup/required-scriptHide применяетсядостриминга. DebugvisibilityReason объясняетсервернуюпричину,неclaimclientrendering.
+
+157tests,обаsmokes,3pinnedscenariospassed,Server/Inspect clean.9newregressions,6targetedfaultinjectionfailures;невыдаватьзаcleanoldcheckoutrun. Core/App/clientDLL неизменны,collector/priorwork сохранены. НикакихGM/live-save edits/gameplay/HotReload отассистента. Общие изменения pending userHotReload/reconnect;случайсобластьюужеработалдофиксов. Полный оригинальныйNPC-lifetime/visibilitycallbacks/unknownownership всёещёpartial.
+
+## Rest у костра/вышки: исправлен пропущенный lifecycle — 29 ноября,16:55
+
+Fresh report144417/66daffd9...,SHA2175BE8E... сохранён до обновления. Session57465/map2/camp58: CsSceneRest86/UpSeq364 приходит, server ставит maxHP/alive и сохраняет, но отправляет только87. Native Handle_CharSyncStats287BDE0 меняет CharInfo, не живого актора. Captured Proto.SELF_INFO_REASON_TYPE: Rest2; SelfSceneInfo→SquadManager→ResetCharacterState для reasons1/2 применяет HP. Подробности/полный hash/native: docs/audits/REST_LIFECYCLE.md.
+
+SharedRest теперь87 всехowned,затем25/reason2 с active squad/currentposition/deadIDs/camp/unlocks/Empty/RevivalMode/UpSeq. SP и положение сохраняются, checkpoint/deathrevival не вызывается. 2regressions на map1/map2 red→green;148tests,обаsmokes,3scenarios passed. Core/App/clientDLL неизменны,collector оставлен,live saves вручную не трогали. Actual user HotReload/reconnect/Rest heal+revive pending. All previous dirty work preserved.
+
+## ПОДТВЕРЖДЁН фикс мобов: MainMesh внешней фабрики — 29 ноября,16:36
+
+User«всё работает фиксируй пожалуйста»послеHotReload/reconnect. Причина: externalBuildableRange ошибочно отправляли как MainMesh protectedmainbase. NativeFSMCommonEnemy status8=IsInFactoryRegion (3=TooFarFromBorn) запускаетforceReturn/heal/summonFX;25282C0→2377B20→23BBCC0 проверяетmainrectangles. Тотжеactor560/UID3649/объект держался,HP1786→1766→1786,бой1→0. НЕреспаун,AI существует. Before/fixedsnapshots,originalFSM/nativebin сохранены;полнаяцепь docs/audits/FACTORY_COMBAT_BOUNDARY.md.
+
+SharedFactoryRegions:MainMesh толькоauthored.IsMainRegion. Externalterrain/scene/world/nodes/connections/scanlevels сохранены,homecompatbase тоже. FactoryCombatBoundaryTests red→green;oldallMainMesh assertionConstructionRegionTests содержалаошибку,исправленаhomevsnonmain.146tests,обаexternalsmokes,3pinnedscenariospassed,Server/Inspect0warnings/errors,audit/indexupdated. NoGMkill/AIpatch/HPoverride/directsaveedit,Core/Appunchanged.
+
+BeforeHotReloaduserreport143512/6ba73827...16:35:12saved. Afterconnection64206/map2,560UID130949/HP1206.7323 неоткатывается1786,inFight1 держится4snapshots. Userconfirmed. Все прежние изменениясохраненыНЕзакоммичены,collector794EDC...+rollback108578...retained. Movementecho НЕбылрешениемэтогосимптома;неповторятьэтугипотезукакитог.
+
+## Мобы: map1 работает, echo не устранил symptom; новый collector — 29 ноября,16:18
+
+User подтвердил провал echoфикса и черезGMtp проверилmap1:бой/смерть работают. Freshsession64752/report141339/326c2c4c...16:13:39 содержитkill70754;последующийlog16:13:40kill70752 УЖЕ ПОСЛЕ export. Обаeny_0021_agmelee как failingmap2actor278,ноlevel1vs11/patrol/scene отличаются. Не объявлять “всеagmeleeсломаны”/“нетбоевойлогикинаследующихкартах” доказанным. Echoоставлен как contractfix,причинаисходногосбояоткрыта.
+
+Prepared+installed read-only @enemy-state|TAlpha|summary (max4096dictentries/64enemies/128components):IDs+instanceUID,HP/inFight/AI,level/group,born/currentpositions. Rustreleasebuildpassed;старыйinstalled7A2625...,новый794EDC7767470C3E6E705B05EC6E176CA6081E6E9677A0A79D2DC3DF5A10FBB5;normalrollback108578...unchanged/readbackverified. Gameprocessужеотсутствовал(sessionclosed16:17:58),guardedInstallразрешён. targetsсохранёнenemy-targets-before-20261129.tsv вbaselineслоте,newtargetsскопирован. GameplaypatchновыйНЕделали,savesнеправили,игруне запускали.
+
+Пользователь получил просьбу запуститьобычно/войти/ответить«зашёл». Ждёмдляпервоговалидногоснимка:startupможетпредшествоватьGameInstance;менятьcommentпослевхода. Snapshotimplementationещёнепровереннаживыхentities;zero/unavailableнеравноnone. Снятьgoodmap,потомuseroperatedmap2,badfight,repeatedsameinstanceHP/AItransition. README/AGENTS/MONSTER_MOVEMENT.mdupdated;workuncommittedpreserved.
+
+## Мобы стоят/сбрасывают бой: неверный movement echo — 29 ноября,16:10
+
+Прокачка подтверждена пользователем. Новый symptommap2: мобы стоят/не атакуют,damage numbers есть,как будто пересоздаются/выходят из боя. Fresh report140323/51912a3a...,251commands. Spawn на каждый удар НЕ доказан: есть обычный AOI leave16:02:31→reentry16:03:01–03,kill87 нет. В82 найдены enemy motion278/570; сервер echo5 ошибочно ServerNotify=true. Native22A5780 применяет позицию/rotation к root,приfalse сразуreturn. ОбщийACK исправлен наfalse,коррелированныйresponse/MoveInfo сохранены. AuthoredNPC moves остаютсяtrue. Это доказанный networkdefect,но причинность health/fightreset требует actualusercheck; не объявлять AI/HP полностью реализованными.
+
+MovementAuthorityTests красныйoldflag→зелёный;145server tests,оба externalsmokes,3scenarios passed. Replay159movement/251inputs меняет толькоflag,0state differences/handler errors. Treefixture originalZIP/hash сохранён,oldexactflag intentionallydisabled,прочие assertionsоставлены. Core/App/clientcollector не менялись. MONSTER_MOVEMENT.md+nativeexcerpt+AGENTS содержатграницы.
+
+Во время работы пользователь переподключился55577; новый report140958/be7cf05a...16:09:58сохранён перед будущимHotReload. NextuserHotReload+reconnect,testдвижение/атаки/HP/death того же моба. Postfixclientoutcomepending,loadedDLL не выводить из одного reconnect. Saves/gameplay/GMkills ассистент не трогал,вся работа сохранена.
+
+## Прокачка персонажей / невидимые кассеты — 29 ноября,15:40+
+
+Пользователь переключился с сюжета на Enhance. Fresh session62611:100 item_expcard_1 в bag1/11, SpecialItems пуст. Lua Utils.getItemCount для nonFactory valuables читает только depot; tablevaluableTabType4. Старый GrantToBagOrDepot ошибочно отправлял SpecialItems в bag по maxBackpackStackCount. Попытка factory stash65 реально отвергнута(notAll107), UI вводит в заблуждение “storage maxed”. Не просить удалять предметы/повторять перенос.
+
+Исправлены shared grants и login-only ReconcileValuableBagItems: сохраняет общее количество, переносит известные SpecialItem stacks перед начальным sync, не трогает unknown/factory/gear/mission, повторно не начисляет. Generic checkpoint LoadFromSave не меняли. Handler41 теперь prevalidates весь запрос/duplicate counts/stage allowlist/overflow/gold перед списанием; stats/levelEXP/materials/wallet/save/RPC. CharacterConst.BreakData загружает original availableExpItems. Core/App неизменны. Breakthrough/skills/combatEXP не объявлены исправленными.
+
+144 текущих server tests passed (локализационные ранее вынесены в Alicia.RuTrans),2 новых CharacterLevelUpTests. Оба externalsmokes и3 pinned scenarios passed. Scene-travel original ZIP/hash сохранён; неверные BagAtLeast50/52/42 заменены точными SpecialItems pointers с теми же counts. Server/Inspect0warnings/errors,audit/index regenerated. docs/audits/CHARACTER_PROGRESSION.md и AGENTS содержат доказательство/границы. Старые unrelated localization whitespace предупреждения полного diffcheck не стирали.
+
+Пользователь экспортировал episode-20261129-134032-455-e90b45b42f9a497da58d66164410e2df.zip15:40:32 перед будущим Hot Reload. Дальше пользователь Hot Reload+reconnect: login исправляет размещение уже имеющихся кассет. Затем Enhance,1кассета,Upgrade: ожидаетсяLv1→4/EXP0,-1card,gold0 на исходнойstage0. Реальная UI-проверка пока pending. Ассистент saves напрямую/gameplay/HotReload не трогал, collector оставлен, все изменения сохранены.
+## Студия локализации вынесена в Alicia.RuTrans — 29 ноября
+
+По запросу пользователя студия вынесена в sibling Alicia.RuTrans: standalone
+Avalonia UI, Alicia.Localization, Alicia.TextCatalog CLI, 19 файлов тестов,
+reference/clipboard/ASS/TXT pipeline, EN/CN таблицы, missions catalog, native/Patch
+source snapshot. Server solution больше не содержит библиотеку/CLI/editor,
+не загружает переводческую базу; остался только независимый ru/en selector
+GameLanguagePreferences. Его три теста сохранены в серверном suite.
+
+Активная база: Alicia.RuTrans/localization-workspace. Все 5672 файла общей
+длиной4530137304 байта скопированы и сверены SHA256. Manifest:
+Alicia.RuTrans/docs/workspace-migration-sha256.json. Изменён только путь
+settings.TranslatedDirectory. Проверка:17140/17140 ready, pending0/stale0,
+18725 numbers,66 cards,992 terms. Старая база заморожена как
+Alicia/localization-workspace.extracted-20261129-151559, не редактировать её.
+
+Старые сборочные каталоги студии сохранены как *.retired-build после
+автоматического отказа на удаление. Их не использовать для запуска/импорта.
+Исходники из сервера удалены только после копирования в самостоятельный проект.
+Все прочие незакоммиченные серверные изменения и gameplay-сохранения сохранены.
+
+Сборки обеих solutions без warnings/errors;126studio +142server tests pass.
+Deps проверены: server не ссылается на Localization, studio не ссылается на
+Core/Server. Запуск обеих GUI проверен без визуальной автоматизации: процессы
+живы после старта. Переводческий runtime audit:16879IDs/8905pairs, skipped
+formatting56; это только аудит, игровой словарь НЕ переустанавливался.
+Игровой ext.dll, alicia_ru.json и Mode=ru оставлены прежними, diagnostics
+не снимали, игру не запускали. START_RUTRANS.bat в корне запускает отдельную
+студию. Remote Git/backup для переводческих данных не создавался.
+
+
+## E1m6 без маркера: пустой старт680ddd — 29 ноября,13:14
+
+Пользователь подтвердил завершение e1m5, новая missione1m6 безцелевая. Fresh session49316/report110813/1d153a74...,219commands: active q#680ddd empty, exact replay до правки. Original bundlea806459b52.ab доказывает первый видимый autoSucceed/trigger4 entry без objective/requirements/reward/hidden children/clientActionMap на любом порту. Следующий5b7f97 имеет настоящий markerinteractive20004/e1m6_1 и pending dlg_e1m6q1. Существующий AreaStarts распознавал bootstrap только по имениdefault; hex entry не принимал реальную следующую цель.
+
+Общий ReconcilePresentationStages расширен на source-verified actionless setup entry с first-visible и прочими runtime guards. В новом классе пока подтверждён толькоe1m6/680ddd; остальные пустые quests НЕ пропускаются автоматически. Переход принимает реальную цель до входа в её область, сохраняя original client area/dialog gate; emits20004 через existing readiness. No invented marker/coords/GM/forceddialog. Readonlytool теперь отличает доказанное отсутствие clientActionMap от пустого результата; оригинальные JSON/tail и hashes сохранены. E1M6_ENTRY.md, AGENTS обновлены.
+
+MissionEntryTests красный→зелёный;263tests, оба externalsmokes,3 pinned и3 local real-report сценария прошли. Freshscenario assert5b7f97 Processing,dialog incomplete,Visible20004/type32. Предыдущий presentation ZIP/hash не менялся; теперь expected реальный5b7f97 вместо сломанного setup680ddd. Jumpcore endpoint q12incomplete сохранён. Build Server/Inspect0warnings/errors; Core/App не менялись. Currentlive position13:13 совпала с export13:08, новых gameplay inputs нет. Следующий шаг — пользователь Hot Reload/reconnect и подтверждение HUD marker. Collector оставлен, saves напрямую не менялись, вся работа незакоммичена.
+
+## Пустой q#11-1 после разлома — 29 ноября,13:03
+
+Пользователь подтвердил продвижение после прежнего фикса, но нет следующей цели. Fresh report105237/63c9d8a6...,234 retained commands, live session51703: q#11-1 Processing. Original clientActionMap55→56→-1 = музыка+radio_e1m5q11_3, оба native Execute неблокирующие. TriggerReason3 — flags NormalStatusChange1|Login2, НЕ ожидание callback. Раньше сервер оставлял пустой нетерминальный этап бессрочно. Добавлен общий ReconcilePresentationStages после normal start/login и при движении; explicit source-backed registry пока ТОЛЬКО q#11-1/map2, unknown/dialog/hidden/area/actual-objective gates не обходятся. Точные original-server timings неизвестны; это ограниченная restoration policy, не общий scheduler. Подробности PRESENTATION.md; исходные typed JSON/tail, tool output/native excerpts сохранены в audits, повторяемый readonly tool Inspect-MissionStartActions.cjs.
+
+262 tests, оба externalsmokes,3 pinned synthetic scenarios и оба local real-report сценария прошли. Старый jumpcore ZIP/hash сохранён: теперь ожидается q#12 incomplete. Новый report сам проходит дальше: event152 открывает q#12 incomplete, event225 actual movement входит в цель и принимает e1m6_q#680ddd. Поэтому финальное ожидание q#12 для НОВОГО отчёта было неверным; исправлено по реальным ordered inputs, ZIP не перезаписывался. Новое UI продолжение ещё не подтверждено.
+
+Баг-репорт12:52:37 сохранён перед будущим Hot Reload. Core/App не менялись; Server/Inspect собраны. Следующий шаг — пользователь Hot Reload и переподключается. Gameplay/saves/GM/loader ассистент не трогал. Все прежние изменения сохранены незакоммиченными.
+
+## Разлом q#10-2: дочернее условие и уничтоженный объект — 29 ноября,12:49
+
+Пользователь прошёл до jumpcore; это уже новый этап после ящика/лекарства. Fresh session53720 и ZIP episode-20261129-103733-721-6c49df1d543e40148798bb2db9778c91.zip:240 команд, exact replay до правки. Реальный315/UpSeq73 сообщил child02c38898=1, но сервер создавал лишнюю standalone objective, оставляя OR rootd1f4af52=0. Исправлены общий ApplyObjectiveOps: child→root, вложенные AND/OR, сохранение leafvalues, неизвестные/неактивные IDs, накопление серверных событий без обнуления предыдущих. Legacy orphan folds только при реальном update. Координаты/триггеры не менялись.
+
+Replay выявил второй blocker: interactive1065 реально уничтожен event211, но CheckInteractiveDestroyed вообще не обрабатывался; следующий q#11 также смотрит на него. Добавлены actual authored interactive/current-scene/dead-state evaluation на destroy и при принятии/синхронизации следующего этапа, normal SaveWorld. Не выдавать это за GM completion: только реальные ранее зарегистрированные события/состояние. Server/Inspect собраны,257 тестов, оба externalsmokes,3 pinned сценария и новый local live-recording scenario прошли. Новый scenario закрепляет q#11-1 и315→116 ordering; клиентское выполнение q#11-1 пока не проверено. Подробности JUMPCORE.md, повторно используемые выводы в AGENTS.
+
+Пользователь экспортировал свежий эпизод12:48:09: episode-20261129-104808-967-6c49df1d543e40148798bb2db9778c91.zip. Следующий шаг — пользователь Hot Reload и переподключается; Core/App в этом follow-up не менялись, закрывать GUI не нужно. Не запускать игру/Hot Reload ассистентом, не править saves, не снимать диагностический loader. Всё сохранено незакоммиченным.
+
+## Q#5: пустые припасы / перенос лекарства — 29 ноября, после12:10
+
+AGENTS.md дополнен полным повторно используемым triage: native runtime, source/schema vs semantics, test01 projection, ошибочные гипотезы часов/mesh, NPC ordering, source paths/регрессии/ограничения/rollback. Старые утверждения о причинности времени в CONSTRUCTION.md также исправлены, не только перекрыты новым абзацем.
+
+Пользователь дошёл до `Drag and put the Oripathy Suppressant into the Bag`. Fresh /debug/state12:10: q#5, OnBuildingPanelOpen complete, medicine absent bag/depots; logs opening node7. Исходный dlg_e1m5q6 text29B1FD9F4792AE2A прямо говорит, что medicine/basic supplies находятся в размещаемом ящике. Рецепта/reward нет. У нас GridBox всегда пустой, переносы не реализованы. Добавлены persistent GridBoxItems и claims, normal login/operation reconciliation по explicit FactoryQuestSupplies rule, generic bag↔GridBox handler/пакеты43/44, no-mutation проверки и защита непустого dismantle. Лекарство НЕ попадает в bag автоматически, questadvance только после пользовательского drag. Количество1 — минимальное требование квеста; оригинальный stockcount/остальные supplies неизвестны, это явно описанная restoration policy. Не объявлять его оригинальным точным количеством.
+
+Пользователь экспортировал episode-20261129-101439-816-1f18cb47d10b48d9b9fa0ef1e998c8b1.zip и закрыл Alicia; процесс игры тоже отсутствовал. Core/App/solution пересобраны (0 warnings/errors), game/Hot Reload ассистент не запускал. Финальная suite251 passed, оба external smoke и3 pinned scenarios passed, diff check прошёл, audit/index перегенерированы. Следующий шаг — пользователь открывает Alicia и игру, входит в save, открывает существующий ящик и перетаскивает medicine в пустуюbagячейку. Не ставить второй ящик, не править saves/queststates. UI outcome пока не подтверждён. Подробности: docs/audits/investigation-e1m5/STORAGE_SUPPLIES.md; проверки — VALIDATION.md. Всё незакоммичено.
+
+## Найдено расхождение client world / logical region — 29 ноября, 12:03+
+
+Collector после пользовательского входа работает: captures1795946342731 и1795946371819. Живой native manager выбрал test01/map01_lv002, selected region proto имеет5 nodes/1 scene (домашнюю), тогда как context.CurrentRegion=region_301/2 regions и контейнер находится в region_301. Очередь уже0. Оригинальный TotalFactoryRegions.json содержит5 authored regions, все isMainRegion=false; native StaticDataQuery создаёт fallback test01. Исправлено серверное сетевое представление: один test01 world, отдельные сцены/физические nodes с SceneName/соединения/границы; backend logical regions/питание/save/scan gates сохранены. Все factory deltas используют тот же alias; inbound test01 разрешается по текущей карте, не всегда home. Virtual inventory ID1, дополнительные bookkeeping Hub3 не показываются как здания. Три регрессии красные до правки и зелёные после, проверка всех5 карт/placement/revisit обновлена по native контракту. Прочитать docs/audits/investigation-e1m5/CONSTRUCTION.md.
+
+Уточнение прежней причины времени: Tick обрабатывает queue по отдельному HG timer(+68), а полный context калибрует обычный timer(+60). Прежний вывод «Tms0 доказанно блокировал создание» был чрезмерным; сохранена правильная согласованность времени, tests/comments теперь не приписывают им полную эмуляцию клиента. Подтверждённый текущий blocker — разные выбранные wire worlds.
+
+Пользователь сделал Copy Bug Report перед следующим Hot Reload: episode-20261129-100337-948-b1135c191e5e47ed9d1e697962ac3597.zip,12:03:38. Core/App не менялись, новый Server/Inspect собраны. Runtime loader7A2625... остаётся установлен, rollback108578... сохранён. Ассистент не запускал gameplay/Hot Reload, saves не трогал. Финальные проверки и следующий пользовательский Hot Reload/reconnect см. VALIDATION.md; реальное появление модели после этой правки ещё НЕ подтверждено. После входа обновить comment запроса @factory-state|TAlpha|summary и проверить, что выбранныйtest01 содержит текущую сцену/контейнер.
+
+## Всё ещё не виден — 29 ноября, 11:42+, текущая незавершённая проверка
+
+Обновление после пользовательского «закрыл»: новый collector УСТАНОВЛЕН штатным guarded Install, процесс игры был закрыт. Client/ext.dll и prepared.ext.dll совпали SHA2567A262502EE4E522C67D762D5D4375C872F45113B7CC303FE747752C065C5CE80; original backup по-прежнему108578251C20BFADEAD8F52AEA869ED6C2DB1A392BE1A051F9AE7187C19764AD. Запрос factory-state-targets.tsv скопирован в Client/AliciaDiagnostics.targets.tsv. Следующий шаг — пользовательский запуск/вход, затем новый comment для снимка после появления персонажа. Прежнее «ещё не установлен/ждём закрытия» ниже историческое; повторная установка не нужна.
+
+Пользователь подтвердил, что после исправленных Tms/mesh модель всё равно отсутствует. Новая запись episode-20261129-094252-180-beed869c8f994753bc22b255be6b2129.zip содержит21 команду, exact replay совпал. Attached packet log подтверждает epoch Tms и2 inclusive points3x3 уже на клиенте; есть новая успешная placement11:42:37 node7 grid(-203,-201), position275.9/26.403175/12.75. Текущий сеанс отличается от ночных snapshots; пользователь восстанавливал состояние/повторял placement сам. Ассистент saves не менял. Прежние wire-правки недостаточны для физического появления; не называть модель исправленной.
+
+Проверены дальнейшие original native пути: node13 входит в IsNodeTypeBuilding; actual GameWorld.SpawnRemoteFactoryBuilding2660540 строит entity из factory template, но одного server node/RPC недостаточно. Требуется реальный снимок selected region/context/queue/world roots, а не ещё одна правка по предположению. External read-only OpenProcess отказан Windows (access denied); без повышения прав/обходов подготовлено расширение уже установленного in-process collector. Новый @factory-state|TAlpha|summary читает только фиксированные поля, валидирует native getter slot/runtime types/VirtualQuery, не вызывает gameplay methods и не пишет в память. Исходник tools/Alicia.NativeDiagnostics/alicia_diagnostics.rs; запрос factory-state-targets.tsv; документация README. Rust release build прошёл; prepared.ext.dll в verified baseline108578... slot обновлён, original rollback hash проверен. ЕЩЁ НЕ установлен.
+
+Пользователю отправлена просьба закрыть только игру и ответить «закрыл»; Alicia может работать. Ждём именно этот ответ/фактическое завершение процесса, игру не убивать. Затем штатный Manage-Diagnostics.ps1 -Action Install -BaselineSha256108578251C20BFADEAD8F52AEA869ED6C2DB1A392BE1A051F9AE7187C19764AD, скопировать factory-state-targets.tsv в Client/AliciaDiagnostics.targets.tsv, попросить пользовательский обычный запуск/вход. После ответа «зашёл» изменить comment запроса, потому что startup snapshot может предшествовать GameInstance. Прочитать новый symbols.log: currentRegion/currentScene, regionProto nodes, context/queue counts, timer origin, rootsInWorld. Никакого следующего gameplay fix или пользовательского Hot Reload пока не готовили. Диагностический loader остаётся по просьбе пользователя.
+
+## Контейнер принят, но не виден — 29 ноября, 11:35+
+
+Свежая жалоба относится к настоящей установке02:47:36, ZIP episode-20261129-004755-484-69cb349e67dc4002a63ef1d9c0bc4b7c.zip (71 commands, exact replay до новых правок). storager_1 node7 сохранён, предмет списан, q#4 штатно продвинут, но модель пользователь не увидел. Найдена общая причина неприменённых изменений: полный factory context имел Tms0, native SyncFactoryContext принудительно калибровал часы на0, а modify packets имели epoch milliseconds. Native Tick→ProcessToTms оставлял их в очереди. Исправлено единым DiagnosticExecution.UtcNow epoch-ms для полного контекста и deltas. Второй общий wire-дефект: Rect mesh должен содержать2 противоположных ВКЛЮЧИТЕЛЬНЫХ угла; прежние4 вершины давали4x1 для контейнера3x3. Builder теперь end=x+width-1/y+height-1. Ранняя формулировка «нулевая область/0 samples» была неверной и исправлена после native GridMath.TwoPointToRect (+1); не повторять её как факт.
+
+Пользователь заново запустил Alicia/клиент11:31, текущий session отличается от ночного. Read-only проверка save подтвердила node7; live saves не менялись. Перед будущим Hot Reload пользователь экспортировал текущий session: episode-20261129-093500-532-bfe2722018ac4eeba9c55f9236461184.zip,11:35. Диагностический loader остаётся установлен по его просьбе. Игру/Hot Reload ассистент не трогал. Core/App не менялись, пересобран Server/Inspect. Новые7 регрессий: все категории×4 directions, node7 save reload/native9 cells, home/lv002 clock origin/readiness. Старый TCP login test требовал именно Tms0 (баг); заменён проверкой действительного epoch timestamp. Полный финальный прогон после этой проверки см. docs/audits/VALIDATION.md.
+
+Финальный прогон243 tests passed, оба smoke и3 scenarios passed, Server/Inspect0 warnings/errors, diff check passed. При продолжении HEAD уже f0beeec (Update), прежняя работа сохранена; ассистент коммитов/reset не делал, новые правки незакоммичены.
+
+Следующая проверка: пользователь нажимает Hot Reload и переподключается; нужно посмотреть УЖЕ установленный контейнер, не ставить второй и не выдавать новые предметы. Он сериализуется через исправленный builder. Визуальный результат ещё НЕ подтверждён. Подробные native RVA, временная цепочка, корректные границы и ограничения: docs/audits/investigation-e1m5/CONSTRUCTION.md.
+
 ## Строительство / storager_1 — 29 ноября, актуальный статус
 
 Пользователь подтвердил исправление наведения после actor-readiness и попросил ОСТАВИТЬ диагностический loader для дальнейшей клиентской отладки. Более старые указания ниже о его автоматическом удалении/ожидании подтверждения Сота устарели. Не менять установленный loader без необходимости; verified rollback108578... сохранён.
@@ -101,3 +247,4 @@ C:/Users/ASUS/AppData/Roaming/Alicia/backups/story-handoff-20261128-172606.
 4. Server-only сборку можно делать при работающей Alicia. Core требует закрытия GUI и полной пересборки. Клиентскую DLL не трогали; диагностика не установлена.
 
 Локальный коммит создаётся при завершении этого чата; точный hash см. git log. Push не запрошен. Корневой workspace AGENTS.md находится вне Git Alicia и перенаправляет на единственный канонический Alicia/AGENTS.md.
+

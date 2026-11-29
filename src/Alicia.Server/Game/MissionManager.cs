@@ -93,7 +93,7 @@ public sealed partial class MissionManager
                 {
                     ConditionId = obj.ConditionId,
                     IsComplete = obj.IsComplete,
-                    Values = new Dictionary<string, int> { [obj.ConditionId] = obj.Value }
+                    Values = new Dictionary<string, int>(obj.SubConditionValues ?? []) { [obj.ConditionId] = obj.Value }
                 };
             }
 
@@ -133,7 +133,10 @@ public sealed partial class MissionManager
             {
                 ConditionId = o.ConditionId,
                 IsComplete = o.IsComplete,
-                Value = o.Values.GetValueOrDefault(o.ConditionId)
+                Value = o.Values.GetValueOrDefault(o.ConditionId),
+                SubConditionValues = o.Values.Count > 1
+                    ? o.Values.Where(v => v.Key != o.ConditionId).ToDictionary(v => v.Key, v => v.Value)
+                    : null
             })]
         })],
         CompletedGuideGroups = [.. _completedGuideGroups.OrderBy(x => x, StringComparer.Ordinal)],

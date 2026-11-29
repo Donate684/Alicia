@@ -69,7 +69,10 @@ public sealed partial class TcpProtocolIntegrationTests : IDisposable
         var factoryFrame = Assert.Single(loginFrames, f => f.Head.MsgId == (int)CmdId.ScFactorySyncContext);
         var factory = Deserialize<ScFactorySyncContext>(factoryFrame.Body);
         Assert.Equal("test01", factory.CurrentRegion);
-        Assert.Equal(0, factory.Tms);
+        // Full context calibrates the client's factory clock; zero would leave
+        // subsequent epoch-stamped modifications queued indefinitely.
+        Assert.InRange(factory.Tms, DateTimeOffset.UtcNow.AddMinutes(-1).ToUnixTimeMilliseconds(),
+            DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         Assert.False(string.IsNullOrEmpty(factory.CurrentRegion));
         Assert.Contains(factory.Regions, r => r.Name == factory.CurrentRegion);
         Assert.All(factory.Regions, region =>

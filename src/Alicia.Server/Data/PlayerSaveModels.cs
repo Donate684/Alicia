@@ -6,6 +6,8 @@ namespace Alicia.Server.Data;
 public sealed class WorldSaveState
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, HashSet<ulong>>? HiddenEntitiesByScene { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, Dictionary<ulong, NpcTransform>>? NpcTransformsByScene { get; set; }
     public string SceneName { get; set; } = "map01_dg003";
     public int RoleLevel { get; set; } = 1;
@@ -102,6 +104,8 @@ public sealed class InventorySaveState
     public ulong NextFactoryConnectionIndex { get; set; } = 1;
     public List<SavedFactoryNode> FactoryNodes { get; set; } = [];
     public List<SavedFactoryConnection> FactoryConnections { get; set; } = [];
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? FactorySupplyClaims { get; set; }
 }
 
 public sealed class SavedFactoryNode
@@ -123,6 +127,14 @@ public sealed class SavedFactoryNode
     public SavedVector3? WorldRotation { get; set; }
     public string CurrentBurnItemId { get; set; } = string.Empty;
     public long RemainingBurnProgress { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<SavedFactoryStorageItem>? GridBoxItems { get; set; }
+}
+
+public sealed class SavedFactoryStorageItem
+{
+    public string ItemId { get; set; } = string.Empty;
+    public int Count { get; set; }
 }
 
 public sealed class SavedVector3
@@ -258,6 +270,8 @@ public sealed class SavedQuestObjective
     public string ConditionId { get; set; } = string.Empty;
     public bool IsComplete { get; set; }
     public int Value { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, int>? SubConditionValues { get; set; }
 }
 
 public sealed class LevelScriptSaveState

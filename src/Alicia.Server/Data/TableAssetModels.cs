@@ -19,6 +19,13 @@ public sealed class CharacterConstDef
     [JsonPropertyName("maxBreak")] public int MaxBreak { get; set; }
     [JsonPropertyName("levelUpExp")] public List<int> LevelUpExp { get; set; } = [];
     [JsonPropertyName("levelUpGold")] public List<int> LevelUpGold { get; set; } = [];
+    [JsonPropertyName("breakData")] public List<CharacterExpStageDef> BreakData { get; set; } = [];
+}
+
+public sealed class CharacterExpStageDef
+{
+    [JsonPropertyName("maxLevel")] public int MaxLevel { get; set; }
+    [JsonPropertyName("availableExpItems")] public List<string> AvailableExpItems { get; set; } = [];
 }
 
 public sealed class CharacterDef

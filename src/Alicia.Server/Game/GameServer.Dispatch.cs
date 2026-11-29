@@ -234,7 +234,7 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsSceneRest:
-                await HandleRestAsync(stream, interest, ct);
+                await HandleRestAsync(stream, head, interest, ct);
                 break;
 
             case CmdId.CsSceneRevival:

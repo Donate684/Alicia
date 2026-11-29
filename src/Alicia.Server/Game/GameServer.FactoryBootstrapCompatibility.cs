@@ -5,7 +5,7 @@ namespace Alicia.Server.Game;
 public sealed partial class GameServer
 {
     // TAlpha's native bootstrap was verified with this wire-world identifier.
-    // Keep the compatibility profile separate from table region IDs until native context loading is decoded.
+    // Non-main authored regions share this fallback wire world; logical region IDs stay server-side.
     private const string ClientBootstrapRegionName = "test01";
     private ScFactorySyncContext BuildHomeFactoryCompatibilityContext(SceneInterestManager interest) => new()
     {

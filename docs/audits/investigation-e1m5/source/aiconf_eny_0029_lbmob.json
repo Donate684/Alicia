@@ -1,0 +1,50 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": -3895265475863869894
+  },
+  "m_Name": "aiconf_eny_0029_lbmob",
+  "graph": {
+    "m_FileID": 1,
+    "m_PathID": -6210376361564430855
+  },
+  "blackBoard": {
+    "m_FileID": 2,
+    "m_PathID": -4325556376154218443
+  },
+  "_longSightRange": 12,
+  "_shortSightRange": 6.5,
+  "_fieldOfView": 120,
+  "_pursueRange": 15,
+  "_maxRangeFromBorn": 60,
+  "_targetForgetTime": 2,
+  "_restGetUpTime": 1.5,
+  "_hatredStrategy": 0,
+  "modeCfg": [
+    {
+      "mode": 1,
+      "modeId": "Patrol"
+    },
+    {
+      "mode": 3,
+      "modeId": "BattleRun"
+    },
+    {
+      "mode": 2,
+      "modeId": "BattleWalk"
+    },
+    {
+      "mode": 4,
+      "modeId": "Vigilance"
+    },
+    {
+      "mode": 5,
+      "modeId": "Battle"
+    }
+  ]
+}

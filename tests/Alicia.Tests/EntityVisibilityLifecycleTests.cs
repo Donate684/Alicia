@@ -1,0 +1,187 @@
+using System.Reflection;
+using System.Text.Json;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+using Alicia.Server.Game;
+using Xunit;
+
+namespace Alicia.Tests;
+
+public sealed class EntityVisibilityLifecycleTests
+{
+    [Theory]
+    [InlineData("ShowEntityList")]
+    [InlineData("HideEntityList")]
+    public void EntityLists_ReadConstantsAndBlackboard_RejectMalformedWithoutPartialEffects(string type)
+    {
+        var runtime = new ScriptRuntimeState();
+        runtime.EntityLists["targets"] = [99, 100];
+        var targets = new[] { "{\"paramSource\":0,\"constValue\":[{\"logicId\":99},{\"logicId\":100}]}",
+            "{\"paramSource\":1,\"path\":\"targets\"}", "{\"paramSource\":4,\"path\":\"self_bb.targets\"}" };
+        foreach (string target in targets)
+        {
+            var result = Execute(target);
+            Assert.Equal(new ulong[] { 99, 100 }, type == "ShowEntityList" ? result.ShowEntityIds : result.HideEntityIds);
+            Assert.DoesNotContain(result.Trace, t => t.Status is "blocked" or "error");
+        }
+        var invalid = Execute("{\"paramSource\":0,\"constValue\":[{\"logicId\":99},{}]}");
+        Assert.Empty(invalid.ShowEntityIds); Assert.Empty(invalid.HideEntityIds);
+        Assert.Contains(invalid.Trace, t => t.Status is "blocked" or "error");
+        var missing = Execute("{\"paramSource\":4,\"path\":\"self_bb.missing\"}");
+        Assert.Contains(missing.Trace, t => t.Status is "blocked" or "error");
+
+        ScriptExecutionOutput Execute(string target) => LevelScriptGraphExecutor.ExecuteTrigger(new()
+        {
+            ScriptId = 1, EmbeddedActionMap = "{\"dataMap\":{\"headerList\":[{\"$type\":\"OnScriptStart\",\"_ID\":0,\"_nextID\":1}]," +
+                "\"actionList\":[{\"$type\":\"" + type + "\",\"_ID\":1,\"_nextID\":-1,\"_targetList\":" + target + "}],\"getterList\":[]}}"
+        }, runtime, "OnScriptStart");
+    }
+
+    [Fact]
+    public void OriginalConstantHideList_IsExecutedWithoutChangingItsAuthoredIds()
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var original = levels.GetScene("map01_dg005")!.ScriptsById[1];
+        using var json = JsonDocument.Parse(original.EmbeddedActionMap!);
+        var action = json.RootElement.GetProperty("dataMap").GetProperty("actionList").EnumerateArray()
+            .Single(a => a.GetProperty("$type").GetString()!.Contains(".HideEntityList,", StringComparison.Ordinal));
+        var script = new LvLevelScript { ScriptId = 1, EmbeddedActionMap =
+            "{\"dataMap\":{\"headerList\":[{\"$type\":\"OnScriptStart\",\"_ID\":0,\"_nextID\":5}],\"actionList\":[" +
+            action.GetRawText() + "],\"getterList\":[]}}" };
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, new(), "OnScriptStart");
+        Assert.Equal(507UL, Assert.Single(result.HideEntityIds));
+        Assert.Empty(result.ShowEntityIds);
+    }
+
+    [Fact]
+    public void GraphVisibility_LastActionWins_AndAnotherScriptCannotPermanentlySuppressShow()
+    {
+        var script = new LvLevelScript { ScriptId = 42, EmbeddedActionMap = """
+        {"dataMap":{"headerList":[
+          {"$type":"OnCustomEvent","_ID":0,"_eventKey":{"constValue":"show"},"_nextID":1},
+          {"$type":"OnCustomEvent","_ID":2,"_eventKey":{"constValue":"hide"},"_nextID":3},
+          {"$type":"OnCustomEvent","_ID":4,"_eventKey":{"constValue":"show-hide"},"_nextID":5},
+          {"$type":"OnCustomEvent","_ID":7,"_eventKey":{"constValue":"hide-show"},"_nextID":8}],
+        "actionList":[
+          {"$type":"ShowEntity","_ID":1,"_target":{"constValue":{"logicId":99}},"_nextID":-1},
+          {"$type":"HideEntity","_ID":3,"_target":{"constValue":{"logicId":99}},"_nextID":-1},
+          {"$type":"ShowEntity","_ID":5,"_target":{"constValue":{"logicId":99}},"_nextID":6},
+          {"$type":"HideEntity","_ID":6,"_target":{"constValue":{"logicId":99}},"_nextID":-1},
+          {"$type":"HideEntity","_ID":8,"_target":{"constValue":{"logicId":99}},"_nextID":9},
+          {"$type":"ShowEntity","_ID":9,"_target":{"constValue":{"logicId":99}},"_nextID":-1}],"getterList":[]}}
+        """ };
+        var runtime = new ScriptRuntimeState();
+        var scene = Scene();
+        var interest = new SceneInterestManager();
+        interest.InitializeScene(scene, "test", 1, new(), new());
+        Run("show", true);
+        Run("show-hide", false);
+        Run("show", true);
+        interest.HideEntities([99]); // A different script / client-owned stage hides it.
+        Run("show", true); // Stale per-script SpawnedEntityIds must not suppress intent.
+        Run("hide-show", true);
+        Run("hide", false);
+
+        void Run(string name, bool visible)
+        {
+            var effects = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnCustomEvent", eventName: name);
+            Assert.False(effects.ShowEntityIds.Overlaps(effects.HideEntityIds));
+            Assert.Contains(99UL, visible ? effects.ShowEntityIds : effects.HideEntityIds);
+            Assert.Equal(42, effects.VisibilityOrigins[99].ScriptId);
+            Assert.Equal("OnCustomEvent", effects.VisibilityOrigins[99].Header);
+            interest.HideEntities(effects.HideEntityIds);
+            interest.RevealEntities(scene, effects.ShowEntityIds);
+            Assert.Equal(visible, interest.IsEntityVisible(99));
+        }
+    }
+
+    [Theory]
+    [InlineData(100UL)] // Default-visible NPC.
+    [InlineData(101UL)] // Enemy.
+    [InlineData(102UL)] // Interactive.
+    public void HiddenEntity_RemainsHiddenThroughAoiSceneTravelAndSave_UntilExplicitShow(ulong id)
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var scene = Scene();
+        var interest = new SceneInterestManager();
+        interest.InitializeScene(scene, "test", 1, new(), new());
+        Assert.True(interest.IsEntityVisible(id));
+        Assert.NotNull(interest.HideEntities([id]));
+        interest.UpdatePosition(scene, new(500, 0, 0), null);
+        interest.UpdatePosition(scene, new(), null);
+        Assert.False(interest.IsEntityVisible(id));
+        interest.TransitionToScene("other", 2, new(), new());
+        interest.InitializeScene(scene, "other", 2, new(), new());
+        Assert.True(interest.IsEntityVisible(id)); // Same numeric ID in another scene is independent.
+        interest.TransitionToScene("test", 1, new(), new());
+        interest.InitializeScene(scene, "test", 1, new(), new());
+        Assert.False(interest.IsEntityVisible(id));
+
+        var world = JsonSerializer.Deserialize<WorldSaveState>(JsonSerializer.Serialize(interest.ExportWorldSave()))!;
+        var restored = new SceneInterestManager();
+        restored.LoadSaves("test", world, new(), new(), new(), tables);
+        restored.InitializeScene(scene, "test", 1, new(), new(), resetDead: false);
+        Assert.False(restored.IsEntityVisible(id));
+        Assert.False(restored.IsEntityDead(id)); // Hiding is not killing.
+        Assert.NotNull(restored.RevealEntities(scene, [id]));
+        Assert.True(restored.IsEntityVisible(id));
+        Assert.Null(restored.ExportWorldSave().HiddenEntitiesByScene);
+        Assert.Null(restored.RevealEntities(scene, [id])); // No duplicate spawn.
+        restored.MarkEntityKilled(id);
+        Assert.Null(restored.RevealEntities(scene, [id])); // Show cannot resurrect an actual kill.
+    }
+
+    [Fact]
+    public void ScenePreparation_AppliesRehydratedStartupHideBeforeAoiStreaming()
+    {
+        using var server = new GameServer();
+        var scene = Scene();
+        scene.LevelScripts.Add(new() { ScriptId = 42, EmbeddedActionMap = """
+        {"dataMap":{"headerList":[{"$type":"OnScriptStart","_ID":0,"_nextID":1}],
+        "actionList":[{"$type":"HideEntity","_ID":1,"_target":{"constValue":{"logicId":100}},"_nextID":-1}],"getterList":[]}}
+        """ });
+        scene.RebuildIndexes();
+        var interest = new SceneInterestManager();
+        interest.TransitionToScene("test", 1, new(), new());
+        interest.LevelScripts.LoadFromSave(new() { StatesByScene = { ["test"] = new() { [42] = 3 } } });
+        typeof(GameServer).GetMethod("PrepareSceneForActiveQuests", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(server, ["test", scene, interest]);
+        interest.InitializeScene(scene, "test", 1, new(), new(), resetDead: false);
+        Assert.False(interest.IsEntityVisible(100));
+        Assert.Equal("explicitly-hidden", interest.GetEntityVisibilityReason(scene.NpcsById[100]));
+        Assert.Equal("default-hidden-awaiting-show", interest.GetEntityVisibilityReason(scene.NpcsById[99]));
+    }
+
+    [Fact]
+    public async Task ProductionHideOutsideAoi_PersistsEvenWithoutLeavePacket()
+    {
+        using var server = new GameServer();
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        string root = Path.Combine(Path.GetTempPath(), "alicia-visibility-" + Guid.NewGuid().ToString("N"));
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        try
+        {
+            var interest = new SceneInterestManager { Uid = "visibility-test" };
+            interest.EnsureCharProfilesAndTeams(tables);
+            interest.TransitionToScene("test", 1, new(500, 0, 0), new());
+            var effects = new ScriptExecutionOutput(); effects.HideEntity(100);
+            using var output = new MemoryStream();
+            await (Task)typeof(GameServer).GetMethod("ApplyScriptEffectsAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(server, [output, interest, "test", new List<int>(), effects, CancellationToken.None])!;
+            Assert.Empty(output.ToArray());
+            Assert.Contains(100UL, PlayerSaveManager.LoadWorld(interest.Uid, out _).HiddenEntitiesByScene!["test"]);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    private static SceneData Scene()
+    {
+        var scene = new SceneData { SceneId = "test" };
+        scene.Npcs.AddRange([new() { LevelLogicId = 99, EntityType = 256, DefaultHide = true },
+            new() { LevelLogicId = 100, EntityType = 256 }]);
+        scene.Enemies.Add(new() { LevelLogicId = 101, EntityType = 4 });
+        scene.Interactives.Add(new() { LevelLogicId = 102, EntityType = 32 });
+        scene.RebuildIndexes();
+        return scene;
+    }
+}

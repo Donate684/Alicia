@@ -1,0 +1,14 @@
+GameAssembly base 7FFD6BA20000
+CLASS Beyond.Gameplay.Core.SquadManager image=Gameplay.Beyond.dll
+ METHOD _GetNewMainPos RVA=2741910
+ RETURN UnityEngine.Vector3
+CLASS Beyond.Gameplay.Core.SquadManager image=Gameplay.Beyond.dll
+ METHOD _ClearUnusedCharacters RVA=27401F0
+ RETURN System.Void
+CLASS Proto.SELF_INFO_REASON_TYPE image=Beyond.Network.Proto.dll
+ ENUM SlrEnterScene=0
+ ENUM SlrReviveDead=1
+ ENUM SlrReviveRest=2
+ ENUM SlrChangeTeam=3
+ ENUM SlrReviveByItem=4
+ ENUM SlrResetDungeon=5

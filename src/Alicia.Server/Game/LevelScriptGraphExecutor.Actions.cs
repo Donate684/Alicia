@@ -126,28 +126,38 @@ public static partial class LevelScriptGraphExecutor
             case "ShowEntity":
             {
                 ulong tid = ReadEntityIdParam(a, "_target");
-                if (tid > 0 && rt.SpawnedEntityIds.Add(tid)) output.ShowEntityIds.Add(tid);
+                if (tid > 0)
+                {
+                    rt.SpawnedEntityIds.Add(tid);
+                    output.ShowEntity(tid, new(scriptId, ctx.Header, actionId));
+                    Record(ctx, actionId, type, "visibility-request", $"show id={tid}");
+                }
                 break;
             }
 
             case "ShowEntityList":
             {
-                if (a.TryGetProperty("_targetList", out var tlEl) &&
-                    tlEl.TryGetProperty("path", out var pathEl) &&
-                    pathEl.GetString() is string listKey &&
-                    rt.EntityLists.TryGetValue(listKey, out var ids))
+                var ids = ReadVisibilityEntityList(a, rt, out string listKey);
+                int added = 0;
+                foreach (ulong id in ids)
                 {
-                    int added = 0;
-                    foreach (ulong id in ids)
-                    {
-                        if (rt.SpawnedEntityIds.Add(id))
-                        {
-                            output.ShowEntityIds.Add(id);
-                            added++;
-                        }
-                    }
-                    ctx.LastShowListAddedCount[listKey] = added;
+                    if (rt.SpawnedEntityIds.Add(id)) added++;
+                    output.ShowEntity(id, new(scriptId, ctx.Header, actionId));
                 }
+                ctx.LastShowListAddedCount[listKey] = added;
+                Record(ctx, actionId, type, "visibility-request", "show ids=" + string.Join(',', ids));
+                break;
+            }
+
+            case "HideEntityList":
+            {
+                var ids = ReadVisibilityEntityList(a, rt, out _);
+                foreach (ulong id in ids)
+                {
+                    rt.SpawnedEntityIds.Remove(id);
+                    output.HideEntity(id, new(scriptId, ctx.Header, actionId));
+                }
+                Record(ctx, actionId, type, "visibility-request", "hide ids=" + string.Join(',', ids));
                 break;
             }
 
@@ -155,7 +165,12 @@ public static partial class LevelScriptGraphExecutor
             case "DestroyEntity":
             {
                 ulong tid = ReadEntityIdParam(a, "_target");
-                if (tid > 0) output.HideEntityIds.Add(tid);
+                if (tid > 0)
+                {
+                    rt.SpawnedEntityIds.Remove(tid);
+                    output.HideEntity(tid, new(scriptId, ctx.Header, actionId));
+                    Record(ctx, actionId, type, "visibility-request", $"hide id={tid}");
+                }
                 break;
             }
 

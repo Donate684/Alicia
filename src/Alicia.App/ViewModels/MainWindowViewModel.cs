@@ -77,7 +77,6 @@ public partial class MainWindowViewModel : ObservableObject
 
     // ── Save Manager ─────────────────────────────────────────────────────────
     public SaveManagerViewModel SaveManager { get; }
-    public LocalizationViewModel Localization { get; } = new();
     public GameLanguageViewModel GameLanguage { get; } = new();
 
     public MainWindowViewModel()
@@ -129,8 +128,6 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (value == 6)
             SaveManager.RefreshList();
-        if (value == 7)
-            _ = Localization.InitializeAsync();
     }
 
     private void InitializeModules()

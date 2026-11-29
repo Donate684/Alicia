@@ -45,7 +45,7 @@ public sealed partial class SceneInterestManager
         {
             if (_deadEntities.Contains(enemy.LevelLogicId) || _visible.ContainsKey(enemy.LevelLogicId))
                 continue;
-            if (enemy.DefaultHide && !_revealedHiddenEntities.Contains(enemy.LevelLogicId))
+            if (IsExplicitlyHidden(enemy.LevelLogicId) || (enemy.DefaultHide && !_revealedHiddenEntities.Contains(enemy.LevelLogicId)))
                 continue;
 
             if (DistanceSq(enemy.Position, newPos) <= EnterRadiusSq)
@@ -59,7 +59,7 @@ public sealed partial class SceneInterestManager
         {
             if (_deadEntities.Contains(item.LevelLogicId) || _visible.ContainsKey(item.LevelLogicId))
                 continue;
-            if (item.DefaultHide && !_revealedHiddenEntities.Contains(item.LevelLogicId))
+            if (IsExplicitlyHidden(item.LevelLogicId) || (item.DefaultHide && !_revealedHiddenEntities.Contains(item.LevelLogicId)))
                 continue;
             if (IsQuestLockBarrierCleared(item))
                 continue;
@@ -75,7 +75,7 @@ public sealed partial class SceneInterestManager
         {
             if (_deadEntities.Contains(npc.LevelLogicId) || _visible.ContainsKey(npc.LevelLogicId))
                 continue;
-            if (npc.DefaultHide && !_revealedHiddenEntities.Contains(npc.LevelLogicId))
+            if (IsExplicitlyHidden(npc.LevelLogicId) || (npc.DefaultHide && !_revealedHiddenEntities.Contains(npc.LevelLogicId)))
                 continue;
 
             if (DistanceSq(GetNpcPosition(npc), newPos) <= EnterRadiusSq)

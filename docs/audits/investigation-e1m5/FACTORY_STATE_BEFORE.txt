@@ -1,0 +1,13 @@
+GameAssembly base 7FFD95470000
+ FACTORY SNAPSHOT non-atomic/read-only, bounded fields; no gameplay methods invoked
+ currentRegion=Some("test01") currentScene=Some("map01_lv002")
+ fakeUpdate=Some(0) firstWorldUpdate=Some(0)
+ regionProtoType=Some("SCD_FACTORY_SYNC_REGION") name=Some("test01") nodes=Some(5) scenes=Some(1)
+ timerType=Some("RemoteFactoryTimer") origin=Some(1795946249490) localCalibration=Some(62839) correction=Some(0)
+ controllerType=Some("RemoteFactoryGameWorldController") rootsInWorld=Some(7) pendingBuildings=Some(0) regionRoots=Some(0) sceneRegionMap=Some(0)
+ directAgent=Some("RemoteFactoryGameWorldAgentDirect")
+ cacheAgent=Some("RemoteFactoryGameWorldAgentCache")
+ predictor=Some("RemoteFactoryPredictor")
+ queuedFactoryMessages=Some(0) waitingOperations=Some(0)
+ regionCache=Some(2) appendNodeMessages=Some(0)
+ contextTms=Some(1795946256213) currentRegion=Some("region_301") regions=Some(2)

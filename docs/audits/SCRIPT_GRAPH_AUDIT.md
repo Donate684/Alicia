@@ -6,7 +6,7 @@ This report is intended for an AI engineer planning batch repairs. It inventorie
 
 Run from Alicia: dotnet run --project tools/Alicia.Inspect -c Debug -- script-audit docs/audits
 The companion JSON contains every source/scene/script, graph SHA256, runtime source SHA256 fingerprints, node kind/type/ID/path/support and structural issue. Negative action targets are normal terminators. Unresolved getter references need inspection of paramSource; they are findings, not automatically corrupt data.
-Companion JSON SHA256: 35E29C09A2DAF807DF0AB9230BD6356E22C75FED0E4F01603D080B65D98892DF
+Companion JSON SHA256: A08F1B5562883FF428924A5F9E8976072D9D908258287FE147978203FA3BBD6C
 
 ## Inventory
 
@@ -18,9 +18,10 @@ Companion JSON SHA256: 35E29C09A2DAF807DF0AB9230BD6356E22C75FED0E4F01603D080B65D
 |---|---|---:|---:|
 | action | approximate-timing | 644 | 1 |
 | action | client-boundary | 62 | 5 |
-| action | implemented | 2689 | 20 |
+| action | implemented | 2517 | 19 |
 | action | implemented-constant-parameters | 4 | 1 |
-| action | unsupported-legacy-pass-through | 2233 | 104 |
+| action | implemented-local-constant-or-blackboard-list-no-callback | 181 | 2 |
+| action | unsupported-legacy-pass-through | 2224 | 103 |
 | condition | implemented-in-GetConditionResult | 1 | 1 |
 | condition | unsupported-blocks-evaluation | 7 | 3 |
 | getter | implemented-partial-parameters | 1309 | 23 |
@@ -135,7 +136,6 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | PlayAudiAtPosition | unsupported-legacy-pass-through | 10 | 4 | map01_dg003/10/3; map01_dg003/21/29; map01_lv005/40001/2 |
 | action | RepeatAction | unsupported-legacy-pass-through | 10 | 7 | map01_dg009/50000/94; map01_dg009/60000/92; map01_dg009/70000/81 |
 | action | BlockBattleMusic | unsupported-legacy-pass-through | 9 | 2 | map01_lv001/70004/4; map01_lv001/70004/46; map01_lv001/70004/51 |
-| action | HideEntityList | unsupported-legacy-pass-through | 9 | 7 | map01_dg005/1/5; map01_lv001/30015/8; map01_lv001/20002/2 |
 | getter | IntGetterRandom | unsupported-blocks-evaluation | 9 | 4 | map01_lv005/100013/22; map01_lv005/100022/35; map01_lv005/100022/7 |
 | action | NpcPatrolStart | unsupported-legacy-pass-through | 9 | 7 | map01_dg003/20008/7; map01_dg003/20010/7; map01_dg003/20011/7 |
 | header | OnBattleSignal | not-dispatched-by-server-interpreter | 9 | 5 | map01_lv001/70006/16; map01_lv002/1/34; map01_lv003/10/35 |
@@ -247,7 +247,7 @@ Repeated getter/action IDs are ambiguous because runtime IndexById retains the l
 | map01_dg001 | 7 | 114 | 34 | 5 | 1 |
 | map01_dg003 | 28 | 1022 | 373 | 85 | 6 |
 | map01_dg004 | 3 | 256 | 70 | 27 | 2 |
-| map01_dg005 | 3 | 107 | 45 | 0 | 1 |
+| map01_dg005 | 3 | 107 | 44 | 0 | 1 |
 | map01_dg006 | 5 | 131 | 27 | 37 | 5 |
 | map01_dg007 | 1 | 36 | 10 | 4 | 1 |
 | map01_dg008 | 2 | 363 | 190 | 48 | 0 |
@@ -256,8 +256,8 @@ Repeated getter/action IDs are ambiguous because runtime IndexById retains the l
 | map01_dg011 | 10 | 921 | 113 | 21 | 0 |
 | map01_dg012 | 1 | 122 | 20 | 26 | 3 |
 | map01_dg013 | 1 | 133 | 34 | 21 | 4 |
-| map01_lv001 | 51 | 850 | 238 | 34 | 86 |
+| map01_lv001 | 51 | 850 | 234 | 34 | 86 |
 | map01_lv002 | 27 | 336 | 76 | 18 | 27 |
 | map01_lv003 | 11 | 243 | 58 | 6 | 16 |
-| map01_lv005 | 49 | 905 | 163 | 52 | 92 |
-| map01_lv006 | 27 | 1345 | 414 | 138 | 87 |
+| map01_lv005 | 49 | 905 | 161 | 52 | 92 |
+| map01_lv006 | 27 | 1345 | 412 | 138 | 87 |

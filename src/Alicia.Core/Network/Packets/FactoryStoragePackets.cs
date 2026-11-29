@@ -3,6 +3,25 @@ using ProtoBuf;
 namespace Alicia.Core.Network.Packets;
 
 [ProtoContract]
+public class CsdFactoryOpMoveItemBagToGridBox
+{
+    [ProtoMember(1)] public int BagGridIndex { get; set; }
+    [ProtoMember(2)] public uint ComponentId { get; set; }
+    [ProtoMember(3)] public int GridBoxIndex { get; set; }
+}
+
+[ProtoContract]
+public class CsdFactoryOpMoveItemGridBoxToBag
+{
+    [ProtoMember(1)] public uint ComponentId { get; set; }
+    [ProtoMember(2)] public int GridBoxIndex { get; set; }
+    [ProtoMember(3)] public int BagGridIndex { get; set; }
+}
+
+[ProtoContract] public class ScdFactoryOpRetMoveItemBagToGridBox { }
+[ProtoContract] public class ScdFactoryOpRetMoveItemGridBoxToBag { }
+
+[ProtoContract]
 public class ScSceneUnlockArea
 {
     [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;

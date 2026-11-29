@@ -120,7 +120,10 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScMoveObjectMove, head.UpSeqId, new ScMoveObjectMove
         {
             MoveInfo = req.MoveInfo,
-            ServerNotify = true
+            // TAlpha's _Handle_ObjectMove applies transforms only when this is
+            // true. An echo of locally simulated squad/enemy movement is an ACK,
+            // not a server-authored teleport; replaying it fights local physics/AI.
+            ServerNotify = false
         }, ct);
     }
 

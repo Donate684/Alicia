@@ -6,7 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Alicia.Core\Alicia.Core.csproj" />
-    <ProjectReference Include="..\Alicia.Localization\Alicia.Localization.csproj" />
     <ProjectReference Include="..\Alicia.Server\Alicia.Server.csproj" Private="false" ExcludeAssets="runtime" />
   </ItemGroup>
   <ItemGroup>
@@ -23,8 +22,5 @@
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <Content Include="..\..\..\Patch Client\target\release\ext.dll" Link="ClientPatch\ext.dll"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Condition="Exists('..\..\..\Patch Client\target\release\ext.dll')" />
   </ItemGroup>
 </Project>

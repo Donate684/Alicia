@@ -236,7 +236,7 @@ public sealed class FactoryPowerTests
         saved.Width = 99;
         var node = FactoryNodeBuilder.Build(saved, tables, inPower: false);
         Assert.Equal((int)FactoryNodeKind.PowerPole, node.NodeType);
-        Assert.Equal(3, node.Transform!.Mesh!.Points[1].X);
+        Assert.Equal(2, node.Transform!.Mesh!.Points[1].X);
         var component = Assert.Single(node.Components);
         Assert.Equal(701u, component.ComponentId);
         Assert.Equal(11, node.NodeType);

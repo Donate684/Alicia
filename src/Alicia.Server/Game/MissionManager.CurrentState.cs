@@ -5,6 +5,18 @@ namespace Alicia.Server.Game;
 
 public sealed partial class MissionManager
 {
+    public MissionUpdateResult EvaluateDestroyedInteractives(string sceneName, SceneData? scene,
+        Func<ulong, bool> isDead, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        if (scene == null || !string.Equals(scene.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
+            return new();
+        return EvaluateMatchingConditions(catalog, roleInfo, condition =>
+            condition.Type == "CheckInteractiveDestroyed" && condition.TargetId is > 0 &&
+            (string.IsNullOrEmpty(condition.SceneId) || string.Equals(condition.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)) &&
+            scene.InteractivesById.ContainsKey((ulong)condition.TargetId.Value) && isDead((ulong)condition.TargetId.Value)
+                ? 1 : null);
+    }
+
     public MissionUpdateResult EvaluateCurrentMissionAreas(string sceneName, Vector leaderPosition,
         SceneData? scene, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
     {

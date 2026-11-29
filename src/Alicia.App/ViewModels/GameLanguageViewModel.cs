@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Alicia.Localization;
+using Alicia.App.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Alicia.App.ViewModels;
@@ -18,7 +18,7 @@ public partial class GameLanguageViewModel : ObservableObject
         _loading = true;
         try
         {
-            var mode = ClientLanguagePreferences.Read(ClientLanguagePreferences.FindClientDirectory());
+            var mode = GameLanguagePreferences.Read(GameLanguagePreferences.FindClientDirectory());
             SelectedIndex = mode.HasValue ? (int)mode.Value : -1;
             _savedIndex = SelectedIndex;
         }
@@ -31,7 +31,7 @@ public partial class GameLanguageViewModel : ObservableObject
         if (_loading || value is < 0 or > 1) return;
         try
         {
-            ClientLanguagePreferences.Save(ClientLanguagePreferences.FindClientDirectory(), (ClientLanguageMode)value);
+            GameLanguagePreferences.Save(GameLanguagePreferences.FindClientDirectory(), (GameLanguageMode)value);
             _savedIndex = value;
             Status = "Сохранено. Перезапустите игру.";
         }

@@ -3,27 +3,28 @@
   "Scope": "Raw level_data exports; static handler coverage, not gameplay completeness.",
   "SourceFiles": 91,
   "RuntimeSourceSha256": {
-    "GameServer.Debug.cs": "C16C4B202E84CD811FE7FB7D6B4C1FC7D37C06D53ACD855C3B813B54E87D2087",
+    "GameServer.Debug.cs": "FD8EDBDFE4954F7919F54776C4571A7202F00AB4B8D6F7FC2AE17E1B9B83E539",
     "GameServer.DialogAndGuide.cs": "36CE949F1F43DA6F312FA2209BFAB1E641633AFA79A59C0F002AC7C0DABB48C3",
     "GameServer.Missions.cs": "F1601713CF441B4B39DAFB840C9D37AC9C2466A2164DA5055AD242D4DD7E5E0C",
-    "GameServer.Scene.cs": "06338EF084BCD98CF45DE878C7EE943F871182FD582476E63D4EF2E2B5B83780",
-    "GameServer.Story.cs": "0E059701C1CCC343BB322F235D37293AD5D44D2F9CAAE0984BBF11E936177B0D",
-    "LevelScriptGraphExecutor.Actions.cs": "6F45B9B2D1838CD2874C14E4674CBC0E562B20BE4E69A270F42E7B377D0F6959",
+    "GameServer.Scene.cs": "FFE8755E261F010822891D4F606DB23708C7E57C2BCA2646591548B10EC6EBE2",
+    "GameServer.Story.cs": "A0D274E29F78C284F437203820BCFA424F37E04FE30CF9A8E161A082DD25D677",
+    "LevelScriptGraphExecutor.Actions.cs": "7D912404D3B173344F6911E181F650C85AF6CF890C6731CDAB73DA3CAD803988",
     "LevelScriptGraphExecutor.Getters.cs": "243C43EE845973EF5BC31F337D0744AA8669D065C131B79B0EE2B616D7FE03D1",
     "LevelScriptGraphExecutor.Headers.cs": "80F9F07076F108F8708EB39F0CFC46D869BAF4EB6A04A9429B119814E346AF00",
     "LevelScriptGraphExecutor.Transforms.cs": "466AC4A5D0E84D2663055A912AC4E47A17DA851FE4EE756762ADD04AD9AF3821",
-    "LevelScriptGraphExecutor.cs": "20C57E75535AB1AE4EB24162B5AC53E3F966519F332111A27F1C1DF0E2600542",
+    "LevelScriptGraphExecutor.Visibility.cs": "10BF3852FA83B5934D894A577D46D8112E8BEDBF1394CFB6F1FA9F8B6B055986",
+    "LevelScriptGraphExecutor.cs": "3B24354AA37504050905DDDB38A4AB8462F4DF31C870A9E0A5B82E9966111795",
     "LevelScriptManager.Checkpoint.cs": "F1B58ED14F11D28DC270DB498E2BF3EBE12F3D4034A6E12AE46823BD49B94CB8",
     "LevelScriptManager.Diagnostics.cs": "298E8A079ED4DF258676455384FA202778226C8C309AF82DE34384A21E1F1E71",
     "LevelScriptManager.NpcPlacement.cs": "25DD6E195A7C3D99008E0B4249135AE606EE5E0DE04BD85C221EC3BC74A5284C",
-    "LevelScriptManager.Runtime.cs": "BB75E7D554D6175E5F5BB54531FD5B48C97D03095E768891603383F09DA87EB4",
+    "LevelScriptManager.Runtime.cs": "0CEA6097E7E6A9F874E13E3BFFC807F4FA64EA2BC3E396C4E26F39D03570B7AE",
     "LevelScriptManager.Spatial.cs": "46F3E17514B3C1BCD759D081B8A0E9098C6758FCCAD918CD6D8B9D4EB0F37966",
     "LevelScriptManager.StateEvents.cs": "6C5AEC52AE8752E5F4480C61CD625C8A78EECFA96A16CEB257067891CF121559",
     "LevelScriptManager.Triggers.cs": "3C001EAE5DF400EEEF02E0E6B061B4B31E1C6397FD4C2F6881B07F0AA0629F9F",
     "LevelScriptManager.cs": "9C73FB3A8334C9685469222EF9952D43B5732C884029CA768C0EC5E9839C3795",
-    "MissionManager.cs": "F2E08EF52FEC0330E708B708311DF840925B1D5412F51E08DDB0B0CB30244203",
-    "SceneInterestManager.cs": "18CED05734ECEE7A43D525AA9C0FB88BC833ACD98845C57F1F26C6D20E3B1D2C",
-    "ScriptGraphCapabilities.cs": "ACDFA1CC939C80C9EDC3C4D1EC5861D204D6FDA31860A2402A10200599FAF9E4",
+    "MissionManager.cs": "8EBAA1E0AF437DD5A24FCB4A3A364212B549C423839788EC6F5C605E54427EAE",
+    "SceneInterestManager.cs": "844DDDCE5EE9D8FD67D00A9A2DF730B92812D7C28459AB30194BB58DECFEA23C",
+    "ScriptGraphCapabilities.cs": "241F35D124A70D5E706BA2ADC3D7A3318FAA16F3329D0C3A7FB1EC9596A3B92A",
     "ScriptStateContext.cs": "BBF3BA43BE11F60B6409DBF5D7FB2B79791DDBB19002EDCFA4C4032E60DAC29E"
   },
   "Graphs": [
@@ -304,7 +305,7 @@
           "Kind": "action",
           "Id": 36,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[30]"
         },
         {
@@ -649,7 +650,7 @@
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[10]"
         },
         {
@@ -5833,7 +5834,7 @@
           "Kind": "action",
           "Id": 26,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[14]"
         },
         {
@@ -5875,7 +5876,7 @@
           "Kind": "action",
           "Id": 34,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[20]"
         },
         {
@@ -6071,42 +6072,42 @@
           "Kind": "action",
           "Id": 78,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[48]"
         },
         {
           "Kind": "action",
           "Id": 104,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[49]"
         },
         {
           "Kind": "action",
           "Id": 85,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[50]"
         },
         {
           "Kind": "action",
           "Id": 93,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[51]"
         },
         {
           "Kind": "action",
           "Id": 95,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[52]"
         },
         {
           "Kind": "action",
           "Id": 73,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[53]"
         },
         {
@@ -6323,7 +6324,7 @@
           "Kind": "action",
           "Id": 102,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[84]"
         },
         {
@@ -10283,7 +10284,7 @@
           "Kind": "action",
           "Id": 5,
           "Type": "HideEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[3]"
         },
         {
@@ -10388,7 +10389,7 @@
           "Kind": "action",
           "Id": 27,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[18]"
         },
         {
@@ -15267,21 +15268,21 @@
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[31]"
         },
         {
           "Kind": "action",
           "Id": 19,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[32]"
         },
         {
           "Kind": "action",
           "Id": 23,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[33]"
         },
         {
@@ -15316,7 +15317,7 @@
           "Kind": "action",
           "Id": 28,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[38]"
         },
         {
@@ -15736,14 +15737,14 @@
           "Kind": "action",
           "Id": 164,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[98]"
         },
         {
           "Kind": "action",
           "Id": 167,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[99]"
         },
         {
@@ -16513,7 +16514,7 @@
           "Kind": "action",
           "Id": 66,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[38]"
         },
         {
@@ -16548,21 +16549,21 @@
           "Kind": "action",
           "Id": 55,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[43]"
         },
         {
           "Kind": "action",
           "Id": 59,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[44]"
         },
         {
           "Kind": "action",
           "Id": 63,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[45]"
         },
         {
@@ -16653,14 +16654,14 @@
           "Kind": "action",
           "Id": 94,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[58]"
         },
         {
           "Kind": "action",
           "Id": 97,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[59]"
         },
         {
@@ -17257,7 +17258,7 @@
           "Kind": "action",
           "Id": 64,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[37]"
         },
         {
@@ -17292,21 +17293,21 @@
           "Kind": "action",
           "Id": 53,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[42]"
         },
         {
           "Kind": "action",
           "Id": 57,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[43]"
         },
         {
           "Kind": "action",
           "Id": 61,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[44]"
         },
         {
@@ -17397,14 +17398,14 @@
           "Kind": "action",
           "Id": 92,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[57]"
         },
         {
           "Kind": "action",
           "Id": 95,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[58]"
         },
         {
@@ -18008,7 +18009,7 @@
           "Kind": "action",
           "Id": 64,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[37]"
         },
         {
@@ -18043,21 +18044,21 @@
           "Kind": "action",
           "Id": 53,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[42]"
         },
         {
           "Kind": "action",
           "Id": 57,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[43]"
         },
         {
           "Kind": "action",
           "Id": 61,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[44]"
         },
         {
@@ -18148,14 +18149,14 @@
           "Kind": "action",
           "Id": 92,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[57]"
         },
         {
           "Kind": "action",
           "Id": 95,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[58]"
         },
         {
@@ -18738,28 +18739,28 @@
           "Kind": "action",
           "Id": 33,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[32]"
         },
         {
           "Kind": "action",
           "Id": 25,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[33]"
         },
         {
           "Kind": "action",
           "Id": 29,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[34]"
         },
         {
           "Kind": "action",
           "Id": 37,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[35]"
         },
         {
@@ -19545,28 +19546,28 @@
           "Kind": "action",
           "Id": 33,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[32]"
         },
         {
           "Kind": "action",
           "Id": 25,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[33]"
         },
         {
           "Kind": "action",
           "Id": 29,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[34]"
         },
         {
           "Kind": "action",
           "Id": 37,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[35]"
         },
         {
@@ -20317,28 +20318,28 @@
           "Kind": "action",
           "Id": 23,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[28]"
         },
         {
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[29]"
         },
         {
           "Kind": "action",
           "Id": 19,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[30]"
         },
         {
           "Kind": "action",
           "Id": 27,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[31]"
         },
         {
@@ -21117,28 +21118,28 @@
           "Kind": "action",
           "Id": 23,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[28]"
         },
         {
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[29]"
         },
         {
           "Kind": "action",
           "Id": 19,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[30]"
         },
         {
           "Kind": "action",
           "Id": 27,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[31]"
         },
         {
@@ -22123,7 +22124,7 @@
           "Kind": "action",
           "Id": 55,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[32]"
         },
         {
@@ -22941,7 +22942,7 @@
           "Kind": "action",
           "Id": 3,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[1]"
         },
         {
@@ -23224,28 +23225,28 @@
           "Kind": "action",
           "Id": 4,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[3]"
         },
         {
           "Kind": "action",
           "Id": 5,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[4]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 7,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[6]"
         },
         {
@@ -23787,28 +23788,28 @@
           "Kind": "action",
           "Id": 4,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[3]"
         },
         {
           "Kind": "action",
           "Id": 5,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[4]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 7,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[6]"
         },
         {
@@ -24350,28 +24351,28 @@
           "Kind": "action",
           "Id": 4,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[3]"
         },
         {
           "Kind": "action",
           "Id": 5,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[4]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 7,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[6]"
         },
         {
@@ -24913,28 +24914,28 @@
           "Kind": "action",
           "Id": 4,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[3]"
         },
         {
           "Kind": "action",
           "Id": 5,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[4]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 7,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[6]"
         },
         {
@@ -25511,28 +25512,28 @@
           "Kind": "action",
           "Id": 5,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[4]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 7,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[6]"
         },
         {
           "Kind": "action",
           "Id": 8,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[7]"
         },
         {
@@ -25560,21 +25561,21 @@
           "Kind": "action",
           "Id": 27,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[11]"
         },
         {
           "Kind": "action",
           "Id": 29,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[12]"
         },
         {
           "Kind": "action",
           "Id": 31,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[13]"
         },
         {
@@ -25588,7 +25589,7 @@
           "Kind": "action",
           "Id": 38,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[15]"
         },
         {
@@ -26165,28 +26166,28 @@
           "Kind": "action",
           "Id": 5,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[4]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 7,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[6]"
         },
         {
           "Kind": "action",
           "Id": 8,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[7]"
         },
         {
@@ -26214,21 +26215,21 @@
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[11]"
         },
         {
           "Kind": "action",
           "Id": 17,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[12]"
         },
         {
           "Kind": "action",
           "Id": 19,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[13]"
         },
         {
@@ -26242,7 +26243,7 @@
           "Kind": "action",
           "Id": 23,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[15]"
         },
         {
@@ -26819,28 +26820,28 @@
           "Kind": "action",
           "Id": 5,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[4]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 7,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[6]"
         },
         {
           "Kind": "action",
           "Id": 8,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[7]"
         },
         {
@@ -26868,21 +26869,21 @@
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[11]"
         },
         {
           "Kind": "action",
           "Id": 17,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[12]"
         },
         {
           "Kind": "action",
           "Id": 19,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[13]"
         },
         {
@@ -26896,7 +26897,7 @@
           "Kind": "action",
           "Id": 23,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[15]"
         },
         {
@@ -27473,28 +27474,28 @@
           "Kind": "action",
           "Id": 5,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[4]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 7,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[6]"
         },
         {
           "Kind": "action",
           "Id": 8,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[7]"
         },
         {
@@ -27522,21 +27523,21 @@
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[11]"
         },
         {
           "Kind": "action",
           "Id": 17,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[12]"
         },
         {
           "Kind": "action",
           "Id": 19,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[13]"
         },
         {
@@ -27550,7 +27551,7 @@
           "Kind": "action",
           "Id": 23,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[15]"
         },
         {
@@ -28361,7 +28362,7 @@
           "Kind": "action",
           "Id": 17,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[11]"
         },
         {
@@ -28487,7 +28488,7 @@
           "Kind": "action",
           "Id": 49,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[29]"
         },
         {
@@ -29164,7 +29165,7 @@
           "Kind": "action",
           "Id": 79,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[52]"
         },
         {
@@ -29199,28 +29200,28 @@
           "Kind": "action",
           "Id": 87,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[57]"
         },
         {
           "Kind": "action",
           "Id": 88,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[58]"
         },
         {
           "Kind": "action",
           "Id": 90,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[59]"
         },
         {
           "Kind": "action",
           "Id": 89,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[60]"
         },
         {
@@ -29832,28 +29833,28 @@
           "Kind": "action",
           "Id": 70,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[54]"
         },
         {
           "Kind": "action",
           "Id": 71,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[55]"
         },
         {
           "Kind": "action",
           "Id": 73,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[56]"
         },
         {
           "Kind": "action",
           "Id": 72,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[57]"
         },
         {
@@ -29874,7 +29875,7 @@
           "Kind": "action",
           "Id": 87,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[60]"
         },
         {
@@ -30486,28 +30487,28 @@
           "Kind": "action",
           "Id": 70,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[54]"
         },
         {
           "Kind": "action",
           "Id": 71,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[55]"
         },
         {
           "Kind": "action",
           "Id": 73,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[56]"
         },
         {
           "Kind": "action",
           "Id": 72,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[57]"
         },
         {
@@ -30528,7 +30529,7 @@
           "Kind": "action",
           "Id": 87,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[60]"
         },
         {
@@ -31140,28 +31141,28 @@
           "Kind": "action",
           "Id": 70,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[54]"
         },
         {
           "Kind": "action",
           "Id": 71,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[55]"
         },
         {
           "Kind": "action",
           "Id": 73,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[56]"
         },
         {
           "Kind": "action",
           "Id": 72,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[57]"
         },
         {
@@ -31182,7 +31183,7 @@
           "Kind": "action",
           "Id": 87,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[60]"
         },
         {
@@ -31535,14 +31536,14 @@
           "Kind": "action",
           "Id": 13,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[13]"
         },
         {
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[14]"
         },
         {
@@ -31605,7 +31606,7 @@
           "Kind": "action",
           "Id": 25,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[23]"
         },
         {
@@ -31913,7 +31914,7 @@
           "Kind": "action",
           "Id": 105,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[67]"
         },
         {
@@ -31948,28 +31949,28 @@
           "Kind": "action",
           "Id": 118,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[72]"
         },
         {
           "Kind": "action",
           "Id": 119,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[73]"
         },
         {
           "Kind": "action",
           "Id": 121,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[74]"
         },
         {
           "Kind": "action",
           "Id": 120,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[75]"
         },
         {
@@ -32434,14 +32435,14 @@
           "Kind": "action",
           "Id": 13,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[13]"
         },
         {
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[14]"
         },
         {
@@ -32504,7 +32505,7 @@
           "Kind": "action",
           "Id": 25,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[23]"
         },
         {
@@ -32798,7 +32799,7 @@
           "Kind": "action",
           "Id": 102,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[65]"
         },
         {
@@ -32847,28 +32848,28 @@
           "Kind": "action",
           "Id": 118,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[72]"
         },
         {
           "Kind": "action",
           "Id": 119,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[73]"
         },
         {
           "Kind": "action",
           "Id": 121,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[74]"
         },
         {
           "Kind": "action",
           "Id": 120,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[75]"
         },
         {
@@ -33333,14 +33334,14 @@
           "Kind": "action",
           "Id": 13,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[13]"
         },
         {
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[14]"
         },
         {
@@ -33403,7 +33404,7 @@
           "Kind": "action",
           "Id": 25,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[23]"
         },
         {
@@ -33697,7 +33698,7 @@
           "Kind": "action",
           "Id": 102,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[65]"
         },
         {
@@ -33746,28 +33747,28 @@
           "Kind": "action",
           "Id": 118,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[72]"
         },
         {
           "Kind": "action",
           "Id": 119,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[73]"
         },
         {
           "Kind": "action",
           "Id": 121,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[74]"
         },
         {
           "Kind": "action",
           "Id": 120,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[75]"
         },
         {
@@ -34232,14 +34233,14 @@
           "Kind": "action",
           "Id": 13,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[13]"
         },
         {
           "Kind": "action",
           "Id": 15,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[14]"
         },
         {
@@ -34302,7 +34303,7 @@
           "Kind": "action",
           "Id": 25,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[23]"
         },
         {
@@ -34596,7 +34597,7 @@
           "Kind": "action",
           "Id": 102,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[65]"
         },
         {
@@ -34645,28 +34646,28 @@
           "Kind": "action",
           "Id": 118,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[72]"
         },
         {
           "Kind": "action",
           "Id": 119,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[73]"
         },
         {
           "Kind": "action",
           "Id": 121,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[74]"
         },
         {
           "Kind": "action",
           "Id": 120,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[75]"
         },
         {
@@ -36360,28 +36361,28 @@
           "Kind": "action",
           "Id": 44,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[26]"
         },
         {
           "Kind": "action",
           "Id": 47,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[27]"
         },
         {
           "Kind": "action",
           "Id": 50,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[28]"
         },
         {
           "Kind": "action",
           "Id": 53,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[29]"
         },
         {
@@ -39283,14 +39284,14 @@
           "Kind": "action",
           "Id": 3,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[2]"
         },
         {
           "Kind": "action",
           "Id": 4,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[3]"
         },
         {
@@ -39568,7 +39569,7 @@
           "Kind": "action",
           "Id": 8,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[7]"
         },
         {
@@ -39753,14 +39754,14 @@
           "Kind": "action",
           "Id": 8,
           "Type": "HideEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[7]"
         },
         {
           "Kind": "action",
           "Id": 9,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[8]"
         },
         {
@@ -40355,7 +40356,7 @@
           "Kind": "action",
           "Id": 2,
           "Type": "HideEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[1]"
         },
         {
@@ -41463,7 +41464,7 @@
           "Kind": "action",
           "Id": 29,
           "Type": "HideEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[7]"
         },
         {
@@ -43156,14 +43157,14 @@
           "Kind": "action",
           "Id": 4,
           "Type": "HideEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[2]"
         },
         {
           "Kind": "action",
           "Id": 5,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[3]"
         },
         {
@@ -46028,7 +46029,7 @@
           "Kind": "action",
           "Id": 1,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[0]"
         }
       ],
@@ -51061,7 +51062,7 @@
           "Kind": "action",
           "Id": 2,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[1]"
         },
         {
@@ -52062,7 +52063,7 @@
           "Kind": "action",
           "Id": 8,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[3]"
         },
         {
@@ -52427,7 +52428,7 @@
           "Kind": "action",
           "Id": 31,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[16]"
         },
         {
@@ -52610,7 +52611,7 @@
           "Kind": "action",
           "Id": 8,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[3]"
         },
         {
@@ -54019,14 +54020,14 @@
           "Kind": "action",
           "Id": 2,
           "Type": "HideEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[1]"
         },
         {
           "Kind": "action",
           "Id": 3,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[2]"
         },
         {
@@ -54040,14 +54041,14 @@
           "Kind": "action",
           "Id": 8,
           "Type": "HideEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[4]"
         },
         {
           "Kind": "action",
           "Id": 9,
           "Type": "ShowEntityList",
-          "Support": "implemented",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[5]"
         },
         {
@@ -62187,7 +62188,7 @@
           "Kind": "action",
           "Id": 46,
           "Type": "HideEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[35]"
         },
         {
@@ -62642,7 +62643,7 @@
           "Kind": "action",
           "Id": 147,
           "Type": "HideEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-local-constant-or-blackboard-list-no-callback",
           "Path": "dataMap.actionList[100]"
         },
         {

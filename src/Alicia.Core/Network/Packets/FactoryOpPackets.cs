@@ -92,6 +92,8 @@ public class CsFactoryOp
     [ProtoMember(13)] public CsdFactoryOpDismantle? Dismantle { get; set; }
     [ProtoMember(31)] public CsdFactoryOpAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public CsdFactoryOpDelConnection? DelConnection { get; set; }
+    [ProtoMember(43)] public CsdFactoryOpMoveItemBagToGridBox? MoveItemBagToGridBox { get; set; }
+    [ProtoMember(44)] public CsdFactoryOpMoveItemGridBoxToBag? MoveItemGridBoxToBag { get; set; }
 }
 
 [ProtoContract]
@@ -127,6 +129,8 @@ public class ScFactoryOpRet
     [ProtoMember(13)] public ScdFactoryOpRetDismantle? Dismantle { get; set; }
     [ProtoMember(31)] public ScdFactoryOpRetAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public ScdFactoryOpRetDelConnection? DelConnection { get; set; }
+    [ProtoMember(43)] public ScdFactoryOpRetMoveItemBagToGridBox? MoveItemBagToGridBox { get; set; }
+    [ProtoMember(44)] public ScdFactoryOpRetMoveItemGridBoxToBag? MoveItemGridBoxToBag { get; set; }
 }
 
 [ProtoContract]

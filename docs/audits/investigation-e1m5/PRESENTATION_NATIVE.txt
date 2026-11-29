@@ -1,0 +1,133 @@
+TAlpha native base implementation excerpts; IFix branches may override. RVAs are not fixed process addresses.
+Capture1795949739204: ClientStartTriggerType NormalStatusChange=1, Login=2, OnlyRequirement=4.
+FUNCTION Execute 2411090
+2411090 push rbx
+2411092 sub rsp,30h
+2411096 cmp byte ptr [724E433h],0
+241109D mov rbx,rcx
+24110A0 movaps [rsp+20h],xmm6
+24110A5 movaps xmm6,xmm1
+24110A8 jne short 00000000024110C9h
+24110AA lea rcx,[6F05EE8h]
+24110B1 call 00000000007631B0h
+24110B6 lea rcx,[6E12C80h]
+24110BD call 00000000007631B0h
+24110C2 mov byte ptr [724E433h],1
+24110C9 xor edx,edx
+24110CB mov ecx,220Ah
+24110D0 call 00000000028468F0h
+24110D5 xor edx,edx
+24110D7 test al,al
+24110D9 jne short 000000000241112Ch
+24110DB mov r9,[6E12C80h]
+24110E2 mov r8b,1
+24110E5 mov rcx,[rbx+50h]
+24110E9 call 0000000002DAA0C0h
+24110EE test rax,rax
+24110F1 je short 0000000002411156h
+24110F3 xor edx,edx
+24110F5 mov rcx,rax
+24110F8 call 00000000043097F0h
+24110FD mov rcx,[6F05EE8h]
+2411104 mov rbx,rax
+2411107 cmp dword ptr [rcx+0E0h],0
+241110E jne short 0000000002411115h
+2411110 call 00000000006E3490h
+2411115 xor edx,edx
+2411117 mov rcx,rbx
+241111A call 00000000023E64B0h ; PlayRadio
+241111F mov al,1
+2411121 movaps xmm6,[rsp+20h]
+2411126 add rsp,30h
+241112A pop rbx
+241112B ret
+FUNCTION Execute 23EDC10
+23EDC10 push rbx
+23EDC12 sub rsp,30h
+23EDC16 cmp byte ptr [724E14Ah],0
+23EDC1D mov rbx,rcx
+23EDC20 movaps [rsp+20h],xmm6
+23EDC25 movaps xmm6,xmm1
+23EDC28 jne short 00000000023EDC55h
+23EDC2A lea rcx,[6F05EE8h]
+23EDC31 call 00000000007631B0h
+23EDC36 lea rcx,[6E12C80h]
+23EDC3D call 00000000007631B0h
+23EDC42 lea rcx,[6E1C550h]
+23EDC49 call 00000000007631B0h
+23EDC4E mov byte ptr [724E14Ah],1
+23EDC55 xor edx,edx
+23EDC57 mov [rsp+40h],rdi
+23EDC5C mov ecx,1E6Fh
+23EDC61 call 00000000028468F0h
+23EDC66 xor edx,edx
+23EDC68 test al,al
+23EDC6A jne near ptr 00000000023EDD7Fh
+23EDC70 mov r9,[6E12C80h]
+23EDC77 mov r8b,1
+23EDC7A mov rcx,[rbx+50h]
+23EDC7E mov rdi,[rbx+58h]
+23EDC82 call 0000000002DAA0C0h
+23EDC87 mov rcx,[6F05EE8h]
+23EDC8E mov rbx,rax
+23EDC91 cmp dword ptr [rcx+0E0h],0
+23EDC98 jne short 00000000023EDC9Fh
+23EDC9A call 00000000006E3490h
+23EDC9F cmp byte ptr [724E14Bh],0
+23EDCA6 jne short 00000000023EDCC7h
+23EDCA8 lea rcx,[6F02E38h]
+23EDCAF call 00000000007631B0h
+23EDCB4 lea rcx,[6EED640h]
+23EDCBB call 00000000007631B0h
+23EDCC0 mov byte ptr [724E14Bh],1
+23EDCC7 xor edx,edx
+23EDCC9 mov ecx,360h
+23EDCCE call 00000000028468F0h
+23EDCD3 test al,al
+23EDCD5 jne short 00000000023EDD3Ah
+23EDCD7 mov rcx,[6EED640h]
+23EDCDE cmp dword ptr [rcx+0E0h],0
+23EDCE5 jne short 00000000023EDCECh
+23EDCE7 call 00000000006E3490h
+23EDCEC xor r8d,r8d
+23EDCEF xor edx,edx
+23EDCF1 xor ecx,ecx
+23EDCF3 call 0000000005720AF0h
+23EDCF8 mov rcx,[6F02E38h]
+23EDCFF test al,al
+23EDD01 je short 00000000023EDD1Dh
+23EDD03 cmp dword ptr [rcx+0E0h],0
+23EDD0A jne short 00000000023EDD11h
+23EDD0C call 00000000006E3490h
+23EDD11 xor edx,edx
+23EDD13 mov rcx,rbx
+23EDD16 call 000000000244C890h
+23EDD1B jmp short 00000000023EDD5Ch
+23EDD1D cmp dword ptr [rcx+0E0h],0
+23EDD24 jne short 00000000023EDD2Bh
+23EDD26 call 00000000006E3490h
+23EDD2B xor r8d,r8d
+23EDD2E mov rdx,rbx
+23EDD31 xor ecx,ecx
+23EDD33 call 000000000244CF70h
+23EDD38 jmp short 00000000023EDD5Ch
+23EDD3A xor edx,edx
+23EDD3C mov ecx,360h
+23EDD41 call 00000000028467E0h
+23EDD46 test rax,rax
+23EDD49 je short 00000000023EDDAEh
+23EDD4B xor r9d,r9d
+23EDD4E xor r8d,r8d
+23EDD51 mov rdx,rbx
+23EDD54 mov rcx,rax
+23EDD57 call 00000000012F7DA0h
+23EDD5C mov r8,[6E1C550h]
+23EDD63 mov edx,eax
+23EDD65 mov rcx,rdi
+23EDD68 call 0000000002DB6730h
+23EDD6D mov al,1
+23EDD6F mov rdi,[rsp+40h]
+23EDD74 movaps xmm6,[rsp+20h]
+23EDD79 add rsp,30h
+23EDD7D pop rbx
+23EDD7E ret

@@ -21,13 +21,18 @@ public partial class GameServer
         var req = Serializer.Deserialize<CsFactoryOp>(ms);
         string? resolvedRegion = GetFactoryRegion(interest.CurrentScene);
         string regionName = string.IsNullOrEmpty(req.Name) ? resolvedRegion ?? string.Empty :
-            req.Name == ClientBootstrapRegionName ? HomeFactoryRegion ?? string.Empty : req.Name;
+            req.Name == ClientBootstrapRegionName ? resolvedRegion ?? string.Empty : req.Name;
         if (resolvedRegion == null || regionName != resolvedRegion)
         {
             await RejectFactoryOpAsync(stream, head, req, "No matching factory region for the current scene.", ct);
             return;
         }
 
+        if (req.MoveItemGridBoxToBag != null || req.MoveItemBagToGridBox != null)
+        {
+            await HandleFactoryStorageTransferAsync(stream, head, interest, req, regionName, ct);
+            return;
+        }
         switch ((FactoryOpType)req.OpType)
         {
             case FactoryOpType.Place when req.Place != null:
@@ -161,6 +166,11 @@ public partial class GameServer
     {
         uint nodeId = req.Dismantle!.NodeId;
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == nodeId);
+        if (node?.GridBoxItems?.Any(i => i.Count > 0) == true)
+        {
+            await RejectFactoryOpAsync(stream, head, req, "Empty the storage before dismantling it.", ct);
+            return;
+        }
         if (node == null || GetFactoryRegion(node.SceneName) != regionName ||
             !_tables.FactoryBuildings.TryGetValue(node.TemplateId, out var definition) || !definition.CanDelete ||
             !_tables.TryGetBuildingItemId(node.TemplateId, out string itemId))
@@ -337,6 +347,12 @@ public partial class GameServer
         aggregate.AbsorbChild(interest.Missions.EvaluateBuildingConditions(interest.Inventory, _tables.Missions, _levelData, roleInfo, _tables));
         aggregate.AbsorbChild(interest.Missions.EvaluateItemConditions(interest.Inventory, _tables.Missions, roleInfo));
 
+        if (FactoryQuestSupplies.Ensure(interest.Inventory, interest.Missions, _tables, _levelData))
+        {
+            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+            if (GetFactoryRegion(interest.CurrentScene) is { } region)
+                await SyncFactoryPowerAsync(stream, interest, region, ct);
+        }
         if (aggregate.HasAnyChange)
         {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, aggregate, sendReplyAsNotify: true, ct);

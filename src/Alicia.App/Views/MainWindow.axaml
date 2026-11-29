@@ -156,10 +156,6 @@
                                 <TextBlock Text="Save Manager" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton Classes="NavTab" IsChecked="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=7}"
-                                     Click="OnNavTabClicked" Tag="7">
-                            <TextBlock Text="Локализация" VerticalAlignment="Center"/>
-                        </RadioButton>
                         </StackPanel>
                     </ScrollViewer>
 
@@ -175,10 +171,6 @@
 
             <!-- ── Right Content Area ── -->
             <Grid Grid.Column="1" Margin="10,8">
-                <Grid IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=7}">
-                    <views:LocalizationView DataContext="{Binding Localization}"/>
-                </Grid>
-
                 <!-- ════ TAB 0: DASHBOARD ════ -->
                 <Grid IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=0}"
                       RowDefinitions="Auto, Auto, *">

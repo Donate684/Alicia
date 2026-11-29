@@ -1,5 +1,13 @@
 # Optional TAlpha native diagnostics
 
+## Enemy runtime comparison (2026-11-29)
+
+`@enemy-state|TAlpha|summary` reads bounded live enemy state; template `enemy-state-targets.tsv`. Change a comment after the user enters, then compare snapshots around the same fight and between maps. It validates the fixed GameInstance code/slot/runtime classes, reads GameWorld/ObjectContainer dictionary entries through closed runtime field metadata (max4096 per dictionary/64 enemies), and bounded component lists(max128). Outputs runtime object address+instanceUID+serverID, dead/finished/cinematic flags, root/current/born position, original level/group/AI override, AbilitySystem HP and EnemyController inFight/hatred/AI component state. No gameplay invocation, hooks, writes or arbitrary heap scan. Class layouts are specific to this verified TAlpha build.
+
+Snapshots are non-atomic; repeat important observations. `UNAVAILABLE` is not empty state, and enemyCount0 is not proof of no mobs: metadata/layout/bounds can exclude objects. Reused addresses require instanceUID comparison; changing serverID alone does not establish recreation. HP/fight transitions require repeated samples for the same instance. Missing component data is unknown, not zero or disabled.
+
+Prepared/installed enemy build SHA256794EDC7767470C3E6E705B05EC6E176CA6081E6E9677A0A79D2DC3DF5A10FBB5. Normal-loader rollback remains108578251C20BFADEAD8F52AEA869ED6C2DB1A392BE1A051F9AE7187C19764AD in the existing baseline slot. Previous target request saved there as enemy-targets-before-20261129.tsv. Installation was guarded and readback-verified with game process absent, at16:18. User launches/controls gameplay. Diagnostics stay installed by user request; no automatic restore.
+
 This collector queries IL2CPP metadata and saves native code windows from the running client. It is useful when `GameAssembly.dll` is packed on disk. It does not pause the process, set breakpoints, modify gameplay state, or dump the player heap. It is a diagnostics collector rather than a full interactive debugger.
 
 The original collector exposed the Relay Tower failure: `FCQuickBarType.Inner=0`, `Outer=1`, `Max=2`; native `SyncFactoryContext` reads four bars of eight slots per type. The resulting fix is server-only; the working client retains its original loader and Lua.
@@ -62,5 +70,11 @@ Each capture contains `targets.tsv`, `symbols.log`, and `<RVA>.bin`. Addresses i
 For offline disassembly, open a saved code window in an x64 disassembler using its filename RVA as the base address. The first collector's source, saved code windows and original DLL backup also remain under the local client diagnostics/backup directories.
 
 ## Validation
+
+### Bounded factory state snapshot (2026-11-29)
+
+`@factory-state|TAlpha|summary` reads a fixed set of live factory fields: selected region/scene, context node counts, timer origin, queued changes, and world/controller counts. This is a non-atomic snapshot, not a heap dump. It invokes no gameplay methods, changes no game state and installs no hooks. It validates the known TAlpha manager-getter slot and runtime object types, and bounds each memory read with VirtualQuery. Unknown layouts or missing instances produce `FACTORY STATE UNAVAILABLE`; never interpret that as an empty game state. Original code/metadata modes still work.
+
+Use factory-state-targets.tsv and change its comment after the user enters gameplay: an initial startup capture can precede GameInstance creation. The expanded collector must be rebuilt and installed with the game closed using the current verified baseline slot. Keep the original loader backup. The user has requested retaining diagnostics while client restoration continues.
 
 The original collector was exercised against the real TAlpha client and its output led to the verified quickbar fix. The reusable collector and isolated build script are compiled as a separate development tool. Installing the generalized collector is optional; it is left disabled in the working client.

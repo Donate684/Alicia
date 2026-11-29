@@ -5,8 +5,8 @@
     <NoWarn>$(NoWarn);CA1707</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/Alicia.App/Services/GameLanguagePreferences.cs" Link="GameLanguagePreferences.cs" />
     <ProjectReference Include="..\..\src\Alicia.Core\Alicia.Core.csproj" />
-    <ProjectReference Include="..\..\src\Alicia.Localization\Alicia.Localization.csproj" />
     <ProjectReference Include="..\..\src\Alicia.Server\Alicia.Server.csproj" />
   </ItemGroup>
   <ItemGroup>

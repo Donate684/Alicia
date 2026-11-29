@@ -161,28 +161,22 @@ public sealed partial class MissionManager
             if (qDef == null) continue;
 
             var ops = new List<ObjectiveValueOp>();
-            var subUpdates = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
             foreach (var obj in qDef.Objectives)
             {
                 if (obj.Condition == null) continue;
                 if (rootFilter != null && !rootFilter(obj.Condition)) continue;
-                int? matchedVal = EvaluateRecursive(obj.Condition, evaluator);
-                if (matchedVal is int v &&
-                    (!qp.Objectives.TryGetValue(obj.Condition.ConditionId, out var existing) ||
-                     (!existing.IsComplete && existing.Values.GetValueOrDefault(obj.Condition.ConditionId) != v)))
+                var matches = new Dictionary<string, int>(StringComparer.Ordinal);
+                CollectConditionValues(obj.Condition, evaluator, matches);
+                foreach (var (id, value) in matches)
                 {
-                    ops.Add(new ObjectiveValueOp { ConditionId = obj.Condition.ConditionId, Value = v, IsAdd = false });
-                    if (obj.Condition.Type == "CombineCondition" && obj.Condition.SubConditions.Count > 0)
-                    {
-                        var leafMap = new Dictionary<string, int>(StringComparer.Ordinal);
-                        CollectSubConditionValues(obj.Condition, evaluator, leafMap);
-                        subUpdates[obj.Condition.ConditionId] = leafMap;
-                    }
+                    if (!qp.Objectives.TryGetValue(obj.Condition.ConditionId, out var existing) ||
+                        (!existing.IsComplete && existing.Values.GetValueOrDefault(id) != value))
+                        ops.Add(new ObjectiveValueOp { ConditionId = id, Value = value, IsAdd = false });
                 }
             }
 
             if (ops.Count == 0) continue;
-            var res = ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo, subUpdates);
+            var res = ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo);
             aggregate.AbsorbChild(res);
         }
         return aggregate;
@@ -206,20 +200,15 @@ public sealed partial class MissionManager
         return leafEvaluator(cond);
     }
 
-    private static void CollectSubConditionValues(
+    private static void CollectConditionValues(
         ConditionDefinition cond, Func<ConditionDefinition, int?> leafEvaluator, Dictionary<string, int> values)
     {
-        foreach (var sub in cond.SubConditions)
+        if (cond.Type == "CombineCondition" && cond.SubConditions.Count > 0)
         {
-            if (sub.Type == "CombineCondition" && sub.SubConditions.Count > 0)
-            {
-                CollectSubConditionValues(sub, leafEvaluator, values);
-            }
-            else if (!string.IsNullOrEmpty(sub.ConditionId))
-            {
-                values[sub.ConditionId] = leafEvaluator(sub) ?? 0;
-            }
+            foreach (var sub in cond.SubConditions) CollectConditionValues(sub, leafEvaluator, values);
         }
+        else if (!string.IsNullOrEmpty(cond.ConditionId) && leafEvaluator(cond) is int value)
+            values[cond.ConditionId] = value;
     }
 
     public MissionUpdateResult ApplyObjectiveOps(
@@ -230,19 +219,32 @@ public sealed partial class MissionManager
         IReadOnlyDictionary<string, Dictionary<string, int>>? subConditionValues = null)
     {
         var result = new MissionUpdateResult();
-        if (!_curQuests.TryGetValue(questId, out var quest))
+        if (!_curQuests.TryGetValue(questId, out var quest) || quest.QuestState != 2)
             return result;
 
         var qDef = FindQuestDef(questId, catalog);
+        bool applied = false;
         foreach (var op in ops)
         {
-            if (!quest.Objectives.TryGetValue(op.ConditionId, out var obj))
+            // The client reports either an objective root or a descendant condition ID.
+            // Descendants belong in that root's Values, never as extra quest objectives.
+            var root = qDef?.Objectives.Select(o => o.Condition).FirstOrDefault(c =>
+                c != null && FindCondition(c, op.ConditionId) != null);
+            if (root == null) continue;
+            if (!quest.Objectives.TryGetValue(root.ConditionId, out var obj))
             {
-                obj = MakeEmptyObjective(op.ConditionId);
-                quest.Objectives[op.ConditionId] = obj;
+                obj = MakeEmptyObjective(root.ConditionId);
+                quest.Objectives[root.ConditionId] = obj;
             }
 
-            int required = GetRequiredObjectiveTargetCount(qDef, op.ConditionId);
+            // Fold legacy orphan children on the next real update, without inventing
+            // events or advancing progress while a save is being loaded.
+            foreach (var orphan in quest.Objectives.Values.Where(o => o.ConditionId != root.ConditionId &&
+                         FindCondition(root, o.ConditionId) != null).ToList())
+            {
+                obj.Values[orphan.ConditionId] = orphan.Values.GetValueOrDefault(orphan.ConditionId);
+                quest.Objectives.Remove(orphan.ConditionId);
+            }
             int cur = obj.Values.GetValueOrDefault(op.ConditionId);
             int next = op.IsAdd ? cur + op.Value : op.Value;
             obj.Values[op.ConditionId] = next;
@@ -251,8 +253,13 @@ public sealed partial class MissionManager
                 foreach (var (subId, subVal) in leafMap)
                     obj.Values[subId] = subVal;
             }
-            obj.IsComplete = next >= required;
+            if (op.ConditionId != root.ConditionId)
+                RecomputeComposite(root, obj.Values);
+            obj.IsComplete = obj.Values.GetValueOrDefault(root.ConditionId) >= RequiredConditionCount(root);
+            applied = true;
         }
+
+        if (!applied) return result;
 
         result.ReplyObjectiveUpdate = new ScQuestObjectivesUpdate
         {
@@ -265,5 +272,36 @@ public sealed partial class MissionManager
 
         CompleteQuestAndAdvance(quest, catalog, roleBaseInfo, result);
         return result;
+    }
+
+    private static ConditionDefinition? FindCondition(ConditionDefinition condition, string id)
+    {
+        if (condition.ConditionId == id) return condition;
+        foreach (var child in condition.SubConditions)
+            if (FindCondition(child, id) is { } found) return found;
+        return null;
+    }
+
+    private static int RequiredConditionCount(ConditionDefinition condition)
+    {
+        if (condition is { Type: "CombineCondition", SubConditions.Count: > 0 })
+            return IsOrCombine(condition) ? 1 : condition.SubConditions.Count;
+        if (condition is { Type: "KillSpecificEnemy", TargetIds.Count: > 0 })
+            return Math.Max(1, condition.TargetIds.Where(id => id > 0).Distinct().Count());
+        if (condition.Type is "PlayerHasItem" or "PlayerHasItemInItemBag" or "DepotHasItem")
+            return Math.Max(1, condition.TargetInt ?? 1);
+        return 1;
+    }
+
+    private static void RecomputeComposite(ConditionDefinition condition, Dictionary<string, int> values)
+    {
+        if (condition is not { Type: "CombineCondition", SubConditions.Count: > 0 }) return;
+        foreach (var child in condition.SubConditions)
+        {
+            values.TryAdd(child.ConditionId, 0);
+            RecomputeComposite(child, values);
+        }
+        int complete = condition.SubConditions.Count(c => values.GetValueOrDefault(c.ConditionId) >= RequiredConditionCount(c));
+        values[condition.ConditionId] = IsOrCombine(condition) ? (complete > 0 ? 1 : 0) : complete;
     }
 }
