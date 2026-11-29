@@ -15,6 +15,7 @@ public sealed class ScriptExecutionOutput
     private void SetOrigin(ulong id, VisibilityRequestOrigin? origin)
     { if (origin == null) VisibilityOrigins.Remove(id); else VisibilityOrigins[id] = origin; }
     public Dictionary<ulong, VisibilityRequestOrigin> VisibilityOrigins { get; } = [];
+    public HashSet<ulong> ResetEntityIds { get; } = [];
     public HashSet<ulong> ShowEntityIds { get; } = [];
     public HashSet<ulong> HideEntityIds { get; } = [];
     public Dictionary<int, Dictionary<string, DynamicParameter>> UpdatedScriptProperties { get; } = [];

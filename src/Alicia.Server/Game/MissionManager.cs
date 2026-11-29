@@ -193,20 +193,18 @@ public sealed partial class MissionManager
         if (_curQuests.TryGetValue(questId, out var active) && active.QuestState == 2)
             return false;
 
-        int sep = questId.IndexOf("_q#", StringComparison.Ordinal);
-        if (sep <= 0) return false;
-        string missionId = questId[..sep];
+        var def = ResolveQuestOwner(questId, catalog);
+        if (def == null) return false;
+        string missionId = def.MissionId;
         if (!_missions.TryGetValue(missionId, out var m))
             return false;
         if (m.MissionState >= 3)
             return true;
 
-        var def = catalog.Get(missionId);
-        if (def == null) return false;
         int targetIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
         if (targetIdx < 0) return false;
 
-        foreach (var qp in _curQuests.Values.Where(x => x.QuestState == 2 && x.QuestId.StartsWith(missionId + "_q#", StringComparison.Ordinal)))
+        foreach (var qp in _curQuests.Values.Where(x => x.QuestState == 2 && ResolveQuestOwner(x.QuestId, catalog) == def))
         {
             int curIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, qp.QuestId, StringComparison.Ordinal));
             if (curIdx > targetIdx)

@@ -55,6 +55,13 @@ public sealed class LevelDataLoader
             }
         }
 
+        // Ownership may live in a later sub-level file: classify only after merge.
+        foreach (var scene in _scenes.Values)
+        {
+            var excluded = ReconstructedBarriers.Apply(scene);
+            if (excluded.Count > 0)
+                log?.Invoke("INFO", "EntityLifecycle", $"{ReconstructedBarriers.Reason}: scene={scene.SceneId}, ids=[{string.Join(',', excluded)}]; derived policy, original Show/Reset wins.");
+        }
         int totalEnemies = _scenes.Values.Sum(s => s.Enemies.Count);
         int totalInteractives = _scenes.Values.Sum(s => s.Interactives.Count);
         log?.Invoke("SUCCESS", "Assets", $"Loaded {fileCount} level_data file(s) across {_scenes.Count} scene(s): {totalEnemies} enemies, {totalInteractives} interactives.");

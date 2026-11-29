@@ -271,8 +271,18 @@ public sealed partial class InventoryManager
                 }
             }
 
-            if (rem > 0 && TryConsumeStackableAuto(id, rem, out var depot, out long depotLeft))
+            // Validation sums every store; consumption must use the same model.
+            // TryConsumeStackableAuto requires a single sufficient depot and can
+            // otherwise leave a validated split cost partly/unpaid.
+            foreach (var depot in new[] { ItemDepotType.SpecialItem, ItemDepotType.Factory, ItemDepotType.MissionItem })
             {
+                if (rem <= 0) break;
+                var store = GetStackableDict(depot);
+                long take = Math.Min(rem, Math.Max(0, store.GetValueOrDefault(id)));
+                if (take == 0) continue;
+                long depotLeft = store[id] - take;
+                if (depotLeft == 0) store.Remove(id); else store[id] = depotLeft;
+                rem -= take;
                 if (!modStackables.TryGetValue(depot, out var map))
                 {
                     map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);

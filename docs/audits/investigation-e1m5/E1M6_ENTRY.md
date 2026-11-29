@@ -33,3 +33,9 @@ MissionEntryTests initially failed and passed after correction. It asserts the r
 Local e1m6-entry.scenario.json under diagnostics pins the untouched219-command report and requires q#5b7f97 Processing,35997f4e incomplete, `/Visible/20004/EntityType=32`, outgoing21/111/116. It passes. Earlier presentation.scenario.json retains its ZIP/hash but now expects the real e1m6 objective instead of the previously broken680ddd endpoint, with marker and incomplete-dialog assertions. Jumpcore's distinct q#12-incomplete endpoint stays unchanged. All three local real-report scenarios and three pinned synthetic scenarios pass; no recording regeneration.
 
 Final263 tests, both external smoke tests pass. Server/Inspect build0warnings/errors; audit/index regenerated and diff check performed. Core/App unchanged. Latest user export13:08:13 remains saved before future user Hot Reload. User must Hot Reload/reconnect and confirm actual HUD marker. Server output/visible-state assertions do not emulate client rendering. Diagnostic collector remains installed; all existing work uncommitted and preserved.
+# Runtime follow-up — 2026-11-29
+
+The handwritten e1m6 entry exception below is superseded by the generated
+all-mission source evidence and shared catalog quest ownership. Historical source
+proof remains valid. Use ../MISSION_ENTRY_OWNERSHIP.md and retained
+../mission-entries/source for regeneration; do not extend the old ID allowlist.

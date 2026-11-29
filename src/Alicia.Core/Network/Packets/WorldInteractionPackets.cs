@@ -128,6 +128,20 @@ public class ScSceneDestroyEntity
 }
 
 [ProtoContract]
+public class CsSceneResetEntity
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2, IsPacked = false)] public List<ulong> IdList { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScSceneResetEntity
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong Id { get; set; }
+}
+
+[ProtoContract]
 public class CsSceneRest { }
 
 [ProtoContract]

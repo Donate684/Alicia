@@ -621917,8 +621917,8 @@
     {
       "Kind": "action",
       "Type": "ResetEntity",
-      "Status": "unsupported-legacy-pass-through",
-      "Ownership": "unclassified",
+      "Status": "implemented",
+      "Ownership": "server-handler-or-approximation",
       "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
       "Occurrences": 6,
       "Locations": [
@@ -621937,8 +621937,8 @@
     {
       "Kind": "action",
       "Type": "ResetEntityList",
-      "Status": "unsupported-legacy-pass-through",
-      "Ownership": "unclassified",
+      "Status": "implemented",
+      "Ownership": "server-handler-or-approximation",
       "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
       "Occurrences": 4,
       "Locations": [

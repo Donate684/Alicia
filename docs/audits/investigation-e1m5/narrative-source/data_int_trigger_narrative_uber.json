@@ -1,0 +1,15 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 2895703783718213104
+  },
+  "m_Name": "data_int_trigger_narrative_uber",
+  "data": {
+    "rid": 8378543643709669461
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "Version": 1,
+  "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
+  "Entries": [
+    {
+      "MissionId": "mission_mai_e1m6",
+      "QuestId": "mission_mai_e1m6_q#680ddd",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_mai_e1m6_q#5b7f97",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "849093472f7e0eba0305f36f54911bd6359dd5948a604c86230cc98bd4e7d80a",
+      "SourceTailSha256": "5736ae8990db089e798868e00b3f2ec57f82d4efffe3fa6beb0e15bee128bc40",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e1m7",
+      "QuestId": "mission_mai_e1m7_q0",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_mai_e1m7_q1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "d60b64d9473570a0a1672034653515daebda3118bac4979665c9d29354bc5807",
+      "SourceTailSha256": "70f6c6c7f1cd5ecb1fc85606b08a8801a8bea96585d1f6ecf265670a06c3c235",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e2m3",
+      "QuestId": "mission_mai_e2m3_q0",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_mai_e2m3_q1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "992a875531131da642b9eb514a4994ba8af5455827b9565181203b561668761c",
+      "SourceTailSha256": "84d7e11090eff6bbe95b70e2adda6220962f6578a4be79756bf0c0b77cfd5f35",
+      "Reasons": []
+    }
+  ]
+}

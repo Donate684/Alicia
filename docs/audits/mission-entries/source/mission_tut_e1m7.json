@@ -1,0 +1,73 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 1908471652102647412
+  },
+  "m_Name": "mission_tut_e1m7",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [],
+    "getterList": []
+  },
+  "episodeInfo": {
+    "episodeId": "mission_tut_e1m7",
+    "name": "",
+    "subName": "",
+    "icon": "",
+    "titleIcon": "",
+    "type": 5,
+    "sortId": 1000,
+    "shouldShow": 0,
+    "endMode": 0,
+    "endMissionId": ""
+  },
+  "missionDic": {
+    "_keyData": [],
+    "_valueData": []
+  },
+  "questDic": {
+    "_keyData": [
+      "mission_tut_e1m7_q#27e442"
+    ],
+    "_valueData": [
+      {
+        "questId": "mission_tut_e1m7_q#27e442",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 4,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1000
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      }
+    ]
+  },
+  "clientActionMap": {
+    "_keyData": [],
+    "_valueData": []
+  }
+}

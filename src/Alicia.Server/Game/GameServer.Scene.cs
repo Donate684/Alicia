@@ -50,7 +50,7 @@ public sealed partial class GameServer
             HasExtraObject = false
         };
         ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
-        await SendPacketAsync(stream, CmdId.ScObjectEnterView, seq, enterView, ct);
+        await SendEntityEnterAsync(stream, interest, enterView, seq, ct);
         interest.RecordNpcVisibilityDecision(sceneData, npcs.Select(n => n.CommonInfo!.Id), true,
             "scene-load-initial-stream", enter: enterView);
 
@@ -280,6 +280,7 @@ public sealed partial class GameServer
 
     private void PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
     {
+        if (sceneData != null) interest.RefreshPopulation(sceneData, _tables.Population, _tables.Missions, stream: false);
         if (sceneData == null) return;
 
         // If player is past q#13 in prologue, ensure barrier/arena scripts 19 & 10000 stay disabled so exit trigger 189 does not loop teleport
@@ -321,6 +322,7 @@ public sealed partial class GameServer
         }
 
         var initEffects = interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
+        foreach (ulong id in initEffects.ResetEntityIds) interest.ResetSceneEntity(sceneData, id);
         interest.HideEntities(initEffects.HideEntityIds);
         interest.LevelScripts.RecordExecutionTrace(sceneName, initEffects);
         interest.ApplyNpcTransforms(sceneData, initEffects.NpcTransforms);
@@ -362,6 +364,7 @@ public sealed partial class GameServer
             foreach (var (eid, props) in effects.UpdatedInteractiveProperties)
                 interest.UpdateInteractiveProperties(eid, props);
             revealIds.AddRange(effects.ShowEntityIds);
+            foreach (ulong id in effects.ResetEntityIds) interest.ResetSceneEntity(sceneData, id);
             interest.HideEntities(effects.HideEntityIds);
             revealIds.RemoveAll(effects.HideEntityIds.Contains);
         }

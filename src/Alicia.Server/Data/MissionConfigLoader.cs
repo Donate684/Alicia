@@ -96,7 +96,7 @@ public sealed class MissionDefinition
 /// Loads structured episode/mission/quest/condition definitions from missions_catalog.json
 /// and merges fallback mission names/descriptions from TextTable.json.
 /// </summary>
-public sealed class MissionConfigLoader
+public sealed partial class MissionConfigLoader
 {
     private readonly Dictionary<string, MissionDefinition> _missions = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, EpisodeDefinition> _episodes = new(StringComparer.OrdinalIgnoreCase);
@@ -156,6 +156,8 @@ public sealed class MissionConfigLoader
         {
             MergeFallbackTables(tablesDir, log);
         }
+        RebuildQuestOwnership(log);
+        EntryEvidence = MissionEntryEvidence.Load(assetsRoot, log);
     }
 
     public void LoadFromTablesDir(string tablesDir, Action<string, string, string>? log = null)

@@ -13,7 +13,9 @@ public sealed partial class SceneInterestManager
     public string GetEntityVisibilityReason(LvEntityBase entity) =>
         IsEntityDead(entity.LevelLogicId) ? "dead" :
         IsExplicitlyHidden(entity.LevelLogicId) ? "explicitly-hidden" :
-        entity.DefaultHide && !IsEntityRevealed(entity.LevelLogicId) ? "default-hidden-awaiting-show" :
+        IsReconstructedBarrierExcluded(entity) ? ReconstructedBarriers.Reason :
+        entity.DefaultHide && !IsEntityRevealed(entity.LevelLogicId) && !HasPopulationDemand(entity.LevelLogicId) ? "default-hidden-awaiting-show" :
+        HasPopulationDemand(entity.LevelLogicId) ? "reconstructed-active-mission-demand" :
         IsEntityVisible(entity.LevelLogicId) ? "streamed" : "not-streamed";
 
     private void ClearExplicitHide(ulong id)
@@ -43,6 +45,7 @@ public sealed partial class SceneInterestManager
     public bool IsEntityRevealed(ulong id) => _revealedHiddenEntities.Contains(id);
     public bool IsEntityVisible(ulong id) => _visible.ContainsKey(id);
     public bool IsEntityDead(ulong id) => _deadEntities.Contains(id);
+    public void ForgetStreamedEntity(ulong id) => _visible.Remove(id);
 
     public void MarkEntitiesRevealed(IEnumerable<ulong> entityIds)
     {
@@ -58,7 +61,7 @@ public sealed partial class SceneInterestManager
 
     public ScObjectEnterView? RevealEntities(SceneData? scene, IEnumerable<ulong> entityIds)
     {
-        if (scene == null) return null;
+        if (scene == null || !string.Equals(scene.SceneId, CurrentScene, StringComparison.OrdinalIgnoreCase)) return null;
 
         var monsters = new List<SceneMonster>();
         var interactives = new List<SceneInteractive>();
@@ -67,23 +70,25 @@ public sealed partial class SceneInterestManager
         foreach (ulong id in entityIds)
         {
             if (id == 0) continue;
+            var entity = FindSceneEntity(scene, id);
+            if (entity == null) continue;
             ClearExplicitHide(id);
             _revealedHiddenEntities.Add(id);
             if (_deadEntities.Contains(id) || _visible.ContainsKey(id))
                 continue;
 
-            if (scene.EnemiesById.TryGetValue(id, out var enemy))
+            if (entity is LvEnemy enemy)
             {
                 _visible[id] = (enemy.EntityType, enemy.Position);
                 monsters.Add(ToSceneMonster(enemy));
             }
-            else if (scene.InteractivesById.TryGetValue(id, out var inter))
+            else if (entity is LvInteractive inter)
             {
                 MergeDefaultInteractiveProperties(inter);
                 _visible[id] = (inter.EntityType, inter.Position);
                 interactives.Add(ToSceneInteractive(inter));
             }
-            else if (scene.NpcsById.TryGetValue(id, out var npc))
+            else if (entity is LvNpc npc)
             {
                 _visible[id] = (npc.EntityType, GetNpcPosition(npc));
                 npcs.Add(ToSceneNpc(npc));

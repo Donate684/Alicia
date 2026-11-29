@@ -1,5 +1,35 @@
 # Script runtime and restoration tooling: validation and deployment
 
+## Catalog quest ownership / generated setup evidence — 2026-11-29
+
+-201tests pass,6new QuestOwnershipTests:allcatalogformats,3sourceverifiedentries/twomaps,scene/gate/reward/idempotence,nonhashenemy/dialog/progression/reload,aliasesaccepteduniquevsactiveambiguous,staleevidence. Both external smokes/3pinned scenarios pass,Server/Inspect0warnings/errors. Unchangedolderentrytests pass. Original139missions retained/25unknown; generatedevidence deterministic hashchecked,3safeentries; runtimecataloghash guards.
+-Original242inputreport172448/hash27AA0A9B7140AB63B86588E5C3D0BE8298D17F547848EA27A32B3033F6E03640 unchanged. Replaycompatible/0errors,663q0→q1/30026visible/565f5abdincomplete/inventoryunchanged. Localmission-entry-global.scenario desiredstate pinnedoriginalhash. Originalassets/fixturesnotrebased; engineembeddeddatachangesMVID. Audit/indexregenerated. ClientmarkercheckpendinguserHotReload/reconnect. NoCore/App/DLL/live-save/gameplay/GM changes. Fullscope/limits MISSION_ENTRY_OWNERSHIP.md.
+
+## Item-lock installation — 2026-11-29
+
+-195tests pass;5new ItemLockInteractionTests,2positive failedbeforefix. Bothreal sockets spendoneeach/savedstate/repeatidempotence/powerdoor gate retained; arbitrarymapID/authoredcost/clientcostignored/bag+3depots, insufficient/dead/wrongevent guards. Inspect0warnings/errors,bothsmokes/3pinnedscenarios pass; audit/index regenerated.
+-Original235inputreport171007/hash9317CCF7FD0C85CF90A9D752B6F04DD4C38EAC3EAC50D15B9741555E8849C645 retained. Intentional229diff101+28is_lockedfalse; repeatedUnlockonlyonebattery2→1,369stilllocked,next25f7d8incomplete/0handlererrors. Localitem-lock.scenario pinsdesiredpostconditions. Nativeassets/originalcontract/limits ITEM_LOCK_INTERACTIONS.md. NoCore/App/DLL/live-save/gameplay/GMchange; actualuserHotReload/reconnect/Use checkpending.
+
+## Narrative default_empty contract — 2026-11-29,19:06
+
+-190tests pass,9new NarrativeInteractionTests (2positive failedbeforefix): real20030 serializedevent,28false/56UpSeq/persistence/normalquestnext/idempotence, arbitraryID/othermap/unrelatedquest, wrongevent/dead/disabled/repeatable/keyed guards. Inspect0warnings/errors,bothsmokes/3pinnedscenarios passed. Audit/index regenerated.
+-Source recovered2c661526d5; real248inputreport165943/hash0A448A915C49951F399C70F5ED1045BFF197FA5E2DD05478ED840E5BFCE21503 preserved. Replay0errors,369collects20030,next3578f0/destinationincomplete. Localnarrative.scenario asserts desiredpostconditions,notoldstalledbaseline. Commonfinite/free narrativefamilyonly; no rewards/PRTS/fullscheduler claim. Core/App/DLL/save/gameplay/GM untouched; userHotReload/reconnect/Check verification pending. See NARRATIVE_INTERACTIONS.md.
+
+## Authorized orphan network-barrier policy — 2026-11-29
+
+-181tests pass (3new ReconstructedBarrierTests); Server/Inspect/tests builds0warnings/errors. Both external smokes/3pinned scenarios pass. All-map ownership inventory22scene keys/4162placements; only1095/map2+70458/map1 candidates. Original script/typed-list/property owners and unknown external/malformed graphs retained. This is user-approved reconstruction, not original-server behavior proof.
+-Original229input report164451/hash559F9FE5A43262E270548F405FEB91285654ED623856F933992FF0C9C107DD12 retained. Intentional replay difference at2721:22removes1095 beforemovementACK.0handlererrors; desired scenario preserves allotherVisible,currentdd7bec/incompleteba2bf7dc,originalenabledproperty/dead/hiddensets. Local barrier-ownership.scenario.json passes. Script-audit/index regenerated. NoCore/App/clientDLL/save/gameplay/GMchange. Actual user HotReload/reconnect/physicalpassage verification pending. Evidence/policy BARRIER_OWNERSHIP.md, authorization recordedAGENTS.
+
+## User-authorized all-map population reconstruction — 2026-11-29,18:27
+
+-178tests pass, both external smokes/3pinned scenarios and local population.scenario.json pass.5new tests cover Katia/notpersistent,Hide/death,3entitykinds,missionend/independentShow,allscenes/ambiguous/owner exclusions. IntermediatepolicybrokeSothordering; corrected priority passes original unchanged regression. Server/Inspect0warnings/errors; audits/index regenerated.
+-General fallback all loaded scenes,16candidates4maps; no actorIDexceptions. Knownowner/publicdemand/explicitHide/deathwin. Derivedeligibility/diagnosticprovenance,notpermanentsavegrant. Old118inputreport161433 preserved; intentionalreplayaddsKatia21event7/currentdd7bea/incomplete4boxobjective/0errors. Exactoldoutputdoesnotmatchbydesign,desiredstate scenario pinsoriginalhash. Newreport162333/18:23:33retainedbeforeuserHotReload. Actualclientconfirmationpending;exactoriginaltimingstillunknown. Authorization/scope/limits RECONSTRUCTED_POPULATION.md.
+
+## Shared object lifecycle — 2026-11-29,18:02
+
+-173tests pass,13new EntityLifecycleProtocolTests:bothcreateops/3types/stableID/dedup/save,transactionalforeignunknownwrongtypebatchrejection,NPC/enemyhidevsdeath/reset,noquestkill,interactive50livevsabsent,postspawnNPC23/reentry,maptravelJSONreload/isolation,reset→hide/unresolvedtarget. Both external smokes and3pinned scenarios pass. Fullsolution/Inspect0warnings/errors. Native/schema evidence SHARED_ENTITY_LIFECYCLE.md; allpriorfixturespreserved.
+-Sharedcreate/reset/state/materialization fixes; noKatia-specificspawnpolicy. NewCore111/50payloads verified,GUIuserclosedbeforeApp/Corebuild. NativeHide→93 meansNPC/enemyreversible;interactive93ambiguity explicitlyopen,destruction/objectivepathkept. Generalentityjournalbounded256. Currentclientverificationpendinguserreopen/reconnect;lastZIP152059stilllatest. Noassistantgameplay/HotReload/directsave/DLLreplacement/commit. HEAD349f44epriorworkpreserved.
+
 ## NPC script-to-wire audit — 2026-11-29,17:37
 
 -160tests, both external smokes and3pinned scenarios pass; Server/Inspect0warnings/errors.3new audit tests verify branch conditions/client boundary, unknown list, graph visits≠wire, malformed frame diagnostics, originalKatia and bounded journal/dead/dedup. Existing lifecycle test checks per-ID origin. Audit all154NPC +map2withfresh84-input report generated; source/engine fingerprints retained.

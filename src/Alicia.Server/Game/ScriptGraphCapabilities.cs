@@ -16,7 +16,7 @@ public static class ScriptGraphCapabilities
         "IfElseAction", "SwitchInt", "ShowEntity", "ShowEntityList", "HideEntity", "HideEntityList", "DestroyEntity",
         "SetBool", "BlackboardSetBool", "SetInt", "BlackboardSetInt", "SetIntIncrease",
         "BlackboardSetIntIncrease", "BlackboardSetIntInc", "SetTargetPropertyBool",
-        "RaiseScriptEvent", "TriggerServerEvent", "SetNpcTransform"
+        "RaiseScriptEvent", "TriggerServerEvent", "SetNpcTransform", "ResetEntity", "ResetEntityList"
     };
     public static readonly IReadOnlySet<string> Boundaries = new HashSet<string>(StringComparer.Ordinal)
     {

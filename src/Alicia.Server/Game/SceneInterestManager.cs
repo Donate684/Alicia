@@ -59,6 +59,8 @@ public sealed partial class SceneInterestManager
         EnsureCharProfilesAndTeams(tables);
         _deadEntities.Clear();
         _hiddenEntitiesByScene.Clear();
+        _revealedHiddenEntities.Clear();
+        _inactiveSceneEntities.Clear();
         _interactiveProps.Clear();
         _savedInteractivePropsByScene.Clear();
         AcceptedGuideGroups.Clear();
@@ -75,14 +77,13 @@ public sealed partial class SceneInterestManager
         IEnumerable<string>? teamOverride = null)
     {
         SyncCurrentInteractivePropsToSaved();
+        SwitchEntityScene(sceneName);
         CurrentScene = sceneName;
         CurrentSceneId = sceneId != 0 ? sceneId : CurrentSceneId;
         Position = position;
         Rotation = rotation;
         PendingTeleportOnSceneLoad = true;
         _visible.Clear();
-        _deadEntities.Clear();
-        _revealedHiddenEntities.Clear();
         _interactiveProps.Clear();
         RestoreInteractivePropsForScene(sceneName);
         _hasSwept = false;
@@ -132,6 +133,8 @@ public sealed partial class SceneInterestManager
         OwnedChars.Clear();
         OwnedChars.AddRange(["chr_0013_aglina", "chr_0004_pelica", "chr_0005_chen", "chr_0006_wolfgd"]);
         _hiddenEntitiesByScene.Clear();
+        _inactiveSceneEntities.Clear();
+        _revealedHiddenEntities.Clear();
         TeamChars.Clear();
         TeamChars.AddRange(OwnedChars);
         Teams.Clear();
@@ -161,6 +164,7 @@ public sealed partial class SceneInterestManager
     public (List<SceneMonster> Monsters, List<SceneInteractive> Interactives, List<SceneNpc> Npcs) InitializeScene(
         SceneData? scene, string sceneName, ulong sceneId, Vector spawnPos, Vector spawnRot, bool resetDead = true)
     {
+        SwitchEntityScene(sceneName);
         CurrentScene = sceneName;
         CurrentSceneId = sceneId;
         Position = spawnPos;
@@ -185,9 +189,7 @@ public sealed partial class SceneInterestManager
 
         foreach (var enemy in scene.Enemies)
         {
-            if (_deadEntities.Contains(enemy.LevelLogicId))
-                continue;
-            if (IsExplicitlyHidden(enemy.LevelLogicId) || (enemy.DefaultHide && !_revealedHiddenEntities.Contains(enemy.LevelLogicId)))
+            if (!IsEligibleForStreaming(enemy))
                 continue;
 
             if (DistanceSq(enemy.Position, spawnPos) > EnterRadiusSq)
@@ -201,9 +203,7 @@ public sealed partial class SceneInterestManager
         {
             MergeDefaultInteractiveProperties(item);
 
-            if (_deadEntities.Contains(item.LevelLogicId))
-                continue;
-            if (IsExplicitlyHidden(item.LevelLogicId) || (item.DefaultHide && !_revealedHiddenEntities.Contains(item.LevelLogicId)))
+            if (!IsEligibleForStreaming(item))
                 continue;
             if (IsQuestLockBarrierCleared(item))
                 continue;
@@ -217,9 +217,7 @@ public sealed partial class SceneInterestManager
 
         foreach (var npc in scene.Npcs)
         {
-            if (_deadEntities.Contains(npc.LevelLogicId))
-                continue;
-            if (IsExplicitlyHidden(npc.LevelLogicId) || (npc.DefaultHide && !_revealedHiddenEntities.Contains(npc.LevelLogicId)))
+            if (!IsEligibleForStreaming(npc))
                 continue;
 
             if (DistanceSq(GetNpcPosition(npc), spawnPos) > EnterRadiusSq)

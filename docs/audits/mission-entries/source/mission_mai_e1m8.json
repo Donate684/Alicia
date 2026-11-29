@@ -1,0 +1,637 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 1908471652102647412
+  },
+  "m_Name": "mission_mai_e1m8",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [
+      {
+        "rid": 1000
+      },
+      {
+        "rid": 1001
+      },
+      {
+        "rid": 1002
+      },
+      {
+        "rid": 1003
+      },
+      {
+        "rid": 1004
+      },
+      {
+        "rid": 1005
+      },
+      {
+        "rid": 1006
+      },
+      {
+        "rid": 1007
+      },
+      {
+        "rid": 1008
+      },
+      {
+        "rid": 1009
+      },
+      {
+        "rid": 1010
+      },
+      {
+        "rid": 1011
+      }
+    ],
+    "getterList": []
+  },
+  "episodeInfo": {
+    "episodeId": "mission_mai_e1m8",
+    "name": "",
+    "subName": "",
+    "icon": "",
+    "titleIcon": "",
+    "type": 5,
+    "sortId": 1000,
+    "shouldShow": 0,
+    "endMode": 0,
+    "endMissionId": ""
+  },
+  "missionDic": {
+    "_keyData": [],
+    "_valueData": []
+  },
+  "questDic": {
+    "_keyData": [
+      "mission_mai_e1m8_q#f88e35",
+      "mission_mai_e1m8_q#5a8fff",
+      "mission_mai_e1m8_q#495402",
+      "mission_mai_e1m8_q#82c1e4",
+      "mission_mai_e1m8_q#5ffb18",
+      "mission_mai_e1m8_q#aedf40",
+      "mission_mai_e1m8_q#5beb88",
+      "mission_mai_e1m8_q#da1350",
+      "mission_mai_e1m8_q#5.5",
+      "mission_mai_e1m8_q#a38049",
+      "mission_mai_e1m8_q#4512c0",
+      "mission_mai_e1m8_q#eac4a4",
+      "mission_mai_e1m8_q#11",
+      "mission_mai_e1m8_q#9058d4",
+      "mission_mai_e1m8_q#b56dc3",
+      "mission_mai_e1m8_q#044129",
+      "mission_mai_e1m8_q#95bcca",
+      "mission_mai_e1m8_q#4_item",
+      "mission_mai_e1m8_q#2"
+    ],
+    "_valueData": [
+      {
+        "questId": "mission_mai_e1m8_q#f88e35",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 0,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#5a8fff",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1012
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#495402",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1013
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#82c1e4",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1014
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#5ffb18",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 1,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1015
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#aedf40",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1016
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#5beb88",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 3,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 2,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1017
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#da1350",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 1,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 0,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#5.5",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 4,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 1,
+        "enterMissionAreaId": "mai_e1m8_q_5.5",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "map01_lv002",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1018
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#a38049",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1019
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#4512c0",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 3,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 1,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1020
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#eac4a4",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 4,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 1,
+        "enterMissionAreaId": "ma_e1m8_talk04",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "map01_lv002",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 1,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1021
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#11",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 4,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1022
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#9058d4",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 4,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 1,
+        "enterMissionAreaId": "ma_e1m8_end",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "map01_lv002",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1023
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#b56dc3",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 0,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1024
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#044129",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 1,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 1,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1025
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#95bcca",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 3,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 1,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 0,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#4_item",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 3,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 0,
+        "enterMissionAreaId": "",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "",
+        "isHidden": 1,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 1,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [
+          {
+            "rid": 1026
+          }
+        ],
+        "failedCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "questId": "mission_mai_e1m8_q#2",
+        "autoSucceed": 1,
+        "autoRestartWhenFailed": 1,
+        "questStartTriggerReason": 3,
+        "isQuestOnStartRequireLevelId": 0,
+        "levelId": "",
+        "isQuestOnStartRequireMissionArea": 1,
+        "enterMissionAreaId": "ma_e1m8_2ndfloor",
+        "outerMissionAreaId": "",
+        "missionAreaLevelId": "map01_lv002",
+        "isHidden": 1,
+        "nextHiddenQuestNum": 0,
+        "objectiveConditionNum": 0,
+        "rewardId": "",
+        "showFailActionPort": 0,
+        "descriptionOverride": "",
+        "objectiveList": [],
+        "failedCondition": {
+          "rid": -2
+        }
+      }
+    ]
+  },
+  "clientActionMap": {
+    "_keyData": [
+      {
+        "questId": "mission_mai_e1m8_q#495402",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#82c1e4",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#5ffb18",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#5beb88",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#da1350",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#5.5",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#4512c0",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#eac4a4",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#9058d4",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#95bcca",
+        "actionEnum": 0
+      },
+      {
+        "questId": "mission_mai_e1m8_q#2",
+        "actionEnum": 0
+      }
+    ],
+    "_valueData": [
+      53,
+      51,
+      46,
+      10,
+      12,
+      44,
+      16,
+      32,
+      30,
+      35,
+      48
+    ]
+  }
+}

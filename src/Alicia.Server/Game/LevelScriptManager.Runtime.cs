@@ -187,6 +187,7 @@ public sealed partial class LevelScriptManager
 
     private static void MergeOutput(ScriptExecutionOutput dst, ScriptExecutionOutput src)
     {
+        dst.ResetEntityIds.UnionWith(src.ResetEntityIds);
         foreach (var (id, transform) in src.NpcTransforms) dst.NpcTransforms[id] = transform;
         foreach (ulong id in src.ShowEntityIds) dst.ShowEntity(id, src.VisibilityOrigins.GetValueOrDefault(id));
         foreach (ulong id in src.HideEntityIds) dst.HideEntity(id, src.VisibilityOrigins.GetValueOrDefault(id));

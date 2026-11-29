@@ -93,7 +93,7 @@ public sealed partial class GameServer
                 if (enterView != null)
                 {
                     ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
-                    await SendPacketAsync(stream, CmdId.ScObjectEnterView, seq, enterView, ct);
+                    await SendEntityEnterAsync(stream, interest, enterView, seq, ct);
                     int mCount = enterView.Detail?.MonsterList.Count ?? 0;
                     int iCount = enterView.Detail?.InteractiveList.Count ?? 0;
                     int nCount = enterView.Detail?.NpcList.Count ?? 0;

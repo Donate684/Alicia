@@ -32,6 +32,8 @@ internal static class NpcVisibilityQuery
             foreach (string finding in npc.Findings) md.AppendLine("- " + finding);
             if (npc.PublicDialogs.Count > 0) md.AppendLine("- Non-script public participant demand: " + string.Join(", ", npc.PublicDialogs));
             if (npc.DialogHideActors.Count > 0) md.AppendLine("- Client dialog hideActors: " + string.Join(", ", npc.DialogHideActors));
+            foreach (string candidate in npc.ReconstructedMissionCandidates)
+                md.AppendLine("- User-authorized reconstruction candidate (only while its mission is active): " + candidate);
             foreach (var action in npc.ScriptActions)
             {
                 md.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"- {action.Source}, script {action.ScriptId}, action {action.NodeId} {action.Action} ({action.TargetResolution}).");

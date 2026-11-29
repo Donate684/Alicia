@@ -3,28 +3,28 @@
   "Scope": "Raw level_data exports; static handler coverage, not gameplay completeness.",
   "SourceFiles": 91,
   "RuntimeSourceSha256": {
-    "GameServer.Debug.cs": "FD8EDBDFE4954F7919F54776C4571A7202F00AB4B8D6F7FC2AE17E1B9B83E539",
+    "GameServer.Debug.cs": "152B178A9C1F25309EA65C3C66F1B8A8FA5457E60D06A4526CA82DD2E7AB060E",
     "GameServer.DialogAndGuide.cs": "36CE949F1F43DA6F312FA2209BFAB1E641633AFA79A59C0F002AC7C0DABB48C3",
-    "GameServer.Missions.cs": "F1601713CF441B4B39DAFB840C9D37AC9C2466A2164DA5055AD242D4DD7E5E0C",
-    "GameServer.Scene.cs": "FFE8755E261F010822891D4F606DB23708C7E57C2BCA2646591548B10EC6EBE2",
-    "GameServer.Story.cs": "A0D274E29F78C284F437203820BCFA424F37E04FE30CF9A8E161A082DD25D677",
-    "LevelScriptGraphExecutor.Actions.cs": "7D912404D3B173344F6911E181F650C85AF6CF890C6731CDAB73DA3CAD803988",
+    "GameServer.Missions.cs": "E16F07ACF2D6DC4FD83946AD9C64744F0CED15C2F39BBD25FB3E5143BA64339F",
+    "GameServer.Scene.cs": "A402BD5A01DBCF8867B42FBA996092CF1219ABBC76B6397BEEA4D730AEA26CA0",
+    "GameServer.Story.cs": "3E9BF26D3D620AF0231167E109B6FDA0AEF1E70E75AA9AEB1376904FADE27A79",
+    "LevelScriptGraphExecutor.Actions.cs": "A6992B1038BE4C8F876CB7301549D0C56842A548F8621D2D9C97C1505905E3DA",
     "LevelScriptGraphExecutor.Getters.cs": "243C43EE845973EF5BC31F337D0744AA8669D065C131B79B0EE2B616D7FE03D1",
     "LevelScriptGraphExecutor.Headers.cs": "80F9F07076F108F8708EB39F0CFC46D869BAF4EB6A04A9429B119814E346AF00",
     "LevelScriptGraphExecutor.Transforms.cs": "466AC4A5D0E84D2663055A912AC4E47A17DA851FE4EE756762ADD04AD9AF3821",
-    "LevelScriptGraphExecutor.Visibility.cs": "10BF3852FA83B5934D894A577D46D8112E8BEDBF1394CFB6F1FA9F8B6B055986",
-    "LevelScriptGraphExecutor.cs": "3B24354AA37504050905DDDB38A4AB8462F4DF31C870A9E0A5B82E9966111795",
+    "LevelScriptGraphExecutor.Visibility.cs": "525BC1382CE006433B17787D6C6974A7AB4AA8CC2E723A7293A3B234E9068AED",
+    "LevelScriptGraphExecutor.cs": "FA11C518A0394289EB4E4F4A2F77260BB18964D7EC0612149EB7CA0BECA98715",
     "LevelScriptManager.Checkpoint.cs": "F1B58ED14F11D28DC270DB498E2BF3EBE12F3D4034A6E12AE46823BD49B94CB8",
     "LevelScriptManager.Diagnostics.cs": "298E8A079ED4DF258676455384FA202778226C8C309AF82DE34384A21E1F1E71",
     "LevelScriptManager.NpcPlacement.cs": "25DD6E195A7C3D99008E0B4249135AE606EE5E0DE04BD85C221EC3BC74A5284C",
-    "LevelScriptManager.Runtime.cs": "0CEA6097E7E6A9F874E13E3BFFC807F4FA64EA2BC3E396C4E26F39D03570B7AE",
+    "LevelScriptManager.Runtime.cs": "7ABAE67C805733E7E322E3ED7E466AB6F21B9A2FF35FD483BE96AAF8B554CB84",
     "LevelScriptManager.Spatial.cs": "46F3E17514B3C1BCD759D081B8A0E9098C6758FCCAD918CD6D8B9D4EB0F37966",
     "LevelScriptManager.StateEvents.cs": "6C5AEC52AE8752E5F4480C61CD625C8A78EECFA96A16CEB257067891CF121559",
     "LevelScriptManager.Triggers.cs": "3C001EAE5DF400EEEF02E0E6B061B4B31E1C6397FD4C2F6881B07F0AA0629F9F",
     "LevelScriptManager.cs": "9C73FB3A8334C9685469222EF9952D43B5732C884029CA768C0EC5E9839C3795",
-    "MissionManager.cs": "8EBAA1E0AF437DD5A24FCB4A3A364212B549C423839788EC6F5C605E54427EAE",
-    "SceneInterestManager.cs": "844DDDCE5EE9D8FD67D00A9A2DF730B92812D7C28459AB30194BB58DECFEA23C",
-    "ScriptGraphCapabilities.cs": "241F35D124A70D5E706BA2ADC3D7A3318FAA16F3329D0C3A7FB1EC9596A3B92A",
+    "MissionManager.cs": "486AA02A5365494A7763A47DCBA32B716EBEA5B10A068E9B3CD24EF137ABAEB2",
+    "SceneInterestManager.cs": "98C254C9899EC315BC611635DD26D69709DAFF0A73462C20A36FAC2B7A570119",
+    "ScriptGraphCapabilities.cs": "2EF6D0D2A4827CBBED1A735C30C7CBBC0287B2720A61A16E3A45767FA790B302",
     "ScriptStateContext.cs": "BBF3BA43BE11F60B6409DBF5D7FB2B79791DDBB19002EDCFA4C4032E60DAC29E"
   },
   "Graphs": [
@@ -37801,7 +37801,7 @@
           "Kind": "action",
           "Id": 12,
           "Type": "ResetEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[9]"
         },
         {
@@ -38587,7 +38587,7 @@
           "Kind": "action",
           "Id": 3,
           "Type": "ResetEntity",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[2]"
         },
         {
@@ -39014,7 +39014,7 @@
           "Kind": "action",
           "Id": 13,
           "Type": "ResetEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[3]"
         },
         {
@@ -49249,7 +49249,7 @@
           "Kind": "action",
           "Id": 1,
           "Type": "ResetEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[0]"
         }
       ],
@@ -49287,7 +49287,7 @@
           "Kind": "action",
           "Id": 3,
           "Type": "ResetEntityList",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[1]"
         }
       ],
@@ -49395,7 +49395,7 @@
           "Kind": "action",
           "Id": 2,
           "Type": "ResetEntity",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[1]"
         },
         {
@@ -49465,7 +49465,7 @@
           "Kind": "action",
           "Id": 23,
           "Type": "ResetEntity",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[11]"
         },
         {
@@ -62076,7 +62076,7 @@
           "Kind": "action",
           "Id": 22,
           "Type": "ResetEntity",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[19]"
         },
         {
@@ -62090,7 +62090,7 @@
           "Kind": "action",
           "Id": 20,
           "Type": "ResetEntity",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[21]"
         },
         {
@@ -62720,7 +62720,7 @@
           "Kind": "action",
           "Id": 160,
           "Type": "ResetEntity",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented",
           "Path": "dataMap.actionList[111]"
         },
         {

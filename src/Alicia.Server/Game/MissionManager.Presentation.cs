@@ -17,7 +17,7 @@ public sealed partial class MissionManager
             var definition = FindQuestDef(quest.QuestId, catalog);
             if (definition is not { AutoSucceed: true, Hidden: false, Objectives.Count: 0 } ||
                 !string.IsNullOrEmpty(definition.CompletionDialogId)) continue;
-            bool entry = MissionPresentationStages.IsVerifiedEmptyEntry(quest.QuestId, sceneName) &&
+            bool entry = catalog.EntryEvidence.IsVerified(quest.QuestId, sceneName, catalog) &&
                 definition.TriggerReason == 4 && definition.NextHiddenQuestNum == 0 &&
                 string.IsNullOrEmpty(definition.LevelId) && string.IsNullOrEmpty(definition.EnterMissionAreaId) &&
                 string.IsNullOrEmpty(definition.RewardId) && catalog.All.Any(m =>

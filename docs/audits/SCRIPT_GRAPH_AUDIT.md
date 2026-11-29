@@ -6,7 +6,7 @@ This report is intended for an AI engineer planning batch repairs. It inventorie
 
 Run from Alicia: dotnet run --project tools/Alicia.Inspect -c Debug -- script-audit docs/audits
 The companion JSON contains every source/scene/script, graph SHA256, runtime source SHA256 fingerprints, node kind/type/ID/path/support and structural issue. Negative action targets are normal terminators. Unresolved getter references need inspection of paramSource; they are findings, not automatically corrupt data.
-Companion JSON SHA256: A08F1B5562883FF428924A5F9E8976072D9D908258287FE147978203FA3BBD6C
+Companion JSON SHA256: 40CA0C5A8C97A7A54386246255602CD9723F19EB50A60F606580AB99F9F50171
 
 ## Inventory
 
@@ -18,10 +18,10 @@ Companion JSON SHA256: A08F1B5562883FF428924A5F9E8976072D9D908258287FE147978203F
 |---|---|---:|---:|
 | action | approximate-timing | 644 | 1 |
 | action | client-boundary | 62 | 5 |
-| action | implemented | 2517 | 19 |
+| action | implemented | 2527 | 21 |
 | action | implemented-constant-parameters | 4 | 1 |
 | action | implemented-local-constant-or-blackboard-list-no-callback | 181 | 2 |
-| action | unsupported-legacy-pass-through | 2224 | 103 |
+| action | unsupported-legacy-pass-through | 2214 | 101 |
 | condition | implemented-in-GetConditionResult | 1 | 1 |
 | condition | unsupported-blocks-evaluation | 7 | 3 |
 | getter | implemented-partial-parameters | 1309 | 23 |
@@ -160,7 +160,6 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | getter | GetEntityEulerAngles | unsupported-blocks-evaluation | 6 | 2 | map01_dg003/8/57; map01_dg013/1/12; map01_dg013/1/21 |
 | header | OnIntHpZero | not-dispatched-by-server-interpreter | 6 | 1 | map01_lv006/20013/0; map01_lv006/20013/2; map01_lv006/20013/5 |
 | header | OnSquadInFightChanged | not-dispatched-by-server-interpreter | 6 | 6 | map01_dg009/90000/8; map01_lv001/70004/0; map01_lv001/70006/11 |
-| action | ResetEntity | unsupported-legacy-pass-through | 6 | 3 | map01_lv001/70006/3; map01_lv005/40007/2; map01_lv005/40007/23 |
 | action | SetAnimatorTrigger | unsupported-legacy-pass-through | 6 | 3 | map01_lv006/30001/143; map01_lv006/30001/176; map01_lv006/30002/73 |
 | action | SetEnablePlayerMoveCamera | unsupported-legacy-pass-through | 6 | 3 | map01_dg001/1/15; map01_dg001/1/25; map01_dg003/20006/12 |
 | action | SetEntityInCinematic | unsupported-legacy-pass-through | 6 | 1 | map01_dg001/1/19; map01_dg001/1/20; map01_dg001/1/38 |
@@ -182,7 +181,6 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | header | OnBBVariableChanged | not-dispatched-by-server-interpreter | 4 | 4 | map01_dg007/1/23; map01_lv006/30001/90; map01_lv006/30002/31 |
 | header | OnDialogExit | not-dispatched-by-server-interpreter | 4 | 3 | map01_dg001/1/12; map01_lv005/100022/28; map01_lv005/100022/52 |
 | header | OnSavepointReach | not-dispatched-by-server-interpreter | 4 | 1 | map01_lv001/70004/21; map01_lv001/70004/24; map01_lv001/70004/29 |
-| action | ResetEntityList | unsupported-legacy-pass-through | 4 | 4 | map01_lv001/70004/12; map01_lv001/70008/13; map01_lv005/40005/1 |
 | action | SetSquadMemberPosRot | unsupported-legacy-pass-through | 4 | 1 | map01_dg001/1/6; map01_dg001/1/7; map01_dg001/1/52 |
 | action | SpawnTempEntity | unsupported-legacy-pass-through | 4 | 1 | map01_lv002/1/3; map01_lv002/1/4; map01_lv002/1/5 |
 | getter | StringGetterFloatToString | unsupported-blocks-evaluation | 4 | 4 | map01_dg004/4/8; map01_dg009/1/12; map01_dg012/1/92 |
@@ -256,8 +254,8 @@ Repeated getter/action IDs are ambiguous because runtime IndexById retains the l
 | map01_dg011 | 10 | 921 | 113 | 21 | 0 |
 | map01_dg012 | 1 | 122 | 20 | 26 | 3 |
 | map01_dg013 | 1 | 133 | 34 | 21 | 4 |
-| map01_lv001 | 51 | 850 | 234 | 34 | 86 |
+| map01_lv001 | 51 | 850 | 231 | 34 | 86 |
 | map01_lv002 | 27 | 336 | 76 | 18 | 27 |
 | map01_lv003 | 11 | 243 | 58 | 6 | 16 |
-| map01_lv005 | 49 | 905 | 161 | 52 | 92 |
-| map01_lv006 | 27 | 1345 | 412 | 138 | 87 |
+| map01_lv005 | 49 | 905 | 157 | 52 | 92 |
+| map01_lv006 | 27 | 1345 | 409 | 138 | 87 |

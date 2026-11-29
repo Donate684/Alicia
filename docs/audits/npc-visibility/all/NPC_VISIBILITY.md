@@ -211,6 +211,8 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m3q11, dlg_e1m3q11_2, dlg_e1m3q12
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m3;dialog=dlg_e1m3q11_2;replacement=npc_0001_andrew_g01_i002
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m3;dialog=dlg_e1m3q12;replacement=npc_0001_andrew_g01_i002
 
 ## map01_lv001/10030: npc_0001_qinjc_g01_i001
 
@@ -335,6 +337,7 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m2q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m2;dialog=dlg_e1m2q1;replacement=npc_2004_Male01_g01_i002
 
 ## map01_lv001/50013: npc_0035_bigbro_g01_i001
 
@@ -357,6 +360,7 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m4q1, dlg_testturn, dlg_testwalk, dlg_testwalkchen
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m4;dialog=dlg_e1m4q1;replacement=npc_1001_andrew_g01_i001
 
 ## map01_lv001/50037: npc_0014_wolfgd_g01_i001
 
@@ -435,6 +439,7 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m2q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m2;dialog=dlg_e1m2q1;replacement=npc_3011_female01_g01_i001
 
 ## map01_lv001/80057: npc_2039_male01_g01_i001
 
@@ -506,6 +511,7 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m10q2, dlg_side2m10q2
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_sid_e2m10;dialog=dlg_side2m10q2;replacement=npc_3006_Edmin_worker_rep_g01_i001
 
 ## map01_lv001/80082: npc_2026_Ursus_worker_rep_g01_i001
 
@@ -526,12 +532,15 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_0016_earthshatter_g01_i001
 
 ## map01_lv002/10006: npc_0029_zoids_g01_i001
 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q1, dlg_e1m5q3
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_0029_zoids_g01_i001
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q3;replacement=npc_0029_zoids_g01_i001
 
 ## map01_lv002/10008: npc_0033_aji_g01_i001
 
@@ -543,12 +552,15 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q8
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q8;replacement=npc_0030_refugee_male_g01_i002
 
 ## map01_lv002/10034: npc_0029_zoids_g01_i004
 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q1, dlg_e1m5q3
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_0029_zoids_g01_i004
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q3;replacement=npc_0029_zoids_g01_i004
 
 ## map01_lv002/10035: npc_0029_zoids_g01_i002
 
@@ -561,6 +573,7 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_2009lb1_g01_i001
 
 ## map01_lv002/10046: npc_0041_refugee_g01_i001
 
@@ -590,6 +603,7 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m6q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m6;dialog=dlg_e1m6q1;replacement=npc_0034_katia_g01_i001
 
 ## map01_lv002/30034: npc_0002_lbmelee_g01_i001
 
@@ -618,6 +632,7 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m8q2_talk2pilot
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m8;dialog=dlg_e1m8q2_talk2pilot;replacement=npc_2013_hawthrone_g01_i001
 
 ## map01_lv002/40014: npc_9006_shawna_g01_i002
 
@@ -689,12 +704,14 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e2m1q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e2m1;dialog=dlg_e2m1q1;replacement=npc_0043_scout_g01_i001
 
 ## map01_lv003/10022: npc_0008_kholec_g01_i001
 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e2m1q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e2m1;dialog=dlg_e2m1q1;replacement=npc_0008_kholec_g01_i001
 
 ## map01_lv003/10044: npc_0043_scout_g01_i011
 
@@ -733,6 +750,7 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e2m2q2
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e2m2;dialog=dlg_e2m2q2;replacement=npc_0010_e2m2_ACollins_01
 
 ## map01_lv005/100056: npc_0029_e2m2_StrangeBox_01
 
@@ -820,6 +838,7 @@ Scope: all; NPCs: 154; unresolved dynamic actions: 7.
 
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e2m3q7_1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e2m3;dialog=dlg_e2m3q7_1;replacement=npc_0005_arknight_g01_i001
 
 ## map01_lv005/110039: npc_0005_arknight_g01_i002
 

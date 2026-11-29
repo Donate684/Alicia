@@ -233,6 +233,10 @@ public sealed partial class GameServer
                 await HandleDestroyEntityAsync(stream, bodyBuf, interest, ct);
                 break;
 
+            case CmdId.CsSceneResetEntity:
+                await HandleResetEntityAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
             case CmdId.CsSceneRest:
                 await HandleRestAsync(stream, head, interest, ct);
                 break;

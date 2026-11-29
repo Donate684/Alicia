@@ -6,6 +6,8 @@ namespace Alicia.Server.Data;
 public sealed class WorldSaveState
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, SavedSceneEntityState>? InactiveSceneEntityStates { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, HashSet<ulong>>? HiddenEntitiesByScene { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, Dictionary<ulong, NpcTransform>>? NpcTransformsByScene { get; set; }
@@ -55,6 +57,12 @@ public sealed class WorldSaveState
         DeadEntities = [],
         RevealedEntities = []
     };
+}
+
+public sealed class SavedSceneEntityState
+{
+    public HashSet<ulong> Dead { get; set; } = [];
+    public HashSet<ulong> Revealed { get; set; } = [];
 }
 
 public sealed class SavedTeam

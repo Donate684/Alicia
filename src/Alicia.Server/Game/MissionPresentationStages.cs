@@ -17,10 +17,4 @@ internal static class MissionPresentationStages
         questId == "mission_mai_e1m5_q#11-1" &&
         string.Equals(sceneName, "map01_lv002", StringComparison.OrdinalIgnoreCase);
 
-    // Original a806459b52.ab: first visible quest680ddd, no entry in
-    // clientActionMap (any port), no objectives/requirements/reward. The next
-    // stage5b7f97 owns the real e1m6_1 area and dlg_e1m6q1 gate.
-    public static bool IsVerifiedEmptyEntry(string questId, string sceneName) =>
-        questId == "mission_mai_e1m6_q#680ddd" &&
-        string.Equals(sceneName, "map01_lv002", StringComparison.OrdinalIgnoreCase);
 }

@@ -35,6 +35,7 @@ public sealed partial class SceneInterestManager
         MailSaveState? mail = null)
     {
         Uid = uid;
+        _populationDemands.Clear();
         CurrentScene = string.IsNullOrWhiteSpace(world.SceneName) ? "map01_dg003" : world.SceneName;
         ulong resolvedId = tables.GetSceneId(CurrentScene);
         CurrentSceneId = resolvedId != 0 ? resolvedId : (CurrentScene == "map01_dg003" ? 11UL : 21UL);
@@ -75,6 +76,11 @@ public sealed partial class SceneInterestManager
         Teams.AddRange(world.Teams);
 
         _deadEntities.Clear();
+        _inactiveSceneEntities.Clear();
+        if (world.InactiveSceneEntityStates != null)
+            foreach (var (scene, state) in world.InactiveSceneEntityStates)
+                if (!string.Equals(scene, CurrentScene, StringComparison.OrdinalIgnoreCase))
+                    _inactiveSceneEntities[scene] = new() { Dead = [.. state.Dead], Revealed = [.. state.Revealed] };
         foreach (ulong deadId in world.DeadEntities)
             _deadEntities.Add(deadId);
 
@@ -127,6 +133,9 @@ public sealed partial class SceneInterestManager
         CharProfiles = new Dictionary<string, SavedCharProfile>(CharProfiles, StringComparer.OrdinalIgnoreCase),
         InteractivePropertiesByScene = ExportInteractivePropertiesByScene(),
         NpcTransformsByScene = ExportNpcTransforms(),
+        InactiveSceneEntityStates = _inactiveSceneEntities.Count == 0 ? null :
+            _inactiveSceneEntities.ToDictionary(p => p.Key, p => new SavedSceneEntityState
+                { Dead = [.. p.Value.Dead], Revealed = [.. p.Value.Revealed] }, StringComparer.OrdinalIgnoreCase),
         HiddenEntitiesByScene = _hiddenEntitiesByScene.Count == 0 ? null :
             _hiddenEntitiesByScene.ToDictionary(p => p.Key, p => new HashSet<ulong>(p.Value), StringComparer.OrdinalIgnoreCase)
     };

@@ -1,0 +1,1992 @@
+{
+  "Version": 1,
+  "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
+  "Entries": [
+    {
+      "MissionId": "mission_mai_e1m6",
+      "QuestId": "mission_mai_e1m6_q#680ddd",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_mai_e1m6_q#5b7f97",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "849093472f7e0eba0305f36f54911bd6359dd5948a604c86230cc98bd4e7d80a",
+      "SourceTailSha256": "5736ae8990db089e798868e00b3f2ec57f82d4efffe3fa6beb0e15bee128bc40",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e1m7",
+      "QuestId": "mission_mai_e1m7_q0",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_mai_e1m7_q1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "d60b64d9473570a0a1672034653515daebda3118bac4979665c9d29354bc5807",
+      "SourceTailSha256": "70f6c6c7f1cd5ecb1fc85606b08a8801a8bea96585d1f6ecf265670a06c3c235",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e2m3",
+      "QuestId": "mission_mai_e2m3_q0",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_mai_e2m3_q1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "992a875531131da642b9eb514a4994ba8af5455827b9565181203b561668761c",
+      "SourceTailSha256": "84d7e11090eff6bbe95b70e2adda6220962f6578a4be79756bf0c0b77cfd5f35",
+      "Reasons": []
+    }
+  ],
+  "Findings": [
+    {
+      "MissionId": "mai_e2m2",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_005_gameplay_farm",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_005_gameplay_rabit",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_005_gameplay_repair",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_005_gameplay_scan",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_005_gameplay_scanGuide",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m1",
+      "QuestId": "mission_blc_e1m1_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_blc_e1m1_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "51571efc038fbc69fdd71cc283723d52106b54e6828eb446e4a5b60fcbc054c9",
+      "SourceTailSha256": "a186ee463ff75a9240f0b6bfa8fbe2677655b9823a464c634a41a0c03555e2a1",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m10",
+      "QuestId": "mission_blc_e1m10_q#1",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_blc_e1m10_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "68870f36dd01de2197c26d9495e497febe4f1ca3c47ef85ed7a9b0f3769f6723",
+      "SourceTailSha256": "20cb7dbd902ff8a9448b644f619a19171e55ca93e3aadb5e672ba73a0547dba5",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m100",
+      "QuestId": "mission_blc_e1m100_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_blc_e1m100_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "684c90cbd196ecdafff47b282f68d0bfb12f9fa7fc6735dfe0b75759a498c9a4",
+      "SourceTailSha256": "465119d51947cf8ee5e41f371473121c016b06c1baf5c97a31904740a569ae44",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m11",
+      "QuestId": "mission_blc_e1m11_q#2",
+      "SceneId": "map01_lv003",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "1b5a319ba39ecb9f9b30490f8b19d4389551eb55e54354436ae4f4ea47b78b5a",
+      "SourceTailSha256": "3b69cbe9c16f954c5e012dec37677e485c543e74c05966b666c01ab90e2b14ad",
+      "Reasons": [
+        "not-auto-empty",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m12",
+      "QuestId": "mission_blc_e1m12_q#2",
+      "SceneId": "map01_lv003",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "1744fa0e8bc77d90525c0abcacbb393ea271cba9d44ef4e7dc6eece331c64ea9",
+      "SourceTailSha256": "8ca55aa379d6ec341466476d294234f500be68bb528706291ca67b65cd34afae",
+      "Reasons": [
+        "not-auto-empty",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m13",
+      "QuestId": "mission_blc_e1m13_q#2",
+      "SceneId": "map01_lv003",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "bd4e44f8a743a353f3808f9deff121899fa3741a054b6e95bc4a64af4444a703",
+      "SourceTailSha256": "a9162b0cda221d967f7d7a24ec88a01617cab93d23d8c3ec31a274ef9850ff50",
+      "Reasons": [
+        "not-auto-empty",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m14",
+      "QuestId": "mission_blc_e1m14_q#2",
+      "SceneId": "map01_lv003",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "527f7caec16cbeb873ed3be60f7b42b6c31af522387b5e0df154eecfba7cee6c",
+      "SourceTailSha256": "63ec4cad3a0a9c6764692eecf49be81007865cb7ac1709bb1bb105f36ea274fa",
+      "Reasons": [
+        "not-auto-empty",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m15",
+      "QuestId": "mission_blc_e1m15_q#1",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_blc_e1m15_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "126d028fee9e95feeb9faa20616d11e531364a0b41b7594f4bd05f1b4f4cb0d2",
+      "SourceTailSha256": "56dcee1ba16687045b73c764c254c445f358bc9640659584b0687829a44ec19d",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m16",
+      "QuestId": "mission_blc_e1m16_q#1",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_blc_e1m16_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "28b2c1161ee8e559fc8af141370053932a2c499ef13eb92cc90b007711204290",
+      "SourceTailSha256": "592c3ef31a37a70e9b24cc72516c1f3f995ed2c0464f3efcc3ed26249f53390f",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m17",
+      "QuestId": "mission_blc_e1m17_q#1",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_blc_e1m17_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "404ef9fbfa3b0377ad3846ed6645c71a4995196ad8594b1e3863137ae92a7469",
+      "SourceTailSha256": "4015da94c9b8bd04200df479666f03de30c9e1fb40d1b06921df7213984b5570",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m18",
+      "QuestId": "mission_blc_e1m18_q#1",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_blc_e1m18_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "5ecb0ed50703b7b90156f3a8a3f3ddea7875e7b0c3fb5c4c1a68d6ccbc7a8b35",
+      "SourceTailSha256": "5038cb9754fe3206b7e6406011a4d8a089ff43ef1cc68d0d59926ebc02225537",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m19",
+      "QuestId": "mission_blc_e1m19_q#1",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_blc_e1m19_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "f32ad248df687f2fc3ecedfaf0d03e86101df27497eea460607b4fc54039a603",
+      "SourceTailSha256": "d99eacd2d26fa675178b8c93dc7eaf87b95f8e7759c4ecc645cbded65e72f5c0",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m2",
+      "QuestId": "mission_blc_e1m2_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_blc_e1m2_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "32364e8be761229cb0826173f446f07c85958a65cee713855885700c814d583a",
+      "SourceTailSha256": "e0bc17b27055c61166ead73294ebe05d8f18760e37fc624d72e93c9c4bed2d44",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m20",
+      "QuestId": "mission_blc_e1m20_q#1",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_blc_e1m20_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "4baec2f8a241d1bfd6c1a02a4093840dd6dab39a5b1efdeb161e4bc0eabd3662",
+      "SourceTailSha256": "776687a5f5fb705333d98abbd822feab9e504c67b431c8fa4e7f1bf470332965",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m21",
+      "QuestId": "mission_blc_e1m21_q#1",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_blc_e1m21_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "33449e743212d93928bb8ac184bf3c1aa7b54ce6cea6866f6e4f9dffd079c711",
+      "SourceTailSha256": "8e5e42bb08a486cbf4f1c569c7f2ec6f515ecc5a9a117f121847aaa42aabe619",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m22",
+      "QuestId": "mission_blc_e1m22_q#1",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_blc_e1m22_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "94db6c9b9334f44d1dc20b71d44033e463926e563c2647de9dbcb24fd0998364",
+      "SourceTailSha256": "30f327a50ce3e9d6db1f3b41080f4a90d24f389f27a7b033fa8a413e8105f186",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m23",
+      "QuestId": "mission_blc_e1m23_q#1",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_blc_e1m23_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "f1517dbca75ca1676a1715ea563e4820a76674bdd9f78f5ef7ee6c94f22739ad",
+      "SourceTailSha256": "472b5d8b114cdc96e18e30abecaee24837db9c5245fc973a612a86c6807e152a",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m24",
+      "QuestId": "mission_blc_e1m24_q#1",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_blc_e1m24_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "685fc41d9177282dca4a857001fcfed9fb41f4c7a3d593720edc6066f10c61dd",
+      "SourceTailSha256": "6570e04465975f594096b3d54371977b9557a3e481695f156a5675f59c59ed7b",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m3",
+      "QuestId": "mission_blc_e1m3_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_blc_e1m3_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "dcb2f98be25e230681a2919cc27b02c2d804546f435b2ce6139971bd5e2d82df",
+      "SourceTailSha256": "df2a0366665cdd80c6ce7b2af6b29996a03f7dedeeaaecd3fa8ae55038e69136",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m4",
+      "QuestId": "mission_blc_e1m4_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_blc_e1m4_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "e5eda34aae025294ac2ddc15ba3e5d4869bb8980f4ae567f6edbb2effff1d91f",
+      "SourceTailSha256": "9f6330f881f14fcc3459f4db08238f8800ae5d8bce46588e39ca207a8d8e6918",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m5",
+      "QuestId": "mission_blc_e1m5_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_blc_e1m5_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "dcefea818e6d2a9c67bbccb4ddac66baaf16e994f110a52bd0ea7a7a454c2808",
+      "SourceTailSha256": "b5c634189b6180b827b95ffef97bb5c349196b6b5a71e56094171761679c4197",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m6",
+      "QuestId": "mission_blc_e1m6_q#1",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_blc_e1m6_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "52090f52419e6ff72e614ff6eeb216021ce1681519e17771eb7a53d03ff437be",
+      "SourceTailSha256": "fd72a5e1f19da5b8e914d055e3596f8ad7acec58caeeb717b19703898057635a",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m7",
+      "QuestId": "mission_blc_e1m7_q#1",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_blc_e1m7_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "fb66ed866af36101f580f2bf2d699867d2651165736da4fd46f9850c133eada1",
+      "SourceTailSha256": "03df120507fb7104775c895ae712aca6d00302b8d27783a2de9f94d3a42bffb8",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m8",
+      "QuestId": "mission_blc_e1m8_q#1",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_blc_e1m8_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "5796eaafb123247da189ae40e48522af267bb09737905124a4a7e2c620cab447",
+      "SourceTailSha256": "c11b6d7bf54c0fc16a5ff7c147b8ef7538a653269fdabee900472c21a0f51d04",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_blc_e1m9",
+      "QuestId": "mission_blc_e1m9_q#1",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_blc_e1m9_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "dabbd0876dedf9fd440a2d4968e401976c69c71989e4a9dfdc32bffa60f1c636",
+      "SourceTailSha256": "e094056a128608d1ce9618ff34e5bd5d86c814fd5a549d98b03dbc29d58a1498",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01004m1",
+      "QuestId": "mission_dgn_e01004m1_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01004m1_q#11",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "50bd8a027406a797435a44a60f820e46b14d9a9fce483fc893732ad50286c1ba",
+      "SourceTailSha256": "ddd2361d4530543291db1bbd30cef1856ed9fb55a3983adbdd081eabe22877dc",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01005m1",
+      "QuestId": "mission_dgn_e01005m1_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01005m1_q#92ee83",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "5f8c8204a1f2afe8dd5b538083aac42f3c872f9956c818a2e26b2d827812e979",
+      "SourceTailSha256": "15e1209ee24bcc7265c5ed468faa29618338fc4ec2c886444b743ce959f68c02",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01006m1",
+      "QuestId": "mission_dgn_e01006m1_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01006m1_q#bf0487",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "3f5badd86a0032b400619f8fc85123717b780fa60137f18b730e18f826382566",
+      "SourceTailSha256": "a54c3ed9e9b4d71579f9a782778b9f482075cab434381ae5bce133d95536f2ae",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01007m1",
+      "QuestId": "mission_dgn_e01007m1_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "404c7aaed78e4e54318fae646f69cc96c3d1fb67370f1a5d82200a750d50bf80",
+      "SourceTailSha256": "dbbc66dcb68b7bd11f8c89d793fe997ea82e58b7f00041d5fdd3af678c1d09fe",
+      "Reasons": [
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01008m1",
+      "QuestId": "mission_dgn_e01008m1_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "9760d8ecc52f9600b45801c5a3b04e5c247cec15a1f67cb84ecd55e44e4559d1",
+      "SourceTailSha256": "dbbc66dcb68b7bd11f8c89d793fe997ea82e58b7f00041d5fdd3af678c1d09fe",
+      "Reasons": [
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m1",
+      "QuestId": "mission_dgn_e01009m1_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m1_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "feea638913ece7a88eed0dd94a6a89d1cf25b104bec610227b1fbd8b610837b8",
+      "SourceTailSha256": "08eea57c31a5d08c3f78ed84abc6112b1abfd5894d16e8a06060d5b4e7964149",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m10",
+      "QuestId": "mission_dgn_e01009m10_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m10_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "83312c3c6a0ca0a4e70f3fbe4d391bb8980c36054e43ca8fe0dd71dc96f39cba",
+      "SourceTailSha256": "b4348a052ccdfe996f26a28ac71e72c99959a2298046e5bf9e78fa6b4121cd9b",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m11",
+      "QuestId": "mission_dgn_e01009m11_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m11_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "ad615437f0a37760a994b7c43e286694298a7283370bdbbebdcc3a48d5db8979",
+      "SourceTailSha256": "369d18da0cd253b87acaff5654ec7fd8a5676a853cd5b355df92c8337e0f550b",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m2",
+      "QuestId": "mission_dgn_e01009m2_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m2_q#1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "e85649a5b7bbf4353ac799a50a3313d5a22c77b2aef9daf1d632d7755b9ccc72",
+      "SourceTailSha256": "8b93d6fa0b27eee53ada3bf93e94d88f94860cc78ec26f2b4e12de586e22a84a",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m3",
+      "QuestId": "mission_dgn_e01009m3_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m3_q#1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "c5db4d22c931f32373d74d8ac217ab7be5a3d840b9fb5a67a3be7ac41b803411",
+      "SourceTailSha256": "284e1bd68d7f06e1d5731d9c2c2e15080f70651ddcdc6a06258b7a78deb2415b",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m4",
+      "QuestId": "mission_dgn_e01009m4_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m4_q#1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "0df04b6b8c23e358d111ba2611b7a91b0d73bc053f34bb2bc77cf3341956d4cc",
+      "SourceTailSha256": "639c2b9c970c91bd384ff638d49ceb9fd6449e5dd6577aa6865efd416a442299",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m5",
+      "QuestId": "mission_dgn_e01009m5_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m5_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "7e2cd2582e36fd824dfde86aae3b1d976677088c2cadfc0e9a4aa3e033c985bc",
+      "SourceTailSha256": "94fb000fb9be6c15c89fb42700d5816874485c088abe3ad0ab37a34024f83387",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m6",
+      "QuestId": "mission_dgn_e01009m6_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m6_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "de8b5b2abe61883afabdfc073f0fcf1c47cae0ff325b34f4ad099745cd903747",
+      "SourceTailSha256": "b56241effc3d635168b9a3f6157d3cdd15097c6c79789975046105285e07dcc5",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m7",
+      "QuestId": "mission_dgn_e01009m7_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m7_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "67f0f5cb9629db7e1692ea9e5124c783b7a3877ec1b2c304eb76667de443bb6d",
+      "SourceTailSha256": "32ed6842c95e1253a4857fe589f54b59b816bf598b220a4d3691ac32249aae8f",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m8",
+      "QuestId": "mission_dgn_e01009m8_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m8_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "1a7da55be804b96e6f0232e71ac7dd1be0aaa9ebdc7fc2b0f4c917a902b83148",
+      "SourceTailSha256": "4e64c2e790be81c39ca4c21357a0563e296c62ddaf2c212bbac895c51d17fbc5",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01009m9",
+      "QuestId": "mission_dgn_e01009m9_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01009m9_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "02cd6e6ee57b3a00d317051668f50834a68ed6ed1ac3ec98dd403c21d126baa6",
+      "SourceTailSha256": "61d80d50ebc06efafd6fa10b16b3a81c22cb9ff65d571dc2b27eaefb0ae3daea",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01010m1",
+      "QuestId": "mission_dgn_e01010m1_q#f6eec1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01010m1_q#f6eec2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "4e820b06c7725d19c3a20000ba7eec0306f4fa471e8612c2dc34e615c70f2ab8",
+      "SourceTailSha256": "7dc661ceb4b8c9e1a7c190bd34bc5829a15e23ba30dd0b3f74864e18372aade6",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01010m2",
+      "QuestId": "mission_dgn_e01010m2_q#f7ab19",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01010m2_q#f6eec2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "70e7bc2b20b8f1f95e2a5b9f03089dc3a3099c344fc246dcb33b6bcb88da98e6",
+      "SourceTailSha256": "2de32159a02426dbd4990086dea4cf35ee66f508143d900b08fc15461c84de3f",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01010m3",
+      "QuestId": "mission_dgn_e01010m3_q#250a42",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01010m3_q#f6eec2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "1652f4e35b9f96bd17e37d16d55e4ac061d4cde4b0c3e22e0d44f53f5e9d53f4",
+      "SourceTailSha256": "d0a0c2f57077a581f2e551543245799c6bff4218f8da0751ba265d48cf3527e5",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01010m4",
+      "QuestId": "mission_dgn_e01010m4_q#7f1ddc",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01010m4_q#f6eec2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "7e4f6fba0521ef255c5a90ea3649f441f69ccaac5d8a1cf1586537b22559a1c6",
+      "SourceTailSha256": "a10f593749b280a5818161dd23b9d736144d98d29a10fad27dfb66bc6f083123",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01010m5",
+      "QuestId": "mission_dgn_e01010m5_q#7102d7",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01010m5_q#f6eec2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "161e7a48fb19701564040825fc26b71f476289406a8e2e21f68729bc7a681454",
+      "SourceTailSha256": "537622ce924b5ea42126149ef0c3f295ff16befccd7d275f1c3dc75fc1015370",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01010m6",
+      "QuestId": "mission_dgn_e01010m6_q#f9179d",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01010m6_q#f6eec2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "b07c96ff75e8bced0916e673a37055a1ffb1557c57b41da345d51a9bb8b12ed7",
+      "SourceTailSha256": "dc2fbeb3b6b87c8e6ea63385fe86e20fff1ce982a103e319af033c93db547697",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01010m7",
+      "QuestId": "mission_dgn_e01010m7_q#7fee29",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01010m7_q#f6eec2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "311dc05a04f60a889172d0e04ef49ae2d9f4c424f24ef8a9d5a8d71e11265f57",
+      "SourceTailSha256": "868d231528e9dd89422460abc54da0eb42c10253b90f2f841c97ec0430c30999",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01010m8",
+      "QuestId": "mission_dgn_e01010m8_q#eabe7c",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01010m8_q#f6eec2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "de4193adaf87ea56b6be0e8a053e78cbaf397d922da822d6e9b7fd09f86bb713",
+      "SourceTailSha256": "d5bdc510f41e035215a878b433bec735ad15bf0703fc24e00ab6d38c08d48019",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01010m9",
+      "QuestId": "mission_dgn_e01010m9_q#eabe7c",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01010m9_q#f6eec2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "af4c3e5d65ec991ab6c1186836372c0b54e4accd46f3e3780fbd320c32aefbce",
+      "SourceTailSha256": "6fdf46d28a050f16d0fa43766ecfb93269bcc9af79f3f2aed435171fd4a36159",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01011m1",
+      "QuestId": "mission_dgn_e01011m1_q#b73bb3",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01011m1_q#b73bb4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "88f2a754ec716d1fa7519916d42d7c6691c0ef3865ace9af4c9b690866fbc05d",
+      "SourceTailSha256": "7bd07444760e631bc9c2abfe1bf62b0816df4b3b83d0d94058756cf6d19594ba",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01011m2",
+      "QuestId": "mission_dgn_e01011m2_q#a211a4",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01011m2_q#b73bb4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "543e484b2ac9fddd4cc8f04b2db6819af0d42555515875bbbc60d4a9d91a02bd",
+      "SourceTailSha256": "a300b93b459713ba124dc3cc584b679d3b7c52cc54c8ba354cc095fa73e8f52c",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01011m3",
+      "QuestId": "mission_dgn_e01011m3_q#78ecaf",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01011m3_q#b73bb4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "383bb449ae72012c431fea910b773b3d30612ab6ffcafbb757eb751ecabfe51e",
+      "SourceTailSha256": "cd6b08574c291a9014eee7da8ae8aaed25e4c6c0e0a8e73fdc2aa07c99ab293f",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01011m4",
+      "QuestId": "mission_dgn_e01011m4_q#cf6d25",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01011m4_q#b73bb4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "9594e27d47dd005ca0731feeba934fd0a36383317509ebffe8e3418ca16e9e74",
+      "SourceTailSha256": "e946aed37e028ca5c2704dd31d13defdae5ce24b75fa5e4a0a055fd6c45886cc",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01011m5",
+      "QuestId": "mission_dgn_e01011m5_q#ffd974",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01011m5_q#b73bb4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "cfb137d7bfd5597164e0a2ccd5c0c75acdb1a3dfe1a948023b44d9aede6fb612",
+      "SourceTailSha256": "db2b1f77d0ef4284e3f40930f792355f4e1467d6c3839dee7f1a37491353c0c7",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01011m6",
+      "QuestId": "mission_dgn_e01011m6_q#69eeee",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01011m6_q#b73bb4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "579e7c303c58a8b5fc7fe615dd522d5c4e9d3a44fce3a77c91a2db896c436d0b",
+      "SourceTailSha256": "a2dba89c4de2406681274aeaa34867aeafac1b5a63bac43c85fe6789bdd61ea0",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01011m7",
+      "QuestId": "mission_dgn_e01011m7_q#7fa9b2",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01011m7_q#b73bb4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "9062548dfb94f35d59a865becf7be3cbcff4abe7b85e6d33b606db4f3a08004e",
+      "SourceTailSha256": "bf5ab72e14bc7eb1d72ebf1d09e9b2f50e95a05c5508df9154371ab88c46f96d",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_dgn_e01011m8",
+      "QuestId": "mission_dgn_e01011m8_q#d75fa5",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_dgn_e01011m8_q#b73bb4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "254203b3b98ae26edb06b562dedf12cf1ada8c744748f8796acff2681ab01be9",
+      "SourceTailSha256": "fefc515bbb499dcf787b5a8388b23be33c99eb672668f9fb5b947a78d805ced5",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e0m1",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e1m10_July",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e1m4",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e1m5",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e1m6",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e1m7",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e1m8",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e1m9",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e2m2",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_e2m4",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_etutm1",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_etutm2",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_etutm3",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_etutm4",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_etutm5",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_etutm6",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e1m1",
+      "QuestId": "mission_fac_e1m1_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_fac_e1m1_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "3147cb001a1c3939706cfad6b2e90526d0f784a0e3b8c94c9fb7370c04735818",
+      "SourceTailSha256": "80fff6b1f0be750936eaccb02835bb5c45add4a276a2c9a689db17fbf329e849",
+      "Reasons": [
+        "linked-hidden-entry",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e1m2",
+      "QuestId": "mission_fac_e1m2_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_fac_e1m2_q#100",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "ac36a7f4ed3d8cb89f9bab2511e5900b6bf752af12384b46504cdf254e6dfd42",
+      "SourceTailSha256": "888142749482903f213a35450b14581ac0ccfe57c96e94b086c241f6e0b614ac",
+      "Reasons": [
+        "linked-hidden-entry",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m1",
+      "QuestId": "mission_fac_e2m1#100",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_fac_e2m1#20",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "70979dee473a9cbaf08597ef7e1b9ebd55aab4c5133f5aaa5adfc1e7aa84dc54",
+      "SourceTailSha256": "584bbf553c5b08392120f622ae0dedc793f5c52cae3e289957b68f8bd1c525fa",
+      "Reasons": [
+        "original-client-actions",
+        "not-auto-empty",
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m101",
+      "QuestId": "mission_fac_e2m1#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_fac_e2m1#2",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "83453091f62ca04923dc86fd208dc96bef6f465a14571009652dcb9963af755d",
+      "SourceTailSha256": "89f88289e6075356a21a56ac347818f74bf10cc565ebdd84091ed9fee0a36853",
+      "Reasons": [
+        "original-client-actions",
+        "not-auto-empty",
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m2",
+      "QuestId": "mission_fac_e2m2#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_fac_e2m2#2",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "ae9a0c81b91fe7a49398888efb0de23845d5c91bf26b2015b95d0367567830d6",
+      "SourceTailSha256": "3b3d6a1364350ac70ee15d4e38ba1c55bf17f85bc84c50123edaea4f5216d2fe",
+      "Reasons": [
+        "original-client-actions",
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m201",
+      "QuestId": "mission_fac_e2m2_1#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_fac_e2m2_1#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "3671343291bf706c9913b42d710ee520e2fef72fb97440960bd39b49fec2cdc8",
+      "SourceTailSha256": "0436e9daeb8731fb74236f389d4fd3255021c6156c590f91e455ebcad313879d",
+      "Reasons": [
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m202",
+      "QuestId": "mission_fac_e2m2_2#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_fac_e2m2_2#4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "3763d889c5b1bf8280f6359ecccc9daa892721619aa0c5cce90c1f4c10f0a05c",
+      "SourceTailSha256": "115472984b8414060973ab66ea3314f745741b9b35601496205e9c30adfb2e1c",
+      "Reasons": [
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m2_1",
+      "QuestId": "mission_fac_e2m2_1#1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_fac_e2m2_1#2",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "7d3db0bfc80b1f8b7cb2a5b35827fd194cc0bddfec03f40fb470f92e2fb891f2",
+      "SourceTailSha256": "78d33401afa22344cafffc48e9442f4be97de45719b368baffe5b9c9a8ba6760",
+      "Reasons": [
+        "original-client-actions",
+        "other-start-trigger",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m2_2",
+      "QuestId": "mission_fac_e2m2_2#1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_fac_e2m2_2#4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "05ae6d8d0063d3d03a42ad65a7ea46e54db7699243ae7a46242c8e5cfa55427b",
+      "SourceTailSha256": "8a896845e5ab608a308198d03c42e536c6754eae274eaa0e49a77aa07b284d1d",
+      "Reasons": [
+        "other-start-trigger",
+        "linked-hidden-entry",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m3",
+      "QuestId": "mission_fac_e2m3#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_fac_e2m3#2",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "4666b1aaf5d222d7e767108ae80953f9809eb01235caffc19fb9d8eac1b34488",
+      "SourceTailSha256": "5da56fb47ada0cc52b9ba2419607fc71589d1390f27bb48871737242b498afec",
+      "Reasons": [
+        "original-client-actions",
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e1m1",
+      "QuestId": "mission_gpl_e1m1_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "9ea8e4351d32f41f2965cfdad1659e7fc60df4a233c3f54a39f1c8d088648deb",
+      "SourceTailSha256": "919ded3cc63bae37e421256da0541a5a4b95c84e773b56dcab98974a65735b03",
+      "Reasons": [
+        "not-auto-empty",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e1m2",
+      "QuestId": "mission_gpl_e1m2_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_gpl_e1m2_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "646dbadc1570e1ab07612ae4a06e0ef47865a552d4d036162a70fea363126246",
+      "SourceTailSha256": "6d749a1969a27439cfc408fcd19b802a49d66e9dee35b680e2065ac0644e544e",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e1m3",
+      "QuestId": "mission_gpl_e1m3_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "fbb239de3391fab1d77f8c1943a43b3cea12488de391f9b1f03c2115e20a7967",
+      "SourceTailSha256": "c58b9744972416ce2e27901150e971ee4196f0b2bbd7b9f57e60c4ddda92dff5",
+      "Reasons": [
+        "not-auto-empty",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e1m4",
+      "QuestId": "mission_gpl_e1m4_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "fbc0c364c9d2d91266f064a24c6aed7edcc9c738d113e694748efb6714ac33ea",
+      "SourceTailSha256": "4fcfc4b44e0b8853f3a699d1053e29f496b88f863ac7c005630dfb5812ac93af",
+      "Reasons": [
+        "original-client-actions",
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e1m5",
+      "QuestId": "mission_gpl_e1m5_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "55a2c1c38a62ca48899a45dda3336187f2fb670c87e271341d3cb99fcb02cf54",
+      "SourceTailSha256": "2c51a72e9a658b53056cdd792c0338d75bfc8ce706fc55e1a162cb7d1397e675",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e2m1",
+      "QuestId": "mission_gpl_e2m1_#0",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "58bf1c99be1eba37434c8a906a60832a8843b40d487ab609ea9a7cf3857ffba1",
+      "SourceTailSha256": "9e9d703fda85e1176b33555bb7ef6d9f9ea7f294197e0ee31a43f337e255f370",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e2m2",
+      "QuestId": "mission_gpl_e2m2_q#0",
+      "SceneId": "multiple",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "b670149e6419a82823857a0a3fa8ddb6727d6ce64313298fe11f03523c66ae5a",
+      "SourceTailSha256": "210da51b86f6a907e5d201dfbaec7edb62296ae66ee82c66bec3860cdaf5a172",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e2m3",
+      "QuestId": "mission_gpl_e2m3_q#0",
+      "SceneId": "multiple",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "a22bc301b4981b515e02119b4921f7fc3c7fe1eae33bb056ac25e9d56c4c83b4",
+      "SourceTailSha256": "424314d980b443878a2e19135312547ec9a669bafc09b62e72b9f78ab24f0f00",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e2m4",
+      "QuestId": "mission_gpl_e2m4_q#0",
+      "SceneId": "multiple",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "069a4852890beb2e8f4890ccc61a62629d800c314999c64b20d92c9c9b64c18a",
+      "SourceTailSha256": "52f2dd14e981e6518ddae41cb1acda39a9a177b90549492170d4e0a6c53ab329",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_gpl_e2m5",
+      "QuestId": "mission_gpl_e2m5_q#0",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "91a7eb97e96bb67425a2780ecdf2dcb35f69d9838b79d937bec147bfc7a8ce08",
+      "SourceTailSha256": "f8a24faf923360b306ef1191e44b0ba07ba91b589a9b9b386acd451b690b412f",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e0m1",
+      "QuestId": "mission_mai_e0m1_q#2",
+      "SceneId": "map01_dg003",
+      "SuccessorQuestId": "mission_mai_e0m1_q#2",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "e965f1330d161b02b30080238c8b8d20d35a61f0015369f0dcba0b635ddd93cb",
+      "SourceTailSha256": "57de738563b8706960b8b767229005daba0674deb7b75c089fcfa6f6c33469cd",
+      "Reasons": [
+        "original-client-actions",
+        "not-auto-empty",
+        "linked-hidden-entry",
+        "start-requirements",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e1m1",
+      "QuestId": "mission_mai_e1m1_q#1",
+      "SceneId": "map01_dg001",
+      "SuccessorQuestId": "mission_mai_e1m1_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "2b47451d123b07dec249886f7d7422305e700725b06e05d52568d8dccfb27252",
+      "SourceTailSha256": "f9370ff4d606b6ab8aeb8a3cf7cb5f9caace6594278f09d9994a8146494e8e0b",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e1m10",
+      "QuestId": "mission_mai_e1m10_q#10",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_mai_e1m10_q#20",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "1f32cfc557f783811a472bfe940f28308967f2649d1847519c78f13b9da31dbe",
+      "SourceTailSha256": "847721265acd29598c84e20feff0e2ad94303b3ceef1c18f6ddaee1c603b5c80",
+      "Reasons": [
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e1m2",
+      "QuestId": "mission_mai_e1m2_q#10",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_mai_e1m2_q#20",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "6a39b259f42bee09a4149a19f8891bafae709cac5eb2c715be80ebdda67f0317",
+      "SourceTailSha256": "bded19cd94f89baf50f6e11b55971a7b6a9aedef72f899cfd98610c856f87507",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger",
+        "start-requirements"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e1m3",
+      "QuestId": "mission_mai_e1m3_q#default",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_mai_e1m3_q#1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "bf4d7e4d8ecf5c43242148462fbc785738685159659ddf846a44c3eee8c7fd91",
+      "SourceTailSha256": "1d48cddabda21f29f21d03822d7af1e439166a13657b6844364b3c3c619099bb",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e1m4",
+      "QuestId": "mission_mai_e1m4_q#0",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_mai_e1m4_q#1",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "19a94769df79bcf815e277c3220309be9f0f04bad9560bb8e5846d8b81cd8bec",
+      "SourceTailSha256": "f4585a260b1ab3d544c7295e5b79ffaeb07b7cfab006a6f3393788cf7db9fdcc",
+      "Reasons": [
+        "original-client-actions",
+        "not-auto-empty",
+        "start-requirements"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e1m5",
+      "QuestId": "mission_mai_e1m5_q#default",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_mai_e1m5_q#1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "c27651a3a3506531aad3221fcce9aefae3cc063326489a0f8ce3ff1ab1cf543e",
+      "SourceTailSha256": "20d371527e3d6683052ca89d2f795eb428582dfa0443df6c0826866d314791a5",
+      "Reasons": [
+        "linked-hidden-entry",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e1m6",
+      "QuestId": "mission_mai_e1m6_q#680ddd",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_mai_e1m6_q#5b7f97",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "849093472f7e0eba0305f36f54911bd6359dd5948a604c86230cc98bd4e7d80a",
+      "SourceTailSha256": "5736ae8990db089e798868e00b3f2ec57f82d4efffe3fa6beb0e15bee128bc40",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e1m7",
+      "QuestId": "mission_mai_e1m7_q0",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_mai_e1m7_q1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "d60b64d9473570a0a1672034653515daebda3118bac4979665c9d29354bc5807",
+      "SourceTailSha256": "70f6c6c7f1cd5ecb1fc85606b08a8801a8bea96585d1f6ecf265670a06c3c235",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e1m8",
+      "QuestId": "mission_mai_e1m8_q#f88e35",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_mai_e1m8_q#5a8fff",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "228309e79efd1932c087b988ce9f9484837a38be6415ecb5a8e74e1cdc3a9ad6",
+      "SourceTailSha256": "dc0584c9589f1196f8475ec28511c3ba26c41927766719040eb7b546c1b3dd0a",
+      "Reasons": [
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e1m9",
+      "QuestId": "mission_mai_e1m9_q#680dde",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_mai_e1m9_q#cf0c57",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "c09770368b2cb0d09b8c3a079003fbf058b3af7d811f2acb9217a1c8ef7f42df",
+      "SourceTailSha256": "33f9fbe93231a63cc55bff20b414377d18b9d042dbb92cad581a577f73452a21",
+      "Reasons": [
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e2m1",
+      "QuestId": "mission_mai_e2m1_q#001",
+      "SceneId": "map01_lv003",
+      "SuccessorQuestId": "mission_mai_e2m1_q#003",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "04f8f7693145048e5c15e23adef2d9b855c20df00d04b108dd740205fa7dd688",
+      "SourceTailSha256": "5a81fe0526ace17e0f110bf4d7956084d76631f26a7db19101e743104f3f2f7e",
+      "Reasons": [
+        "not-auto-empty",
+        "start-requirements"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e2m2",
+      "QuestId": "mission_mai_e2m2_q#0",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_mai_e2m2_q#1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "1ab04fe6a0813433ff2e95caa8c6d6c20664f9e95c7ed5aca4fba66e47ff384c",
+      "SourceTailSha256": "9fb61c6eb89277deecd8b80b21bd9db28dfaa501c48ea5e3c74b73f1d9bb54cd",
+      "Reasons": [
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e2m3",
+      "QuestId": "mission_mai_e2m3_q0",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_mai_e2m3_q1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "992a875531131da642b9eb514a4994ba8af5455827b9565181203b561668761c",
+      "SourceTailSha256": "84d7e11090eff6bbe95b70e2adda6220962f6578a4be79756bf0c0b77cfd5f35",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e2m4",
+      "QuestId": "mission_mai_e2m4_q#01",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_mai_e2m4_q#05",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "c3be2acb8ae15a28f7901c2b03134e0bdf699d80b8fc9eab60127949a6baf016",
+      "SourceTailSha256": "3545e304a1ab44d3ea519092432179b0e1002ce0c24c333ee5a39e8ed44dc1a3",
+      "Reasons": [
+        "original-client-actions",
+        "not-auto-empty",
+        "start-requirements"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e2m5",
+      "QuestId": "mission_mai_e2m5_q#01",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_mai_e2m5_q#02",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "486b484c2088ca497cd28b092acf90333755d75fddd48c428a793131243f81f8",
+      "SourceTailSha256": "10fed3121b41a551ae998a98eaf5d3ddb6083faae55076ea0b3c19c910525768",
+      "Reasons": [
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e2m6",
+      "QuestId": "mission_mai_e2m6_q#7dfd17",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_mai_e2m6_q#600efc",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "05e77f918eefe201e15a7f61498c1bb4842a83078cbbe4793f25c22226ee4895",
+      "SourceTailSha256": "cd7909f716da5052f81aac88130618a8b294c40cfd99a2991ccce7dcf1b1efcd",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e2m7",
+      "QuestId": "mission_mai_e2m7_q#ef95dc",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_mai_e2m7_q#b21388",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "c5c06652b55159f00092802d4b21fa851885cda7569fe122550c0bf448601b84",
+      "SourceTailSha256": "31795b00c3f5d79d2204d0923776049d0181d7736e140fa8d3c0ed31bd63ab1e",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e2m8",
+      "QuestId": "mission_mai_e2m8_q#000",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_mai_e2m8_q#001",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "3f2f081ad26c584c16581603b3e745e053c0669f04548d72213789674c9da86f",
+      "SourceTailSha256": "ff849229aa58ba21f621754bea3cdfe453a597a98e0fd28a9003d736ab26d7a6",
+      "Reasons": [
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e2m9",
+      "QuestId": "mission_mai_e2m9_q#634bd2",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_mai_e2m9_q#473cbd",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "d52667b042e1232309a65413ddef09c3a64bdf291e90bb4d3e21e845377dff35",
+      "SourceTailSha256": "ba042193a5a8462bb0d00df8012dc67226ece9f852f9429b942b1a6cd92072e9",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e1m1",
+      "QuestId": "mission_msc_e1m1_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_msc_e1m1_q#6",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "963796c869068b98a493228e2b171a8d47ce6d61f06a9b746926e90fa9762f5c",
+      "SourceTailSha256": "267f8692a2d458cb33059fe7ee74d4ae37be5fb8e3210d417c91c2a9c50a7ff5",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e1m2",
+      "QuestId": "mission_msc_e1m2_q#1",
+      "SceneId": "map01_lv002",
+      "SuccessorQuestId": "mission_msc_e1m2_q#4",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "fe3f9f4037ef2ce89c78a83bea5765b181f67d412d85c06c8e80d9310a77bc5e",
+      "SourceTailSha256": "4ef498450e809dfe8ea690ceef9518660f35c18e038c8966c4bea074a58371ee",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e1m3",
+      "QuestId": "mission_msc_e1m3_q#1",
+      "SceneId": "map01_lv003",
+      "SuccessorQuestId": "mission_msc_e1m3_q#7",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "b4bea06d2dd5f1ec5696eb19db80a7b5104d274f82169bcd2075443aff37051f",
+      "SourceTailSha256": "c13d556b8e5ed23bf5bcd0840814f3a350d742d254698b1c6949e742c678cfc8",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e1m4",
+      "QuestId": "mission_msc_e1m4_q#1",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_msc_e1m4_q#7",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "db943238ec276cc2487040f6445c2eccfce9cc05376e9da8113f1170adef1d85",
+      "SourceTailSha256": "41dd0dba31753d3b480a7a84756eedfc261262dd3f2e1bc3f3e6aa7f90f04e40",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e1m5",
+      "QuestId": "mission_msc_e1m5_q#1",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_msc_e1m5_q#7",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "034a95fb509a714b0044e4efb440431d4aebbad6ea27d667de4257863bcb3d55",
+      "SourceTailSha256": "6762e419604ae09a23e2f900b1a3e1a1b1bfeb8d71d5ed8419fff63e93ba90cd",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e1m6",
+      "QuestId": "mission_msc_e1m6_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_msc_e1m6_q#6",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "888322616fae2c3eef9e10b016c4c08afa7bda85909c8c8d6e3519f9a91e7f6d",
+      "SourceTailSha256": "87e39abdd3129c0e742f7e3ccd54ec9b67814ede41ddcad57a1a254f441012d2",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e1m7",
+      "QuestId": "mission_msc_e1m7_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_msc_e1m7_q#99",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "c3a623af3dff153a2ba5d682370c1d69755d442038c604b32e5e000879243717",
+      "SourceTailSha256": "ac4bb7d88de2ec904f8f9217802ee1d9f8a561e9495b8b0eda6ab8a316c14fa7",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e1m8",
+      "QuestId": "mission_msc_e1m8_q#1",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "9c4116d36e1357663750f131fafafe26297b261ddde6079a3cd60ba49b9f36dd",
+      "SourceTailSha256": "dbbc66dcb68b7bd11f8c89d793fe997ea82e58b7f00041d5fdd3af678c1d09fe",
+      "Reasons": [
+        "linked-hidden-entry",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e1m9",
+      "QuestId": "mission_msc_e1m9_q#1",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_msc_e1m9_q#99",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "4301c31214facde959d31be1a4772884bb1974c07ed821840f7c867af2f85ca8",
+      "SourceTailSha256": "ac269936f5d933f190f6ce6f049b1c58ed2a7e601f5e35f73c8c15a53c033973",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_msc_e2m1",
+      "QuestId": "mission_msc_e2m1_q#9aa6a1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_msc_e2m1_q#1279f0",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "bb17d65dae02ef42a5a5c0bb8173d9d75e5c351a592a85799e903d32841f5ea6",
+      "SourceTailSha256": "07db9a071528165fcfb4906eab597877dcb64d5c4dacdc184a50b3cc89f39cbd",
+      "Reasons": [
+        "original-client-actions",
+        "not-auto-empty",
+        "other-start-trigger",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e1m1",
+      "QuestId": "mission_sid_e1m1_q#945c67",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_sid_e1m1_q#04b98f",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "4bcfeb3df504a0bb687c2b2a720ed6b606e1a055183e10ca92b3b32b7b60bf4a",
+      "SourceTailSha256": "1150f150e618df09a5d31f2a3b04dcc46d7b7358809ad309398091b6422cafb5",
+      "Reasons": [
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e1m2",
+      "QuestId": "mission_side_e1m2_q1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_side_e1m2_q2_1",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "665e39fdea51dcf0be5a578efebc05653262ec87edd4872bcdc38b49d4e903b7",
+      "SourceTailSha256": "4c1f6764d8fd43a9de6d90f5d74747d706aa3eef1439e05325c2c98dca4a1bad",
+      "Reasons": [
+        "original-client-actions",
+        "other-start-trigger",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e1m3",
+      "QuestId": "mission_side_e1m3_q1",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_side_e1m3_q2_1",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "180bec90277c91b17ae24c57240ad5e9fb499c1c30e38e01852b8adac93689b9",
+      "SourceTailSha256": "23c51244f1b596c5c77dba04a3c7ae409906672bbfd838d950cc4a4c94c9ba6f",
+      "Reasons": [
+        "original-client-actions",
+        "other-start-trigger",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e1m4",
+      "QuestId": "mission_sid_e1m4#q996",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_sid_e1m4#q0",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "3cb30dd3cce4dd01a3094c5ec266edda8a774af15bc0cde56788b6d989fd94a8",
+      "SourceTailSha256": "f91b845206e832a0ad1b55c9e2abd9eff589ce788b8f6435bb62ef776858c5ee",
+      "Reasons": [
+        "original-client-actions",
+        "not-auto-empty",
+        "other-start-trigger",
+        "linked-hidden-entry",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e1m9",
+      "QuestId": "mission_sid_e1m9_q#00",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_sid_e1m9_q#01",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "8ff0c9affe2926494500588c129c18e772e86ae6e79afd881e084e731ce6d86e",
+      "SourceTailSha256": "30b3a8bfb9fd3ffb8c84c96d714e7896e3b56a743996d5b55966b757dec420f0",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m1",
+      "QuestId": "mission_sid_e2m1_q#7",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_sid_e2m1_q#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "68e255b7679875138108d067b983bce906d6c670c94eefd52385ca7bdbea395d",
+      "SourceTailSha256": "f261fe40f7248d5f2ea3385bc419bbb1451eb1b734c75eb3c2c5fd20f6ce608a",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m10",
+      "QuestId": "mission_sid_e2m10_q#init",
+      "SceneId": "map01_lv001",
+      "SuccessorQuestId": "mission_sid_e2m10_q#1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "41a12950605a7e7cf0954e8507a4db4cec2842f423ce18bdda3d6b87cb956a13",
+      "SourceTailSha256": "d446e300b4b085ed6dafff1df7e150a5b1e1011786100bbc159f9afc989f054c",
+      "Reasons": [
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m2",
+      "QuestId": "mission_sid_e2m2_q#0_0",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_sid_e2m2_q#0",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "ffa4b7750ac7f0e7fc1722d3d4043a3b1b51bdc2bed84fc88423770c28a9a7a2",
+      "SourceTailSha256": "c85dc68b597f588e529e470b55878fcb1a53a7301299e472b6d4180227579e17",
+      "Reasons": [
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m202",
+      "QuestId": "mission_sid_e2m202_q#default",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_sid_e2m202_q#01",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "1206bccc634f38f54c56d375d306953fe358c49eda8cd672f504340c60645945",
+      "SourceTailSha256": "a53511008c9c3ec6c3cd6d1803c2e100e68da2fde2a26aa9a05657a3df7f6700",
+      "Reasons": [
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m3",
+      "QuestId": "mission_sid_e2m3_q#0",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_sid_e2m3_q#1",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "67aab49f410b6ebc2e60d5913bdd9b2b7f0e7f0575cebf257cadfaab2eb94ac2",
+      "SourceTailSha256": "3e1ea2dddc04ae0b2407052d54e127d66646c26b37d9820f6fd8e1745098ffdf",
+      "Reasons": [
+        "not-auto-empty"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m4",
+      "QuestId": "mission_gpl_e1m3_q#10",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "5828bd6cc1bc312d47d086bca173fc1bdc85ec158e3bb6a8aa8d7fba68ac76fa",
+      "SourceTailSha256": "bc2c71653abf59fe18f70fc3d5435682ad6b94eae1b33175e0c1a944aedb6662",
+      "Reasons": [
+        "original-client-actions",
+        "not-auto-empty",
+        "other-start-trigger",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m5",
+      "QuestId": "mission_sid_e2m5_q#00",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_sid_e2m5_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "694f0443e0b3478be4aa3bd6b0a6eff45c973887703adb63a83a81eb85e5ead8",
+      "SourceTailSha256": "08860c598627dea352bf87edfcdda450788b07e1dc3369cd428a89e1c0cf04bb",
+      "Reasons": [
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m501",
+      "QuestId": "mission_sid_e2m501_q#00",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "mission_sid_e2m501_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "36efa7f5ded7272473e39bdeba50f20f01e1145bc418c3844dfabb297b3b325d",
+      "SourceTailSha256": "ab5b8514fd6f4da5cb4f15a76114dee02c9baf2ed284f5ee53252141ff279f46",
+      "Reasons": [
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m6",
+      "QuestId": "mission_sid_e2m6_q#10",
+      "SceneId": "map01_lv005",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "8e3bbab3cda5407b23e91df84fe2f8c23a26e7077503584c4a13c15e1387a9b2",
+      "SourceTailSha256": "36a7f27336b1565446289d62ff9390a0c24b8e691f9f1a67d8cefb0d3a7f8ab7",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m7",
+      "QuestId": "mission_sid_e2m7_q#10",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_sid_e2m7_q#20",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "86e7edca8ac41ba5bb7eb09f50c91cadd05c2490a2c31b52db758068dddd313e",
+      "SourceTailSha256": "3381b5c988b8c8546958c7e7c68964b4d29963eecbcefd7d21a32bf6141d771f",
+      "Reasons": [
+        "not-auto-empty",
+        "other-start-trigger",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m8",
+      "QuestId": "mission_sid_e2m8_q#0",
+      "SceneId": "map01_lv003",
+      "SuccessorQuestId": "mission_sid_e2m8_q#10",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "44906250b4211115575338a759a58ff49e1bbe01da4ab7ff3ec151d693609882",
+      "SourceTailSha256": "cc2213c4d8cc591e1d221cda76c32b62cb93da9cdd66761960f593693c0863c2",
+      "Reasons": [
+        "other-start-trigger",
+        "linked-hidden-entry"
+      ]
+    },
+    {
+      "MissionId": "mission_sid_e2m9",
+      "QuestId": "mission_sid_e2m9_q#0",
+      "SceneId": "map01_lv006",
+      "SuccessorQuestId": "mission_sid_e2m9_q#1",
+      "ClientActionPorts": [
+        0
+      ],
+      "SourceJsonSha256": "4c7de513d972f3cdefe1393b24b9d9387863c6158739cd5694fab3dbe1e890e4",
+      "SourceTailSha256": "88e7433639fa2e8801dec9c6224c16c5ccd85c1f8eecb71a0a3c3fb21c696a75",
+      "Reasons": [
+        "original-client-actions",
+        "other-start-trigger"
+      ]
+    },
+    {
+      "MissionId": "mission_side_e1m1",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_side_e1m2",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_side_e1m3",
+      "Reasons": [
+        "original-source-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m1",
+      "QuestId": "mission_tut_e1m1_q#2b36eb",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "e956f5ea13ed9c551eab3d28341cbd9b543adddd503a1df77f00fe20dfad70c1",
+      "SourceTailSha256": "e921e9aaadc8100b74cbf812dac208f1c7a5c357d898db869ea2b1e3a55b5afe",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m10",
+      "QuestId": "mission_tut_e1m10_q#acf973",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "0c3ef085b910b93655e8e840061a799032b865a58f74b5345f1e8fb3a69e1569",
+      "SourceTailSha256": "5d9a2254aabbbdbf8f61a7dd19b514f6033831ed853ebdc067b0191a92c5eb02",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m11",
+      "QuestId": "mission_tut_e1m11_q#6802cc",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "05e342d8e882474dbd08119ab1f3939aa9274fba4fedc9b1aff09d34a09bb9ba",
+      "SourceTailSha256": "e861a950ac2b51a3d6af87a2b3478d25e650ae07c12a2d8c96e5a58105c9fc60",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m12",
+      "QuestId": "mission_tut_e1m12_q#297e05",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "2cb0693abcf45787dbf9200c3090d2feffa9a5ca63c57d17e06e9a6cdab910d6",
+      "SourceTailSha256": "03c6de20538743a6119129e4fea09121082e480717a7f7a069cecf12590e8734",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m13",
+      "QuestId": "mission_tut_e1m13_q#604e9e",
+      "SceneId": "",
+      "SuccessorQuestId": "mission_tut_e1m13_q#42dd35",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "d8ba665b0347e77b823a8d749f7786d274db2efdcd3e357decc8dcb6b638d717",
+      "SourceTailSha256": "69969c485d68ef542b6ac9220cc5b27109eea4b6cb9977956447c7e4240e912d",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m2",
+      "QuestId": "mission_tut_e1m2_q#f1c7f2",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "d886374fa3c9e158c1eae788eef7dc7d1af7ac9cb51d2160af91ee089e375a05",
+      "SourceTailSha256": "9d99f83d09e34ca5e5de4a543ff676bc543e158dac8c38a51cc84b796aa812d1",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m3",
+      "QuestId": "mission_tut_e1m3_q#f51310",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "09bcc8fb0391369d312ea1ea18f3ac79df529aad1d930de3161e3989b1035646",
+      "SourceTailSha256": "9b30ecc39e44c4005f268eb9455abb53fbd2c5cef60deec2f82ef28cd33e8837",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m4",
+      "QuestId": "mission_tut_e1m4_q#f51310",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "01e2113f22aca2aac5500e6ae621a7ec784722325846e2b5a06dac39ab74a10f",
+      "SourceTailSha256": "75c123be5c7032000c1d22f9132b31928a8ac6a633c0d25b6ccd5ca7b16db281",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m5",
+      "QuestId": "mission_tut_e1m5_q#f51310",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "842560cc7d16ac838c66ace98850c5ec53deaaf08a3ffc1da9732a0e8d84f6bb",
+      "SourceTailSha256": "1059ff52de185cac7624b19ea7dd776eec7f78b8cbba5ac7cecc305b8f3e39a3",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m6",
+      "QuestId": "mission_tut_e1m6#q106000",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "d650e5aff3d410d17a038b185fef7c93699ebafe71a2bf5eeeec781bd17a9575",
+      "SourceTailSha256": "edf1960f7c18e4e752a9b26438e3e10b80174d43edecd5a427ae7afa9c471400",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m7",
+      "QuestId": "mission_tut_e1m7_q#27e442",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "2e64521bb569e9a5147ea3dd4b0d62982f20d25622219571a0388a6757557c74",
+      "SourceTailSha256": "f99f5978067e5f6eafbacd64d67676805c288b78f894a66ac74c7587fd50b2bd",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m8",
+      "QuestId": "mission_tut_e1m8_q#21f3a1",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "e4197cf9a975a348f1113c57513f3240bf42b0226913ced4b17f8ae154849918",
+      "SourceTailSha256": "95a5d6aa870e255960424bcb61dd54ec9a5b27ba2ee6cb60f47dcd15750b16c5",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "mission_tut_e1m9",
+      "QuestId": "mission_tut_e1m9_q#55e793",
+      "SceneId": "",
+      "SuccessorQuestId": "",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "6cab5714a01c23aef4b617bdd8f09232419e125fda38b2ab6ead432c54785890",
+      "SourceTailSha256": "238584f757741c9bfefd02555b6d0cfd3918e501454797c66e9e66af1876f7f6",
+      "Reasons": [
+        "not-auto-empty",
+        "scene-unavailable",
+        "catalog-entry-or-successor-unavailable"
+      ]
+    },
+    {
+      "MissionId": "misson_mai_e2m6",
+      "QuestId": "misson_mai_e2m6_q#7dfd17",
+      "SceneId": "",
+      "SuccessorQuestId": "misson_mai_e2m6_q#600efc",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "4d683da242ebe5e0c4ea97c69c58bc96491cb1ce737e530b535a6d677d76ae45",
+      "SourceTailSha256": "5ce4f305d1620bae06228459abf7d51ab8bc5a519cf33b47b4be191571d04060",
+      "Reasons": [
+        "scene-unavailable"
+      ]
+    }
+  ]
+}

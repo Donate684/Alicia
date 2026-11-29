@@ -123,8 +123,7 @@ public sealed partial class MissionManager
         var enemies = new List<ulong>();
         foreach (var q in _curQuests.Values.Where(x => x.QuestState == 2))
         {
-            int sep = q.QuestId.IndexOf("_q#", StringComparison.Ordinal);
-            string? missionScene = sep > 0 ? catalog.Get(q.QuestId[..sep])?.SceneId : null;
+            string? missionScene = ResolveQuestOwner(q.QuestId, catalog)?.SceneId;
             var qDef = FindQuestDef(q.QuestId, catalog);
             if (qDef == null) continue;
 
@@ -163,8 +162,7 @@ public sealed partial class MissionManager
         var items = new List<string>();
         foreach (var q in _curQuests.Values.Where(x => x.QuestState == 2))
         {
-            int sep = q.QuestId.IndexOf("_q#", StringComparison.Ordinal);
-            string? missionScene = sep > 0 ? catalog.Get(q.QuestId[..sep])?.SceneId : null;
+            string? missionScene = ResolveQuestOwner(q.QuestId, catalog)?.SceneId;
             var qDef = FindQuestDef(q.QuestId, catalog);
             if (qDef == null) continue;
 

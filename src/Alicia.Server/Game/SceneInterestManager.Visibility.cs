@@ -16,7 +16,8 @@ public sealed partial class SceneInterestManager
         if (scene == null)
             return (null, null);
 
-        if (_hasSwept && DistanceSq(newPos, _lastSweepPos) < MinSweepMoveDeltaSq)
+        bool staleEligibility = _visible.Keys.Any(id => FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity));
+        if (_hasSwept && DistanceSq(newPos, _lastSweepPos) < MinSweepMoveDeltaSq && !staleEligibility)
             return (null, null);
 
         _lastSweepPos = new Vector(newPos.X, newPos.Y, newPos.Z);
@@ -27,7 +28,8 @@ public sealed partial class SceneInterestManager
 
         foreach (var (id, info) in _visible)
         {
-            if (DistanceSq(info.Position, newPos) > LeaveRadiusSq)
+            if (DistanceSq(info.Position, newPos) > LeaveRadiusSq ||
+                (FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity)))
             {
                 toRemove.Add(id);
                 leaveList.Add(new LeaveObjectInfo { ObjType = info.EntityType, ObjId = id });
@@ -43,9 +45,7 @@ public sealed partial class SceneInterestManager
 
         foreach (var enemy in scene.Enemies)
         {
-            if (_deadEntities.Contains(enemy.LevelLogicId) || _visible.ContainsKey(enemy.LevelLogicId))
-                continue;
-            if (IsExplicitlyHidden(enemy.LevelLogicId) || (enemy.DefaultHide && !_revealedHiddenEntities.Contains(enemy.LevelLogicId)))
+            if (!IsEligibleForStreaming(enemy) || _visible.ContainsKey(enemy.LevelLogicId))
                 continue;
 
             if (DistanceSq(enemy.Position, newPos) <= EnterRadiusSq)
@@ -57,9 +57,7 @@ public sealed partial class SceneInterestManager
 
         foreach (var item in EnumerateSceneInteractives(scene))
         {
-            if (_deadEntities.Contains(item.LevelLogicId) || _visible.ContainsKey(item.LevelLogicId))
-                continue;
-            if (IsExplicitlyHidden(item.LevelLogicId) || (item.DefaultHide && !_revealedHiddenEntities.Contains(item.LevelLogicId)))
+            if (!IsEligibleForStreaming(item) || _visible.ContainsKey(item.LevelLogicId))
                 continue;
             if (IsQuestLockBarrierCleared(item))
                 continue;
@@ -73,9 +71,7 @@ public sealed partial class SceneInterestManager
 
         foreach (var npc in scene.Npcs)
         {
-            if (_deadEntities.Contains(npc.LevelLogicId) || _visible.ContainsKey(npc.LevelLogicId))
-                continue;
-            if (IsExplicitlyHidden(npc.LevelLogicId) || (npc.DefaultHide && !_revealedHiddenEntities.Contains(npc.LevelLogicId)))
+            if (!IsEligibleForStreaming(npc) || _visible.ContainsKey(npc.LevelLogicId))
                 continue;
 
             if (DistanceSq(GetNpcPosition(npc), newPos) <= EnterRadiusSq)

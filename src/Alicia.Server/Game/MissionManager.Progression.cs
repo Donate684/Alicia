@@ -131,7 +131,7 @@ public sealed partial class MissionManager
     public MissionUpdateResult AdvanceTrackedQuestStep(MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
     {
         var active = _curQuests.Values.FirstOrDefault(q =>
-            q.QuestId.StartsWith(TrackMissionId, StringComparison.Ordinal) &&
+            ResolveQuestOwner(q.QuestId, catalog)?.MissionId == TrackMissionId &&
             q.QuestState == 2 &&
             q.Objectives.Values.Any(o => !o.IsComplete));
 
@@ -189,12 +189,9 @@ public sealed partial class MissionManager
         missionCompleted = false;
         activatedHidden = [];
 
-        int sep = questId.IndexOf("_q#", StringComparison.Ordinal);
-        if (sep < 0) return false;
-
-        missionId = questId[..sep];
-        var def = catalog.Get(missionId);
+        var def = ResolveQuestOwner(questId, catalog);
         if (def == null) return false;
+        missionId = def.MissionId;
 
         int idx = def.Quests.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
         if (idx < 0) return false;
@@ -226,8 +223,7 @@ public sealed partial class MissionManager
         {
             mission.MissionState = 3; // MsCompleted
             missionCompleted = true;
-            string prefix = missionId + "_";
-            foreach (string leftover in _curQuests.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
+            foreach (string leftover in _curQuests.Keys.Where(k => ResolveQuestOwner(k, catalog) == def).ToList())
                 _curQuests.Remove(leftover);
         }
 
@@ -276,11 +272,9 @@ public sealed partial class MissionManager
         return result;
     }
 
-    private static QuestDefinition? FindQuestDef(string questId, MissionConfigLoader catalog)
+    private QuestDefinition? FindQuestDef(string questId, MissionConfigLoader catalog)
     {
-        int sep = questId.IndexOf("_q#", StringComparison.Ordinal);
-        if (sep < 0) return null;
-        return catalog.Get(questId[..sep])?.Quests.FirstOrDefault(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
+        return ResolveQuestDefinition(questId, catalog);
     }
 
     private static QuestProgressState BuildQuestProgress(QuestDefinition def)

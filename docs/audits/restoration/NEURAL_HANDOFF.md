@@ -91,8 +91,8 @@ Use restoration-index.json for bidirectional dependencies and exact exported nod
 | action | RaiseScriptEvent | implemented | 187 |
 | action | RefreshSkillCooldown | unsupported-legacy-pass-through | 8 |
 | action | RepeatAction | unsupported-legacy-pass-through | 10 |
-| action | ResetEntity | unsupported-legacy-pass-through | 6 |
-| action | ResetEntityList | unsupported-legacy-pass-through | 4 |
+| action | ResetEntity | implemented | 6 |
+| action | ResetEntityList | implemented | 4 |
 | action | RestoreCharacterGait | unsupported-legacy-pass-through | 24 |
 | action | SafeZoneDoScan | unsupported-legacy-pass-through | 3 |
 | action | ScanInteractive | unsupported-legacy-pass-through | 1 |

@@ -1,5 +1,10 @@
 # NPC script-to-wire analysis — 2026-11-29,17:37 Kyiv
 
+Follow-up18:27: user authorized all-map reconstruction; see RECONSTRUCTED_POPULATION.md.
+The absence of an original Show path below remains a source fact. Current policy
+can now supply explicitly labelled derived eligibility; Katia appears in corrected
+replay. Actual client verification remains pending.
+
 The public Katia NPC is still missing. Earlier common Show/Hide corrections did
 not supply her missing lifetime rule. This follow-up implements the user's
 requested analysis, not another speculative spawn policy.

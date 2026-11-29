@@ -45,6 +45,12 @@ public sealed partial class GameServer
 
         OnLog?.Invoke("INFO", "Interactive", $"Triggered id={req.Id} ({tpl}), event='{req.EventName}' in '{scene}'.");
 
+        if (tpl == "int_eswitch_lock" && req.EventName == "Unlock" && inter != null)
+        {
+            await HandleItemLockUnlockAsync(stream, head, interest, inter, ct);
+            return;
+        }
+
         if (isChest)
         {
             await HandleChestOpenAsync(stream, head, interest, scene, inter, req, ct);
@@ -61,6 +67,7 @@ public sealed partial class GameServer
         }
 
         var mergedProps = new Dictionary<string, DynamicParameter>(req.Properties);
+        bool narrativeCollected = TryCollectNarrative(interest, inter, req.EventName, mergedProps);
         if (isCampfire || string.Equals(req.EventName, "activate", StringComparison.OrdinalIgnoreCase))
         {
             mergedProps["is_enabled"] = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] };
@@ -69,12 +76,14 @@ public sealed partial class GameServer
         if (mergedProps.Count > 0)
         {
             interest.UpdateInteractiveProperties(req.Id, mergedProps);
+            if (narrativeCollected)
+                PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
             await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, Interlocked.Increment(ref _serverNotifySeqId), new ScSceneUpdateInteractiveProperty
             {
                 SceneName = scene,
                 Id = req.Id,
                 Properties = mergedProps,
-                ClientOperate = !isCampfire
+                ClientOperate = !isCampfire && !narrativeCollected
             }, ct);
         }
 

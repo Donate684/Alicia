@@ -1,6 +1,32 @@
 # Restoration diagnostics and regression workflow
 
+## Original mission setup evidence
+
+`Restore-MissionEntries.cjs` generates the embedded runtime evidence and all-mission
+entry audit from retained typed original JSON/tails, checking all client action
+ports. Regeneration command and guards: audits/MISSION_ENTRY_OWNERSHIP.md. Do not
+hand-add a quest ID or classify arbitrary empty/hidden/wait/dialog stages as safe.
+Catalog SHA mismatch disables generated entry retirement; regenerate and rebuild.
+Source unavailable remains unknown. Quest runtime ownership uses declared catalog
+membership plus unique accepted-owner disambiguation, never `_q#`/prefix guesses.
+
+## All-map entity ownership triage
+
+`node tools/Alicia.Inspect/Audit-EntityOwnership.cjs assets docs/audits/entity-ownership`
+records every enemy/NPC/interactive placement with source hashes, declared owner,
+literal graph and initial typed entity-list references. Reports orphan enabled
+advanced-wall candidates separately. Missing references are unknown, not authority
+to change visibility or evidence that a branch ran. Template/dynamic/server-only
+owners remain outside structural analysis. User approved a bounded network-scene
+orphan-wall policy; exact scope/native evidence/regressions: audits/BARRIER_OWNERSHIP.md.
+
 ## NPC script-to-wire audit
+
+User-authorized general replacement reconstruction now has separate candidates in
+NPC audit, and live reconstructedEntityDemands/reconstructionIssues with provenance.
+These are fallback decisions, not original script execution. See
+audits/RECONSTRUCTED_POPULATION.md; public-dialog/script owners and explicit Hide/death
+retain priority. The shared resolver applies all loaded scenes and all3entity kinds.
 
 `npc-audit <scene|all> [--recording episode.zip] [--output directory]` writes
 NPC_VISIBILITY.md and npc-visibility.json: NPC defaults, explicit script paths,

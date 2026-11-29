@@ -88,57 +88,6 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task HandleCreateEntityAsync(
-        Stream stream,
-        byte[] bodyBuf,
-        CsHead head,
-        SceneInterestManager interest,
-        CancellationToken ct)
-    {
-        using var bodyMs = new MemoryStream(bodyBuf);
-        var req = Serializer.Deserialize<CsSceneCreateEntity>(bodyMs);
-
-        string scene = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
-        var sceneData = _levelData.GetScene(scene);
-        ulong firstId = 0;
-        var revealIds = new List<ulong>();
-
-        foreach (var info in req.EntityInfos)
-        {
-            if (sceneData != null && sceneData.EnemiesById.TryGetValue(info.Id, out var lvEnemy))
-            {
-                if (firstId == 0) firstId = info.Id;
-                if (!interest.IsEntityVisible(info.Id) && !interest.IsEntityDead(info.Id))
-                {
-                    interest.LevelScripts.TryRegisterExternalMonsterSpawn(scene, lvEnemy.BelongLevelScriptId, info.Id, sceneData);
-                    revealIds.Add(info.Id);
-                }
-                continue;
-            }
-
-            ulong assigned = interest.AllocateDynamicEntityId(info.Id);
-            if (firstId == 0) firstId = assigned;
-        }
-
-        OnLog?.Invoke("INFO", "Scene", $"CreateEntity scene='{scene}', reqCount={req.EntityInfos.Count}, assignedId={firstId}");
-
-        await SendPacketAsync(stream, CmdId.ScSceneCreateEntity, head.UpSeqId, new ScSceneCreateEntity
-        {
-            SceneName = scene,
-            Id = firstId
-        }, ct);
-
-        if (revealIds.Count > 0 && sceneData != null)
-        {
-            var enter = interest.RevealEntities(sceneData, revealIds);
-            if (enter != null)
-            {
-                await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
-                OnLog?.Invoke("INFO", "LevelScript", $"CreateEntity spawned +{enter.Detail?.MonsterList.Count ?? 0} monster(s) [{string.Join(',', revealIds)}] in '{scene}'.");
-            }
-        }
-    }
-
     private async Task HandleDestroyEntityAsync(
         Stream stream,
         byte[] bodyBuf,
@@ -151,8 +100,25 @@ public sealed partial class GameServer
         string scene = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
         var sceneData = _levelData.GetScene(scene);
 
+        if (!string.Equals(scene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase) || sceneData == null ||
+            req.IdList.Any(id => interest.FindSceneEntity(sceneData, id) == null))
+        {
+            await SendErrorCodeAsync(stream, ErrCode.ErrCommonParamInvalid, "DestroyEntity must target known objects in the loaded scene", ct);
+            return;
+        }
+
         foreach (ulong id in req.IdList)
         {
+            // Native HideEntity uses this generic removal RPC. It is not a
+            // monster kill notification; combat death has CsSceneKillMonster.
+            if (interest.FindSceneEntity(sceneData, id) is LvNpc or LvEnemy)
+            {
+                var leave = interest.HideEntities([id]);
+                interest.RecordNpcVisibilityDecision(sceneData, [id], false, "client-destroy-entity", leave: leave);
+                await SendPacketAsync(stream, CmdId.ScSceneDestroyEntity, Interlocked.Increment(ref _serverNotifySeqId),
+                    new ScSceneDestroyEntity { SceneName = scene, Id = id, Reason = 0 }, ct);
+                continue;
+            }
             interest.MarkEntityKilled(id);
             ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
             await SendPacketAsync(stream, CmdId.ScSceneDestroyEntity, seq, new ScSceneDestroyEntity

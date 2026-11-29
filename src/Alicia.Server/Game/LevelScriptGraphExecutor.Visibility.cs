@@ -11,15 +11,7 @@ public static partial class LevelScriptGraphExecutor
         ScriptRuntimeState runtime, out string key)
     {
         key = string.Empty;
-        if (action.TryGetProperty("_waitForCallback", out var wait) &&
-            ((wait.TryGetProperty("paramSource", out var waitSource) && waitSource.GetInt32() != 0) ||
-             !wait.TryGetProperty("constValue", out var waitValue) || waitValue.ValueKind != JsonValueKind.False))
-            throw new ScriptEvaluationException("Entity visibility callback continuation is not implemented.");
-        if (action.TryGetProperty("_sceneId", out var scene) &&
-            !(scene.TryGetProperty("path", out var scenePath) && scenePath.GetString() == "current_scene_id") &&
-            !(scene.TryGetProperty("constValue", out var sceneValue) &&
-                sceneValue.ValueKind == JsonValueKind.String && string.IsNullOrEmpty(sceneValue.GetString())))
-            throw new ScriptEvaluationException("Entity list visibility requires current_scene_id; cross-scene effects are unsupported.");
+        ValidateVisibilityContext(action);
         if (!action.TryGetProperty("_targetList", out var target))
             throw new ScriptEvaluationException("Entity visibility is missing _targetList.");
         int source = target.TryGetProperty("paramSource", out var sourceValue) ? sourceValue.GetInt32() : 0;
@@ -41,5 +33,18 @@ public static partial class LevelScriptGraphExecutor
             if (runtime.EntityLists.TryGetValue(resolved, out var ids)) return ids;
         }
         throw new ScriptEvaluationException($"Unresolved entity visibility list: source={source}, path={key}.");
+    }
+
+    private static void ValidateVisibilityContext(JsonElement action)
+    {
+        if (action.TryGetProperty("_waitForCallback", out var wait) &&
+            ((wait.TryGetProperty("paramSource", out var waitSource) && waitSource.GetInt32() != 0) ||
+             !wait.TryGetProperty("constValue", out var waitValue) || waitValue.ValueKind != JsonValueKind.False))
+            throw new ScriptEvaluationException("Entity visibility callback continuation is not implemented.");
+        if (action.TryGetProperty("_sceneId", out var scene) &&
+            !(scene.TryGetProperty("path", out var scenePath) && scenePath.GetString() == "current_scene_id") &&
+            !(scene.TryGetProperty("constValue", out var sceneValue) &&
+                sceneValue.ValueKind == JsonValueKind.String && string.IsNullOrEmpty(sceneValue.GetString())))
+            throw new ScriptEvaluationException("Entity list visibility requires current_scene_id; cross-scene effects are unsupported.");
     }
 }

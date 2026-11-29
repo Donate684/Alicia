@@ -15,6 +15,7 @@ public sealed partial class GameServer
             update.NewlyAcceptedMissions.Any(m => !string.IsNullOrEmpty(m.SceneId) &&
                 !string.Equals(m.SceneId, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))) return;
 
+        await SyncReconstructedPopulationAsync(stream, interest, scene, ct);
         var ids = CollectMissionRequiredEntityIds(interest.CurrentScene, scene, interest)
             .Where(scene.NpcsById.ContainsKey).ToHashSet();
         // Client quest-start actions can subscribe to these areas immediately on
@@ -27,7 +28,7 @@ public sealed partial class GameServer
         var enter = interest.RevealEntities(scene, ids);
         interest.RecordNpcVisibilityDecision(scene, ids, true, "quest-actors-before-notifications", enter: enter);
         if (enter == null) return;
-        await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
+        await SendEntityEnterAsync(stream, interest, enter, Interlocked.Increment(ref _serverNotifySeqId), ct);
         PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 }

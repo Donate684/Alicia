@@ -3,7 +3,7 @@
 Static paths are possible authored paths, not proof that a branch ran. Missing paths are findings, not authority to spawn an NPC.
 
 Scope: map01_lv002; NPCs: 34; unresolved dynamic actions: 0.
-Recording session 0daf841d634b4021884e2ef0fcd0562f, inputs 84, truncated=False. Observed original Alicia outputs; no live replay.
+Recording session 0d9ba79d66f04c25b54af3c3b7f634db, inputs 118, truncated=False. Observed original Alicia outputs; no live replay.
 
 | Scene / NPC | Template | Default hidden | Show / hide paths | Recorded final state |
 |---|---|---|---|---|
@@ -47,12 +47,15 @@ Recording session 0daf841d634b4021884e2ef0fcd0562f, inputs 84, truncated=False. 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_0016_earthshatter_g01_i001
 
 ## map01_lv002/10006: npc_0029_zoids_g01_i001
 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q1, dlg_e1m5q3
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_0029_zoids_g01_i001
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q3;replacement=npc_0029_zoids_g01_i001
 
 ## map01_lv002/10008: npc_0033_aji_g01_i001
 
@@ -64,12 +67,15 @@ Recording session 0daf841d634b4021884e2ef0fcd0562f, inputs 84, truncated=False. 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q8
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q8;replacement=npc_0030_refugee_male_g01_i002
 
 ## map01_lv002/10034: npc_0029_zoids_g01_i004
 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q1, dlg_e1m5q3
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_0029_zoids_g01_i004
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q3;replacement=npc_0029_zoids_g01_i004
 
 ## map01_lv002/10035: npc_0029_zoids_g01_i002
 
@@ -82,6 +88,7 @@ Recording session 0daf841d634b4021884e2ef0fcd0562f, inputs 84, truncated=False. 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m5q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_2009lb1_g01_i001
 
 ## map01_lv002/10046: npc_0041_refugee_g01_i001
 
@@ -111,6 +118,7 @@ Recording session 0daf841d634b4021884e2ef0fcd0562f, inputs 84, truncated=False. 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m6q1
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m6;dialog=dlg_e1m6q1;replacement=npc_0034_katia_g01_i001
 
 ## map01_lv002/30034: npc_0002_lbmelee_g01_i001
 
@@ -139,6 +147,7 @@ Recording session 0daf841d634b4021884e2ef0fcd0562f, inputs 84, truncated=False. 
 - No explicit exported LevelScript Show path. Other producers/unknown dynamic lists may own this NPC; do not infer permanent absence.
 - Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.
 - Client dialog hideActors: dlg_e1m8q2_talk2pilot
+- User-authorized reconstruction candidate (only while its mission is active): reconstructed:mission=mission_mai_e1m8;dialog=dlg_e1m8q2_talk2pilot;replacement=npc_2013_hawthrone_g01_i001
 
 ## map01_lv002/40014: npc_9006_shawna_g01_i002
 

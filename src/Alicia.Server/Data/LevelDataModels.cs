@@ -117,6 +117,11 @@ public sealed class LvEnemy : LvEntityBase
 
 public sealed class LvInteractive : LvEntityBase
 {
+    // Derived from the complete merged scene. Never rewrite original defaultHide
+    // or persist reconstruction as death, an explicit Hide, or a property value.
+    [JsonIgnore]
+    public bool ReconstructedBarrierExclusion { get; internal set; }
+
     [JsonPropertyName("properties")]
     public List<LvProperty> Properties { get; set; } = [];
 

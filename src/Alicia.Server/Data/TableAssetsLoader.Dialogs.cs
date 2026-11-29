@@ -11,10 +11,12 @@ public sealed class DialogSceneActorsDef
 public sealed partial class TableAssetsLoader
 {
     public Dictionary<string, DialogSceneActorsDef> DialogSceneActors { get; private set; } = new(StringComparer.Ordinal);
+    public ReconstructedPopulation Population { get; private set; } = new();
 
     private void LoadDialogSceneActors(string root, JsonSerializerOptions options, Action<string, string, string>? log)
     {
         DialogSceneActors = new(StringComparer.Ordinal);
+        Population = ReconstructedPopulation.Load(root);
         string path = Path.Combine(root, "config", "dialog_scene_actors.json");
         if (!File.Exists(path)) return;
         try

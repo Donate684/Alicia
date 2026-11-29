@@ -27,6 +27,11 @@ public sealed partial class SceneInterestManager
     }
 
     private static bool Same(Vector a, Vector b) => a.X == b.X && a.Y == b.Y && a.Z == b.Z;
+    public List<MoveObjectMoveInfo> GetStreamedNpcTransformMoves(IEnumerable<ulong> ids) => ids.Distinct()
+        .Where(IsEntityVisible).Select(id => (Id: id, Transform: GetNpcTransform(id)))
+        .Where(p => p.Transform != null)
+        .Select(p => new MoveObjectMoveInfo { ObjId = p.Id, MotionInfo = new()
+            { Position = p.Transform!.Copy().Position, Rotation = p.Transform.Copy().Rotation } }).ToList();
     private NpcTransform? GetNpcTransform(ulong id) => _npcTransforms.GetValueOrDefault(CurrentScene)?.GetValueOrDefault(id);
     private LvVector3 GetNpcPosition(LvNpc npc) => GetNpcTransform(npc.LevelLogicId) is { } t
         ? new() { X = t.Position.X, Y = t.Position.Y, Z = t.Position.Z } : npc.Position;

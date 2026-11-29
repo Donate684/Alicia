@@ -52,6 +52,7 @@ public sealed partial class GameServer
         var sceneData = _levelData.GetScene(sceneName);
         if (sceneData == null) return;
 
+        await SyncReconstructedPopulationAsync(stream, interest, sceneData, ct);
         var revealIds = CollectMissionRequiredEntityIds(sceneName, sceneData, interest);
         var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData, revealIds, interest.Missions.IsQuestProcessing);
         await ApplyScriptEffectsAsync(stream, interest, sceneName, [], placement, ct);
@@ -61,7 +62,7 @@ public sealed partial class GameServer
             interest.RecordNpcVisibilityDecision(sceneData, revealIds, true, "active-quest-requirements", enter: enter);
             if (enter != null)
             {
-                await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
+                await SendEntityEnterAsync(stream, interest, enter, Interlocked.Increment(ref _serverNotifySeqId), ct);
                 OnLog?.Invoke("INFO", "Mission", $"Revealed mission entity [{string.Join(',', revealIds)}] for active quest.");
                 PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
             }

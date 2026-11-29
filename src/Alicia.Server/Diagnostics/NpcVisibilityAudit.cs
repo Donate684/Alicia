@@ -16,6 +16,7 @@ public sealed class NpcVisibilityEntry
     public string Template { get; init; } = "";
     public bool DefaultHide { get; init; }
     public List<string> PublicDialogs { get; } = [];
+    public List<string> ReconstructedMissionCandidates { get; } = [];
     public List<string> DialogHideActors { get; } = [];
     public List<NpcVisibilityAction> ScriptActions { get; } = [];
     public List<string> Findings { get; } = [];
@@ -91,6 +92,13 @@ public sealed partial class NpcVisibilityAudit
             if (npc.DialogHideActors.Count > 0 && npc.PublicDialogs.Count == 0)
                 npc.Findings.Add("Dialog hides a public scene actor but registry has no public participant demand. Private actor replacement is separate; original lifetime rule is not established by hideActors alone.");
         }
+        var candidateMissions = new MissionManager();
+        candidateMissions.LoadFromSave(new() { Missions = tables.Missions.All.Select(m =>
+            new SavedMission { MissionId = m.MissionId, MissionState = 2 }).ToList() }, tables.Missions);
+        foreach (var scene in levels.Scenes.Values)
+            foreach (var demand in tables.Population.Resolve(scene, candidateMissions, tables.Missions))
+                result.Npcs.FirstOrDefault(n => n.Scene == scene.SceneId && n.Id == demand.Id)?
+                    .ReconstructedMissionCandidates.Add(demand.Source);
         return result;
     }
 

@@ -134,6 +134,7 @@ public sealed partial class GameServer
         if (update.CompletedRewardIds.Count > 0)
             await GrantQuestRewardsAsync(stream, interest, update.CompletedRewardIds, ct);
 
+        if (sceneData != null) await SyncReconstructedPopulationAsync(stream, interest, sceneData, ct);
         if (questActivated)
             await SyncActiveQuestRequirementsAsync(stream, interest, interest.CurrentScene, ct);
 

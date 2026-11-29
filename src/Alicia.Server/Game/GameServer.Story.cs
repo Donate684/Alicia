@@ -74,6 +74,14 @@ public sealed partial class GameServer
             PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         // A hidden entity outside AOI still changes persistent eligibility.
         bool worldVisibilityChanged = effects.HideEntityIds.Count > 0;
+        foreach (ulong id in effects.ResetEntityIds)
+        {
+            if (sceneData == null || !interest.ResetSceneEntity(sceneData, id)) continue;
+            if (effects.HideEntityIds.Contains(id)) continue;
+            await ResetAndPublishEntityAsync(stream, interest, sceneData, id,
+                Interlocked.Increment(ref _serverNotifySeqId), ct);
+            worldVisibilityChanged = true;
+        }
         string VisibilitySource(ulong id) => effects.VisibilityOrigins.TryGetValue(id, out var origin)
             ? $"script:{origin.ScriptId}/{origin.Header}/{origin.NodeId}" : "script-effects:origin-unavailable";
         if (effects.HideEntityIds.Count > 0)
@@ -96,7 +104,7 @@ public sealed partial class GameServer
             if (enter != null)
             {
                 worldVisibilityChanged = true;
-                await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enter, ct);
+                await SendEntityEnterAsync(stream, interest, enter, Interlocked.Increment(ref _serverNotifySeqId), ct);
                 OnLog?.Invoke("INFO", "LevelScript", $"Revealed +{enter.Detail?.MonsterList.Count ?? 0} enemies, +{enter.Detail?.InteractiveList.Count ?? 0} interactives, +{enter.Detail?.NpcList.Count ?? 0} npcs in '{sceneName}'.");
             }
         }

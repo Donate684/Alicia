@@ -1,5 +1,47 @@
 # Alicia: актуальная передача сюжетной отладки
 
+## Общие владельцы квестов и пустые вводные этапы — 29 ноября
+
+User прошёлбатареи, live19:25 ужеe1m7_q0empty, screenshotстарый. Fresh86a0cb.../report172448/hash27AA0A9B... preserved. Two commoncauses: `_q#` ownerparsing droppedq0/q1 etc(168/1143placements), manualentryallowlistonlye1m6. Catalogownershipnowsharedallruntimepaths+debug,20aliasIDs disambiguatedbyacceptedactive mission/unknowniftwoactive. No questIDprefix guessing.
+
+Recovered139originalmissions/25unknown; retainedsources+allentryaudit. Generatedembeddedentryevidence strictnoactions/allports/noheaders/noobjectives/nohidden/startrequirements/rewards/failure,nonterminal+cataloghash guards;3safeentries e1m6/e1m7/map2+e2m3/map5. Runtimeordinaryprogression onlyafterquestnotification,actualgoal/dialoggatespreserved. Scope/tool/limits MISSION_ENTRY_OWNERSHIP.md; e1m7hiddenlink/order originalstillpartial,notbypassed.
+
+201tests/6newownershipcases,Server/Inspectclean,bothsmokes/3pinnedscenarios passed.242inputreplay663q0→q1,30026visible/565f5abdincomplete/0errors/inventoryunchanged; localmission-entry-global.scenario pinsoriginalhash/desire. Audit/indexregenerated. Serverbuilt,noCore/App/DLL/collector/save/gameplay/GM/HotReload changes. PendinguserHotReload/reconnect/markercheck; originalreportretained. Allpreviousworkuncommittedpreserved.
+
+## Батарейки / Unlock — 29 ноября
+
+User progressed past reading, now e1be4f/1025.is_locked=false. Freshsessione0bdf... has2commonbatteries in MissionItems, sourcechest1026/reward2; no grant.84/Unlock onlyACK56 was missinghandler. Original5ba2648605 template: item_id/count(defaultcommonbattery1), locked→PlayerHasItem→Unlock; unlocked→toggleis_on→ElectricNode. CommonItemLocks nowvalidate/debit/save101+28false/56→normalquest; repeatedACKonly; no autoelectric/door. SharedConsumeAcrossBagAndDepots corrected split-depot payment to match validation.
+
+195tests,5new (2positive red→green),bothsmokes/3pinnedscenarios pass,Inspectclean,audit/indexupdated. Report171007/hash9317CCF7... retained;235inputreplay0errors/event229debits2→1 exactlyonce,1025unlocked/369locked,next25f7d8doorobjectiveincomplete. Localitem-lock.scenario pinsoriginalhash/desiredstates. Source/evidence/limits ITEM_LOCK_INTERACTIONS.md. Serverbuilt,Core/App/clientDLL/collectorunchanged,no live-save/GM/gameplay/HotReload byassistant. PendinguserHotReload/reconnect/Use; afterinstallanotherUse toggles switch. Existing user report is preupdate; later19:10:40requests outside its window.
+
+## Записка e1m6: пропущен default_empty — 29 ноября,19:06
+
+Fresh session21e03e..., map2/dd7dhj needs20030.is_collected; original narrative template max_count1/readingpop. Real84/default_empty was onlyACK56, no property. Recovered2c661526d5 original source:localcount→IntCountCompare→default_empty(emptykey) vs default_key(reward), is_collected important savedkey. Common GameServer.Narrative now finite/free completion→save+28false→56UpSeq→ordinaryproperty/quest evaluation; no IDexceptions/secondcounter/rewards/GMskip. Guardsalive/streamed/collectable/idempotence; unlimited/keyed cases not treated as free.
+
+190tests pass,2positive regressionsred→green/9newtotal,bothsmokes/3pinnedscenarios passed,Inspect0warnings/errors,audit/index regenerated. User report165943/hash0A448A91... retained,248inputreplay event369nowcollects,0errors,next3578f0 Processing/destinationc0bb71a9 incomplete. Localnarrative.scenario pinsoriginalhash/desiredstate. Evidence/limits/source NARRATIVE_INTERACTIONS.md. Core/App/collector unchanged,savesuntouched. PendinguserHotReload+reconnect+normalCheckagain; no retroactivecompletedread repair. Progress beyond previousbarrier observed,newquest; not a separate explicit physical-barrier confirmation.
+
+## Барьер1095: согласованная общая реконструкция — 29 ноября
+
+Fresh map2/session de9eef..., dd7bec Processing/e1m6_13 incomplete. Ordinary1095 enabled/streamed; separate network80004 already cleared18:31:55 afterdd7beb. Original source has no1095 lifetime/Show/Hide rule. Full asset/template/native facts BARRIER_OWNERSHIP.md, retained source barrier-ownership-source. All-map ownership tool:22scene keys/4162entities, only1095/map2+70458/map1 enabled visible advanced-wall candidates without exported owner/reference. Missing owner alone is not proof of bug.
+
+User explicitly approved this separate orphan-wall policy after reviewing both candidates/limits. ReconstructedBarriers runs after merged-level load: only network-lock scenes, no script/reference/typed-list owner, no quest/mission property owner, enabled/default-visible advanced walls. External/malformed graph unknown retains walls. Derived streaming exclusion, no IDallowlist/proximitypairing, no defaultHide/property/save mutation. ExplicitShow/create92/Reset overrides; Hide/death win. Stationary stale-eligibility sweep removes old checkpoint actor22.
+
+181tests,Server/Inspect/tests0warnings/errors,bothsmokes/3pinnedscenarios passed. Freshreport164451/hash559F9FE5... retained.229inputreplay removes1095 event2721,0errors,allotherVisible unchanged,currentquest/objective/trueproperty/dead/hiddensets unchanged. Local barrier-ownership.scenario.json pins originalhash/desiredassertions and passes. Core/App/collectorDLL untouched; targets restored; no live-save/gameplay/HotReload/GM action. Server built, actualphysicalclientcheck pending userHotReload+reconnect. Prior work preserved uncommitted; do not claim original rule recovered.
+
+## Разрешённая общая реконструкция населения — 29 ноября,18:26
+
+User явно разрешил реконструкциюпомиссии,затемпотребовалнаВСЕХкартах. ReconstructedPopulation commondata-drivenresolver:originaldialoghideActors+privateActors→missiondialogdependencies→uniqueunownedsceneentity/template/type. Покаmissionactive,derivedeligibility;notpersistentShow. Originalscriptowner/publicdialogdemandexcluded,explicitHide/deathhigherpriority. IntermediatepolicybrokeSothordering;exclusionsrestoredunchangedtest. Current16candidates4maps,algorithmallmaps/3kinds;notclaimallunknownownershipsolved.
+
+Katia20008 nowactualreplay21event7/Visible,authoredcoords,currentdd7bea+incomplete4boxobjectiveunchanged/0errors. Old118inputZIP161433/hash234849...retained;localpopulation.scenario.jsondesiredpostconditionspasses,intentionalnonexact. Newuserexport162333/hashA6B753...saved18:23:33beforefutureHotReload. Fullpolicy/provenance/limits RECONSTRUCTED_POPULATION.md. Server/Inspectonly,Core/App/collectorretained,savesuntouched;actualuserclientcheckpendingHotReload/reconnect. Allpriorworkpreserved.
+
+## Общий lifecycle объектов — 29 ноября,18:02
+
+Sharedfixes for NPC/enemy/interactive,notKatiaexception.92раньшеspawnedтолькоenemies,остальнымfakeallocatedID;теперьknownauthoredtypes+wholebatchvalidation+31/21/stableID. NativeHide→93доказан, NPC/enemy93теперьreversiblehide32reason0 безdeath/kill;interactive93preservedrealdestructionbecausewirehasnoreason. Reset111/50exactCorecontracts+handler+ResetEntity/Listactions,normalShowcannotrevivedead. Native50handlesfoundenemy/itemonly;absent/NPCget21.
+
+Travelstate optionalInactiveSceneEntityStates,dead/revealspermap;sharedeligibilityandlookuprejectforeignunknown. Common21senderappliessavedNPCtransform23AFTERspawn,includinglogin/AOI/reveal/reset. GeneralentityVisibilityDecisionsbounded256. OriginalKatiaworldruleSTILLunknown/noShowproducer,notclaimedfixed. Fullnative/source/limits/testdetails docs/audits/SHARED_ENTITY_LIFECYCLE.md.
+
+173tests,13newEntityLifecycleProtocolcases,fullsolution/Inspect0warnings/errors,bothsmokes/3scenariospassed. Audits/indexregenerated. UserclosedAliciaforCore,ApprebuiltGUIabsent;game/HotReloaduserowned,noclientDLLreplace/savemutation/GM. LatestZIP17:20:59/0daf...stilllast;nonewerexportfounddespiteclosereply,laterlogsseparate. HEAD349f44e,currentdirtyworkpreserved,notcommitted. NextuserreopenAlicia/reconnect/testnormalflow/export;nativecollectorkept/targetsrestored.
+
 ## Анализ NPC по графам и пакетам — 29 ноября,17:37
 
 User уточнил: нужен анализкогдаскриптпоказывает/скрываетNPC идоходитлидоклиента. Добавлен Inspect npc-audit scene|all --recordingZIP --outputDIR:exactheaders/branches/conditions/getters,source/enginehashes,clientboundaries,unknowns,recordedtracevswire21/22/32/finaleligibility. Generated npc-visibility/all +map01_lv002;описание NPC_SCRIPT_ANALYSIS.md.

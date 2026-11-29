@@ -1,7 +1,7 @@
 {
   "Audit": {
     "Scope": "all",
-    "EngineSha256": "F56B8149A38154AA8F96D1CAC3C789A3EF14930F5D19976A3BFA00ED561FD7CC",
+    "EngineSha256": "176FD84469EC5BFD93EEF808E23F99171475EF379F1A942503ACA485587D5F30",
     "Meaning": "Static paths are possible authored paths, not proof that a branch ran. Missing paths are findings, not authority to spawn an NPC.",
     "SourceSha256": {
       "config/dialog_scene_actors.json": "1D61B1A110AC844D39DE3ADA995F16D40C4CF862CAB36847AFC61764F3D65B5F",
@@ -482,6 +482,7 @@
         "Template": "npc_2004_Male01_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m1q3",
           "dlg_e1m1q4",
@@ -499,6 +500,7 @@
         "Template": "npc_2001_Male01_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m1q3",
           "dlg_e1m2q1",
@@ -515,6 +517,7 @@
         "Template": "npc_2004_Male01_g01_i003",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -525,6 +528,7 @@
         "Template": "npc_2001_Male01_g01_i002",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -535,6 +539,7 @@
         "Template": "npc_0000_pelica_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -545,6 +550,7 @@
         "Template": "npc_0000_pelica_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -557,6 +563,7 @@
         "Template": "npc_0000_pelica_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -569,6 +576,7 @@
         "Template": "npc_0000_pelica_g01_i004",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -579,6 +587,7 @@
         "Template": "npc_0000_pelica_g01_i005",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -591,6 +600,7 @@
         "Template": "npc_0000_pelica_g01_i006",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -603,6 +613,7 @@
         "Template": "npc_0001_andrew_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m3q10"
         ],
@@ -633,6 +644,10 @@
         "Template": "npc_0001_andrew_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m3;dialog=dlg_e1m3q11_2;replacement=npc_0001_andrew_g01_i002",
+          "reconstructed:mission=mission_mai_e1m3;dialog=dlg_e1m3q12;replacement=npc_0001_andrew_g01_i002"
+        ],
         "DialogHideActors": [
           "dlg_e1m3q11",
           "dlg_e1m3q11_2",
@@ -650,6 +665,7 @@
         "Template": "npc_0001_qinjc_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m2q11",
           "dlg_e1m3q11",
@@ -668,6 +684,7 @@
         "Template": "npc_2013_hawthrone_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -680,6 +697,7 @@
         "Template": "npc_0001_qinjc_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -730,6 +748,7 @@
         "Template": "npc_2002_Male01_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m2q1",
           "dlg_e1_test"
@@ -748,6 +767,7 @@
           "dlg_e1m2q2",
           "dlg_e1m2q3"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m2q1"
         ],
@@ -760,6 +780,7 @@
         "Template": "npc_2005_Male01_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m2q1",
           "dlg_e1_test"
@@ -775,6 +796,7 @@
         "Template": "npc_3009_male01_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -787,6 +809,7 @@
         "PublicDialogs": [
           "dlg_e1m2_terminal_opendoor"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -800,6 +823,7 @@
           "dlg_e1m2q5",
           "dlg_e1m2q8"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -812,6 +836,7 @@
         "PublicDialogs": [
           "dlg_e1m2q4_end"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m2q1"
         ],
@@ -863,6 +888,7 @@
         "Template": "npc_2030_guard_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -873,6 +899,7 @@
         "Template": "npc_2031_guard_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -885,6 +912,7 @@
         "PublicDialogs": [
           "dlg_e1m2q5"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -895,6 +923,7 @@
         "Template": "npc_3005_officer_female_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m2q1"
         ],
@@ -909,6 +938,7 @@
         "Template": "npc_2001_Male01_g01_i005",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -919,6 +949,7 @@
         "Template": "npc_2004_Male01_g01_i005",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m2q1"
         ],
@@ -933,6 +964,7 @@
         "Template": "npc_0011_terminal_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -948,6 +980,7 @@
           "dlg_side1m9q0",
           "dlg_side1m9q1"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -1012,6 +1045,7 @@
         "Template": "npc_2005_Male01_g01_i004",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -1081,6 +1115,7 @@
         "PublicDialogs": [
           "dlg_side1m9q10"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -1147,6 +1182,7 @@
         "Template": "npc_2011_e1m9_fiona_PRTSterminal_01",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -1157,6 +1193,7 @@
         "Template": "npc_1001_andrew_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m9q1",
           "dlg_e1m9q1end",
@@ -1212,6 +1249,7 @@
           "dlg_e2m1q1_new",
           "dlg_e2m1q2_new"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1227,6 +1265,7 @@
           "dlg_e2m1q1_new",
           "dlg_e2m1q2_new"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1239,6 +1278,7 @@
         "Template": "npc_2001_Male01_g01_i004",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1251,6 +1291,9 @@
         "Template": "npc_2004_Male01_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m2;dialog=dlg_e1m2q1;replacement=npc_2004_Male01_g01_i002"
+        ],
         "DialogHideActors": [
           "dlg_e1m2q1"
         ],
@@ -1269,6 +1312,7 @@
           "dlg_e1m4q7",
           "dlg_e1m4q9"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m4q4"
         ],
@@ -1286,6 +1330,7 @@
           "dlg_e1m4q10",
           "dlg_e1m4q13"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -1299,6 +1344,7 @@
           "dlg_e1m4q7",
           "dlg_e1m4q9"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m4q4"
         ],
@@ -1313,6 +1359,9 @@
         "Template": "npc_1001_andrew_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m4;dialog=dlg_e1m4q1;replacement=npc_1001_andrew_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e1m4q1",
           "dlg_testturn",
@@ -1333,6 +1382,7 @@
         "PublicDialogs": [
           "dlg_e1m4q15"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m4q3"
         ],
@@ -1355,6 +1405,7 @@
           "dlg_side_new_e1m1q1",
           "dlg_side_new_e1m1q2"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m9q2",
           "dlg_e1m9q3",
@@ -1408,6 +1459,7 @@
           "dlg_side_e1m2q5",
           "dlg_side_e1m2q7"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1422,6 +1474,7 @@
         "PublicDialogs": [
           "dlg_side1m1q2"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -1524,6 +1577,7 @@
           "dlg_side_e1m2q6",
           "dlg_side_e1m2q8"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1536,6 +1590,7 @@
         "Template": "npc_5001_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -1546,6 +1601,7 @@
         "Template": "npc_0038_male_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1558,6 +1614,7 @@
         "Template": "npc_0038_male_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1570,6 +1627,7 @@
         "Template": "npc_0043_scout_g01_i005",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1582,6 +1640,7 @@
         "Template": "npc_0043_scout_g01_i006",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1596,6 +1655,7 @@
         "PublicDialogs": [
           "dlg_e1m10q1"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1608,6 +1668,7 @@
         "Template": "npc_2035_male01_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1620,6 +1681,7 @@
         "Template": "npc_3010_female01_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1632,6 +1694,7 @@
         "Template": "npc_2037_male01_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1644,6 +1707,7 @@
         "Template": "npc_2038_male01_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1656,6 +1720,9 @@
         "Template": "npc_3011_female01_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m2;dialog=dlg_e1m2q1;replacement=npc_3011_female01_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e1m2q1"
         ],
@@ -1671,6 +1738,7 @@
         "Template": "npc_2039_male01_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1683,6 +1751,7 @@
         "Template": "npc_2018_Male01_g02_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1695,6 +1764,7 @@
         "Template": "npc_2032_repairman_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1707,6 +1777,7 @@
         "Template": "npc_2033_repairman_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1719,6 +1790,7 @@
         "Template": "npc_3005_officer_female_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1731,6 +1803,7 @@
         "Template": "npc_2031_guard_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1743,6 +1816,7 @@
         "Template": "npc_2030_guard_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1757,6 +1831,7 @@
         "PublicDialogs": [
           "dlg_lv001_dn6"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1769,6 +1844,7 @@
         "Template": "npc_2002_Male01_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1781,6 +1857,7 @@
         "Template": "npc_0001_qinjc_g01_i005",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1793,6 +1870,7 @@
         "Template": "npc_0008_kholec_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1805,6 +1883,7 @@
         "Template": "npc_0004_perlica_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1817,6 +1896,7 @@
         "Template": "npc_0012_chen_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1829,6 +1909,7 @@
         "Template": "npc_0004_perlica_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1841,6 +1922,7 @@
         "Template": "npc_0012_chen_g01_i004",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1853,6 +1935,7 @@
         "Template": "npc_0001_aglina_quest_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1865,6 +1948,9 @@
         "Template": "npc_3006_Edmin_worker_rep_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_sid_e2m10;dialog=dlg_side2m10q2;replacement=npc_3006_Edmin_worker_rep_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e1m10q2",
           "dlg_side2m10q2"
@@ -1881,6 +1967,7 @@
         "Template": "npc_2026_Ursus_worker_rep_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m10q3"
         ],
@@ -1896,6 +1983,7 @@
         "Template": "npc_3006_Edmin_worker_rep_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1908,6 +1996,7 @@
         "Template": "npc_2026_Ursus_worker_rep_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -1920,6 +2009,9 @@
         "Template": "npc_0016_earthshatter_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_0016_earthshatter_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e1m5q1"
         ],
@@ -1935,6 +2027,10 @@
         "Template": "npc_0029_zoids_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_0029_zoids_g01_i001",
+          "reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q3;replacement=npc_0029_zoids_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e1m5q1",
           "dlg_e1m5q3"
@@ -1951,6 +2047,7 @@
         "Template": "npc_0033_aji_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m5q3",
           "dlg_e1m5q7"
@@ -1966,6 +2063,9 @@
         "Template": "npc_0030_refugee_male_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q8;replacement=npc_0030_refugee_male_g01_i002"
+        ],
         "DialogHideActors": [
           "dlg_e1m5q8"
         ],
@@ -1981,6 +2081,10 @@
         "Template": "npc_0029_zoids_g01_i004",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_0029_zoids_g01_i004",
+          "reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q3;replacement=npc_0029_zoids_g01_i004"
+        ],
         "DialogHideActors": [
           "dlg_e1m5q1",
           "dlg_e1m5q3"
@@ -1997,6 +2101,7 @@
         "Template": "npc_0029_zoids_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m5q1",
           "dlg_e1m5q3",
@@ -2014,6 +2119,9 @@
         "Template": "npc_2009lb1_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m5;dialog=dlg_e1m5q1;replacement=npc_2009lb1_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e1m5q1"
         ],
@@ -2029,6 +2137,7 @@
         "Template": "npc_0041_refugee_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2039,6 +2148,7 @@
         "Template": "npc_0039_refugee_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2049,6 +2159,7 @@
         "Template": "npc_0040_refugee_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2059,6 +2170,7 @@
         "Template": "npc_0038_refugee_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2069,6 +2181,7 @@
         "Template": "npc_0042_refugee_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2081,6 +2194,7 @@
         "PublicDialogs": [
           "dlg_e1m5q7_2"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2093,6 +2207,7 @@
         "Template": "npc_0030_refugee_male_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2103,6 +2218,9 @@
         "Template": "npc_0034_katia_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m6;dialog=dlg_e1m6q1;replacement=npc_0034_katia_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e1m6q1"
         ],
@@ -2118,6 +2236,7 @@
         "Template": "npc_0002_lbmelee_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m7q4"
         ],
@@ -2133,6 +2252,7 @@
         "Template": "npc_0002_lbmelee_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2145,6 +2265,7 @@
         "Template": "npc_9006_shawna_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m8q1_talk2xiaona"
         ],
@@ -2160,6 +2281,7 @@
         "Template": "npc_2012_petrov_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m8q1_talk2xiaona"
         ],
@@ -2175,6 +2297,9 @@
         "Template": "npc_2013_hawthrone_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e1m8;dialog=dlg_e1m8q2_talk2pilot;replacement=npc_2013_hawthrone_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e1m8q2_talk2pilot"
         ],
@@ -2190,6 +2315,7 @@
         "Template": "npc_9006_shawna_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m8q4_talk2xiaona"
         ],
@@ -2205,6 +2331,7 @@
         "Template": "npc_2012_petrov_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e1m8q4_talk2xiaona"
         ],
@@ -2220,6 +2347,7 @@
         "Template": "npc_2002_david_g01_i002",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2232,6 +2360,7 @@
         "PublicDialogs": [
           "dlg_crestfallen1"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -2274,6 +2403,7 @@
         "Template": "npc_2002_sister_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -2316,6 +2446,7 @@
         "Template": "npc_2002_brother_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -2358,6 +2489,7 @@
         "Template": "npc_9006_shawna_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2370,6 +2502,7 @@
         "Template": "npc_2012_petrov_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2384,6 +2517,7 @@
         "PublicDialogs": [
           "dlg_e1m8q11"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2396,6 +2530,7 @@
         "Template": "npc_2013_hawthrone_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2408,6 +2543,7 @@
         "Template": "npc_0043_scout_g01_i007",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2420,6 +2556,7 @@
         "Template": "npc_0038_male_g01_i004",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2432,6 +2569,7 @@
         "Template": "npc_0014_wolfgd_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2447,6 +2585,7 @@
           "dlg_sid_e1m4q1",
           "dlg_sid_e1m4q2"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2459,6 +2598,9 @@
         "Template": "npc_0043_scout_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e2m1;dialog=dlg_e2m1q1;replacement=npc_0043_scout_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e2m1q1"
         ],
@@ -2474,6 +2616,9 @@
         "Template": "npc_0008_kholec_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e2m1;dialog=dlg_e2m1q1;replacement=npc_0008_kholec_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e2m1q1"
         ],
@@ -2489,6 +2634,7 @@
         "Template": "npc_0043_scout_g01_i011",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2501,6 +2647,7 @@
         "Template": "npc_lv005_LazyWorker_01",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2513,6 +2660,7 @@
         "PublicDialogs": [
           "dlg_lv005_Dn8"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2523,6 +2671,7 @@
         "Template": "npc_0077_rabbit_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -2550,6 +2699,7 @@
         "Template": "npc_0077_rabbit_g01_i002",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -2577,6 +2727,7 @@
         "Template": "npc_0077_rabbit_g01_i003",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -2604,6 +2755,7 @@
         "Template": "npc_2002_e2m2_FCollinsQuest_01",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e2m2q2"
         ],
@@ -2619,6 +2771,9 @@
         "Template": "npc_0010_e2m2_ACollins_01",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e2m2;dialog=dlg_e2m2q2;replacement=npc_0010_e2m2_ACollins_01"
+        ],
         "DialogHideActors": [
           "dlg_e2m2q2"
         ],
@@ -2634,6 +2789,7 @@
         "Template": "npc_0029_e2m2_StrangeBox_01",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -2715,6 +2871,7 @@
         "PublicDialogs": [
           "dlg_e2m2q3"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e2m2q2"
         ],
@@ -2731,6 +2888,7 @@
         "PublicDialogs": [
           "dlg_e2m2q3"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e2m2q2"
         ],
@@ -2745,6 +2903,7 @@
         "Template": "npc_2003_e2m2_g01_i003",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2757,6 +2916,7 @@
         "Template": "npc_3001_e2m2_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2769,6 +2929,7 @@
         "Template": "npc_3002_e2m2_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2781,6 +2942,7 @@
         "Template": "npc_2001_e2m2_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2793,6 +2955,7 @@
         "Template": "npc_2002_e2m2_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2805,6 +2968,7 @@
         "Template": "npc_0029_e2m2_StrangeBox_02",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [
           {
@@ -2890,6 +3054,7 @@
         "PublicDialogs": [
           "dlg_e2m2q4"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2902,6 +3067,7 @@
         "Template": "npc_0029_e2m2_StrangeBox_01_0",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -2914,6 +3080,7 @@
         "Template": "npc_0005_NPC_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2924,6 +3091,7 @@
         "Template": "npc_0005_NPC_g01_i002",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2934,6 +3102,7 @@
         "Template": "npc_0005_NPC_g01_i003",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -2944,6 +3113,7 @@
         "Template": "npc_0005_NPC_g01_i004",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e2m3q19"
         ],
@@ -2958,6 +3128,7 @@
         "Template": "npc_0005_kholec_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e2m3q19"
         ],
@@ -2973,6 +3144,7 @@
         "Template": "npc_0005_shawna_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e2m3q19"
         ],
@@ -2988,6 +3160,9 @@
         "Template": "npc_0005_arknight_g01_i001",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [
+          "reconstructed:mission=mission_mai_e2m3;dialog=dlg_e2m3q7_1;replacement=npc_0005_arknight_g01_i001"
+        ],
         "DialogHideActors": [
           "dlg_e2m3q7_1"
         ],
@@ -3002,6 +3177,7 @@
         "Template": "npc_0005_arknight_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -3014,6 +3190,7 @@
         "Template": "npc_0038_male_g01_i005",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -3026,6 +3203,7 @@
         "Template": "npc_0043_scout_g01_i008",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -3038,6 +3216,7 @@
         "Template": "npc_0038_male_g01_i006",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -3050,6 +3229,7 @@
         "Template": "npc_0038_male_g01_i007",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -3062,6 +3242,7 @@
         "Template": "npc_0043_scout_g01_i009",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -3074,6 +3255,7 @@
         "Template": "npc_0043_scout_g01_i010",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -3089,6 +3271,7 @@
           "dlg_sid_e2m3q2",
           "dlg_sid_e2m3q4"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -3101,6 +3284,7 @@
         "PublicDialogs": [
           "dlg_sid_e2m2q3"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": [
@@ -3115,6 +3299,7 @@
         "PublicDialogs": [
           "dlg_sid_e2m2q2"
         ],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -3125,6 +3310,7 @@
         "Template": "npc_0012_chen_g01_i002",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e2m9q1",
           "dlg_e2m9q2"
@@ -3253,6 +3439,7 @@
         "Template": "npc_0004_perlica_g01_i001",
         "DefaultHide": true,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [
           "dlg_e2m9q1",
           "dlg_e2m9q2"
@@ -3390,6 +3577,7 @@
         "Template": "npc_01fac_A",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []
@@ -3400,6 +3588,7 @@
         "Template": "npc_01fac_terminal",
         "DefaultHide": false,
         "PublicDialogs": [],
+        "ReconstructedMissionCandidates": [],
         "DialogHideActors": [],
         "ScriptActions": [],
         "Findings": []

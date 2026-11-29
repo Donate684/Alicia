@@ -81,6 +81,9 @@ public sealed partial class GameServer
             scriptGraphTrace = interest.LevelScripts.RecentExecutionTrace,
             nearbyEntities = nearby,
             npcVisibilityDecisions = interest.NpcVisibilityDecisions,
+            entityVisibilityDecisions = interest.EntityVisibilityDecisions,
+            reconstructedEntityDemands = interest.ReconstructedEntityDemands,
+            reconstructionIssues = interest.PopulationIssues,
             inventory = new
             {
                 bagGrids = interest.Inventory.BagGrids
@@ -100,10 +103,7 @@ public sealed partial class GameServer
         var result = new List<object>();
         foreach (var q in interest.Missions.ActiveQuests.Values.Where(q => q.QuestState == 2))
         {
-            int sep = q.QuestId.IndexOf("_q#", StringComparison.Ordinal);
-            var qDef = sep > 0
-                ? _tables.Missions.Get(q.QuestId[..sep])?.Quests.FirstOrDefault(d => string.Equals(d.QuestId, q.QuestId, StringComparison.Ordinal))
-                : null;
+            var qDef = interest.Missions.ResolveQuestDefinition(q.QuestId, _tables.Missions);
 
             var objectives = q.Objectives.Values.Select(o =>
             {

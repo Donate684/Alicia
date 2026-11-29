@@ -1,0 +1,15 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 2895703783718213104
+  },
+  "m_Name": "data_int_barrierwall_questlocknetwork",
+  "data": {
+    "rid": 1332137089576731325
+  }
+}

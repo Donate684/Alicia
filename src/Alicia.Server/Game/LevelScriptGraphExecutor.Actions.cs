@@ -125,7 +125,9 @@ public static partial class LevelScriptGraphExecutor
 
             case "ShowEntity":
             {
-                ulong tid = ReadEntityIdParam(a, "_target");
+                ValidateVisibilityContext(a);
+                ulong tid = ReadEntityIdParam(a, "_target", ctx);
+                if (tid == 0) throw new ScriptEvaluationException("Unresolved ShowEntity target.");
                 if (tid > 0)
                 {
                     rt.SpawnedEntityIds.Add(tid);
@@ -164,13 +166,31 @@ public static partial class LevelScriptGraphExecutor
             case "HideEntity":
             case "DestroyEntity":
             {
-                ulong tid = ReadEntityIdParam(a, "_target");
+                ValidateVisibilityContext(a);
+                ulong tid = ReadEntityIdParam(a, "_target", ctx);
+                if (tid == 0) throw new ScriptEvaluationException("Unresolved HideEntity target.");
                 if (tid > 0)
                 {
                     rt.SpawnedEntityIds.Remove(tid);
                     output.HideEntity(tid, new(scriptId, ctx.Header, actionId));
                     Record(ctx, actionId, type, "visibility-request", $"hide id={tid}");
                 }
+                break;
+            }
+
+            case "ResetEntity":
+            case "ResetEntityList":
+            {
+                ValidateVisibilityContext(a);
+                var ids = type == "ResetEntityList" ? ReadVisibilityEntityList(a, rt, out _) :
+                    new List<ulong> { ReadEntityIdParam(a, "_target", ctx) };
+                if (ids.Any(id => id == 0)) throw new ScriptEvaluationException("Unresolved ResetEntity target.");
+                foreach (ulong id in ids)
+                {
+                    output.ResetEntityIds.Add(id);
+                    output.ShowEntity(id, new(scriptId, ctx.Header, actionId));
+                }
+                Record(ctx, actionId, type, "visibility-request", "reset ids=" + string.Join(',', ids));
                 break;
             }
 
