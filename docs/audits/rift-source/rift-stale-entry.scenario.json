@@ -1,0 +1,21 @@
+{
+  "Version": 1,
+  "Label": "Real rollback: valid overworld entry replaces stale rift context; repeated clicks retain new return",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia/diagnostics/episode-20261129-215312-789-d0d67c6fd5b442bab78889a0b1831937.zip",
+  "RecordingSha256": "EB548D32317CB5DA63F5EA3E4260D7D54FB58CDE616CA860631DD3824560D1D6",
+  "RequireExactReplay": false,
+  "ExpectedScene": "map01_dg010",
+  "ExpectedStatePointers": {
+    "/Dungeons/ActiveRun/DungeonId": "\"dung01_exp01\"",
+    "/Dungeons/ActiveRun/ReturnScene": "\"map01_lv001\"",
+    "/Dungeons/PassedDungeonIds": "[]",
+    "/PendingTeleport": "true"
+  },
+  "RequiredOutgoingCommands": [
+    301,
+    24
+  ],
+  "ExpectedFirstOutgoingCommands": {
+    "371": 301
+  }
+}

@@ -25,7 +25,7 @@ public sealed partial class GameServer
         foreach (var info in request.EntityInfos)
         {
             var entity = interest.FindSceneEntity(scene, info.Id);
-            if (entity == null || info.EntityOpType is not (0 or 2) ||
+            if (entity == null || !interest.IsDungeonEntityAllowed(entity) || info.EntityOpType is not (0 or 2) ||
                 (info.Type != 0 && info.Type != entity.EntityType))
             {
                 OnLog?.Invoke("WARN", "EntityLifecycle", $"CreateEntity rejected scene={sceneName} id={info.Id} op={info.EntityOpType} type={info.Type}: unknown/unsupported authored target.");
@@ -63,7 +63,7 @@ public sealed partial class GameServer
         string sceneName = string.IsNullOrEmpty(request.SceneName) ? interest.CurrentScene : request.SceneName;
         var scene = _levelData.GetScene(sceneName);
         if (scene == null || !string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase) ||
-            request.IdList.Count == 0 || request.IdList.Any(id => interest.FindSceneEntity(scene, id) == null))
+            request.IdList.Count == 0 || request.IdList.Any(id => interest.FindSceneEntity(scene, id) is not { } entity || !interest.IsDungeonEntityAllowed(entity)))
         {
             await SendErrorCodeAsync(stream, ErrCode.ErrCommonParamInvalid, "ResetEntity requires known objects in the loaded scene", ct);
             return;

@@ -26,6 +26,7 @@ public sealed partial class GameServer
         var bitsetsSave = Data.PlayerSaveManager.LoadBitsets(req.Uid);
         var mailSave = Data.PlayerSaveManager.LoadMail(req.Uid);
         interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
+        interest.Dungeons = Data.PlayerSaveManager.LoadDungeons(req.Uid);
         interest.IsAuthenticated = true;
         if (interest.Inventory.ReconcileValuableBagItems(_tables))
             Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
@@ -98,7 +99,13 @@ public sealed partial class GameServer
             ]
         }, ct);
 
-        await SendPacketAsync(stream, CmdId.ScSyncFullDungeonStatus, ++serverSeqId, BuildDungeonStatus(), ct);
+        await SendPacketAsync(stream, CmdId.ScSyncFullDungeonStatus, ++serverSeqId, BuildDungeonStatus(interest), ct);
+        if (interest.Dungeons.ActiveRun is { } dungeon && dungeon.SceneName == interest.CurrentScene)
+            await SendPacketAsync(stream, CmdId.ScEnterDungeon, ++serverSeqId, new ScEnterDungeon
+            {
+                DungeonId = dungeon.DungeonId, SceneId = dungeon.SceneName,
+                CharTeam = [.. dungeon.CharTeam], TeamIdx = (ulong)dungeon.TeamIndex
+            }, ct);
 
         // 3. ScItemBagSync (CmdId: 100) + QuickBar (CmdId: 103)
         await SendPacketAsync(stream, CmdId.ScItemBagSync, ++serverSeqId, interest.Inventory.BuildFullBagSync(_tables), ct);

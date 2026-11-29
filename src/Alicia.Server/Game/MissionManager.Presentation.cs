@@ -18,10 +18,10 @@ public sealed partial class MissionManager
             if (definition is not { AutoSucceed: true, Hidden: false, Objectives.Count: 0 } ||
                 !string.IsNullOrEmpty(definition.CompletionDialogId)) continue;
             bool entry = catalog.EntryEvidence.IsVerified(quest.QuestId, sceneName, catalog) &&
-                definition.TriggerReason == 4 && definition.NextHiddenQuestNum == 0 &&
+                definition.TriggerReason is 1 or 3 or 4 &&
                 string.IsNullOrEmpty(definition.LevelId) && string.IsNullOrEmpty(definition.EnterMissionAreaId) &&
                 string.IsNullOrEmpty(definition.RewardId) && catalog.All.Any(m =>
-                    m.Quests.FirstOrDefault(q => !q.Hidden) == definition);
+                    m.ProgressionQuests.FirstOrDefault(q => !q.Hidden) == definition);
             if (!entry && !MissionPresentationStages.IsVerified(quest.QuestId, sceneName)) continue;
             result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
         }

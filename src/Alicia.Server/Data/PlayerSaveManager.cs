@@ -45,6 +45,14 @@ public static class PlayerSaveManager
     public static void SaveWorld(string uid, WorldSaveState state) =>
         SaveFile(uid, "world.json", state);
 
+    public static DungeonSaveState LoadDungeons(string uid) =>
+        LoadFile<DungeonSaveState>(uid, "dungeons.json") ?? new();
+
+    public static void SaveDungeons(string uid, DungeonSaveState state) =>
+        SaveFile(uid, "dungeons.json", state);
+    public static bool TrySaveDungeons(string uid, DungeonSaveState state) => SaveFile(uid, "dungeons.json", state);
+    public static bool TrySaveInventory(string uid, InventorySaveState state) => SaveFile(uid, "inventory.json", state);
+
     public static InventorySaveState LoadInventory(string uid) =>
         LoadFile<InventorySaveState>(uid, "inventory.json") ?? new InventorySaveState();
 
@@ -98,7 +106,7 @@ public static class PlayerSaveManager
         }
     }
 
-    private static void SaveFile<T>(string uid, string fileName, T state)
+    private static bool SaveFile<T>(string uid, string fileName, T state)
     {
         try
         {
@@ -110,10 +118,12 @@ public static class PlayerSaveManager
             byte[] utf8 = JsonSerializer.SerializeToUtf8Bytes(state, JsonOptions);
             File.WriteAllBytes(tempPath, utf8);
             File.Move(tempPath, targetPath, overwrite: true);
+            return true;
         }
         catch
         {
             // Keep server resilient if disk is locked or read-only
+            return false;
         }
     }
 }

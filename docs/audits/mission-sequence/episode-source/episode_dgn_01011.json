@@ -1,0 +1,230 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 1908471652102647412
+  },
+  "m_Name": "episode_dgn_01011",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [],
+    "getterList": []
+  },
+  "episodeInfo": {
+    "episodeId": "episode_dgn_01011",
+    "name": "",
+    "subName": "",
+    "icon": "",
+    "titleIcon": "",
+    "type": 5,
+    "sortId": 1000,
+    "shouldShow": 0,
+    "endMode": 0,
+    "endMissionId": ""
+  },
+  "missionDic": {
+    "_keyData": [
+      "mission_dgn_e01011m1",
+      "mission_dgn_e01011m2",
+      "mission_dgn_e01011m3",
+      "mission_dgn_e01011m4",
+      "mission_dgn_e01011m5",
+      "mission_dgn_e01011m6",
+      "mission_dgn_e01011m7",
+      "mission_dgn_e01011m8"
+    ],
+    "_valueData": [
+      {
+        "missionId": "mission_dgn_e01011m1",
+        "missionName": "mission_dgn_e01011m1_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 1,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 6,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_dgn_e01011m2",
+        "missionName": "mission_dgn_e01011m2_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 1,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 6,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_dgn_e01011m3",
+        "missionName": "mission_dgn_e01011m3_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 1,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 6,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_dgn_e01011m4",
+        "missionName": "mission_dgn_e01011m4_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 1,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 6,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_dgn_e01011m5",
+        "missionName": "mission_dgn_e01011m5_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 1,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 6,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_dgn_e01011m6",
+        "missionName": "mission_dgn_e01011m6_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 1,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 6,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_dgn_e01011m7",
+        "missionName": "mission_dgn_e01011m7_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 1,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 6,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_dgn_e01011m8",
+        "missionName": "mission_dgn_e01011m8_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 1,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 6,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      }
+    ]
+  },
+  "questDic": {
+    "_keyData": [],
+    "_valueData": []
+  },
+  "clientActionMap": {
+    "_keyData": [],
+    "_valueData": []
+  }
+}

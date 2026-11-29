@@ -13,6 +13,7 @@ public sealed partial class SceneInterestManager
         var checkpoint = new DiagnosticCheckpoint
         {
             World = ExportWorldSave(), Inventory = ExportInventorySave(), Missions = Missions.ExportSave(),
+            Dungeons = Dungeons.ActiveRun != null || Dungeons.PassedDungeonIds.Count > 0 ? Dungeons : null,
             Scripts = LevelScripts.ExportSave(), Wallet = Wallet, Bitsets = Bitsets.ExportSave(), Mail = Mail.ExportSave(),
             Visible = _visible.ToDictionary(x => x.Key, x => new VisibleReplayEntity(x.Value.EntityType, x.Value.Position)),
             CharStates = CharStates.ToDictionary(x => x.Key, x => new ReplayCharState(x.Value.Hp, x.Value.Sp, x.Value.IsDead)),
@@ -30,6 +31,7 @@ public sealed partial class SceneInterestManager
     {
         var c = DiagnosticJson.Clone(source);
         LoadSaves(uid, c.World, c.Inventory, c.Missions, c.Scripts, tables, c.Wallet, c.Bitsets, c.Mail);
+        Dungeons = c.Dungeons ?? new();
         CurrentSceneId = c.SceneId;
         _visible.Clear();
         foreach (var (id, v) in c.Visible) _visible[id] = (v.EntityType, v.Position);

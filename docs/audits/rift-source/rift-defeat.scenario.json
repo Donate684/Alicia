@@ -1,0 +1,24 @@
+{
+  "Version": 1,
+  "Label": "Real Rift defeat: final squad death produces309 without pass/reward/forced travel",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia/diagnostics/episode-20261129-213420-953-6cde600b0ff041d88199a63217bab048.zip",
+  "RecordingSha256": "A5370EE915736051CDEE23B1B87DEDA2E9B34BC3A7B1F7F4D447BDF95C1E2207",
+  "RequireExactReplay": false,
+  "ExpectedScene": "map01_dg010",
+  "ExpectedStatePointers": {
+    "/Dungeons/ActiveRun/Failed": "true",
+    "/Dungeons/PassedDungeonIds": "[]",
+    "/CharStates/1/IsDead": "true",
+    "/CharStates/2/IsDead": "true",
+    "/CharStates/3/IsDead": "true"
+  },
+  "RequiredOutgoingCommands": [
+    301,
+    24,
+    25,
+    309
+  ],
+  "ExpectedFirstOutgoingCommands": {
+    "90": 32
+  }
+}

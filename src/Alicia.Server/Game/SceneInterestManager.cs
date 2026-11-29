@@ -33,6 +33,7 @@ public sealed partial class SceneInterestManager
     public List<string> OwnedChars { get; } = ["chr_0003_endmin"];
     public List<string> TeamChars { get; } = ["chr_0003_endmin"];
     public MissionManager Missions { get; } = new();
+    public DungeonSaveState Dungeons { get; set; } = new();
     public LevelScriptManager LevelScripts { get; } = new();
     public HashSet<string> AcceptedGuideGroups { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, SceneMapMark> DynamicMapMarks { get; } = new(StringComparer.Ordinal);
@@ -40,6 +41,7 @@ public sealed partial class SceneInterestManager
 
     public void ResetToPrologue(TableAssetsLoader tables)
     {
+        Dungeons = new();
         CurrentScene = "map01_dg003";
         ulong sid = tables.GetSceneId("map01_dg003");
         CurrentSceneId = sid != 0 ? sid : 11;
@@ -124,6 +126,7 @@ public sealed partial class SceneInterestManager
 
     public void ResetToFreeroam(TableAssetsLoader tables)
     {
+        Dungeons = new();
         _npcTransforms.Clear();
         CurrentScene = "map01_lv001";
         ulong sid = tables.GetSceneId("map01_lv001");
@@ -154,6 +157,7 @@ public sealed partial class SceneInterestManager
     public void BindMissionCatalog(MissionConfigLoader catalog)
     {
         _activeMissionCatalog = catalog;
+        LevelScripts.BindDialogQuestOwnership(catalog);
         LevelScripts.StateContext = new ScriptStateContext
         {
             QuestState = id => Missions.GetScriptQuestState(id, catalog),

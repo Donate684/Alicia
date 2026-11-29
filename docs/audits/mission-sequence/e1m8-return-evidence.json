@@ -1,0 +1,77 @@
+{
+  "Version": 1,
+  "Meaning": "Source evidence plus explicit reviewed reconstruction; not an original server transition capture.",
+  "Recording": {
+    "Name": "episode-20261129-193750-697-36cf3aee68934a5396eea8411a0d9c53.zip",
+    "Sha256": "D8F554941DE6C79E2DD1116F014F8BA9E1B70698715811E45FA2E54362EE4279",
+    "Session": "36cf3aee68934a5396eea8411a0d9c53",
+    "RetainedInputs": 238,
+    "ContainsDepartureDialogInput": false,
+    "ContainsSceneLoadInput": false,
+    "AttachedLogDepartureTime": "21:34:10 Kyiv",
+    "SourceScene": "map01_lv002",
+    "WaitingQuest": "mission_mai_e1m8_q#b56dc3",
+    "MapObjective": "e66c3410",
+    "ObjectiveComplete": false
+  },
+  "UserReference": {
+    "Frame": "codex-clipboard-3680b846-44ef-43c7-a04f-8573c78fe4e5.png",
+    "IsLiveScreenshot": false,
+    "ExpectedNextMission": "mission_mai_e1m10",
+    "ExpectedObjective": "Talk to Qin Jiangchi.",
+    "ExactLandingNotKnown": true
+  },
+  "SourceFiles": [
+    {
+      "Path": "docs/audits/mission-entries/source/mission_mai_e1m8.json",
+      "Sha256": "228309e79efd1932c087b988ce9f9484837a38be6415ecb5a8e74e1cdc3a9ad6"
+    },
+    {
+      "Path": "docs/audits/mission-entries/source/mission_mai_e1m8.tail",
+      "Sha256": "dc0584c9589f1196f8475ec28511c3ba26c41927766719040eb7b546c1b3dd0a"
+    },
+    {
+      "Path": "docs/audits/mission-entries/source/mission_mai_e1m10.json",
+      "Sha256": "1f32cfc557f783811a472bfe940f28308967f2649d1847519c78f13b9da31dbe"
+    },
+    {
+      "Path": "docs/audits/mission-entries/source/mission_mai_e1m10.tail",
+      "Sha256": "847721265acd29598c84e20feff0e2ad94303b3ceef1c18f6ddaee1c603b5c80"
+    },
+    {
+      "Path": "assets/config/scenes/map01_lv001.json",
+      "Sha256": "872d7f1464ee46b22a6dd15c70fef8537723d4088e444c28b03cb2fdfec56cd7"
+    }
+  ],
+  "Reconstruction": {
+    "Rule": "Explicit waiting-map objective travel; not global CheckPlayerInMap auto-transport",
+    "ArrivalSource": "map01_lv001 Scene.playerInitPos/Rot",
+    "ArrivalPosition": {
+      "X": 469,
+      "Y": 107.11,
+      "Z": 217.83
+    },
+    "ArrivalRotationY": 60,
+    "CompleteOnlyOnDestinationLoad": true,
+    "ResumeAfterSourceHandshake": true,
+    "PacMain": [
+      "10",
+      "20",
+      "30",
+      "40"
+    ],
+    "PacHiddenSubmit": "21",
+    "HiddenConditionMustRemainIncomplete": true
+  },
+  "ClientConfirmation": false,
+  "Verification": {
+    "TestsPassed": 212,
+    "NewTests": 3,
+    "InspectWarnings": 0,
+    "InspectErrors": 0,
+    "PinnedScenariosPassed": 3,
+    "ExternalSmokesPassed": 2,
+    "ClientConfirmation": false,
+    "RecordingInputBoundary": "No original departure341/destination88 retained; actual lifecycle tested with isolated handlers and authored assets, not fabricated original packets."
+  }
+}

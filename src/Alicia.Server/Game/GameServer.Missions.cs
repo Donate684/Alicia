@@ -74,6 +74,8 @@ public sealed partial class GameServer
         bool sendReplyAsNotify,
         CancellationToken ct)
     {
+        update.AbsorbChild(interest.Missions.ReconcileAutomaticSideMissions(_tables.Missions, BuildRoleBaseInfo(interest)));
+        update.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(_tables.Missions, BuildRoleBaseInfo(interest)));
         update.AbsorbChild(interest.Missions.ReconcileSceneTransition(interest.CurrentScene, _tables.Missions, BuildRoleBaseInfo(interest)));
         update.AbsorbChild(interest.Missions.ReconcileTerminalQuests(_tables.Missions, BuildRoleBaseInfo(interest)));
         interest.BindMissionCatalog(_tables.Missions);
@@ -113,6 +115,7 @@ public sealed partial class GameServer
         string? sceneTransitionMission = null;
         foreach (var (newMissionId, newSceneId) in update.NewlyAcceptedMissions)
         {
+            if (interest.Missions.TrackMissionId != newMissionId) continue; // Background side missions do not hijack story tracking or travel.
             await SendPacketAsync(stream, CmdId.ScTrackMissionChange, Interlocked.Increment(ref _serverNotifySeqId),
                 new ScTrackMissionChange { MissionId = newMissionId }, ct);
 
@@ -133,6 +136,10 @@ public sealed partial class GameServer
 
         if (update.CompletedRewardIds.Count > 0)
             await GrantQuestRewardsAsync(stream, interest, update.CompletedRewardIds, ct);
+
+        if (update.StateUpdates.Any(state => state.QuestState == 2 &&
+                _tables.Missions.TravelStages.Any(travel => travel.WaitingQuestId == state.QuestId)) &&
+            await TryResumeStoryTravelAsync(stream, interest, ct)) return;
 
         if (sceneData != null) await SyncReconstructedPopulationAsync(stream, interest, sceneData, ct);
         if (questActivated)

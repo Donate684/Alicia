@@ -28,16 +28,22 @@ public sealed class ScriptRuntimeState
 }
 public sealed partial class LevelScriptManager
 {
+    public Func<string, int, bool>? ScriptEligibility { get; set; }
+    private bool ScriptAllowed(string scene, int script) => ScriptEligibility?.Invoke(scene, script) != false;
     private readonly Dictionary<string, Dictionary<int, ScriptRuntimeState>> _byScene = new(StringComparer.OrdinalIgnoreCase);
 
     public void ResetAll()
     {
+        ScriptEligibility = null;
+        _retiredDialogScripts.Clear();
         _byScene.Clear();
         ClearExecutionTrace();
     }
 
     public void LoadFromSave(LevelScriptSaveState save)
     {
+        ScriptEligibility = null;
+        _retiredDialogScripts.Clear();
         ClearExecutionTrace();
         _byScene.Clear();
         foreach (var (scene, states) in save.StatesByScene)
@@ -117,6 +123,7 @@ public sealed partial class LevelScriptManager
                 if (rt.State == LevelScriptState.None)
                     rt.State = initState;
             }
+            RetireCompletedDialogScript(sceneName, script, dict[script.ScriptId]);
         }
     }
 
@@ -151,7 +158,7 @@ public sealed partial class LevelScriptManager
             return new LevelScriptInfo
             {
                 ScriptId = script.ScriptId,
-                State = (int)rt.State,
+                State = (int)GetState(sceneName, script.ScriptId),
                 Properties = new Dictionary<string, DynamicParameter>(rt.Properties)
             };
         }).ToList();
@@ -162,6 +169,9 @@ public sealed partial class LevelScriptManager
         SyncScene(sceneName, sceneData);
         if (GetState(sceneName, scriptId) == LevelScriptState.Disabled)
             return false;
+
+        if (isActive && sceneData?.ScriptsById.TryGetValue(scriptId, out var script) == true &&
+            !DialogQuestAllowsActivation(sceneName, script)) return false;
 
         return SetState(sceneName, scriptId, isActive ? LevelScriptState.Active : LevelScriptState.Enabled);
     }
@@ -224,7 +234,7 @@ public sealed partial class LevelScriptManager
         {
             SceneName = sceneName,
             ScriptId = scriptId,
-            State = (int)rt.State
+            State = (int)GetState(sceneName, scriptId)
         };
     }
 
@@ -244,12 +254,15 @@ public sealed partial class LevelScriptManager
     }
 
     private LevelScriptState GetState(string sceneName, int scriptId) =>
+        !ScriptAllowed(sceneName, scriptId) ? LevelScriptState.Disabled :
         _byScene.TryGetValue(sceneName, out var d) && d.TryGetValue(scriptId, out var r)
             ? r.State
             : LevelScriptState.Enabled;
 
     private bool SetState(string sceneName, int scriptId, LevelScriptState next)
     {
+        if (next != LevelScriptState.Disabled && !ScriptAllowed(sceneName, scriptId)) return false;
+        if (next != LevelScriptState.Disabled && _retiredDialogScripts.Contains((sceneName, scriptId))) return false;
         var rt = GetOrCreateRuntime(sceneName, scriptId);
         if (rt.State == next) return false;
         rt.State = next;

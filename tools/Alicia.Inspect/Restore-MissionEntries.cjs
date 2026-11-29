@@ -6,6 +6,9 @@ const [source, catalogPath, output, audit] = process.argv.slice(2);
 if (!audit) throw Error('Expected original directory, catalog, output JSON, audit directory');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const catalogBytes = fs.readFileSync(catalogPath), catalog = JSON.parse(catalogBytes);
+const routePath=path.join(__dirname,'../../src/Alicia.Server/Data/mission-routes.json');
+const routeFile=fs.existsSync(routePath)?JSON.parse(fs.readFileSync(routePath)):null;
+const routes=routeFile?.CatalogSha256===hash(catalogBytes)?routeFile.Routes:[];
 const result = { Version: 1, CatalogSha256: hash(catalogBytes), Entries: [] }, findings = [];
 fs.mkdirSync(path.join(audit, 'source'), { recursive: true });
 for (const [missionId, mission] of Object.entries(catalog.Missions)) {
@@ -24,8 +27,12 @@ for (const [missionId, mission] of Object.entries(catalog.Missions)) {
     if (original.dataMap?.headerList?.length !== 0) reasons.push('mission-global-headers');
     if (ports.length) reasons.push('original-client-actions');
     if (first.autoSucceed !== 1 || first.objectiveList.length || first.objectiveConditionNum !== 0) reasons.push('not-auto-empty');
-    if (first.questStartTriggerReason !== 4) reasons.push('other-start-trigger');
-    if (first.nextHiddenQuestNum !== 0) reasons.push('linked-hidden-entry');
+    if (![1, 3, 4].includes(first.questStartTriggerReason)) reasons.push('other-start-trigger');
+    const route=routes.find(r=>r.MissionId===missionId);
+    const linkedHidden=(route?.Branches||[]).filter(b=>b.StartAfterQuestId===first.questId&&
+        quests.some(q=>q.questId===b.QuestId&&q.isHidden===1)).map(b=>b.QuestId);
+    if(first.nextHiddenQuestNum!==linkedHidden.length ||
+        (first.nextHiddenQuestNum>0&&route?.MainQuestIds?.[0]!==first.questId)) reasons.push('linked-hidden-entry');
     if (first.isQuestOnStartRequireLevelId || first.isQuestOnStartRequireMissionArea || first.enterMissionAreaId || first.levelId)
         reasons.push('start-requirements');
     if (first.rewardId || first.failedCondition?.rid !== -2) reasons.push('reward-or-failure-condition');
@@ -34,6 +41,8 @@ for (const [missionId, mission] of Object.entries(catalog.Missions)) {
     if (visible[0]?.QuestId !== first.questId || !successor || mission.CompletionQuestId === first.questId)
         reasons.push('catalog-entry-or-successor-unavailable');
     const fact = { MissionId: missionId, QuestId: first.questId, SceneId: mission.SceneId || '',
+        TriggerReason: first.questStartTriggerReason,
+        LinkedHiddenQuestIds: linkedHidden,
         SuccessorQuestId: successor?.QuestId || '', ClientActionPorts: ports,
         SourceJsonSha256: hash(bytes), SourceTailSha256: hash(binary), Reasons: reasons };
     findings.push(fact);

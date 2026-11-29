@@ -16,6 +16,18 @@ namespace Alicia.Core.Server;
 public static class SaveBackupManager
 {
     public const string MasterSlotName = "master";
+    private static readonly System.Threading.AsyncLocal<string?> OverrideRoot = new();
+
+    public static IDisposable UseIsolatedRoot(string path)
+    {
+        string? previous = OverrideRoot.Value;
+        OverrideRoot.Value = Path.GetFullPath(path);
+        return new SaveRootLease(() => OverrideRoot.Value = previous);
+    }
+    private sealed class SaveRootLease(Action restore) : IDisposable
+    {
+        public void Dispose() => restore();
+    }
 
     private static readonly string[] SaveFiles =
     [
@@ -25,7 +37,8 @@ public static class SaveBackupManager
         "level_scripts.json",
         "wallet.json",
         "bitsets.json",
-        "mail.json"
+        "mail.json",
+        "dungeons.json"
     ];
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
@@ -33,7 +46,7 @@ public static class SaveBackupManager
     // ── Path helpers ─────────────────────────────────────────────────────────
 
     public static string GetAliciaDataDir() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Alicia");
+        OverrideRoot.Value ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Alicia");
 
     public static string GetSavesBaseDir() =>
         Path.Combine(GetAliciaDataDir(), "saves");
@@ -158,6 +171,7 @@ public static class SaveBackupManager
                     File.Copy(src, dst, overwrite: true);
                     copied++;
                 }
+                else if (File.Exists(dst)) File.Delete(dst); // Overwritten slot must retain current absence too.
             }
 
             // Copy any extra json files (except metadata) for future-proofing

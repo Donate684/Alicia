@@ -1,0 +1,118 @@
+using System.Reflection;
+using Alicia.Core.Network;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+using Alicia.Server.Game;
+using ProtoBuf;
+using Xunit;
+
+namespace Alicia.Tests;
+
+public sealed class DungeonRewardTests
+{
+    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+    private static readonly int[] RewardOrder = [260, 101, 261, 308];
+    [Fact]
+    public async Task RewardRequiresAllSelectedDeaths_GrantsOriginalBundlesOnce_ReceiptsSurviveReconnect()
+    {
+        using var server = new GameServer();
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(server)!; tables.LoadFromAssets();
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(server)!; levels.LoadFromAssets();
+        var interest = new SceneInterestManager { Uid = "reward-test" }; interest.EnsureCharProfilesAndTeams(tables);
+        interest.TransitionToScene("map01_dg010", 20, new(), new()); interest.PendingTeleportOnSceneLoad = false;
+        interest.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
+        interest.ConfigureDungeonVariant(levels.GetScene("map01_dg010"), tables);
+        string root = Path.Combine(Path.GetTempPath(), "alicia-rift-reward-" + Guid.NewGuid().ToString("N"));
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        try
+        {
+            var wrong = await Claim(server, interest, "dung01_skill01"); Assert.DoesNotContain(wrong, f => f.Head.MsgId == 308);
+            var early = await Claim(server, interest); Assert.DoesNotContain(early, f => f.Head.MsgId == 308);
+            Assert.Empty(interest.Inventory.DungeonRewardClaims); Assert.Empty(interest.Dungeons.PassedDungeonIds);
+            var enemies = levels.GetScene("map01_dg010")!.Enemies.Where(e => e.BelongLevelScriptId == 2).ToList();
+            foreach (var enemy in enemies.SkipLast(1)) interest.MarkEntityKilled(enemy.LevelLogicId);
+            Assert.DoesNotContain(await Claim(server, interest), f => f.Head.MsgId == 308);
+            interest.MarkEntityKilled(enemies[^1].LevelLogicId);
+            var result = await Claim(server, interest);
+            Assert.Contains(result, f => f.Head.MsgId == 305); Assert.Contains(result, f => f.Head.MsgId == 309);
+            Assert.Equal(RewardOrder, result.Where(f => f.Head.MsgId is 260 or 101 or 261 or 308).Select(f => f.Head.MsgId));
+            var pack = Read<ScRewardToastBegin>(Assert.Single(result, f => f.Head.MsgId == 260).Body);
+            Assert.Equal(6, pack.RewardSourceType);
+            var reply = Assert.Single(result, f => f.Head.MsgId == 308); Assert.Equal(77UL, reply.Head.UpSeqId);
+            Assert.True(Read<ScDungeonReward>(reply.Body).IsPass);
+            var bundles = tables.Rewards["reward_dung_exp_20"].ItemBundles;
+            foreach (var bundle in bundles) Assert.Equal(bundle.Count, interest.Inventory.GetTotalCount(bundle.Id));
+            var repeated = await Claim(server, interest);
+            Assert.Equal(3, repeated.Count); Assert.DoesNotContain(repeated, f => f.Head.MsgId == 101);
+            var display = Read<ScRewardToastEnd>(Assert.Single(repeated, f => f.Head.MsgId == 261).Body).RewardVirtualList;
+            Assert.Equal(4, display.Count);
+            foreach (var bundle in bundles)
+                Assert.Equal(bundle.Count, Assert.Single(display, i => i.Id == bundle.Id).Count);
+            using (var clock = new Alicia.Server.Diagnostics.DiagnosticExecution(new()
+                { UtcTime = DateTimeOffset.FromUnixTimeSeconds(interest.Dungeons.ActiveRun!.RewardLeaveTs + 2) }))
+            {
+                var expired = await Claim(server, interest);
+                Assert.True(Read<ScDungeonReward>(Assert.Single(expired, f => f.Head.MsgId == 308).Body).LeaveTs >
+                    Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeSeconds());
+                Assert.DoesNotContain(expired, f => f.Head.MsgId == 101);
+            }
+            var savedRun = interest.Dungeons.ActiveRun!; savedRun.RewardClaimed = false; // Cross-file crash after inventory receipt persisted.
+            var reload = new SceneInterestManager(); reload.RestoreDiagnosticCheckpoint(interest.Uid, interest.CaptureDiagnosticCheckpoint(), tables);
+            var retry = await Claim(server, reload); Assert.Equal(3, retry.Count); Assert.DoesNotContain(retry, f => f.Head.MsgId == 101);
+            foreach (var bundle in bundles) Assert.Equal(bundle.Count, reload.Inventory.GetTotalCount(bundle.Id));
+            Assert.Single(PlayerSaveManager.LoadInventory(interest.Uid).DungeonRewardClaims!);
+            Assert.True(PlayerSaveManager.LoadDungeons(interest.Uid).ActiveRun!.RewardClaimed);
+            reload.Dungeons.ActiveRun!.Failed = true;
+            Assert.DoesNotContain(await Claim(server, reload), f => f.Head.MsgId == 308);
+            // New resource run is rewardable; the old receipt must not suppress it.
+            reload.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
+            await Claim(server, reload);
+            foreach (var bundle in bundles) Assert.Equal(bundle.Count * 2, reload.Inventory.GetTotalCount(bundle.Id));
+            Assert.Equal(2, reload.Inventory.DungeonRewardClaims.Count);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public async Task InventoryPersistenceFailure_DoesNotGrantOrAcknowledgeSuccess_ThenRetryWorks()
+    {
+        using var server = new GameServer();
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(server)!; tables.LoadFromAssets();
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(server)!; levels.LoadFromAssets();
+        var interest = new SceneInterestManager { Uid = "disk-failure" }; interest.EnsureCharProfilesAndTeams(tables);
+        interest.TransitionToScene("map01_dg010", 20, new(), new()); interest.PendingTeleportOnSceneLoad = false;
+        interest.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
+        foreach (var enemy in levels.GetScene("map01_dg010")!.Enemies.Where(e => e.BelongLevelScriptId == 2)) interest.MarkEntityKilled(enemy.LevelLogicId);
+        string root = Path.Combine(Path.GetTempPath(), "alicia-reward-io-" + Guid.NewGuid().ToString("N"));
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        try
+        {
+            string blocked = Path.Combine(root, interest.Uid, "inventory.json"); Directory.CreateDirectory(blocked);
+            var failed = await Claim(server, interest);
+            Assert.DoesNotContain(failed, f => f.Head.MsgId is 308 or 101 or 260);
+            Assert.Empty(interest.Inventory.DungeonRewardClaims); Assert.Equal(0, interest.Inventory.GetTotalCount("item_expcard_1"));
+            Directory.Delete(blocked);
+            Assert.Contains(await Claim(server, interest), f => f.Head.MsgId == 308);
+            Assert.Equal(115, interest.Inventory.GetTotalCount("item_expcard_1"));
+            tables.DungeonTypes["resource"].OnceReward = true;
+            interest.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
+            await Claim(server, interest); Assert.Equal(230, interest.Inventory.GetTotalCount("item_expcard_1"));
+            interest.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
+            var once = await Claim(server, interest); Assert.DoesNotContain(once, f => f.Head.MsgId == 101);
+            Assert.Equal(230, interest.Inventory.GetTotalCount("item_expcard_1"));
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    private static T Read<T>(byte[] body) => Serializer.Deserialize<T>(new MemoryStream(body));
+    private static async Task<List<(CsHead Head, byte[] Body)>> Claim(GameServer server, SceneInterestManager interest, string id = "dung01_exp01")
+    {
+        using var body = new MemoryStream(); Serializer.Serialize(body, new CsDungeonReward { DungeonId = id }); using var output = new MemoryStream();
+        await (Task)typeof(GameServer).GetMethod("HandleDungeonRewardAsync", Flags)!.Invoke(server,
+            [output, body.ToArray(), new CsHead { UpSeqId = 77 }, interest, CancellationToken.None])!;
+        var bytes = output.ToArray(); var result = new List<(CsHead, byte[])>();
+        for (int i = 0; i < bytes.Length;)
+        { int h = bytes[i], b = bytes[i + 1] | bytes[i + 2] << 8; result.Add((Read<CsHead>(bytes[(i + 3)..(i + 3 + h)]), bytes[(i + 3 + h)..(i + 3 + h + b)])); i += 3 + h + b; }
+        return result;
+    }
+}

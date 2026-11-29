@@ -11,6 +11,7 @@ public sealed partial class SceneInterestManager
         _hiddenEntitiesByScene.TryGetValue(CurrentScene, out var hidden) && hidden.Contains(id);
 
     public string GetEntityVisibilityReason(LvEntityBase entity) =>
+        !IsDungeonEntityAllowed(entity) ? "dungeon-variant-ineligible" :
         IsEntityDead(entity.LevelLogicId) ? "dead" :
         IsExplicitlyHidden(entity.LevelLogicId) ? "explicitly-hidden" :
         IsReconstructedBarrierExcluded(entity) ? ReconstructedBarriers.Reason :
@@ -72,6 +73,7 @@ public sealed partial class SceneInterestManager
             if (id == 0) continue;
             var entity = FindSceneEntity(scene, id);
             if (entity == null) continue;
+            if (!IsDungeonEntityAllowed(entity)) continue;
             ClearExplicitHide(id);
             _revealedHiddenEntities.Add(id);
             if (_deadEntities.Contains(id) || _visible.ContainsKey(id))

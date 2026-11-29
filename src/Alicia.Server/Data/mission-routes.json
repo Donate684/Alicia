@@ -1,0 +1,68 @@
+{
+  "Version": 1,
+  "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
+  "Routes": [
+    {
+      "MissionId": "mission_mai_e1m7",
+      "Provenance": "User confirmed alpha walkthrough: after boss, look for survivors, retrieve parts, exit to Valley Pass, then e1m8. User explicitly requested logically restoring the five-enemy objective absent from that video. Main/branch placement is reconstruction, not a recovered original server graph. Source and decisions: docs/audits/mission-sequence/e1m7-observations.json.",
+      "MainQuestIds": [
+        "mission_mai_e1m7_q0",
+        "mission_mai_e1m7_q1",
+        "mission_mai_e1m7_q2",
+        "mission_mai_e1m7_q3",
+        "mission_mai_e1m7_q4",
+        "mission_mai_e1m7_q5",
+        "mission_mai_e1m7_q6",
+        "mission_mai_e1m7_q7",
+        "mission_mai_e1m7_q8",
+        "mission_mai_e1m7_q10",
+        "mission_mai_e1m7_q11"
+      ],
+      "Branches": [
+        {
+          "QuestId": "mission_mai_e1m7_q#70ce10",
+          "StartAfterQuestId": "mission_mai_e1m7_q0",
+          "ServerConditionOnly": true,
+          "Rationale": "Actionless, no HUD text; original condition waits for the opening conversation OR its adjacent unlock area. Watch independently alongside q1, notify completion normally. Reconstructed activation; not an extra final step."
+        },
+        {
+          "QuestId": "mission_mai_e1m7_q2_1",
+          "StartAfterQuestId": "mission_mai_e1m7_q1",
+          "Rationale": "Original q1 declares one next hidden quest. Restore this independent original 1027.is_enabled check alongside the camp fight; do not fabricate the property or complete the condition. Linkage is reconstruction."
+        },
+        {
+          "QuestId": "mission_mai_e1m7_q2_2",
+          "StartAfterQuestId": "mission_mai_e1m7_q2_1",
+          "Rationale": "Original hidden client action is WaitForSeconds(1) then PlayRadio(radio_e1m7q2). Run after the original enabled-property condition. Reconstructed linkage; keep the native delay/radio and do not auto-complete the empty stage."
+        }
+      ]
+    },
+    {
+      "MissionId": "mission_mai_e1m10",
+      "Provenance": "User alpha-video frame shows PAC initialization/Talk to Qin Jiangchi after return to Hub Base. Main stages retain their existing original dictionary order. The actionless first entry declares one hidden successor; the sole original hidden submit condition is retained as a reconstructed independent branch, not skipped or satisfied.",
+      "MainQuestIds": [
+        "mission_mai_e1m10_q#10",
+        "mission_mai_e1m10_q#20",
+        "mission_mai_e1m10_q#30",
+        "mission_mai_e1m10_q#40"
+      ],
+      "Branches": [
+        {
+          "QuestId": "mission_mai_e1m10_q#21",
+          "StartAfterQuestId": "mission_mai_e1m10_q#10",
+          "Rationale": "Keep the original hidden CheckQuestSubmitItem(submit_e1m10_stolenitems_1) active alongside the Qin dialogue. This links the sole hidden entry to the source setup's nextHiddenQuestNum=1; exact original graph remains unavailable. No items or completion are granted."
+        }
+      ]
+    }
+  ],
+  "TravelStages": [
+    {
+      "MissionId": "mission_mai_e1m8",
+      "SourceScene": "map01_lv002",
+      "DestinationScene": "map01_lv001",
+      "PrerequisiteQuestId": "mission_mai_e1m8_q#9058d4",
+      "WaitingQuestId": "mission_mai_e1m8_q#b56dc3",
+      "Provenance": "Original preceding objective requires actual dlg_e1m8q5; next objective e66c3410 waits for map01_lv001. Neither original quest action map contains a cross-map transport. User confirms video transports to Hub Base then PAC initialization. Explicit reconstructed travel producer uses destination Scene.playerInitPos/Rot; exact original arrival point is not established. Goal completion waits for actual destination SceneLoadFinish, not server intent. Persisted waiting stage permits resuming interrupted/missed transport without replaying dialogue or changing saves directly."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "Version": 1,
+  "Purpose": "Original source and user observations supporting reviewed reconstruction in src/Alicia.Server/Data/mission-routes.json; not the recovered original server graph.",
+  "LatestUserDecision": "The five-enemy objective never appears in Kyostin's video. User explicitly requests restoring that objective logically in-game, confirms the post-boss survivors -> parts -> Valley Pass sequence, and asks to preserve hidden content. Historical death credit is still rejected; the user owns save rollback.",
+  "MissionTransitions": [
+    {
+      "FromMissionId": "mission_mai_e1m7",
+      "ToMissionId": "mission_mai_e1m8",
+      "FromTitle": "Between a Cliff and hard places",
+      "ToTitle": "The other end of the passage",
+      "NextObjectiveDescriptionKey": "des_e1m8_001",
+      "NextObjectiveText": "Find the source of the UWST signal.",
+      "Source": "User-provided frame from Kyostin's alpha walkthrough and explicit clarification that this mission follows the completed previous mission.",
+      "FrameFilename": "codex-clipboard-07baf8a2-8ab7-456e-9bb9-74fdb54f0ede.png",
+      "FrameSha256": "EBCC85DFBD23A1560F2B7477C9E6285DB4A57DF95D514CF1512FA58D5DCCE496",
+      "IsLivePlayerScreenshot": false,
+      "TimestampInVideo": null,
+      "PrecedingQuestId": "mission_mai_e1m7_q11",
+      "CatalogAlreadyMatches": true,
+      "Limits": "The frame itself shows only e1m8 acceptance. Terminal q11 placement additionally uses the user's subsequent confirmation of survivors -> parts -> Valley Pass after the boss. No original server graph, hidden activation timing, current player state or client fix confirmation is implied."
+    }
+  ],
+  "UnresolvedTransitions": [
+    {
+      "Question": "Does completing the opening camp conversation immediately activate the five-enemy objective?",
+      "RelevantQuestIds": [
+        "mission_mai_e1m7_q1",
+        "mission_mai_e1m7_q2"
+      ],
+      "Status": "Not seen in original video according to user. Explicitly reconstructed after q1, before camp traversal and the boss, using all five authored camp enemies and the recovered threshold."
+    },
+    {
+      "Question": "After the boss conversation, does Look for survivors precede Retrieve the PAC backup parts?",
+      "RelevantQuestIds": [
+        "mission_mai_e1m7_q7",
+        "mission_mai_e1m7_q8",
+        "mission_mai_e1m7_q10"
+      ],
+      "Status": "User confirms this post-boss order. Reviewed route is q7 -> q8 -> q10, retaining original conditions and client actions."
+    },
+    {
+      "Question": "Which objective/dialogue immediately precedes acceptance of e1m8?",
+      "RelevantQuestIds": [
+        "mission_mai_e1m7_q11",
+        "mission_mai_e1m7_q#70ce10"
+      ],
+      "Status": "User confirms Valley Pass follows the chest and precedes the next mission. q11 is terminal on the reviewed main route; q#70ce10 is a separately conditioned branch, not a final HUD step."
+    },
+    {
+      "Question": "When do the hidden switch/radio stages and the character-unlock condition run?",
+      "RelevantQuestIds": [
+        "mission_mai_e1m7_q2_1",
+        "mission_mai_e1m7_q2_2",
+        "mission_mai_e1m7_q#70ce10"
+      ],
+      "Status": "Original activation/parallelism remains unknown. Reconstructed explicit branches: q0 completion starts the actionless dialogue/area observer; q1 completion starts the original switch condition; its real completion starts the original native delay/radio stage. No invented switch value, original timing claim, or empty-stage auto-completion."
+    }
+  ],
+  "RuntimeChanged": true,
+  "LiveSaveChanged": false,
+  "Verification": {
+    "TestsPassed": 209,
+    "SourceDictionaryPreserved": true,
+    "CoreAndClientUnchanged": true,
+    "ClientConfirmed": false,
+    "OriginalBossReportSha256": "63C3408C5F04BF173697A339E29FCAD13568877EA90E8DA21D55BAAA70159A5D",
+    "ReplaySteps": 229,
+    "FirstBehaviorDifferenceEvent": 1814,
+    "HandlerErrors": 0,
+    "DesiredBossRouteScenarioPassed": true,
+    "ObservedPostBossQuest": "mission_mai_e1m7_q8",
+    "ObservedMarkerEntityId": 30031,
+    "PostBossObjectiveIncomplete": true
+  }
+}

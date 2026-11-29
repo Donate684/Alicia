@@ -21,6 +21,7 @@ public sealed partial class GameServer
         Data.PlayerSaveManager.SaveWallet(interest.Uid, interest.Wallet);
         Data.PlayerSaveManager.SaveBitsets(interest.Uid, interest.Bitsets.ExportSave());
         Data.PlayerSaveManager.SaveMail(interest.Uid, interest.Mail.ExportSave());
+        Data.PlayerSaveManager.SaveDungeons(interest.Uid, interest.Dungeons);
     }
 
     private async Task GmHealSquadAsync(Stream stream, SceneInterestManager interest, CancellationToken ct)

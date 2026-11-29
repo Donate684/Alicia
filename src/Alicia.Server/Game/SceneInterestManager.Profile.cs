@@ -35,6 +35,7 @@ public sealed partial class SceneInterestManager
         MailSaveState? mail = null)
     {
         Uid = uid;
+        Dungeons = new();
         _populationDemands.Clear();
         CurrentScene = string.IsNullOrWhiteSpace(world.SceneName) ? "map01_dg003" : world.SceneName;
         ulong resolvedId = tables.GetSceneId(CurrentScene);

@@ -16,6 +16,8 @@ public sealed class MissionEntryEvidence
         public string QuestId { get; init; } = "";
         public string SceneId { get; init; } = "";
         public string SuccessorQuestId { get; init; } = "";
+        public int TriggerReason { get; init; }
+        public List<string> LinkedHiddenQuestIds { get; init; } = [];
         public List<int> ClientActionPorts { get; init; } = [];
         public string SourceJsonSha256 { get; init; } = "";
         public string SourceTailSha256 { get; init; } = "";
@@ -50,8 +52,13 @@ public sealed class MissionEntryEvidence
             !string.Equals(entry.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)) return false;
         var owner = catalog.GetQuestOwner(questId);
         if (owner?.MissionId != entry.MissionId || !string.Equals(owner.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)) return false;
-        var visible = owner.Quests.Where(q => !q.Hidden).Take(2).ToList();
+        var visible = owner.ProgressionQuests.Where(q => !q.Hidden).Take(2).ToList();
+        if (visible.Count != 2 || visible[0].NextHiddenQuestNum != entry.LinkedHiddenQuestIds.Count) return false;
+        var linked = owner.Route?.Branches.Where(b => b.StartAfterQuestId == questId &&
+            owner.Quests.Any(q => q.QuestId == b.QuestId && q.Hidden)).Select(b => b.QuestId) ?? [];
+        if (!entry.LinkedHiddenQuestIds.ToHashSet(StringComparer.Ordinal).SetEquals(linked)) return false;
         return visible.Count == 2 && visible[0].QuestId == questId && visible[1].QuestId == entry.SuccessorQuestId &&
+            visible[0].TriggerReason == entry.TriggerReason && entry.TriggerReason is 1 or 3 or 4 &&
             owner.CompletionQuestId != questId;
     }
 }

@@ -10,6 +10,8 @@ public sealed partial class MissionManager
     {
         if (_missions.ContainsKey(missionId)) return null;
         if (catalog.Get(missionId) == null) return null;
+        if (catalog.Get(missionId) is { } definition && catalog.AcceptanceEvidence.Resolve(definition) != null &&
+            !CanAcceptSourceSideMission(definition, catalog)) return null;
 
         var result = new MissionUpdateResult();
         AcceptMissionInternal(missionId, catalog, roleBaseInfo, result, setTrack: false);
@@ -24,6 +26,7 @@ public sealed partial class MissionManager
         if (def == null) return;
 
         _missions[missionId] = new MissionProgressState { MissionId = missionId, MissionState = 2, SucceedId = 0 };
+        ConfigureRouteVisibility(catalog);
         if (setTrack || string.IsNullOrEmpty(TrackMissionId))
             TrackMissionId = missionId;
 
@@ -36,7 +39,7 @@ public sealed partial class MissionManager
             RoleBaseInfo = roleBaseInfo
         });
 
-        var firstQuest = def.Quests.FirstOrDefault(q => !q.Hidden) ?? def.Quests.FirstOrDefault();
+        var firstQuest = def.ProgressionQuests.FirstOrDefault(q => !q.Hidden) ?? def.ProgressionQuests.FirstOrDefault();
         if (firstQuest != null)
         {
             var qp = BuildQuestProgress(firstQuest);
@@ -124,7 +127,7 @@ public sealed partial class MissionManager
         {
             string? nextMissionId = catalog.GetNextMissionId(missionId);
             if (!string.IsNullOrEmpty(nextMissionId))
-                AcceptMissionInternal(nextMissionId, catalog, roleBaseInfo, result, setTrack: true);
+                AcceptMissionInternal(nextMissionId, catalog, roleBaseInfo, result, setTrack: TrackMissionId == missionId);
         }
     }
 
@@ -193,7 +196,10 @@ public sealed partial class MissionManager
         if (def == null) return false;
         missionId = def.MissionId;
 
-        int idx = def.Quests.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
+        var sequence = def.ProgressionQuests;
+        int idx = sequence.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
+        if (def.Route != null)
+            return AdvanceReviewedRoute(def, questId, out nextQuestId, out missionCompleted, activatedHidden);
         if (idx < 0) return false;
 
         bool wasHidden = def.Quests[idx].Hidden;
@@ -213,7 +219,7 @@ public sealed partial class MissionManager
         }
 
         var next = string.Equals(def.CompletionQuestId, questId, StringComparison.Ordinal)
-            ? null : def.Quests.Skip(idx + 1).FirstOrDefault(q => !q.Hidden);
+            ? null : sequence.Skip(idx + 1).FirstOrDefault(q => !q.Hidden);
         if (next != null)
         {
             _curQuests[next.QuestId] = BuildQuestProgress(next);

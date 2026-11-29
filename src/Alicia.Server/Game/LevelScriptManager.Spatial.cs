@@ -21,8 +21,10 @@ public sealed partial class LevelScriptManager
             !Enumerable.Range(100, 6).Any(wave => isQuestProcessing($"mission_mai_e0m1_q#{wave}")))
             return false;
 
-        if (isQuestProcessing == null || sceneData == null || !sceneData.ScriptsById.TryGetValue(scriptId, out var script))
+        if (sceneData == null || !sceneData.ScriptsById.TryGetValue(scriptId, out var script))
             return true;
+        if (!DialogQuestAllowsActivation(sceneName, script)) return false;
+        if (isQuestProcessing == null) return true;
         if (string.IsNullOrEmpty(script.EmbeddedActionMap))
             return true;
 

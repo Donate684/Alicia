@@ -1,0 +1,69 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 1908471652102647412
+  },
+  "m_Name": "episode_temp",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [],
+    "getterList": []
+  },
+  "episodeInfo": {
+    "episodeId": "episode_temp",
+    "name": "",
+    "subName": "",
+    "icon": "",
+    "titleIcon": "",
+    "type": 5,
+    "sortId": 1000,
+    "shouldShow": 0,
+    "endMode": 0,
+    "endMissionId": ""
+  },
+  "missionDic": {
+    "_keyData": [
+      "mission_e1m4"
+    ],
+    "_valueData": [
+      {
+        "missionId": "mission_e1m4",
+        "missionName": "\u63A2\u7D22\u897F\u90E8\u8352\u91CE",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 1,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 0,
+        "missionDescription": "\u5728\u91C7\u7EB3\u4E86\u5B89\u5FB7\u70C8\u7684\u63D0\u8BAE\u540E\uFF0C\u4E3B\u89D2\u56E2\u53BB\u57FA\u5730\u8FD1\u90CA\u5BFB\u627E\u624E\u8425\u7684\u6D41\u6C11\uFF0C\u4E86\u89E3\u57FA\u5730\u5317\u90E8\u88C2\u5730\u8005\u7684\u60C5\u51B5\u3002",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      }
+    ]
+  },
+  "questDic": {
+    "_keyData": [],
+    "_valueData": []
+  },
+  "clientActionMap": {
+    "_keyData": [],
+    "_valueData": []
+  }
+}

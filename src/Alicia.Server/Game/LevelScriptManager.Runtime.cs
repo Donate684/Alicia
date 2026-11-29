@@ -19,6 +19,7 @@ public sealed partial class LevelScriptManager
         {
             if (!sceneData.ScriptsById.TryGetValue(id, out var script))
                 continue;
+            if (!DialogQuestAllowsActivation(sceneName, script)) continue;
 
             var rt = GetOrCreateRuntime(sceneName, id);
             LevelScriptGraphExecutor.InitializeBlackboard(script, rt);
@@ -73,7 +74,7 @@ public sealed partial class LevelScriptManager
 
         foreach (var script in sceneData.LevelScripts)
         {
-            if (!dict.TryGetValue(script.ScriptId, out var rt) || rt.State != LevelScriptState.Active)
+            if (!ScriptAllowed(sceneName, script.ScriptId) || !dict.TryGetValue(script.ScriptId, out var rt) || rt.State != LevelScriptState.Active)
                 continue;
 
             var outPart = LevelScriptGraphExecutor.ExecuteTrigger(
@@ -97,6 +98,7 @@ public sealed partial class LevelScriptManager
         {
             if (sceneData.ScriptsById.TryGetValue(id, out var script) && dict.TryGetValue(id, out var rt))
             {
+                if (!ScriptAllowed(sceneName, id) || !DialogQuestAllowsActivation(sceneName, script)) continue;
                 MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));
                 MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
             }
@@ -117,7 +119,8 @@ public sealed partial class LevelScriptManager
             LevelScriptGraphExecutor.InitializeBlackboard(script, rt);
 
             // Run OnScriptStart & OnScriptActive once for scripts that spawn in Active state (e.g. 19->107, 20006->20012)
-            if (rt.State == LevelScriptState.Active && !rt.InitialStartExecuted && script.ScriptId != 10002)
+            if (ScriptAllowed(sceneName, script.ScriptId) && rt.State == LevelScriptState.Active && !rt.InitialStartExecuted && script.ScriptId != 10002 &&
+                DialogQuestAllowsActivation(sceneName, script))
             {
                 rt.InitialStartExecuted = true;
                 MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));

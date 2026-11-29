@@ -1,0 +1,69 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 1908471652102647412
+  },
+  "m_Name": "episode_msc_2",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [],
+    "getterList": []
+  },
+  "episodeInfo": {
+    "episodeId": "episode_msc_2",
+    "name": "",
+    "subName": "",
+    "icon": "",
+    "titleIcon": "",
+    "type": 0,
+    "sortId": 1,
+    "shouldShow": 0,
+    "endMode": 0,
+    "endMissionId": ""
+  },
+  "missionDic": {
+    "_keyData": [
+      "mission_msc_e2m1"
+    ],
+    "_valueData": [
+      {
+        "missionId": "mission_msc_e2m1",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      }
+    ]
+  },
+  "questDic": {
+    "_keyData": [],
+    "_valueData": []
+  },
+  "clientActionMap": {
+    "_keyData": [],
+    "_valueData": []
+  }
+}

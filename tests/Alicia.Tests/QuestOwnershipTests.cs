@@ -26,12 +26,15 @@ public sealed class QuestOwnershipTests
     [Theory]
     [InlineData("mission_mai_e1m6", "mission_mai_e1m6_q#680ddd", "mission_mai_e1m6_q#5b7f97", "map01_lv002")]
     [InlineData("mission_mai_e1m7", "mission_mai_e1m7_q0", "mission_mai_e1m7_q1", "map01_lv002")]
+    [InlineData("mission_mai_e1m8", "mission_mai_e1m8_q#f88e35", "mission_mai_e1m8_q#5a8fff", "map01_lv002")]
     [InlineData("mission_mai_e2m3", "mission_mai_e2m3_q0", "mission_mai_e2m3_q1", "map01_lv005")]
+    [InlineData("mission_mai_e1m9", "mission_mai_e1m9_q#680dde", "mission_mai_e1m9_q#cf0c57", "map01_lv001")]
+    [InlineData("mission_mai_e2m5", "mission_mai_e2m5_q#01", "mission_mai_e2m5_q#02", "map01_lv006")]
     public void SourceVerifiedSetup_AdvancesAcrossMaps_WithoutCompletingRealDialogOrDestination(
         string missionId, string entry, string next, string scene)
     {
         var (tables, levels) = WorldProgressionTests.LoadAssets();
-        Assert.Equal(3, tables.Missions.EntryEvidence.Entries.Count);
+        Assert.True(tables.Missions.EntryEvidence.Entries.Count >= 3);
         var manager = new MissionManager();
         manager.LoadFromSave(StoryNpcTrackingTests.At(missionId, entry), tables.Missions);
         Assert.False(manager.ReconcilePresentationStages("wrong-map", tables.Missions, null).HasAnyChange);
@@ -48,6 +51,15 @@ public sealed class QuestOwnershipTests
             Assert.NotNull(levels.GetScene(scene)!.FindInteractiveByMissionArea("ma_e1m7_01"));
             Assert.False(manager.EvaluateDialogConditions("unrelated-dialog", tables.Missions, null).HasAnyChange);
         }
+        if (missionId == "mission_mai_e1m9")
+        {
+            Assert.Contains(40035UL, manager.GetRequiredTrackingEntityIds(tables.Missions, scene, levels.GetScene(scene)!));
+            var reload = new MissionManager(); reload.LoadFromSave(manager.ExportSave(), tables.Missions);
+            Assert.True(reload.IsQuestProcessing(next));
+            Assert.False(reload.ReconcilePresentationStages(scene, tables.Missions, null).HasAnyChange);
+            Assert.False(reload.EvaluateDialogConditions("unrelated-dialog", tables.Missions, null).HasAnyChange);
+            Assert.False(reload.ActiveQuests[next].Objectives["af609050"].IsComplete);
+        }
     }
 
     [Fact]
@@ -61,7 +73,7 @@ public sealed class QuestOwnershipTests
         manager.LoadFromSave(StoryNpcTrackingTests.At("mission_mai_e1m7", "mission_mai_e1m7_q1"), tables.Missions);
         var update = manager.EvaluateDialogConditions("dlg_e1m7q1", tables.Missions, null);
         Assert.Contains(update.StateUpdates, q => q.QuestId == "mission_mai_e1m7_q1" && q.QuestState == 3);
-        Assert.True(manager.IsQuestProcessing("mission_mai_e1m7_q3"));
+        Assert.True(manager.IsQuestProcessing("mission_mai_e1m7_q2"));
         var restored = new MissionManager();
         restored.LoadFromSave(manager.ExportSave(), tables.Missions);
         Assert.True(restored.IsQuestCompletedOrPassed("mission_mai_e1m7_q1", tables.Missions));

@@ -1,0 +1,184 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 1908471652102647412
+  },
+  "m_Name": "episode_1",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [],
+    "getterList": []
+  },
+  "episodeInfo": {
+    "episodeId": "episode_1",
+    "name": "\u91CD\u5851\u67A2\u7EBD\u57FA\u5730",
+    "subName": "\u7B2C\u4E00\u7AE0 \u7B2C\u4E00\u5E55",
+    "icon": "",
+    "titleIcon": "",
+    "type": 0,
+    "sortId": 1,
+    "shouldShow": 1,
+    "endMode": 0,
+    "endMissionId": ""
+  },
+  "missionDic": {
+    "_keyData": [
+      "mission_e1m5",
+      "mission_e1m6",
+      "mission_e1m7",
+      "mission_e1m8",
+      "mission_e1m9",
+      "mission_e1m10_July"
+    ],
+    "_valueData": [
+      {
+        "missionId": "mission_e1m5",
+        "missionName": "\u521D\u5165\u6D41\u6C11\u8425\u5730",
+        "requirePrev": 0,
+        "isLastMission": 0,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "reward_mission_main_e1m5",
+        "missionType": 0,
+        "missionDescription": "\u5728\u6062\u590D\u4E86\u57FA\u5730\u7684\u5DE5\u5382\u540E\uFF0C\u4E3A\u4E86\u627E\u56DE\u88AB\u88C2\u5730\u8005\u52AB\u8D70\u7684\u7269\u8D44\uFF0C\u7BA1\u7406\u5458\u3001\u4F69\u4E3D\u5361\u3001\u9648\u3001\u533B\u751F\u6765\u5230\u4E86\u5DE5\u5382\u897F\u8FB9\u7684\u6D41\u6C11\u8425\u5730\u3002",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": 145433985873608806
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_e1m6",
+        "missionName": "\u6DF1\u5165\u6D41\u6C11\u8425\u5730",
+        "requirePrev": 1,
+        "isLastMission": 0,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "reward_mission_main_e1m6",
+        "missionType": 0,
+        "missionDescription": "\u5728\u6062\u590D\u4E86\u57FA\u5730\u7684\u5DE5\u5382\u540E\uFF0C\u4E3A\u4E86\u627E\u56DE\u88AB\u88C2\u5730\u8005\u52AB\u8D70\u7684\u7269\u8D44\uFF0C\u7BA1\u7406\u5458\u3001\u4F69\u4E3D\u5361\u3001\u9648\u3001\u533B\u751F\u6765\u5230\u4E86\u5DE5\u5382\u897F\u8FB9\u7684\u6D41\u6C11\u8425\u5730\u3002",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_e1m7",
+        "missionName": "\u5CED\u58C1\u906D\u9047\u6218",
+        "requirePrev": 1,
+        "isLastMission": 0,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "reward_mission_main_e1m7",
+        "missionType": 0,
+        "missionDescription": "\u5728\u6062\u590D\u4E86\u57FA\u5730\u7684\u5DE5\u5382\u540E\uFF0C\u4E3A\u4E86\u627E\u56DE\u88AB\u88C2\u5730\u8005\u52AB\u8D70\u7684\u7269\u8D44\uFF0C\u7BA1\u7406\u5458\u3001\u4F69\u4E3D\u5361\u3001\u9648\u3001\u533B\u751F\u6765\u5230\u4E86\u5DE5\u5382\u897F\u8FB9\u7684\u6D41\u6C11\u8425\u5730\u3002",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_e1m8",
+        "missionName": "\u8C37\u5730\u901A\u9053",
+        "requirePrev": 1,
+        "isLastMission": 0,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "reward_mission_main_e1m8",
+        "missionType": 0,
+        "missionDescription": "\u6536\u5230\u6838\u5FC3\u8054\u76DF\u7684\u201C\u6C42\u6551\u4FE1\u53F7\u201D\uFF0C\u5C0F\u961F\u52A8\u8EAB\u5BFB\u627E\u4FE1\u53F7\u53D1\u6E90\u5730\u3002",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_e1m9",
+        "missionName": "\u590D\u5174\u96C6\u6210\u5DE5\u4E1A\u7CFB\u7EDF",
+        "requirePrev": 1,
+        "isLastMission": 0,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "reward_mission_main_e1m9",
+        "missionType": 0,
+        "missionDescription": "\u4ECE\u6D41\u6C11\u8425\u5730\u56DE\u6765\u540E\uFF0C\u79E6\u8333\u5C3A\u8054\u7CFB\u7BA1\u7406\u5458\u8BF4\u6709\u91CD\u8981\u7684\u4E8B\u60C5\uFF0C\u5728\u534F\u8BAE\u5B9E\u9A8C\u57FA\u5730\u5916\u7684\u7A7A\u5730\u96C6\u5408\u2026\u2026",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_e1m10_July",
+        "missionName": "\u51FB\u8D25\u6765\u88AD\u7684\u5F3A\u654C",
+        "requirePrev": 1,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 0,
+        "missionDescription": "\u4E00\u53EA\u5F3A\u5927\u7684\u5929\u4F7F\u653B\u8FDB\u4E86\u534F\u8BAE\u5B9E\u9A8C\u57FA\u5730\uFF0C\u63D0\u5347\u5B9E\u529B\u548C\u88C5\u5907\u4EE5\u6218\u80DC\u5F3A\u654C\u3002",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": -2
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      }
+    ]
+  },
+  "questDic": {
+    "_keyData": [],
+    "_valueData": []
+  },
+  "clientActionMap": {
+    "_keyData": [],
+    "_valueData": []
+  }
+}

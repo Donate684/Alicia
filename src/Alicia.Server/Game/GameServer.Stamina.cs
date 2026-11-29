@@ -9,11 +9,12 @@ public sealed partial class GameServer
     // User-selected unlimited Sanity for development. This is a fixed policy,
     // not a saved currency: do not consume syrup or write artificial wallet items.
     // Dungeon entry/completion and rewards have their own protocol lifecycle.
-    private ScSyncFullDungeonStatus BuildDungeonStatus() => new()
+    private ScSyncFullDungeonStatus BuildDungeonStatus(SceneInterestManager? interest = null) => new()
     {
         CurStamina = _tables.DungeonConst.InitStaminaLimit,
         MaxStamina = _tables.DungeonConst.InitStaminaLimit,
-        NextRecoverTime = 0
+        NextRecoverTime = 0,
+        PassedDungeonIds = interest?.Dungeons.PassedDungeonIds.Order(StringComparer.Ordinal).ToList() ?? []
     };
 
     private Task SyncUnlimitedStaminaAsync(Stream stream, CsHead head, CancellationToken ct) =>

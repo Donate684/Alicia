@@ -1,5 +1,99 @@
 # Script runtime and restoration tooling: validation and deployment
 
+## AIC source-empty trigger3 entries — 2026-11-30
+
+237tests pass,2new allmapentrycases; realAndretracking/incompletegoal/reloadguards.
+Generator6→8strictverifiedentries,sourceactionful/gated/hidden guardsretained.
+Real234inputreport225145 replay0errors,cf0c57incomplete/40035visible;sidegpl4/track
+unchanged. Server/Inspectclean,bothsmokes/3pinnedpass. AIC_ENTRY.md describeshash/
+initialfixture/scenarioassertioncorrections,scope and userHotReload/selectAICcheck.
+
+
+## Rift native reward-pack UI correction — 2026-11-30
+
+235tests pass; expanded2rewardtests then pass:260/101/261/308 + exactdisplay-only
+virtualitems on retry, expiryrefresh/no101/regrant. Server/Inspectclean,bothsmokes/
+3pinnedpass. Real229inputs0errors,original777nowcorrectpack/sameinventoryreceipt.
+Prior263/264assumption superseded; nativeproof/UIbuttonuncertainty/livepending:
+RIFT_REWARD_UI.md. NoCorechange/GUIclosure/nativepatch/live-saveedit.
+
+
+## Finite Rift rewards — 2026-11-30
+
+235tests,2new endtoend fixedreward/packorder/source6/UpSeq/alldeaths/duplicate/
+receipt-reload/newresource/onceReward/IOfailure rollback casespass. Server/Inspect
+clean,bothsmokes/3pinnedpass. Real229inputs0errors,one4bundlegrant/many308ACKs;
+hash+desiredscenario/sidebaruncertainty/costeventboundary: RIFT_REWARDS.md.
+Actualclientclaimpopup pendingHotReload/reconnect. Coreunchanged,GUIcloseunneeded.
+
+
+## Rift stale context / save rollback — 2026-11-29
+
+233tests,3new valid/invalid staleentry/nested/noheal and isolated old/new/overwritten
+backup cases.17Rift-filtered pass. Core/App/Server/Inspectclean; bothsmokes/3pinned
+pass. Real151input report215312 replay0errors;100301+24 then7retries301only.
+No renderedarrival claim. Sourcehash/guards/livepending: RIFT_STALE_CONTEXT.md.
+
+
+## Rift final death and variant selection — 2026-11-29
+
+230tests pass,9newvariant/partial-final-duplicate-death/reconnect/halfHPrecovery
+cases; targeted13Rift cases pass. Core/App/Server/Inspectclean. Original237input
+report213420 hashA5370EE915736051CDEE23B1B87DEDA2E9B34BC3A7B1F7F4D447BDF95C1E2207:
+replay0handlererrors, event101 emits12owner2enemies not88; death19732+309, no pass/
+reward/autoleave. Localrift-defeat scenario pinsfailureendpoint, not oldoutputs.
+Unknown8shared-scenevariantsreject;9exact reconstructed,14no competingowners.
+Livecorrectedpanel/composition pending userreopen/reconnect. RIFT_DEFEAT_VARIANTS.md.
+
+
+## Rift entry and instance transport — 2026-11-29
+
+221tests,4new actual371body/UpSeq/301→24/retry/return/restart-two-maps/unchanged
+world history/invalid gates/no pass/no reward/real25→enemy21 boundary cases pass.
+Core/App/Server/Inspect0warnings/errors,bothsmokes/3pinned pass.180inputrealreport
+replay0handlererrors, intentionalfirstdiff172; target88notcaptured, livearrival
+pending. Details/hash/limitations RIFT_LIFECYCLE.md; fullchallenge/rewardNOTdone.
+
+
+## Automatic side-mission availability — 2026-11-29
+
+217tests pass (3new), both external smokes/3pinnedscenarios pass; Inspect0warnings/
+errors. Acceptance evidence regenerates deterministically. Original250input report
+replay compatible/matches/noissues, no reconnect in retainedwindow. General source
+rule evaluation/current state dependencies/tracking preserved;3verified17unknown.
+Client Rift availability/guide/dungeon remains pending userHotReload/reconnect.
+Source/reporthash/limits: SIDE_MISSION_ACCEPTANCE.md.
+
+
+## Completed pure dialogue trigger lifetime — 2026-11-29
+
+- Freshreport201020/sessionfdcb3db5.../hash2480B3705FDC0EF150FCD5D069AB916EB00360F43FC91F3ED7B27807E05329D8 retained. Olddlg_e1m2q1 producer is originalmap1script20009 singleterminalStartDialog/no questgetter, not unrelatedeventsubscriber10003. General strict graph-to-direct-objective ownership classifies one current candidate; do not claim every recurring cutscene repaired.
+- Shared SyncScene prepack retirement, quest-active activation gate, client/cache/force/runtime protection and existing Disabled-state persistence; no IDallowlist/all-dialog history suppression/live-save edit. Unknown/mixed/event/branch/repeatable/ambiguous graphs unchanged.214tests pass,2newfirst-time/current/future/completed/save/proximity/client/cache/force/currentPAC invariance cases. Inspect0warnings/errors,bothsmokes/3pinned pass,audit/index updated. Actual user HotReload/reconnect/oldscene-vs-currentdialogue confirmation pending.
+
+## Hub Base return and PAC initialization — 2026-11-29
+
+- Fresh report193750/session36cf3aee.../SHA256D8F554941DE6C79E2DD1116F014F8BA9E1B70698715811E45FA2E54362EE4279 preserved before update.238retained inputs contain no341/88; prior dlg_e1m8q5 finish21:34:10 is attached-log evidence outside the replay window. Currentmap2/b56dc3 map1goal incomplete, not proof of client teleport. Do not fabricate original departure/arrival input or claim an original full replay.
+- Explicit catalog-hash-bound travel rule reconstructs missing producer for the reviewed map-return stage, not every CheckPlayerInMap. Destination defaultScene.playerInitPos469/107.11/217.83,rotY60; exact video landing is unknown. Real24/88/25 lifecycle, map goal completes only after targetload; persistedwaiting resumes after source reconnect handshake. No old-dialog replay/GMskip/live-save edit; current squad/liveHP/SP preserved. Old5argument story helper retained for compatibility.
+- PAC original main10,20,30,40 retained, hidden21 actual submit condition preserved alongside20. Source-empty entry admission requires exact reviewed hidden-successor set matching original count1; all other strict source guards retained.6verified setup entries now, not blanket empty-quest completion. Actual Qin NPC80040/type256/goal a88e8b61 and hidden submit5523da52 remain incomplete.
+- Final212tests pass,3new StoryReturnTravelTests:actualdialogue/lifecycle/arrival/QinNPC,hidden submit,no premature map completion,repeat/source-old88/scene guards,reconnectresume,authoredspawn,profile/squad/liveHP conservation. Initial tests exposed HP reinitialization in the reused helper; fixed for reviewed travel. Test fixture seeds existing earned recruits, and the visibility assertion correctly checks NPC lists (80040 is not interactive). Existing TCP integration signature issue corrected without weakening its test. Inspect0warnings/errors,both external smokes/3pinned scenarios pass. Audit/index/inventory regenerated; original assets and recording ZIP untouched. Core/App/nativeDLL/collector/localization unchanged; actual client confirmation pending user HotReload/reconnect. Evidence: mission-sequence/e1m8-return-evidence.json.
+
+## Reviewed e1m7 route and hidden content — 2026-11-29
+
+- User explicitly authorized logical restoration of the five-enemy objective absent from their reference video and confirmed the post-boss order. Generic embedded route model separates11main stages/3content branches; source14definitions unchanged, no numeric sorting. Only e1m7 has a reviewed route; other mission ordering remains legacy/unknown. Original hidden native wait/radio is retained, not auto-completed. No historical credit/respawn/save repair.
+- Final209tests pass (3new MissionRouteTests +e1m8 setup theory); includes all five actual authored camp targets before boss, survivors before chest, actual exit into e1m8/signal marker40041 incomplete, real-condition branch activation/completion persistence, no blank observer HUD, invalid routes and no future-stage credit. Previous faulty-successor expectations changed explicitly to the user-reviewed route; they are not original-server evidence. Inspect0warnings/errors,both external smokes/3pinned scenarios pass.
+- Original229input boss ZIP175455/hash63C3408C5F04BF173697A339E29FCAD13568877EA90E8DA21D55BAAA70159A5D preserved. Updated replay first differs at actual341/event1814;131first, q7->q8 incomplete, marker30031/type32visible,0handlererrors. Isolated TEMP/AliciaE1m7ReviewedRouteReplay/reviewed-boss-route.scenario.json pins hash/desiredstate and passes. Exact old replay intentionally differs; baseline not replaced. Full route to e1m8 is condition-event integration testing, not a captured original full run.
+- Source entry scan now5safe entries under existing strict guards, supports exact original trigger1/4 including e1m8. Catalog/source assets untouched. Core/App/native DLL/collector/localization unchanged; user controls rollback and Hot Reload. Latest save remains lateq2 and is not migrated; actual client confirmation pending. Details KILL_OBJECTIVE_LATE_ACTIVATION.md and mission-sequence/e1m7-observations.json.
+
+## Kill thresholds / late quest activation unresolved — 2026-11-29
+
+-205tests pass,2newliteral5of8/mapscene/dedup/boss/othermap/nohistoricalcredit;Server/Inspectclean,bothsmokes/3pinnedpass. Generalhashboundoriginalconditionoverlay13known/24unsupported; originalassetsunchanged. count5/scenemap2restored,notall8candidatekills. Audit/indexregenerated.
+-Currentreport181242/hash7BD54DEA6C58493F5F436A455D1489D282BDF97C59CBD037B6DD204BB812AA11 retained. OriginalmuteTrack/noTrackingexplainsnomarker;3targetsdeadbeforelateq2/2remain. Runtimeorderingstillsourcedictlinear,notcorrected;donotclaimlivefixed/reloadsolution/olddeathcredit. IsUseCurrentScopeexportmisnamesmuteTrack. NoGMkill/respawn/progressrewrite. KILL_OBJECTIVE_LATE_ACTIVATION.md recordsunresolvedboundaryandintegrationcoveragegap.
+
+## Boss terminal-dialog completion — 2026-11-29
+
+-203tests pass,2newactualdialog/wrongscene/wrongdialog/noempty-skip/q10incomplete/1056required/reload/repeat/futurestagerejection. Server/Inspect0warnings/errors,bothsmokes/3pinnedscenarios pass; audit/indexregenerated. General139source scan(singleterminal literalStartDialogAction/onlyport0) yieldsoneverifiedmapping,unknownchainsstaygated.
+-Original229inputreport175455/hash63C3408C5F04BF173697A339E29FCAD13568877EA90E8DA21D55BAAA70159A5D untouched. Replay1814actual341→q10/1056visible/incompletecollection/0errors;localboss-dialog.scenario pinsoriginalhash/131first. Currentliveq7alreadyfinishedbeforefix: userreconnect/originaldialogreruncheckpending,notliveauto-recovery. BOSS_DIALOG_COMPLETION.md detailsboundary. NoCore/App/DLL/live-save/gameplay/GMchange.
+
 ## Catalog quest ownership / generated setup evidence — 2026-11-29
 
 -201tests pass,6new QuestOwnershipTests:allcatalogformats,3sourceverifiedentries/twomaps,scene/gate/reward/idempotence,nonhashenemy/dialog/progression/reload,aliasesaccepteduniquevsactiveambiguous,staleevidence. Both external smokes/3pinned scenarios pass,Server/Inspect0warnings/errors. Unchangedolderentrytests pass. Original139missions retained/25unknown; generatedevidence deterministic hashchecked,3safeentries; runtimecataloghash guards.

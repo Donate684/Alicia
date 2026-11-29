@@ -112,7 +112,18 @@ public class ScSelfSceneInfo
     [ProtoMember(8)] public List<LevelScriptInfo> LevelScripts { get; set; } = [];
     [ProtoMember(9)] public int SelfInfoReason { get; set; } = 0;
     [ProtoMember(10)] public List<string> UnlockArea { get; set; } = [];
-    [ProtoMember(12)] public SceneImplEmpty? Empty { get; set; } = new();
+    private SceneImplDungeon? _dungeon;
+    private SceneImplEmpty? _empty = new();
+    [ProtoMember(11)] public SceneImplDungeon? Dungeon
+    {
+        get => _dungeon;
+        set { _dungeon = value; if (value != null) _empty = null; }
+    }
+    [ProtoMember(12)] public SceneImplEmpty? Empty
+    {
+        get => _empty;
+        set { _empty = value; if (value != null) _dungeon = null; }
+    }
     [ProtoMember(13)] public int RevivalMode { get; set; } = 0;
 }
 

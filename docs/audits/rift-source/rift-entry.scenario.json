@@ -1,0 +1,21 @@
+{
+  "Version": 1,
+  "Label": "Real Rift entry: captured 371 replies 301 before scene transport, repeated click retains run",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia/diagnostics/episode-20261129-210915-274-cefcd3d30c284f92b114c4bf79647815.zip",
+  "RecordingSha256": "D3CF5B6C202D2882C29BAAE050B4FE5AE9527C5F59CEB40ACE85F64AEFC043DB",
+  "RequireExactReplay": false,
+  "ExpectedScene": "map01_dg010",
+  "ExpectedStatePointers": {
+    "/Dungeons/ActiveRun/DungeonId": "\"dung01_exp01\"",
+    "/Dungeons/ActiveRun/ReturnScene": "\"map01_lv001\"",
+    "/Dungeons/PassedDungeonIds": "[]",
+    "/PendingTeleport": "true"
+  },
+  "RequiredOutgoingCommands": [
+    301,
+    24
+  ],
+  "ExpectedFirstOutgoingCommands": {
+    "371": 301
+  }
+}

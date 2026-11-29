@@ -1,5 +1,319 @@
 # Alicia: актуальная передача сюжетной отладки
 
+## AIC constructions entry before Andre — 30 November
+
+Report225145/sessionaf98316c/hash554065EC237CD8B5D6B09EBF726C113EE4764856F9E99A471B00D99C11C2ED8F.
+Main e1m9empty680dde stuck; actualtrackedsidegpl4CheckCostStamina stillincomplete.
+Sourcefirstvisibleautoempty/actionless/noheaders/gates/rewards/failure trigger3
+wasexcluded solelybecauseentryadmissiononly1/4. Commonstrictadmission includes3,
+all otherproofguardsretained. Generated6→8entries(e1m9,map1;e2m5,map6). Realnext
+cf0c57ReachDestinatione1m9_1/af609050false tracksAndreNPC40035.234inputreplay
+0errors,successorProcessing/Andrevisible/gpl4andtrackingunchanged.
+237tests aftercorrecting newfixture02; bothsmokes/3pinnedpass,Server/Inspectclean.
+UserHotReload/reconnect/SELECT AIC constructions in journal, thenverifygoal/marker.
+Do notforcegpl4costcompletion or countinventoryviewasconfirmed; usercannotverify
+EXPview, onlypopup/buttonsconfirmed. No live-save/GM/Core/App/native changes.
+Details: audits/AIC_ENTRY.md.
+
+
+## Rift reward UI confirmed / inventory location — 30 November
+
+User explicitly confirms corrected popup/buttons work, then reports no inventory
+grant. Freshreport224059/sessione4cc8711/SHA FD9A76EDD1057BC9F9EC97C06AC9EFD0662324CEE77C9903E8B3E958D71095BF.
+InitialSpecialItems cards151/107/0/0→final266/114/7/5; same persistedliveinventory
+atinspection.00:40:15 actual260/101Depot4absolute266/114/7/5/261/308,one runreceipt.
+Afterreturn00:40:41CsItemBagTidyInBag is physical30slotbag, which correctly has
+noEXPcards. OriginalUtils.getItemCount counts valuableTabType4 onlyinDepot;
+ValuableDepot SpecialItem tab unlocked/normalItems; Enhance consumes same depot.
+No lostgrant established; user should inspect SpecialItem materials/Enhance counts.
+Do not regrant or routecardsbacktobag. No runtimechanges/testsneededthischeck.
+If actualEnhance/ValuableDepotcount disagrees, investigate that nativeclientview
+with exactitem/tab screenshot/report, not assume serverloss. Actual item UI count
+confirmation stillpending; popup/buttonconfirmation nowactualuserfact.
+
+## Rift empty reward popup / buttons — 30 November
+
+Fresh report222355/session6eff5ddc/hashB2038A2DDCC673BEAFBD5EA4353AACE666143D3C2EE0DACCA7A42ADEDD043030.
+Original263/101/264/308 didgrant4EXPbundles/one receipt, but wrongUIpack. Native
+InventorySystem260creates m_latestRewardPackDict,101addsitems,261finalizes;
+GetLatestRewardPack REMOVES entry. Now first260/101/261/308, retry260/261virtual4
+items/308 NO101/regrant. Expireddeadline refreshonlyonclaim. Native evidence
+rift-source/reward-ui. Emptylist skipBtn remainingactive is plausible blocked
+button cause fromLua, NOTconfirmedraycast. Correctedvisual/manualbuttoncheck
+pending. Laterlog00:24:30actual373/autoreturnmap1; oldreportendpoint earlier.
+235tests pass,expanded2rewardtests pass,Server/Inspectclean,bothsmokes/3pinnedpass.
+Real229replay0errors/777correct4frames/samecards266/114/7/5. Coreunchanged; noGUI
+close; native targetsrestored. UserHotReload/reconnect/nextclaim needed if already
+autoexited. No saveedit/regrant. Details: audits/RIFT_REWARD_UI.md.
+
+
+## Rift fixed reward / progress HUD investigation — 30 November
+
+Fresh report220507/session8bbc3df0/hashFFB8EE3D7B9203B2DD4DCB7FB196805CDCA03BD5C6BDC3360722A114C8FDAFCE.
+All15selectedEXP enemies actuallydead; repeated374unhandled. Added finite unique
+combatowner all-deaths completion (reconstruction)→305/309true and validated374.
+Originalreward4EXPbundles via263sourceDungeon6→101→264→308UpSeq. Durable runkey
+plus atomicinventoryreceipt prevents repeat/reconnect/crossfilecrash duplicate;
+IOfailure restoresmemory/no success. Resourceperrun/onceRewardperdungeon. Popup
+leaveTsnow+60s is explicitreviewpolicy, not recoveredoriginalduration.
+235tests/2newrewardcasespass, bothsmokes/3pinnedpass,Server/Inspectclean. Real229
+replay0errors,7134packframes,repeat1ACK;one receipt/cards266/114/7/5. NoCorechange,
+GUIcloseunneeded. HotReload/reconnect/currentclaim/livepopupcheck pending.
+SidebarX/Ymission NOTconfirmed: MissionHUDordinaryquests, DungeonToastoutcome.
+Do not fabricatecounter.307startproducer/timer stillopen. gpl4CheckCostStamina
+originalGreaterEqual3,target1 absentcatalog; no fakeexpense/questcompletion.
+Puzzle/dynamic/unknowncombat/rewarddistribution stillunsupported. Native targets
+restored,savesnotedited. Details: audits/RIFT_REWARDS.md.
+
+
+## Rift Invalid parameter / stale run — 29 November
+
+Fresh report215312/sessiond0d67c6f/hashEB548D32317CB5DA63F5EA3E4260D7D54FB58CDE616CA860631DD3824560D1D6.
+Worldmap1 while dungeons.json stillhad dg010run from oldattempt;371rejected
+active-run guard, NOT variantguard. ExactGUIrollback notcaptured. Core backup
+extra-copy alreadyworked but oldsnapshot absence cleanup omitted dungeons.json;
+overwritten slots kept absentknownfiles. Fixed recognized-file cleanup, flush/
+reload and freeroam reset. Valid newoverworld entry replaces stale context only
+after all requestchecks, no heal/pass/reward; nested/pending/current run guards
+retained.233tests/3new,17Riftfilter pass; App/Core/Server/Inspectclean,bothsmokes/
+3pinned pass.151input replay0errors, event100301+24;7retries301only; dg010pending
+load/newreturn381.5122/107.12866/298.03558. No real88/arrival inoldfailurewindow.
+User closedGUI for Corebackup fix; reopen/reconnect/buttoncheck pending. No live
+saveedit/assistantgameplay. Details: audits/RIFT_STALE_CONTEXT.md.
+
+
+## Rift wipe / overlapping variants — 29 November
+
+User confirms actual Rift entry/combat, then all3dead/black screen. Fresh report
+213420/session6cde600b/hashA5370EE915736051CDEE23B1B87DEDA2E9B34BC3A7B1F7F4D447BDF95C1E2207.
+Original startup emitted88enemies from competing EXP/skill/difficulty/challenge
+owners. Source Dungeon.enemyIds+levels and Enemy.enemyTable.templateId exact-set
+resolver now admits unique combatowner, gates scripts/streaming/clientcreate/reset.
+9exact matches;14noncompeting rows;8ambiguousdg011 entries explicitly reject,
+not pretend restored. General source audit: rift-source/variant-audit.json.
+Actual final90 now saves Failed and sends309false/leaveTs0 after32, no autoexit/
+pass/reward. Original Lua provides failure panel/Leave button. Reconnect25isCalc
+and309 restore failure; failed leave/restart recovers only dead run members at
+existing50% revival ratio (bounded policy, not originalRift percentage proof).
+230tests (9new),13targetedRift cases pass; App/Core/Server/Inspectclean; real237
+replay0errors, event10112enemies vs88, death19732+309, Failedtrue/no pass.
+Full timers/waves/success/rewards/CheckCostStamina remain unfinished. User closed
+GUI for Core again; reopen/reconnect/livefailurepanel/exit check pending.
+No assistant gameplay/saveedit. Details: audits/RIFT_DEFEAT_VARIANTS.md.
+
+
+## Rift transport foundation — 29 November
+
+Fresh report210915/sessioncefcd3d3/SHA D3CF5B6C202D2882C29BAAE050B4FE5AE9527C5F59CEB40ACE85F64AEFC043DB.
+Side acceptance/guide now actual331/332 complete, main e1m9 active; button fails
+because371 unhandled twice. Added source table-driven entry301→24, true Dungeon11/
+Empty12 oneof, native self25→enemy21 ordering, persistent dungeons.json/diagnostic
+checkpoint run, login context, restart302 and return303→24 to captured origin.
+No pass/reward/CheckCostStamina credit. Challenge start/waves/victory/rewards remain
+UNFINISHED.221tests,4new lifecycle cases; bothsmokes/3pinned scenarios pass; App/
+Core/Server/Inspectclean. Original180input replay first differs172 (2outputs);174
+only301/no statechange;0handlererrors, dg010pending target88 absent fromcapture.
+User closed GUI to rebuildCore/App. User reopen/reconnect/To the Rift/loadcheck
+pending; do not claim rendered arrival/fullsystem. Native targets restored, DLL
+untouched; no live-save/gameplay. Evidence/next boundary: audits/RIFT_LIFECYCLE.md.
+
+
+## Side-mission acceptance / Rift — 29 November
+
+Fresh report205224 SHA414E9FDF5CD29740CA22151A7F52910D4D2AEF4A3B33D63840B4F2B5DFB3EBD2.
+Common source-backed automatic acceptance now reads literal episode conditions:
+3 verified rules,17 unknown candidates retained. Rift requires main e1m10 q30
+Completed3 (actual area OR, not a dialogue). Scene requirement sync restores
+availability on reconnect without changing current objectives or tracking. Real
+guide_group_dungeon completion alone finishes Rift; actual side mission state3
+then advances PAC40. No historical credit/GM/save mutation.217tests, bothsmokes,
+3pinnedscenarios pass; Inspectclean;250input replay unchanged (no reconnect event
+in window, NOT proof of fix execution). Native targets restored. User HotReload/
+reconnect and Rift journal/marker/dungeon interaction still pending; all sidequest
+NPC/gameplay contracts are NOT restored. Details: audits/SIDE_MISSION_ACCEPTANCE.md.
+
+
+## Вариант Hub Base: починенная карта после полного рестарта — 29 ноября
+
+User reported damaged/tutorial geometry at PAC stage; fresh report203918/session
+fdcb3db5... SHA FD8CAE7BA414A56262574ECE0B8DD509CB8C4E514A640344A9A66CCDAA34D258
+both initial/final showmap1/e1m8completed3/PAC20+hidden21active. Original config
+map01_lv001.sceneStateConditions: damaged when quest9058d4 != Completed3;
+otherwise defaultState map01_lv001_config, repaired scene. No separate map ID.
+
+Read-only native _CalculateSceneState268A680 calls MissionSystem.GetQuestState
+and applies original comparer. GetQuestState22CA2F0 returns explicit questdata
+state when present, otherwise owningmissionCompleted3 ->questCompleted3; no need
+to fabricate historical completedquest rows just for this selector. Native
+windows/symbols retained docs/audits/scene-variant-source. Config/Index ownership
+for9058d4 ->e1m8 verified. Protocol24hasname/id/position, no variantfield.
+
+User performed FULL game restart (without save rollback/HotReload) and replied
+"нет новая версия", interpreted/acknowledged as repaired/new version nowloaded.
+This supports stale already-loaded client scene across server reconnect/reload;
+exact live sceneState memory wasn't read (external readonly RPM unavailable),
+so do not claim a captured cached field or an implemented scene-switch fix.
+No runtime code/build changes this investigation, no save mutation, no clientDLL
+replacement. Native targets backedup/restored; collector left installed.
+New-session selection is user-confirmed; in-place damaged->default refresh is
+NOT implemented/verified. Do not globally rename map, force repaired allstages,
+send invented variant tag or rewrite nativeassets. Gameplay usercontrolled.
+
+## Старый диалог Qin повторяется после возвращения — 29 ноября
+
+User reports repeated old cutscenes on map1, currentPAC20 incomplete. Fresh
+report201020/sessionfdcb3db5a2474a00ae3087a66e4bd594 retained,
+SHA2480B3705FDC0EF150FCD5D069AB916EB00360F43FC91F3ED7B27807E05329D8.
+Latest attached log22:08:16 finishesdlg_e1m2q1 while oldscript20009 has no quest
+getter. Original map1/sub_mission_e1m2 graph: OnStart1 ->terminalStartDialog2,
+dlg_e1m2q1; emptyOnActive0. Directowner e1m2q#10/5320e001, alreadypassed.
+Script10003 mentioned in same log is an unrelated event subscriber, NOT the
+producer of this old dialogue. Do not disable allsubscriptions/oldmissions.
+
+Common LevelScriptManager.DialogOwnership derives ownership for pure entire
+singleliteralterminaldialogue graphs with optionalemptyOnActive only, one same-map
+nonhidden/nonoptional directCheckTalkFinish owner. Catalog is bound by interest;
+unstarted/current/completed gate controls activation. SyncScene retires completed
+script before packed/native load; derived retiredset prevents clienttrue/false,
+cachecommit,force and runtime/reactivation. Existing Disabled save persists;
+real first-time currentquest still runs. No new save schema, scene-specific ID
+allowlist or quest completion. Mixed/event/branch/repeatable/ambiguous graphs
+remain unclassified. Fullasset scancurrentlyONEcandidate20009, not all reported
+cutscenes globally solved. Other exact failures need their captured producers.
+
+214tests pass,2newCompletedDialogTriggerTests cover passed/current/future,
+client/cache/force/proximity/save-reload and currentPACunchanged. Inspectclean,
+both external smokes/3pinned scenarios pass; audit/index regenerated. Core/App/
+nativecollector/localization untouched,savesnotedited, no assistantgameplay or
+HotReload. PendinguserHotReload/reconnect/revisit sameplace; confirm realclient
+stopsoldscene while PACdialogue still works. Return-toHubBase/PACHUD now observed
+in user's new screenshot; exact arrival/audio not independentlyconfirmed.
+
+## Возвращение в Hub Base / PAC initialization — 29 ноября
+
+User reached e1m8 "Return to the Hub Base"; second frame is Kyostin reference,
+not their live session, showing PAC initialization/Talk to Qin Jiangchi at base.
+Fresh session36cf3aee68934a5396eea8411a0d9c53/report193750(hashD8F554941DE6C79E2DD1116F014F8BA9E1B70698715811E45FA2E54362EE4279)
+retained before futureHotReload. Currentmap2/b56dc3 objectivee66c3410 incomplete,
+hidden da1350 active.238retained inputs contain neither341 nor88; preceding
+dlg_e1m8q5 finish21:34:10 is in attached live log, outside replay input window.
+Do not claim that replay contains that original departure or original arrival.
+
+Original b56dc3 has no client action ports; only CheckPlayerInMap(map1).
+Preceding9058d4 requiresdlg_e1m8q5. Original dialogue contains private-actor
+teleports INSIDE map2, not public cross-scene travel. Map1 default scene data
+provides playerInit469/107.11/217.83,rotY60; portal456->70764 is a different
+edge arrival162/116/396 and is not the reference Hub Base arrival. Exact video
+landing coords not established. Explicit travel rule is reviewed reconstruction.
+
+Common TryResumeStoryTravel: configured source/activewaiting/prerequisite/unique
+known destination only; starts on actual newwaiting notification or resumes at
+end of source SceneLoadFinish. Scene-enter24 starts real transport, map objective
+stays incomplete until destination88/25, then normal map evaluation acceptsPAC.
+Late old-map88 cannot undo pending transport. Authored scene arrival, no private
+actor coords/GM call/new team/heal; current combat state preserved. Existing
+5parameter story helper entry retained for compatibility, common body accepts
+explicit reviewed spawn separately. No live save edits/gameplay/HotReload.
+
+PAC first10 is original autoempty/noactions but nextHiddenNum1. Explicit route
+keeps original main10,20,30,40 and hidden21 actual submit condition alongside20.
+Entry generator/runtime admits only exact reviewed hidden set matching original
+count, retains all other no-header/action/reward/failure/requirement guards.
+Now6verified setup entries. Qin NPC80040/type256 appears with real objective
+a88e8b61 incomplete; hidden submit5523da52 remains incomplete. Dialogue, items,
+side mission and guide requirements are not credited or skipped.
+
+Final212tests pass; Server/Inspect build0warnings/errors, both external smokes
+and3pinned scenarios pass. Audit/index/inventory regenerated and JSON/MD hashes
+normalized/verified. Tests cover actual dialogue ->24 ->destination88 ->PAC/Qin/NPC,
+hidden submit untouched, pending-source reconnect, repeat/old88/scene guards,
+authored spawn and roster/liveHP preservation. Initial tests caught helper HP
+reinitialization (fixed for reviewed travel); marker assertion corrected from
+interactive to actual NPC80040, not a visibility-policy relaxation. Existing TCP
+test reflection signature retained. Actual client transfer still pending user
+HotReload+reconnect; no rollback/repeated dialogue should be needed for b56dc3.
+
+## Новая цепочка e1m7 и скрытые ветки — 29 ноября
+
+User superseded exact-only constraint for this mission: q2 never appears in the
+alpha video according to them; explicitly restore that five-kill content logically.
+They confirm survivors -> parts chest -> Valley Pass after boss, then e1m8, and
+ask to preserve hidden content. No historical kills/save repair authorized.
+
+Reviewed catalog-hash-bound mission-routes.json + common MissionRouteDefinition/
+MissionManager.Routes now use main q0,q1,q2,q3,q4,q5,q6,q7,q8,q10,q11. Original
+dictionary/conditions/actions retained; other missions keep legacy sequence.
+All14 definitions accounted: q#70ce10 actionless dialogue/area observer starts
+afterq0 (server Processing only, actual completion sent; no competing blank HUD),
+q2_1 original1027.is_enabled starts afterq1, then real condition starts q2_2
+native1secondwait/radio. Linkage explicitly RECONSTRUCTED; no original-timing or
+audio-confirmation claim. Branch completions persist state3, never imply main
+progress; main terminal waits actualdlg_e1m7q9, cleans branches and accepts e1m8.
+
+Original e1m8 empty first entry trigger1 was also blocking the next signal goal.
+General source-entry scan now admits1/4 with exact trigger plus existing strict
+all-port/no-header/no-objective/no-reward/no-failure/no-requirement/no-hidden-group
+guards;5verified entries (old3 +e1m8+factorymap1). Arbitrary empty/wait/dialog still
+not skipped. New tests reach signal objective59087d30 incomplete/marker40041.
+
+Final209tests passed after ownership/visibility guard changes, Inspect build
+0warnings/errors, both external smokes/3pinned scenarios pass. Original229-input
+boss report175455/hash63C3408C... retained unchanged: first behavioral delta1814
+on actual341,131first, q7 -> q8 incomplete/marker30031visible,0handlererrors.
+Desired-state reviewed-boss-route.scenario.json in TEMP/AliciaE1m7ReviewedRouteReplay
+pins original ZIP/hash and passes. Exact old replay intentionally differs, not
+rebased. Main-to-e1m8 end-to-end route is tested with ordinary condition events,
+not claimed captured full real-game playthrough. Audit/index regenerated,
+script auditLF/hash normalized, inventory labels runtime reconstruction separately.
+Full rationale KILL_OBJECTIVE_LATE_ACTIVATION; actual client sequence/audio pending.
+
+No live save edits/HotReload/gameplay/Core/App/clientDLL changes. Latest read log
+still session closed20:40:26; save remains lateq2. User must roll back themselves
+before mission acceptance for all reconstructed branches; build doesn't migrate
+already completed boss/kills or create a missed dialogue. Actualclientcheckpending.
+
+## Уточнение по видео / восстановление очередности — 29 ноября
+
+User supplied a frame from Kyostin's alpha walkthrough, explicitly NOT their live
+game: completed e1m7 is followed by e1m8, "The other end of the passage", objective
+"Find the source of the UWST signal" (des_e1m8_001). Catalog NextMissions already
+matches this transition. Do not treat the frame as current save/progress or proof
+that q11 is terminal. Evidence/hash/remaining exact questions are retained in
+audits/mission-sequence/e1m7-observations.json. User asked to use local alpha data,
+not internet research, and offered further walkthrough frames when needed.
+
+Local bundle ddde0e4d2d was checked at object level: AssetBundle, MonoScript,
+MissionRuntimeAsset MonoBehaviour only; no second embedded editor graph found.
+Original q11 action chain is StartDialogAction(dlg_e1m7q9) then PlayRadio
+(radio_e1m7q11), not an explicit next-quest instruction. Hidden q2_2 starts
+WaitForSeconds then PlayRadio(radio_e1m7q2). These are client actions, not proof
+of successor edges. Main order and hidden/auxiliary activation remain unresolved.
+Text-matched q8 is "Look for survivors", q10 "Retrieve the PAC backup parts",
+q11 "Go to the Valley Pass"; q2 five-enemy objective is currently accepted late.
+
+Latest read-only session evidence: logs end Session closed & saved at20:40:26;
+missions.json still tracks e1m7/q2. No rollback observed, no assistant save edit,
+no Hot Reload or gameplay. No runtime ordering fix/build produced this turn.
+Pending text question asks user to verify q1->q2 and the event immediately before
+the e1m8 mission announcement in the original video. Need also verify q7/q8/q10
+order. Do not substitute numeric/index sorting or historical death credit.
+
+## User выбрал точный порядок, НЕ учёт прошлых смертей — 29 ноября
+
+User rejectedgeneralhistoricalkillcredit;«яоткачусейв»самостоятельно,requestedexactorder/listallmissions. No live-save/GM/reconstructioncredit applied. Currenttask originalorder NOT achieved. NewAudit-MissionSequence read-onlyinventory all28originalepisodeassets/164catalogmissions/139originalmissions/1143questplacements,56orderdisagreements; filesdocs/audits/mission-sequence. OriginalIndex(bebd069a28)keyorderq0q1q2q3...q8q10q11 differsmissiondictq0q1q3...q11q2q8. Indexonlymapsmembership,notexplicittransitions;cannotdeclaresecondorderexact. OriginalQuestInfoallfields no predecessor/successor; nativeSucceedQuest22D0F90deactivatesconditions,doesnotchoose nextquest. Runtimeprefab b82422fb41 onlyemptyblackboard/system,notservertransitiongraph. Do not guess numeric sort or claim original graph recovered. SourcesepisodeJSON/tails+indexretained;collectorrequestrestored. Newinventorytools/docs only thisturn,prior205testthresholdbuildretained(notclaimedfullfix). Need originalservertransitionevidence or explicitreconstructionpolicy (usercurrentlyrequires exact),not another skip.
+
+## e1m7_q2 после сундука: лимит исправлен, порядок НЕ исправлен — 29 ноября
+
+Fresh4a5371.../report181242/hash7BD54DEA.../live20:13q2f62f118a0/5. OriginalObjective muteTracktrue/noTracking: отсутствие маркера authored. CatalogIsUseCurrentScope MISNAMEDmuteTrack,неhistoricalkills. Originalcondition1033requires5of8/map2/>=3;oldcatalogcount0/scenempty/runtime8. GeneralRestore-KillConditions+embeddedhashboundoverlay restores13knownconditions/24unknown; runtimecounthelpersfixed.205tests/2new,bothsmokes/3pinnedpass,Inspectclean,audit/indexupdated.
+
+DEEPERBLOCK: dictorderq0,q1,q3..q11,hidden,q2,q8;ownerfixexposedearlycombatactivatedlate.3targets959/960/965alreadydead,482/964alive,961/962/963absentplacements.0/5cannotrecoverjustkilling2. No historicalcredit/respawn/GMskip/questIDsorting/saveedit. Sourceoriginaldependencyunknown,priorfullchainverificationgapacknowledgedtouser. Scope/typed/nativeevidence KILL_OBJECTIVE_LATE_ACTIVATION.md. Serverbuiltbutnotrequestedreloadascompletefix;currentquestnotfixed. Core/App/DLLunchanged,targetrestored;allpriorworkretained. Userresponded«обновленнымиправиламивскрылистарыебагисоскипами»;assistantconfirmedqualified+acknowledgedundercheckedintegration. Continueoriginalsequencinginvestigationorconcretereconstructionpolicyreview,preservestorygates.
+
+## После босса: q7 потерял связь с завершением диалога — 29 ноября
+
+Fresh0a708c... map2/q7empty; boss975kill19:54:20 засчитан,actualdlg_e1m7q7finish19:54:31 не завершилq7. Originalddde0e4d2d→OnStart17terminalStartDialogAction,notq0/killfailure. Generalgenerateddialogcompletionevidence scans139sources(singleportliteralterminalonly),oneverifiednewmapping; cataloghash/owner/scene/stage guards. Sharedcompletionandrequiredactors,131first preserved. Unknownchains/waitsnotpassed.
+
+203tests/2new,bothsmokes/3pinnedscenarios pass,Server/Inspectclean,audit/indexupdated. Report175455/hash63C3408C... retained;229inputreplay1814→q10/1056visible/5752813aincomplete/0errors; localboss-dialog.scenario pinsoriginalhash/131first/desire. BOSS_DIALOG_COMPLETION.md has original layout/generator/limits. Core/App/DLL/collector/save/gameplay/GM unchanged. Serverbuilt; pendinguserHotReload/reconnect→originalq7dialogneedsactualfinishagain. Oldlive event alreadypassed,doNOTclaimreplayhealslive or GMcomplete; ifclientdoesnotrerundialogfreshreport/boundedrecoveryneeded.
+
 ## Общие владельцы квестов и пустые вводные этапы — 29 ноября
 
 User прошёлбатареи, live19:25 ужеe1m7_q0empty, screenshotстарый. Fresh86a0cb.../report172448/hash27AA0A9B... preserved. Two commoncauses: `_q#` ownerparsing droppedq0/q1 etc(168/1143placements), manualentryallowlistonlye1m6. Catalogownershipnowsharedallruntimepaths+debug,20aliasIDs disambiguatedbyacceptedactive mission/unknowniftwoactive. No questIDprefix guessing.

@@ -37,6 +37,7 @@ public sealed partial class GameServer
             var firstStep = recording.Segments.SelectMany(s => s.Steps).FirstOrDefault();
             using (var restoreClock = new DiagnosticExecution(firstStep ?? new() { UtcTime = DateTimeOffset.UnixEpoch }))
                 interest.RestoreDiagnosticCheckpoint(recording.Manifest.Uid, recording.Segments[0].Initial, _tables);
+                interest.ConfigureDungeonVariant(_levelData.GetScene(interest.CurrentScene), _tables);
             if (_levelData.GetScene(interest.CurrentScene) is { } populationScene)
                 interest.RefreshPopulation(populationScene, _tables.Population, _tables.Missions, stream: false);
             JsonNode? expectedState = JsonSerializer.SerializeToNode(recording.Segments[0].Initial, DiagnosticJson.Options);

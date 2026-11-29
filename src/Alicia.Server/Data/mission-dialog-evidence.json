@@ -1,0 +1,15 @@
+{
+  "Version": 1,
+  "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
+  "Entries": [
+    {
+      "MissionId": "mission_mai_e1m7",
+      "QuestId": "mission_mai_e1m7_q7",
+      "DialogId": "dlg_e1m7q7",
+      "SceneId": "map01_lv002",
+      "ActionId": 17,
+      "SourceJsonSha256": "d60b64d9473570a0a1672034653515daebda3118bac4979665c9d29354bc5807",
+      "SourceTailSha256": "70f6c6c7f1cd5ecb1fc85606b08a8801a8bea96585d1f6ecf265670a06c3c235"
+    }
+  ]
+}

@@ -46,6 +46,7 @@ public sealed partial class GameServer
             interest.CurrentScene, sceneData, "OnAnyEntityDie", entityId: req.Id, isMonster: true);
         await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], dieEffects, ct);
         PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+        await ReconcileDungeonSuccessAsync(stream, interest, ct);
 
         var roleInfo = BuildRoleBaseInfo(interest);
         var killUpdate = interest.Missions.EvaluateEnemyKilledConditions(
@@ -78,6 +79,7 @@ public sealed partial class GameServer
         interest.SyncCharStateToProfile(req.Id);
 
         OnLog?.Invoke("WARN", "Combat", $"Character defeated: ObjId={req.Id}");
+        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
 
         ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendPacketAsync(stream, CmdId.ScSceneDestroyEntity, seq, new ScSceneDestroyEntity
@@ -86,6 +88,7 @@ public sealed partial class GameServer
             Id = req.Id,
             Reason = 1
         }, ct);
+        await ReconcileDungeonDefeatAsync(stream, interest, notifyExisting: false, ct);
     }
 
     private async Task HandleDestroyEntityAsync(

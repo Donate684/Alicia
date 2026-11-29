@@ -23,6 +23,8 @@ public sealed partial class GameServer
         OnLog?.Invoke("SUCCESS", "Scene", $"Client scene load finish: '{req.SceneName}'");
 
         string sceneName = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
+        if (interest.PendingTeleportOnSceneLoad && !string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+            return; // Late completion from the previous scene cannot undo an in-flight story transfer.
         ulong sceneId = _tables.GetSceneId(sceneName);
         if (sceneId == 0) sceneId = interest.CurrentSceneId;
 
@@ -34,6 +36,7 @@ public sealed partial class GameServer
         var (monsters, interactives, npcs) = interest.InitializeScene(sceneData, sceneName, sceneId, spawnPos, spawnRot, resetDead: false);
         var sceneChars = CreateSceneCharacters(interest);
         var levelScripts = interest.LevelScripts.PackedLevelScripts(sceneName, sceneData);
+        bool isDungeon = interest.Dungeons.ActiveRun?.SceneName == sceneName;
 
         // 1. Push ScObjectEnterView with active squad entities + nearby world entities
         var enterView = new ScObjectEnterView
@@ -43,7 +46,7 @@ public sealed partial class GameServer
             Detail = new SceneObjectDetailContainer
             {
                 CharList = sceneChars,
-                MonsterList = monsters,
+                MonsterList = isDungeon ? [] : monsters,
                 InteractiveList = interactives,
                 NpcList = npcs
             },
@@ -90,7 +93,22 @@ public sealed partial class GameServer
             Empty = new SceneImplEmpty(),
             RevivalMode = interest.RevivalMode
         };
+        if (interest.Dungeons.ActiveRun is { } dungeon && dungeon.SceneName == sceneName)
+        {
+            selfScene.Empty = null;
+            selfScene.Dungeon = new SceneImplDungeon { DungeonId = dungeon.DungeonId,
+                IsCalc = dungeon.Failed || dungeon.Completed, IsPass = dungeon.Completed,
+                IsReward = dungeon.RewardClaimed, LeaveDungeonTs = dungeon.RewardLeaveTs };
+        }
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, selfScene, ct);
+        // DungeonManager.OnSelfSceneInfo clears enemy/ability actors natively.
+        // Materialize the initial enemies after that packet, not just before it.
+        if (isDungeon && monsters.Count > 0)
+            await SendEntityEnterAsync(stream, interest, new ScObjectEnterView
+            {
+                SceneName = sceneName, SceneId = sceneId,
+                Detail = new SceneObjectDetailContainer { MonsterList = monsters }
+            }, Interlocked.Increment(ref _serverNotifySeqId), ct);
 
         OnLog?.Invoke("SUCCESS", "Scene", $"World spawned into '{sceneName}' (Id={sceneId}) at ({spawnPos.X:F1}, {spawnPos.Y:F1}, {spawnPos.Z:F1}) with {sceneChars.Count} operator(s), {monsters.Count} enemies, {interactives.Count} interactives, {npcs.Count} npc(s), {levelScripts.Count} levelScript(s).");
 
@@ -116,6 +134,8 @@ public sealed partial class GameServer
             await SyncFactoryPowerAsync(stream, interest, loadedFactoryRegion, ct);
         }
         await SyncCurrentSceneAreasAsync(stream, interest, ct);
+        await ReconcileDungeonDefeatAsync(stream, interest, notifyExisting: true, ct);
+        await ReconcileDungeonSuccessAsync(stream, interest, ct);
 
         var mapUpdate = interest.Missions.EvaluateMapEnteredConditions(sceneName, _tables.Missions, BuildRoleBaseInfo(interest));
         if (mapUpdate.HasAnyChange)
@@ -141,26 +161,34 @@ public sealed partial class GameServer
                 Value = [bit]
             }, ct);
         }
+        await TryResumeStoryTravelAsync(stream, interest, ct);
     }
 
-    private async Task TransitionToSceneForStoryAsync(
+    private Task TransitionToSceneForStoryAsync(Stream stream, SceneInterestManager interest,
+        string targetScene, string? triggerMissionId, CancellationToken ct) =>
+        TransitionToSceneForStoryWithSpawnAsync(stream, interest, targetScene, triggerMissionId, null, ct);
+
+    private async Task TransitionToSceneForStoryWithSpawnAsync(
         Stream stream,
         SceneInterestManager interest,
         string targetScene,
         string? triggerMissionId,
-        CancellationToken ct)
+        SceneSpawn? spawnOverride, CancellationToken ct)
     {
         ulong resolvedSceneId = _tables.GetSceneId(targetScene);
         if (resolvedSceneId == 0) resolvedSceneId = interest.CurrentSceneId;
 
-        var (spawnPos, spawnRot, teamOverride) = SceneSpawnResolver.ResolveStoryEntry(targetScene, triggerMissionId, _tables, _levelData);
+        var (spawnPos, spawnRot, teamOverride) = spawnOverride ?? SceneSpawnResolver.ResolveStoryEntry(targetScene, triggerMissionId, _tables, _levelData);
         int prevOwnedCount = interest.OwnedChars.Count;
         var previousWeaponIds = interest.Inventory.Weapons.Keys.ToHashSet();
         bool teamChanged = teamOverride != null &&
             !interest.TeamChars.SequenceEqual(teamOverride, StringComparer.Ordinal);
 
         interest.TransitionToScene(targetScene, resolvedSceneId, spawnPos, spawnRot, teamOverride);
-        interest.EnsureCharProfilesAndTeams(_tables);
+        // Reviewed arrivals preserve the live team and combat state. Reinitializing
+        // unchanged owners here can replace live HP/SP with older profile values.
+        if (spawnOverride == null || teamChanged || interest.OwnedChars.Count != prevOwnedCount)
+            interest.EnsureCharProfilesAndTeams(_tables);
 
         if (teamChanged || interest.OwnedChars.Count != prevOwnedCount)
         {
@@ -280,6 +308,7 @@ public sealed partial class GameServer
 
     private void PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
     {
+        interest.ConfigureDungeonVariant(sceneData, _tables);
         if (sceneData != null) interest.RefreshPopulation(sceneData, _tables.Population, _tables.Missions, stream: false);
         if (sceneData == null) return;
 

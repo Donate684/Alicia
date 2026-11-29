@@ -4,6 +4,8 @@ public sealed partial class MissionConfigLoader
 {
     private readonly Dictionary<string, (MissionDefinition Mission, QuestDefinition Quest)> _questOwners = new(StringComparer.Ordinal);
     public MissionEntryEvidence EntryEvidence { get; private set; } = new();
+    public MissionDialogEvidence DialogEvidence { get; private set; } = new();
+    public MissionAcceptanceEvidence AcceptanceEvidence { get; private set; } = new();
 
     public MissionDefinition? GetQuestOwner(string questId) =>
         _questOwners.TryGetValue(questId, out var owner) ? owner.Mission : null;

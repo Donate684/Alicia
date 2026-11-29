@@ -87,6 +87,8 @@ public sealed class SavedCharProfile
 
 public sealed class InventorySaveState
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? DungeonRewardClaims { get; set; }
     // Legacy flat map (kept for seamless backward compatibility with older saves)
     public Dictionary<string, long> StackableItems { get; set; } = [];
 

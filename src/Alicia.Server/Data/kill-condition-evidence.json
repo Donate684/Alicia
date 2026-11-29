@@ -1,0 +1,331 @@
+{
+  "Version": 1,
+  "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
+  "Entries": [
+    {
+      "MissionId": "mission_mai_e1m1",
+      "QuestId": "mission_mai_e1m1_q#2",
+      "ConditionId": "3e0a5435",
+      "SceneId": "map01_dg001",
+      "CompareOp": 3,
+      "TargetInt": 2,
+      "TargetIds": [
+        43,
+        44
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "2b47451d123b07dec249886f7d7422305e700725b06e05d52568d8dccfb27252",
+      "SourceTailSha256": "f9370ff4d606b6ab8aeb8a3cf7cb5f9caace6594278f09d9994a8146494e8e0b"
+    },
+    {
+      "MissionId": "mission_mai_e1m1",
+      "QuestId": "mission_mai_e1m1_q#8",
+      "ConditionId": "ae7f9c46",
+      "SceneId": "map01_dg001",
+      "CompareOp": 3,
+      "TargetInt": 3,
+      "TargetIds": [
+        36,
+        76,
+        77
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "2b47451d123b07dec249886f7d7422305e700725b06e05d52568d8dccfb27252",
+      "SourceTailSha256": "f9370ff4d606b6ab8aeb8a3cf7cb5f9caace6594278f09d9994a8146494e8e0b"
+    },
+    {
+      "MissionId": "mission_mai_e1m3",
+      "QuestId": "mission_mai_e1m3_q#5",
+      "ConditionId": "7749cfc7",
+      "SceneId": "map01_lv001",
+      "CompareOp": 3,
+      "TargetInt": 1,
+      "TargetIds": [
+        70729
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "bf4d7e4d8ecf5c43242148462fbc785738685159659ddf846a44c3eee8c7fd91",
+      "SourceTailSha256": "1d48cddabda21f29f21d03822d7af1e439166a13657b6844364b3c3c619099bb"
+    },
+    {
+      "MissionId": "mission_mai_e1m7",
+      "QuestId": "mission_mai_e1m7_q2",
+      "ConditionId": "f62f118a",
+      "SceneId": "map01_lv002",
+      "CompareOp": 3,
+      "TargetInt": 5,
+      "TargetIds": [
+        959,
+        960,
+        961,
+        962,
+        963,
+        964,
+        965,
+        482
+      ],
+      "UseCurrentScope": true,
+      "SourceJsonSha256": "d60b64d9473570a0a1672034653515daebda3118bac4979665c9d29354bc5807",
+      "SourceTailSha256": "70f6c6c7f1cd5ecb1fc85606b08a8801a8bea96585d1f6ecf265670a06c3c235"
+    },
+    {
+      "MissionId": "mission_mai_e1m7",
+      "QuestId": "mission_mai_e1m7_q6",
+      "ConditionId": "4cb70518",
+      "SceneId": "map01_lv002",
+      "CompareOp": 3,
+      "TargetInt": 1,
+      "TargetIds": [
+        975
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "d60b64d9473570a0a1672034653515daebda3118bac4979665c9d29354bc5807",
+      "SourceTailSha256": "70f6c6c7f1cd5ecb1fc85606b08a8801a8bea96585d1f6ecf265670a06c3c235"
+    },
+    {
+      "MissionId": "mission_mai_e2m1",
+      "QuestId": "mission_mai_e2m1_q#16",
+      "ConditionId": "ee389562",
+      "SceneId": "map01_lv003",
+      "CompareOp": 3,
+      "TargetInt": 1,
+      "TargetIds": [
+        1557
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "04f8f7693145048e5c15e23adef2d9b855c20df00d04b108dd740205fa7dd688",
+      "SourceTailSha256": "5a81fe0526ace17e0f110bf4d7956084d76631f26a7db19101e743104f3f2f7e"
+    },
+    {
+      "MissionId": "mission_mai_e2m3",
+      "QuestId": "mission_mai_e2m3_q2",
+      "ConditionId": "9cd9a11a",
+      "SceneId": "map01_lv005",
+      "CompareOp": 3,
+      "TargetInt": 3,
+      "TargetIds": [
+        40154,
+        40157,
+        40158
+      ],
+      "UseCurrentScope": true,
+      "SourceJsonSha256": "992a875531131da642b9eb514a4994ba8af5455827b9565181203b561668761c",
+      "SourceTailSha256": "84d7e11090eff6bbe95b70e2adda6220962f6578a4be79756bf0c0b77cfd5f35"
+    },
+    {
+      "MissionId": "mission_mai_e2m3",
+      "QuestId": "mission_mai_e2m3_q25",
+      "ConditionId": "cc2f10ef",
+      "SceneId": "map01_lv005",
+      "CompareOp": 3,
+      "TargetInt": 1,
+      "TargetIds": [
+        40281
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "992a875531131da642b9eb514a4994ba8af5455827b9565181203b561668761c",
+      "SourceTailSha256": "84d7e11090eff6bbe95b70e2adda6220962f6578a4be79756bf0c0b77cfd5f35"
+    },
+    {
+      "MissionId": "mission_mai_e2m3",
+      "QuestId": "mission_mai_e2m3_q7",
+      "ConditionId": "efa8298c",
+      "SceneId": "map01_lv005",
+      "CompareOp": 3,
+      "TargetInt": 3,
+      "TargetIds": [
+        40038,
+        40040,
+        40041
+      ],
+      "UseCurrentScope": true,
+      "SourceJsonSha256": "992a875531131da642b9eb514a4994ba8af5455827b9565181203b561668761c",
+      "SourceTailSha256": "84d7e11090eff6bbe95b70e2adda6220962f6578a4be79756bf0c0b77cfd5f35"
+    },
+    {
+      "MissionId": "mission_mai_e2m8",
+      "QuestId": "mission_mai_e2m8_q#2",
+      "ConditionId": "fe896534",
+      "SceneId": "map01_lv006",
+      "CompareOp": 3,
+      "TargetInt": 1,
+      "TargetIds": [
+        30311
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "3f2f081ad26c584c16581603b3e745e053c0669f04548d72213789674c9da86f",
+      "SourceTailSha256": "ff849229aa58ba21f621754bea3cdfe453a597a98e0fd28a9003d736ab26d7a6"
+    },
+    {
+      "MissionId": "mission_sid_e1m9",
+      "QuestId": "mission_sid_e1m9_q#04",
+      "ConditionId": "1be563f9",
+      "SceneId": "map01_lv001",
+      "CompareOp": 3,
+      "TargetInt": 2,
+      "TargetIds": [
+        30334,
+        30335
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "8ff0c9affe2926494500588c129c18e772e86ae6e79afd881e084e731ce6d86e",
+      "SourceTailSha256": "30b3a8bfb9fd3ffb8c84c96d714e7896e3b56a743996d5b55966b757dec420f0"
+    },
+    {
+      "MissionId": "mission_sid_e1m9",
+      "QuestId": "mission_sid_e1m9_q#04",
+      "ConditionId": "9b33cc53",
+      "SceneId": "map01_lv001",
+      "CompareOp": 3,
+      "TargetInt": 3,
+      "TargetIds": [
+        30310,
+        30311,
+        30312
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "8ff0c9affe2926494500588c129c18e772e86ae6e79afd881e084e731ce6d86e",
+      "SourceTailSha256": "30b3a8bfb9fd3ffb8c84c96d714e7896e3b56a743996d5b55966b757dec420f0"
+    },
+    {
+      "MissionId": "mission_sid_e1m9",
+      "QuestId": "mission_sid_e1m9_q#05",
+      "ConditionId": "a5a69be1",
+      "SceneId": "map01_lv001",
+      "CompareOp": 3,
+      "TargetInt": 5,
+      "TargetIds": [
+        30323,
+        30324,
+        30325,
+        30344,
+        30382
+      ],
+      "UseCurrentScope": false,
+      "SourceJsonSha256": "8ff0c9affe2926494500588c129c18e772e86ae6e79afd881e084e731ce6d86e",
+      "SourceTailSha256": "30b3a8bfb9fd3ffb8c84c96d714e7896e3b56a743996d5b55966b757dec420f0"
+    }
+  ],
+  "Issues": [
+    {
+      "MissionId": "mission_blc_e1m10",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m13",
+      "Reference": 1001,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m14",
+      "Reference": 1001,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m19",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m20",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m21",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m22",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m23",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m24",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m3",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m4",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m8",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_blc_e1m9",
+      "Reference": 1004,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_dgn_e01011m1",
+      "Reference": 1008,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_dgn_e01011m2",
+      "Reference": 1008,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_dgn_e01011m3",
+      "Reference": 1008,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_dgn_e01011m4",
+      "Reference": 1008,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_mai_e1m2",
+      "Reference": 1079,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_mai_e2m4",
+      "Reference": 1026,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_msc_e1m2",
+      "Reference": 1012,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_sid_e1m4",
+      "Reference": 1024,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_sid_e1m9",
+      "Reference": 1054,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "mission_sid_e2m4",
+      "Reference": 1011,
+      "Reason": "unsupported count/comparer/scene"
+    },
+    {
+      "MissionId": "misson_mai_e2m6",
+      "Reference": 1035,
+      "Reason": "unsupported count/comparer/scene"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "Version": 1,
+  "Label": "Real AIC setup entry exposes Andre without completing arrival or side stamina objective",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia/diagnostics/episode-20261129-225145-709-af98316c71834a25a47fa25ea2095cf7.zip",
+  "RecordingSha256": "554065EC237CD8B5D6B09EBF726C113EE4764856F9E99A471B00D99C11C2ED8F",
+  "RequireExactReplay": false,
+  "ExpectedScene": "map01_lv001",
+  "ExpectedQuestStates": {
+    "mission_mai_e1m9_q#cf0c57": 2,
+    "mission_gpl_e1m4_q#1": 2
+  },
+  "ExpectedStatePointers": {
+    "/Missions/TrackMissionId": "\"mission_gpl_e1m4\"",
+    "/QuestRuntime/mission_mai_e1m9_q#cf0c57/Objectives/af609050/IsComplete": "false",
+    "/Visible/40035/EntityType": "256"
+  },
+  "RequiredOutgoingCommands": [
+    111,
+    116
+  ]
+}

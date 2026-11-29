@@ -252,6 +252,7 @@ public sealed partial class GameServer : IDisposable
             var bitsetsSave = PlayerSaveManager.LoadBitsets(interest.Uid);
             var mailSave = PlayerSaveManager.LoadMail(interest.Uid);
             interest.LoadSaves(interest.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
+            interest.Dungeons = PlayerSaveManager.LoadDungeons(interest.Uid);
             interest.Recorder.Discontinue("External save restore; a new replay checkpoint starts after this boundary.");
             reloadedSessions++;
 

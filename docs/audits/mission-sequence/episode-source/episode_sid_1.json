@@ -1,0 +1,115 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 1908471652102647412
+  },
+  "m_Name": "episode_sid_1",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [],
+    "getterList": []
+  },
+  "episodeInfo": {
+    "episodeId": "episode_sid_1",
+    "name": "episode_sid_1_name",
+    "subName": "",
+    "icon": "",
+    "titleIcon": "",
+    "type": 1,
+    "sortId": 1,
+    "shouldShow": 0,
+    "endMode": 0,
+    "endMissionId": ""
+  },
+  "missionDic": {
+    "_keyData": [
+      "mission_sid_e1m9",
+      "mission_sid_e1m1",
+      "mission_sid_e1m4"
+    ],
+    "_valueData": [
+      {
+        "missionId": "mission_sid_e1m9",
+        "missionName": "mission_sid_e1m9_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": 1000
+          }
+        },
+        "rewardId": "reward_mission_sid_e1m9",
+        "missionType": 1,
+        "missionDescription": "mission_sid_e1m9_description",
+        "sceneId": "map01_lv001",
+        "acceptCondition": {
+          "rid": 1001
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_sid_e1m1",
+        "missionName": "mission_sid_e1m1_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "reward_mission_sid_e1m1",
+        "missionType": 1,
+        "missionDescription": "mission_sid_e1m1_description",
+        "sceneId": "map01_lv001",
+        "acceptCondition": {
+          "rid": 1002
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_sid_e1m4",
+        "missionName": "mission_sid_e1m4_name",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "reward_mission_sid_e1m4",
+        "missionType": 1,
+        "missionDescription": "mission_sid_e1m4_description",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": 1003
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      }
+    ]
+  },
+  "questDic": {
+    "_keyData": [],
+    "_valueData": []
+  },
+  "clientActionMap": {
+    "_keyData": [],
+    "_valueData": []
+  }
+}

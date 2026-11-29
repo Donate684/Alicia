@@ -49,6 +49,13 @@ public sealed partial class GameServer
     private async Task SyncActiveQuestRequirementsAsync(
         Stream stream, SceneInterestManager interest, string sceneName, CancellationToken ct)
     {
+        var availability = interest.Missions.ReconcileAutomaticSideMissions(_tables.Missions, BuildRoleBaseInfo(interest));
+        availability.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(_tables.Missions, BuildRoleBaseInfo(interest)));
+        if (availability.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(stream, interest, availability, sendReplyAsNotify: true, ct);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
         var sceneData = _levelData.GetScene(sceneName);
         if (sceneData == null) return;
 

@@ -1,0 +1,253 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 1908471652102647412
+  },
+  "m_Name": "episode_msc_1",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [],
+    "getterList": []
+  },
+  "episodeInfo": {
+    "episodeId": "episode_msc_1",
+    "name": "\u73A9\u6CD5\u6697\u793Aradio",
+    "subName": "\u4EE5\u9690\u85CF\u4EFB\u52A1\u7684\u5F62\u5F0F\uFF0C\u505A\u4E00\u4E9B\u73A9\u6CD5\u63D0\u793A\uFF08\u5F31\u5F15\u5BFC\uFF09radio",
+    "icon": "",
+    "titleIcon": "",
+    "type": 4,
+    "sortId": 1,
+    "shouldShow": 0,
+    "endMode": 0,
+    "endMissionId": ""
+  },
+  "missionDic": {
+    "_keyData": [
+      "mission_msc_e1m1",
+      "mission_msc_e1m2",
+      "mission_msc_e1m3",
+      "mission_msc_e1m4",
+      "mission_msc_e1m5",
+      "mission_msc_e1m6",
+      "mission_msc_e1m7",
+      "mission_msc_e1m8",
+      "mission_msc_e1m9"
+    ],
+    "_valueData": [
+      {
+        "missionId": "mission_msc_e1m1",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "map01_lv001",
+        "acceptCondition": {
+          "rid": 1000
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_msc_e1m2",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "map01_lv002",
+        "acceptCondition": {
+          "rid": 1001
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_msc_e1m3",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "map01_lv003",
+        "acceptCondition": {
+          "rid": 1002
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_msc_e1m4",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "map01_lv005",
+        "acceptCondition": {
+          "rid": 1003
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_msc_e1m5",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "map01_lv006",
+        "acceptCondition": {
+          "rid": 1004
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_msc_e1m6",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "map01_lv001",
+        "acceptCondition": {
+          "rid": 1005
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_msc_e1m7",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "map01_lv001",
+        "acceptCondition": {
+          "rid": 1006
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_msc_e1m8",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": 1007
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_msc_e1m9",
+        "missionName": "",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 4,
+        "missionDescription": "",
+        "sceneId": "map01_lv001",
+        "acceptCondition": {
+          "rid": 1008
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      }
+    ]
+  },
+  "questDic": {
+    "_keyData": [],
+    "_valueData": []
+  },
+  "clientActionMap": {
+    "_keyData": [],
+    "_valueData": []
+  }
+}

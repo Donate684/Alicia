@@ -1,0 +1,138 @@
+{
+  "Version": 1,
+  "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
+  "Entries": [
+    {
+      "EpisodeId": "episode_gpl_1",
+      "MissionId": "mission_gpl_e1m3",
+      "SceneId": "map01_lv001",
+      "AcceptMode": 2,
+      "Condition": {
+        "Type": "CheckQuestState",
+        "ConditionId": "6c37a8b0",
+        "TargetId": "mission_mai_e1m10_q#30",
+        "CompareOp": 0,
+        "TargetState": 3
+      },
+      "SourceJsonSha256": "cb198c935fbdf4b3d335cbd5a9fb775ab716b01632ad1b43039a0b3beb16d736",
+      "SourceTailSha256": "53771b4596dfa7a6cafb7ca02f832b1c39ee8e26f4ffddac3b58d59e6670ead9"
+    },
+    {
+      "EpisodeId": "episode_gpl_2",
+      "MissionId": "mission_gpl_e2m3",
+      "SceneId": "multiple",
+      "AcceptMode": 2,
+      "Condition": {
+        "Type": "CheckMissionState",
+        "ConditionId": "1953d46e",
+        "TargetId": "mission_gpl_e2m1",
+        "CompareOp": 0,
+        "TargetState": 3
+      },
+      "SourceJsonSha256": "a6a75aac427940113558bb361236d7f45ed6f9b75329e02c4c49c5b2e10eb84f",
+      "SourceTailSha256": "5c750b207299e34f21c5563de37f7d439e915bd1dd86665cba2ebdcfb36f4e2e"
+    },
+    {
+      "EpisodeId": "episode_gpl_2",
+      "MissionId": "mission_gpl_e2m4",
+      "SceneId": "multiple",
+      "AcceptMode": 2,
+      "Condition": {
+        "Type": "CheckMissionState",
+        "ConditionId": "f6b831d8",
+        "TargetId": "mission_gpl_e2m1",
+        "CompareOp": 0,
+        "TargetState": 3
+      },
+      "SourceJsonSha256": "a6a75aac427940113558bb361236d7f45ed6f9b75329e02c4c49c5b2e10eb84f",
+      "SourceTailSha256": "5c750b207299e34f21c5563de37f7d439e915bd1dd86665cba2ebdcfb36f4e2e"
+    }
+  ],
+  "Issues": [
+    {
+      "EpisodeId": "episode_gpl_1",
+      "MissionId": "mission_gpl_e1m2",
+      "Reason": "accept condition unsupported/unavailable"
+    },
+    {
+      "EpisodeId": "episode_side_005",
+      "MissionId": "mission_005_gameplay_repair",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_side_005",
+      "MissionId": "mission_005_gameplay_farm",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_side_005",
+      "MissionId": "mission_005_gameplay_rabit",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_side_005",
+      "MissionId": "mission_005_gameplay_scan",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_side_005",
+      "MissionId": "mission_005_gameplay_scanGuide",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_sid_1",
+      "MissionId": "mission_sid_e1m9",
+      "Reason": "mode parameters or external forbid unresolved"
+    },
+    {
+      "EpisodeId": "episode_sid_1",
+      "MissionId": "mission_sid_e1m1",
+      "Reason": "accept condition unsupported/unavailable"
+    },
+    {
+      "EpisodeId": "episode_sid_1",
+      "MissionId": "mission_sid_e1m4",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_sid_2",
+      "MissionId": "mission_sid_e2m1",
+      "Reason": "mode parameters or external forbid unresolved"
+    },
+    {
+      "EpisodeId": "episode_sid_2",
+      "MissionId": "mission_sid_e2m4",
+      "Reason": "accept condition unsupported/unavailable"
+    },
+    {
+      "EpisodeId": "episode_sid_2",
+      "MissionId": "mission_sid_e2m7",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_sid_2",
+      "MissionId": "mission_sid_e2m8",
+      "Reason": "mode parameters or external forbid unresolved"
+    },
+    {
+      "EpisodeId": "episode_sid_2",
+      "MissionId": "mission_sid_e2m5",
+      "Reason": "mode parameters or external forbid unresolved"
+    },
+    {
+      "EpisodeId": "episode_sid_2",
+      "MissionId": "mission_sid_e2m202",
+      "Reason": "mode parameters or external forbid unresolved"
+    },
+    {
+      "EpisodeId": "episode_sid_2",
+      "MissionId": "mission_sid_e2m9",
+      "Reason": "mode parameters or external forbid unresolved"
+    },
+    {
+      "EpisodeId": "episode_sid_2",
+      "MissionId": "mission_sid_e2m10",
+      "Reason": "mode parameters or external forbid unresolved"
+    }
+  ]
+}

@@ -49,6 +49,7 @@ public sealed partial class MissionManager
     private readonly HashSet<string> _completedGuideGroups = new(StringComparer.Ordinal);
     private readonly HashSet<string> _completedGuideKeySteps = new(StringComparer.Ordinal);
     private readonly HashSet<(string QuestId, ulong EntityId)> _countedEnemyKills = [];
+    private readonly HashSet<string> _serverConditionOnlyQuestIds = new(StringComparer.Ordinal);
 
     public string TrackMissionId { get; private set; } = string.Empty;
     public IReadOnlyDictionary<string, MissionProgressState> ActiveMissions => _missions;
@@ -62,6 +63,7 @@ public sealed partial class MissionManager
         _completedGuideGroups.Clear();
         _completedGuideKeySteps.Clear();
         _countedEnemyKills.Clear();
+        _serverConditionOnlyQuestIds.Clear();
         EnsureBootstrap(catalog);
     }
 
@@ -112,6 +114,7 @@ public sealed partial class MissionManager
         foreach (string g in save.CompletedGuideGroups) _completedGuideGroups.Add(g);
         foreach (string k in save.CompletedGuideKeySteps) _completedGuideKeySteps.Add(k);
 
+        ConfigureRouteVisibility(catalog);
         EnsureBootstrap(catalog);
         ReconcileAreaEntryQuests(catalog, null);
     }
@@ -156,7 +159,7 @@ public sealed partial class MissionManager
         _missions[missionId] = new MissionProgressState { MissionId = missionId, MissionState = 2, SucceedId = 0 };
 
         var def = catalog.Get(missionId);
-        var firstQuest = def?.Quests.FirstOrDefault(q => !q.Hidden) ?? def?.Quests.FirstOrDefault();
+        var firstQuest = def?.ProgressionQuests.FirstOrDefault(q => !q.Hidden) ?? def?.ProgressionQuests.FirstOrDefault();
         if (firstQuest != null)
         {
             _curQuests[firstQuest.QuestId] = BuildQuestProgress(firstQuest);
@@ -201,12 +204,13 @@ public sealed partial class MissionManager
         if (m.MissionState >= 3)
             return true;
 
-        int targetIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
+        var sequence = def.ProgressionQuests;
+        int targetIdx = sequence.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
         if (targetIdx < 0) return false;
 
         foreach (var qp in _curQuests.Values.Where(x => x.QuestState == 2 && ResolveQuestOwner(x.QuestId, catalog) == def))
         {
-            int curIdx = def.Quests.FindIndex(q => string.Equals(q.QuestId, qp.QuestId, StringComparison.Ordinal));
+            int curIdx = sequence.FindIndex(q => string.Equals(q.QuestId, qp.QuestId, StringComparison.Ordinal));
             if (curIdx > targetIdx)
                 return true;
         }
@@ -227,7 +231,7 @@ public sealed partial class MissionManager
             MissionState = kv.Value.MissionState,
             SucceedId = kv.Value.SucceedId
         }),
-        CurQuests = _curQuests.ToDictionary(kv => kv.Key, kv => new Quest
+        CurQuests = _curQuests.Where(kv => kv.Value.QuestState != 2 || !_serverConditionOnlyQuestIds.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => new Quest
         {
             QuestId = kv.Value.QuestId,
             QuestState = kv.Value.QuestState,

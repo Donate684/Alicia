@@ -416,6 +416,18 @@ public sealed partial class GameServer
             case CmdId.CsDungeonRecoverAp:
                 await SyncUnlimitedStaminaAsync(stream, head, ct);
                 break;
+            case CmdId.CsEnterDungeon:
+                await HandleEnterDungeonAsync(stream, bodyBuf, head, interest, ct);
+                break;
+            case CmdId.CsLeaveDungeon:
+                await HandleLeaveDungeonAsync(stream, bodyBuf, head, interest, ct);
+                break;
+            case CmdId.CsRestartDungeon:
+                await HandleRestartDungeonAsync(stream, bodyBuf, head, interest, ct);
+                break;
+            case CmdId.CsDungeonReward:
+                await HandleDungeonRewardAsync(stream, bodyBuf, head, interest, ct);
+                break;
 
             default:
             {

@@ -34,6 +34,7 @@ public sealed partial class SceneInterestManager
     }
 
     private bool IsEligibleForStreaming(LvEntityBase entity) => !_deadEntities.Contains(entity.LevelLogicId) &&
+        IsDungeonEntityAllowed(entity) &&
         !IsExplicitlyHidden(entity.LevelLogicId) && !IsReconstructedBarrierExcluded(entity) &&
         (!entity.DefaultHide || _revealedHiddenEntities.Contains(entity.LevelLogicId) || HasPopulationDemand(entity.LevelLogicId));
 

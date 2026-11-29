@@ -82,6 +82,8 @@ public sealed partial class GameServer
             nearbyEntities = nearby,
             npcVisibilityDecisions = interest.NpcVisibilityDecisions,
             entityVisibilityDecisions = interest.EntityVisibilityDecisions,
+            dungeons = interest.Dungeons,
+            dungeonVariant = interest.DungeonVariant,
             reconstructedEntityDemands = interest.ReconstructedEntityDemands,
             reconstructionIssues = interest.PopulationIssues,
             inventory = new

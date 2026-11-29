@@ -83,7 +83,7 @@ public sealed partial class MissionManager
         // a later quest accepted by evaluating this same event.
         var actionQuests = _curQuests.Values.Where(q => q.QuestState == 2)
             .Where(q => FindQuestDef(q.QuestId, catalog) is { AutoSucceed: true, Objectives.Count: 0 } definition &&
-                string.Equals(definition.CompletionDialogId, dialogId, StringComparison.Ordinal) &&
+                string.Equals(ResolveCompletionDialog(q.QuestId, catalog, roleInfo?.SceneName), dialogId, StringComparison.Ordinal) &&
                 (string.IsNullOrEmpty(roleInfo?.SceneName) || string.IsNullOrEmpty(definition.LevelId) ||
                  string.Equals(definition.LevelId, roleInfo.SceneName, StringComparison.OrdinalIgnoreCase)))
             .Select(q => q.QuestId).ToList();
@@ -287,7 +287,8 @@ public sealed partial class MissionManager
         if (condition is { Type: "CombineCondition", SubConditions.Count: > 0 })
             return IsOrCombine(condition) ? 1 : condition.SubConditions.Count;
         if (condition is { Type: "KillSpecificEnemy", TargetIds.Count: > 0 })
-            return Math.Max(1, condition.TargetIds.Where(id => id > 0).Distinct().Count());
+            return condition.TargetInt is > 0 ? condition.TargetInt.Value :
+                Math.Max(1, condition.TargetIds.Where(id => id > 0).Distinct().Count());
         if (condition.Type is "PlayerHasItem" or "PlayerHasItemInItemBag" or "DepotHasItem")
             return Math.Max(1, condition.TargetInt ?? 1);
         return 1;

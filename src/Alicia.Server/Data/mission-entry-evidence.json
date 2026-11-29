@@ -3,9 +3,37 @@
   "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
   "Entries": [
     {
+      "MissionId": "mission_fac_e2m201",
+      "QuestId": "mission_fac_e2m2_1#1",
+      "SceneId": "map01_lv001",
+      "TriggerReason": 1,
+      "LinkedHiddenQuestIds": [],
+      "SuccessorQuestId": "mission_fac_e2m2_1#2",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "3671343291bf706c9913b42d710ee520e2fef72fb97440960bd39b49fec2cdc8",
+      "SourceTailSha256": "0436e9daeb8731fb74236f389d4fd3255021c6156c590f91e455ebcad313879d",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e1m10",
+      "QuestId": "mission_mai_e1m10_q#10",
+      "SceneId": "map01_lv001",
+      "TriggerReason": 1,
+      "LinkedHiddenQuestIds": [
+        "mission_mai_e1m10_q#21"
+      ],
+      "SuccessorQuestId": "mission_mai_e1m10_q#20",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "1f32cfc557f783811a472bfe940f28308967f2649d1847519c78f13b9da31dbe",
+      "SourceTailSha256": "847721265acd29598c84e20feff0e2ad94303b3ceef1c18f6ddaee1c603b5c80",
+      "Reasons": []
+    },
+    {
       "MissionId": "mission_mai_e1m6",
       "QuestId": "mission_mai_e1m6_q#680ddd",
       "SceneId": "map01_lv002",
+      "TriggerReason": 4,
+      "LinkedHiddenQuestIds": [],
       "SuccessorQuestId": "mission_mai_e1m6_q#5b7f97",
       "ClientActionPorts": [],
       "SourceJsonSha256": "849093472f7e0eba0305f36f54911bd6359dd5948a604c86230cc98bd4e7d80a",
@@ -16,6 +44,8 @@
       "MissionId": "mission_mai_e1m7",
       "QuestId": "mission_mai_e1m7_q0",
       "SceneId": "map01_lv002",
+      "TriggerReason": 4,
+      "LinkedHiddenQuestIds": [],
       "SuccessorQuestId": "mission_mai_e1m7_q1",
       "ClientActionPorts": [],
       "SourceJsonSha256": "d60b64d9473570a0a1672034653515daebda3118bac4979665c9d29354bc5807",
@@ -23,13 +53,51 @@
       "Reasons": []
     },
     {
+      "MissionId": "mission_mai_e1m8",
+      "QuestId": "mission_mai_e1m8_q#f88e35",
+      "SceneId": "map01_lv002",
+      "TriggerReason": 1,
+      "LinkedHiddenQuestIds": [],
+      "SuccessorQuestId": "mission_mai_e1m8_q#5a8fff",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "228309e79efd1932c087b988ce9f9484837a38be6415ecb5a8e74e1cdc3a9ad6",
+      "SourceTailSha256": "dc0584c9589f1196f8475ec28511c3ba26c41927766719040eb7b546c1b3dd0a",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e1m9",
+      "QuestId": "mission_mai_e1m9_q#680dde",
+      "SceneId": "map01_lv001",
+      "TriggerReason": 3,
+      "LinkedHiddenQuestIds": [],
+      "SuccessorQuestId": "mission_mai_e1m9_q#cf0c57",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "c09770368b2cb0d09b8c3a079003fbf058b3af7d811f2acb9217a1c8ef7f42df",
+      "SourceTailSha256": "33f9fbe93231a63cc55bff20b414377d18b9d042dbb92cad581a577f73452a21",
+      "Reasons": []
+    },
+    {
       "MissionId": "mission_mai_e2m3",
       "QuestId": "mission_mai_e2m3_q0",
       "SceneId": "map01_lv005",
+      "TriggerReason": 4,
+      "LinkedHiddenQuestIds": [],
       "SuccessorQuestId": "mission_mai_e2m3_q1",
       "ClientActionPorts": [],
       "SourceJsonSha256": "992a875531131da642b9eb514a4994ba8af5455827b9565181203b561668761c",
       "SourceTailSha256": "84d7e11090eff6bbe95b70e2adda6220962f6578a4be79756bf0c0b77cfd5f35",
+      "Reasons": []
+    },
+    {
+      "MissionId": "mission_mai_e2m5",
+      "QuestId": "mission_mai_e2m5_q#01",
+      "SceneId": "map01_lv006",
+      "TriggerReason": 3,
+      "LinkedHiddenQuestIds": [],
+      "SuccessorQuestId": "mission_mai_e2m5_q#02",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "486b484c2088ca497cd28b092acf90333755d75fddd48c428a793131243f81f8",
+      "SourceTailSha256": "10fed3121b41a551ae998a98eaf5d3ddb6083faae55076ea0b3c19c910525768",
       "Reasons": []
     }
   ]

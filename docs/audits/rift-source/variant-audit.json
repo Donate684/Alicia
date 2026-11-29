@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "sources": {
+    "tables/DungeonTable.json": "674705b668b1ebd7f3c6350afec290da2b85c4348772638cc1e3c241bad0a8e6",
+    "tables/Enemy.json": "673da87fd50051bafbee70d9f31238d313cfcd77bb8bea07d6f957b9bd4552c3",
+    "config/level_data/map01_dg009_lv_data.json": "b52b0fb479d7728939ab02a9373a2a13304ad17c3433a69dde1e043af271a549",
+    "config/level_data/map01_dg010_lv_data.json": "65c66c8c392ffada08ef0f570a39337fc64a88a3a0e2f188e1e8f51e26073f4d",
+    "config/level_data/map01_dg005_lv_data.json": "af4db837dfe290b84b511f60c9d8ffd6b6503e07994986bcccadc562d4d4ae4f",
+    "config/level_data/map01_dg004_lv_data.json": "6716736dd0032b4155bc3bcbb71ef59d05a4f01311eb3c393f4dbe59c54686b6",
+    "config/level_data/map01_dg006_lv_data.json": "e790f850ddcbbf5814fe6507beebd951ea05eca2fad8003c7ca2b4371647edae",
+    "config/level_data/map01_dg011_lv_data.json": "cf42ff24a3b8e0d45c7c86a137f32fd60ae51ba2aa2238ff263f7383e1996869"
+  },
+  "entries": [
+    {
+      "dungeonId": "dung01_challenge01",
+      "scene": "map01_dg009",
+      "expected": "eny_0007_mimicw:60|eny_0021_agmelee:53|eny_0024_aghornb2:55",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_challenge02",
+      "scene": "map01_dg009",
+      "expected": "eny_0021_agmelee:53|eny_0022_agmelee2:53|eny_0025_agrange:53",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_challenge03",
+      "scene": "map01_dg010",
+      "expected": "eny_0040_ergori:65|eny_0042_erhedge:57",
+      "ownerGroups": 9,
+      "selectedScript": 16,
+      "excludedScripts": [
+        2,
+        10,
+        3,
+        4,
+        11,
+        12,
+        5,
+        13
+      ],
+      "status": "unique-exact-source-set-reconstruction"
+    },
+    {
+      "dungeonId": "dung01_charbreak01",
+      "scene": "map01_dg009",
+      "expected": "eny_0021_agmelee:20|eny_0022_agmelee2:20|eny_0023_aghornb:20|eny_0025_agrange:20|eny_0026_agrange2:20",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_charbreak02",
+      "scene": "map01_dg009",
+      "expected": "eny_0021_agmelee:30|eny_0022_agmelee2:30|eny_0023_aghornb:30|eny_0025_agrange:30|eny_0026_agrange2:30",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_charbreak03",
+      "scene": "map01_dg009",
+      "expected": "eny_0021_agmelee:40|eny_0022_agmelee2:40|eny_0023_aghornb:40|eny_0025_agrange:40|eny_0026_agrange2:40",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_charbreak04",
+      "scene": "map01_dg009",
+      "expected": "eny_0021_agmelee:50|eny_0022_agmelee2:50|eny_0023_aghornb:50|eny_0025_agrange:50|eny_0026_agrange2:50",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_embedding",
+      "scene": "map01_dg009",
+      "expected": "eny_0019_lbtough2:50",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_exp01",
+      "scene": "map01_dg010",
+      "expected": "eny_0030_lbmob2:15|eny_0034_lbhunt2:15",
+      "ownerGroups": 9,
+      "selectedScript": 2,
+      "excludedScripts": [
+        10,
+        3,
+        4,
+        11,
+        12,
+        5,
+        13,
+        16
+      ],
+      "status": "unique-exact-source-set-reconstruction"
+    },
+    {
+      "dungeonId": "dung01_exp02",
+      "scene": "map01_dg010",
+      "expected": "eny_0030_lbmob2:25|eny_0034_lbhunt2:25",
+      "ownerGroups": 9,
+      "selectedScript": 3,
+      "excludedScripts": [
+        2,
+        10,
+        4,
+        11,
+        12,
+        5,
+        13,
+        16
+      ],
+      "status": "unique-exact-source-set-reconstruction"
+    },
+    {
+      "dungeonId": "dung01_exp03",
+      "scene": "map01_dg010",
+      "expected": "eny_0030_lbmob2:35|eny_0034_lbhunt2:35",
+      "ownerGroups": 9,
+      "selectedScript": 4,
+      "excludedScripts": [
+        2,
+        10,
+        3,
+        11,
+        12,
+        5,
+        13,
+        16
+      ],
+      "status": "unique-exact-source-set-reconstruction"
+    },
+    {
+      "dungeonId": "dung01_exp04",
+      "scene": "map01_dg010",
+      "expected": "eny_0030_lbmob2:45|eny_0034_lbhunt2:45",
+      "ownerGroups": 9,
+      "selectedScript": 5,
+      "excludedScripts": [
+        2,
+        10,
+        3,
+        4,
+        11,
+        12,
+        13,
+        16
+      ],
+      "status": "unique-exact-source-set-reconstruction"
+    },
+    {
+      "dungeonId": "dung01_gold01",
+      "scene": "map01_dg009",
+      "expected": "eny_0029_lbmob:15|eny_0030_lbmob2:15|eny_0033_lbhunt:15|eny_0034_lbhunt2:15",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_gold02",
+      "scene": "map01_dg009",
+      "expected": "eny_0029_lbmob:25|eny_0030_lbmob2:25|eny_0033_lbhunt:25|eny_0034_lbhunt2:25",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_gold03",
+      "scene": "map01_dg009",
+      "expected": "eny_0029_lbmob:35|eny_0030_lbmob2:35|eny_0033_lbhunt:35|eny_0034_lbhunt2:35",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_gold04",
+      "scene": "map01_dg009",
+      "expected": "eny_0029_lbmob:45|eny_0030_lbmob2:45|eny_0033_lbhunt:45|eny_0034_lbhunt2:45",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_puzzle01",
+      "scene": "map01_dg005",
+      "expected": "",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_puzzle02",
+      "scene": "map01_dg004",
+      "expected": "",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_puzzle03",
+      "scene": "map01_dg006",
+      "expected": "",
+      "ownerGroups": 0,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "no-competing-authored-owner-groups"
+    },
+    {
+      "dungeonId": "dung01_skill01",
+      "scene": "map01_dg010",
+      "expected": "eny_0029_lbmob:15|eny_0030_lbmob2:15|eny_0034_lbhunt2:15",
+      "ownerGroups": 9,
+      "selectedScript": 10,
+      "excludedScripts": [
+        2,
+        3,
+        4,
+        11,
+        12,
+        5,
+        13,
+        16
+      ],
+      "status": "unique-exact-source-set-reconstruction"
+    },
+    {
+      "dungeonId": "dung01_skill02",
+      "scene": "map01_dg010",
+      "expected": "eny_0029_lbmob:25|eny_0030_lbmob2:25|eny_0034_lbhunt2:25",
+      "ownerGroups": 9,
+      "selectedScript": 11,
+      "excludedScripts": [
+        2,
+        10,
+        3,
+        4,
+        12,
+        5,
+        13,
+        16
+      ],
+      "status": "unique-exact-source-set-reconstruction"
+    },
+    {
+      "dungeonId": "dung01_skill03",
+      "scene": "map01_dg010",
+      "expected": "eny_0029_lbmob:35|eny_0030_lbmob2:35|eny_0034_lbhunt2:35",
+      "ownerGroups": 9,
+      "selectedScript": 12,
+      "excludedScripts": [
+        2,
+        10,
+        3,
+        4,
+        11,
+        5,
+        13,
+        16
+      ],
+      "status": "unique-exact-source-set-reconstruction"
+    },
+    {
+      "dungeonId": "dung01_skill04",
+      "scene": "map01_dg010",
+      "expected": "eny_0029_lbmob:45|eny_0030_lbmob2:45|eny_0034_lbhunt2:45",
+      "ownerGroups": 9,
+      "selectedScript": 13,
+      "excludedScripts": [
+        2,
+        10,
+        3,
+        4,
+        11,
+        12,
+        5,
+        16
+      ],
+      "status": "unique-exact-source-set-reconstruction"
+    },
+    {
+      "dungeonId": "dung01_wpbreak01",
+      "scene": "map01_dg011",
+      "expected": "eny_0021_agmelee:20|eny_0022_agmelee2:20|eny_0023_aghornb:20|eny_0025_agrange:20|eny_0026_agrange2:20",
+      "ownerGroups": 8,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "unknown-no-unique-exact-match"
+    },
+    {
+      "dungeonId": "dung01_wpbreak02",
+      "scene": "map01_dg011",
+      "expected": "eny_0021_agmelee:30|eny_0022_agmelee2:30|eny_0023_aghornb:30|eny_0025_agrange:30|eny_0026_agrange2:30",
+      "ownerGroups": 8,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "unknown-no-unique-exact-match"
+    },
+    {
+      "dungeonId": "dung01_wpbreak03",
+      "scene": "map01_dg011",
+      "expected": "eny_0021_agmelee:40|eny_0022_agmelee2:40|eny_0023_aghornb:40|eny_0025_agrange:40|eny_0026_agrange2:40",
+      "ownerGroups": 8,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "unknown-no-unique-exact-match"
+    },
+    {
+      "dungeonId": "dung01_wpbreak04",
+      "scene": "map01_dg011",
+      "expected": "eny_0021_agmelee:50|eny_0022_agmelee2:50|eny_0023_aghornb:50|eny_0025_agrange:50|eny_0026_agrange2:50",
+      "ownerGroups": 8,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "unknown-no-unique-exact-match"
+    },
+    {
+      "dungeonId": "dung01_wpexp01",
+      "scene": "map01_dg011",
+      "expected": "eny_0021_agmelee:20|eny_0022_agmelee2:20|eny_0023_aghornb:20|eny_0025_agrange:20|eny_0026_agrange2:20|eny_0027_agscorp:20|eny_0039_agcanno:20",
+      "ownerGroups": 8,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "unknown-no-unique-exact-match"
+    },
+    {
+      "dungeonId": "dung01_wpexp02",
+      "scene": "map01_dg011",
+      "expected": "eny_0021_agmelee:30|eny_0022_agmelee2:30|eny_0023_aghornb:30|eny_0025_agrange:30|eny_0026_agrange2:30|eny_0027_agscorp:30|eny_0039_agcanno:30",
+      "ownerGroups": 8,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "unknown-no-unique-exact-match"
+    },
+    {
+      "dungeonId": "dung01_wpexp03",
+      "scene": "map01_dg011",
+      "expected": "eny_0021_agmelee:40|eny_0022_agmelee2:40|eny_0023_aghornb:40|eny_0025_agrange:40|eny_0026_agrange2:40|eny_0027_agscorp:40|eny_0039_agcanno:40",
+      "ownerGroups": 8,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "unknown-no-unique-exact-match"
+    },
+    {
+      "dungeonId": "dung01_wpexp04",
+      "scene": "map01_dg011",
+      "expected": "eny_0021_agmelee:50|eny_0022_agmelee2:50|eny_0023_aghornb:50|eny_0025_agrange:50|eny_0026_agrange2:50|eny_0027_agscorp:50|eny_0039_agcanno:50",
+      "ownerGroups": 8,
+      "selectedScript": null,
+      "excludedScripts": [],
+      "status": "unknown-no-unique-exact-match"
+    }
+  ]
+}

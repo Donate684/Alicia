@@ -5,13 +5,13 @@ public sealed class ConditionDefinition
 {
     public string Type { get; init; } = string.Empty;
     public string ConditionId { get; init; } = string.Empty;
-    public string? SceneId { get; init; }
+    public string? SceneId { get; set; }
     public int? ScriptId { get; init; }
     public string? PropertyKey { get; init; }
     public bool? TargetBool { get; init; }
-    public int? TargetInt { get; init; }
+    public int? TargetInt { get; set; }
     public int? BuildingState { get; init; }
-    public int? CompareOp { get; init; }
+    public int? CompareOp { get; set; }
     public string? AreaId { get; init; }
     public string? DialogId { get; init; }
     public string? GuideGroupId { get; init; }
@@ -76,6 +76,9 @@ public sealed class QuestDefinition
 
 public sealed class MissionDefinition
 {
+    public MissionRouteDefinition? Route { get; internal set; }
+    public List<QuestDefinition> ProgressionQuests => Route == null ? Quests :
+        Route.MainQuestIds.Select(id => Quests.Single(q => q.QuestId == id)).ToList();
     public string? CompletionQuestId { get; init; }
     public string MissionId { get; init; } = string.Empty;
     public string? EpisodeId { get; set; }
@@ -100,6 +103,7 @@ public sealed partial class MissionConfigLoader
 {
     private readonly Dictionary<string, MissionDefinition> _missions = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, EpisodeDefinition> _episodes = new(StringComparer.OrdinalIgnoreCase);
+    public List<MissionTravelDefinition> TravelStages { get; } = [];
 
     public int Count => _missions.Count;
     public int EpisodeCount => _episodes.Count;
@@ -144,6 +148,7 @@ public sealed partial class MissionConfigLoader
     {
         _missions.Clear();
         _episodes.Clear();
+        TravelStages.Clear();
 
         string catalogPath = Path.Combine(assetsRoot, "config", "missions_catalog.json");
         if (File.Exists(catalogPath))
@@ -158,6 +163,10 @@ public sealed partial class MissionConfigLoader
         }
         RebuildQuestOwnership(log);
         EntryEvidence = MissionEntryEvidence.Load(assetsRoot, log);
+        DialogEvidence = MissionDialogEvidence.Load(assetsRoot, log);
+        KillConditionEvidence.Apply(assetsRoot, this, log);
+        MissionRouteDefinition.Apply(assetsRoot, this, log);
+        AcceptanceEvidence = MissionAcceptanceEvidence.Load(assetsRoot, log);
     }
 
     public void LoadFromTablesDir(string tablesDir, Action<string, string, string>? log = null)

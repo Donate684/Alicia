@@ -195,6 +195,7 @@ public sealed partial class MissionManager
             return cond.SubConditions.Count;
         if (cond is { Type: "KillSpecificEnemy", TargetIds.Count: > 0 })
         {
+            if (cond.TargetInt is > 0) return cond.TargetInt.Value;
             int distinctPositive = cond.TargetIds.Where(id => id > 0).Distinct().Count();
             if (distinctPositive > 0) return distinctPositive;
         }

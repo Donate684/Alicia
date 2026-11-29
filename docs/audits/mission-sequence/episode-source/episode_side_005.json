@@ -1,0 +1,161 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 1908471652102647412
+  },
+  "m_Name": "episode_side_005",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [],
+    "getterList": []
+  },
+  "episodeInfo": {
+    "episodeId": "episode_side_005",
+    "name": "\u73A9\u6CD5\u652F\u7EBF",
+    "subName": "\u73A9\u6CD5\u652F\u7EBF",
+    "icon": "",
+    "titleIcon": "",
+    "type": 1,
+    "sortId": 1,
+    "shouldShow": 1,
+    "endMode": 0,
+    "endMissionId": ""
+  },
+  "missionDic": {
+    "_keyData": [
+      "mission_005_gameplay_repair",
+      "mission_005_gameplay_farm",
+      "mission_005_gameplay_rabit",
+      "mission_005_gameplay_scan",
+      "mission_005_gameplay_scanGuide"
+    ],
+    "_valueData": [
+      {
+        "missionId": "mission_005_gameplay_repair",
+        "missionName": "\u4FEE\u7406\u91C7\u96C6\u533A",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": 2718153844976780032
+          }
+        },
+        "rewardId": "",
+        "missionType": 1,
+        "missionDescription": "\u4FEE\u7406\u91C7\u96C6\u533A",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": 2718153844976780033
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_005_gameplay_farm",
+        "missionName": "\u9504\u79BE\u65E5\u5F53\u5348",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 1,
+        "missionDescription": "\u9504\u79BE\u65E5\u5F53\u5348",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": 2718153844976780034
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_005_gameplay_rabit",
+        "missionName": "\u795E\u5947\u5154\u5B50\u5728\u54EA\u91CC",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 1,
+        "missionDescription": "\u795E\u5947\u5154\u5B50\u5728\u54EA\u91CC",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": 2718153844976780035
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_005_gameplay_scan",
+        "missionName": "\u627E\u602A\u4E1C\u897F",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 1,
+        "missionDescription": "\u627E\u602A\u4E1C\u897F",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": 2718153844976780036
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      },
+      {
+        "missionId": "mission_005_gameplay_scanGuide",
+        "missionName": "\u8FD9\u662F\u4EC0\u4E48\u602A\u4E1C\u897F",
+        "requirePrev": 0,
+        "isLastMission": 1,
+        "acceptMode": {
+          "mode": 2,
+          "param": {
+            "rid": -2
+          }
+        },
+        "rewardId": "",
+        "missionType": 1,
+        "missionDescription": "\u8FD9\u662F\u4EC0\u4E48\u602A\u4E1C\u897F",
+        "sceneId": "",
+        "acceptCondition": {
+          "rid": 2718153844976780037
+        },
+        "externalForbidCondition": {
+          "rid": -2
+        }
+      }
+    ]
+  },
+  "questDic": {
+    "_keyData": [],
+    "_valueData": []
+  },
+  "clientActionMap": {
+    "_keyData": [],
+    "_valueData": []
+  }
+}
