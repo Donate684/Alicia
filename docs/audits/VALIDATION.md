@@ -1,5 +1,64 @@
 # Script runtime and restoration tooling: validation and deployment
 
+## Compound building objectives — 2026-11-30
+
+255/255 tests pass, including two new BuildingCompositeTests. The unchanged e1m9
+placement objective is tested with both captured node coordinates, partial1/2,
+duplicate type, wrong map/outside authored area, save/reload and real completion.
+Synthetic nested OR/count2 plus guide event checks recursive threshold handling.
+Server/Inspect builds: zero warnings/errors. Both external smokes and three pinned
+scenarios pass; script audit/index regenerated; diff whitespace check clean.
+Core unchanged. User Hot Reload/reconnect needed for persisted building reevaluation;
+actual client advancement pending. See BUILDING_COMPOSITE_OBJECTIVES.md.
+
+## CON-Term recipe panel level — 2026-11-30
+
+253/253 tests pass. Expanded existing placement regression checks level1 in the
+actual210 packet and login snapshot, initial Refining/Shredding recipe eligibility
+and exclusion of a locked recipe. Server/Inspect builds have zero warnings/errors;
+both external smokes and three pinned scenarios pass. Script audit/index regenerated.
+Original factory_state_3 supplies level1; captured client Lua/error explains the
+empty panel at level0. User confirmed placement/panel opening before this fix;
+recipe display/crafting tutorial after Hot Reload and reconnect remain unconfirmed.
+Core unchanged. See CON_TERM_RECIPE_LEVEL.md.
+
+## CON-Term story provision / special workshop — 2026-11-30
+
+253/253 tests; four new FactoryProvisionsTests check one source-backed story beacon,
+receipt/reload/owned/full-bag/failed-write guards, exact active quest retained,
+real placement/cost/persistence, native Special17/25 component,210 machine sync
+before223, reconnect and dismantle return. Both smokes/three scenarios pass;
+full Debug solution0warnings/errors. UserclosedAlicia; Core/App rebuilt. Original
+ENline3D255CE8C33B9B6F supports missing provision, original grant timing not recovered.
+Actual bag grant/placement/panel/tutorial await user. See CON_TERM_PROVISION.md.
+
+## PAC repair panel / reconnect quest history — 2026-11-30
+
+249/249 tests; three new MissionClientHistoryTests on e1m9/e1m5 check passed main
+stage projection, active/future/hidden exclusions, reload and unchanged save.
+Server/Inspect clean. Both smokes/three pinned scenarios pass; fresh226-input replay
+matches0issues but excludes login. Native IsQuestCompleted plus original Lua/table
+shows missing previous quest blocks Repair panel. No repaired-save evidence.
+Server-only; user HotReload/reconnect/mainPACinteraction pending. See
+AIC_REPAIR_PANEL_GATE.md; actual repair/tutorial still unconfirmed.
+
+## Factory repair contract — 2026-11-30
+
+246/246 tests; five new FactoryRepairTests exercise request225 through dispatch,
+native209 broken/removal semantics, original repair condition IDs, one-time cost,
+reload, failed-write rollback and distinct physical Hub/sentinel/no doubled supply.
+Original factory_state_3/4 agree on authored cell31,-21/face1. Physical hub now
+included in context with seven components and original interactive. Updated old
+bootstrap root/count assertion; placement embedded so original asset hashes stay
+unchanged. Final solution Debug clean, both external smokes and three tests/Scenarios
+pass. UserclosedGUI; Core/App rebuilt. Actual repair panel/effect/quest progression
+awaits user reopen/reconnect. Other missing instances remain outside this fix.
+See FACTORY_REPAIR.md.
+
+## Factory machine production and conveyors — 2026-11-30
+
+Baseline 237/237, final 241/241 with four new production and transport cases. Full Debug solution built with zero warnings and errors. Both external smoke projects, the three pinned scenarios and git diff --check passed. Receipt retries, partial-cycle and in-flight reload, failed persistence, a closed belt loop and region boundaries are covered. Original-client UI, timing and port orientation await user verification. See [FACTORY_PRODUCTION.md](FACTORY_PRODUCTION.md) for the implementation audit, reconstruction choices and outstanding machine types.
+
 ## AIC source-empty trigger3 entries — 2026-11-30
 
 237tests pass,2new allmapentrycases; realAndretracking/incompletegoal/reloadguards.

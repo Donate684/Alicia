@@ -289,7 +289,7 @@ public sealed partial class MissionManager
         if (condition is { Type: "KillSpecificEnemy", TargetIds.Count: > 0 })
             return condition.TargetInt is > 0 ? condition.TargetInt.Value :
                 Math.Max(1, condition.TargetIds.Where(id => id > 0).Distinct().Count());
-        if (condition.Type is "PlayerHasItem" or "PlayerHasItemInItemBag" or "DepotHasItem")
+        if (condition.Type is "PlayerHasItem" or "PlayerHasItemInItemBag" or "DepotHasItem" or "CheckBuildingStateInArea")
             return Math.Max(1, condition.TargetInt ?? 1);
         return 1;
     }

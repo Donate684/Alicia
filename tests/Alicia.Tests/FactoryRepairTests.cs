@@ -1,0 +1,174 @@
+using System.Reflection;
+using Alicia.Core.Network;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+using Alicia.Server.Game;
+using ProtoBuf;
+using Xunit;
+
+namespace Alicia.Tests;
+
+public sealed class FactoryRepairTests
+{
+    private const string Repair = "repair_sp_hub_1_1", Quest = "mission_mai_e1m9_q#6049a1";
+
+    [Fact]
+    public void BrokenMappingUsesExistingUniqueNodeAndCompletedRepairsStayAbsentAfterReload()
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var inventory = new InventoryManager();
+        FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv001");
+        var node = FactoryRepair.FindNode(inventory, tables, Repair);
+        Assert.NotNull(node);
+        Assert.NotEqual(1u, node.NodeId);
+        Assert.Equal((31, -21, 1), (node.GridX, node.GridY, node.Direction));
+        var wire = FactoryNodeBuilder.Build(node, tables, true);
+        Assert.Equal(3, wire.NodeType);
+        Assert.Equal("map01_lv001", wire.Transform!.SceneName);
+        Assert.Equal(7, wire.Components.Count);
+        Assert.Contains(inventory.BuildFactorySyncPacket(tables).Repair!.Buildings,
+            b => b.RepairId == Repair && b.NodeId == node.NodeId);
+        inventory.FactoryRepairedBuildings.Add(Repair, node.NodeId);
+        var restored = new InventoryManager();
+        restored.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.DoesNotContain(restored.BuildFactorySyncPacket(tables).Repair!.Buildings, b => b.RepairId == Repair);
+        Assert.Equal(node.NodeId, restored.FactoryRepairedBuildings[Repair]);
+        restored.FactoryRepairedBuildings.Clear();
+        restored.FactoryNodes.Add(new() { NodeId = 999, SceneName = node.SceneName, TemplateId = node.TemplateId, RepairId = Repair });
+        Assert.Null(FactoryRepair.FindNode(restored, tables, Repair));
+        Assert.Null(FactoryRepair.FindNode(restored, tables, "unknown"));
+    }
+
+    [Fact]
+    public void MissionRepairConditionsUseExactOriginalRepairId()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var quest = tables.Missions.Get("mission_mai_e1m9")!.Quests.Single(q => q.QuestId == Quest);
+        Assert.Equal(Repair, Assert.Single(quest.Objectives).Condition!.RepairId);
+        var inventory = new InventoryManager();
+        var missions = new MissionManager();
+        missions.LoadFromSave(StoryNpcTrackingTests.At("mission_mai_e1m9", Quest), tables.Missions);
+        inventory.FactoryRepairedBuildings.Add("repair_sp_proc_sta_1_1", 99);
+        Assert.False(missions.EvaluateRepairConditions(inventory, tables.Missions, null).HasAnyChange);
+        Assert.True(missions.IsQuestProcessing(Quest));
+        inventory.FactoryRepairedBuildings.Add(Repair, 1);
+        Assert.True(missions.EvaluateRepairConditions(inventory, tables.Missions, null).HasAnyChange);
+        Assert.False(missions.IsQuestProcessing(Quest));
+    }
+
+    [Fact]
+    public void ClientContextContainsPhysicalHubAndSeparateInventorySentinelWithoutDoublingPower()
+    {
+        using var fixture = new Fixture();
+        var method = typeof(GameServer).GetMethod("BuildFactorySyncContext", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var context = (ScFactorySyncContext)method.Invoke(fixture.Server, [fixture.Interest])!;
+        var world = Assert.Single(context.Regions);
+        Assert.Equal("test01", world.Name);
+        Assert.Equal(1, Assert.Single(world.Nodes, n => n.NodeId == 1).NodeType);
+        var hub = Assert.Single(world.Nodes, n => n.NodeType == 3);
+        Assert.NotEqual(1u, hub.NodeId);
+        Assert.Equal("map01_lv001", hub.Transform!.SceneName);
+        Assert.Equal(7, hub.Components.Count);
+        Assert.Equal(hub.NodeId, Assert.Single(fixture.Interest.Inventory.BuildFactorySyncPacket(fixture.Tables).Repair!.Buildings,
+            b => b.RepairId == Repair).NodeId);
+        Assert.Equal(100, world.Blackboard!.Power!.PowerGen);
+        Assert.Equal(100000, world.Blackboard.Power.PowerSaveMax);
+        int count = fixture.Interest.Inventory.FactoryNodes.Count;
+        method.Invoke(fixture.Server, [fixture.Interest]);
+        Assert.Equal(count, fixture.Interest.Inventory.FactoryNodes.Count);
+    }
+
+    [Fact]
+    public async Task RepairConsumesKeyOncePersistsAndNotifiesBeforeAdvancingQuest()
+    {
+        using var fixture = new Fixture();
+        var interest = fixture.Interest;
+        var tables = fixture.Tables;
+        interest.Missions.LoadFromSave(StoryNpcTrackingTests.At("mission_mai_e1m9", Quest), tables.Missions);
+        Assert.DoesNotContain(await fixture.Execute("unknown", 61), f => f.Head.MsgId == 101);
+        await fixture.Execute(Repair, 62); // no key
+        Assert.True(interest.Missions.IsQuestProcessing(Quest));
+        Assert.Empty(interest.Inventory.FactoryRepairedBuildings);
+        interest.Inventory.MissionItems["item_hub_key"] = 2;
+        var frames = await fixture.Execute(Repair, 63);
+        Assert.Equal(1, interest.Inventory.GetTotalCount("item_hub_key"));
+        var ack = Assert.Single(frames, f => f.Head.MsgId == 209);
+        Assert.Equal(63UL, ack.Head.UpSeqId);
+        var reply = Read<ScFactoryModifyRepair>(ack.Body);
+        Assert.Empty(reply.Buildings);
+        Assert.Equal(Repair, Assert.Single(reply.RepairIds));
+        Assert.True(frames.FindIndex(f => f.Head.MsgId == 101) < frames.FindIndex(f => f.Head.MsgId == 209));
+        Assert.True(frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScQuestStateUpdate) > frames.FindIndex(f => f.Head.MsgId == 209));
+        Assert.False(interest.Missions.IsQuestProcessing(Quest));
+        Assert.Contains(Repair, PlayerSaveManager.LoadInventory(interest.Uid).FactoryRepairedBuildings.Keys);
+        var repeat = await fixture.Execute(Repair, 64);
+        Assert.DoesNotContain(repeat, f => f.Head.MsgId == 101);
+        Assert.Equal(1, interest.Inventory.GetTotalCount("item_hub_key"));
+        Assert.Single(interest.Inventory.FactoryRepairedBuildings);
+        interest.TransitionToScene("map01_lv002", tables.GetSceneId("map01_lv002"), new(), new());
+        Assert.Empty(Read<ScFactoryModifyRepair>(Assert.Single(await fixture.Execute(Repair, 65)).Body).RepairIds);
+    }
+
+    [Fact]
+    public async Task SaveFailureRollsBackMaterialsAndRepairWithoutSuccess()
+    {
+        using var fixture = new Fixture();
+        fixture.Interest.Inventory.MissionItems["item_hub_key"] = 1;
+        // Make the isolated save root unusable without touching the user's saves.
+        Directory.Delete(fixture.Root, true);
+        File.WriteAllText(fixture.Root, "blocked");
+        var frames = await fixture.Execute(Repair, 77);
+        Assert.Empty(fixture.Interest.Inventory.FactoryRepairedBuildings);
+        Assert.Equal(1, fixture.Interest.Inventory.GetTotalCount("item_hub_key"));
+        Assert.DoesNotContain(frames, f => f.Head.MsgId == 101);
+        Assert.Empty(Read<ScFactoryModifyRepair>(Assert.Single(frames).Body).RepairIds);
+    }
+
+    private static T Read<T>(byte[] bytes) => Serializer.Deserialize<T>(new MemoryStream(bytes));
+
+    private sealed class Fixture : IDisposable
+    {
+        public string Root { get; } = Path.Combine(Path.GetTempPath(), "alicia-repair-" + Guid.NewGuid().ToString("N"));
+        private readonly IDisposable _saves;
+        private readonly GameServer _server = new();
+        public GameServer Server => _server;
+        public SceneInterestManager Interest { get; } = new() { Uid = "repair-test" };
+        public TableAssetsLoader Tables { get; }
+        public Fixture()
+        {
+            _saves = PlayerSaveManager.UseIsolatedRoot(Root);
+            Directory.CreateDirectory(Root);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            Tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", flags)!.GetValue(_server)!;
+            var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", flags)!.GetValue(_server)!;
+            Tables.LoadFromAssets(); levels.LoadFromAssets();
+            Interest.BindMissionCatalog(Tables.Missions);
+            Interest.TransitionToScene("map01_lv001", Tables.GetSceneId("map01_lv001"), new(), new());
+            FactoryBootstrap.Ensure(Interest.Inventory, Tables, levels, Interest.CurrentScene);
+        }
+        public async Task<List<(CsHead Head, byte[] Body)>> Execute(string repairId, ulong seq)
+        {
+            using var request = new MemoryStream();
+            Serializer.Serialize(request, new CsFactoryRepairBuilding { RepairId = repairId });
+            using var output = new MemoryStream();
+            var method = typeof(GameServer).GetMethod("DispatchCommandCoreAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            await (Task)method.Invoke(_server, [output, (int)CmdId.CsFactoryRepairBuilding, request.ToArray(),
+                new CsHead { UpSeqId = seq }, "repair-test", Interest, CancellationToken.None])!;
+            var bytes = output.ToArray();
+            var frames = new List<(CsHead Head, byte[] Body)>();
+            for (int offset = 0; offset < bytes.Length;)
+            {
+                int h = bytes[offset], b = bytes[offset + 1] | bytes[offset + 2] << 8;
+                frames.Add((Read<CsHead>(bytes[(offset + 3)..(offset + 3 + h)]), bytes[(offset + 3 + h)..(offset + 3 + h + b)]));
+                offset += 3 + h + b;
+            }
+            return frames;
+        }
+        public void Dispose()
+        {
+            _server.Dispose(); _saves.Dispose();
+            if (Directory.Exists(Root)) Directory.Delete(Root, true);
+            else if (File.Exists(Root)) File.Delete(Root);
+        }
+    }
+}

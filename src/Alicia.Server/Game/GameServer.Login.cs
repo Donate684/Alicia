@@ -16,6 +16,7 @@ public sealed partial class GameServer
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsLogin>(bodyMs);
+        interest.FactoryFrame = null;
         OnLog?.Invoke("SUCCESS", "Login", $"Player login request: UID='{req.Uid}', Ver='{req.ClientVersion}'");
 
         var worldSave = Data.PlayerSaveManager.LoadWorld(req.Uid, out bool isNewPlayer);
@@ -121,7 +122,7 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScSyncAllGuide, ++serverSeqId, interest.Missions.BuildSyncGuidePacket(), ct);
 
         // 7. ScSyncAllMission (CmdId: 110)
-        await SendPacketAsync(stream, CmdId.ScSyncAllMission, ++serverSeqId, interest.Missions.BuildSyncMissionPacket(), ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllMission, ++serverSeqId, interest.Missions.BuildSyncMissionPacket(_tables.Missions), ct);
 
         // 8. ScSyncAttr (CmdId: 150) & ScCharSyncStatus (CmdId: 87)
         for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
@@ -142,8 +143,9 @@ public sealed partial class GameServer
         }
 
         // 9. ScFactorySync (CmdId: 200) & ScFactorySyncContext (CmdId: 201)
+        var factoryContext = BuildFactorySyncContext(interest);
         await SendPacketAsync(stream, CmdId.ScFactorySync, ++serverSeqId, interest.Inventory.BuildFactorySyncPacket(_tables), ct);
-        await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, BuildFactorySyncContext(interest), ct);
+        await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, factoryContext, ct);
 
         // 10. ScSyncAllBitset (CmdId: 165)
         await SendPacketAsync(stream, CmdId.ScSyncAllBitset, ++serverSeqId, interest.Bitsets.BuildSyncPacket(), ct);

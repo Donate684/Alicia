@@ -113,17 +113,25 @@ public sealed class InventorySaveState
     public uint NextFactoryNodeId { get; set; } = 2;
     public ulong NextFactoryConnectionIndex { get; set; } = 1;
     public List<SavedFactoryNode> FactoryNodes { get; set; } = [];
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<SavedFactoryReceipt>? FactoryReceipts { get; set; }
     public List<SavedFactoryConnection> FactoryConnections { get; set; } = [];
+    public Dictionary<string, uint> FactoryRepairedBuildings { get; set; } = new(StringComparer.Ordinal);
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? FactorySupplyClaims { get; set; }
 }
 
+public sealed record SavedFactoryReceipt(string Key, uint NodeId, ulong ConnectionIndex);
+
 public sealed class SavedFactoryNode
 {
+    public string RepairId { get; set; } = string.Empty;
     public uint NodeId { get; set; }
     public int NodeType { get; set; }
     public string TemplateId { get; set; } = string.Empty;
     public string SceneName { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Disabled { get; set; }
     public int GridX { get; set; }
     public string InstKey { get; set; } = string.Empty;
     public ulong InteractiveObjectId { get; set; }
@@ -135,10 +143,44 @@ public sealed class SavedFactoryNode
     public int Height { get; set; } = 1;
     public SavedVector3? WorldPosition { get; set; }
     public SavedVector3? WorldRotation { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedFactoryBelt? Belt { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedFactoryMachine? Machine { get; set; }
     public string CurrentBurnItemId { get; set; } = string.Empty;
     public long RemainingBurnProgress { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedFactoryStorageItem>? GridBoxItems { get; set; }
+}
+
+public sealed record FactoryCell(int X, int Y);
+
+public sealed class SavedFactoryBelt
+{
+    public List<FactoryCell> Points { get; set; } = [];
+    public int DirectionIn { get; set; }
+    public int DirectionOut { get; set; }
+    public int PaidUnits { get; set; }
+    public string Cargo { get; set; } = "";
+    public long RemainingFrames { get; set; }
+    public long LoadedTms { get; set; }
+    public long LastPopTms { get; set; }
+    public SavedFactoryBelt Copy() => (SavedFactoryBelt)MemberwiseClone();
+}
+
+public sealed class SavedFactoryMachine
+{
+    // Keys are Alpha component positions (CacheIn1.., CacheOut1..).
+    public Dictionary<int, Dictionary<string, int>> Buffers { get; set; } = [];
+    public string FormulaId { get; set; } = string.Empty;
+    public string LastFormulaId { get; set; } = string.Empty;
+    public long Progress { get; set; }
+
+    public SavedFactoryMachine Copy() => new()
+    {
+        Buffers = Buffers.ToDictionary(p => p.Key, p => new Dictionary<string, int>(p.Value)),
+        FormulaId = FormulaId, LastFormulaId = LastFormulaId, Progress = Progress
+    };
 }
 
 public sealed class SavedFactoryStorageItem

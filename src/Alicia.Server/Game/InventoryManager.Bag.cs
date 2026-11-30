@@ -65,8 +65,9 @@ public sealed partial class InventoryManager
             ManuallyWork = new ScdFactorySyncManuallyWork(),
             Manufacture = new ScdFactoryManufacture(),
             Trade = new ScdFactoryTrade(),
-            Repair = new ScdFactoryRepair(),
-            Workshop = new ScdFactoryWorkshop(),
+            Repair = new ScdFactoryRepair { Buildings = FactoryRepair.BrokenBuildings(this, tables) },
+            Workshop = new ScdFactoryWorkshop { Machines = FactoryNodes.Where(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 7)
+                .Select(n => FactoryWorkshop.BuildMachine(n, "test01")).ToList() },
             Recycler = new ScdFactoryRecycler(),
             Processor = new ScdFactoryProcessor(),
             Soil = new ScdFactorySoil()

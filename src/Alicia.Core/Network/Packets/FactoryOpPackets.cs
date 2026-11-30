@@ -13,6 +13,10 @@ public enum FactoryOpType
     EnableNode = 6,
     MoveNode = 7,
     DismantleBoxConveyor = 8,
+    MoveItemCacheToCache = 10,
+    MoveItemBagToCache = 11,
+    MoveItemCacheToBag = 12,
+    MoveItemConveyorToBag = 15,
     AddConnection = 21,
     DelConnection = 22
 }
@@ -44,6 +48,18 @@ public class CsdFactoryOpPlace
     [ProtoMember(4)] public string SceneName { get; set; } = string.Empty;
     [ProtoMember(5)] public CsdFactoryInteractiveParam? InteractiveParam { get; set; }
 }
+
+[ProtoContract]
+public class CsdFactoryOpMoveNode
+{
+    [ProtoMember(1)] public uint NodeId { get; set; }
+    [ProtoMember(2)] public ScdFactoryVector2Int? Position { get; set; }
+    [ProtoMember(3)] public int Direction { get; set; }
+    [ProtoMember(5)] public CsdFactoryInteractiveParam? InteractiveParam { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactoryOpRetMoveNode { }
 
 [ProtoContract]
 public class CsdFactoryOpDismantle
@@ -89,7 +105,15 @@ public class CsFactoryOp
     [ProtoMember(2)] public int OpType { get; set; }
     [ProtoMember(3)] public string Name { get; set; } = string.Empty;
     [ProtoMember(11)] public CsdFactoryOpPlace? Place { get; set; }
+    [ProtoMember(12)] public CsdFactoryOpPlaceBoxConveyor? PlaceBoxConveyor { get; set; }
+    [ProtoMember(18)] public CsdFactoryOpDismantleBoxConveyor? DismantleBoxConveyor { get; set; }
     [ProtoMember(13)] public CsdFactoryOpDismantle? Dismantle { get; set; }
+    [ProtoMember(16)] public CsdFactoryOpEnableNode? EnableNode { get; set; }
+    [ProtoMember(25)] public CsdFactoryOpMoveItemConveyorToBag? MoveItemConveyorToBag { get; set; }
+    [ProtoMember(17)] public CsdFactoryOpMoveNode? MoveNode { get; set; }
+    [ProtoMember(20)] public CsdFactoryOpMoveItemCacheToCache? MoveItemCacheToCache { get; set; }
+    [ProtoMember(21)] public CsdFactoryOpMoveItemBagToCache? MoveItemBagToCache { get; set; }
+    [ProtoMember(22)] public CsdFactoryOpMoveItemCacheToBag? MoveItemCacheToBag { get; set; }
     [ProtoMember(31)] public CsdFactoryOpAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public CsdFactoryOpDelConnection? DelConnection { get; set; }
     [ProtoMember(43)] public CsdFactoryOpMoveItemBagToGridBox? MoveItemBagToGridBox { get; set; }
@@ -126,7 +150,15 @@ public class ScFactoryOpRet
     [ProtoMember(3)] public int OpType { get; set; }
     [ProtoMember(4)] public string ErrMessage { get; set; } = string.Empty;
     [ProtoMember(11)] public ScdFactoryOpRetPlace? Place { get; set; }
+    [ProtoMember(12)] public ScdFactoryOpRetPlaceBoxConveyor? PlaceBoxConveyor { get; set; }
+    [ProtoMember(18)] public ScdFactoryOpRetDismantleBoxConveyor? DismantleBoxConveyor { get; set; }
     [ProtoMember(13)] public ScdFactoryOpRetDismantle? Dismantle { get; set; }
+    [ProtoMember(16)] public ScdFactoryOpRetEnableNode? EnableNode { get; set; }
+    [ProtoMember(25)] public ScdFactoryOpRetMoveItemConveyorToBag? MoveItemConveyorToBag { get; set; }
+    [ProtoMember(17)] public ScdFactoryOpRetMoveNode? MoveNode { get; set; }
+    [ProtoMember(20)] public ScdFactoryOpRetMoveItemCacheToCache? MoveItemCacheToCache { get; set; }
+    [ProtoMember(21)] public ScdFactoryOpRetMoveItemBagToCache? MoveItemBagToCache { get; set; }
+    [ProtoMember(22)] public ScdFactoryOpRetMoveItemCacheToBag? MoveItemCacheToBag { get; set; }
     [ProtoMember(31)] public ScdFactoryOpRetAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public ScdFactoryOpRetDelConnection? DelConnection { get; set; }
     [ProtoMember(43)] public ScdFactoryOpRetMoveItemBagToGridBox? MoveItemBagToGridBox { get; set; }
@@ -146,6 +178,11 @@ public class ScdFactorySyncComponent
     [ProtoMember(2)] public int ComponentType { get; set; }
     [ProtoMember(20)] public ScdFactorySyncComponentPowerPole? PowerPole { get; set; }
     [ProtoMember(10)] public ScdFactorySyncComponentInventory? Inventory { get; set; }
+    [ProtoMember(12)] public ScdFactorySyncComponentSelector? Selector { get; set; }
+    [ProtoMember(22)] public ScdFactorySyncComponentPowerSave? PowerSave { get; set; }
+    [ProtoMember(23)] public ScdFactorySyncComponentBusLoader? BusLoader { get; set; }
+    [ProtoMember(15)] public ScdFactorySyncComponentBoxConveyor? BoxConveyor { get; set; }
+    [ProtoMember(11)] public ScdFactorySyncComponentCache? Cache { get; set; }
     [ProtoMember(13)] public ScdFactorySyncComponentCollector? Collector { get; set; }
     [ProtoMember(14)] public ScdFactorySyncComponentProducer? Producer { get; set; }
     [ProtoMember(17)] public ScdFactorySyncComponentBurnPower? BurnPower { get; set; }
@@ -175,3 +212,97 @@ public class ScFactoryModifyRegionScene
     [ProtoMember(12, IsPacked = false)] public List<ulong> RemoveConnections { get; set; } = [];
     [ProtoMember(13)] public ScdFactorySyncSceneBandwidth? Bandwidth { get; set; }
 }
+
+[ProtoContract]
+public class ScdFactorySyncComponentCache
+{
+    [ProtoMember(1)] public List<ScdFactorySyncItem> Items { get; set; } = [];
+    [ProtoMember(11)] public List<ScdFactorySyncComponentSubPort> Ports { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsdFactoryOpMoveItemBagToCache
+{
+    [ProtoMember(1)] public int GridIndex { get; set; }
+    [ProtoMember(2)] public uint ComponentId { get; set; }
+}
+
+[ProtoContract]
+public class CsdFactoryOpMoveItemCacheToBag
+{
+    [ProtoMember(1)] public uint ComponentId { get; set; }
+    [ProtoMember(2)] public string ItemId { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public class ScdFactoryOpRetMoveItemBagToCache { }
+
+[ProtoContract]
+public class ScdFactoryOpRetMoveItemCacheToBag { }
+
+[ProtoContract]
+public class CsdFactoryOpMoveItemCacheToCache
+{
+    [ProtoMember(1)] public uint FromComponentId { get; set; }
+    [ProtoMember(2)] public uint ToComponentId { get; set; }
+    [ProtoMember(3)] public string ItemId { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public class ScdFactoryOpRetMoveItemCacheToCache { }
+
+[ProtoContract]
+public class CsdFactoryOpPlaceBoxConveyor
+{
+    [ProtoMember(1)] public string TemplateId { get; set; } = "";
+    [ProtoMember(2)] public int DirectionIn { get; set; }
+    [ProtoMember(3)] public int DirectionOut { get; set; }
+    [ProtoMember(4)] public List<ScdFactoryVector2Int> Points { get; set; } = [];
+    [ProtoMember(5)] public string SceneName { get; set; } = "";
+}
+
+[ProtoContract]
+public class CsdFactoryOpDismantleBoxConveyor
+{
+    [ProtoMember(1)] public uint NodeId { get; set; }
+    [ProtoMember(2)] public string SceneName { get; set; } = "";
+    [ProtoMember(3)] public ScdFactoryVector2Int? From { get; set; }
+    [ProtoMember(4)] public ScdFactoryVector2Int? To { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactoryOpRetPlaceBoxConveyor
+{
+    [ProtoMember(1, IsPacked = false)] public List<uint> NodeId { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactoryOpRetDismantleBoxConveyor { }
+
+[ProtoContract]
+public class ScdFactorySyncComponentBoxConveyor
+{
+    [ProtoMember(1)] public long LastPopTms { get; set; }
+    [ProtoMember(2)] public List<ScdFactorySyncItem> Items { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsdFactoryOpEnableNode
+{
+    [ProtoMember(1)] public uint NodeId { get; set; }
+    [ProtoMember(2)] public bool Enable { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactoryOpRetEnableNode { }
+
+[ProtoContract]
+public class CsdFactoryOpMoveItemConveyorToBag
+{
+    [ProtoMember(1)] public uint ComponentId { get; set; }
+    [ProtoMember(2)] public int Index { get; set; }
+    [ProtoMember(3)] public bool All { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactoryOpRetMoveItemConveyorToBag { }

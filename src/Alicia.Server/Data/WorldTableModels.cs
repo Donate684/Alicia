@@ -39,9 +39,11 @@ public enum FactoryNodeKind
     Hub = 3,
     Collector = 4,
     Producer = 5,
+    BoxConveyor = 6,
     BurnPower = 10,
     PowerPole = 11,
     DepositBox = 13,
+    Special = 17,
     PowerTerminal = 18,
     PowerPort = 19
 }

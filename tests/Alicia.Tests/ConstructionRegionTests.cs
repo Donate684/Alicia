@@ -136,6 +136,9 @@ public sealed class ConstructionRegionTests
             Assert.Equal(area.Position.X, saved.WorldPosition!.X);
             Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m5_q#5"));
             Assert.Contains(PlayerSaveManager.LoadMissions(interest.Uid).Quests, q => q.QuestId == "mission_mai_e1m5_q#5" && q.QuestState == 2);
+            var retry = await Execute(request);
+            Assert.Equal(saved.NodeId, Read<ScFactoryOpRet>(Assert.Single(retry).Body).Place!.NodeId);
+            request.Index = "second-storage";
             var noItem = await Execute(request);
             Assert.Equal((int)FactoryOpRetCode.NoBuildingItem, Read<ScFactoryOpRet>(Assert.Single(noItem).Body).RetCode);
             Assert.Single(interest.Inventory.FactoryNodes, n => n.TemplateId == "storager_1");

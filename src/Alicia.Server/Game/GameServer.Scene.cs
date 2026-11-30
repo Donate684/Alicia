@@ -136,6 +136,7 @@ public sealed partial class GameServer
         await SyncCurrentSceneAreasAsync(stream, interest, ct);
         await ReconcileDungeonDefeatAsync(stream, interest, notifyExisting: true, ct);
         await ReconcileDungeonSuccessAsync(stream, interest, ct);
+        await AdvanceRepairQuestsAsync(stream, interest, ct);
 
         var mapUpdate = interest.Missions.EvaluateMapEnteredConditions(sceneName, _tables.Missions, BuildRoleBaseInfo(interest));
         if (mapUpdate.HasAnyChange)

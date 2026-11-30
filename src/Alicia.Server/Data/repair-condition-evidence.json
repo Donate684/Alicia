@@ -1,0 +1,24 @@
+{
+  "Version": 1,
+  "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
+  "Entries": [
+    {
+      "MissionId": "mission_mai_e1m9",
+      "QuestId": "mission_mai_e1m9_q#6049a1",
+      "ConditionId": "e6f24c33",
+      "RepairId": "repair_sp_hub_1_1",
+      "Rid": 1083,
+      "SourceJsonSha256": "c09770368b2cb0d09b8c3a079003fbf058b3af7d811f2acb9217a1c8ef7f42df",
+      "SourceTailSha256": "33f9fbe93231a63cc55bff20b414377d18b9d042dbb92cad581a577f73452a21"
+    },
+    {
+      "MissionId": "mission_mai_e1m9",
+      "QuestId": "mission_mai_e1m9_q#d0d83f",
+      "ConditionId": "0a38fcba",
+      "RepairId": "repair_sp_proc_sta_1_1",
+      "Rid": 1110,
+      "SourceJsonSha256": "c09770368b2cb0d09b8c3a079003fbf058b3af7d811f2acb9217a1c8ef7f42df",
+      "SourceTailSha256": "33f9fbe93231a63cc55bff20b414377d18b9d042dbb92cad581a577f73452a21"
+    }
+  ]
+}

@@ -7,6 +7,8 @@
     <EmbeddedResource Include="Data\mission-entry-evidence.json" />
     <EmbeddedResource Include="Data\mission-dialog-evidence.json" />
     <EmbeddedResource Include="Data\kill-condition-evidence.json" />
+    <EmbeddedResource Include="Data\repair-condition-evidence.json" />
+    <EmbeddedResource Include="Data\factory-repair-nodes.json" />
     <EmbeddedResource Include="Data\mission-routes.json" />
     <EmbeddedResource Include="Data\mission-acceptance-evidence.json" />
   </ItemGroup>

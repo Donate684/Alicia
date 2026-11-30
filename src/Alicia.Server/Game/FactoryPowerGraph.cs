@@ -14,7 +14,7 @@ public static class FactoryPowerGraph
         var adjacent = byId.Keys.ToDictionary(id => id, _ => new HashSet<uint>());
         foreach (var connection in connections)
         {
-            if (connection.Ports.Count != 2) continue;
+            if (connection.Type != 0 || connection.Ports.Count != 2) continue;
             // AddConnection currently carries scene power links between factory node endpoints.
             if (!TryResolveNode(connection.Ports[0].Id, byId, out var first) ||
                 !TryResolveNode(connection.Ports[1].Id, byId, out var second) ||
@@ -36,6 +36,11 @@ public static class FactoryPowerGraph
             generation += supply;
             if (powered.Add(node.NodeId)) pending.Enqueue(node.NodeId);
         }
+        foreach (var hub in byId.Values.Where(n => n.RepairId.Length > 0 &&
+            tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub))
+            if (byId.Values.Any(root => root.SceneName == hub.SceneName && root.RepairId.Length == 0 &&
+                tables.GetFactoryNodeDefinition(root.TemplateId).Kind == FactoryNodeKind.Hub && GetGeneration(root, tables) > 0) && powered.Add(hub.NodeId))
+                pending.Enqueue(hub.NodeId);
         // The temporary terminal exposes the repaired batteries' regional supply.
         // They do not generate a second copy of that supply or power user relays wirelessly.
         foreach (var port in byId.Values.Where(n => tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.PowerTerminal))
@@ -47,7 +52,25 @@ public static class FactoryPowerGraph
             foreach (uint target in adjacent[source])
                 if (powered.Add(target)) pending.Enqueue(target);
 
-        long consumption = byId.Values.Where(n => powered.Contains(n.NodeId))
+        // The Alpha construction preview expands the pole footprint by rangeExtend on both sides.
+        // Supply only local machines, so coverage cannot extend the wired relay network.
+        foreach (var pole in byId.Values.Where(n => powered.Contains(n.NodeId) && tables.FactoryPoles.ContainsKey(n.TemplateId)))
+        {
+            var extent = tables.FactoryPoles[pole.TemplateId];
+            if (extent.RangeExtendW <= 0 && extent.RangeExtendH <= 0) continue;
+            var r = tables.FactoryBuildings[pole.TemplateId].Range!;
+            long left = (long)pole.GridX + r.X - extent.RangeExtendW;
+            long bottom = (long)pole.GridY + r.Y - extent.RangeExtendH;
+            foreach (var machine in byId.Values.Where(n => n.SceneName == pole.SceneName && tables.FactoryMachines.ContainsKey(n.TemplateId)))
+            {
+                var m = tables.FactoryBuildings[machine.TemplateId].Range!;
+                long x = (long)machine.GridX + m.X, y = (long)machine.GridY + m.Y;
+                if (x >= left && y >= bottom && x + (machine.Direction % 2 == 0 ? m.Width : m.Height) <=
+                    left + 2L * extent.RangeExtendW + r.Width && y + (machine.Direction % 2 == 0 ? m.Height : m.Width) <=
+                    bottom + 2L * extent.RangeExtendH + r.Height) powered.Add(machine.NodeId);
+            }
+        }
+        long consumption = byId.Values.Where(n => !n.Disabled && powered.Contains(n.NodeId))
             .Sum(n => (long)tables.GetFactoryNodeDefinition(n.TemplateId).Building.PowerConsume);
         return new FactoryPowerState(powered, generation, consumption);
     }
@@ -55,6 +78,9 @@ public static class FactoryPowerGraph
     public static long GetGeneration(SavedFactoryNode node, TableAssetsLoader tables)
     {
         var definition = tables.GetFactoryNodeDefinition(node.TemplateId);
+        // Existing per-region roots account for supply. Physical authored hub
+        // representations must not create a second copy of that generation.
+        if (definition.Kind == FactoryNodeKind.Hub && node.RepairId.Length > 0) return 0;
         if (definition.Kind == FactoryNodeKind.BurnPower)
             return node.RemainingBurnProgress <= 0 || !tables.FactoryFuelItems.Contains(node.CurrentBurnItemId) ? 0 :
                 tables.FactoryPowerStations.GetValueOrDefault(node.TemplateId)?.PowerProvide ?? 0;

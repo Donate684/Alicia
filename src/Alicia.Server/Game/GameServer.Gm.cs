@@ -51,7 +51,7 @@ public sealed partial class GameServer
             BuildCharBagSyncPacket(interest, now), ct);
         await GmHealSquadAsync(stream, interest, ct);
         await SendPacketAsync(stream, CmdId.ScSyncAllMission, Interlocked.Increment(ref _serverNotifySeqId),
-            interest.Missions.BuildSyncMissionPacket(), ct);
+            interest.Missions.BuildSyncMissionPacket(_tables.Missions), ct);
         await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
         {
             RoleId = 1,

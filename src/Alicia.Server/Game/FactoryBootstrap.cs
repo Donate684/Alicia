@@ -39,8 +39,11 @@ public static class FactoryBootstrap
             changed = true;
         }
         changed |= EnsureSceneNodes(inventory, tables, levels, regions);
+        changed |= FactoryRepairPlacement.Ensure(inventory, tables, levels, regions);
         foreach (var node in inventory.FactoryNodes)
         {
+            if (tables.GetFactoryNodeDefinition(node.TemplateId).Kind == FactoryNodeKind.Hub && node.RepairId.Length == 0)
+                continue; // Virtual regional inventory roots are not physical interactive buildings.
             string actor = tables.GetFactoryNodeDefinition(node.TemplateId).InteractiveTemplateId;
             if (string.IsNullOrEmpty(actor)) continue;
             if (node.InteractiveObjectId == 0)

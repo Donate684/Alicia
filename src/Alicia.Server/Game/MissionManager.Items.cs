@@ -121,39 +121,17 @@ public sealed partial class MissionManager
         RoleBaseInfo? roleInfo,
         TableAssetsLoader? tables = null)
     {
-        var aggregate = new MissionUpdateResult();
         FactoryPowerState? power = null;
-        foreach (var qp in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
+        return EvaluateMatchingConditions(catalog, roleInfo, cond =>
         {
-            var qDef = FindQuestDef(qp.QuestId, catalog);
-            if (qDef == null) continue;
-
-            var ops = new List<ObjectiveValueOp>();
-            foreach (var obj in qDef.Objectives)
+            if (cond.Type != "CheckBuildingStateInArea") return null;
+            if (cond.BuildingState != null)
             {
-                if (obj.Condition is not { Type: "CheckBuildingStateInArea" } cond) continue;
-                string condId = cond.ConditionId;
-                if (qp.Objectives.TryGetValue(condId, out var existing) && existing.IsComplete) continue;
-
-                if (cond.BuildingState != null)
-                {
-                    if (tables == null) continue;
-                    power ??= FactoryPowerGraph.Evaluate(inventory.FactoryNodes, inventory.FactoryConnections, tables);
-                }
-                int count = CountBuildingsInArea(cond, inventory, levelData, power);
-                int required = GetRequiredObjectiveTargetCount(qDef, condId);
-                int prevVal = existing?.Values.GetValueOrDefault(condId) ?? 0;
-                bool prevComplete = existing?.IsComplete ?? false;
-                bool nextComplete = count >= (cond.TargetInt ?? 1);
-                if (count == prevVal && nextComplete == prevComplete) continue;
-
-                ops.Add(new ObjectiveValueOp { ConditionId = condId, Value = nextComplete ? Math.Max(count, required) : count, IsAdd = false });
+                if (tables == null) return null;
+                power ??= FactoryPowerGraph.Evaluate(inventory.FactoryNodes, inventory.FactoryConnections, tables);
             }
-
-            if (ops.Count == 0) continue;
-            aggregate.AbsorbChild(ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo));
-        }
-        return aggregate;
+            return CountBuildingsInArea(cond, inventory, levelData, power);
+        });
     }
 
     private static int CountBuildingsInArea(ConditionDefinition cond, InventoryManager inventory,

@@ -222,7 +222,7 @@ public sealed partial class MissionManager
     public bool IsGuideGroupCompleted(string id) => _completedGuideGroups.Contains(id);
     public void MarkGuideKeyStepCompleted(string id) => _completedGuideKeySteps.Add(id);
 
-    public ScSyncAllMission BuildSyncMissionPacket() => new()
+    public ScSyncAllMission BuildSyncMissionPacket(MissionConfigLoader? catalog = null) => new()
     {
         TrackMissionId = TrackMissionId,
         Missions = _missions.ToDictionary(kv => kv.Key, kv => new Mission
@@ -231,12 +231,7 @@ public sealed partial class MissionManager
             MissionState = kv.Value.MissionState,
             SucceedId = kv.Value.SucceedId
         }),
-        CurQuests = _curQuests.Where(kv => kv.Value.QuestState != 2 || !_serverConditionOnlyQuestIds.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => new Quest
-        {
-            QuestId = kv.Value.QuestId,
-            QuestState = kv.Value.QuestState,
-            QuestObjectives = [.. kv.Value.Objectives.Values]
-        })
+        CurQuests = BuildClientQuestSnapshot(catalog)
     };
 
     public ScSyncAllGuide BuildSyncGuidePacket() => new()

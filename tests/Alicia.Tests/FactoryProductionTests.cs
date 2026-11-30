@@ -1,0 +1,249 @@
+using System.Reflection;
+using Alicia.Core.Network;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+using Alicia.Server.Diagnostics;
+using Alicia.Server.Game;
+using ProtoBuf;
+using Xunit;
+
+namespace Alicia.Tests;
+
+public sealed class FactoryProductionTests
+{
+    [Fact]
+    public void RecipeRequiresEveryIngredientAndRoomBeforeAdvancing()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        const string machine = "filling_powder_mc_1", bottle = "item_glass_bottle", powder = "item_plant_moss_powder_2";
+        const string result = "item_bottled_food_1";
+        var state = new SavedFactoryMachine { Buffers = new() { [41] = new() { [bottle] = 15 } } };
+        Assert.False(FactoryProduction.Advance(state, machine, tables, 1000000));
+        Assert.Equal(15, state.Buffers[41][bottle]);
+        state.Buffers[41][powder] = 10;
+        Assert.True(FactoryProduction.Advance(state, machine, tables, 1));
+        long partial = state.Progress;
+        Assert.True(partial > 0);
+        int maximum = tables.FactoryItemStorage[result].BuildingBufferStackLimit;
+        state.Buffers[51] = new() { [result] = maximum };
+        Assert.False(FactoryProduction.Advance(state, machine, tables, 1000000));
+        Assert.Equal(partial, state.Progress);
+        Assert.Equal(15, state.Buffers[41][bottle]);
+        state.Buffers[51].Clear();
+        Assert.True(FactoryProduction.Advance(state, machine, tables, 1000000));
+        Assert.Equal(2, state.Buffers[51][result]);
+        Assert.Equal(5, state.Buffers[41][bottle]);
+        Assert.False(state.Buffers[41].ContainsKey(powder));
+        Assert.Equal(0, state.Progress);
+        Assert.False(FactoryProduction.Advance(state, machine, tables, 1000000));
+    }
+
+    [Fact]
+    public void BeltArbitrationAndPoleCoverageAreIndependentOfInsertionOrder()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        const string scene = "map01_lv001";
+        var source = new SavedFactoryNode { NodeId = 7, SceneName = scene, TemplateId = "component_mc_1",
+            Machine = new() { Buffers = new() { [51] = new() { ["item_glass_cmpt"] = 1 } } } };
+        var target = new SavedFactoryNode { NodeId = 8, SceneName = scene, GridY = -4, TemplateId = "component_mc_1" };
+        var remote = new SavedFactoryNode { NodeId = 9, SceneName = "map01_lv002", GridY = -4, TemplateId = target.TemplateId };
+        var first = Belt(10, 0);
+        var second = Belt(11, 1);
+        var nodes = new List<SavedFactoryNode> { second, remote, target, source, first };
+        var routes = FactoryConveyor.Resolve(nodes, tables);
+        Assert.Equal(new uint[] { 10, 11 }, routes.Select(r => r.Node.NodeId));
+        Assert.All(routes, r => { Assert.Same(source, r.From!.Node); Assert.Same(target, r.To!.Node); });
+        nodes.Reverse();
+        Assert.Equal(routes, FactoryConveyor.Resolve(nodes, tables));
+        var changed = new HashSet<SavedFactoryNode>();
+        foreach (var route in routes) FactoryConveyor.Step(route, tables, 1000, changed);
+        Assert.Equal("item_glass_cmpt", first.Belt!.Cargo);
+        Assert.Empty(second.Belt!.Cargo);
+        Assert.Empty(source.Machine.Buffers[51]);
+
+        var pole = new SavedFactoryNode { NodeId = 2, SceneName = scene, GridX = -2, TemplateId = "power_pole_1" };
+        var hub = new SavedFactoryNode { NodeId = 1, SceneName = scene, TemplateId = "sp_hub_1" };
+        nodes.AddRange([hub, pole]);
+        var power = FactoryPowerGraph.Evaluate(nodes, [new() { SceneName = scene, Ports = [new() { Id = 1 }, new() { Id = 2 }] }], tables);
+        Assert.Contains(7u, power.PoweredNodes);
+        Assert.DoesNotContain(9u, power.PoweredNodes);
+        Assert.DoesNotContain(7u, FactoryPowerGraph.Evaluate(nodes, [], tables).PoweredNodes);
+
+        static SavedFactoryNode Belt(uint id, int x) => new()
+        {
+            NodeId = id, SceneName = scene, TemplateId = "grid_belt_01", GridX = x, GridY = -1,
+            Belt = new() { Points = [new(x, -1)], DirectionIn = 0, DirectionOut = 2, PaidUnits = 1 }
+        };
+    }
+
+    [Fact]
+    public void ClosedBeltLoopMovesEachCargoAtMostOncePerFrame()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var nodes = new List<SavedFactoryNode> { Belt(4, 0, 1, 1, 2), Belt(1, 0, 0, 0, 1),
+            Belt(3, 1, 1, 2, 3), Belt(2, 1, 0, 3, 0) };
+        var routes = FactoryConveyor.Resolve(nodes, tables);
+        Assert.All(routes, r => Assert.Equal(19, r.To!.Buffer));
+        var one = routes[0].Node.Belt!;
+        var two = routes[1].Node.Belt!;
+        one.Cargo = "item_glass_cmpt";
+        var vacant = routes.Where(r => r.Node.Belt!.Cargo.Length == 0).Select(r => r.Node.NodeId).ToHashSet();
+        foreach (var route in routes) FactoryConveyor.Step(route, tables, 1234, [], vacant);
+        Assert.Empty(one.Cargo);
+        Assert.Equal("item_glass_cmpt", two.Cargo);
+        Assert.Equal(routes[1].Frames, two.RemainingFrames);
+        Assert.Single(nodes, n => n.Belt!.Cargo.Length > 0);
+        foreach (var n in nodes) { n.Belt!.RemainingFrames = 0; n.Belt.Cargo = "item_glass_cmpt"; }
+        foreach (var route in routes.AsEnumerable().Reverse())
+            Assert.False(FactoryConveyor.Step(route, tables, 9999, [], new HashSet<uint>()));
+        Assert.All(nodes, n => Assert.Equal("item_glass_cmpt", n.Belt!.Cargo));
+
+        static SavedFactoryNode Belt(uint id, int x, int y, int enter, int leave) => new()
+        {
+            NodeId = id, SceneName = "map01_lv001", TemplateId = "grid_belt_01",
+            Belt = new() { Points = [new(x, y)], DirectionIn = enter, DirectionOut = leave, PaidUnits = 1 }
+        };
+    }
+
+    [Fact]
+    public async Task MachineSurvivesReconnectPowerLossMoveAndBufferTransfer()
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        const string scene = "map01_lv001", glass = "item_quartz_glass", result = "item_glass_cmpt";
+        using var server = new GameServer();
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", flags)!.GetValue(server)!;
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", flags)!.GetValue(server)!;
+        tables.LoadFromAssets();
+        levels.LoadFromAssets();
+        string root = Path.Combine(Path.GetTempPath(), "alicia-machine-" + Guid.NewGuid().ToString("N"));
+        using var saves = PlayerSaveManager.UseIsolatedRoot(root);
+        var step = new DiagnosticStep { UtcTime = DateTimeOffset.UnixEpoch.AddDays(20000) };
+        using var time = new DiagnosticExecution(step);
+        var interest = Session();
+        interest.Inventory.LoadFromSave(new()
+        {
+            FactoryNodes = [new() { NodeId = 1, TemplateId = "sp_hub_1", SceneName = scene },
+                new() { NodeId = 7, TemplateId = "component_mc_1", SceneName = scene },
+                new() { NodeId = 8, TemplateId = "component_mc_1", SceneName = scene, GridX = 30 }],
+            FactoryConnections = [new() { Index = 1, SceneName = scene, Ports = [new() { Id = 1 }, new() { Id = 7 }] }],
+            BagGrids = [new() { GridIndex = 0, Id = glass, Count = 3 },
+                new() { GridIndex = 1, Id = "item_log_belt_01", Count = 1 }]
+        }, tables);
+        try
+        {
+            var insert = new CsFactoryOp { OpType = 11, MoveItemBagToCache = new() { ComponentId = 702 } };
+            await Op(insert);
+            Assert.Equal(0, interest.Inventory.GetBagCount(glass));
+            Assert.Equal(3, Machine().Buffers[41][glass]);
+            await Op(insert, false);
+            await Tick(0);
+            await Tick(1);
+            Assert.Equal(6000, Machine().Progress);
+            interest = Session();
+            interest.Inventory.LoadFromSave(PlayerSaveManager.LoadInventory(interest.Uid), tables);
+            var other = Session();
+            other.Inventory.LoadFromSave(PlayerSaveManager.LoadInventory("other-player"), tables);
+            Assert.Empty(other.Inventory.FactoryNodes);
+            await Tick(86400);
+            Assert.Equal(6000, Machine().Progress);
+            await Op(new() { OpType = 22, DelConnection = new() { Index = 1 } });
+            Assert.Equal(0, await Tick(60));
+            Assert.Equal(6000, Machine().Progress);
+            await Op(new() { OpType = 21, AddConnection = new() { Ports = [new() { Id = 1 }, new() { Id = 7 }] } });
+            await Op(new() { OpType = 6, EnableNode = new() { NodeId = 7, Enable = false } });
+            Assert.Equal(0, await Tick(20));
+            Assert.Equal(6000, Machine().Progress);
+            await Op(new() { OpType = 6, EnableNode = new() { NodeId = 7, Enable = true } });
+            await Tick(20);
+            Assert.Equal(3, Machine().Buffers[51][result]);
+            Assert.Empty(Machine().Buffers[41]);
+            Assert.Equal(0, await Tick(20));
+            await Op(new() { OpType = 3, Dismantle = new() { NodeId = 7 } }, false);
+            await Op(new() { OpType = 7, MoveNode = new() { NodeId = 7, Position = new(20, 20), Direction = 1 } });
+            var moved = PlayerSaveManager.LoadInventory(interest.Uid).FactoryNodes.Single(n => n.NodeId == 7);
+            Assert.Equal(20, moved.GridX);
+            Assert.Equal(3, moved.Machine!.Buffers[51][result]);
+
+            await Op(new() { OpType = 7, MoveNode = new() { NodeId = 7, Position = new(20, 20) } });
+            await Op(new() { OpType = 7, MoveNode = new() { NodeId = 8, Position = new(20, 16) } });
+            var beltPlace = new CsFactoryOp { OpType = 2, PlaceBoxConveyor = new() { TemplateId = "grid_belt_01",
+                DirectionIn = 0, DirectionOut = 2, Points = [new(20, 19)] } };
+            await Op(beltPlace);
+            await Op(beltPlace, false);
+            var beltNode = interest.Inventory.FactoryNodes.Single(n => n.Belt != null);
+            var beltWire = FactoryNodeBuilder.Build(beltNode, tables, false);
+            Assert.Equal(1, beltWire.Transform!.Mesh!.MeshType);
+            Assert.NotNull(Assert.Single(beltWire.Components).BoxConveyor);
+            await Tick(1);
+            Assert.Equal(result, beltNode.Belt!.Cargo);
+            Assert.Equal(2, Machine().Buffers[51][result]);
+            var cut = new CsFactoryOp { OpType = 8, DismantleBoxConveyor = new() { NodeId = beltNode.NodeId,
+                From = new(20, 19), To = new(20, 19) } };
+            await Op(cut, false);
+            interest = Session();
+            interest.Inventory.LoadFromSave(PlayerSaveManager.LoadInventory(interest.Uid), tables);
+            await Tick(3600);
+            await Tick(10);
+            Assert.Empty(Machine().Buffers[51]);
+            Assert.Equal(3, interest.Inventory.FactoryNodes.Single(n => n.NodeId == 8).Machine!.Buffers[41][result]);
+            await Op(cut);
+            Assert.Equal(1, interest.Inventory.GetTotalCount("item_log_belt_01"));
+            var transfer = new CsFactoryOp { OpType = 10, MoveItemCacheToCache = new()
+                { FromComponentId = 802, ToComponentId = 702, ItemId = result } };
+            interest.TransitionToScene("map01_lv002", tables.GetSceneId("map01_lv002"), new(), new());
+            await Op(transfer, false);
+            interest.TransitionToScene(scene, tables.GetSceneId(scene), new(), new());
+            string failurePath = Path.Combine(root, "not-a-directory");
+            File.WriteAllText(failurePath, "occupied");
+            using (PlayerSaveManager.UseIsolatedRoot(failurePath)) await Op(transfer, false);
+            Assert.Equal(3, interest.Inventory.FactoryNodes.Single(n => n.NodeId == 8).Machine!.Buffers[41][result]);
+            await Op(transfer);
+            await Op(transfer, false);
+            await Op(new() { OpType = 12, MoveItemCacheToBag = new() { ComponentId = 702, ItemId = result } });
+            Assert.Equal(3, interest.Inventory.GetBagCount(result));
+            Assert.Empty(Machine().Buffers[51]);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+
+        SceneInterestManager Session()
+        {
+            var session = new SceneInterestManager { Uid = "factory-test" };
+            session.TransitionToScene(scene, tables.GetSceneId(scene), new(), new());
+            return session;
+        }
+        SavedFactoryMachine Machine() => interest.Inventory.FactoryNodes.Single(n => n.NodeId == 7).Machine!;
+        async Task<long> Tick(int seconds)
+        {
+            step.UtcTime = step.UtcTime.AddSeconds(seconds);
+            using var output = new MemoryStream();
+            await (Task)typeof(GameServer).GetMethod("AdvanceFactoryAsync", flags)!.Invoke(server,
+                [output, interest, CancellationToken.None])!;
+            return output.Length;
+        }
+        async Task Op(CsFactoryOp request, bool success = true)
+        {
+            using var body = new MemoryStream();
+            Serializer.Serialize(body, request);
+            using var output = new MemoryStream();
+            await (Task)typeof(GameServer).GetMethod("HandleFactoryOpAsync", flags)!.Invoke(server,
+                [output, body.ToArray(), new CsHead { UpSeqId = 71 }, interest, CancellationToken.None])!;
+            var bytes = output.ToArray();
+            bool replied = false;
+            for (int offset = 0; offset < bytes.Length;)
+            {
+                int h = bytes[offset], b = bytes[offset + 1] | bytes[offset + 2] << 8;
+                var head = Serializer.Deserialize<CsHead>(new MemoryStream(bytes, offset + 3, h));
+                if (head.MsgId == (int)CmdId.ScFactoryOpRet)
+                {
+                    var ret = Serializer.Deserialize<ScFactoryOpRet>(new MemoryStream(bytes, offset + 3 + h, b));
+                    Assert.Equal(71UL, head.UpSeqId);
+                    Assert.Equal(success, ret.RetCode == 0);
+                    replied = true;
+                }
+                else Assert.True(success);
+                offset += 3 + h + b;
+            }
+            Assert.True(replied);
+        }
+    }
+}

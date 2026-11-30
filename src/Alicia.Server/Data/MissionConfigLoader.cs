@@ -19,6 +19,7 @@ public sealed class ConditionDefinition
     public string? TargetQuestId { get; init; }
     public string? ItemId { get; init; }
     public string? SubmitId { get; init; }
+    public string? RepairId { get; set; }
     public int? TargetId { get; init; }
     public List<int> TargetIds { get; init; } = [];
     public List<ConditionDefinition> SubConditions { get; init; } = [];
@@ -165,6 +166,7 @@ public sealed partial class MissionConfigLoader
         EntryEvidence = MissionEntryEvidence.Load(assetsRoot, log);
         DialogEvidence = MissionDialogEvidence.Load(assetsRoot, log);
         KillConditionEvidence.Apply(assetsRoot, this, log);
+        RepairConditionEvidence.Apply(assetsRoot, this, log);
         MissionRouteDefinition.Apply(assetsRoot, this, log);
         AcceptanceEvidence = MissionAcceptanceEvidence.Load(assetsRoot, log);
     }

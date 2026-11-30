@@ -1,0 +1,4 @@
+# Repair native mission completion predicate 2026-11-30
+Beyond.Gameplay|MissionSystem|IsQuestCompleted
+Beyond.Gameplay|MissionSystem|GetQuestState
+Beyond.Gameplay|MissionSystem|Handle_SyncAllMission

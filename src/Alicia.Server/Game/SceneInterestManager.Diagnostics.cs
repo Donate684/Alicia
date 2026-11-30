@@ -12,6 +12,7 @@ public sealed partial class SceneInterestManager
     {
         var checkpoint = new DiagnosticCheckpoint
         {
+            FactoryFrame = Inventory.FactoryNodes.Any(n => n.Machine != null || n.Belt != null) ? FactoryFrame : null,
             World = ExportWorldSave(), Inventory = ExportInventorySave(), Missions = Missions.ExportSave(),
             Dungeons = Dungeons.ActiveRun != null || Dungeons.PassedDungeonIds.Count > 0 ? Dungeons : null,
             Scripts = LevelScripts.ExportSave(), Wallet = Wallet, Bitsets = Bitsets.ExportSave(), Mail = Mail.ExportSave(),
@@ -31,6 +32,7 @@ public sealed partial class SceneInterestManager
     {
         var c = DiagnosticJson.Clone(source);
         LoadSaves(uid, c.World, c.Inventory, c.Missions, c.Scripts, tables, c.Wallet, c.Bitsets, c.Mail);
+        FactoryFrame = c.FactoryFrame;
         Dungeons = c.Dungeons ?? new();
         CurrentSceneId = c.SceneId;
         _visible.Clear();

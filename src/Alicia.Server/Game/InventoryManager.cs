@@ -27,8 +27,10 @@ public sealed partial class InventoryManager
     public ulong NextEquipInstId { get; private set; } = 1;
     public uint NextFactoryNodeId { get; private set; } = 2;
     public ulong NextFactoryConnectionIndex { get; private set; } = 1;
+    public List<SavedFactoryReceipt> FactoryReceipts { get; private set; } = [];
     public List<SavedFactoryNode> FactoryNodes { get; } = [];
     public List<SavedFactoryConnection> FactoryConnections { get; } = [];
+    public Dictionary<string, uint> FactoryRepairedBuildings { get; } = new(StringComparer.Ordinal);
     public HashSet<string> FactorySupplyClaims { get; } = new(StringComparer.Ordinal);
     public HashSet<string> DungeonRewardClaims { get; } = new(StringComparer.Ordinal);
 
@@ -52,8 +54,10 @@ public sealed partial class InventoryManager
         QuickBarPos = 0;
         _unlockedFormulas.Clear();
         _useBlackboard.Clear();
+        FactoryReceipts = [];
         FactoryNodes.Clear();
         FactoryConnections.Clear();
+        FactoryRepairedBuildings.Clear();
         FactorySupplyClaims.Clear();
         DungeonRewardClaims.Clear();
         NextWeaponInstId = 1;
@@ -105,6 +109,8 @@ public sealed partial class InventoryManager
         NextFactoryConnectionIndex = Math.Max(1ul, save.NextFactoryConnectionIndex);
         foreach (string claim in save.FactorySupplyClaims ?? []) FactorySupplyClaims.Add(claim);
         foreach (string claim in save.DungeonRewardClaims ?? []) DungeonRewardClaims.Add(claim);
+        FactoryReceipts = [.. save.FactoryReceipts ?? []];
+        foreach (var (id, node) in save.FactoryRepairedBuildings) FactoryRepairedBuildings[id] = node;
         foreach (var node in save.FactoryNodes)
         {
             FactoryNodes.Add(node);
@@ -164,8 +170,10 @@ public sealed partial class InventoryManager
         UseBlackboard = new Dictionary<string, long>(_useBlackboard, StringComparer.OrdinalIgnoreCase),
         NextFactoryNodeId = NextFactoryNodeId,
         NextFactoryConnectionIndex = NextFactoryConnectionIndex,
+        FactoryReceipts = FactoryReceipts.Count == 0 ? null : [.. FactoryReceipts],
         FactoryNodes = [.. FactoryNodes],
         FactoryConnections = [.. FactoryConnections],
+        FactoryRepairedBuildings = new(FactoryRepairedBuildings, StringComparer.Ordinal),
         FactorySupplyClaims = FactorySupplyClaims.Count == 0 ? null : [.. FactorySupplyClaims.Order(StringComparer.Ordinal)],
         DungeonRewardClaims = DungeonRewardClaims.Count == 0 ? null : [.. DungeonRewardClaims.Order(StringComparer.Ordinal)]
     };

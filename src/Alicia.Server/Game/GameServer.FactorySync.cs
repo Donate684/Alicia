@@ -36,7 +36,7 @@ public sealed partial class GameServer
         Power = new()
         {
             PowerGen = power.Generation, PowerCost = power.Consumption,
-            PowerSaveMax = nodes.Sum(n => _tables.FactoryHubs.GetValueOrDefault(n.TemplateId)?.PowerStorageCapacity ?? 0),
+            PowerSaveMax = nodes.Where(n => n.RepairId.Length == 0).Sum(n => _tables.FactoryHubs.GetValueOrDefault(n.TemplateId)?.PowerStorageCapacity ?? 0),
             PowerSaveCurrent = 0, IsStopByPower = power.Consumption > power.Generation
         }
     };

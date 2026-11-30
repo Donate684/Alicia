@@ -1,0 +1,7 @@
+# Read-only repair packet contracts 2026-11-30
+Beyond.Gameplay|RepairSystem|InitFactoryRepair
+Beyond.Gameplay|RepairSystem|_AddBrokenBuildings
+Beyond.Gameplay|RepairSystem|_HandleFactoryModifyRepair
+Beyond.Gameplay|RepairSystem|IsRepairFinished
+Beyond.Gameplay|RepairSystem|GetBuildingRepairId
+Beyond.Gameplay|RepairSystem|RepairBuilding

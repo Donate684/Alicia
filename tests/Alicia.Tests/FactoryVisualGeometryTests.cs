@@ -16,7 +16,7 @@ public sealed class FactoryVisualGeometryTests
     public void NativeRectangleConsumer_GetsBothAxes_ForEveryImplementedBuilding(int direction)
     {
         var (tables, _) = WorldProgressionTests.LoadAssets();
-        foreach (var (template, definition) in tables.FactoryNodeDefinitions)
+        foreach (var (template, definition) in tables.FactoryNodeDefinitions.Where(p => p.Value.Kind != FactoryNodeKind.BoxConveyor))
         {
             var node = FactoryNodeBuilder.Build(new() { NodeId = 7, TemplateId = template, SceneName = "map01_lv002",
                 GridX = -200, GridY = -201, Direction = direction }, tables, false);

@@ -16,7 +16,8 @@ public sealed partial class GameServer
         // wire world; retain logical regions for server validation/power/saves.
         var world = context.Regions[0];
         // Per-region inventory roots are server bookkeeping, not physical hubs.
-        world.Nodes.RemoveAll(n => n.NodeId != 1 && _tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub);
+        var physical = interest.Inventory.FactoryNodes.Where(n => n.RepairId.Length > 0).Select(n => n.NodeId).ToHashSet();
+        world.Nodes.RemoveAll(n => n.NodeId != 1 && !physical.Contains(n.NodeId) && _tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub);
         var regions = interest.Inventory.FactoryNodes.Select(n => GetFactoryRegion(n.SceneName))
             .Where(r => r != null && r != HomeFactoryRegion).Distinct().Order(StringComparer.Ordinal);
         foreach (string? region in regions)

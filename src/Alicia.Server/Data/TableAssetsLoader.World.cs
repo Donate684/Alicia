@@ -4,11 +4,18 @@ namespace Alicia.Server.Data;
 
 public sealed partial class TableAssetsLoader
 {
+    public Dictionary<string, FactoryRepairDefinition> FactoryRepairs { get; } = new(StringComparer.Ordinal);
+    public List<FactoryRepairPlacement> FactoryRepairPlacements { get; private set; } = [];
     public Dictionary<string, SceneTableDef> SceneTable { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, SceneDefinition> SceneDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryRegionDef> FactoryRegions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryHubDef> FactoryHubs { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryPowerStationDef> FactoryPowerStations { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public FactorySimulationConstants FactoryConstants { get; private set; } = new();
+    public Dictionary<string, FactoryPoleDef> FactoryPoles { get; } = new();
+    public Dictionary<string, FactoryBeltDef> FactoryBelts { get; } = new();
+    public Dictionary<string, FactoryMachineDef> FactoryMachines { get; } = new();
+    public Dictionary<string, FactoryRecipeDef> FactoryRecipes { get; } = new();
     public Dictionary<string, FactoryStoragerDef> FactoryStoragers { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryItemStorageDef> FactoryItemStorage { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, SceneAreaDef> SceneAreas { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -18,6 +25,16 @@ public sealed partial class TableAssetsLoader
 
     private void LoadWorldTables(string root, JsonSerializerOptions options, Action<string, string, string>? log)
     {
+        string repairs = Path.Combine(root, "tables", "Repair.json");
+        using (var placements = typeof(TableAssetsLoader).Assembly.GetManifestResourceStream("Alicia.Server.Data.factory-repair-nodes.json"))
+            if (placements != null) FactoryRepairPlacements = JsonSerializer.Deserialize<List<FactoryRepairPlacement>>(placements, options) ?? [];
+        if (File.Exists(repairs))
+        {
+            using var repairDoc = JsonDocument.Parse(File.ReadAllText(repairs));
+            var rows = repairDoc.RootElement.GetProperty("RepairBuildingTable")
+                .Deserialize<Dictionary<string, FactoryRepairDefinition>>(options);
+            if (rows != null) foreach (var (id, row) in rows) FactoryRepairs[id] = row;
+        }
         LoadDirect(Path.Combine(root, "tables", "SceneTable.json"), SceneTable, options, log);
         LoadDirect(Path.Combine(root, "tables", "SceneAreaTable.json"), SceneAreas, options, log);
         foreach (var (id, row) in SceneTable)
@@ -38,6 +55,17 @@ public sealed partial class TableAssetsLoader
         ReadSection("hubData", FactoryHubs);
         ReadSection("powerStationData", FactoryPowerStations);
         ReadSection("storagerData", FactoryStoragers);
+        FactoryConstants = LoadSingleton<FactorySimulationConstants>(Path.Combine(root, "tables", "FactoryConst.json"), options, log) ?? new();
+        ReadSection("powerPoleData", FactoryPoles);
+        ReadSection("gridBeltData", FactoryBelts);
+        foreach (var (id, belt) in FactoryBelts)
+        {
+            if (belt.BeltData.Speed <= 0 || string.IsNullOrEmpty(belt.BeltData.ItemId)) continue;
+            var tile = new FactoryBuildingDef { Id = id, Range = new() { Width = 1, Height = 1 } };
+            FactoryNodeDefinitions[id] = new(tile, FactoryNodeKind.BoxConveyor, 0);
+        }
+        ReadSection("machineCrafterData", FactoryMachines);
+        ReadSection("machineCraftData", FactoryRecipes);
         ReadSection("itemData", FactoryItemStorage);
 
         // Membership in specialized tables defines the runtime category. No template-name heuristics.
@@ -47,6 +75,9 @@ public sealed partial class TableAssetsLoader
         AddDefinitions("powerStationData", FactoryNodeKind.BurnPower);
         AddDefinitions("powerPoleData", FactoryNodeKind.PowerPole);
         AddDefinitions("storagerData", FactoryNodeKind.DepositBox);
+        // FacBuildingType.Workshop=7 is carried by an FCNodeType.Special.
+        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type == 7))
+            FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.Special, 0);
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 17 or 18))
             FactoryNodeDefinitions[id] = new FactoryNodeDefinition(building,
                 building.Type == 17 ? FactoryNodeKind.PowerTerminal : FactoryNodeKind.PowerPort, 0);

@@ -268,7 +268,7 @@ public sealed partial class GameServer : IDisposable
                 await SendPacketAsync(stream, CmdId.ScSyncAllGuide, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Missions.BuildSyncGuidePacket(), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllMission, Interlocked.Increment(ref _serverNotifySeqId),
-                    interest.Missions.BuildSyncMissionPacket(), ct);
+                    interest.Missions.BuildSyncMissionPacket(_tables.Missions), ct);
                 await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
                 {
                     RoleId = 1,

@@ -21,7 +21,7 @@ public sealed class FactoryPowerTests
         var (tables, _) = WorldProgressionTests.LoadAssets();
         var wire = FactoryNodeBuilder.Build(Node(7, template), tables, false);
         Assert.Equal(nodeType, wire.NodeType);
-        var component = Assert.Single(wire.Components);
+        var component = Assert.Single(wire.Components, c => c.ComponentType == componentType);
         Assert.Equal(componentType, component.ComponentType);
         Assert.Equal(component.ComponentId, wire.ComponentPos[componentPosition]);
     }
@@ -34,7 +34,11 @@ public sealed class FactoryPowerTests
         var first = FactoryBootstrap.Ensure(inventory, tables, levels);
         Assert.True(first.Changed);
         Assert.Equal("region_102", first.HomeRegion);
-        var root = Assert.Single(inventory.FactoryNodes, n => tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub);
+        var root = Assert.Single(inventory.FactoryNodes, n => tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub && n.RepairId.Length == 0);
+        var physical = Assert.Single(inventory.FactoryNodes, n => n.RepairId == "repair_sp_hub_1_1");
+        Assert.NotEqual(root.NodeId, physical.NodeId);
+        Assert.Equal(0UL, root.InteractiveObjectId);
+        Assert.NotEqual(0UL, physical.InteractiveObjectId);
         var source = Assert.Single(inventory.FactoryNodes, n => tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.PowerTerminal);
         Assert.Equal("map01_lv001_power_terminal_1", source.InstKey);
         Assert.Equal("int_fac_power_terminal_1", source.InteractiveTemplateId);
@@ -50,13 +54,13 @@ public sealed class FactoryPowerTests
         Assert.Equal(FactoryNodeKind.Hub, tables.GetFactoryNodeDefinition(root.TemplateId).Kind);
         Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels).Changed);
         Assert.Same(root, inventory.FactoryNodes.Single(n => n.NodeId == root.NodeId));
-        Assert.Equal(3, inventory.FactoryNodes.Count);
+        Assert.Equal(4, inventory.FactoryNodes.Count); // Root, terminal, receiver and authored physical hub.
         inventory.FactoryNodes.Add(Node(inventory.AllocateFactoryNodeId(), "power_pole_2"));
         var restored = new InventoryManager();
         restored.LoadFromSave(inventory.ExportSave(), tables);
         Assert.True(FactoryBootstrap.Ensure(restored, tables, levels).Changed); // Legacy relay gains its actor binding.
         Assert.False(FactoryBootstrap.Ensure(restored, tables, levels).Changed);
-        Assert.Equal(4, restored.FactoryNodes.Count);
+        Assert.Equal(5, restored.FactoryNodes.Count);
         Assert.True(FactoryBootstrap.Ensure(restored, tables, levels, "map01_lv002").Changed);
         Assert.Contains(restored.FactoryNodes, n => n.SceneName == "map01_lv002" && n.NodeType == (int)FactoryNodeKind.Hub);
     }

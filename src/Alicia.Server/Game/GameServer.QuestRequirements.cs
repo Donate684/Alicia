@@ -49,6 +49,7 @@ public sealed partial class GameServer
     private async Task SyncActiveQuestRequirementsAsync(
         Stream stream, SceneInterestManager interest, string sceneName, CancellationToken ct)
     {
+        await SyncFactoryStoryProvisionsAsync(stream, interest, ct);
         var availability = interest.Missions.ReconcileAutomaticSideMissions(_tables.Missions, BuildRoleBaseInfo(interest));
         availability.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(_tables.Missions, BuildRoleBaseInfo(interest)));
         if (availability.HasAnyChange)
@@ -82,8 +83,12 @@ public sealed partial class GameServer
         var interactive = interest.Missions.EvaluateCurrentInteractiveState(sceneName,
             interest.GetInteractiveProperties, _tables.Missions, BuildRoleBaseInfo(interest));
         if (string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+        {
             interactive.AbsorbChild(interest.Missions.EvaluateDestroyedInteractives(sceneName, sceneData,
                 interest.IsEntityDead, _tables.Missions, BuildRoleBaseInfo(interest)));
+            interactive.AbsorbChild(interest.Missions.EvaluateBuildingConditions(interest.Inventory,
+                _tables.Missions, _levelData, BuildRoleBaseInfo(interest), _tables));
+        }
         if (interactive.HasAnyChange)
         {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, interactive, sendReplyAsNotify: true, ct);

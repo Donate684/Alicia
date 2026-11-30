@@ -27,8 +27,22 @@ public sealed partial class GameServer
         var cmdEnum = Enum.IsDefined(typeof(CmdId), cmdId) ? ((CmdId)cmdId).ToString() : $"Cmd_{cmdId}";
         string hexSnippet = BitConverter.ToString(bodyBuf, 0, Math.Min(bodyBuf.Length, 16)).Replace("-", " ");
 
+        if ((CmdId)cmdId is CmdId.CsPing or CmdId.CsFactoryOp or CmdId.CsFactoryHsFb)
+        {
+            bool saved = await AdvanceFactoryAsync(stream, interest, ct);
+            if (!saved && (CmdId)cmdId == CmdId.CsFactoryOp)
+            {
+                var request = Serializer.Deserialize<CsFactoryOp>(new MemoryStream(bodyBuf));
+                await RejectFactoryOpAsync(stream, head, request, "Pending factory progress could not be saved.", ct);
+                return;
+            }
+        }
+
         switch ((CmdId)cmdId)
         {
+            case CmdId.CsFactoryRepairBuilding:
+                await HandleFactoryRepairAsync(stream, bodyBuf, head, interest, ct);
+                break;
             case CmdId.CsMergeMsg:
                 await HandleMergeMsgAsync(stream, bodyBuf, endpoint, interest, ct);
                 break;

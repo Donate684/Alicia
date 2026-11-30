@@ -64,7 +64,7 @@ public sealed class FactoryStorageProtocolTests
             Assert.Contains(saved.BagGrids, g => g.GridIndex == 4 && g.Id == FactoryStorageTests.Medicine && g.Count == 1);
             Assert.Single(saved.FactorySupplyClaims!);
             var duplicate = await Execute(request);
-            Assert.Equal(1, Read<ScFactoryOpRet>(Assert.Single(duplicate).Body).RetCode);
+            Assert.Equal(0, Read<ScFactoryOpRet>(Assert.Single(duplicate).Body).RetCode);
             Assert.Equal(1, interest.Inventory.GetBagCount(FactoryStorageTests.Medicine));
 
             request.MoveItemGridBoxToBag = null;

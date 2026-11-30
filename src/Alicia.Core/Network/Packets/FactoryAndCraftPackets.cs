@@ -249,6 +249,13 @@ public class ScdFactoryWorkshop
 }
 
 [ProtoContract]
+public sealed class ScFactoryModifyWorkshop
+{
+    [ProtoMember(1)] public List<ScdFactoryWorkshopMachine> Machines { get; set; } = [];
+    [ProtoMember(2)] public List<ScdFactoryWorkshopMachine> DelList { get; set; } = [];
+}
+
+[ProtoContract]
 public class ScdFactoryProcessorMachine
 {
     [ProtoMember(1)] public string Region { get; set; } = string.Empty;
@@ -271,7 +278,10 @@ public class ScdFactoryManufacture { }
 public class ScdFactoryTrade { }
 
 [ProtoContract]
-public class ScdFactoryRepair { }
+public class ScdFactoryRepair
+{
+    [ProtoMember(1)] public List<ScdFactoryRepairBuilding> Buildings { get; set; } = [];
+}
 
 [ProtoContract]
 public class ScdFactoryRecycler { }

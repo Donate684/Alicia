@@ -15,6 +15,7 @@ public static class FactoryNodeBuilder
         int height = saved.Direction % 2 == 0 ? range.Height : range.Width;
         var node = new ScdFactorySyncNode
         {
+            IsDeactive = saved.Disabled,
             NodeId = saved.NodeId,
             NodeType = (int)definition.Kind,
             TemplateId = saved.TemplateId,
@@ -41,6 +42,17 @@ public static class FactoryNodeBuilder
         }
         switch (definition.Kind)
         {
+            case FactoryNodeKind.Special:
+                Add(10, 25, new()); // SpecialDesc has no protobuf component payload.
+                break;
+            case FactoryNodeKind.BoxConveyor:
+                var belt = saved.Belt ?? throw new InvalidDataException("Missing conveyor path.");
+                node.Transform.Mesh = new() { MeshType = 1, Points = belt.Points.Select(p => new ScdFactoryVector2Int(p.X, p.Y)).ToList() };
+                node.Transform.BcPortIn = new() { Position = node.Transform.Mesh.Points[0], Direction = belt.DirectionIn };
+                node.Transform.BcPortOut = new() { Position = node.Transform.Mesh.Points[^1], Direction = belt.DirectionOut };
+                Add(19, 10, new() { BoxConveyor = new() { LastPopTms = belt.LastPopTms,
+                    Items = belt.Cargo.Length == 0 ? [] : [new() { Id = belt.Cargo, Count = 1, Tms = belt.LoadedTms }] } });
+                break;
             case FactoryNodeKind.DepositBox:
                 var storage = tables.FactoryStoragers[saved.TemplateId];
                 Add(81, 19, new ScdFactorySyncComponent { GridBox = new()
@@ -52,6 +64,20 @@ public static class FactoryNodeBuilder
                 { TotalProgress = storage.TransferCd, InPower = inPower, PowerCost = building.PowerConsume } });
                 break;
             case FactoryNodeKind.Hub:
+                if (saved.RepairId.Length > 0)
+                {
+                    // Physical Hub is distinct from the compatibility inventory
+                    // sentinel. FCComponentPos/Type and payload tags are original.
+                    Add(30, 15, new());
+                    Add(32, 14, new() { BusLoader = new() });
+                    Add(22, 17, new() { PowerPole = new() { InPower = inPower } });
+                    Add(23, 18, new() { PowerSave = new() { InPower = inPower } });
+                    Add(27, 22, new() { StablePower = new() { InPower = inPower,
+                        PowerGenPerSec = tables.FactoryHubs[saved.TemplateId].PowerGenerate } });
+                    Add(15, 6, new() { Selector = new() });
+                    Add(11, 4, new() { Inventory = new() });
+                    break;
+                }
                 // The Alpha inventory root is carried by the region blackboard, not standalone components.
                 // Preserve the baseline Hub wire shape; synthesizing Inventory/StablePower payloads here
                 // does not describe the client's actual component layout.
@@ -61,7 +87,20 @@ public static class FactoryNodeBuilder
                 Add(16, 7, new ScdFactorySyncComponent { Collector = new() { InPower = inPower, PowerCost = building.PowerConsume } });
                 break;
             case FactoryNodeKind.Producer:
-                Add(17, 8, new ScdFactorySyncComponent { Producer = new() { InPower = inPower, PowerCost = building.PowerConsume } });
+                var status = FactoryProduction.Describe(saved.Machine, saved.TemplateId, tables);
+                Add(17, 8, new ScdFactorySyncComponent { Producer = new() { InPower = inPower, PowerCost = building.PowerConsume,
+                    FormulaId = status.Formula, InBlock = status.Blocked, CurrentProgress = saved.Machine?.Progress ?? 0,
+                    LastFormulaId = saved.Machine?.LastFormulaId ?? "" } });
+                foreach (var (position, binding) in tables.FactoryMachines[saved.TemplateId].Buffers())
+                {
+                    var items = saved.Machine?.Buffers.GetValueOrDefault(position);
+                    Add(position, 5, new() { Cache = new()
+                    {
+                        Items = items?.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p =>
+                            new ScdFactorySyncItem { Id = p.Key, Count = p.Value }).ToList() ?? [],
+                        Ports = binding.BindingPortIndices.Select(i => new ScdFactorySyncComponentSubPort { Index = i }).ToList()
+                    } });
+                }
                 break;
             case FactoryNodeKind.BurnPower:
                 Add(21, 16, new ScdFactorySyncComponent { BurnPower = new() { InPower = inPower,

@@ -1,0 +1,143 @@
+{
+  "Bundle": "main/ffa279f918.ab",
+  "BundleSha256": "3daa575aa2b6fd996a63cd3aade7eacc03cdfcf2ad2b55f3e2ee2d2ad90e4a47",
+  "Entries": [
+    {
+      "TextAsset": "factory_state_4",
+      "PathId": -7445048300339396649,
+      "TextSha256": "71e848060682c2a4b24f53fe53d7be43ea8d888bed4c0607c3cb370aca768949",
+      "RegionId": "region_102",
+      "Hubs": [
+        {
+          "instId": "building_DF426D80",
+          "dataId": "sp_hub_1",
+          "position": {
+            "x": 31,
+            "y": -21
+          },
+          "face": 1,
+          "active": true,
+          "lastOutputPortIndex": 2,
+          "upgradeState": {
+            "currentLevel": 1
+          },
+          "broken": true,
+          "repairCostOverride": [
+            {
+              "id": "item_hub_key",
+              "count": 1,
+              "instId": 0
+            }
+          ],
+          "assignedCharacters": [
+            "",
+            "",
+            ""
+          ],
+          "unloadingUnits": [
+            {
+              "unloadingItemId": ""
+            },
+            {
+              "unloadingItemId": ""
+            },
+            {
+              "unloadingItemId": ""
+            },
+            {
+              "unloadingItemId": ""
+            }
+          ]
+        }
+      ],
+      "Workshops": []
+    },
+    {
+      "TextAsset": "factory_state_3",
+      "PathId": -3332372753710368505,
+      "TextSha256": "0b3e394b0ac4b6879b4854afac3c8737e51ee6b68efc5a80c89a9b8f4e4e662c",
+      "RegionId": "region_102",
+      "Hubs": [
+        {
+          "instId": "building_DF426D80",
+          "dataId": "sp_hub_1",
+          "position": {
+            "x": 31,
+            "y": -21
+          },
+          "face": 1,
+          "active": true,
+          "lastOutputPortIndex": 2,
+          "upgradeState": {
+            "currentLevel": 1
+          },
+          "broken": true,
+          "repairCostOverride": [
+            {
+              "id": "item_hub_key",
+              "count": 1,
+              "instId": 0
+            }
+          ],
+          "assignedCharacters": [
+            "",
+            "",
+            ""
+          ],
+          "unloadingUnits": [
+            {
+              "unloadingItemId": ""
+            },
+            {
+              "unloadingItemId": ""
+            },
+            {
+              "unloadingItemId": ""
+            },
+            {
+              "unloadingItemId": ""
+            }
+          ]
+        }
+      ],
+      "Workshops": [
+        {
+          "instId": "building_94A4D724",
+          "dataId": "sp_workshop_1",
+          "position": {
+            "x": 21,
+            "y": -30
+          },
+          "face": 2,
+          "active": true,
+          "lastOutputPortIndex": -1,
+          "upgradeState": {
+            "currentLevel": 1
+          },
+          "broken": false,
+          "repairCostOverride": [],
+          "assignedCharacters": []
+        },
+        {
+          "instId": "building_4F8BF15E",
+          "dataId": "sp_proc_sta_1",
+          "position": {
+            "x": 21,
+            "y": -20
+          },
+          "face": 2,
+          "active": true,
+          "lastOutputPortIndex": -1,
+          "upgradeState": {
+            "currentLevel": 1
+          },
+          "broken": false,
+          "repairCostOverride": [],
+          "assignedCharacters": [
+            ""
+          ]
+        }
+      ]
+    }
+  ]
+}

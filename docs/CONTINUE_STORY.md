@@ -1,5 +1,81 @@
 # Alicia: актуальная передача сюжетной отладки
 
+## Refining/Shredding placed but objective 0/2 — 30 November
+
+User confirms crafting and visible placement after the CON-Term level fix.
+Report010633/session30dc9ff6 has successful nodes14/15 but active d0d80l remains0.
+Original c57e5506 AND contains two CheckBuildingStateInArea leaves; old building
+evaluator ignored nested conditions. Shared recursive leaf evaluation now preserves
+counts/AND/OR and authored scene/area/power filters. Active quest sync reevaluates
+persisted nodes on reconnect; no need to dismantle/rebuild. Two new tests include
+captured coordinates, duplicate/wrong-scene/outside-area and nested count2/guide.
+255/255 tests, both external smokes and three pinned scenarios pass. Server/Inspect
+builds have zero warnings/errors; script audit/index regenerated. Core unchanged.
+After ready: user Hot Reload/reconnect; actual quest advancement remains unconfirmed.
+Evidence: audits/BUILDING_COMPOSITE_OBJECTIVES.md. No live saves/items/quests edited.
+
+## CON-Term placed / blank recipes due to level0 — 30 November
+
+Userconfirmedbeaconplacement+panel. Report005122/e5a75d8/SHA
+DC84EC9DF2A6ABF55AF31CD3B586163B4D1D8DAEB25623CC57B78D820A6EB314.
+Actual210test01/node13 omittedBuildingLevel->0. Formulaunlocks f/g present; Lua
+requiresusableLevel1<=workshop.level, filtersallout, capturedFacCraftList141nil.
+Originalbundledfactory_state_3workshoplevel1. Commonprojection fixes login/add/del
+to1; no save/node/item/questchanges. Strengthenedexistingplacementtest checks actual
+210/login/initialrecipes/lockedrecipe. Coreunchanged; Server/Inspectclean,smokespass;
+253/253 tests and three pinned scenarios pass. Script audit/index regenerated.
+UserHotReload/reconnect/open sameCON-Term thenverify
+Refining/Shredding recipes andtutorial. Details: audits/CON_TERM_RECIPE_LEVEL.md.
+
+## CON-Term missing story beacon / special workshop — 30 November
+
+Report003902/sessionb027f57c/SHA507E8FB8C69A133681FEEE9C2ECC3539023F1840C72E901655B55F330D22A40C.
+Repair persisted8; maind0d80g/sp_workshop_1 required, beaconabsent/noexistingnode.
+OriginalENline3D255CE8C33B9B6F saysbeaconalreadyBag; noactualrewardproducerfound.
+Restoredsingular1beaconstoryprovision atactivestage/map, source-keyedatomicreceipt,
+owned/placed/fullbag/diskfail guards; noothergrant/questskip. Type7Special17 builder,
+Workshopfullsync+210add/remove, node/cost/regionvalidationpreserved. Fournewtests.
+UserclosedAlicia; Core/GUI rebuiltclean. Bothsmokes/3scenariospass; full253/253pass.
+User confirmed beacon placement and terminal panel opening; blank recipe panel is
+addressed above. Crafting/tutorial confirmation remains pending.
+Details: audits/CON_TERM_PROVISION.md. Saves/localization/originalassetsuntouched.
+
+## PAC visible / repair panel blocked by lost previous quest — 30 November
+
+Report002042/session1d45cf6/SHA1D27906169C36CB26E60895C6D00635DB05863FA427C7BE03B50BC7FFBEA1C54.
+Physicalhub nowuserconfirmedvisible. Repairbrokenmappingnode8sent, no225/repairdone.
+Lua panelUnlock(cf0c57) runs beforeRepair lookup and plays screenshotFionahint.
+NativeIsQuestCompleted onlyexplicitquest3 orwholemission3;110omittedpassedcf0c57.
+General clienthistory projection now supplies passedvisible/nonoptionalmain stages
+beforefirstactive using existingserverpassed predicate; no state/lifecycle/save/key
+changes. Three tests/reload/future+hidden exclusions. Bothsmokes/3scenariospass;
+226retainedreplaymatches0issues (NOlogin retained). Final249/249tests,Server/Inspect
+builds0warnings/errors.
+Coreunchanged; userHotReload/reconnect/PACmaininteraction required after ready.
+Targetsrestored. Details: audits/AIC_REPAIR_PANEL_GATE.md.
+
+## AIC repair contract — 30 November
+
+Fresh233844/reportSHA44A9A4F03991E9EDC4A9D89A01847A8BFE3F27C1563DD68E2B1DA469BEE16A67,
+sessionb14222ee/map1/e1m9q6049a1. Missing225/emptyRepair. NativeRepairSystem stores
+BROKEN buildings;209RepairIds removes completed IDs (Perlica sync differs).
+Added exact protocol, atomic material+completion save, duplicate/failure guards,
+source-derived two repair conditions and reload reconciliation. UserclosedAlicia;
+finalsolutionDebug0warnings/errors,246/246tests,bothsmokes/3scenarios pass.
+Core/App rebuilt; user reopenGUI/reconnect/currenthubRepair check pending.
+Found additional root cause: only virtual Inventory node1 was sent, physical Hubs
+filtered out. Original bundled factory_state_3/4 agree hubcell31,-21/face1 inregion102.
+Embedded source placement now creates one physical Hub+7components+original actor,
+keeps sentinel separate, no doubled supply. Five newtests. No guessed pole instances or missing
+processor spawn. Router placement exceptions in
+same report are separate/unfixed. No live save edit/key grant/gameplay. Targets
+restored. Details: audits/FACTORY_REPAIR.md.
+
+## AIC — обычные станки и прямой конвейер, 30 ноября
+
+Реализован серверный маршрут BAG → входной буфер → рецепт → груз ленты → второй станок. Состояние сохраняется вместе с инвентарём игрока. На отключённом клиенте выбрана пауза. Расчёт длительности, геометрия стыков и изображение груза требуют проверки в Alpha. После изменения Core нужен запуск пересобранной GUI и переподключение. Матрица Alicia/Perlica, контракты, ограничения и ручной сценарий — [FACTORY_PRODUCTION.md](audits/FACTORY_PRODUCTION.md).
+
+
 ## AIC constructions entry before Andre — 30 November
 
 Report225145/sessionaf98316c/hash554065EC237CD8B5D6B09EBF726C113EE4764856F9E99A471B00D99C11C2ED8F.
