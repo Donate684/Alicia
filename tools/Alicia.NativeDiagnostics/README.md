@@ -6,7 +6,14 @@
 
 Snapshots are non-atomic; repeat important observations. `UNAVAILABLE` is not empty state, and enemyCount0 is not proof of no mobs: metadata/layout/bounds can exclude objects. Reused addresses require instanceUID comparison; changing serverID alone does not establish recreation. HP/fight transitions require repeated samples for the same instance. Missing component data is unknown, not zero or disabled.
 
-Prepared/installed enemy build SHA256794EDC7767470C3E6E705B05EC6E176CA6081E6E9677A0A79D2DC3DF5A10FBB5. Normal-loader rollback remains108578251C20BFADEAD8F52AEA869ED6C2DB1A392BE1A051F9AE7187C19764AD in the existing baseline slot. Previous target request saved there as enemy-targets-before-20261129.tsv. Installation was guarded and readback-verified with game process absent, at16:18. User launches/controls gameplay. Diagnostics stay installed by user request; no automatic restore.
+After user-requested item Source navigation restoration (2026-11-30), the installed
+diagnostic-enabled loader is SHA256A751B69432AA69E6D9104FD5F6366C4A8D5C593204C86074C7B4A85940435143.
+Read-only collector/standing enemy request remain; separate requested ItemSources
+module supplies a reconstructed regional map link. Original108578251C20 rollback
+slot unchanged; previous DLL/manifest in before-item-source-20261130-181104.
+Localization hashes unchanged. Actual user click confirmation pending.
+
+Previous enemy build SHA256794EDC7767470C3E6E705B05EC6E176CA6081E6E9677A0A79D2DC3DF5A10FBB5. Normal-loader rollback remains108578251C20BFADEAD8F52AEA869ED6C2DB1A392BE1A051F9AE7187C19764AD in the existing baseline slot. Previous target request saved there as enemy-targets-before-20261129.tsv. Installation was guarded and readback-verified with game process absent, at16:18. User launches/controls gameplay. Diagnostics stay installed by user request; no automatic restore.
 
 This collector queries IL2CPP metadata and saves native code windows from the running client. It is useful when `GameAssembly.dll` is packed on disk. It does not pause the process, set breakpoints, modify gameplay state, or dump the player heap. It is a diagnostics collector rather than a full interactive debugger.
 

@@ -234,10 +234,10 @@ public sealed partial class InventoryManager
     {
         if (!_equips.TryGetValue(equipId, out var eq) || eq.BagGridIndex != null)
             return null;
-        if (slotId != 0 && eq.Slot != 0 && eq.Slot != slotId)
+        if (!tables.Equips.TryGetValue(eq.TemplateId, out var definition) || !EquipmentSlots.IsCompatible(definition.PartType, slotId) || charId == 0)
             return null;
 
-        if (eq.EquipCharId == charId)
+        if (eq.EquipCharId == charId && eq.Slot == slotId)
         {
             return new ScEquipPuton
             {
@@ -248,7 +248,8 @@ public sealed partial class InventoryManager
             };
         }
 
-        int slot = eq.Slot != 0 ? eq.Slot : slotId;
+        int slot = slotId;
+        int previousSlot = eq.Slot;
         ulong prevOwner = eq.EquipCharId;
 
         if (_equippedByCharSlot.TryGetValue(charId, out var targetSlots) && targetSlots.TryGetValue(slot, out ulong prevId))
@@ -258,9 +259,10 @@ public sealed partial class InventoryManager
         }
 
         if (prevOwner != 0 && _equippedByCharSlot.TryGetValue(prevOwner, out var ownerSlots))
-            ownerSlots.Remove(slot);
+            if (ownerSlots.GetValueOrDefault(previousSlot) == equipId) ownerSlots.Remove(previousSlot);
 
         eq.EquipCharId = charId;
+        eq.Slot = slot;
         if (!_equippedByCharSlot.TryGetValue(charId, out var curSlots))
         {
             curSlots = [];

@@ -8,6 +8,7 @@ public sealed partial class SceneInterestManager
     public InventoryManager Inventory { get; } = new();
     public WalletSaveState Wallet { get; private set; } = new();
     public BitsetManager Bitsets { get; } = new();
+    public HashSet<string> UnlockedSceneAreas { get; } = new(StringComparer.Ordinal);
     public MailManager Mail { get; } = new();
 
     public bool IsAuthenticated { get; set; }
@@ -35,6 +36,8 @@ public sealed partial class SceneInterestManager
         MailSaveState? mail = null)
     {
         Uid = uid;
+        UnlockedSceneAreas.Clear();
+        UnlockedSceneAreas.UnionWith(world.UnlockedSceneAreas ?? []);
         Dungeons = new();
         _populationDemands.Clear();
         CurrentScene = string.IsNullOrWhiteSpace(world.SceneName) ? "map01_dg003" : world.SceneName;
@@ -110,6 +113,7 @@ public sealed partial class SceneInterestManager
 
     public WorldSaveState ExportWorldSave() => new()
     {
+        UnlockedSceneAreas = UnlockedSceneAreas.Count == 0 ? null : new(UnlockedSceneAreas, StringComparer.Ordinal),
         SceneName = CurrentScene,
         RoleLevel = RoleLevel,
         RoleExp = RoleExp,

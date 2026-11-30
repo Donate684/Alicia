@@ -1,0 +1,10 @@
+{
+  "../extracted/luascripts/ui/widgets/itemobtainways.lua": "f78316389237ad36b39a46a5b5d5c9752f5f1cd8c866722265a93de8015400f0",
+  "../extracted/luascripts/ui/panels/itemtips/itemtipsctrl.lua": "1a9f1000bed2d132908d62cd6bd1745b07593ac86722776fee939a44305cc521",
+  "../extracted/luascripts/ui/panels/wiki/wikictrl.lua": "d13b72cb3e7612f75be5988f4ee12da27614179d9b1a564ee6c02bad853d490b",
+  "../extracted/luascripts/ui/panels/wiki/wikiserverstatequeryer.lua": "cb5b93ccd45bd333894a209584ad7d491fabb87808244b201bb5c73b114e9739",
+  "assets/tables/Wiki.json": "326054f3fffd29f155712b083ddcead77d4283bf4ae4cdde85c51f84957e2c02",
+  "assets/tables/StrIdNumTable.json": "27a7980029e424024cf1cfcdd56f9ffa8a40d2ddf228f82fcd63695b1d952666",
+  "assets/tables/Item.json": "8a30c95a837bab85369718dd0173c4ffad256d4cec1ff4d63d2a91bc3d650714",
+  "assets/tables/MapMarkInsTable.json": "cf23ccdaaec8529325fde29455e23cb64b69f497b6f5fd4e385194be3b1165fe"
+}

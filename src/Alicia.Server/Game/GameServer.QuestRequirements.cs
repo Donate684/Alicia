@@ -52,6 +52,8 @@ public sealed partial class GameServer
         await SyncFactoryStoryProvisionsAsync(stream, interest, ct);
         var availability = interest.Missions.ReconcileAutomaticSideMissions(_tables.Missions, BuildRoleBaseInfo(interest));
         availability.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(_tables.Missions, BuildRoleBaseInfo(interest)));
+        availability.AbsorbChild(interest.Missions.EvaluateSceneAreaConditions(
+            BuildKnownSceneAreas(interest), _tables.Missions, BuildRoleBaseInfo(interest)));
         if (availability.HasAnyChange)
         {
             await DispatchMissionUpdateNotificationsAsync(stream, interest, availability, sendReplyAsNotify: true, ct);

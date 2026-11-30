@@ -106,6 +106,7 @@ public sealed partial class GameServer
         SceneInterestManager interest,
         CancellationToken ct)
     {
+        await AcceptScriptEventGuidesAsync(stream, interest, ct);
         foreach (string guideId in interest.Missions.GetRequiredGuideGroupIds(
                      _tables.Missions, _tables.Guides, interest.CurrentScene))
         {

@@ -1,0 +1,4 @@
+# PRTS runtime methods and fields, read-only.
+Beyond.Gameplay|PRTSSystem|@methods
+Beyond.Gameplay|PRTSSystem|@fields
+Beyond.Gameplay.Actions|UnlockPrts|Execute

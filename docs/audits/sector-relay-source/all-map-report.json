@@ -1,0 +1,56 @@
+{
+  "Report": "episode-20261130-213345-628-cb4a2c2a5b1b410ea608032e82cc52ac.zip",
+  "Sha256": "675501ff8a85c00e7adde6c3bc29d49520c6e88ed3adc4e863345233e822cb43",
+  "SessionId": "cb4a2c2a5b1b410ea608032e82cc52ac",
+  "Truncated": false,
+  "Scene": "map01_lv003",
+  "Position": {
+    "PosX": 495.6151,
+    "PosY": 139.03848,
+    "PosZ": 329.93585
+  },
+  "UnlockedSceneAreas": [
+    "areaId301"
+  ],
+  "Gates": [
+    {
+      "Processor": null,
+      "RepairId": "",
+      "NodeId": 26,
+      "NodeType": 20,
+      "TemplateId": "power_gate_1",
+      "SceneName": "map01_lv001",
+      "GridX": -420,
+      "InstKey": "map01_lv001_power_gate_2",
+      "InteractiveObjectId": 950003,
+      "InteractiveTemplateId": "int_fac_power_gate_1",
+      "LogicTargetId": 0,
+      "GridY": 143,
+      "Direction": 2,
+      "Width": 3,
+      "Height": 3,
+      "WorldPosition": {
+        "X": 757.62,
+        "Y": 97.689896,
+        "Z": 209.02
+      },
+      "WorldRotation": {
+        "X": 0,
+        "Y": 308.9812,
+        "Z": 0
+      },
+      "CurrentBurnItemId": "",
+      "RemainingBurnProgress": 0
+    }
+  ],
+  "Quests": [
+    "mission_gpl_e1m4_q#1",
+    "mission_mai_e2m1_q#1-2",
+    "mission_mai_e2m1_q#11-1",
+    "mission_mai_e2m1_q#20",
+    "mission_mai_e2m1_q#22-1",
+    "mission_mai_e2m1_q#3-1",
+    "mission_mai_e2m1_q#6-1",
+    "mission_mai_e2m1_q#e14b66"
+  ]
+}

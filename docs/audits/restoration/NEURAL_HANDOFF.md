@@ -119,7 +119,7 @@ Use restoration-index.json for bidirectional dependencies and exact exported nod
 | action | SetSquadMemberPosRot | unsupported-legacy-pass-through | 4 |
 | action | SetTargetForceInFight | unsupported-legacy-pass-through | 13 |
 | action | SetTargetPropertyBool | implemented | 416 |
-| action | SetTargetPropertyInt | unsupported-legacy-pass-through | 18 |
+| action | SetTargetPropertyInt | implemented-literal-local-target-single-key-integer-only | 18 |
 | action | SetTargetPropertyString | unsupported-legacy-pass-through | 2 |
 | action | SetTriggerIsActive | unsupported-legacy-pass-through | 6 |
 | action | ShowEndingToast | unsupported-legacy-pass-through | 1 |
@@ -177,7 +177,7 @@ Use restoration-index.json for bidirectional dependencies and exact exported nod
 | getter | FloatGetterMultiply | unsupported-blocks-evaluation | 3 |
 | getter | FloatNewCompare | unsupported-blocks-evaluation | 32 |
 | getter | GetConditionResult | implemented-partial-parameters | 8 |
-| getter | GetCurSquadAllDead | unsupported-blocks-evaluation | 12 |
+| getter | GetCurSquadAllDead | implemented-partial-parameters | 12 |
 | getter | GetCurrentCameraController | unsupported-blocks-evaluation | 19 |
 | getter | GetCurrentRealTime | unsupported-blocks-evaluation | 10 |
 | getter | GetEntityEulerAngles | unsupported-blocks-evaluation | 6 |

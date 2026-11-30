@@ -8,6 +8,8 @@
     <EmbeddedResource Include="Data\mission-dialog-evidence.json" />
     <EmbeddedResource Include="Data\kill-condition-evidence.json" />
     <EmbeddedResource Include="Data\repair-condition-evidence.json" />
+    <EmbeddedResource Include="Data\scene-area-condition-evidence.json" />
+    <EmbeddedResource Include="Data\mission-arrival-evidence.json" />
     <EmbeddedResource Include="Data\factory-repair-nodes.json" />
     <EmbeddedResource Include="Data\factory-mine-anchors.json" />
     <EmbeddedResource Include="Data\mission-routes.json" />

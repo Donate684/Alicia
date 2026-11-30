@@ -18,6 +18,7 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, WeaponUpgradeSumDef> WeaponUpgradeSums { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, WeaponBreakthroughDef> WeaponBreakthroughs { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, EquipDef> Equips { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, EquipTierDef> EquipTiers { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, ItemDef> Items { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ItemUseDef> ItemUses { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, long> CharExpItems { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -66,6 +67,8 @@ public sealed partial class TableAssetsLoader
         LoadFactoryTechnology(tablesDir, options);
         LoadDirect(Path.Combine(tablesDir, "MapMarkInsTable.json"), MapMarks, options, log);
         LoadSceneIds(Path.Combine(tablesDir, "StrIdNumTable.json"), log);
+        LoadItemWiki(tablesDir);
+        LoadPrts(tablesDir, options, log);
         FactoryConst = LoadSingleton<FactoryConstDef>(Path.Combine(tablesDir, "FactoryConst.json"), options, log) ?? new FactoryConstDef();
         LoadDirect(Path.Combine(tablesDir, "FactoryMapTable.json"), FactoryMapRegions, options, log);
         FacRecyclerConst = LoadSingleton<FacRecyclerConstDef>(Path.Combine(tablesDir, "FacRecyclerConst.json"), options, log) ?? new FacRecyclerConstDef();
@@ -231,6 +234,8 @@ public sealed partial class TableAssetsLoader
                 foreach (var (k, v) in w.EquipBasicTable) Equips[k] = v;
             if (w.EquipTable != null)
                 foreach (var (k, v) in w.EquipTable) Equips[k] = v;
+            if (w.EquipTierTable != null)
+                foreach (var (k, v) in w.EquipTierTable) EquipTiers[k] = v;
         }
         catch (Exception ex)
         {

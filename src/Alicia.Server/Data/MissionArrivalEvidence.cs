@@ -1,0 +1,54 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace Alicia.Server.Data;
+
+// Reviewed terminal boundaries: original conditions + explicit user/video observation.
+// This does not infer mission endings from quest IDs or map proximity.
+public sealed class MissionArrivalEvidence
+{
+    public int Version { get; init; }
+    public string CatalogSha256 { get; init; } = "";
+    public List<Entry> Entries { get; init; } = [];
+    public sealed class Entry
+    {
+        public string MissionId { get; init; } = "";
+        public string TerminalQuestId { get; init; } = "";
+        public string ArrivalScene { get; init; } = "";
+        public string NextMissionId { get; init; } = "";
+        public List<string> LegacyPostTerminalQuestIds { get; init; } = [];
+        public string Provenance { get; init; } = "";
+    }
+    public static MissionArrivalEvidence Load(string root, MissionConfigLoader catalog, Action<string,string,string>? log)
+    {
+        try
+        {
+            using var stream = typeof(MissionArrivalEvidence).Assembly.GetManifestResourceStream("Alicia.Server.Data.mission-arrival-evidence.json");
+            var evidence = stream == null ? null : JsonSerializer.Deserialize<MissionArrivalEvidence>(stream);
+            string path = Path.Combine(root,"config","missions_catalog.json");
+            if (evidence?.Version != 1 || !File.Exists(path) || !string.Equals(evidence.CatalogSha256,
+                Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),StringComparison.OrdinalIgnoreCase)) return new();
+            var valid = new List<Entry>();
+            foreach (var entry in evidence.Entries)
+            {
+                var mission = catalog.Get(entry.MissionId);
+                var terminal = mission?.Quests.SingleOrDefault(q => q.QuestId == entry.TerminalQuestId);
+                if (mission == null || terminal is not { Hidden: false, AutoSucceed: true, Objectives.Count: 1 } ||
+                    terminal.Objectives[0].Condition is not { Type: "CheckPlayerInMap" } condition || condition.SceneId != entry.ArrivalScene ||
+                    catalog.GetNextMissionId(entry.MissionId) != entry.NextMissionId || string.IsNullOrWhiteSpace(entry.Provenance) ||
+                    entry.LegacyPostTerminalQuestIds.Count == 0 || entry.LegacyPostTerminalQuestIds.Any(id =>
+                        mission.Quests.FindIndex(q => q.QuestId == id) <= mission.Quests.IndexOf(terminal))) continue;
+                mission.CompletionQuestId = entry.TerminalQuestId;
+                valid.Add(entry);
+            }
+            return new() { Version = 1, CatalogSha256 = evidence.CatalogSha256, Entries = valid };
+        }
+        catch (Exception ex) when (ex is IOException or JsonException)
+        { log?.Invoke("WARN","Mission","Arrival evidence unavailable: " + ex.Message); return new(); }
+    }
+}
+
+public sealed partial class MissionConfigLoader
+{
+    public MissionArrivalEvidence ArrivalEvidence { get; private set; } = new();
+}

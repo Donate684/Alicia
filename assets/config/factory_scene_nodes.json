@@ -6,7 +6,11 @@
     "InteractiveObjectId": 950001,
     "InteractiveTemplateId": "int_fac_power_terminal_1",
     "AnchorId": 20140,
-    "Offset": { "x": 0, "y": -2, "z": 0 },
+    "Offset": {
+      "x": 0,
+      "y": -2,
+      "z": 0
+    },
     "Provenance": "Reconstructed position at scene marker 20140 with base 2m below it. FactoryTable.specialPowerPole identifies map01_lv001_power_terminal_1 as Relay Coil (Temporary Power Unit), a supply; power_port_1 is a warehouse receiver and must not supply power. Original int_fac_power_terminal_1 has LinkWireBeginLink. Position still needs live verification."
   },
   {
@@ -16,7 +20,11 @@
     "InteractiveObjectId": 950002,
     "InteractiveTemplateId": "int_fac_power_port_1",
     "AnchorId": 20138,
-    "Offset": { "x": 0, "y": -3, "z": 0 },
+    "Offset": {
+      "x": 0,
+      "y": -3,
+      "z": 0
+    },
     "LogicTargetId": 70737,
     "Provenance": "Warehouse receiver identified by FactoryTable.specialPowerPole. Position reconstructed below quest marker 20138 at floor height near wire 70737; not an original server snapshot. Original int_fac_power_port_1 reads FCPropertyKey.LogicTarget, then ElectricNodeSetConnection. Switch 70693 connects to wire 70737 in lv_data and targets gate 70692."
   },
@@ -27,8 +35,119 @@
     "InteractiveObjectId": 950003,
     "InteractiveTemplateId": "int_fac_power_gate_1",
     "AnchorId": 40040,
-    "Offset": { "x": 5.58, "y": 0, "z": -7.19 },
+    "Offset": {
+      "x": 5.58,
+      "y": 0,
+      "z": -7.19
+    },
     "Direction": 2,
     "Provenance": "USER-APPROVED RECONSTRUCTION (2026-11-30): placement on the base-gate rock at world757.62/97.6898956/209.02, grid(-420,143), using authored area40040 height and the approximately20m forward view of original camera40001/40002 in the Sector Relay Tower introduction (script40007/trigger40052/radio_e2m1q25). Exact original server coordinates are unavailable; client model/height confirmation pending. Original factoryPredefineData links this InstKey to map01_lv003/map01_lv003_power_gate_1. This placement does not implement cross-map electricity transfer or grant power/research."
+  },
+  {
+    "SceneId": "map01_lv001",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv001_power_gate_1",
+    "InteractiveObjectId": 950004,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 70576,
+    "Offset": {
+      "x": 6.364,
+      "y": 0,
+      "z": -10.6066
+    },
+    "Direction": 0,
+    "Provenance": "RECONSTRUCTION (2026-11-30, user requested all maps): source factoryPredefineData endpoint map01_lv001_power_gate_1 <-> map01_lv002/map01_lv002_power_gate_1; position reconstructed 12m inward and 3m beside original int_teleport_zone 70576 using source outLinkDirection and portal floor height. Exact original server coordinates unavailable; model/ground alignment requires client verification. No power grant or cross-scene electricity simulation."
+  },
+  {
+    "SceneId": "map01_lv002",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv002_power_gate_1",
+    "InteractiveObjectId": 950005,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 456,
+    "Offset": {
+      "x": -12,
+      "y": 0,
+      "z": 3
+    },
+    "Direction": 1,
+    "Provenance": "RECONSTRUCTION (2026-11-30, user requested all maps): source factoryPredefineData endpoint map01_lv002_power_gate_1 <-> map01_lv001/map01_lv001_power_gate_1; position reconstructed 12m inward and 3m beside original int_teleport_zone 456 using source outLinkDirection and portal floor height. Exact original server coordinates unavailable; model/ground alignment requires client verification. No power grant or cross-scene electricity simulation."
+  },
+  {
+    "SceneId": "map01_lv003",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv003_power_gate_1",
+    "InteractiveObjectId": 950006,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 684,
+    "Offset": {
+      "x": 12,
+      "y": 0,
+      "z": -3
+    },
+    "Direction": 3,
+    "Provenance": "RECONSTRUCTION (2026-11-30, user requested all maps): source factoryPredefineData endpoint map01_lv003_power_gate_1 <-> map01_lv001/map01_lv001_power_gate_2; position reconstructed 12m inward and 3m beside original int_teleport_zone 684 using source outLinkDirection and portal floor height. Exact original server coordinates unavailable; model/ground alignment requires client verification. No power grant or cross-scene electricity simulation."
+  },
+  {
+    "SceneId": "map01_lv003",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv003_power_gate_2",
+    "InteractiveObjectId": 950007,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 1555,
+    "Offset": {
+      "x": -7.32323,
+      "y": -0.21082,
+      "z": -3.2611
+    },
+    "Direction": 1,
+    "Provenance": "USER-POSITION CORRECTION / RECONSTRUCTION (2026-11-30): user explicitly requests tower at hero position from report20eb0e38, map01_lv003 world501.84677/138.65918/326.0889. Replaces rejected exit-offset reconstruction; not original server coordinates. Reconcile existing immutable matching preset node while preserving IDs/connections. Source endpoint peer remains map01_lv005_power_gate_1. No cross-map electricity simulation.",
+    "ReconcilePlacement": true
+  },
+  {
+    "SceneId": "map01_lv005",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv005_power_gate_1",
+    "InteractiveObjectId": 950008,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 50499,
+    "Offset": {
+      "x": 19.46064,
+      "y": -3.07134,
+      "z": 8.23268
+    },
+    "Direction": 3,
+    "Provenance": "USER-POSITION CORRECTION / RECONSTRUCTION (2026-11-30): Research Center entry tower at hero from reportc188e343, world395.87064/95.66866/295.18268. Replaces floating exit-offset reconstruction; exact matching immutable saved preset reconciles without replacing IDs or connections. Original endpoint peer remains map01_lv003_power_gate_2. No cross-map power simulation.",
+    "ReconcilePlacement": true
+  },
+  {
+    "SceneId": "map01_lv005",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv005_power_gate_2",
+    "InteractiveObjectId": 950009,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 50476,
+    "Offset": {
+      "x": -4.0118,
+      "y": 0,
+      "z": -11.7007
+    },
+    "Direction": 0,
+    "Provenance": "RECONSTRUCTION (2026-11-30, user requested all maps): source factoryPredefineData endpoint map01_lv005_power_gate_2 <-> map01_lv006/map01_lv006_power_gate_1; position reconstructed 12m inward and 3m beside original int_teleport_zone 50476 using source outLinkDirection and portal floor height. Exact original server coordinates unavailable; model/ground alignment requires client verification. No power grant or cross-scene electricity simulation."
+  },
+  {
+    "SceneId": "map01_lv006",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv006_power_gate_1",
+    "InteractiveObjectId": 950010,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 21164,
+    "Offset": {
+      "x": 3,
+      "y": 0,
+      "z": 12
+    },
+    "Direction": 2,
+    "Provenance": "RECONSTRUCTION (2026-11-30, user requested all maps): source factoryPredefineData endpoint map01_lv006_power_gate_1 <-> map01_lv005/map01_lv005_power_gate_2; position reconstructed 12m inward and 3m beside original int_teleport_zone 21164 using source outLinkDirection and portal floor height. Exact original server coordinates unavailable; model/ground alignment requires client verification. No power grant or cross-scene electricity simulation."
   }
 ]

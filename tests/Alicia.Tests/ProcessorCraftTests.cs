@@ -205,7 +205,7 @@ public sealed partial class ProcessorCraftTests
         await f.Send(request, 231, 60);
         var equip = Assert.Single(f.Interest.Inventory.Equips.Values);
         var source = f.Tables.Equips[equip.TemplateId];
-        Assert.Equal(source.PartType, equip.Slot);
+        Assert.Equal(EquipmentSlots.DefaultForPart(source.PartType), equip.Slot);
         Assert.Equal(source.AttrModifiers.Select(a => a.AttrValue * 1.05), equip.Attrs.Select(a => a.ModifierValue));
         Assert.Equal(2, f.Node.Processor.RefinePoints);
         var saved = PlayerSaveManager.LoadInventory(f.Interest.Uid);

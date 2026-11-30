@@ -1,0 +1,324 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 2895703783718213104
+  },
+  "m_Name": "data_int_destructible_union",
+  "data": {
+    "rid": 1526628376940642769
+  },
+  "references": {
+    "version": 2,
+    "RefIds": [
+      {
+        "rid": 1526628376940642769,
+        "type": {
+          "class": "InteractiveTemplateData",
+          "ns": "Beyond.Gameplay",
+          "asm": "Gameplay.Beyond"
+        },
+        "data": {
+          "id": "int_destructible_union",
+          "name": "int_destructible_union",
+          "factionIndex": 4,
+          "bornTag": [
+            {
+              "subTags": [
+                "SelectCategory",
+                "Unmarkable"
+              ],
+              "tagId": 0
+            },
+            {
+              "subTags": [
+                "SelectCategory",
+                "UnSkillAutoSelectable"
+              ],
+              "tagId": 0
+            },
+            {
+              "subTags": [
+                "Immune",
+                "Damage"
+              ],
+              "tagId": 0
+            }
+          ],
+          "delayToRecycleTime": 0.0,
+          "componentList": [
+            {
+              "rid": 1526628376940642770
+            },
+            {
+              "rid": 1526628376940642771
+            },
+            {
+              "rid": 1526628376940642772
+            },
+            {
+              "rid": 1526628376940642773
+            },
+            {
+              "rid": 1526628376940642774
+            }
+          ],
+          "modelPath": "Gameplay/Interactives/PostModels/int_destructible_union_postmodel",
+          "useLod": 1,
+          "cullDistance": 100.0,
+          "cullTimeInterval": 2.0,
+          "facOccDis": 0.5,
+          "configJson": "{\"properties\":[{\"key\":\"is_broken\",\"value\":{\"type\":1,\"valueArray\":[{\"valueBit64\":0,\"valueString\":\"\"}]}}],\"saveKeySettings\":[{\"key\":{\"lengthMinusOne\":0,\"key0\":\"is_broken\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"},\"isImportant\":true}],\"eventActionMapAsset\":null,\"eventActionMapJson\":\"{\\\"paramBlackboard\\\":{\\\"value\\\":[]},\\\"dataMap\\\":{\\\"headerList\\\":[{\\\"$type\\\":\\\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\\\",\\\"_propertyPath\\\":{\\\"paramSource\\\":0,\\\"constValue\\\":{\\\"lengthMinusOne\\\":0,\\\"key0\\\":\\\"is_broken\\\",\\\"key1\\\":\\\"\\\",\\\"key2\\\":\\\"\\\",\\\"key3\\\":\\\"\\\"}},\\\"_value\\\":{\\\"paramTarget\\\":0,\\\"path\\\":\\\"$0@_value\\\"},\\\"_oldValue\\\":{\\\"paramTarget\\\":0,\\\"path\\\":\\\"$0@_oldValue\\\"},\\\"_nextID\\\":1,\\\"_ID\\\":0},{\\\"$type\\\":\\\"Beyond.Gameplay.Actions.EntityEvent.OnEntityStart, Gameplay.Beyond\\\",\\\"_nextID\\\":1,\\\"_ID\\\":2},{\\\"$type\\\":\\\"Beyond.Gameplay.Actions.EntityEvent.OnIntReceiveAttack, Gameplay.Beyond\\\",\\\"_instigator\\\":{\\\"paramTarget\\\":0,\\\"path\\\":\\\"$7@_instigator\\\"},\\\"_instigatorType\\\":{\\\"paramTarget\\\":0,\\\"path\\\":\\\"$7@_instigatorType\\\"},\\\"_instigatorTid\\\":{\\\"paramTarget\\\":0,\\\"path\\\":\\\"$7@_instigatorTid\\\"},\\\"_skillId\\\":{\\\"paramTarget\\\":0,\\\"path\\\":\\\"$7@_skillId\\\"},\\\"_isNormalAttack\\\":{\\\"paramTarget\\\":0,\\\"path\\\":\\\"$7@_isNormalAttack\\\"},\\\"_nextID\\\":10,\\\"_ID\\\":7}],\\\"actionList\\\":[{\\\"$type\\\":\\\"Beyond.Gameplay.Actions.SetAnimatorBool, Gameplay.Beyond\\\",\\\"_entity\\\":{\\\"paramSource\\\":2,\\\"constValue\\\":{\\\"logicId\\\":0},\\\"path\\\":\\\"self\\\"},\\\"_key\\\":{\\\"paramSource\\\":0,\\\"constValue\\\":\\\"is_broken\\\"},\\\"_value\\\":{\\\"paramSource\\\":3,\\\"constValue\\\":false,\\\"path\\\":\\\"self_bb.is_broken\\\"},\\\"_nextID\\\":-1,\\\"_ID\\\":1},{\\\"$type\\\":\\\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\\\",\\\"_value\\\":{\\\"paramSource\\\":-1,\\\"constValue\\\":false,\\\"path\\\":\\\"_result\\\",\\\"idRef\\\":9},\\\"_nextID\\\":11,\\\"_ID\\\":10},{\\\"$type\\\":\\\"Beyond.Gameplay.Actions.TriggerServerEvent, Gameplay.Beyond\\\",\\\"_eventName\\\":{\\\"paramSource\\\":0,\\\"constValue\\\":\\\"default\\\"},\\\"_nextID\\\":-1,\\\"_ID\\\":11}],\\\"getterList\\\":[{\\\"$type\\\":\\\"Beyond.Gameplay.Actions.BoolGetterOr, Gameplay.Beyond\\\",\\\"_valueA\\\":{\\\"paramSource\\\":-1,\\\"constValue\\\":false,\\\"path\\\":\\\"_result\\\",\\\"idRef\\\":12},\\\"_valueB\\\":{\\\"paramSource\\\":-1,\\\"constValue\\\":false,\\\"path\\\":\\\"_result\\\",\\\"idRef\\\":8},\\\"_ID\\\":9},{\\\"$type\\\":\\\"Beyond.Gameplay.Actions.StringEqual, Gameplay.Beyond\\\",\\\"_valueA\\\":{\\\"paramSource\\\":1,\\\"constValue\\\":null,\\\"path\\\":\\\"$7@_skillId\\\"},\\\"_valueB\\\":{\\\"paramSource\\\":0,\\\"constValue\\\":\\\"buff_common_character_bomb_countdown\\\"},\\\"_ID\\\":12},{\\\"$type\\\":\\\"Beyond.Gameplay.Actions.StringEqual, Gameplay.Beyond\\\",\\\"_valueA\\\":{\\\"paramSource\\\":1,\\\"constValue\\\":null,\\\"path\\\":\\\"$7@_skillId\\\"},\\\"_valueB\\\":{\\\"paramSource\\\":0,\\\"constValue\\\":\\\"buff_common_character_bomb_countdown_2\\\"},\\\"_ID\\\":8}]}}\"}",
+          "configRefId": ""
+        }
+      },
+      {
+        "rid": 1526628376940642770,
+        "type": {
+          "class": "InteractiveRootComponentData",
+          "ns": "Beyond.Gameplay.Core",
+          "asm": "Gameplay.Beyond"
+        },
+        "data": {}
+      },
+      {
+        "rid": 1526628376940642771,
+        "type": {
+          "class": "ModelComponentData",
+          "ns": "Beyond.Gameplay.View",
+          "asm": "Gameplay.Beyond"
+        },
+        "data": {
+          "modelId": "",
+          "randomModelId": [],
+          "modelScale": 1.0,
+          "modelPath": "Gameplay/Interactives/PostModels/int_destructible_union_postmodel",
+          "loadDelayTime": 0.0,
+          "useLod": 1,
+          "cullDistance": 100.0,
+          "cullTimeInterval": 2.0
+        }
+      },
+      {
+        "rid": 1526628376940642772,
+        "type": {
+          "class": "DynamicTriggerComponentData",
+          "ns": "Beyond.Gameplay.Core",
+          "asm": "Gameplay.Beyond"
+        },
+        "data": {}
+      },
+      {
+        "rid": 1526628376940642773,
+        "type": {
+          "class": "AbilitySystemForIntData",
+          "ns": "Beyond.Gameplay.Core",
+          "asm": "Gameplay.Beyond"
+        },
+        "data": {
+          "shapeData": {
+            "detectedRadius": 3.0,
+            "detectedHeight": 2.0
+          },
+          "modeConfig": {
+            "modes": []
+          },
+          "skillDataBundle": {
+            "allNormalAttackPath": [],
+            "allActiveSkillPath": [],
+            "allPassiveSkillPath": [],
+            "enabledNormalAttacks": [],
+            "enabledPassiveSkills": [],
+            "normalSkillId": "",
+            "powerAttackId": "",
+            "ultimateSkillId": "",
+            "poiseBreakAttackComboList": []
+          },
+          "uiData": {
+            "showBigHeadBar": 0,
+            "poiseMaxCountOneRow": 0,
+            "useSpecificDamageTextParam": 0,
+            "damageTextRelated": {
+              "mainChrDmgTxtSpawnOffset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "mainChrDmgTxtMoveSpawnOffset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "mainChrDmgTxtMaxMoveNum": 0,
+              "mainChrDmgTxtMoveSpawnWaitTime": 0.0,
+              "guardDmgTxtSpawnOffset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "guardDmgTxtSpawnAreaSize": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "immuneTxtSpawnOffset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "immuneTxtSpawnAreaSize": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "immuneTxtCooldown": 0.0
+            }
+          },
+          "battleShapeData": {
+            "_shape": 0,
+            "_rotationOffset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "_useExtentKey": 0,
+            "_extent": {
+              "x": 1.7999999523162842,
+              "y": 3.0,
+              "z": 3.0
+            },
+            "_extentXKey": "",
+            "_extentYKey": "",
+            "_extentZKey": "",
+            "_useCenterKey": 0,
+            "_center": {
+              "x": -0.5,
+              "y": 1.0,
+              "z": 0.0
+            },
+            "_centerXKey": "",
+            "_centerYKey": "",
+            "_centerZKey": "",
+            "_heightKey": "",
+            "_height": 2.0,
+            "_radiusKey": "",
+            "_radius": 0.5,
+            "_dirWidthKey": "",
+            "_dirWidth": 0.0
+          },
+          "_propertyList": [
+            {
+              "key": "shape",
+              "value": {
+                "type": 3,
+                "valueArray": [
+                  {
+                    "valueBit64": 0,
+                    "valueString": ""
+                  }
+                ]
+              }
+            },
+            {
+              "key": "extent",
+              "value": {
+                "type": 11,
+                "valueArray": [
+                  {
+                    "valueBit64": 1072064102,
+                    "valueString": ""
+                  },
+                  {
+                    "valueBit64": 1077936128,
+                    "valueString": ""
+                  },
+                  {
+                    "valueBit64": 1077936128,
+                    "valueString": ""
+                  }
+                ]
+              }
+            },
+            {
+              "key": "center",
+              "value": {
+                "type": 11,
+                "valueArray": [
+                  {
+                    "valueBit64": -1090519040,
+                    "valueString": ""
+                  },
+                  {
+                    "valueBit64": 1065353216,
+                    "valueString": ""
+                  },
+                  {
+                    "valueBit64": 0,
+                    "valueString": ""
+                  }
+                ]
+              }
+            },
+            {
+              "key": "radius",
+              "value": {
+                "type": 5,
+                "valueArray": [
+                  {
+                    "valueBit64": 1056964608,
+                    "valueString": ""
+                  }
+                ]
+              }
+            },
+            {
+              "key": "height",
+              "value": {
+                "type": 5,
+                "valueArray": [
+                  {
+                    "valueBit64": 1073741824,
+                    "valueString": ""
+                  }
+                ]
+              }
+            },
+            {
+              "key": "load_from_table",
+              "value": {
+                "type": 1,
+                "valueArray": [
+                  {
+                    "valueBit64": 0,
+                    "valueString": ""
+                  }
+                ]
+              }
+            },
+            {
+              "key": "active_skill",
+              "value": {
+                "type": 8,
+                "valueArray": []
+              }
+            },
+            {
+              "key": "passive_skill",
+              "value": {
+                "type": 8,
+                "valueArray": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "rid": 1526628376940642774,
+        "type": {
+          "class": "SimpleAnimatorComponentData",
+          "ns": "Beyond.Gameplay.Core",
+          "asm": "Gameplay.Beyond"
+        },
+        "data": {}
+      }
+    ]
+  }
+}

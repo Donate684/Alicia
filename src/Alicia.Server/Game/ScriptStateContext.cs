@@ -4,6 +4,8 @@ namespace Alicia.Server.Game;
 
 public sealed class ScriptStateContext
 {
+    public Func<Alicia.Core.Network.Packets.Vector>? PlayerPosition { get; init; }
+    public Func<bool?>? SquadAllDead { get; init; }
     public Func<string, int>? QuestState { get; init; }
     public Func<string, int>? MissionState { get; init; }
 }

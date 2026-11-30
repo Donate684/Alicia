@@ -113,5 +113,91 @@ public sealed class CharacterLevelUpTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
+    [Theory]
+    [InlineData(166, 30, 1474)]
+    [InlineData(12, 21, 107)]
+    public async Task StageOneAutoFill_UnselectedZeroCardsDoNotRejectOrConsume_MatchesClientCost(int count, int expectedLevel, int cost)
+    {
+        using var c = new AutoFillContext();
+        // Exact65-byte41/seq33 body from fresh report9e03abcf, chr_0005_chen.
+        byte[] recorded = Convert.FromHexString("080312120A106974656D5F657870636172645F325F3212150A106974656D5F657870636172645F325F3110A60112120A106974656D5F657870636172645F325F33");
+        var request = Read<CsCharLevelUp>(recorded);
+        Assert.Equal(3, request.Items.Count);
+        Assert.Equal(0, request.Items[0].ResCount); Assert.Equal(0, request.Items[2].ResCount);
+        request.Items[1].ResCount = count;
+        var frames = await c.Execute(request);
+        Assert.DoesNotContain(frames, f => f.Head.MsgId == (int)CmdId.ScNtfErrorCode);
+        var profile = c.Player.GetCharProfileByObjId(3)!;
+        Assert.Equal(expectedLevel, profile.Level);
+        Assert.Equal(expectedLevel == 30 ? 0 : 3, profile.Exp);
+        Assert.Equal(246 - count, c.Player.Inventory.SpecialItems["item_expcard_2_1"]);
+        Assert.False(c.Player.Inventory.SpecialItems.ContainsKey("item_expcard_2_2"));
+        Assert.False(c.Player.Inventory.SpecialItems.ContainsKey("item_expcard_2_3"));
+        Assert.Equal(999618 - cost, c.Player.Wallet.Gold);
+        Assert.Equal(33UL, frames.Last().Head.UpSeqId);
+        Assert.Equal((int)CmdId.ScCharLevelUp, frames.Last().Head.MsgId);
+        Assert.Equal(expectedLevel, Read<ScCharSyncLevelExp>(Assert.Single(frames, f => f.Head.MsgId == (int)CmdId.ScCharSyncLevelExp).Body).Level);
+        Assert.Contains(frames, f => f.Head.MsgId == (int)CmdId.ScSyncAttr);
+        Assert.Equal(246 - count, PlayerSaveManager.LoadInventory(c.Player.Uid).SpecialItems["item_expcard_2_1"]);
+        Assert.Equal(999618 - cost, PlayerSaveManager.LoadWallet(c.Player.Uid).Gold);
+        Assert.Equal(expectedLevel, PlayerSaveManager.LoadWorld(c.Player.Uid, out _).CharProfiles["chr_0005_chen"].Level);
+    }
+
+    [Theory]
+    [InlineData("all-zero")]
+    [InlineData("negative")]
+    [InlineData("unknown-zero")]
+    [InlineData("wrong-stage-zero")]
+    public async Task AutoFill_InvalidRowsStillRejectEntireTransaction(string variant)
+    {
+        using var c = new AutoFillContext();
+        var request = new CsCharLevelUp { CharObjId = 3, Items = [
+            new() { ResId = "item_expcard_2_1", ResCount = variant == "all-zero" ? 0 : 12 },
+            new() { ResId = variant switch { "unknown-zero" => "unknown", "wrong-stage-zero" => "item_expcard_1", _ => "item_expcard_2_2" }, ResCount = variant == "negative" ? -1 : 0 }] };
+        var frames = await c.Execute(request);
+        Assert.Contains(frames, f => f.Head.MsgId == (int)CmdId.ScNtfErrorCode);
+        Assert.DoesNotContain(frames, f => f.Head.MsgId is (int)CmdId.ScCharSyncLevelExp or (int)CmdId.ScItemBagSyncModify or (int)CmdId.ScSyncWallet);
+        Assert.Equal(20, c.Player.GetCharProfileByObjId(3)!.Level);
+        Assert.Equal(246, c.Player.Inventory.SpecialItems["item_expcard_2_1"]);
+        Assert.Equal(999618, c.Player.Wallet.Gold);
+    }
+
+    private sealed class AutoFillContext : IDisposable
+    {
+        private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        private readonly GameServer _server = new();
+        private readonly string _root = Path.Combine(Path.GetTempPath(), "alicia-autofill-" + Guid.NewGuid().ToString("N"));
+        private readonly IDisposable _isolation;
+        public SceneInterestManager Player { get; } = new() { Uid = "autofill-test" };
+        public AutoFillContext()
+        {
+            _isolation = PlayerSaveManager.UseIsolatedRoot(_root);
+            var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(_server)!;
+            tables.LoadFromAssets();
+            Player.OwnedChars.AddRange(["chr_0004_pelica", "chr_0005_chen"]);
+            Player.EnsureCharProfilesAndTeams(tables);
+            var profile = Player.GetCharProfileByObjId(3)!;
+            profile.Level = 20; profile.Exp = 0; profile.BreakStage = 1;
+            Player.Inventory.SpecialItems["item_expcard_2_1"] = 246;
+            Player.Wallet.Gold = 999618;
+        }
+        public async Task<List<(CsHead Head, byte[] Body)>> Execute(CsCharLevelUp request)
+        {
+            using var input = new MemoryStream(); Serializer.Serialize(input, request);
+            using var output = new MemoryStream();
+            await (Task)typeof(GameServer).GetMethod("HandleCharLevelUpAsync", Flags)!.Invoke(_server,
+                [output, input.ToArray(), new CsHead { UpSeqId = 33 }, Player, CancellationToken.None])!;
+            byte[] bytes = output.ToArray(); var frames = new List<(CsHead, byte[])>();
+            for (int offset = 0; offset < bytes.Length;)
+            {
+                int h = bytes[offset], b = bytes[offset + 1] | bytes[offset + 2] << 8;
+                frames.Add((Read<CsHead>(bytes[(offset + 3)..(offset + 3 + h)]), bytes[(offset + 3 + h)..(offset + 3 + h + b)]));
+                offset += 3 + h + b;
+            }
+            return frames;
+        }
+        public void Dispose() { _server.Dispose(); _isolation.Dispose(); if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+    }
+
     private static T Read<T>(byte[] body) => Serializer.Deserialize<T>(new MemoryStream(body));
 }

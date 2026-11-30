@@ -52,12 +52,15 @@ public sealed partial class GameServer
         bool valid = req.Items.Count > 0 && prof.BreakStage >= 0 && prof.BreakStage < stages.Count;
         foreach (var item in req.Items)
         {
-            if (!valid || item.ResCount <= 0 || !stages[prof.BreakStage].AvailableExpItems.Contains(item.ResId) ||
+            if (!valid || item.ResCount < 0 || !stages[prof.BreakStage].AvailableExpItems.Contains(item.ResId) ||
                 !_tables.CharExpItems.TryGetValue(item.ResId, out long expPerUnit) || expPerUnit <= 0)
             {
                 valid = false;
                 break;
             }
+            // TAlpha Auto Fill includes unselected cards with omitted count (=0).
+            // Validate their identity/stage above, but do not consume or index them.
+            if (item.ResCount == 0) continue;
             long count = requested.GetValueOrDefault(item.ResId);
             if (count > long.MaxValue - item.ResCount || expPerUnit > (long.MaxValue - totalExpGained) / item.ResCount)
             { valid = false; break; }
@@ -67,7 +70,7 @@ public sealed partial class GameServer
 
         // Validate the complete transaction before consuming anything. Valuable
         // experience cards are counted only in their original SpecialItem depot.
-        valid &= requested.All(p => interest.Inventory.SpecialItems.GetValueOrDefault(p.Key) >= p.Value);
+        valid &= requested.Count > 0 && requested.All(p => interest.Inventory.SpecialItems.GetValueOrDefault(p.Key) >= p.Value);
         long existingExp = cumAtCur + prof.Exp;
         valid &= existingExp >= 0 && totalExpGained <= long.MaxValue - existingExp;
         (int plannedLevel, int plannedExp) = valid

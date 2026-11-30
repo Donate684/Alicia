@@ -199,7 +199,8 @@ public sealed partial class TcpProtocolIntegrationTests
             new CsCompleteGuideGroup { GuideGroupId = "guide_group_ppole_place" });
         await SendFrameAsync(_stream, CmdId.CsPing, 500, new CsPing());
         var placed = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
-        var discovery = Deserialize<ScBitsetAdd>(Assert.Single(placed, f => f.Head.MsgId == (int)CmdId.ScBitsetAdd).Body);
+        var discovery = Deserialize<ScBitsetAdd>(Assert.Single(placed, f => f.Head.MsgId == (int)CmdId.ScBitsetAdd &&
+            Deserialize<ScBitsetAdd>(f.Body).Type == (int)BitsetType.FoundItem).Body);
         Assert.Equal((int)BitsetType.FoundItem, discovery.Type);
         Assert.Contains(tables.ItemNumericIds["item_port_power_pole_2"], discovery.Value);
         var guideReply = Assert.Single(placed, f => f.Head.MsgId == (int)CmdId.ScCompleteGuideGroup);

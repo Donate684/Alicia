@@ -11,6 +11,98 @@ public sealed class SectorRelayTowerTests
     private const string Gate = "map01_lv001_power_gate_2";
 
     [Fact]
+    public void QuarryCorrection_MovesRecordedExistingNodeToUserPosition_WithoutReplacingIdsOrOtherNodes()
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets(); var inventory = new InventoryManager();
+        FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv003");
+        var gate = inventory.FactoryNodes.Single(n => n.InstKey == "map01_lv003_power_gate_2");
+        uint id = gate.NodeId; ulong actor = gate.InteractiveObjectId;
+        gate.WorldPosition = new() { X = 497.17f, Y = 138.87f, Z = 332.35f }; gate.GridX = 497; gate.GridY = 332;
+        var others = System.Text.Json.JsonSerializer.Serialize(inventory.FactoryNodes.Where(n => n != gate));
+        Assert.True(FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv003").Changed);
+        Assert.Equal(id, gate.NodeId); Assert.Equal(actor, gate.InteractiveObjectId);
+        Assert.Equal(501.84677f, gate.WorldPosition.X, 4); Assert.Equal(138.65918f, gate.WorldPosition.Y, 4); Assert.Equal(326.0889f, gate.WorldPosition.Z, 4);
+        Assert.Equal((502, 326), (gate.GridX, gate.GridY));
+        Assert.Equal(others, System.Text.Json.JsonSerializer.Serialize(inventory.FactoryNodes.Where(n => n != gate)));
+        inventory.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv003").Changed);
+        var wire = FactoryNodeBuilder.Build(inventory.FactoryNodes.Single(n => n.NodeId == id), tables, false);
+        Assert.Equal(502, wire.Transform!.Position!.X); Assert.Equal(326, wire.Transform.Position.Y);
+        Assert.Equal(501.84677f, wire.Transform.WorldPosition!.X, 4);
+        // Unflagged earlier source preset retains saved placement, even if it differs.
+        var old = inventory.FactoryNodes.Single(n => n.InstKey == Gate); old.WorldPosition!.X += 1;
+        float x = old.WorldPosition.X;
+        Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv003").Changed);
+        Assert.Equal(x, old.WorldPosition.X);
+    }
+
+    [Fact]
+    public void ResearchEntryCorrection_ReconcilesFloatingSavedTowerAtHeroHeight()
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets(); var inventory = new InventoryManager();
+        FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv005");
+        var gate = inventory.FactoryNodes.Single(n => n.InstKey == "map01_lv005_power_gate_1");
+        uint id = gate.NodeId; ulong actor = gate.InteractiveObjectId;
+        gate.GridX = 388; gate.GridY = 290; gate.WorldPosition = new() { X = 388.3352f, Y = 98.74f, Z = 290.2348f };
+        Assert.True(FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv005").Changed);
+        Assert.Equal(id, gate.NodeId); Assert.Equal(actor, gate.InteractiveObjectId);
+        Assert.Equal(395.87064f, gate.WorldPosition.X, 4); Assert.Equal(95.66866f, gate.WorldPosition.Y, 4); Assert.Equal(295.18268f, gate.WorldPosition.Z, 4);
+        Assert.Equal((396, 295), (gate.GridX, gate.GridY));
+        inventory.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv005").Changed);
+    }
+
+    [Theory]
+    [InlineData("map01_lv001", 2)]
+    [InlineData("map01_lv002", 1)]
+    [InlineData("map01_lv003", 2)]
+    [InlineData("map01_lv005", 2)]
+    [InlineData("map01_lv006", 1)]
+    public void AllMapEndpoints_StreamThroughNormalBootstrapAndSurviveReload(string sceneId, int expected)
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var inventory = new InventoryManager();
+        FactoryBootstrap.Ensure(inventory, tables, levels, sceneId);
+        var gates = inventory.FactoryNodes.Where(n => n.SceneName == sceneId && n.TemplateId == "power_gate_1").ToList();
+        Assert.Equal(expected, gates.Count);
+        var before = gates.ToDictionary(n => n.InstKey, n => (n.NodeId, n.InteractiveObjectId));
+        inventory.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels, sceneId).Changed);
+        Assert.Equal(inventory.FactoryNodes.Count, inventory.FactoryNodes.Select(n => n.NodeId).Distinct().Count());
+        Assert.Equal(inventory.FactoryNodes.Count(n => n.InteractiveObjectId != 0), inventory.FactoryNodes.Where(n => n.InteractiveObjectId != 0).Select(n => n.InteractiveObjectId).Distinct().Count());
+        foreach (var gate in inventory.FactoryNodes.Where(n => n.SceneName == sceneId && n.TemplateId == "power_gate_1"))
+        {
+            Assert.Equal(before[gate.InstKey], (gate.NodeId, gate.InteractiveObjectId));
+            var wire = FactoryNodeBuilder.Build(gate, tables, false);
+            Assert.Equal(20, wire.NodeType); Assert.Equal(gate.InstKey, wire.DynamicProperty!.Values[2].StringValue);
+            Assert.Equal(gate.InteractiveObjectId, wire.InteractiveObject!.ObjectId);
+            Assert.Equal(0, FactoryPowerGraph.GetGeneration(gate, tables));
+            var interest = new SceneInterestManager(); interest.Inventory.LoadFromSave(inventory.ExportSave(), tables);
+            interest.TransitionToScene(sceneId, tables.GetSceneId(sceneId), new(gate.WorldPosition!.X, gate.WorldPosition.Y, gate.WorldPosition.Z), new());
+            var visible = interest.InitializeScene(levels.GetScene(sceneId), sceneId, tables.GetSceneId(sceneId), interest.Position, new(), false);
+            Assert.Contains(visible.Interactives, actor => actor.CommonInfo!.Id == gate.InteractiveObjectId && actor.CommonInfo.TemplateId == "int_fac_power_gate_1");
+        }
+        Assert.Empty(inventory.FactoryItems); Assert.Empty(inventory.UnlockedTechnologies);
+    }
+
+    [Fact]
+    public void AllMapRelays_AddMissingPeersWithoutMovingAlreadySavedTowerOrGrantingPower()
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets(); var inventory = new InventoryManager();
+        FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv001");
+        var old = inventory.FactoryNodes.Single(n => n.InstKey == Gate);
+        uint id = old.NodeId; float oldX = old.WorldPosition!.X;
+        foreach (string map in new[] { "map01_lv002", "map01_lv003", "map01_lv005", "map01_lv006" })
+            FactoryBootstrap.Ensure(inventory, tables, levels, map);
+        var gates = inventory.FactoryNodes.Where(n => n.TemplateId == "power_gate_1").ToList();
+        Assert.Equal(8, gates.Count); Assert.Equal(8, gates.Select(n => n.InstKey).Distinct().Count());
+        Assert.Equal(id, old.NodeId); Assert.Equal(oldX, old.WorldPosition.X);
+        Assert.Contains(gates, n => n.InstKey == "map01_lv003_power_gate_2" && n.WorldPosition!.X is > 501 and < 503 && n.WorldPosition.Y is > 138 and < 140);
+        Assert.All(tables.FactorySceneNodes.Where(n => n.TemplateId == "power_gate_1"), p => Assert.Contains("RECONSTRUCTION", p.Provenance));
+        Assert.Empty(inventory.FactoryConnections); Assert.Empty(inventory.FactoryItems);
+    }
+
+    [Fact]
     public void SectorRelay_UsesRealTypeInstKeyAndInteractive_WithoutInventingPowerOrComponents()
     {
         var (tables, levels) = WorldProgressionTests.LoadAssets();

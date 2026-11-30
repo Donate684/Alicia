@@ -1,0 +1,65 @@
+{
+  "scriptId": 100009,
+  "allowTick": false,
+  "isEmbedded": true,
+  "refActionMapPath": null,
+  "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnQuestStateChanged, Gameplay.Beyond\",\"_questId\":{\"paramTarget\":0,\"path\":\"$0@_questId\"},\"_oldState\":{\"paramTarget\":0,\"path\":\"$0@_oldState\"},\"_newState\":{\"paramTarget\":0,\"path\":\"$0@_newState\"},\"_filtedQuestId\":null,\"_filtedNewState\":{\"paramSource\":0,\"constValue\":10},\"_nextID\":-1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":-1,\"_ID\":15},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":-1,\"_ID\":30},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnGuideGroupComplete, Gameplay.Beyond\",\"_guideId\":{\"paramTarget\":3,\"path\":\"guide_group_start_bomb1\"},\"_nextID\":32,\"_ID\":31},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnLeaderEnterTrigger, Gameplay.Beyond\",\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":100157}},\"_nextID\":17,\"_filterMode\":true,\"_ID\":35}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.BlendOutFromCamera, Gameplay.Beyond\",\"_blendTime\":{\"paramSource\":0,\"constValue\":1.5},\"_nextID\":33,\"_ID\":32},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":34,\"_ID\":33},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":34},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":16},\"_onTrueID\":0,\"_onFalseID\":18,\"_nextID\":-1,\"_ID\":17},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":19,\"_ID\":18},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":20,\"_ID\":19},{\"$type\":\"Beyond.Gameplay.Actions.BlendIntoCameraNoReturn, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":100048}},\"_blendTime\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":21,\"_ID\":20},{\"$type\":\"Beyond.Gameplay.Actions.PlayRadio, Gameplay.Beyond\",\"_radioId\":{\"paramSource\":0,\"constValue\":\"radio_e2m2q5s1_001\"},\"_nextID\":22,\"_ID\":21},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":23,\"_ID\":22},{\"$type\":\"Beyond.Gameplay.Actions.BlendIntoCameraNoReturn, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":100056}},\"_blendTime\":{\"paramSource\":0,\"constValue\":1.0},\"_nextID\":24,\"_ID\":23},{\"$type\":\"Beyond.Gameplay.Actions.PlayRadio, Gameplay.Beyond\",\"_radioId\":{\"paramSource\":0,\"constValue\":\"radio_e2m2q5s1_002\"},\"_nextID\":25,\"_ID\":24},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":5.0},\"_nextID\":26,\"_ID\":25},{\"$type\":\"Beyond.Gameplay.Actions.TriggerServerEvent, Gameplay.Beyond\",\"_eventName\":{\"paramSource\":0,\"constValue\":\"BombTutor\"},\"_waitForCallback\":null,\"_nextID\":27,\"_ID\":26},{\"$type\":\"Beyond.Gameplay.Actions.SetBool, Gameplay.Beyond\",\"_key\":{\"paramSource\":4,\"constValue\":false,\"path\":\"self_bb.isDone\"},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":27}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.BoolGetter, Gameplay.Beyond\",\"_value\":{\"paramSource\":4,\"constValue\":false,\"path\":\"self_bb.isDone\"},\"_ID\":16}]}}",
+  "resetModeWhenActive": 0,
+  "resetModeWhenEnd": 0,
+  "activeShapeList": [
+    {
+      "type": 2,
+      "offset": {
+        "x": 621.926453,
+        "y": 94.97844,
+        "z": 330.448273
+      },
+      "eulerAngles": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "radius": 100.0
+    }
+  ],
+  "startShapeList": [
+    {
+      "type": 2,
+      "offset": {
+        "x": 621.926453,
+        "y": 94.97844,
+        "z": 330.448273
+      },
+      "eulerAngles": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "radius": 25.0
+    }
+  ],
+  "properties": [
+    {
+      "key": "isDone",
+      "value": {
+        "type": 1,
+        "valueArray": [
+          {
+            "valueBit64": 0,
+            "valueString": ""
+          }
+        ]
+      }
+    }
+  ]
+}

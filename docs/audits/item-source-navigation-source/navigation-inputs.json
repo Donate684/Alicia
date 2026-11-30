@@ -1,0 +1,34 @@
+{
+  "source": {
+    "bindSystem": 10000000,
+    "desc": {
+      "id": "1D09A5B8972A98B3",
+      "text": ""
+    },
+    "iconId": "icon_tips_explore",
+    "id": "item_obtain_gather_001",
+    "mapId": ""
+  },
+  "affectedItems": [
+    "item_plant_mushroom_1",
+    "item_plant_mushroom_2",
+    "item_plant_mushroom_4",
+    "item_plant_mushroom_seed_1",
+    "item_plant_mushroom_seed_2",
+    "item_plant_mushroom_seed_4"
+  ],
+  "regionalLandmark": {
+    "activeMethod": 2,
+    "defaultState": 1,
+    "levelId": "map01_lv001",
+    "logicId": 61,
+    "markInfoId": "mark_sp_campfire",
+    "markInsId": "camp_lv001_61",
+    "pos": {
+      "x": 182.0,
+      "y": 102.0,
+      "z": 259.0
+    },
+    "visibleMethod": 0
+  }
+}

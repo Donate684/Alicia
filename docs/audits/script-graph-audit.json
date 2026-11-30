@@ -4,29 +4,29 @@
   "SourceFiles": 91,
   "RuntimeSourceSha256": {
     "GameServer.Debug.cs": "E99988010FADD5B93736BD43D668D827BABFD84EC06F7787E4D3AAF11E191142",
-    "GameServer.DialogAndGuide.cs": "36CE949F1F43DA6F312FA2209BFAB1E641633AFA79A59C0F002AC7C0DABB48C3",
+    "GameServer.DialogAndGuide.cs": "CD1F315CF83D300C283CD21BFCE638F6C8E03FE8839947C906188951A98CE741",
     "GameServer.Missions.cs": "A7217DAB3EFDEAAB75776B5B3818B5882FDD136953093CEE29F723BC190BD161",
-    "GameServer.Scene.cs": "7AB43DA76CE77877F9F815BF418E1F0AD7AD8E5FDFFABE5C6952CC39E2F7A0B3",
-    "GameServer.Story.cs": "19786773ED4046BD40098CE65B28784E7BA57CF08AEF4633EEC1DF89AC3C4CF6",
-    "LevelScriptGraphExecutor.Actions.cs": "A6992B1038BE4C8F876CB7301549D0C56842A548F8621D2D9C97C1505905E3DA",
-    "LevelScriptGraphExecutor.Getters.cs": "243C43EE845973EF5BC31F337D0744AA8669D065C131B79B0EE2B616D7FE03D1",
-    "LevelScriptGraphExecutor.Headers.cs": "80F9F07076F108F8708EB39F0CFC46D869BAF4EB6A04A9429B119814E346AF00",
+    "GameServer.Scene.cs": "8F37E1365D19F691F1260014A39636D61EEA12E1EA4253B17DE795EA06B9DCCE",
+    "GameServer.Story.cs": "A8B08EE9D608E23CF7947572D7B148479D8DFD204B8FC6E6B87C9BBF457566F3",
+    "LevelScriptGraphExecutor.Actions.cs": "9554CA593824F2A0C22AAA61F490784900300B06F4C4FFEB33C56A4857AD9626",
+    "LevelScriptGraphExecutor.Getters.cs": "DB04CB25D81328565C710777A002BF30E8F683E37B12B2A3FF93CAFF27C460A6",
+    "LevelScriptGraphExecutor.Headers.cs": "1B6C8271E6935F2B6C718FD7FFECEEDEDB4D9F1CE83D93D81108E82E54EA8547",
     "LevelScriptGraphExecutor.Transforms.cs": "466AC4A5D0E84D2663055A912AC4E47A17DA851FE4EE756762ADD04AD9AF3821",
     "LevelScriptGraphExecutor.Visibility.cs": "525BC1382CE006433B17787D6C6974A7AB4AA8CC2E723A7293A3B234E9068AED",
-    "LevelScriptGraphExecutor.cs": "FA11C518A0394289EB4E4F4A2F77260BB18964D7EC0612149EB7CA0BECA98715",
+    "LevelScriptGraphExecutor.cs": "B7E3E462987DCDEDAC412703C3FACFAD823B86A4F00950D418D3447B2CC4DAB8",
     "LevelScriptManager.Checkpoint.cs": "F1B58ED14F11D28DC270DB498E2BF3EBE12F3D4034A6E12AE46823BD49B94CB8",
     "LevelScriptManager.Diagnostics.cs": "298E8A079ED4DF258676455384FA202778226C8C309AF82DE34384A21E1F1E71",
     "LevelScriptManager.DialogOwnership.cs": "FF71EA5F57B3D7C3DACDCFFAD587AE0202EBE1C418A8A674BA1BDD91BFF00EEE",
     "LevelScriptManager.NpcPlacement.cs": "25DD6E195A7C3D99008E0B4249135AE606EE5E0DE04BD85C221EC3BC74A5284C",
-    "LevelScriptManager.Runtime.cs": "BAA4B84CF735167BA9158FF0F7E3B96CD688441FFF1727B60981F94832980502",
-    "LevelScriptManager.Spatial.cs": "6F87941066372DCFEC8EF83D92EFF3C8CB954E6C4BEBFCA951003702574CF260",
+    "LevelScriptManager.Runtime.cs": "31CC4286112F6049074E20933CB820751AB6A6E2C7F6328E84EA417F3AB51A68",
+    "LevelScriptManager.Spatial.cs": "99FA1BE3F2EA9C1D71C2F7ECA55A7EE34E344D5B9F69F876D778D0EBD9587F4F",
     "LevelScriptManager.StateEvents.cs": "6C5AEC52AE8752E5F4480C61CD625C8A78EECFA96A16CEB257067891CF121559",
     "LevelScriptManager.Triggers.cs": "3C001EAE5DF400EEEF02E0E6B061B4B31E1C6397FD4C2F6881B07F0AA0629F9F",
     "LevelScriptManager.cs": "1EA635B59ED10C93E495716FDC78AE5042A660CFFE820092A81771AD10B6C2AB",
     "MissionManager.cs": "3C15903B3B774910EAB56333D9687207C1E956C10E0AC72E33EBC9AEF9A7BC7D",
-    "SceneInterestManager.cs": "5689333A5CA593E74F9E502472F3FFC53582E9E064EEB78A77742790041DA2EE",
-    "ScriptGraphCapabilities.cs": "2EF6D0D2A4827CBBED1A735C30C7CBBC0287B2720A61A16E3A45767FA790B302",
-    "ScriptStateContext.cs": "BBF3BA43BE11F60B6409DBF5D7FB2B79791DDBB19002EDCFA4C4032E60DAC29E"
+    "SceneInterestManager.cs": "E6F738100296C548EB5C1FAE1F6D8002DF01641374BD18E6704C739A18551158",
+    "ScriptGraphCapabilities.cs": "57C6BF6F8D176E8179196149903A6AFD2C9645ABBB98CB73A6EB6118A47C52DB",
+    "ScriptStateContext.cs": "13BB86EE1ED96B1FD62EA88200F840EDB230914A31EDF3BE77722B6E58405118"
   },
   "Graphs": [
     {
@@ -38889,7 +38889,7 @@
           "Kind": "getter",
           "Id": 5,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[0]"
         },
         {
@@ -38931,7 +38931,7 @@
           "Kind": "getter",
           "Id": 21,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[6]"
         },
         {
@@ -44405,7 +44405,7 @@
           "Kind": "getter",
           "Id": 58,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[16]"
         },
         {
@@ -46791,7 +46791,7 @@
           "Kind": "action",
           "Id": 2,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[1]"
         },
         {
@@ -46840,7 +46840,7 @@
           "Kind": "action",
           "Id": 12,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[8]"
         },
         {
@@ -46910,7 +46910,7 @@
           "Kind": "getter",
           "Id": 23,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[2]"
         }
       ],
@@ -47513,7 +47513,7 @@
           "Kind": "getter",
           "Id": 25,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[5]"
         },
         {
@@ -47541,7 +47541,7 @@
           "Kind": "getter",
           "Id": 40,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[9]"
         }
       ],
@@ -47633,14 +47633,14 @@
           "Kind": "action",
           "Id": 2,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[1]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[2]"
         },
         {
@@ -47661,14 +47661,14 @@
           "Kind": "action",
           "Id": 4,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 8,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[6]"
         },
         {
@@ -47696,14 +47696,14 @@
           "Kind": "action",
           "Id": 12,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[10]"
         },
         {
           "Kind": "action",
           "Id": 16,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[11]"
         },
         {
@@ -47724,14 +47724,14 @@
           "Kind": "action",
           "Id": 14,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[14]"
         },
         {
           "Kind": "action",
           "Id": 18,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[15]"
         },
         {
@@ -47829,7 +47829,7 @@
           "Kind": "getter",
           "Id": 35,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[0]"
         }
       ],
@@ -47906,14 +47906,14 @@
           "Kind": "action",
           "Id": 2,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[1]"
         },
         {
           "Kind": "action",
           "Id": 6,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[2]"
         },
         {
@@ -47934,14 +47934,14 @@
           "Kind": "action",
           "Id": 4,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[5]"
         },
         {
           "Kind": "action",
           "Id": 8,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[6]"
         },
         {
@@ -47969,14 +47969,14 @@
           "Kind": "action",
           "Id": 12,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[10]"
         },
         {
           "Kind": "action",
           "Id": 16,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[11]"
         },
         {
@@ -47997,14 +47997,14 @@
           "Kind": "action",
           "Id": 14,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[14]"
         },
         {
           "Kind": "action",
           "Id": 18,
           "Type": "SetTargetPropertyInt",
-          "Support": "unsupported-legacy-pass-through",
+          "Support": "implemented-literal-local-target-single-key-integer-only",
           "Path": "dataMap.actionList[15]"
         },
         {
@@ -48102,7 +48102,7 @@
           "Kind": "getter",
           "Id": 35,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[0]"
         }
       ],
@@ -49655,7 +49655,7 @@
           "Kind": "getter",
           "Id": 4,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[0]"
         },
         {
@@ -49676,7 +49676,7 @@
           "Kind": "getter",
           "Id": 15,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[3]"
         },
         {
@@ -61745,7 +61745,7 @@
           "Kind": "getter",
           "Id": 195,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[40]"
         }
       ],
@@ -62840,7 +62840,7 @@
           "Kind": "getter",
           "Id": 80,
           "Type": "GetCurSquadAllDead",
-          "Support": "unsupported-blocks-evaluation",
+          "Support": "implemented-partial-parameters",
           "Path": "dataMap.getterList[8]"
         },
         {

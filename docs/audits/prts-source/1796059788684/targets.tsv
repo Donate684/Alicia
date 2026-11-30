@@ -1,0 +1,6 @@
+# PRTS unlock and cache semantics, read-only code.
+Beyond.Gameplay|PRTSSystem|UnlockPRTS
+Beyond.Gameplay|PRTSSystem|UnlockPRTSFirstLv
+Beyond.Gameplay|PRTSSystem|SetPRTSRead
+Beyond.Gameplay|PRTSSystem|SetPRTSTernimalRead
+Beyond.Gameplay|PRTSSystem|OnInit

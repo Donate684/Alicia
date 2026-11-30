@@ -15,8 +15,8 @@ public static class ScriptGraphCapabilities
         "Branch", "Split", "Split2Action", "Split3Action", "CheckBoolIfTrue", "CheckBoolIfFalse",
         "IfElseAction", "SwitchInt", "ShowEntity", "ShowEntityList", "HideEntity", "HideEntityList", "DestroyEntity",
         "SetBool", "BlackboardSetBool", "SetInt", "BlackboardSetInt", "SetIntIncrease",
-        "BlackboardSetIntIncrease", "BlackboardSetIntInc", "SetTargetPropertyBool",
-        "RaiseScriptEvent", "TriggerServerEvent", "SetNpcTransform", "ResetEntity", "ResetEntityList"
+        "BlackboardSetIntIncrease", "BlackboardSetIntInc", "SetTargetPropertyBool", "SetTargetPropertyInt",
+        "RaiseScriptEvent", "TriggerServerEvent", "SetNpcTransform", "ResetEntity", "ResetEntityList", "UnlockPrts"
     };
     public static readonly IReadOnlySet<string> Boundaries = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -28,7 +28,7 @@ public static class ScriptGraphCapabilities
         "GetTargetPropertyBool", "GetConditionResult", "StringEqual", "IntCompare", "IntEqual", "EntityCompare",
         "IntGetter", "IntGetterPlus", "IntGetterMinus", "EntityListGetLength", "StringGetter",
         "GetQuestState", "GetMissionState", "CompareQuestState", "CompareMissionState",
-        "CheckMissionOrQuestIsProcessing", "CheckMissionOrQuestIsComplete"
+        "CheckMissionOrQuestIsProcessing", "CheckMissionOrQuestIsComplete", "GetCurSquadAllDead"
     };
 
     public static string Describe(string kind, string type) => kind switch
@@ -36,6 +36,8 @@ public static class ScriptGraphCapabilities
         "header" when type is "OnEntityDie" or "OnSpecificEntityDie" => "handler-only-missing-server-producer",
         "header" when Headers.Contains(type) => "server-dispatch",
         "action" when type == "SetNpcTransform" => "implemented-constant-parameters",
+        "action" when type == "UnlockPrts" => "implemented-literal-id-known-catalog-only",
+        "action" when type == "SetTargetPropertyInt" => "implemented-literal-local-target-single-key-integer-only",
         "action" when type is "ShowEntityList" or "HideEntityList" => "implemented-local-constant-or-blackboard-list-no-callback",
         "action" when Actions.Contains(type) => "implemented",
         "action" when Boundaries.Contains(type) => "client-boundary",

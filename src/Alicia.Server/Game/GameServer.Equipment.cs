@@ -109,8 +109,16 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsEquipPuton>(ms);
-        var rsp = interest.Inventory.EquipGear(req.CharId, req.SlotId, req.EquipId, _tables)
-            ?? new ScEquipPuton { CharId = req.CharId, SlotId = req.SlotId, EquipId = 0 };
+        var profile = interest.GetCharProfileByObjId(req.CharId);
+        bool valid = profile != null && interest.Inventory.Equips.TryGetValue(req.EquipId, out var equip) &&
+            _tables.Equips.TryGetValue(equip.TemplateId, out var definition) &&
+            _tables.EquipTiers.TryGetValue(definition.TierId, out var tier) && profile.Level >= tier.MinWearLv;
+        var rsp = valid ? interest.Inventory.EquipGear(req.CharId, req.SlotId, req.EquipId, _tables) : null;
+        if (rsp == null)
+        {
+            await SendErrorCodeAsync(stream, ErrCode.ErrCommonParamInvalid, "invalid gear, character, slot or required level", ct);
+            rsp = new ScEquipPuton { CharId = req.CharId, SlotId = req.SlotId, EquipId = 0 };
+        }
 
         if (rsp.EquipId != 0)
             PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());

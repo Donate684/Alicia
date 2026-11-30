@@ -1,0 +1,209 @@
+{
+  "report": "episode-20261130-150219-385-6c133b483ae040dda4a5227f1e5e5fb4.zip",
+  "reportSha256": "0055BA61C4C202EAA3BC6F2ED0A0DBA5CC9F30BE84038E5E18ACF51014B961A8",
+  "truncated": true,
+  "eventRange": [
+    257,
+    495
+  ],
+  "property94Count": 164,
+  "script104Count": 0,
+  "representativeEvents": [
+    {
+      "Sequence": 292,
+      "UtcTime": "2026-11-30T15:02:06.3428324+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q0wE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDEBBoQCgVpc19vbhIHCAEQARoBAQ==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ0wEKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAEgAQ==",
+        "BSgACBwQnigKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQnygKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAA=",
+        "BSgACBwQoCgKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQoSgKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAA=",
+        "BSAACDEQoigKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAQ=="
+      ]
+    },
+    {
+      "Sequence": 294,
+      "UtcTime": "2026-11-30T15:02:06.4620379+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q1QE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDMBBoQCgVpc19vbhIHCAEQARoBAQ==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ1QEKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAEgAQ==",
+        "BSgACBwQoygKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQpCgKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAE=",
+        "BSgACBwQpSgKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQpigKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAE=",
+        "BSAACDEQpygKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAQ=="
+      ]
+    },
+    {
+      "Sequence": 295,
+      "UtcTime": "2026-11-30T15:02:06.5275518+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q1gE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDMBBoQCgVpc19vbhIHCAEQARoBAA==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ1gEKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAAgAQ==",
+        "BSgACBwQqCgKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQqSgKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAE=",
+        "BSgACBwQqigKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQqygKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAE=",
+        "BSAACDEQrCgKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAA=="
+      ]
+    },
+    {
+      "Sequence": 297,
+      "UtcTime": "2026-11-30T15:02:06.7547086+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q2AE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDEBBoQCgVpc19vbhIHCAEQARoBAQ==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ2AEKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAEgAQ==",
+        "BSgACBwQrSgKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQrigKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAA=",
+        "BSgACBwQrygKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQsCgKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAA=",
+        "BSAACDEQsSgKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAQ=="
+      ]
+    },
+    {
+      "Sequence": 298,
+      "UtcTime": "2026-11-30T15:02:06.8128779+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q2QE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDMBBoQCgVpc19vbhIHCAEQARoBAQ==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ2QEKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAEgAQ==",
+        "BSgACBwQsigKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQsygKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAE=",
+        "BSgACBwQtCgKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQtSgKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAE=",
+        "BSAACDEQtigKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAQ=="
+      ]
+    },
+    {
+      "Sequence": 300,
+      "UtcTime": "2026-11-30T15:02:06.9109057+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q2wE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDEBBoQCgVpc19vbhIHCAEQARoBAA==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ2wEKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAAgAQ==",
+        "BSgACBwQtygKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQuCgKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAE=",
+        "BSgACBwQuSgKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQuigKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAE=",
+        "BSAACDEQuygKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAA=="
+      ]
+    },
+    {
+      "Sequence": 301,
+      "UtcTime": "2026-11-30T15:02:06.9644917+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q3AE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDMBBoQCgVpc19vbhIHCAEQARoBAA==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ3AEKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAAgAQ==",
+        "BSgACBwQvCgKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQvSgKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAA=",
+        "BSgACBwQvigKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQvygKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAA=",
+        "BSAACDEQwCgKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAA=="
+      ]
+    },
+    {
+      "Sequence": 303,
+      "UtcTime": "2026-11-30T15:02:07.0649454+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q3QE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDEBBoQCgVpc19vbhIHCAEQARoBAQ==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ3QEKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAEgAQ==",
+        "BSgACBwQwSgKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQwigKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAA=",
+        "BSgACBwQwygKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQxCgKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAA=",
+        "BSAACDEQxSgKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAQ=="
+      ]
+    },
+    {
+      "Sequence": 304,
+      "UtcTime": "2026-11-30T15:02:07.1201962+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q3gE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDMBBoQCgVpc19vbhIHCAEQARoBAQ==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ3gEKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAEgAQ==",
+        "BSgACBwQxigKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQxygKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAE=",
+        "BSgACBwQyCgKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQySgKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAE=",
+        "BSAACDEQyigKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAQ=="
+      ]
+    },
+    {
+      "Sequence": 306,
+      "UtcTime": "2026-11-30T15:02:07.2189696+00:00",
+      "CommandId": 94,
+      "HeaderBase64": "CF4Q4AE=",
+      "BodyBase64": "CgttYXAwMV9sdjAwMxDEBBoQCgVpc19vbhIHCAEQARoBAA==",
+      "OutgoingFramesBase64": [
+        "BSMACBwQ4AEKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAAgAQ==",
+        "BSgACBwQyygKC21hcDAxX2x2MDAzEI8MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAA",
+        "BSEACBwQzCgKC21hcDAxX2x2MDAzEMQEGg8KBWlzX29uEgYIARABGAE=",
+        "BSgACBwQzSgKC21hcDAxX2x2MDAzEI0MGhYKDHRhcmdldF9mbG9vchIGCAMQAyAB",
+        "BSEACBwQzigKC21hcDAxX2x2MDAzEMwEGg8KBWlzX29uEgYIARABGAE=",
+        "BSAACDEQzygKC21hcDAxX2x2MDAzEAsaDwoFc3RhZ2USBggDEAMgAA=="
+      ]
+    }
+  ],
+  "sourceSha256": "020918060B29F2FD12CCC3327F3F774657F88BBEE2DA911D3A66EFEE95E90147",
+  "script11": {
+    "scriptId": 11,
+    "allowTick": false,
+    "isEmbedded": true,
+    "refActionMapPath": null,
+    "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[{\"key\":\"switches\",\"value\":{\"type\":14,\"valueArray\":[{\"valueBit64\":588,\"valueString\":\"\"},{\"valueBit64\":580,\"valueString\":\"\"}]}}]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyKey\":{\"paramSource\":0,\"constValue\":\"stage\"},\"_value\":{\"paramTarget\":0,\"path\":\"$10@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$10@_oldValue\"},\"_triggerTarget\":0,\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$20@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$20@_oldValue\"},\"_triggerTarget\":2,\"_targetEntityList\":{\"paramSource\":1,\"constValue\":null,\"path\":\"switches\"},\"_nextID\":21,\"_ID\":20},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$24@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$24@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_nextID\":25,\"_ID\":24},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$28@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$28@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_nextID\":29,\"_ID\":28},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnAnyEntityDie, Gameplay.Beyond\",\"_entity\":{\"paramTarget\":0,\"path\":\"$32@_entity\"},\"_isMonster\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":33,\"_ID\":32}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.SwitchInt, Gameplay.Beyond\",\"_value\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.stage\"},\"_caseValueList\":[0,1],\"_caseIDList\":[2,6],\"_defaultID\":0,\"_nextID\":-1,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1551}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"current_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":3,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1551}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"current_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":7,\"_ID\":6},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":4,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":8,\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1549}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"current_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":5,\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1549}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"current_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":9,\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.SwitchInt, Gameplay.Beyond\",\"_value\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.stage\"},\"_caseValueList\":[0,1],\"_caseIDList\":[12,16],\"_defaultID\":0,\"_nextID\":-1,\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1551}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"target_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":13,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1551}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"target_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":17,\"_ID\":16},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":14,\"_ID\":13},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":18,\"_ID\":17},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1549}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"target_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":15,\"_ID\":14},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1549}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"target_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":19,\"_ID\":18},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":15},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":19},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":1,\"constValue\":false,\"path\":\"$20@_value\"},\"_onTrueID\":22,\"_onFalseID\":23,\"_nextID\":-1,\"_ID\":21},{\"$type\":\"Beyond.Gameplay.Actions.SetInt, Gameplay.Beyond\",\"_key\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.stage\"},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":-1,\"_ID\":22},{\"$type\":\"Beyond.Gameplay.Actions.SetInt, Gameplay.Beyond\",\"_key\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.stage\"},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":-1,\"_ID\":23},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":26,\"_ID\":25},{\"$type\":\"Beyond.Gameplay.Actions.BlendToCamera, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":4}},\"_blendTime\":{\"paramSource\":0,\"constValue\":0.01},\"_durationTime\":{\"paramSource\":0,\"constValue\":5.0},\"_nextID\":27,\"_ID\":26},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":27},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":30,\"_ID\":29},{\"$type\":\"Beyond.Gameplay.Actions.BlendToCamera, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":3}},\"_blendTime\":{\"paramSource\":0,\"constValue\":0.01},\"_durationTime\":{\"paramSource\":0,\"constValue\":5.0},\"_nextID\":31,\"_ID\":30},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":31},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":35},\"_nextID\":34,\"_ID\":33},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":34}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.GetCurSquadAllDead, Gameplay.Beyond\",\"_ID\":35}]}}",
+    "resetModeWhenActive": 0,
+    "resetModeWhenEnd": 0,
+    "activeShapeList": [],
+    "startShapeList": [
+      {
+        "type": 2,
+        "offset": {
+          "x": 367.1502,
+          "y": 118.563553,
+          "z": 273.7
+        },
+        "eulerAngles": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "size": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "radius": 40.0
+      }
+    ],
+    "properties": [
+      {
+        "key": "stage",
+        "value": {
+          "type": 3,
+          "valueArray": [
+            {
+              "valueBit64": 0,
+              "valueString": ""
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -40,7 +40,7 @@ public sealed partial class LevelScriptManager
     {
         var activated = ActivateEligibleProximateScripts(sceneName, playerPos, sceneData, isQuestProcessing);
         var effects = new ScriptExecutionOutput();
-        if (sceneData == null || activated.Count == 0)
+        if (sceneData == null)
             return (activated, effects);
 
         foreach (int id in activated)
@@ -48,9 +48,20 @@ public sealed partial class LevelScriptManager
             if (sceneData.ScriptsById.TryGetValue(id, out var script))
             {
                 var rt = GetOrCreateRuntime(sceneName, id);
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, playerPosition: playerPos));
                 MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
             }
+        }
+        // An already prepared Active script may only now enter its smaller StartShape.
+        foreach (var script in sceneData.LevelScripts)
+        {
+            if (activated.Contains(script.ScriptId) || GetState(sceneName, script.ScriptId) != LevelScriptState.Active ||
+                !script.StartShapeList.Any(s => ShapeContains(s, playerPos)) ||
+                !CanActivateScript(sceneName, script.ScriptId, sceneData, isQuestProcessing)) continue;
+            var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
+            if (rt.InitialStartExecuted) continue;
+            rt.InitialStartExecuted = true;
+            MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, playerPosition: playerPos));
         }
         return (activated, effects);
     }
@@ -66,7 +77,8 @@ public sealed partial class LevelScriptManager
         string? propertyKey = null,
         DynamicParameter? newPropertyValue = null,
         Func<ulong, string, bool?>? getEntityBool = null,
-        Func<string, bool>? isGuideCompleted = null)
+        Func<string, bool>? isGuideCompleted = null,
+        bool isCharacterDeath = false)
     {
         var effects = new ScriptExecutionOutput();
         if (sceneData == null || !_byScene.TryGetValue(sceneName, out var dict))
@@ -78,7 +90,7 @@ public sealed partial class LevelScriptManager
                 continue;
 
             var outPart = LevelScriptGraphExecutor.ExecuteTrigger(
-                script, rt, headerKind, eventName, guideGroupId, entityId, isMonster, propertyKey, newPropertyValue, getEntityBool, isGuideCompleted, stateContext: StateContext);
+                script, rt, headerKind, eventName, guideGroupId, entityId, isMonster, propertyKey, newPropertyValue, getEntityBool, isGuideCompleted, stateContext: StateContext, isCharacterDeath: isCharacterDeath);
             MergeOutput(effects, outPart);
         }
 
@@ -195,6 +207,7 @@ public sealed partial class LevelScriptManager
         foreach (ulong id in src.ShowEntityIds) dst.ShowEntity(id, src.VisibilityOrigins.GetValueOrDefault(id));
         foreach (ulong id in src.HideEntityIds) dst.HideEntity(id, src.VisibilityOrigins.GetValueOrDefault(id));
         dst.TriggeredServerEvents.AddRange(src.TriggeredServerEvents);
+        dst.UnlockedPrtsIds.UnionWith(src.UnlockedPrtsIds);
         foreach (var entry in src.Trace)
         {
             if (dst.Trace.Count < 256) dst.Trace.Add(entry);

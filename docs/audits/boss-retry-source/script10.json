@@ -1,0 +1,776 @@
+{
+  "paramBlackboard": {
+    "value": [
+      {
+        "key": "started",
+        "value": {
+          "type": 1,
+          "valueArray": [
+            {
+              "valueBit64": 0,
+              "valueString": ""
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "dataMap": {
+    "headerList": [
+      {
+        "$type": "Beyond.Gameplay.Actions.ScriptEvent.OnScriptStart, Gameplay.Beyond",
+        "_triggerTarget": 0,
+        "_nextID": 1,
+        "_ID": 0
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.LevelEvent.OnAnyEntityDie, Gameplay.Beyond",
+        "_entity": {
+          "paramTarget": 0,
+          "path": "$19@_entity"
+        },
+        "_isMonster": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_nextID": 22,
+        "_ID": 19
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.LevelEvent.OnAnyEntityDie, Gameplay.Beyond",
+        "_entity": {
+          "paramTarget": 0,
+          "path": "$26@_entity"
+        },
+        "_isMonster": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_nextID": 29,
+        "_ID": 26
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.LevelEvent.OnSquadInFightChanged, Gameplay.Beyond",
+        "_inFight": {
+          "paramTarget": 0,
+          "path": "$31@_inFight"
+        },
+        "_validate": {
+          "paramSource": 1,
+          "constValue": false,
+          "path": "started"
+        },
+        "_nextID": 32,
+        "_ID": 31
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.LevelEvent.OnBattleSignal, Gameplay.Beyond",
+        "_signalId": {
+          "paramSource": 0,
+          "constValue": "PlayBgm"
+        },
+        "_floatValue": {
+          "paramTarget": 0,
+          "path": "$35@_floatValue"
+        },
+        "_validate": {
+          "paramSource": 1,
+          "constValue": false,
+          "path": "started"
+        },
+        "_nextID": 36,
+        "_ID": 35
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.LevelEvent.OnAnyEntityDie, Gameplay.Beyond",
+        "_entity": {
+          "paramTarget": 0,
+          "path": "$37@_entity"
+        },
+        "_isMonster": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_validate": {
+          "paramSource": 1,
+          "constValue": false,
+          "path": "started"
+        },
+        "_nextID": 38,
+        "_ID": 37
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.ScriptEvent.OnPropertyChanged, Gameplay.Beyond",
+        "_propertyKey": {
+          "paramSource": 0,
+          "constValue": "fightComplete"
+        },
+        "_value": {
+          "paramTarget": 0,
+          "path": "$43@_value"
+        },
+        "_oldValue": {
+          "paramTarget": 0,
+          "path": "$43@_oldValue"
+        },
+        "_triggerTarget": 0,
+        "_nextID": 44,
+        "_ID": 43
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.ScriptEvent.OnScriptEnd, Gameplay.Beyond",
+        "_reasonFilter": {
+          "paramSource": 0,
+          "constValue": 0
+        },
+        "_triggerTarget": 0,
+        "_nextID": 46,
+        "_ID": 45
+      }
+    ],
+    "actionList": [
+      {
+        "$type": "Beyond.Gameplay.Actions.SetBool, Gameplay.Beyond",
+        "_key": {
+          "paramSource": 1,
+          "constValue": false,
+          "path": "started"
+        },
+        "_value": {
+          "paramSource": 0,
+          "constValue": true
+        },
+        "_nextID": 2,
+        "_ID": 1
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond",
+        "_condition": {
+          "paramSource": 4,
+          "constValue": false,
+          "path": "self_bb.timelineComplete"
+        },
+        "_onTrueID": 3,
+        "_onFalseID": 9,
+        "_nextID": -1,
+        "_ID": 2
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond",
+        "_condition": {
+          "paramSource": 4,
+          "constValue": false,
+          "path": "self_bb.fightComplete"
+        },
+        "_onTrueID": 0,
+        "_onFalseID": 4,
+        "_nextID": -1,
+        "_ID": 3
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond",
+        "_value": {
+          "paramSource": -1,
+          "constValue": false,
+          "path": "_result",
+          "idRef": 51
+        },
+        "_nextID": 10,
+        "_ID": 9
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond",
+        "_value": {
+          "paramSource": -1,
+          "constValue": false,
+          "path": "_result",
+          "idRef": 18
+        },
+        "_nextID": 5,
+        "_ID": 4
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.Branch, Gameplay.Beyond",
+        "_idList": [
+          11,
+          5
+        ],
+        "_nextID": -1,
+        "_ID": 10
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1560
+          }
+        },
+        "_path": {
+          "paramSource": 0,
+          "constValue": {
+            "lengthMinusOne": 0,
+            "key0": "is_enabled",
+            "key1": "",
+            "key2": "",
+            "key3": ""
+          }
+        },
+        "_value": {
+          "paramSource": 0,
+          "constValue": true
+        },
+        "_nextID": 6,
+        "_ID": 5,
+        "_dontLogWarning": true
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.PlayCutsceneAction, Gameplay.Beyond",
+        "_shouldWaitForFinish": {
+          "paramSource": 0,
+          "constValue": true
+        },
+        "_cutsceneId": {
+          "paramSource": 0,
+          "constValue": "dlg_e2m1_Timeline_001"
+        },
+        "_nextID": 12,
+        "_ID": 11
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1561
+          }
+        },
+        "_path": {
+          "paramSource": 0,
+          "constValue": {
+            "lengthMinusOne": 0,
+            "key0": "is_enabled",
+            "key1": "",
+            "key2": "",
+            "key3": ""
+          }
+        },
+        "_value": {
+          "paramSource": 0,
+          "constValue": true
+        },
+        "_nextID": 7,
+        "_ID": 6,
+        "_dontLogWarning": true
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetBool, Gameplay.Beyond",
+        "_key": {
+          "paramSource": 4,
+          "constValue": false,
+          "path": "self_bb.timelineComplete"
+        },
+        "_value": {
+          "paramSource": 0,
+          "constValue": true
+        },
+        "_nextID": 13,
+        "_ID": 12
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.ShowEntity, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1557
+          }
+        },
+        "_sceneId": {
+          "paramSource": 2,
+          "constValue": null,
+          "path": "current_scene_id"
+        },
+        "_waitForCallback": {
+          "paramSource": 0,
+          "constValue": true
+        },
+        "_nextID": 8,
+        "_ID": 7,
+        "_dontLogWarning": true
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.ShowEntity, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1557
+          }
+        },
+        "_sceneId": {
+          "paramSource": 2,
+          "constValue": null,
+          "path": "current_scene_id"
+        },
+        "_waitForCallback": {
+          "paramSource": 0,
+          "constValue": true
+        },
+        "_nextID": 14,
+        "_ID": 13
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetTargetForceInFight, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1557
+          }
+        },
+        "_forceInFight": {
+          "paramSource": 0,
+          "constValue": true
+        },
+        "_nextID": -1,
+        "_ID": 8
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.TeleportToPosition, Gameplay.Beyond",
+        "_sceneId": {
+          "paramSource": 0,
+          "constValue": "map01_lv003"
+        },
+        "_position": {
+          "paramSource": 0,
+          "constValue": {
+            "x": 485.32,
+            "y": 118.7875,
+            "z": 295.29
+          }
+        },
+        "_eulerAngles": {
+          "paramSource": 0,
+          "constValue": {
+            "x": 0.0,
+            "y": 159.1132,
+            "z": 0.0
+          }
+        },
+        "_nextID": 15,
+        "_ID": 14
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.BlackScreenSpecAction, Gameplay.Beyond",
+        "_fadeInTime": {
+          "paramSource": 0,
+          "constValue": 0.0
+        },
+        "_fadeOutTime": {
+          "paramSource": 0,
+          "constValue": 0.5
+        },
+        "_isBlock": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_isBlack": {
+          "paramSource": 0,
+          "constValue": true
+        },
+        "_fadeWaitTime": {
+          "paramSource": 0,
+          "constValue": 0.0
+        },
+        "_waitHide": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_nextID": 16,
+        "_ID": 15
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.PlayRadio, Gameplay.Beyond",
+        "_radioId": {
+          "paramSource": 0,
+          "constValue": "radio_e2m1q15"
+        },
+        "_nextID": -1,
+        "_ID": 16
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond",
+        "_condition": {
+          "paramSource": -1,
+          "constValue": false,
+          "path": "_result",
+          "idRef": 21
+        },
+        "_onTrueID": 23,
+        "_onFalseID": 0,
+        "_nextID": -1,
+        "_ID": 22
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1560
+          }
+        },
+        "_path": {
+          "paramSource": 0,
+          "constValue": {
+            "lengthMinusOne": 0,
+            "key0": "is_enabled",
+            "key1": "",
+            "key2": "",
+            "key3": ""
+          }
+        },
+        "_value": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_nextID": 24,
+        "_ID": 23,
+        "_dontLogWarning": true
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1561
+          }
+        },
+        "_path": {
+          "paramSource": 0,
+          "constValue": {
+            "lengthMinusOne": 0,
+            "key0": "is_enabled",
+            "key1": "",
+            "key2": "",
+            "key3": ""
+          }
+        },
+        "_value": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_nextID": -1,
+        "_ID": 24,
+        "_dontLogWarning": true
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond",
+        "_condition": {
+          "paramSource": -1,
+          "constValue": false,
+          "path": "_result",
+          "idRef": 28
+        },
+        "_onTrueID": 30,
+        "_onFalseID": 0,
+        "_nextID": -1,
+        "_ID": 29
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.PlayAudio, Gameplay.Beyond",
+        "_key": {
+          "paramSource": 0,
+          "constValue": "au_music_003_boss_ending"
+        },
+        "_audioPlayingId": {
+          "paramTarget": 0,
+          "path": "$30@_audioPlayingId"
+        },
+        "_nextID": -1,
+        "_ID": 30
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond",
+        "_condition": {
+          "paramSource": 1,
+          "constValue": false,
+          "path": "$31@_inFight"
+        },
+        "_onTrueID": 33,
+        "_onFalseID": 0,
+        "_nextID": -1,
+        "_ID": 32
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.WaitForOneFrame, Gameplay.Beyond",
+        "_nextID": 34,
+        "_ID": 33
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.PlayAudio, Gameplay.Beyond",
+        "_key": {
+          "paramSource": 0,
+          "constValue": "au_music_003_boss_main_loop"
+        },
+        "_audioPlayingId": {
+          "paramTarget": 0,
+          "path": "$34@_audioPlayingId"
+        },
+        "_nextID": -1,
+        "_ID": 34
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.PlayAudio, Gameplay.Beyond",
+        "_key": {
+          "paramSource": 0,
+          "constValue": "au_music_003_boss_pre_end"
+        },
+        "_audioPlayingId": {
+          "paramTarget": 0,
+          "path": "$36@_audioPlayingId"
+        },
+        "_nextID": -1,
+        "_ID": 36
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond",
+        "_value": {
+          "paramSource": -1,
+          "constValue": false,
+          "path": "_result",
+          "idRef": 40
+        },
+        "_nextID": 39,
+        "_ID": 38
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.PlayAudio, Gameplay.Beyond",
+        "_key": {
+          "paramSource": 0,
+          "constValue": "au_music_003_boss_defeat_player"
+        },
+        "_audioPlayingId": {
+          "paramTarget": 0,
+          "path": "$39@_audioPlayingId"
+        },
+        "_nextID": -1,
+        "_ID": 39
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond",
+        "_condition": {
+          "paramSource": 1,
+          "constValue": false,
+          "path": "$43@_value"
+        },
+        "_onTrueID": 30,
+        "_onFalseID": 0,
+        "_nextID": -1,
+        "_ID": 44
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetBool, Gameplay.Beyond",
+        "_key": {
+          "paramSource": 1,
+          "constValue": false,
+          "path": "started"
+        },
+        "_value": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_nextID": 47,
+        "_ID": 46
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1560
+          }
+        },
+        "_path": {
+          "paramSource": 0,
+          "constValue": {
+            "lengthMinusOne": 0,
+            "key0": "is_enabled",
+            "key1": "",
+            "key2": "",
+            "key3": ""
+          }
+        },
+        "_value": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_nextID": 48,
+        "_ID": 47,
+        "_dontLogWarning": true
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1561
+          }
+        },
+        "_path": {
+          "paramSource": 0,
+          "constValue": {
+            "lengthMinusOne": 0,
+            "key0": "is_enabled",
+            "key1": "",
+            "key2": "",
+            "key3": ""
+          }
+        },
+        "_value": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_nextID": 49,
+        "_ID": 48,
+        "_dontLogWarning": true
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.SetTargetForceInFight, Gameplay.Beyond",
+        "_target": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1557
+          }
+        },
+        "_forceInFight": {
+          "paramSource": 0,
+          "constValue": false
+        },
+        "_nextID": -1,
+        "_ID": 49
+      }
+    ],
+    "getterList": [
+      {
+        "$type": "Beyond.Gameplay.Actions.CompareQuestState, Gameplay.Beyond",
+        "_comparer": {
+          "paramSource": 0,
+          "constValue": 0
+        },
+        "_valueA": {
+          "paramSource": -1,
+          "constValue": 0,
+          "path": "_result",
+          "idRef": 50
+        },
+        "_valueB": {
+          "paramSource": 0,
+          "constValue": 2
+        },
+        "_ID": 51
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.CompareQuestState, Gameplay.Beyond",
+        "_comparer": {
+          "paramSource": 0,
+          "constValue": 0
+        },
+        "_valueA": {
+          "paramSource": -1,
+          "constValue": 0,
+          "path": "_result",
+          "idRef": 17
+        },
+        "_valueB": {
+          "paramSource": 0,
+          "constValue": 2
+        },
+        "_ID": 18
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond",
+        "_questId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e2m1_q#15"
+        },
+        "_ID": 50
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.GetQuestState, Gameplay.Beyond",
+        "_questId": {
+          "paramSource": 0,
+          "constValue": "mission_mai_e2m1_q#16"
+        },
+        "_ID": 17
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.BoolGetterOr, Gameplay.Beyond",
+        "_valueA": {
+          "paramSource": -1,
+          "constValue": false,
+          "path": "_result",
+          "idRef": 25
+        },
+        "_valueB": {
+          "paramSource": -1,
+          "constValue": false,
+          "path": "_result",
+          "idRef": 20
+        },
+        "_ID": 21
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.GetCurSquadAllDead, Gameplay.Beyond",
+        "_ID": 25
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.EntityCompare, Gameplay.Beyond",
+        "_comparer": {
+          "paramSource": 0,
+          "constValue": 0
+        },
+        "_valueA": {
+          "paramSource": 1,
+          "constValue": {
+            "logicId": 0
+          },
+          "path": "$19@_entity"
+        },
+        "_valueB": {
+          "paramSource": 0,
+          "constValue": {
+            "logicId": 1557
+          }
+        },
+        "_ID": 20
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.StringEqual, Gameplay.Beyond",
+        "_valueA": {
+          "paramSource": -1,
+          "constValue": null,
+          "path": "_result",
+          "idRef": 27
+        },
+        "_valueB": {
+          "paramSource": 0,
+          "constValue": "1557"
+        },
+        "_ID": 28
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.EntityToString, Gameplay.Beyond",
+        "_value": {
+          "paramSource": 1,
+          "constValue": {
+            "logicId": 0
+          },
+          "path": "$26@_entity"
+        },
+        "_ID": 27
+      },
+      {
+        "$type": "Beyond.Gameplay.Actions.GetCurSquadAllDead, Gameplay.Beyond",
+        "_ID": 40
+      }
+    ]
+  }
+}

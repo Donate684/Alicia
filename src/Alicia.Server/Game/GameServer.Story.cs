@@ -55,6 +55,7 @@ public sealed partial class GameServer
 
         if (effects == null) return;
         interest.LevelScripts.RecordExecutionTrace(sceneName, effects);
+        if (effects.UnlockedPrtsIds.Count > 0) await SyncPrtsAsync(stream, interest, ct, effects.UnlockedPrtsIds);
 
         foreach (var entry in effects.Trace.Where(t => t.Status is "blocked" or "error" or "unsupported-continued"))
         {
@@ -115,9 +116,12 @@ public sealed partial class GameServer
         var roleInfo = BuildRoleBaseInfo(interest);
         foreach (var (eid, iProps) in effects.UpdatedInteractiveProperties)
         {
-            interest.UpdateInteractiveProperties(eid, iProps);
+            var delta = iProps.Where(p => !DynamicParameterValues.Same(
+                interest.GetInteractiveProperties(eid)?.GetValueOrDefault(p.Key), p.Value)).ToDictionary(p => p.Key, p => p.Value);
+            interest.UpdateInteractiveProperties(eid, delta);
+            if (delta.Count == 0) continue;
             await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, Interlocked.Increment(ref _serverNotifySeqId),
-                new ScSceneUpdateInteractiveProperty { SceneName = sceneName, Id = eid, Properties = iProps, ClientOperate = false }, ct);
+                new ScSceneUpdateInteractiveProperty { SceneName = sceneName, Id = eid, Properties = delta, ClientOperate = false }, ct);
 
             var iUp = interest.Missions.EvaluateInteractiveConditions(sceneName, eid, interest.GetInteractiveProperties, _tables.Missions, roleInfo);
             if (iUp.HasAnyChange)
@@ -155,6 +159,9 @@ public sealed partial class GameServer
                 PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
             }
         }
+
+        if (effects.UpdatedScriptProperties.Count > 0)
+            PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
 
         foreach (var (sid, evName) in effects.TriggeredServerEvents)
         {

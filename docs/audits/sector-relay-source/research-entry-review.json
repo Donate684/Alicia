@@ -1,0 +1,9 @@
+{
+  "mission_mai_e2m2": {
+    "QuestId": "mission_mai_e2m2_q#0",
+    "LinkedHiddenQuestIds": [
+      "mission_mai_e2m2_q#0_1"
+    ],
+    "Provenance": "REVIEWED RECONSTRUCTION: original actionless q0 has nextHiddenQuestNum1; keep original hidden q0_1 ReachDestination(ma_e2m2q0) active alongside q1. Original server successor graph is unavailable; do not complete this hidden destination or its later radio chain at entry."
+  }
+}

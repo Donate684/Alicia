@@ -1,0 +1,1261 @@
+{
+  "report": "episode-20261130-142336-784-6700246da6b24625baf35cec9cf7bd6e.zip",
+  "reportSha256": "010FEC0CAF1BBF4ED097C8898BBED2652B4EBAF5A1FD028517B3843279A3EE13",
+  "event": 162,
+  "command": 84,
+  "sequence": 98,
+  "bodyBase64": "CgttYXAwMV9sdjAwMxCCBBoIYWN0aXZhdGUiHwoHbWFya19pZBIUCAcQBzIOY2FtcF9sdjAwM181MTQ=",
+  "recordedOutgoingCommands": [
+    28,
+    56
+  ],
+  "tableSha256": "CF23CCDAAEC8529325FDE29455E23CB64B69F497B6F5FD4E385194BE3B1165FE",
+  "points": [
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv001",
+        "logicId": 246,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv001_246",
+        "pos": {
+          "x": 449.0,
+          "y": 107.0,
+          "z": 217.0
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data.json",
+      "sourceSha256": "DCE1AC36373B259D63D4CCB7A9780F0776D9DBBBABDFF6E75024B2BEE54DB2DD",
+      "actor": {
+        "levelLogicId": 246,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 449.0,
+          "y": 107.0,
+          "z": 217.5
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1139070403
+                },
+                {
+                  "valueBit64": 1121320960
+                },
+                {
+                  "valueBit64": 1129938944
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1132920832
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv001_246"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv001",
+        "logicId": 61,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv001_61",
+        "pos": {
+          "x": 182.0,
+          "y": 102.0,
+          "z": 259.0
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data.json",
+      "sourceSha256": "DCE1AC36373B259D63D4CCB7A9780F0776D9DBBBABDFF6E75024B2BEE54DB2DD",
+      "actor": {
+        "levelLogicId": 61,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 196.09,
+          "y": 101.04,
+          "z": 251.52
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 43.7100029,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1128946538
+                },
+                {
+                  "valueBit64": 1120539771
+                },
+                {
+                  "valueBit64": 1131775850
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1134353121
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv001_61"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv002",
+        "logicId": 1027,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv002_1027",
+        "pos": {
+          "x": 167.0,
+          "y": 39.0,
+          "z": 252.0
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv002_lv_data.json",
+      "sourceSha256": "5DC4CC3253BA48DF5A007E5A3E6C008F7F65EC92A52F2E66520CE9F407BA4FA1",
+      "actor": {
+        "levelLogicId": 1027,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 165.01,
+          "y": 39.25,
+          "z": 250.95
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 189.3,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.00000012,
+          "y": 1.0,
+          "z": 1.00000012
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1125938230
+                },
+                {
+                  "valueBit64": 1109196800
+                },
+                {
+                  "valueBit64": 1132222946
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1120311707
+                },
+                {
+                  "valueBit64": -2147483648
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv002_1027"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv002",
+        "logicId": 57,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv002_57",
+        "pos": {
+          "x": 405.0,
+          "y": 28.0,
+          "z": 16.0
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv002_lv_data.json",
+      "sourceSha256": "5DC4CC3253BA48DF5A007E5A3E6C008F7F65EC92A52F2E66520CE9F407BA4FA1",
+      "actor": {
+        "levelLogicId": 57,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 404.88,
+          "y": 27.9,
+          "z": 15.78
+        },
+        "rotation": {
+          "x": 357.29,
+          "y": 94.24,
+          "z": 359.12
+        },
+        "scale": {
+          "x": 1.00000012,
+          "y": 1.0,
+          "z": 1.00000012
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1137319784
+                },
+                {
+                  "valueBit64": 1105076939
+                },
+                {
+                  "valueBit64": 1088703494
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1135841148
+                },
+                {
+                  "valueBit64": 1082546485
+                },
+                {
+                  "valueBit64": 1076721080
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv002_57"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv002",
+        "logicId": 58,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv002_58",
+        "pos": {
+          "x": 202.0,
+          "y": 31.0,
+          "z": 120.0
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv002_lv_data.json",
+      "sourceSha256": "5DC4CC3253BA48DF5A007E5A3E6C008F7F65EC92A52F2E66520CE9F407BA4FA1",
+      "actor": {
+        "levelLogicId": 58,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 201.871887,
+          "y": 30.6372185,
+          "z": 120.033508
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 52.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.00000012,
+          "y": 1.0,
+          "z": 1.00000012
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1129264557
+                },
+                {
+                  "valueBit64": 1106581766
+                },
+                {
+                  "valueBit64": 1122133797
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1134624768
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv002_58"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv003",
+        "logicId": 514,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv003_514",
+        "pos": {
+          "x": 262.0,
+          "y": 132.8000030517578,
+          "z": 311.1000061035156
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv003_lv_data.json",
+      "sourceSha256": "020918060B29F2FD12CCC3327F3F774657F88BBEE2DA911D3A66EFEE95E90147",
+      "actor": {
+        "levelLogicId": 514,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 262.0,
+          "y": 132.8,
+          "z": 311.1
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 36.5000038,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1132887063
+                },
+                {
+                  "valueBit64": 1124388045
+                },
+                {
+                  "valueBit64": 1134098609
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1134116864
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv003_514"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv003",
+        "logicId": 515,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv003_515",
+        "pos": {
+          "x": 428.5,
+          "y": 120.68000030517578,
+          "z": 425.1300048828125
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv003_lv_data.json",
+      "sourceSha256": "020918060B29F2FD12CCC3327F3F774657F88BBEE2DA911D3A66EFEE95E90147",
+      "actor": {
+        "levelLogicId": 515,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 428.37,
+          "y": 120.68,
+          "z": 421.19
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 98.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 0.9999998,
+          "y": 1.0,
+          "z": 0.9999998
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1138070761
+                },
+                {
+                  "valueBit64": 1123114025
+                },
+                {
+                  "valueBit64": 1137593692
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1090519040
+                },
+                {
+                  "valueBit64": -2147483648
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv003_515"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv005",
+        "logicId": 40237,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv005_40237",
+        "pos": {
+          "x": 1437.4100341796875,
+          "y": 80.30000305175781,
+          "z": 647.4500122070312
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub01.json",
+      "sourceSha256": "541D6C351834B09D5789150AA9D6981C19B67C59DC964C069089A84707DA6DBE",
+      "actor": {
+        "levelLogicId": 40237,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 451.759277,
+          "y": 86.86102,
+          "z": 335.9867
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 126.976746,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.000001,
+          "y": 1.0,
+          "z": 1.000001
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1138705840
+                },
+                {
+                  "valueBit64": 1118681304
+                },
+                {
+                  "valueBit64": 1134856124
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1108600877
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv005_40237"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv005",
+        "logicId": 40238,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv005_40238",
+        "pos": {
+          "x": 1705.0,
+          "y": 98.38999938964844,
+          "z": 667.0
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub01.json",
+      "sourceSha256": "541D6C351834B09D5789150AA9D6981C19B67C59DC964C069089A84707DA6DBE",
+      "actor": {
+        "levelLogicId": 40238,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 638.4514,
+          "y": 104.480255,
+          "z": 532.0492
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 160.169678,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.00000012,
+          "y": 1.0,
+          "z": 1.00000012
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1142825092
+                },
+                {
+                  "valueBit64": 1120772845
+                },
+                {
+                  "valueBit64": 1141140580
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1116493534
+                },
+                {
+                  "valueBit64": -2147483648
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv005_40238"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv005",
+        "logicId": 40239,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv005_40239",
+        "pos": {
+          "x": 1775.3800048828125,
+          "y": 93.87999725341797,
+          "z": 470.67999267578125
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub01.json",
+      "sourceSha256": "541D6C351834B09D5789150AA9D6981C19B67C59DC964C069089A84707DA6DBE",
+      "actor": {
+        "levelLogicId": 40239,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 820.154663,
+          "y": 100.440254,
+          "z": 420.4901
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 184.693924,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 0.9999999,
+          "y": 1.0,
+          "z": 0.9999999
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1145757922
+                },
+                {
+                  "valueBit64": 1120461161
+                },
+                {
+                  "valueBit64": 1137875336
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1119707980
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv005_40239"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv006",
+        "logicId": 20615,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv006_20615",
+        "pos": {
+          "x": 594.5999755859375,
+          "y": 49.16999816894531,
+          "z": 294.0
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv006_lv_data_sub01.json",
+      "sourceSha256": "AA40B1C7B3D12030FAE34437DC7A894ED6174A870DC8E97716EED0037243D98E",
+      "actor": {
+        "levelLogicId": 20615,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 601.08,
+          "y": 47.84,
+          "z": 295.6
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 250.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.00000012,
+          "y": 1.0,
+          "z": 1.00000012
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1142295332
+                },
+                {
+                  "valueBit64": 1111452174
+                },
+                {
+                  "valueBit64": 1133890116
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1126170625
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv006_20615"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {
+          "TriggerObserver": [
+            {
+              "key": "radius",
+              "value": {
+                "type": 5,
+                "valueArray": [
+                  {
+                    "valueBit64": 1077936128
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv006",
+        "logicId": 21248,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv006_21248",
+        "pos": {
+          "x": 428.9200134277344,
+          "y": 54.9900016784668,
+          "z": 377.79998779296875
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv006_lv_data_sub01.json",
+      "sourceSha256": "AA40B1C7B3D12030FAE34437DC7A894ED6174A870DC8E97716EED0037243D98E",
+      "actor": {
+        "levelLogicId": 21248,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 428.05,
+          "y": 53.69,
+          "z": 376.98
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 250.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.00000012,
+          "y": 1.0,
+          "z": 1.00000012
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1138056330
+                },
+                {
+                  "valueBit64": 1112982159
+                },
+                {
+                  "valueBit64": 1136545825
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1126170625
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv006_21248"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv006",
+        "logicId": 30213,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv006_30213",
+        "pos": {
+          "x": 269.0,
+          "y": 61.0,
+          "z": 613.7000122070312
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv006_lv_data_sub03.json",
+      "sourceSha256": "272B9832B62618C34AA2011F769E2CAEE0B4B3C68DA7EDBDF49A520D090A872E",
+      "actor": {
+        "levelLogicId": 30213,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 265.38678,
+          "y": 61.54086,
+          "z": 617.8418
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 13.6585684,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 0.99999994,
+          "y": 1.0,
+          "z": 0.99999994
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1132832392
+                },
+                {
+                  "valueBit64": 1115254124
+                },
+                {
+                  "valueBit64": 1142587514
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1129414815
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv006_30213"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    },
+    {
+      "mark": {
+        "activeMethod": 2,
+        "defaultState": 1,
+        "levelId": "map01_lv006",
+        "logicId": 30214,
+        "markInfoId": "mark_sp_campfire",
+        "markInsId": "camp_lv006_30214",
+        "pos": {
+          "x": 459.4800109863281,
+          "y": 60.400001525878906,
+          "z": 504.760009765625
+        },
+        "visibleMethod": 0
+      },
+      "source": "assets\\config\\level_data\\map01_lv006_lv_data_sub03.json",
+      "sourceSha256": "272B9832B62618C34AA2011F769E2CAEE0B4B3C68DA7EDBDF49A520D090A872E",
+      "actor": {
+        "levelLogicId": 30214,
+        "entityType": 32,
+        "entityDataIdKey": "int_campfire",
+        "defaultHide": false,
+        "position": {
+          "x": 458.1236,
+          "y": 60.3672752,
+          "z": 505.096161
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 163.626129,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.00000024,
+          "y": 1.0,
+          "z": 1.00000024
+        },
+        "properties": [
+          {
+            "key": "position",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1139031474
+                },
+                {
+                  "valueBit64": 1114921311
+                },
+                {
+                  "valueBit64": 1140697114
+                }
+              ]
+            }
+          },
+          {
+            "key": "rotation",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 1126257335
+                },
+                {
+                  "valueBit64": -2147483648
+                }
+              ]
+            }
+          },
+          {
+            "key": "mark_id",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "camp_lv006_30214"
+                }
+              ]
+            }
+          }
+        ],
+        "componentProperties": {}
+      }
+    }
+  ]
+}

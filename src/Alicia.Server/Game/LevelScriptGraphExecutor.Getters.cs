@@ -54,6 +54,8 @@ public static partial class LevelScriptGraphExecutor
             "IntEqual" => (g.TryGetProperty("_valueA", out var ea) ? EvalIntParam(ea, rt, getters, ctx) : 0) ==
                           (g.TryGetProperty("_valueB", out var eb) ? EvalIntParam(eb, rt, getters, ctx) : 0),
             "EntityCompare" => EvalEntityCompare(g, rt, getters, ctx),
+            "GetCurSquadAllDead" => ctx.State?.SquadAllDead?.Invoke() ??
+                throw new ScriptEvaluationException("Current squad death state is unavailable"),
             _ => throw new ScriptEvaluationException($"Unsupported bool getter: {type}")
         };
     }
@@ -95,15 +97,17 @@ public static partial class LevelScriptGraphExecutor
         throw new ScriptEvaluationException($"Unsupported nested condition: {ShortType(cEl)}");
     }
 
-    private static bool MatchesTargetEntityList(JsonElement header, ulong entityId)
+    private static bool MatchesTargetEntityList(JsonElement header, ulong entityId, ScriptRuntimeState runtime)
     {
-        if (!header.TryGetProperty("_targetEntityList", out var listWrap) ||
-            !listWrap.TryGetProperty("constValue", out var arr) ||
-            arr.ValueKind != JsonValueKind.Array ||
-            arr.GetArrayLength() == 0)
+        if (!header.TryGetProperty("_targetEntityList", out var listWrap)) return false;
+        if (listWrap.TryGetProperty("path", out var path) && path.GetString() is { Length: > 0 } key)
         {
-            return true;
+            if (!runtime.EntityLists.TryGetValue(StripScopePrefix(key), out var ids))
+                throw new ScriptEvaluationException("Unresolved property subscriber entity list: " + key);
+            return ids.Contains(entityId);
         }
+        if (!listWrap.TryGetProperty("constValue", out var arr) || arr.ValueKind != JsonValueKind.Array)
+            throw new ScriptEvaluationException("Unsupported property subscriber entity list.");
         foreach (var item in arr.EnumerateArray())
         {
             if (item.TryGetProperty("logicId", out var lid) && lid.TryGetUInt64(out ulong id) && id == entityId)
@@ -134,7 +138,11 @@ public static partial class LevelScriptGraphExecutor
         ulong a = ReadEntityIdParam(g, "_valueA", ctx);
         ulong b = ReadEntityIdParam(g, "_valueB", ctx);
         long cmp = g.TryGetProperty("_comparer", out var c) ? EvalIntParam(c, rt, getters, ctx) : 0;
-        return cmp == 1 ? a != b : a == b;
+        bool IsCharacter(JsonElement param) => ctx.IsCharacterDeath && param.TryGetProperty("path", out var path) &&
+            path.GetString() is string key && key.EndsWith("@_entity", StringComparison.Ordinal) && ctx.HeaderLocals.ContainsKey(key);
+        bool sameKind = IsCharacter(g.GetProperty("_valueA")) == IsCharacter(g.GetProperty("_valueB"));
+        bool equal = a == b && sameKind;
+        return cmp == 1 ? !equal : equal;
     }
 
     private static long EvalIntParam(JsonElement el, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
@@ -246,6 +254,7 @@ public static partial class LevelScriptGraphExecutor
             {
                 value = MakeIntParam(value.ValueBoolList[0] ? 1 : 0);
             }
+            if (rt.Properties.TryGetValue(name, out var previous) && DynamicParameterValues.Same(previous, value)) return;
             rt.Properties[name] = value;
             if (!output.UpdatedScriptProperties.TryGetValue(scriptId, out var dict))
             {

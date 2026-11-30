@@ -1,0 +1,102 @@
+[
+  {
+    "BagGridIndex": null,
+    "InstId": 1,
+    "TemplateId": "item_unit_t05_suit_01_hand_01",
+    "Slot": 8,
+    "Attrs": [
+      {
+        "AttrType": 3,
+        "ModifierType": 7,
+        "ModifierValue": 14.147819909271
+      }
+    ],
+    "EquipCharId": 1,
+    "IsLock": false,
+    "IsNew": false,
+    "OwnTime": 1795878572895
+  },
+  {
+    "BagGridIndex": null,
+    "InstId": 2,
+    "TemplateId": "item_unit_t1_suit_03_body_01",
+    "Slot": 0,
+    "Attrs": [
+      {
+        "AttrType": 1,
+        "ModifierType": 7,
+        "ModifierValue": 118.375190107962
+      },
+      {
+        "AttrType": 3,
+        "ModifierType": 7,
+        "ModifierValue": 16.3568200158673
+      }
+    ],
+    "EquipCharId": 1,
+    "IsLock": false,
+    "IsNew": false,
+    "OwnTime": 1796037710000
+  },
+  {
+    "BagGridIndex": null,
+    "InstId": 3,
+    "TemplateId": "item_unit_t1_suit_01_hand_01",
+    "Slot": 8,
+    "Attrs": [
+      {
+        "AttrType": 3,
+        "ModifierType": 7,
+        "ModifierValue": 16.3568200158673
+      },
+      {
+        "AttrType": 2,
+        "ModifierType": 7,
+        "ModifierValue": 27.6208776918576
+      }
+    ],
+    "EquipCharId": 2,
+    "IsLock": false,
+    "IsNew": false,
+    "OwnTime": 1796044353781
+  },
+  {
+    "BagGridIndex": null,
+    "InstId": 4,
+    "TemplateId": "item_unit_t1_parts_body_01",
+    "Slot": 9,
+    "Attrs": [
+      {
+        "AttrType": 1,
+        "ModifierType": 7,
+        "ModifierValue": 296.283223932388
+      }
+    ],
+    "EquipCharId": 0,
+    "IsLock": false,
+    "IsNew": false,
+    "OwnTime": 1796045180432
+  },
+  {
+    "BagGridIndex": null,
+    "InstId": 5,
+    "TemplateId": "item_unit_t1_suit_03_body_01",
+    "Slot": 9,
+    "Attrs": [
+      {
+        "AttrType": 1,
+        "ModifierType": 7,
+        "ModifierValue": 118.375190107962
+      },
+      {
+        "AttrType": 3,
+        "ModifierType": 7,
+        "ModifierValue": 16.3568200158673
+      }
+    ],
+    "EquipCharId": 0,
+    "IsLock": false,
+    "IsNew": true,
+    "OwnTime": 1796051799214
+  }
+]

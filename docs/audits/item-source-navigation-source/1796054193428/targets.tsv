@@ -1,0 +1,6 @@
+# Wiki behavior read-only code capture.
+Beyond.Gameplay|WikiSystem|QueryWikiEntryStatus
+Beyond.Gameplay|WikiSystem|Message_UnlockWikiEntry
+Beyond.Gameplay|WikiSystem|Message_MarkWikiRead
+Beyond.Gameplay|WikiSystem|OnWikiEntryUnlock
+Beyond.Gameplay|WikiSystem|OnWikiEntryUnread

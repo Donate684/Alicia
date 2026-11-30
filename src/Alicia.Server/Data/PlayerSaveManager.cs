@@ -45,6 +45,8 @@ public static class PlayerSaveManager
     public static void SaveWorld(string uid, WorldSaveState state) =>
         SaveFile(uid, "world.json", state);
 
+    public static bool TrySaveWorld(string uid, WorldSaveState state) => SaveFile(uid, "world.json", state);
+
     public static DungeonSaveState LoadDungeons(string uid) =>
         LoadFile<DungeonSaveState>(uid, "dungeons.json") ?? new();
 

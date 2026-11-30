@@ -44,9 +44,9 @@ preserving existing player IDs/buildings. Common builder serializes node20,
 transform, original interactive reference and InstKey. There is no fabricated
 StablePower generation, reward, technology grant or quest completion.
 
-This restores the missing Hub Base object only. Cross-scene electricity simulation,
-the Quarry counterpart's placement and full relay operation remain separate work.
-The peer metadata is original; restoring a model alone does not implement transfer.
+The initial restoration covered only the Hub Base object. The all-map extension below
+now covers all eight source endpoints; cross-scene electricity simulation and full
+relay operation remain separate work. Restoring a model alone does not implement transfer.
 
 ## Validation
 
@@ -62,3 +62,86 @@ opt in via AllowAssetMismatch, retaining original ZIP hashes/inputs/endpoints.
 The storage fixture now hydrates its existing node through the production save
 loader so the allocator reserves its ID. No live save modification. Script audit
 and restoration index regenerated; standing enemy diagnostic target restored.
+
+
+## All-map endpoint restoration — 30 November 2026
+
+The new cb4a2c2a report ends at Quarry495.6151/139.03848/329.93585 near its
+Research Center exit, with only the earlier Hub Base gate2 saved. Retained report
+is truncated; it proves absence in the final saved context, not every prior event.
+World now contains unlocked areaId301 and q22 has advanced: separate scanner fix
+is observed in persisted gameplay, without claiming every original animation.
+Report hash/state retained in all-map-report.json.
+
+All original factoryPredefineData powerGates across the merged five factory maps
+form four reciprocal pairs. FactoryTable.specialPowerPole confirms identities:
+
+| Scene | Endpoints | Peers |
+|---|---|---|
+| map01_lv001 | gate1, gate2 | lv002/gate1, lv003/gate1 |
+| map01_lv002 | gate1 | lv001/gate1 |
+| map01_lv003 | gate1, gate2 | lv001/gate2, lv005/gate1 |
+| map01_lv005 | gate1, gate2 | lv003/gate2, lv006/gate1 |
+| map01_lv006 | gate1 | lv005/gate2 |
+
+`Restore-SectorRelays.cjs` validates reciprocal endpoint/scene IDs, specialPowerPole,
+unique original int_teleport_zone destination binding and finite outlet heading.
+It preserves every existing configured endpoint (including approved Hub Base gate2)
+and adds only the seven missing endpoints. No towers are invented on maps without
+source endpoints. No original asset tables or quest data are rewritten.
+
+The requested restoration uses explicitly marked RECONSTRUCTION positions:
+12m inward along original outLinkDirection plus3m to the side of the matching
+scene exit; Y comes from that original exit's nearby floor anchor. These are NOT
+recovered original server coordinates and NOT claimed video-exact positions.
+All-map-placement-evidence.json retains source hashes, original peer records,
+anchors/offsets/world coordinates and preserved prior record. Current Quarry exit
+node is497.17/138.87/332.35, actor950007. Other new actor IDs950004..950010.
+Exact model/floor alignment on each map needs client inspection, especially where
+the nearby terrain height differs. Outlet orientation is also reconstruction.
+
+Existing common FactoryBootstrap, FactoryNodeBuilder and SceneInterestManager
+already support these definitions across scenes; no new engine/Core/client changes
+are required. InstKey selects the original endpoint UI metadata. Stable IDs/save
+reload/normal AOI materialization are retained, existing tower/player buildings are
+not moved. No extra generator power, links, inventory, tech or quest grants. This
+change restores physical tower nodes, not cross-scene power transport.
+
+Six added regressions (five map cases + cumulative traversal) cover all8source
+endpoints,20/InstKey/object wire, normal actor enter, stable node+actor identities
+and duplicate-free reload, earlier node preservation and no fabricated power/items.
+Prior two tower tests retained. Targeted8/8 pass; full/smokes/scenarios recorded in
+VALIDATION/CONTINUE_STORY. Original scene config and all five bundled temporary
+factory_state files were additionally inspected: no original tower coordinates
+were recovered. No game methods/heap mutations or live saves were used.
+
+Final full rerun392/392pass after the stale home-node count assertion correction;
+zero warnings/errors. Both externalsmokes,3TCPscenarios anddiffcheck pass.
+
+
+## Quarry exit placement correction from hero report
+
+The user confirms the newly restored tower is visibly on a rock above the intended
+path, rejects the initial reconstruction and requests placement at the hero's spot.
+Fresh nontruncated20eb0e38 report binds exact saved node31/actor950007/InstKey
+map01_lv003_power_gate_2 to old497.17/138.87/332.35; hero stands at
+501.84677/138.65918/326.0889. This supersedes the earlier world-position claim,
+not the original endpoint identity. Screenshot is actual client confirmation of
+model existence and wrong placement. The original server coordinate remains unknown.
+
+Preset anchor1555 corrected offset(-7.32323,-0.21082,-3.2611); grid502/326 with
+existing grid transform convention. Saved transform reconciliation is explicitly
+opted in for this preset. Without it, bootstrap preserved the old saved placement
+and changing only config would not repair an already-created tower. Guard requires
+exact preset InstKey/template/actor match and source PowerGate20 with CanDeletefalse.
+Update only position/grid/direction, retain node/actorIDs and unrelated state; all
+unflagged/player/other building placements retain old behavior. Normal bootstrap
+persists inventory before rebuilding context. No manual live-save mutation.
+
+New regression starts at recorded old transform, verifies updated world/grid/wire,
+stable identities, unchanged serialized other nodes, reload/idempotence and untouched
+unflagged prior gate. Initial targeted failure was provenance label only (8/9);
+RECONSTRUCTION retained explicitly. Full verification result is in current handoff.
+User needs HotReload/reconnect to check model at the requested location; exact
+native model origin/grid footprint may still need actual visual confirmation.
+Correction evidence includes source report SHA, both presets, hero and saved node.

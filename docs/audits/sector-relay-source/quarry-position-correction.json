@@ -1,0 +1,71 @@
+{
+  "Report": "episode-20261130-214704-190-20eb0e38c99249c9bfaeb75e02cc1762.zip",
+  "Sha256": "5982514f6682d60cb21ec9301fa6928eee118e05d765a8e1cb4d67736b110f6a",
+  "HeroPosition": {
+    "PosX": 501.84677,
+    "PosY": 138.65918,
+    "PosZ": 326.0889
+  },
+  "PreviousPreset": {
+    "SceneId": "map01_lv003",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv003_power_gate_2",
+    "InteractiveObjectId": 950007,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 1555,
+    "Offset": {
+      "x": -12,
+      "y": 0,
+      "z": 3
+    },
+    "Direction": 1,
+    "Provenance": "RECONSTRUCTION (2026-11-30, user requested all maps): source factoryPredefineData endpoint map01_lv003_power_gate_2 <-> map01_lv005/map01_lv005_power_gate_1; position reconstructed 12m inward and 3m beside original int_teleport_zone 1555 using source outLinkDirection and portal floor height. Exact original server coordinates unavailable; model/ground alignment requires client verification. No power grant or cross-scene electricity simulation."
+  },
+  "CorrectedPreset": {
+    "SceneId": "map01_lv003",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv003_power_gate_2",
+    "InteractiveObjectId": 950007,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 1555,
+    "Offset": {
+      "x": -7.32323,
+      "y": -0.21082,
+      "z": -3.2611
+    },
+    "Direction": 1,
+    "Provenance": "USER-POSITION CORRECTION / RECONSTRUCTION (2026-11-30): user explicitly requests tower at hero position from report20eb0e38, map01_lv003 world501.84677/138.65918/326.0889. Replaces rejected exit-offset reconstruction; not original server coordinates. Reconcile existing immutable matching preset node while preserving IDs/connections. Source endpoint peer remains map01_lv005_power_gate_1. No cross-map electricity simulation.",
+    "ReconcilePlacement": true
+  },
+  "SavedNode": [
+    {
+      "Processor": null,
+      "RepairId": "",
+      "NodeId": 31,
+      "NodeType": 20,
+      "TemplateId": "power_gate_1",
+      "SceneName": "map01_lv003",
+      "GridX": 497,
+      "InstKey": "map01_lv003_power_gate_2",
+      "InteractiveObjectId": 950007,
+      "InteractiveTemplateId": "int_fac_power_gate_1",
+      "LogicTargetId": 0,
+      "GridY": 332,
+      "Direction": 1,
+      "Width": 3,
+      "Height": 3,
+      "WorldPosition": {
+        "X": 497.17,
+        "Y": 138.87,
+        "Z": 332.35
+      },
+      "WorldRotation": {
+        "X": 0,
+        "Y": 85.184,
+        "Z": 0
+      },
+      "CurrentBurnItemId": "",
+      "RemainingBurnProgress": 0
+    }
+  ]
+}

@@ -5160,8 +5160,8 @@
   {
     "Kind": "action",
     "Type": "SetTargetPropertyInt",
-    "Status": "unsupported-legacy-pass-through",
-    "Ownership": "unclassified",
+    "Status": "implemented-literal-local-target-single-key-integer-only",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 18,
     "Locations": [
@@ -8640,8 +8640,8 @@
   {
     "Kind": "getter",
     "Type": "GetCurSquadAllDead",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 12,
     "Locations": [

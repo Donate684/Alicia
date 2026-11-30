@@ -73,7 +73,12 @@ public sealed partial class LevelScriptManager
                 var headers = dataMap.TryGetProperty("headerList", out var hProp) ? hProp : default;
                 var getters = dataMap.TryGetProperty("getterList", out var gProp) ? gProp : default;
 
-                if (!HasRootHeader(headers, "OnScriptStart", out var rootStart))
+                // Persistent mechanisms may initialize only from OnScriptActive,
+                // while StartShapeList still defines their original spatial gate.
+                // Requiring a nonexistent OnScriptStart leaves their owned actors
+                // unable to start on the native client (AllowEntityToStart).
+                if (!HasRootHeader(headers, "OnScriptStart", out var rootStart) &&
+                    !HasRootHeader(headers, "OnScriptActive", out rootStart))
                     continue;
 
                 var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
@@ -105,7 +110,7 @@ public sealed partial class LevelScriptManager
         return true;
     }
 
-    private static bool ShapeContains(LvShape shape, Vector pos)
+    internal static bool ShapeContains(LvShape shape, Vector pos)
     {
         float dx = pos.X - shape.Offset.X;
         float dy = pos.Y - shape.Offset.Y;

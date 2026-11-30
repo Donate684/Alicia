@@ -1,0 +1,114 @@
+using System.Reflection;
+using System.Text.Json;
+using Alicia.Core.Network;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+using Alicia.Server.Game;
+using ProtoBuf;
+using Xunit;
+
+namespace Alicia.Tests;
+
+public sealed class DestructibleWallTests
+{
+    [Fact]
+    public async Task ActualDefaultEvent_BreaksPersistentAnimatorPropertyAndRealQuest_WithoutKillingActorOrRepeatingEffects()
+    {
+        using var c=new Context();c.Enter("map01_lv005",30203);
+        c.Player.Missions.LoadFromSave(new() { TrackMissionId="mission_mai_e2m2",Missions=[new() { MissionId="mission_mai_e2m2",MissionState=2 }],
+            Quests=[new() { QuestId="mission_mai_e2m2_q#4",QuestState=2 }] },c.Tables.Missions);
+        var request=new CsSceneInteractiveEventTrigger { SceneName=c.Player.CurrentScene,Id=30203,EventName="default",
+            Properties=new() { ["is_broken"]=new() { ValueType=1,ValueBoolList=[false] },["is_enabled"]=new() { ValueType=1,ValueBoolList=[false] } } };
+        var frames=await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger,request);
+        var update=Read<ScSceneUpdateInteractiveProperty>(Assert.Single(frames,f=>f.Head.MsgId==28 && Read<ScSceneUpdateInteractiveProperty>(f.Body).Id==30203).Body);
+        Assert.True(update.Properties["is_broken"].ValueBoolList.Single());Assert.False(update.ClientOperate);Assert.Single(update.Properties);
+        Assert.Equal(77UL,Assert.Single(frames,f=>f.Head.MsgId==56).Head.UpSeqId);
+        Assert.False(c.Player.IsEntityDead(30203));Assert.DoesNotContain(frames,f=>f.Head.MsgId==32);
+        Assert.False(c.Player.Missions.IsQuestProcessing("mission_mai_e2m2_q#4"));
+        Assert.True(PlayerSaveManager.LoadWorld(c.Player.Uid,out _).InteractivePropertiesByScene["map01_lv005"][30203]["is_broken"].ValueBoolList.Single());
+        string missions=JsonSerializer.Serialize(c.Player.Missions.ExportSave());
+        var repeat=await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger,request);
+        Assert.All(repeat,f=>Assert.True(f.Head.MsgId is 28 or 56));
+        Assert.Equal(missions,JsonSerializer.Serialize(c.Player.Missions.ExportSave()));
+        var world=PlayerSaveManager.LoadWorld(c.Player.Uid,out _);
+        c.Player.LoadSaves(c.Player.Uid,world,new(),c.Player.Missions.ExportSave(),new(),c.Tables);
+        c.Player.InitializeScene(c.Levels.GetScene("map01_lv005"),"map01_lv005",c.Tables.GetSceneId("map01_lv005"),c.Player.Position,new(),false);
+        Assert.True(c.Player.TryGetInteractiveBool(30203,"is_broken",out bool broken)&&broken);
+        Assert.False(c.Player.IsEntityDead(30203));
+    }
+
+    [Theory]
+    [InlineData("wrong-event")]
+    [InlineData("foreign")]
+    [InlineData("hidden")]
+    [InlineData("dead")]
+    [InlineData("save-failure")]
+    public async Task InvalidOrFailedSave_DoesNotPublishBreakOrAdvanceState(string variant)
+    {
+        using var c=new Context();c.Enter("map01_lv005",30203);
+        if(variant=="hidden")c.Player.HideEntities([30203]);
+        if(variant=="dead")c.Player.MarkEntityKilled(30203);
+        if(variant=="save-failure")File.WriteAllText(Path.Combine(c.Root,c.Player.Uid),"blocks save");
+        string before=JsonSerializer.Serialize(c.Player.ExportWorldSave());
+        var frames=await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger,new CsSceneInteractiveEventTrigger {
+            SceneName=variant=="foreign"?"map01_lv003":"map01_lv005",Id=30203,EventName=variant=="wrong-event"?"activate":"default" });
+        Assert.DoesNotContain(frames,f=>f.Head.MsgId==28);Assert.Equal(before,JsonSerializer.Serialize(c.Player.ExportWorldSave()));
+    }
+
+    [Fact]
+    public async Task SameOriginalTemplate_OnOtherMapUsesSameStateContract()
+    {
+        using var c=new Context();
+        var scene=c.Levels.Scenes.Values.First(s=>s.SceneId!="map01_lv005" && s.Interactives.Any(i=>i.EntityDataIdKey=="int_destructible_union"));
+        var actor=scene.Interactives.First(i=>i.EntityDataIdKey=="int_destructible_union");c.Enter(scene.SceneId,actor.LevelLogicId);
+        var frames=await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger,new CsSceneInteractiveEventTrigger { SceneName=scene.SceneId,Id=actor.LevelLogicId,EventName="default" });
+        Assert.Contains(frames,f=>f.Head.MsgId==28 && Read<ScSceneUpdateInteractiveProperty>(f.Body).Properties.ContainsKey("is_broken"));
+        Assert.False(c.Player.IsEntityDead(actor.LevelLogicId));
+    }
+
+    private static T Read<T>(byte[] bytes) => Serializer.Deserialize<T>(new MemoryStream(bytes));
+    private sealed class Context : IDisposable
+    {
+        private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        private readonly GameServer _server = new();
+        public TableAssetsLoader Tables { get; }
+        public LevelDataLoader Levels { get; }
+        public SceneInterestManager Player { get; } = new() { Uid = "wall-test" };
+        public string Root { get; } = Path.Combine(Path.GetTempPath(), "alicia-wall-" + Guid.NewGuid().ToString("N"));
+        private readonly IDisposable _isolation;
+        public Context()
+        {
+            Directory.CreateDirectory(Root); _isolation = PlayerSaveManager.UseIsolatedRoot(Root);
+            Tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(_server)!;
+            Levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(_server)!;
+            Tables.LoadFromAssets(); Levels.LoadFromAssets();
+        }
+        public void Enter(string scene, ulong id)
+        {
+            var data = Levels.GetScene(scene)!;var actor = data.InteractivesById[id];
+            Player.LoadSaves(Player.Uid,new() { SceneName=scene, PosX=actor.Position.X,PosY=actor.Position.Y,PosZ=actor.Position.Z },new(),new(),new(),Tables);
+            Player.InitializeScene(data,scene,Tables.GetSceneId(scene),Player.Position,new(),false);
+            Player.RevealEntities(data,[id]);
+        }
+        public Task<List<(CsHead Head, byte[] Body)>> Apply(ScriptExecutionOutput output) => Invoke("ApplyScriptEffectsAsync", [Player, Player.CurrentScene, Array.Empty<int>(), output, CancellationToken.None]);
+        public Task<List<(CsHead Head, byte[] Body)>> Dispatch<T>(CmdId cmd, T request)
+        {
+            using var body = new MemoryStream(); Serializer.Serialize(body, request);
+            return Invoke("DispatchCommandCoreAsync", [(int)cmd, body.ToArray(), new CsHead { UpSeqId = 77 }, "wall-test", Player, CancellationToken.None]);
+        }
+        private async Task<List<(CsHead Head, byte[] Body)>> Invoke(string method, object?[] args)
+        {
+            using var stream = new MemoryStream();
+            await (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(_server, new object?[] { stream }.Concat(args).ToArray())!;
+            byte[] bytes = stream.ToArray(); var frames = new List<(CsHead, byte[])>();
+            for (int offset = 0; offset < bytes.Length;)
+            {
+                int h = bytes[offset], b = bytes[offset + 1] | bytes[offset + 2] << 8;
+                frames.Add((Read<CsHead>(bytes[(offset + 3)..(offset + 3 + h)]), bytes[(offset + 3 + h)..(offset + 3 + h + b)]));
+                offset += 3 + h + b;
+            }
+            return frames;
+        }
+        public void Dispose() { _server.Dispose(); _isolation.Dispose(); Directory.Delete(Root, true); }
+    }
+}

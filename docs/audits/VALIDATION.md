@@ -1,5 +1,515 @@
 # Script runtime and restoration tooling: validation and deployment
 
+> Актуальный навигатор по подсистемам и ограничениям: [CURRENT_GAMEPLAY_STATE](../CURRENT_GAMEPLAY_STATE.md).
+> Записи ниже идут от новых к старым. Последняя коррекция заменяет прежние координаты
+> и выводы; старые результаты тестов не являются текущим статусом.
+
+## BUILT GM full heal/revive and vertical command help — 1 December 2026
+
+Userrequests all-owned heal/resurrection plus verticalhelp. heal/healall/revive now
+full computedHP/SP1/deadfalse forowned+reserves, syncprofiles, savebefore87records,
+then25RestReason2/currentPackedScripts/squad/ReviveChars for nativeactors. Onsavefail
+restore runtime/profilefields andnopublish. No checkpoint/position/questreset/item
+changes. Pendingload rejects; activeRift rejects because native25wouldclearencounter
+actors and safeRiftrefresh is notimplemented. Legacyprologue/freeroamhelper untouched.
+Help now onecommandperline withbriefusage, no one-linepipeoverflow; existingGUI
+TextBlocksupportsnewlines withoutApp/Corechanges. Seven regressions (3aliases,
+rollback,help,nativeorder/reserve/IDs/position/progress,loading/Riftguards); fixture
+scripts initializedbeforecheckingpreservation. Final422/422fulltests pass,0warnings/errors; bothsmokes/3scenarios pass, Server/Inspectclean, audit/index15578/16806/698 anddiffclean.
+No liveGMexecution/saveedit. UserHotReload thenhelp andheal (orrevive). Actualclient
+nativehealing/helplayoutconfirmationpending. Evidence docs/audits/GM_HEAL_AND_HELP.md.
+
+
+## BUILT periodic114 warning deduplication — 1 December 2026
+
+Userrequests spam114fix. Logging-only: first114persession warns with correct
+CsSceneSetRepatriatePoint name, fields/hex and explicit suppression/unimplemented
+notice; later114WARNs suppressed. AtomicConditionalWeakTable keyedby session avoids
+retention. Otherunknowncommand warnings unchanged. Incomingfallbackuses directional
+CmdIdHelper (oldambiguousenum namedit ScMissionFailed). Packetrecording/packetrows
+remain; no114response/parser/gameplay/savechanges or Core/client changes.
+Two tests pass20reports/onewarning/newsession/nooutgoing/noWorldmutation/otherunknowns.
+Final415/415fulltests pass,0warnings/errors; bothsmokes/3scenarios pass, Server/Inspectclean, audit/index15578/16806/698 anddiffclean.
+UserHotReload. Do not claim114repatriation behavior is implemented. Normalpacket
+snifferrows canstillshow; only repeatedconsoleWARNs removed. Evidence
+REPATRIATE_LOGGING.md. Wallcollisionclientconfirmation remains pending separately.
+
+
+## BUILT destructible-union bomb state producer — 1 December 2026
+
+Userbombdoesnothing; fresh5303706f report/logs show84/default30203onlyACK56.
+Original4291ab5952 template gates event on2bomb-countdown skillIDs; important saved
+is_broken drives Animator onpropertychange/entitystart. q4requires30203/is_broken,
+notdeath. Common exacttemplate/default handler validatescurrent/live/streamed,
+ignoresreqprops, savesdetachedworldcandidate before runtime/28ClientOperatefalse,
+correlated56 thenactualproperty/questeffects. Repeatresynconly, failwrite nomutation.
+No32/entitykill/collisiondelete/questskip/bombgrant/live-save/Core/clientchanges.
+Sevennewtests pass actualq4/repeat/reload/maliciousprops/othermap/negative/IOfailure.
+Final413/413fulltests pass,0warnings/errors; bothsmokes/3scenarios pass, Server/Inspectclean, audit/index15578/16806/698 anddiffclean.
+Actualmodel/colliderconfirmationpending HotReload+reconnect+bomb.114periodicreturnpoint
+spam remains separate. Actual332bombguidecompletion→movement→bombhits observed in
+freshsession; camera-lockchain passed, not universalrenderingproof. Evidence
+DESTRUCTIBLE_WALLS.md + destructible-wall-source/. Do not replace brokenanimatorstate
+with genericdeath or hide the whole map geometry.
+
+
+## BUILT fragile-wall BombTutor guide producer/recovery — 1 December 2026
+
+Fresh65199313 nontruncated report:Research Center q4, owner100009Active/isDoneTrue,
+no bombguide. Original owner locks move/action/camera, sends109/BombTutor then
+isDoneTrue; only OnGuideGroupComplete(guide_group_start_bomb1) returns camera/input.
+Original server-accepted guideasset a0cc2a4542 has one media step, Freeze/UnFreeze,
+no start/finish conditions. Missing server accept producer reconstructed explicitly
+in guides_catalog.ScriptEventTriggers; exactscene/script/event/Active owner+source
+embeddedgraphSHA guards.109ACK before ScAcceptGuideGroup, sessionduplicateguard,
+actualcompletion only (no guide/questskip/walldestroy/bombgrant). Required-guide sync
+recovers from matching savedisDoneTrue on reconnect; completedguides never reopen.
+New6tests pass producer/repeat/ACK/completion/persistence/recovery/negativepaths.
+Final406/406fulltests pass,0warnings/errors; bothsmokes/3scenarios pass, Server/Inspectclean, audit/index15578/16806/698 anddiffclean.
+Core/client/native loader unchanged, no live-save edit or gameplay invocation.
+UserHotReload+reconnect then close originaltutorial to drive source camera/control
+release. Actualpopup/release confirmation pending; callback scheduler/otherguides
+andunrelated114repatriate/100015warnings remain separate. Evidence BOMB_TUTORIAL_GUIDE.md
+and bomb-tutorial-source/. Do not "fix" this by completing q4 or guide automatically.
+
+
+## BUILT cross-map arrival protected from late source movement — 1 December 2026
+
+Userreports airborne Research Center entry. Fresh95e2a1db nontruncated report proves
+103event33 chooses correct387.54/96.6/296.26, PendingTeleporttrue; late82event34
+replaces it with Quarry506.8242/138.37622/329.5373;88event43 then spawns/46teleports
+at those wrong sourcecoordinates in targetmap. Samechain seen twice inlatest.log.
+Shared82handler now ACK-only(ServerNotifyfalse/correlated23) whileloading: no player
+transform/AOI/area/proximity effects. After88movement resumes. No guessedclamp,
+towerchange, questreset, saveedit or Core/clientchange. Actual103→late82→88→82
+regression checks preservedarrival/ACK/noeffects/target25+46/resumedmovement.
+SpatialMechanism isolatedfixture corrected to completed-loadphase; initialfull
+finds that one phaseassumption. Final400/400fulltests pass,0warnings/errors; bothsmokes/3scenarios pass, Server/Inspectclean, audit/index15578/16806/698 anddiffclean.
+UserHotReload thenrepeat actualQuarryentrance; reconnectalone mayretainpreviously
+savedbadposition. No blanketmigrationof contaminatedcoordinates. Actualclientfix
+pending; freshreport also has restorednewmissionserverstate, not universalHUDproof.
+Evidence: docs/audits/SCENE_ARRIVAL_MOVEMENT.md + scene-arrival-source/recorded-race.json.
+
+
+## BUILT Research Center arrival mission boundary and tower correction — 1 December 2026
+
+Latest c188e343/215440 nontruncated report:map01_lv005 hero395.87064/95.66866/
+295.18268, olde2m1/q002stillProcessing. Actual q20 map005condition completed but
+catalog legacy order started appended q002(map003). Uservideo requires e2m1end→e2m2.
+Hash-bound reviewed terminal evidence marksq20 completion boundary; exact mapgoal
+still evaluated only on real88arrival. Existing sole-main legacyq002on targetmap
+restores q20objective then normal condition/missionend, no fakeq002completion.
+Earlier/parallel/wrongmap reject; obsoleteq002condition filtered. Source nextmission
+linke2m2 preserved, normal notifications/rewards/track/reload idempotence retained.
+Actionless source e2m2q0 entry proof extended with explicit reviewed hiddenq0_1
+link (one authored hidden destination); q1main goalstarts, hidden realarea/radio
+stillwaits. Original fullservergraph unknown; reviewed linkage labeledreconstruction,
+not fullroute rewrite. Tower node33/actor950008 relocated fromfloating388.3352/
+98.74/290.2348 tohero395.87064/95.66866/295.18268 grid396/295 viaexistingoptin.
+Old savednodecorrected withsameIDs; othernodes/connections unchanged. No live-save
+edits/GM/gameplay/client/Corechanges. Targeted15/15pass after obsoleteconditionguard
+and assertionof actualhiddenactivation (area mayalreadycompleteit legitimately).
+Final399/399fulltests pass,0warnings/errors; bothsmokes/3scenarios pass, Server/Inspectclean, audit/index15578/16806/698 anddiffclean.
+UserHotReload+reconnect:checknewmissionHUDandgroundedtower; actualclientconfirmation
+pending. Evidence docs/audits/RESEARCH_ARRIVAL.md + research-arrival-source/ and
+sector-relay-source/research-arrival-report.json/research-entry-review.json.
+
+
+## BUILT Quarry tower placement corrected to hero — 30 November 2026
+
+User rejects earlier gate2 position (tower on high rock), explicitly requests hero
+position in latest20eb0e38 report. Nontruncated report finalmap01_lv003 hero501.84677/
+138.65918/326.0889; existing node31/actor950007 at497.17/138.87/332.35 grid497/332.
+Preset anchor1555 offset corrected to(-7.32323,-0.21082,-3.2611), grid502/326.
+This is user-directed reconstruction, not recovered originalserverposition.
+Old EnsureSceneNodes intentionally preserved saved transforms, so config-only change
+would not move node31. New opt-in ReconcilePlacement applies only to exact matching
+InstKey/template/actor and immutable PowerGate20 (!CanDelete), recomputes grid+world
+position/direction on existing instance. Defaultsfalse; other saved nodes untouched.
+Normal bootstrap saves changed inventory before context; no live-save edits, ID
+replacement, quest/inventory grants, connection reset or Core/client change.
+Regression replays recorded old transform, verifies hero/world+grid/wire, stable
+IDs, identical other nodes, save/reload/idempotence and unflagged preset preservation.
+Prior targeted8/9 found only missing RECONSTRUCTION word in new provenance; restored
+explicit label, no behavior change. Final393/393fulltests pass, bothsmokes/3scenarios pass, builds0warnings/errors; audit/index15578/16806/698 anddiffclean.
+Bothsmokes/3scenarios andServer/Inspectbuild results recorded below; physical floor/
+model alignment still requires userHotReload+reconnect. Standingnative untouched.
+Evidence: docs/audits/sector-relay-source/quarry-position-correction.json and
+SECTOR_RELAY_TOWER.md correction section. Earlier497.17/138.87/332.35 is superseded.
+
+
+## BUILT all original Sector Relay Tower endpoints — 30 November 2026
+
+User requests missing tower near Quarry→Research Center plus all maps. Fresh
+cb4a2c2a truncated report ends map01_lv003495.6151/139.03848/329.93585 with only
+old HubBase gate2; saved areaId301/q22 advanced also confirms scanner progression.
+Original factoryPredefineData + specialPowerPole prove8endpoints/4reciprocalpairs
+on5factorymaps, not towers on every scene. Restore-SectorRelays.cjs validates source
+identity/reciprocalscene/unique int_teleport_zone peer and finite heading; preserves
+prior approved HubBase gate2. Adds7missing power_gate_1/int_fac_power_gate_1 presets,
+actor950004..950010. New positions are marked RECONSTRUCTION:12m inward+3m beside
+source exit using outLinkDirection and nearby floor height. Exact original server
+positions unavailable (also inspected originalconfig/five temporaryfactorystates).
+Quarry gate2 actor950007 is497.17/138.87/332.35 near report. Common bootstrap/wire/AOI
+already support definitions; no engine/Core/client/protocol changes. Stable existing
+nodes preserved, no quests/items/tech/power/links granted or live saves edited.
+Cross-scene power simulation remains unfinished; each model/floor alignment needs
+actualclientverification. Sixnewtests cover5maps/all8nodes, wire/normalactorenter,
+reload/traversal/IDs/preservedtower/noinventedpower. Targeted8/8pass. Initialfull391/
+392 found one stale total-node assertion (home now has2gates): expected6/7→7/8 fixed.
+Final full392/392pass,0warnings/errors (2m09s).
+Bothsmokes/3scenarios pass; Server/Inspect0warnings/errors,audit/index15578/16806/698.
+Standing enemy native target unchanged. HotReload+reconnect materializes new current
+scene nodes; user should check physical placement before treating it as video-exact.
+Evidence: docs/audits/SECTOR_RELAY_TOWER.md + sector-relay-source/all-map-*.json.
+
+
+## BUILT Sector Scanner activation and saved scene areas — 30 November 2026
+
+Fresh45b727d4 report (truncated) +84/20031/unlock logs prove Quarry scanner
+was ACK-only:39 absent and q22/404ba8a7 remained0. Exact original tail1117
+restores literal map01_lv003/areaId301 parameters omitted from catalog; embedded
+hash-bound evidence generated by Restore-SceneAreaConditions, no catalog rewrite.
+Common int_factory_area_unlocker/unlock handler uses authored area_id+SceneAreaTable,
+current scene/live streamed actor; request props ignored. Saves new nullable world
+UnlockedSceneAreas before39/correlated56; IOfailure rolls back and publishes no39.
+Repeated unlock resends39, no duplicate progress/resources. Known areas merge into
+20/25/39 from source table; introductory areas unchanged, later divisions never
+open from map presence. Real persisted-area quest evaluator also runs at normal
+active-requirements sync. No invented scanner bool, quest skip or live-save edits.
+Six new tests cover all4original scanners, save/reload/travel/repeat, forged props,
+wrongevent/foreign/dead/hidden/failedsave and exact condition scene+area.386/386full,
+both smokes,3scenarios pass; Server/Inspect0warnings/errors, audit/index refreshed
+15578/16806/698,diffclean. Existing Core/client unchanged; standing enemy native
+target restored. User HotReload+reconnect then F scanner. Actual animation/model,
+construction UI and live quest progression confirmation pending; bandwidth/power
+and full interactive graph scheduling are not newly validated by these tests.
+Evidence: docs/audits/SECTOR_SCANNER.md + sector-scanner-source/.
+
+
+## DEPLOYED PRTS Collection / Intel / Media archive — 30 November 2026
+
+User requests archive restoration while continuing leveling. Original UI exists;
+missing server bitset/reading producers. Source61entries(51text/8docs/2media),37groups,
+15terminaltabIDs,41actorprtsbindings. Current saved8/9/10/11absent despite collected
+world actors. Server loads original prts_collect/first_lv/terminal_content namespaces.
+Normal login before165 and real collected narrative84 derive entry8/unread9 and
+parent10 from source actor prts_id; cross-map historical collected actors recovered.
+Never opens from map presence, quest position or arbitrary grants. Read442 clears
+only known unlocked unread9;443 records original unique tab11 and only explicit
+PrtsReading.prtsId link (unknown targets rejected). New unread added only with new
+entry; read/history survives reload. IOfailure rolls back bitsets/no success packets;
+existing11retries linked unlock. Literal UnlockPrts action emits/merges/applies
+original ID effects; dynamic forms block and unknown IDs rejected. Source native
+UnlockPrts242F820/PRTSSystem22E6E20/22E6D60 confirms string IDs/cache kinds. No full
+historical mission-graph replay;20unbound-entry unlock producers remain partial.
+Texts/radio/images are original client data; no new client DLL or localization edits.
+7new tests: real84/442record+bothmedia, parents/read/retry/reload, crossmap collected
+vsuncollected, original443tab+linkedIntel+unrelated rejection, mergedliteralgraph,
+61numeric/groupbindings and entry/read/terminalIOfailure rollback. Initialfull379/380
+caught missing StrIdNumTable guard in partial-assets synthetic audit; corrected.
+Completedfull380/380pass (6MSBuild copy-retry warnings from earlier testhost overlap,
+not compiler warnings), both smokes,3scenarios pass. Server/Inspect clean, audit/index
+15578/16806/698 refreshed,diffclean. Standingenemy native target restored. No live
+saves edited/gameplay invoked. Core adds CsPrtsMarkRead442/CsPrtsMarkTerminalRead443;
+User closed Alicia; process absence verified. Rebuilt Alicia.slnx Debug successfully,
+0warnings/0errors. GUI/server Core match built SHA
+8A6F2545EF9210F848544AB6CF1B23EE333AE037863E2FC723B34A189EFA6FC9.
+Client diagnostic DLL remains A751B694... and standing enemy targets unchanged.
+No gameplay/client launch or live-save edits. User launches Alicia normally, then
+reconnects game and inspects3panels/read/play. Actual client rendering/radio
+confirmation remains pending.
+Evidence: docs/audits/PRTS_ARCHIVE.md + prts-source/. Prior boss/gear changes retained.
+
+
+## CORRECTED Boss retry recovery for prepared Active owner — 30 November 2026
+
+User confirms previous boss-barrier fix DID NOT help. Fresh170803/session71fd3004
+report (truncated) proves HotReload19:04:22, login25at19:05:55 owner10Active3,
+InitialStartExecuted=false/started=false, timelineTrue/fightFalse, wall1560True,
+player478.66278/123.43754/318.93466 outside StartShape. No restoration log. Previous
+Enabled-only retry admission omitted prepared Active, which is not actual Started.
+Recovery now admits Enabled or prepared Active with unchanged outside/unstarted,
+source-defeat-opening/Start-only-closing/sourcefalse/foreignownership proofs. Started
+Active, inside, unknown and unproven owners still retainwalls. No fakeEnd/questskip,
+scriptreset, bosskill/respawn/HPreset, live-save edit or client changes. Two added
+cases exercise actual ordinary preparation at fresh coordinates and prepared Active
+runtime. Existing progressed-not-started expectation corrected, startedActive guard
+retained. First full run interrupted without summary on user continuation; completed
+rerun373/373passes. Both externalsmokes and3pinned scenarios pass; Server/Inspect
+zero warnings/errors, audit/index15578/16806/698 and diffclean. Core still matches
+GUI022AC797..., standing diagnostics preserved. Source update built for userHotReload
+and reconnect; actualclient retry confirmation still pending. Earlier FIXED heading
+below describes the insufficient first patch, not user-confirmed resolution.
+Evidence: docs/audits/BOSS_RETRY.md + boss-retry-source/active-retry-report.json.
+
+
+## FIXED Quarry squad-defeat walls and old retry access — 30 November 2026
+
+User dies at Landbreaker, returns to camp and finds closed entrance. Fresh164147/
+5c2c0ff0 report is truncated65..292: death itself NOT retained. Current state q16,
+owner10Enabled2/timelineCompleteTrue/fightCompleteFalse, walls1560/1561True and
+outside StartShape. Original10 death19->22 OR(allSquadDead25,boss1557)->23/24 opens
+walls. Server lacked GetCurSquadAllDead and actual character death event producer.
+StateContext now queries selected team/dead flags, excludes reserves; empty/unknown
+membership/state blocks. First real KillChar transition emits source OnAnyEntityDie
+after dead state update and applies/persists effects. Last dead member opens walls,
+partial losses do not. Character entity kind prevents false equality with a same-
+number level logicId.119 healing/presentation/checkpoint unchanged; no fakeEnd,
+questcompletion, bosskill, enemyrespawn/HPreset or kill-history wipe.
+Old stale override recovery extends PreStartBattleBarriers only for Enabled,
+unstarted,outside source-proven retry: real allDead opening chain (direct/left
+short-circuitOR), literalfalse exact battle walls, Start-only literal closing
+writers, original End opening/sourcefalse and no foreignreferences. Unknown/
+dynamic/duplicate proof nodes reject; active/inside/started/nonproven retainwalls.
+Preserve timelineTrue and q16; ordinary preparation persists corrected wall props.
+371/371 full tests pass; final conservative predicate restriction followed by18/18
+battle-boundary tests, both smokes and3pinned scenarios pass on final source.
+Tests actual3KillChar/119/save, reservealive, no bossdeath/questskip; normal reload
+both firstentry and timeline-seen retry; negativeownership/proof/active/inside/
+started/unknown-state and entity-kind collision. Builds zero warnings/errors.
+Audit/index refreshed15578/16806/698; diffclean. Core matches installed022AC797...,
+client/diagnostic loader untouched, standing enemy target preserved. UserHotReload
+and reconnect then walk into arena and retry fight; actualclient confirmation
+pending. Full authoritative encounter reset/AI/HP/callback scheduler remain separate.
+Evidence: docs/audits/BOSS_RETRY.md + boss-retry-source/.
+
+
+## FIXED Equipment UI slots and legacy bindings — 30 November 2026
+
+User screenshot shows armor in Gloves. Fresh nontruncated162450/session51d9533e
+report and current inventory: owned gloves1/3 Slot8, armor2 Slot0, armor4/5 Slot9.
+Original UI Hand0/Body1/Kit2/3 differs from native/source PartTypeBody0/Hand1/EDC2
+and Item.showingType8/9. Grant stored showingType; craft overwrote with partType;
+EquipGear treated0 as unspecified and used saved slot instead of requested slot.
+EquipmentSlots now separates identities for grants/craft/compatibility. EquipGear
+honors requested slot, validates type (0 is Gloves), moves Kits across2/3 or owners
+by removing previous slot/item binding; preserves displaced items and suit counts.
+51 validates real character/original minWearLv. Normal-login reconciliation before
+100/60 repairs known legacy slots, preserves instanceIDs/attributes/locks/new flags,
+reserves valid bindings and returns conflicting extra pieces to gear depot, keeping
+all items. Unknown/unsupported parts unchanged. Generic LoadFromSave stays faithful.
+Native287C7E0/287E980 confirms90 oldowner removal searches map by equipmentID, so
+same-owner Kit moves need no new Core fields. Lua paper stats calculate real instance
+modifiers on client; no speculative double addition to server attributes. Complete
+authoritative battle modifiers/passives/gear enhancement remain separate boundaries.
+11new tests including2real login handshakes, saved migration/idempotence, threegrant
+categories, real51 minimumlevel/slot cases, twoKit moves/suits/conflict preservation.
+361/361full tests, bothsmokes and3pinned scenarios pass. Server/Inspect zero warnings,
+audit/index refreshed15578/16806/698, diffclean. Core remains installed022AC797...;
+no GUI/game closure or client replacement. Standing native enemy target restored.
+UserHotReload/reconnect then inspect Armor/Gloves and operate bothKit slots. Actual
+new client screenshot/click confirmation pending; no live-save editing or gameplay.
+Current session also shows previous AutoFill upgrade packets succeeded: Pelica30,
+Endmin25; Source remains explicitly deferred. Evidence/native/source/report hashes:
+docs/audits/EQUIPMENT_SLOTS.md + equipment-slots-source/.
+
+
+## FIXED Character stage1 Auto Fill zero-count rows — 30 November 2026
+
+User reports20..30 upgrade rejected despite available new-family materials; Source
+still does not click and user explicitly postpones it. Do not continue Source fixes
+or claim its navigation user-confirmed. Current original client/diagnostics retained.
+Fresh nontruncated9e03abcf report161426 and current detailed log show Chen obj3
+break42/seq32->stage1, then41seq33/34/65bytes:2_2=0,2_1=166,2_3=0. Both rejected
+error4 before spending. Original client includes unselected omitted-count zero rows.
+HandleCharLevelUp now validates original ID/stage/exp, ignores valid zero rows in
+aggregation/consumption, requires at least1positive row. Negative/unknown/wrongstage
+(including zero), overflow, aggregate count and gold validation stay atomic. No grant,
+resource migration, promotion bypass, live-save edits, Core/client change or restart.
+Exact request tests20->30 spend166of246 and1474gold; belowcap12->21/3EXP/107gold.
+Verify notifications/UpSeq33/saved profile/inventory/wallet, absent unused card keys;
+4negative variants unchanged. All8 character tests,350/350full tests, both external
+smokes and3pinned scenarios pass. Server/Inspect zero warnings/errors; audit/index
+refreshed15578/16806/698; diffcheck clean. BuiltCore matches installedAppCore
+022AC7970C8C95B76064D96F3E7B3CF6CD5A876920048629D52F311C4664179F.
+User HotReload/reconnect then retry actual upgrade. Actual client confirmation
+pending. Source is DEFERRED after user failure report; wiki292->167 read flow seen
+in fresh session but does not prove Source navigation. Evidence/source/ZIP hash:
+docs/audits/CHARACTER_AUTOFILL.md + character-autofill-source/.
+
+
+## DEPLOYED Item Source navigation and owned-item encyclopedia — 30 November 2026
+
+User requests Source/database clicks on Glowderma card. Current save has no Wiki2
+or UnreadWiki3; latest.log lacks291/292, so exact native click error not captured.
+Original Lua disables gather Source when empty mapId; gather_001 original empty,
+shared by6WesternWildlands mushrooms/seeds. WikiCtrl rejects status0; native
+22EDFE0 confirms unlocked/unread sets. Original wiki_id namespace maps Glowderma11.
+Server now loads original item-bound wiki map, derives Wiki2/UnreadWiki3 from real
+FoundItem1 after owned-inventory reconciliation, preserves historical/read state,
+saves additions atomically/rolls back IOfailure. Actual291 validates known discovered
+item;292 clears only unlocked unread, dedupes and persists. No grants/quest skips,
+all-entry unlock or direct live-save edits. Enemy/tutorial unlock and pins separate.
+Source requires client change: separate metadata/ABI-guarded ItemSources hook on
+ItemObtainWayData.get_mapId; original-first empty gather_001 ONLY gets original west
+HubBase camp_lv001_61 as REGIONAL map landmark. Explicit UI reconstruction, not
+recovered original mapId or exact spawn of all6items. Other/authored/null/error
+results preserved; original HasMarkIcon/cinematic/dungeon restrictions remain.
+No teleport/markunlock/Lua injection/table-memory edits/localization changes.
+344/344 .NET tests (3new),5/5Rust tests, both smokes and3pinned scenarios pass.
+Existing guide TCP assertion now selects FoundItem166 by type because wiki166
+notifications legitimately accompany it; initial full run caught that old assumption.
+Server/Inspect zero warnings/errors; normal and diagnostic Rust release builds pass.
+Audit/index refreshed (15578nodes/16806links/698findings), both repo diff checks pass.
+User closed Alicia and game. Verified both absent; rebuilt Alicia.slnx Debug:
+0warnings/0errors. Installed diagnostic-enabled client through guarded installer,
+readback SHA A751B69432AA69E6D9104FD5F6366C4A8D5C593204C86074C7B4A85940435143.
+GUI Core matches built Core SHA022AC7970C8C95B76064D96F3E7B3CF6CD5A876920048629D52F311C4664179F.
+DynamicServerManager selects rebuilt src/Alicia.Server/bin/Debug/net11.0 server.
+Original108578251C20 rollback preserved; previous794EDC...diagnostic DLL + old
+installation manifest backed up separately in %APPDATA%/Alicia/native_diagnostics/
+before-item-source-20261130-181104. Localization dictionary/config hashes unchanged.
+Standing enemy snapshot target preserved. Normal native release SHA38FE2746DD7B0F512CE0B2FDE52228CD47D1B82D2147CBB8A03495D3B599AB2E
+remains built; Client uses diagnostic variant above. No launch/gameplay/HotReload
+or live-save edit. User starts Alicia + game normally, then checks Glowderma Source
+and wiki icon; actual UI rendering/navigation confirmation remains PENDING. Regional
+Source link is explicit reconstruction, not an exact gatherable tracker. Details:
+docs/audits/ITEM_SOURCE_NAVIGATION.md + item-source-navigation-source/.
+
+
+## FIXED Overworld revival scene/script presentation recovery — 30 November 2026
+
+User reports mechanism disappearing after full squad defeat; asks about stronger
+reset. Reports153807/153915 share f3e002df, both truncated33..283 and257..489,
+together retain deaths88/124/179 and119revival188/UpSeq125. Checkpoint move from
+490.32916/117.9065/287.4533 to428.37/120.68/421.19; old packets87/25reason1(no
+LevelScripts,charsonly)/30/21charsonly. Final owner12Active3/stage0, lifters1552/1553
+and switches1267/1268 serverstreamed/alive despite clientabsence. Native22A6810
+applies suppliedscripts then2691950queues local Enabled→Active recovery;26900B0/
+268FE10cache/reactivate originalactiveIDs. Exact failed modelcallback remains
+unknown; packet omission/stale serverpresentation membership are observable.
+Revival25 and rest25 now include saved PackedLevelScripts.119 invalidates only
+transient interactivepresentation22before25, re-evaluates checkpointAOI and re-enters
+eligible surviving interactives21after25/30, preserving sourceIDs/transforms and
+savedprops. Enemy/NPC membership not invalidated; ordinary AOIchange atcheckpoint
+still applies. No globalStart/Active replay, fakeEnd, quest skip, death/Hide/reveal
+wipe, enemyrespawn/HPreset or livefileedit. Existingcheckpoint and50%ratio unchanged.
+341/341 fulltests (3new), both externalsmokes and threepinnedscenarios pass.
+Two-map/repeated119tests check25scripts,22→25→30→21order, props/dead/hidden, no
+37restart/quest/TP, stable savedstate and no duplicate nextAOIenter. Separate live
+enemy/NPC membership invariant. Server/Inspectclean; audit/index refreshed,diffclean.
+Core source/schema unchanged (App26B4A012...), GUIclosure unnecessary. Nativeenemy
+target restored, collector/loaderpreserved. UserHotReload/reconnect then die/revive
+and inspect/operate platform; actualclient repeateddeath/modelconfirmation pending.
+Source/native/report hashes: audits/REVIVAL_SCENE_RECOVERY.md + revival-scene-source/.
+Full encounter retry/cross-scene checkpoint travel/generalNPCreset remain separate.
+
+
+## FIXED Quarry premature battle entrance barrier — 30 November 2026
+
+Fresh nontruncated152012/session8cea16ef report: map01_lv003479.349/123.31/317.375,
+e2m1_q#15, battle wall1560 savedtrue; nearby50006/q19 is a different questlock.
+Owner10Active3, timelineComplete/fightCompletefalse. SourceStartShape30m center
+484.77/117.93087/281.03; player~37m away, inside105m/75m ActiveShapes. Legacy
+server executed OnScriptStart on activation and closed1560/1561 before the smaller
+native start zone. CentralStart guard now uses bound leader position/all startup
+entry paths; missingposition defers spatial Start. Active-only mechanisms preserved.
+AlreadyActive pendingStart executesonce when entering originalStartShape, through
+normal movement effects, no Active replay. Source-false old battle walls reproject
+at normal scene preparation only outside/unstarted/initial-public-property owner,
+literal reachable Start-on/End-off + no other graph references. Unknown/malformed/
+external/bounded evidence retainswalls; planbeforemutation. Progressed/started/
+inside cases and unrelatedquestlocks remain. No fakeEnd, questcompletion, bosskill,
+respawn, actorReveal cleanup or livesavefile edit. SourcecallbackShow1557/AI/death/
+GetCurSquadAllDead remain partialserver boundaries; originalclient owns cutscene.
+Final338/338 full tests (8new cases), both external smokes and three pinned
+scenarios pass. Tests exact54/107preparation only, actualstart/walls + original
+clientcutscene/callbackboundaries, no repeat, normal preparation/persisted old
+wall repair and unchanged q15/timeline/position, negativeguard/idempotence.
+Server/Inspect buildclean, audit/index refreshed, diffclean. Coreunchanged; standing
+native enemy target remains installed; noGUIclosure. UserHotReload/reconnect and
+walk toward sound, then confirm cutscene/nextstage; actualclient result pending.
+Evidence: audits/QUARRY_BATTLE_START.md and quarry-battle-start-source/.
+Switch appearance confirmed earlier; stable switch-motion check remains separate.
+
+
+## FIXED Quarry switch property-feedback loop — 30 November 2026
+
+User confirms switch/platform appearance after spatial-owner fix, but interaction
+loops continuously. Fresh150219/session6c133b48 report is truncated257..495,
+164command94/zero104. Retained292 is580.is_on=true; old response28ACK+four28
+mechanism corrections+49stage. Header short-name collision treated ScriptEvent
+_propertyKey=stage as an entity is_on subscriber, and unparsed blackboard list as
+wildcard. This reset switches/floors at old stage, then changedstage; native client
+replied again. Header values also incorrectly coerced integer stage to bool.
+Match separate script/entity owner, actual key and resolved actor/list. Unknown
+lists block, never wildcard. Preserve scalar header value type. Typed same-value
+sets do not generate new public script effects;94 unchanged fields ACK-only with
+originalUpSeq/ClientOperate=true. Native22A7170+Proto metadata confirms that flag
+is skipped on client; keep authoritative changed correctionsfalse. Publish only
+actual changed interactive values; persist changed script properties separately.
+Foreign-scene94 ACK-only, no same-number currentactor mutation. No per-switch
+cooldown/inputlock/forcedfloor/timer or live-save reset. Full callback/nested/old-
+value/property event scheduling remains partial; client owns stagecallback/motion.
+QuarrySwitchFeedbackTests use exact retained94 and original stage callback to model
+both directions and prove finite convergence, duplicateACKonly, unrelatedowner12,
+typed/key/list isolation, savedstage/noquest/noTP. Initial full329/330 had5s travel
+TCPtimeout; that test passes alone, repeated fullwithout parallelbuild330/330pass.
+Both external smokes and three pinned scenarios pass; Server/Inspect clean.
+Script audit/index refreshed, diff clean; standing native enemy target restored,
+collector/loader intact. Core source/schema unchanged; no GUI closure needed.
+User Hot Reload/reconnect, press once and wait for platforms; stable original-
+client switch response/animation still pending. Appearance is confirmed, not full
+interaction. Evidence audits/QUARRY_SWITCH_FEEDBACK.md + quarry-switch-feedback-source/.
+
+
+## FIXED Quarry switch/stone-platform spatial owner activation — 30 November 2026
+
+Fresh report143933/sessionab1c3eb6 ends at map01_lv003352.276/118.508/271.301.
+Switch580/588 and lifters1549/1551 are alive/defaultHidefalse/streamed, but original
+owner11 remains Enabled2. Its source40m StartShape contains the player; graph has
+OnScriptActive, no OnScriptStart. Native CollectInteractiveSpawnData2659200 gates
+owned actor start via AllowEntityToStart268FC10, permits runtime6/7. Thus server
+streamed is not proof of visible model initialization. Collision is static separate
+source content. Spatial activation incorrectly required rootOnScriptStart while
+the nonspatial activation path excludes scripts with shapes. Fallback to root
+OnScriptActive now preserves spatial/quest/Disabled/phase/dialog/root guards;
+OnScriptStart-present scripts still use their own start guard. No forcedglobal
+activation/show, source template/position/collision edit, quest skip or save edit.
+Source inventory30Active-only spatial graphs, not a claim every branch restored.
+SetTargetPropertyInt now supports only literal local target/single-key/literal
+integer, dynamic/nested forms block. Original11 stage0/1 restore branches publish
+and persist current_floor/is_on; client owns motion/UI/timing. General callbacks
+and chained property-event scheduling remain separate partial limits.
+Final328/328 full tests (5new), both external smokes and three pinned scenarios
+pass. Includes actual production leader-move37-before28/persistence/noquest/noTP,
+range/Disabled/quest guards, stage0/1 and reload, unsupported integer forms.
+Server/Inspect builds clean; audit/index refreshed; standing native enemy target
+restored, loader intact. Core source/schema unchanged; no GUI closure needed.
+User Hot Reload/reconnect and walk slightly near switch580 to trigger proximity;
+actual original-client model/switch response/moving-platform confirmation pending.
+Evidence: audits/QUARRY_SPATIAL_MECHANISM.md and quarry-mechanism-source/.
+Previous TP and Sector Relay client confirmations remain separate/pending.
+
+
+## FIXED Tele-Protocol Point activation and map availability — 30 November 2026
+
+Fresh report142336/session6700246d event162/84/seq98 activates Quarry514;
+server saved is_enabled/checkpoint and sent28/56, but never45. Source mapctrl
+requires Campfire marker Active2; default Inactive1 only offers Track. Native
+enums confirm states and TeleportReason.Map0. Original TeleportToEntity23E9D50
+uses destination level/entity data + authored position/rotation properties,
+not destination AOI. Actual living/streamed int_campfire activate now sends45
+with original static marker2, not request mark_id; other events/dead/not-visible
+reject. Login44 derives old openings from per-scene is_enabled including foreign
+maps, without save migration or automatic activation. Client101 cannot unlock or
+undo authoritative activation. All14 original Campfire mark bindings on5maps
+covered; no invented marks for map7/unnamed source actors lacking table entries.
+323/323 full tests (7new), both external smokes and three pinned scenarios pass.
+Includes exact report84 body, saved legacy opening across map login, all14bindings,
+forged request mark_id, invalid activation and local/cross-map Map0 request path.
+Existing103/46 and24→88→25 lifecycle preserved; no live save edit/quest credit.
+Server/Inspect build clean; audit/index refreshed; native enemy target restored.
+No Core source/schema changes. App Core SHA26B4A012... remains installed. Current
+build Core SHA411F06FB... differs only in AssemblyInformationalVersion (Git revision
+53b49ecb→55c0a806); PE comparison confirms identical type/method signatures, method
+IL and other custom attributes. No GUI replacement/closure required for this fix.
+User Hot Reload/reconnect then inspect Teleport button and actual arrival; client
+appearance/interactive trip confirmation pending. Evidence: audits/TELEPORT_POINTS.md
+and teleport-point-source/. Sector Relay Tower client appearance still unconfirmed.
+
+
 ## RESTORED RECONSTRUCTION: missing Sector Relay Tower — 30 November 2026
 
 Fresh report134739/session915d8ac1 ends on map01_lv001, e2m1_q#004,

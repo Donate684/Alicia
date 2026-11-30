@@ -142,11 +142,15 @@ public sealed partial class MissionManager
             (string.IsNullOrEmpty(cond.SceneId) || string.Equals(cond.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
                 ? 1 : null);
 
-    public MissionUpdateResult EvaluateMapEnteredConditions(string sceneName, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>
-        EvaluateMatchingConditions(catalog, roleInfo, cond =>
+    public MissionUpdateResult EvaluateMapEnteredConditions(string sceneName, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        var result = RestoreReviewedArrivalObjective(sceneName, catalog, roleInfo);
+        result.AbsorbChild(EvaluateMatchingConditions(catalog, roleInfo, cond =>
             cond.Type == "CheckPlayerInMap" &&
             string.Equals(cond.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)
-                ? 1 : null);
+                ? 1 : null, rootFilter: condition => !IsObsoleteArrivalCondition(condition, catalog)));
+        return result;
+    }
 
     private MissionUpdateResult EvaluateMatchingConditions(
         MissionConfigLoader catalog,

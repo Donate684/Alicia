@@ -7,6 +7,7 @@ public sealed class GuideConfigLoader
 {
     public List<QuestGuideTrigger> QuestTriggers { get; init; } = [];
     public List<GuideSceneRequirement> SceneRequirements { get; init; } = [];
+    public List<GuideScriptEventTrigger> ScriptEventTriggers { get; init; } = [];
 
     public static GuideConfigLoader Load(string assetsRoot, Action<string, string, string>? log)
     {
@@ -22,6 +23,18 @@ public sealed class GuideConfigLoader
             return new();
         }
     }
+}
+
+public sealed class GuideScriptEventTrigger
+{
+    public string SceneId { get; init; } = "";
+    public int ScriptId { get; init; }
+    public string EventName { get; init; } = "";
+    public string GuideGroupId { get; init; } = "";
+    public string RecoveryProperty { get; init; } = "";
+    public string SourceGraphSha256 { get; init; } = "";
+    public string SourceAsset { get; init; } = "";
+    public string Provenance { get; init; } = "";
 }
 
 public sealed class QuestGuideTrigger

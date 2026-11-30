@@ -1,0 +1,25 @@
+using System.Text.Json;
+
+namespace Alicia.Server.Data;
+
+public sealed partial class TableAssetsLoader
+{
+    public Dictionary<uint, string> ItemWikiEntries { get; } = [];
+
+    private void LoadItemWiki(string tablesDir)
+    {
+        ItemWikiEntries.Clear();
+        string wikiPath = Path.Combine(tablesDir, "Wiki.json");
+        string idsPath = Path.Combine(tablesDir, "StrIdNumTable.json");
+        if (!File.Exists(wikiPath) || !File.Exists(idsPath)) return;
+        using var wiki = JsonDocument.Parse(File.ReadAllText(wikiPath));
+        using var ids = JsonDocument.Parse(File.ReadAllText(idsPath));
+        var numericIds = ids.RootElement.GetProperty("wiki_id").GetProperty("dic");
+        foreach (var entry in wiki.RootElement.GetProperty("wikiEntry").EnumerateObject())
+        {
+            string itemId = entry.Value.GetProperty("refItemId").GetString() ?? "";
+            if (Items.ContainsKey(itemId) && numericIds.TryGetProperty(entry.Name, out var id) && id.TryGetUInt32(out uint value))
+                ItemWikiEntries.TryAdd(value, itemId);
+        }
+    }
+}

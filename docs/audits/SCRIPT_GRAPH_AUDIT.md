@@ -6,7 +6,7 @@ This report is intended for an AI engineer planning batch repairs. It inventorie
 
 Run from Alicia: dotnet run --project tools/Alicia.Inspect -c Debug -- script-audit docs/audits
 The companion JSON contains every source/scene/script, graph SHA256, runtime source SHA256 fingerprints, node kind/type/ID/path/support and structural issue. Negative action targets are normal terminators. Unresolved getter references need inspection of paramSource; they are findings, not automatically corrupt data.
-Companion JSON SHA256: EDA9075A2354BCA32CA122106440B44F0CEF2FF194EA82CF7F1A4C2E5F603CAD
+Companion JSON SHA256: 167040532EDE0418AFD61092EBE858520E06F18930B7938134FA13613343E477
 
 ## Inventory
 
@@ -20,12 +20,13 @@ Companion JSON SHA256: EDA9075A2354BCA32CA122106440B44F0CEF2FF194EA82CF7F1A4C2E5
 | action | client-boundary | 62 | 5 |
 | action | implemented | 2527 | 21 |
 | action | implemented-constant-parameters | 4 | 1 |
+| action | implemented-literal-local-target-single-key-integer-only | 18 | 1 |
 | action | implemented-local-constant-or-blackboard-list-no-callback | 181 | 2 |
-| action | unsupported-legacy-pass-through | 2214 | 101 |
+| action | unsupported-legacy-pass-through | 2196 | 100 |
 | condition | implemented-in-GetConditionResult | 1 | 1 |
 | condition | unsupported-blocks-evaluation | 7 | 3 |
-| getter | implemented-partial-parameters | 1309 | 23 |
-| getter | unsupported-blocks-evaluation | 592 | 39 |
+| getter | implemented-partial-parameters | 1321 | 24 |
+| getter | unsupported-blocks-evaluation | 580 | 38 |
 | header | handler-only-missing-server-producer | 187 | 2 |
 | header | not-dispatched-by-server-interpreter | 434 | 24 |
 | header | server-dispatch | 657 | 9 |
@@ -108,7 +109,6 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | ShowSceneDecoration | unsupported-legacy-pass-through | 20 | 6 | map01_lv001/5/3; map01_lv001/5/2; map01_lv001/5/6 |
 | getter | GetCurrentCameraController | unsupported-blocks-evaluation | 19 | 18 | map01_dg001/1/55; map01_dg001/10001/26; map01_dg003/5/80 |
 | action | SetCameraLookAt | unsupported-legacy-pass-through | 19 | 16 | map01_dg003/7/76; map01_dg003/13/9; map01_dg003/15/6 |
-| action | SetTargetPropertyInt | unsupported-legacy-pass-through | 18 | 3 | map01_lv003/1/2; map01_lv003/1/12; map01_lv003/11/2 |
 | action | BlendToCamera | unsupported-legacy-pass-through | 17 | 14 | map01_dg011/13/4; map01_lv001/30001/14; map01_lv002/4/3 |
 | action | BoolCompare | unsupported-legacy-pass-through | 17 | 3 | map01_lv001/5/62; map01_lv002/1/32; map01_lv002/1/40 |
 | action | CreateEffectAtPosition | unsupported-legacy-pass-through | 16 | 5 | map01_lv001/70005/2; map01_lv006/30001/61; map01_lv006/30001/159 |
@@ -127,7 +127,6 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | SpawnEnergyShared | unsupported-legacy-pass-through | 13 | 5 | map01_dg003/10000/158; map01_dg009/50000/80; map01_dg009/50000/82 |
 | action | ToggleUI_DevOnly | unsupported-legacy-pass-through | 13 | 5 | map01_dg003/2/42; map01_dg003/2/43; map01_dg003/2/44 |
 | getter | FloatGetter | unsupported-blocks-evaluation | 12 | 5 | map01_dg004/1/23; map01_dg004/1/50; map01_dg004/1/82 |
-| getter | GetCurSquadAllDead | unsupported-blocks-evaluation | 12 | 9 | map01_lv001/70006/5; map01_lv001/70006/21; map01_lv002/1/58 |
 | header | OnBeingScanned | not-dispatched-by-server-interpreter | 12 | 8 | map01_lv006/90003/0; map01_lv006/90003/6; map01_lv006/90003/12 |
 | header | OnNpcPatrolCheckpointReach | not-dispatched-by-server-interpreter | 12 | 10 | map01_dg003/20008/6; map01_dg003/20010/6; map01_dg003/20011/6 |
 | action | CheckInt | unsupported-legacy-pass-through | 11 | 1 | map01_lv006/30010/87; map01_lv006/30010/95; map01_lv006/30010/101 |
@@ -254,8 +253,8 @@ Repeated getter/action IDs are ambiguous because runtime IndexById retains the l
 | map01_dg011 | 10 | 921 | 113 | 21 | 0 |
 | map01_dg012 | 1 | 122 | 20 | 26 | 3 |
 | map01_dg013 | 1 | 133 | 34 | 21 | 4 |
-| map01_lv001 | 51 | 850 | 231 | 34 | 86 |
-| map01_lv002 | 27 | 336 | 76 | 18 | 27 |
-| map01_lv003 | 11 | 243 | 58 | 6 | 16 |
-| map01_lv005 | 49 | 905 | 157 | 52 | 92 |
-| map01_lv006 | 27 | 1345 | 409 | 138 | 87 |
+| map01_lv001 | 51 | 850 | 231 | 32 | 86 |
+| map01_lv002 | 27 | 336 | 76 | 17 | 27 |
+| map01_lv003 | 11 | 243 | 40 | 1 | 16 |
+| map01_lv005 | 49 | 905 | 157 | 50 | 92 |
+| map01_lv006 | 27 | 1345 | 409 | 136 | 87 |

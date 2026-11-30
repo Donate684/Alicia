@@ -170,6 +170,8 @@ public sealed partial class GameServer
 
         await SendPacketAsync(stream, CmdId.ScSceneLevelScriptEventTrigger, head.UpSeqId, new ScSceneLevelScriptEventTrigger(), ct);
 
+        await AcceptScriptEventGuidesAsync(stream, interest, ct, req.ScriptId, req.EventName);
+
         if (string.Equals(req.SceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase) &&
             string.Equals(req.EventName, "dlg_teleport", StringComparison.OrdinalIgnoreCase))
         {

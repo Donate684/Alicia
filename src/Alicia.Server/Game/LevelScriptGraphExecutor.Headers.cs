@@ -48,18 +48,40 @@ public static partial class LevelScriptGraphExecutor
             }
             case "OnPropertyChanged":
             {
-                ulong target = ReadEntityIdParam(h, "_targetEntity");
-                if (target != 0 && target != ctx.EntityId) return false;
-                if (target == 0 && !MatchesTargetEntityList(h, ctx.EntityId)) return false;
-                string key0 = h.TryGetProperty("_propertyPath", out var pp) &&
+                // ScriptEvent and EntityEvent share a short type name but have
+                // different owners and property schemas. Never broadcast an
+                // entity's is_on change to the script's stage subscriber.
+                string key0;
+                if (h.TryGetProperty("_propertyKey", out var scriptKey))
+                {
+                    if (ctx.EntityId != 0) return false;
+                    key0 = scriptKey.TryGetProperty("constValue", out var literal) && literal.ValueKind == JsonValueKind.String
+                        ? literal.GetString() ?? string.Empty : string.Empty;
+                }
+                else
+                {
+                    if (ctx.EntityId == 0) return false;
+                    ulong target = ReadEntityIdParam(h, "_targetEntity");
+                    if (target != 0 && target != ctx.EntityId) return false;
+                    if (target == 0 && !MatchesTargetEntityList(h, ctx.EntityId, rt)) return false;
+                    key0 = h.TryGetProperty("_propertyPath", out var pp) &&
                               pp.TryGetProperty("constValue", out var cv) &&
+                              (!cv.TryGetProperty("lengthMinusOne", out var length) || length.GetInt32() == 0) &&
                               cv.TryGetProperty("key0", out var k0)
-                    ? k0.GetString() ?? string.Empty
-                    : string.Empty;
-                if (!string.IsNullOrEmpty(key0) && !string.Equals(key0, propertyKey, StringComparison.Ordinal))
+                        ? k0.GetString() ?? string.Empty
+                        : string.Empty;
+                }
+                if (string.IsNullOrEmpty(key0) || !string.Equals(key0, propertyKey, StringComparison.Ordinal))
                     return false;
-                if (hid >= 0)
-                    ctx.HeaderLocals[$"${hid}@_value"] = newPropertyValue != null && LevelScriptManager.IsBoolTrue(newPropertyValue);
+                if (hid >= 0 && newPropertyValue != null)
+                    ctx.HeaderLocals[$"${hid}@_value"] = newPropertyValue.ValueType switch
+                    {
+                        1 => newPropertyValue.ValueBoolList.FirstOrDefault(),
+                        3 => newPropertyValue.ValueIntList.FirstOrDefault(),
+                        5 => newPropertyValue.ValueFloatList.FirstOrDefault(),
+                        7 => newPropertyValue.ValueStringList.FirstOrDefault(),
+                        _ => throw new ScriptEvaluationException("Unsupported property header value type.")
+                    };
                 return true;
             }
             default:

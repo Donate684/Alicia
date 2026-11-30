@@ -74,7 +74,10 @@ public sealed partial class GameServer
 
         var leaderMove = req.MoveInfo.Find(m => m.ObjId == interest.LeaderObjId);
 
-        if (leaderMove?.MotionInfo is { } motion)
+        // Movement has no scene identity. While a destination is loading, late
+        // source-map frames must ACK without replacing its authored arrival or
+        // evaluating target-map AOI/quests/scripts at source-map coordinates.
+        if (!interest.PendingTeleportOnSceneLoad && leaderMove?.MotionInfo is { } motion)
         {
             bool posValid = motion.Position is { } p && IsFinite(p);
             bool rotValid = motion.Rotation is null || IsFinite(motion.Rotation);
@@ -110,7 +113,7 @@ public sealed partial class GameServer
 
                 var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(
                     interest.CurrentScene, pos, sceneData, interest.Missions.IsQuestProcessing);
-                if (proxActivated.Count > 0 || proxEffects.ShowEntityIds.Count > 0 || proxEffects.HideEntityIds.Count > 0)
+                if (proxActivated.Count > 0 || proxEffects.Trace.Count > 0)
                 {
                     await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, proxActivated, proxEffects, ct);
                 }

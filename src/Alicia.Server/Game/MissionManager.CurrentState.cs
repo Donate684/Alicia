@@ -5,6 +5,15 @@ namespace Alicia.Server.Game;
 
 public sealed partial class MissionManager
 {
+    public MissionUpdateResult EvaluateSceneAreaConditions(IEnumerable<AreaUnlockInfo> areas,
+        MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        var unlocked = areas.SelectMany(a => a.UnlockAreaId.Select(id => (a.SceneId, id))).ToHashSet();
+        return EvaluateMatchingConditions(catalog, roleInfo, condition =>
+            condition.Type == "CheckSceneAreaUnlocked" && !string.IsNullOrEmpty(condition.SceneId) &&
+            !string.IsNullOrEmpty(condition.AreaId) && unlocked.Contains((condition.SceneId, condition.AreaId)) ? 1 : null);
+    }
+
     public MissionUpdateResult EvaluateDestroyedInteractives(string sceneName, SceneData? scene,
         Func<ulong, bool> isDead, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
     {

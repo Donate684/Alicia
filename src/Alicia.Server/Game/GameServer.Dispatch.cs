@@ -14,6 +14,8 @@ namespace Alicia.Server.Game;
 public sealed partial class GameServer
 {
     private ulong _serverNotifySeqId = 5000;
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SceneInterestManager, RepatriateWarningState> _repatriateWarnings = new();
+    private sealed class RepatriateWarningState { public int Reported; }
 
     private async Task DispatchCommandCoreAsync(
         Stream stream,
@@ -24,7 +26,7 @@ public sealed partial class GameServer
         SceneInterestManager interest,
         CancellationToken ct)
     {
-        var cmdEnum = Enum.IsDefined(typeof(CmdId), cmdId) ? ((CmdId)cmdId).ToString() : $"Cmd_{cmdId}";
+        string cmdEnum = CmdIdHelper.ResolveName("IN", cmdId);
         string hexSnippet = BitConverter.ToString(bodyBuf, 0, Math.Min(bodyBuf.Length, 16)).Replace("-", " ");
 
         if ((CmdId)cmdId is CmdId.CsPing or CmdId.CsFactoryOp or CmdId.CsFactoryHsFb)
@@ -373,6 +375,19 @@ public sealed partial class GameServer
                 await HandleReadFormulaRedDotsAsync(stream, bodyBuf, interest, ct);
                 break;
 
+            case CmdId.CsUnlockWiki:
+                await HandleUnlockItemWikiAsync(stream, bodyBuf, interest, ct);
+                break;
+            case CmdId.CsPrtsMarkRead:
+                await HandlePrtsMarkReadAsync(stream, bodyBuf, interest, ct);
+                break;
+            case CmdId.CsPrtsMarkTerminalRead:
+                await HandlePrtsTerminalReadAsync(stream, bodyBuf, interest, ct);
+                break;
+            case CmdId.CsMarkWikiRead:
+                await HandleMarkWikiReadAsync(stream, bodyBuf, interest, ct);
+                break;
+
             case CmdId.CsBitsetAdd:
             {
                 using var ms = new MemoryStream(bodyBuf);
@@ -452,8 +467,12 @@ public sealed partial class GameServer
 
             default:
             {
+                bool periodicRepatriate = cmdId == (int)CmdId.CsSceneSetRepatriatePoint;
+                if (periodicRepatriate && Interlocked.Exchange(ref _repatriateWarnings.GetValue(interest, _ => new()).Reported, 1) != 0)
+                    break; // Capture already recorded this packet; suppress only repeated console warnings.
                 string fields = bodyBuf.Length > 0 ? $" Fields: [{PacketDebugFormatter.FormatWireFields(bodyBuf, 0, 12)}]" : string.Empty;
-                OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}){fields} Hex: {hexSnippet}");
+                string note = periodicRepatriate ? " Periodic report: further warnings suppressed for this session; packet capture retained. Repatriation behavior remains unimplemented." : string.Empty;
+                OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}){fields} Hex: {hexSnippet}{note}");
                 break;
             }
         }

@@ -1,0 +1,209 @@
+{
+  "Report": "episode-20261130-215440-286-c188e343f5894e8aa6afeeda91ef7d31.zip",
+  "Sha256": "c9cb0ef0e00537a358e7c4141c35dd3b6280844cd79b974da6f0d6d433ccf2ae",
+  "Manifest": {
+    "SessionId": "c188e343f5894e8aa6afeeda91ef7d31",
+    "Truncated": true
+  },
+  "WorldPosition": {
+    "SceneName": "map01_lv005",
+    "PosX": 395.87064,
+    "PosY": 95.66866,
+    "PosZ": 295.18268
+  },
+  "Missions": {
+    "TrackMissionId": "mission_mai_e2m1",
+    "Missions": [
+      {
+        "MissionId": "mission_gpl_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_gpl_e1m4",
+        "MissionState": 2,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e0m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m10",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m2",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m4",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m5",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m6",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m7",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m8",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m9",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m1",
+        "MissionState": 2,
+        "SucceedId": 0
+      }
+    ],
+    "Quests": [
+      {
+        "QuestId": "mission_gpl_e1m4_q#1",
+        "QuestState": 2,
+        "Objectives": [
+          {
+            "ConditionId": "11219571",
+            "IsComplete": false,
+            "Value": 0
+          }
+        ]
+      },
+      {
+        "QuestId": "mission_mai_e2m1_q#002",
+        "QuestState": 2,
+        "Objectives": [
+          {
+            "ConditionId": "44b3b7e7",
+            "IsComplete": false,
+            "Value": 0
+          }
+        ]
+      },
+      {
+        "QuestId": "mission_mai_e2m1_q#1-2",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m1_q#11-1",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m1_q#22-1",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m1_q#3-1",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m1_q#6-1",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m1_q#e14b66",
+        "QuestState": 2,
+        "Objectives": []
+      }
+    ],
+    "CompletedGuideGroups": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_hdwork_equip",
+      "guide_group_hdwork_medic",
+      "guide_group_hub_storage",
+      "guide_group_make_furnance",
+      "guide_group_make_grinder",
+      "guide_group_miner_intro",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_open_miner",
+      "guide_group_open_procsta",
+      "guide_group_power_link",
+      "guide_group_ppole_place",
+      "guide_group_ppole_qkbar",
+      "guide_group_repair_intro",
+      "guide_group_show_cando",
+      "guide_group_start_techtree",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap",
+      "guide_group_weapon"
+    ],
+    "CompletedGuideKeySteps": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_make_grinder",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_ppole_qkbar",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap"
+    ]
+  },
+  "OldPreset": {
+    "SceneId": "map01_lv005",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv005_power_gate_1",
+    "InteractiveObjectId": 950008,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 50499,
+    "Offset": {
+      "x": 11.9252,
+      "y": 0,
+      "z": 3.2848
+    },
+    "Direction": 3,
+    "Provenance": "RECONSTRUCTION (2026-11-30, user requested all maps): source factoryPredefineData endpoint map01_lv005_power_gate_1 <-> map01_lv003/map01_lv003_power_gate_2; position reconstructed 12m inward and 3m beside original int_teleport_zone 50499 using source outLinkDirection and portal floor height. Exact original server coordinates unavailable; model/ground alignment requires client verification. No power grant or cross-scene electricity simulation."
+  },
+  "CorrectedPreset": {
+    "SceneId": "map01_lv005",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv005_power_gate_1",
+    "InteractiveObjectId": 950008,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 50499,
+    "Offset": {
+      "x": 19.46064,
+      "y": -3.07134,
+      "z": 8.23268
+    },
+    "Direction": 3,
+    "Provenance": "USER-POSITION CORRECTION / RECONSTRUCTION (2026-11-30): Research Center entry tower at hero from reportc188e343, world395.87064/95.66866/295.18268. Replaces floating exit-offset reconstruction; exact matching immutable saved preset reconciles without replacing IDs or connections. Original endpoint peer remains map01_lv003_power_gate_2. No cross-map power simulation.",
+    "ReconcilePlacement": true
+  }
+}

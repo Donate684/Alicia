@@ -14,7 +14,30 @@ public sealed partial class GameServer
         string op = parts[0].ToLowerInvariant();
 
         if (op == "help")
-            return "Commands: tp <x> <y> <z> | tp <scene> <x> <y> <z> | give <itemId> [count] | level <1..100> | heal | spawn <templateId> [x y z] | pos | dump | diag start/stop/status/export | unlock | prologue | freeroam | quest next | save | backup save [name] | backup load [name] | backup list | backup delete [name] | reload | cls";
+            return """
+                GM commands:
+                  heal / healall / revive — full HP, revive all owned operators, fill SP
+                  tp <x> <y> <z> — teleport within the current scene
+                  tp <scene> <x> <y> <z> — teleport to another scene
+                  give <itemId> [count] — grant an item
+                  level <1..100> — set account level (not operator levels)
+                  spawn <templateId> [x y z] — spawn an enemy
+                  pos — show scene and coordinates
+                  dump — export current state
+                  diag start / stop / status / export — manage diagnostics
+                  save — save player state
+                  backup save [name] — create a backup
+                  backup load [name] — restore a backup
+                  backup list — list backups
+                  backup delete [name] — delete a backup
+                  unlock — unlock systems
+                  prologue — reset to prologue
+                  freeroam — switch to free roam
+                  quest next — force the next objective
+                  reload — reload server
+                  cls — clear console
+                  help — show this list
+                """;
 
         if (_sessions.IsEmpty)
             return "No active player session connected.";
@@ -60,8 +83,9 @@ public sealed partial class GameServer
                 }
 
                 case "heal":
-                    await GmHealSquadAsync(stream, interest, ct);
-                    return $"Healed {interest.OwnedChars.Count} squad operator(s) (HP=1500, SP=1.0) for {endpoint}.";
+                case "healall":
+                case "revive":
+                    return await GmHealAllOperatorsAsync(stream, interest, ct);
 
                 case "unlock":
                     await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, Interlocked.Increment(ref _serverNotifySeqId),

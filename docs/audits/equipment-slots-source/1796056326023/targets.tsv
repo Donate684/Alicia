@@ -1,0 +1,5 @@
+# Read-only gear response handlers and source part enum.
+Beyond.Gameplay|CharBagSystem|Handle_PutOnEquip
+Beyond.Gameplay|CharBagSystem|RemoveEquipFromChar
+Beyond.Gameplay|CharBagSystem|Handle_PutOffEquip
+Beyond.GEnums|PartType|@enum

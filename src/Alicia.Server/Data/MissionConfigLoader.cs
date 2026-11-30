@@ -12,7 +12,7 @@ public sealed class ConditionDefinition
     public int? TargetInt { get; set; }
     public int? BuildingState { get; init; }
     public int? CompareOp { get; set; }
-    public string? AreaId { get; init; }
+    public string? AreaId { get; set; }
     public string? DialogId { get; init; }
     public string? GuideGroupId { get; init; }
     public string? TargetMissionId { get; init; }
@@ -80,7 +80,7 @@ public sealed class MissionDefinition
     public MissionRouteDefinition? Route { get; internal set; }
     public List<QuestDefinition> ProgressionQuests => Route == null ? Quests :
         Route.MainQuestIds.Select(id => Quests.Single(q => q.QuestId == id)).ToList();
-    public string? CompletionQuestId { get; init; }
+    public string? CompletionQuestId { get; set; }
     public string MissionId { get; init; } = string.Empty;
     public string? EpisodeId { get; set; }
     public string NameKey { get; init; } = string.Empty;
@@ -167,7 +167,9 @@ public sealed partial class MissionConfigLoader
         DialogEvidence = MissionDialogEvidence.Load(assetsRoot, log);
         KillConditionEvidence.Apply(assetsRoot, this, log);
         RepairConditionEvidence.Apply(assetsRoot, this, log);
+        SceneAreaConditionEvidence.Apply(assetsRoot, this, log);
         MissionRouteDefinition.Apply(assetsRoot, this, log);
+        ArrivalEvidence = MissionArrivalEvidence.Load(assetsRoot, this, log);
         AcceptanceEvidence = MissionAcceptanceEvidence.Load(assetsRoot, log);
     }
 

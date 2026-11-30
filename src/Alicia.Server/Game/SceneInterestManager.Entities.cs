@@ -158,6 +158,10 @@ public sealed partial class SceneInterestManager
     public IReadOnlyDictionary<string, DynamicParameter>? GetInteractiveProperties(ulong entityId) =>
         _interactiveProps.TryGetValue(entityId, out var dict) ? dict : null;
 
+    public IReadOnlyDictionary<string, DynamicParameter>? GetInteractiveProperties(string scene, ulong entityId) =>
+        string.Equals(scene, CurrentScene, StringComparison.OrdinalIgnoreCase) ? GetInteractiveProperties(entityId) :
+        _savedInteractivePropsByScene.GetValueOrDefault(scene)?.GetValueOrDefault(entityId);
+
     public IReadOnlyDictionary<ulong, Dictionary<string, DynamicParameter>> AllInteractiveProperties => _interactiveProps;
 
     public IReadOnlyList<ulong> GetCompletedQuestLockBarriers(SceneData? scene, MissionConfigLoader catalog)

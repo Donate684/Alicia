@@ -1,0 +1,5 @@
+{
+  "docs/audits/destructible-wall-source/original-template.json": "842A76B2737E8784006DB9CAA751EAF39B921521B2D08A3B5937008F538DA8D1",
+  "docs/audits/destructible-wall-source/report-evidence.json": "33A352272442140044F2466B81F9CC1F7FFA91ABD3C2E4970F9F5F7D6BABF0D5",
+  "src/Alicia.Server/Game/GameServer.DestructibleWalls.cs": "CEDE4E95C2001D66DA317662D9E72EB904B9E4F56DC6458ABF75D5705635A8E5"
+}

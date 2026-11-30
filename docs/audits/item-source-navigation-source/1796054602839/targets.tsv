@@ -1,0 +1,3 @@
+# Item obtain getter source code capture.
+Beyond.Cfg|ItemObtainWayData|get_id
+Beyond.Cfg|ItemObtainWayData|get_mapId

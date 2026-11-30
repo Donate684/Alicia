@@ -1,5 +1,8 @@
 # Restoration diagnostics and regression workflow
 
+Start with [current gameplay state](CURRENT_GAMEPLAY_STATE.md) and the latest
+[story handoff](CONTINUE_STORY.md); this document describes tooling, not live progress.
+
 ## Intentional scenario asset migration
 
 Scenario JSON now supports `AllowAssetMismatch` (default false), the explicit
@@ -14,7 +17,9 @@ visible. Real reports retain strict asset matching unless explicitly requested.
 
 Restore-MissionEntries.cjs now admits trigger1/3/4 only with every original
 autoempty/actionless/noheaders/nogates/noreward/nofailure/firstentry/successor/
-reviewedhiddenlink guard. Current8verifiedentries,2additionalmap1/map6.
+reviewedhiddenlink guard. Current9verifiedentries, including the reviewed Research Center setup linkage.
+The optional reviewed-link file explicitly retains source hiddenq0_1 for e2m2;
+see audits/RESEARCH_ARRIVAL.md. This is separate from full mission-route proof.
 AIC nativegoal/recordedstate/localhashscenario/limits: audits/AIC_ENTRY.md.
 No per-IDpatch or sidequestcost autocompletion; manualtrackselection preserved.
 

@@ -6,6 +6,8 @@ namespace Alicia.Server.Data;
 public sealed class WorldSaveState
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public HashSet<string>? UnlockedSceneAreas { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, SavedSceneEntityState>? InactiveSceneEntityStates { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, HashSet<ulong>>? HiddenEntitiesByScene { get; set; }
@@ -261,6 +263,7 @@ public sealed class SavedEquipInstance
     public int? BagGridIndex { get; set; }
     public ulong InstId { get; set; }
     public string TemplateId { get; set; } = string.Empty;
+    // Character UI position: Hand0, Body1, Kit2/3; not partType/showingType.
     public int Slot { get; set; }
     public List<EquipAttr> Attrs { get; set; } = [];
     public ulong EquipCharId { get; set; }

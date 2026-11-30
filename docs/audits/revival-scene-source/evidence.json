@@ -1,0 +1,361 @@
+{
+  "reports": [
+    {
+      "file": "episode-20261130-153807-094-f3e002df3c2c478ea381c77c0859d68a.zip",
+      "sha256": "90CF85C48CA6B94BA5CF9F182FADD30757DD13E66B7292373EEDCE48CD89C921",
+      "truncated": true,
+      "range": [
+        33,
+        283
+      ],
+      "position": {
+        "x": 427.04,
+        "y": 120.476,
+        "z": 413.844
+      },
+      "script12": [
+        {
+          "scriptId": 12,
+          "state": "Active",
+          "committedSteps": 0,
+          "properties": {
+            "stage": 0
+          },
+          "blackboard": {}
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": 1268,
+          "kind": "Interactive",
+          "template": "int_eswitch_experbase_wpower",
+          "dist": 32.63,
+          "visible": true,
+          "visibilityReason": "streamed",
+          "dead": false,
+          "defaultHide": false,
+          "scriptId": 12,
+          "props": {
+            "is_on": false
+          }
+        }
+      ],
+      "events": [
+        {
+          "Sequence": 88,
+          "UtcTime": "2026-11-30T15:37:12.7191013+00:00",
+          "CommandId": 90,
+          "HeaderBase64": "CFoQNg==",
+          "BodyBase64": "CAE=",
+          "OutgoingFramesBase64": [
+            "BREACCAQnycKC21hcDAxX2x2MDAzEAEYAQ=="
+          ],
+          "StateChanges": [
+            {
+              "Path": "/CharStates/1/IsDead",
+              "BeforeJson": "false",
+              "AfterJson": "true"
+            },
+            {
+              "Path": "/World/CharProfiles/chr_0003_endmin/IsDead",
+              "BeforeJson": "false",
+              "AfterJson": "true"
+            }
+          ]
+        },
+        {
+          "Sequence": 124,
+          "UtcTime": "2026-11-30T15:37:22.7599707+00:00",
+          "CommandId": 90,
+          "HeaderBase64": "CFoQUQ==",
+          "BodyBase64": "CAM=",
+          "OutgoingFramesBase64": [
+            "BREACCAQpScKC21hcDAxX2x2MDAzEAMYAQ=="
+          ],
+          "StateChanges": [
+            {
+              "Path": "/CharStates/3/IsDead",
+              "BeforeJson": "false",
+              "AfterJson": "true"
+            },
+            {
+              "Path": "/World/CharProfiles/chr_0005_chen/IsDead",
+              "BeforeJson": "false",
+              "AfterJson": "true"
+            }
+          ]
+        },
+        {
+          "Sequence": 179,
+          "UtcTime": "2026-11-30T15:37:40.768907+00:00",
+          "CommandId": 90,
+          "HeaderBase64": "CFoQdw==",
+          "BodyBase64": "CAI=",
+          "OutgoingFramesBase64": [
+            "BREACCAQpicKC21hcDAxX2x2MDAzEAIYAQ=="
+          ],
+          "StateChanges": [
+            {
+              "Path": "/CharStates/2/IsDead",
+              "BeforeJson": "false",
+              "AfterJson": "true"
+            },
+            {
+              "Path": "/World/CharProfiles/chr_0004_pelica/IsDead",
+              "BeforeJson": "false",
+              "AfterJson": "true"
+            }
+          ]
+        },
+        {
+          "Sequence": 188,
+          "UtcTime": "2026-11-30T15:37:43.4041526+00:00",
+          "CommandId": 119,
+          "HeaderBase64": "CHcQfQ==",
+          "BodyBase64": "",
+          "OutgoingFramesBase64": [
+            "BRIACFcQpycIARoOCQAAAAAAqHNAFQAAgD8=",
+            "BRIACFcQqCcIAhoOCQAAAAAAgGtAFQAAgD8=",
+            "BRIACFcQqScIAxoOCQAAAAAAsHFAFQAAgD8=",
+            "BdAACBkQqicKC21hcDAxX2x2MDAzEAMarwEKOQotCAEQCBoPY2hyXzAwMDNfZW5kbWluIg8NXC/WQxUpXPFCHVKY0kMqBRUbfxFDEBQaBlBsYXllcgo5Ci0IAhAIGg9jaHJfMDAwNF9wZWxpY2EiDw1cL9ZDFSlc8UIdUpjSQyoFFRt/EUMQFBoGUGxheWVyCjcKKwgDEAgaDWNocl8wMDA1X2NoZW4iDw1cL9ZDFSlc8UIdUpjSQyoFFRt/EUMQFBoGUGxheWVyIIMEOAE4AjgDSAFiAGgC",
+            "BQAACB4Qqyc=",
+            "BMEACBUQfQoLbWFwMDFfbHYwMDMQAxqvAQo5Ci0IARAIGg9jaHJfMDAwM19lbmRtaW4iDw1cL9ZDFSlc8UIdUpjSQyoFFRt/EUMQFBoGUGxheWVyCjkKLQgCEAgaD2Nocl8wMDA0X3BlbGljYSIPDVwv1kMVKVzxQh1SmNJDKgUVG38RQxAUGgZQbGF5ZXIKNworCAMQCBoNY2hyXzAwMDVfY2hlbiIPDVwv1kMVKVzxQh1SmNJDKgUVG38RQxAUGgZQbGF5ZXI="
+          ],
+          "StateChanges": [
+            {
+              "Path": "/CharStates/1/Hp",
+              "BeforeJson": "0",
+              "AfterJson": "314.5"
+            },
+            {
+              "Path": "/CharStates/1/IsDead",
+              "BeforeJson": "true",
+              "AfterJson": "false"
+            },
+            {
+              "Path": "/CharStates/2/Hp",
+              "BeforeJson": "0",
+              "AfterJson": "220"
+            },
+            {
+              "Path": "/CharStates/2/IsDead",
+              "BeforeJson": "true",
+              "AfterJson": "false"
+            },
+            {
+              "Path": "/CharStates/3/Hp",
+              "BeforeJson": "0",
+              "AfterJson": "283"
+            },
+            {
+              "Path": "/CharStates/3/IsDead",
+              "BeforeJson": "true",
+              "AfterJson": "false"
+            },
+            {
+              "Path": "/World/CharProfiles/chr_0003_endmin/Hp",
+              "BeforeJson": "0",
+              "AfterJson": "314.5"
+            },
+            {
+              "Path": "/World/CharProfiles/chr_0003_endmin/IsDead",
+              "BeforeJson": "true",
+              "AfterJson": "false"
+            },
+            {
+              "Path": "/World/CharProfiles/chr_0004_pelica/Hp",
+              "BeforeJson": "0",
+              "AfterJson": "220"
+            },
+            {
+              "Path": "/World/CharProfiles/chr_0004_pelica/IsDead",
+              "BeforeJson": "true",
+              "AfterJson": "false"
+            },
+            {
+              "Path": "/World/CharProfiles/chr_0005_chen/Hp",
+              "BeforeJson": "0",
+              "AfterJson": "283"
+            },
+            {
+              "Path": "/World/CharProfiles/chr_0005_chen/IsDead",
+              "BeforeJson": "true",
+              "AfterJson": "false"
+            },
+            {
+              "Path": "/World/PosX",
+              "BeforeJson": "490.32916",
+              "AfterJson": "428.37"
+            },
+            {
+              "Path": "/World/PosY",
+              "BeforeJson": "117.9065",
+              "AfterJson": "120.68"
+            },
+            {
+              "Path": "/World/PosZ",
+              "BeforeJson": "287.4533",
+              "AfterJson": "421.19"
+            }
+          ]
+        },
+        {
+          "Sequence": 193,
+          "UtcTime": "2026-11-30T15:37:43.9389482+00:00",
+          "CommandId": 107,
+          "HeaderBase64": "CGsQggE=",
+          "BodyBase64": "CgttYXAwMV9sdjAwMxCaTg==",
+          "OutgoingFramesBase64": [
+            "BRIACCUQrCcKC21hcDAxX2x2MDAzEJpOGAI="
+          ],
+          "StateChanges": [
+            {
+              "Path": "/ScriptRuntime/map01_lv003/10010/State",
+              "BeforeJson": "3",
+              "AfterJson": "2"
+            },
+            {
+              "Path": "/Scripts/StatesByScene/map01_lv003/10010",
+              "BeforeJson": "3",
+              "AfterJson": "2"
+            }
+          ]
+        },
+        {
+          "Sequence": 194,
+          "UtcTime": "2026-11-30T15:37:44.0092794+00:00",
+          "CommandId": 107,
+          "HeaderBase64": "CGsQgwE=",
+          "BodyBase64": "CgttYXAwMV9sdjAwMxAK",
+          "OutgoingFramesBase64": [
+            "BREACCUQrScKC21hcDAxX2x2MDAzEAoYAg=="
+          ],
+          "StateChanges": [
+            {
+              "Path": "/ScriptRuntime/map01_lv003/10/State",
+              "BeforeJson": "3",
+              "AfterJson": "2"
+            },
+            {
+              "Path": "/Scripts/StatesByScene/map01_lv003/10",
+              "BeforeJson": "3",
+              "AfterJson": "2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "episode-20261130-153915-453-f3e002df3c2c478ea381c77c0859d68a.zip",
+      "sha256": "BB97230BE093B140B566E6465F468297295B28734A7A17AFAE1CBADD115FD2D3",
+      "truncated": true,
+      "range": [
+        257,
+        489
+      ],
+      "position": {
+        "x": 428.199,
+        "y": 120.221,
+        "z": 395.999
+      },
+      "script12": [
+        {
+          "scriptId": 12,
+          "state": "Active",
+          "committedSteps": 0,
+          "properties": {
+            "stage": 0
+          },
+          "blackboard": {}
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": 1268,
+          "kind": "Interactive",
+          "template": "int_eswitch_experbase_wpower",
+          "dist": 20.84,
+          "visible": true,
+          "visibilityReason": "streamed",
+          "dead": false,
+          "defaultHide": false,
+          "scriptId": 12,
+          "props": {
+            "is_on": false
+          }
+        },
+        {
+          "id": 1552,
+          "kind": "Interactive",
+          "template": "int_lifter_extendible_dynamicmodel",
+          "dist": 21.03,
+          "visible": true,
+          "visibilityReason": "streamed",
+          "dead": false,
+          "defaultHide": false,
+          "scriptId": 12,
+          "props": {
+            "speed": 0.2,
+            "current_floor": 1,
+            "max_floor": 2,
+            "available_list": [
+              1,
+              1
+            ],
+            "height": 6.7,
+            "standard_height": 6.7,
+            "offset": [
+              0,
+              3,
+              0
+            ],
+            "is_locked": true
+          }
+        },
+        {
+          "id": 1553,
+          "kind": "Interactive",
+          "template": "int_lifter_extendible_dynamicmodel",
+          "dist": 34.42,
+          "visible": true,
+          "visibilityReason": "streamed",
+          "dead": false,
+          "defaultHide": false,
+          "scriptId": 12,
+          "props": {
+            "speed": 0.2,
+            "current_floor": 0,
+            "max_floor": 2,
+            "available_list": [
+              1,
+              1
+            ],
+            "height": 6.7,
+            "standard_height": 6.7,
+            "offset": [
+              0,
+              3,
+              0
+            ],
+            "is_locked": true
+          }
+        },
+        {
+          "id": 1267,
+          "kind": "Interactive",
+          "template": "int_eswitch_experbase_wpower",
+          "dist": 34.44,
+          "visible": true,
+          "visibilityReason": "streamed",
+          "dead": false,
+          "defaultHide": false,
+          "scriptId": 12,
+          "props": {
+            "is_on": false
+          }
+        }
+      ],
+      "events": []
+    }
+  ]
+}

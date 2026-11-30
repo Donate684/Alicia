@@ -1,0 +1,248 @@
+[
+  {
+    "scene": "map01_lv001",
+    "id": 80015,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_001_2"
+  },
+  {
+    "scene": "map01_lv001",
+    "id": 80016,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_book_1_1"
+  },
+  {
+    "scene": "map01_lv001",
+    "id": 80018,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_001_1"
+  },
+  {
+    "scene": "map01_lv001",
+    "id": 80022,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_001_3"
+  },
+  {
+    "scene": "map01_lv001",
+    "id": 80023,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_001_4"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50000,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_poster_002_1"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50001,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_book_002_1"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50003,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_radio_3"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50010,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_002_4"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50024,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_002_1"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50025,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_002_2"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50026,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_002_3"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50033,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_magazine_002_1"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50034,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_magazine_002_2"
+  },
+  {
+    "scene": "map01_lv002",
+    "id": 50047,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_book_1_2"
+  },
+  {
+    "scene": "map01_lv003",
+    "id": 30001,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_magazine_003_1"
+  },
+  {
+    "scene": "map01_lv003",
+    "id": 30009,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_magazine_003_2"
+  },
+  {
+    "scene": "map01_lv003",
+    "id": 30011,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_radio_4"
+  },
+  {
+    "scene": "map01_lv003",
+    "id": 30019,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_magazine_003_3"
+  },
+  {
+    "scene": "map01_lv003",
+    "id": 30025,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_book_1_3"
+  },
+  {
+    "scene": "map01_lv005",
+    "id": 120001,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_005_1"
+  },
+  {
+    "scene": "map01_lv005",
+    "id": 120002,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_005_2"
+  },
+  {
+    "scene": "map01_lv005",
+    "id": 120004,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_005_3"
+  },
+  {
+    "scene": "map01_lv005",
+    "id": 120025,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_book_1_4"
+  },
+  {
+    "scene": "map01_lv005",
+    "id": 120028,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_magazine_005_2"
+  },
+  {
+    "scene": "map01_lv005",
+    "id": 120042,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_magazine_005_1"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80000,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_1"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80001,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_3"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80002,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_2"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80004,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_6"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80006,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_5"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80008,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_4"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80011,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_7"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80012,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_8"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80013,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_9"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80017,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_10"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80018,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_11"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 80032,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_book_1_5"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 110009,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_14"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 110010,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_13"
+  },
+  {
+    "scene": "map01_lv006",
+    "id": 110011,
+    "template": "int_trigger_narrative_uber",
+    "prts": "nar_col_message_006_12"
+  }
+]

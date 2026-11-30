@@ -12,9 +12,23 @@
     {
       "GuideGroupId": "guide_group_ppole_place",
       "SceneId": "map01_lv001",
-      "MissionAreaIds": [ "ma_e1m2_q1_07" ],
+      "MissionAreaIds": [
+        "ma_e1m2_q1_07"
+      ],
       "SourceAsset": "Assets/Beyond/DynamicAssets/Gameplay/Guide/guide_group_ppole_place",
       "Provenance": "TAlpha bundle main/3240fe0668.ab: step 2 finishCondition OnFacPrepareBuildingEnterArea (cf1ff31a) references power_pole_2 and ma_e1m2_q1_07; ToggleBuildingPosHint actions 10/13 reference the same area. Scene entity 20078 is defaultHide=true."
+    }
+  ],
+  "ScriptEventTriggers": [
+    {
+      "SceneId": "map01_lv005",
+      "ScriptId": 100009,
+      "EventName": "BombTutor",
+      "GuideGroupId": "guide_group_start_bomb1",
+      "RecoveryProperty": "isDone",
+      "SourceGraphSha256": "d3bf29b1bcc3c17a021da896edaebe0b7c70f7301c35f5e764af57e74064b238",
+      "SourceAsset": "Assets/Beyond/DynamicAssets/Gameplay/Guide/guide_group_start_bomb1",
+      "Provenance": "RECONSTRUCTED missing server accept producer: exact source100009 locked camera/input chain sends BombTutor then sets isDone; same owner OnGuideGroupComplete(guide_group_start_bomb1) releases camera/input. Original guide is server accepted, no start/end conditions, one two-media step with GuideFreezeWorld/GuideUnFreezeWorld. Completion remains actual client guide completion; no quest/guide auto-completion."
     }
   ]
 }

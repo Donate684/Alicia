@@ -106,7 +106,6 @@ public sealed partial class InventoryManager
         if (outputDepot == ItemDepotType.Equip)
         {
             var equip = _equips[added[0].Grid.Inst!.InstId];
-            equip.Slot = tables.Equips[outcome.Id].PartType;
             if (request.Refine)
             {
                 // Explicit user-approved reconstruction; Alpha enhance curves are empty.

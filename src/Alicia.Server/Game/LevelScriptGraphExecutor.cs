@@ -23,6 +23,7 @@ public sealed class ScriptExecutionOutput
     public Dictionary<ulong, NpcTransform> NpcTransforms { get; } = [];
     public List<(int ScriptId, string EventName)> TriggeredServerEvents { get; } = [];
     public List<ScriptTraceEntry> Trace { get; } = [];
+    public HashSet<string> UnlockedPrtsIds { get; } = new(StringComparer.Ordinal);
 }
 
 /// <summary>
@@ -40,6 +41,7 @@ public static partial class LevelScriptGraphExecutor
         public string? GuideGroupId { get; init; }
         public ulong EntityId { get; init; }
         public bool IsMonster { get; init; }
+        public bool IsCharacterDeath { get; init; }
         public Dictionary<string, object?> HeaderLocals { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, int> LastShowListAddedCount { get; } = new(StringComparer.Ordinal);
         public Func<ulong, string, bool?>? GetEntityBool { get; init; }
@@ -107,7 +109,9 @@ public static partial class LevelScriptGraphExecutor
         Func<ulong, string, bool?>? getEntityBool = null,
         Func<string, bool>? isGuideCompleted = null,
         ScriptStateContext? stateContext = null,
-        ScriptStateEvent? stateEvent = null)
+        ScriptStateEvent? stateEvent = null,
+        Vector? playerPosition = null,
+        bool isCharacterDeath = false)
     {
         var output = new ScriptExecutionOutput();
         if (string.IsNullOrEmpty(script.EmbeddedActionMap))
@@ -122,6 +126,18 @@ public static partial class LevelScriptGraphExecutor
                 return output;
 
             var headers = dataMap.TryGetProperty("headerList", out var hl) && hl.ValueKind == JsonValueKind.Array ? hl : default;
+            if (headerKind == "OnScriptStart" && script.StartShapeList.Count > 0 &&
+                headers.ValueKind == JsonValueKind.Array && headers.EnumerateArray().Any(h => ShortType(h) == "OnScriptStart"))
+            {
+                var position = playerPosition ?? stateContext?.PlayerPosition?.Invoke();
+                if (position == null || !script.StartShapeList.Any(s => LevelScriptManager.ShapeContains(s, position)))
+                {
+                    rt.InitialStartExecuted = false;
+                    output.Trace.Add(new(script.ScriptId, headerKind, -1, "spatial-start", "deferred", "Awaiting original StartShape; ActiveShape alone only prepares the script."));
+                    return output;
+                }
+                rt.InitialStartExecuted = true;
+            }
             var actionsEl = dataMap.TryGetProperty("actionList", out var al) && al.ValueKind == JsonValueKind.Array ? al : default;
             var gettersEl = dataMap.TryGetProperty("getterList", out var gl) && gl.ValueKind == JsonValueKind.Array ? gl : default;
             if (headers.ValueKind != JsonValueKind.Array || actionsEl.ValueKind != JsonValueKind.Array)
@@ -137,6 +153,7 @@ public static partial class LevelScriptGraphExecutor
                 GuideGroupId = guideGroupId,
                 EntityId = entityId,
                 IsMonster = isMonster,
+                IsCharacterDeath = isCharacterDeath,
                 GetEntityBool = getEntityBool,
                 IsGuideCompleted = isGuideCompleted, State = stateContext, StateEvent = stateEvent,
                 Output = output, ScriptId = script.ScriptId

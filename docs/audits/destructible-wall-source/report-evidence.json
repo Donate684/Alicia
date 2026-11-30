@@ -1,0 +1,117 @@
+{
+  "Report": "episode-20261130-222650-828-5303706f486d4ecb8f218bbbb9f32cdb.zip",
+  "Sha256": "1c16b1199b7723cc91467eb5dc854674c3014d9cef5e867d88a6fe29739fc7c8",
+  "Truncated": false,
+  "WorldScene": "map01_lv005",
+  "QuestRuntime": {
+    "mission_gpl_e1m4_q#1": {
+      "QuestId": "mission_gpl_e1m4_q#1",
+      "QuestState": 2,
+      "Objectives": {
+        "11219571": {
+          "ConditionId": "11219571",
+          "IsComplete": false,
+          "Values": {
+            "11219571": 0
+          }
+        }
+      }
+    },
+    "mission_mai_e2m2_q#2_2": {
+      "QuestId": "mission_mai_e2m2_q#2_2",
+      "QuestState": 2,
+      "Objectives": {
+        "a693c6a5": {
+          "ConditionId": "a693c6a5",
+          "IsComplete": false,
+          "Values": {
+            "a693c6a5": 0
+          }
+        }
+      }
+    },
+    "mission_mai_e2m2_q#2_5": {
+      "QuestId": "mission_mai_e2m2_q#2_5",
+      "QuestState": 2,
+      "Objectives": {}
+    },
+    "mission_mai_e2m2_q#4": {
+      "QuestId": "mission_mai_e2m2_q#4",
+      "QuestState": 2,
+      "Objectives": {
+        "5dce7dbf": {
+          "ConditionId": "5dce7dbf",
+          "IsComplete": false,
+          "Values": {
+            "5dce7dbf": 0
+          }
+        }
+      }
+    }
+  },
+  "InteractiveEvents": [
+    {
+      "Sequence": 58,
+      "UtcTime": "2026-11-30T22:26:31.1434208+00:00",
+      "RandomSeed": 1808318277,
+      "Kind": "packet",
+      "CommandId": 84,
+      "HeaderBase64": "CFQQJA==",
+      "BodyBase64": "CgttYXAwMV9sdjAwNRD76wEaB2RlZmF1bHQ=",
+      "GmCommand": "",
+      "NotifySequenceBefore": 5016,
+      "GmCounterBefore": 900000,
+      "OutgoingFramesBase64": [
+        "BAAACDgQJA=="
+      ],
+      "StateSha256": "47F0841FBB19E4672C42FDBBFF6DDA8396F810777D0783DEA43008E9B0199932",
+      "StateChanges": [],
+      "StateChangesTruncated": false,
+      "Trace": [],
+      "HandlerError": null,
+      "Result": null
+    },
+    {
+      "Sequence": 87,
+      "UtcTime": "2026-11-30T22:26:39.7143869+00:00",
+      "RandomSeed": 619142099,
+      "Kind": "packet",
+      "CommandId": 84,
+      "HeaderBase64": "CFQQOQ==",
+      "BodyBase64": "CgttYXAwMV9sdjAwNRD76wEaB2RlZmF1bHQ=",
+      "GmCommand": "",
+      "NotifySequenceBefore": 5017,
+      "GmCounterBefore": 900000,
+      "OutgoingFramesBase64": [
+        "BAAACDgQOQ=="
+      ],
+      "StateSha256": "DCAE329C4B1D308D1DC9E3E2C0F45816EA303313A49E773641BF0C65701F05B4",
+      "StateChanges": [],
+      "StateChangesTruncated": false,
+      "Trace": [],
+      "HandlerError": null,
+      "Result": null
+    },
+    {
+      "Sequence": 117,
+      "UtcTime": "2026-11-30T22:26:48.4618434+00:00",
+      "RandomSeed": 786928124,
+      "Kind": "packet",
+      "CommandId": 84,
+      "HeaderBase64": "CFQQTg==",
+      "BodyBase64": "CgttYXAwMV9sdjAwNRD76wEaB2RlZmF1bHQ=",
+      "GmCommand": "",
+      "NotifySequenceBefore": 5017,
+      "GmCounterBefore": 900000,
+      "OutgoingFramesBase64": [
+        "BAAACDgQTg=="
+      ],
+      "StateSha256": "75360FF5391192CF523B68A6A83E353C30348E8856F79EAD3B93443714816AA7",
+      "StateChanges": [],
+      "StateChangesTruncated": false,
+      "Trace": [],
+      "HandlerError": null,
+      "Result": null
+    }
+  ]
+}

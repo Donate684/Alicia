@@ -2,7 +2,8 @@
 // from an empty objectives list in the reconstructed catalog alone.
 // node Restore-MissionEntries.cjs <original-directory> <catalog> <output-json> <audit-directory>
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
-const [source, catalogPath, output, audit] = process.argv.slice(2);
+const [source, catalogPath, output, audit, reviewPath] = process.argv.slice(2);
+const reviews=reviewPath?JSON.parse(fs.readFileSync(reviewPath)):{};
 if (!audit) throw Error('Expected original directory, catalog, output JSON, audit directory');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const catalogBytes = fs.readFileSync(catalogPath), catalog = JSON.parse(catalogBytes);
@@ -29,10 +30,11 @@ for (const [missionId, mission] of Object.entries(catalog.Missions)) {
     if (first.autoSucceed !== 1 || first.objectiveList.length || first.objectiveConditionNum !== 0) reasons.push('not-auto-empty');
     if (![1, 3, 4].includes(first.questStartTriggerReason)) reasons.push('other-start-trigger');
     const route=routes.find(r=>r.MissionId===missionId);
-    const linkedHidden=(route?.Branches||[]).filter(b=>b.StartAfterQuestId===first.questId&&
+    const reviewed=reviews[missionId]?.QuestId===first.questId?reviews[missionId]:null;
+    const linkedHidden=reviewed?.LinkedHiddenQuestIds ?? (route?.Branches||[]).filter(b=>b.StartAfterQuestId===first.questId&&
         quests.some(q=>q.questId===b.QuestId&&q.isHidden===1)).map(b=>b.QuestId);
     if(first.nextHiddenQuestNum!==linkedHidden.length ||
-        (first.nextHiddenQuestNum>0&&route?.MainQuestIds?.[0]!==first.questId)) reasons.push('linked-hidden-entry');
+        (first.nextHiddenQuestNum>0&&!reviewed&&route?.MainQuestIds?.[0]!==first.questId)) reasons.push('linked-hidden-entry');
     if (first.isQuestOnStartRequireLevelId || first.isQuestOnStartRequireMissionArea || first.enterMissionAreaId || first.levelId)
         reasons.push('start-requirements');
     if (first.rewardId || first.failedCondition?.rid !== -2) reasons.push('reward-or-failure-condition');
@@ -40,7 +42,8 @@ for (const [missionId, mission] of Object.entries(catalog.Missions)) {
     const visible = mission.Quests.filter(q => !q.Hidden), successor = visible[1];
     if (visible[0]?.QuestId !== first.questId || !successor || mission.CompletionQuestId === first.questId)
         reasons.push('catalog-entry-or-successor-unavailable');
-    const fact = { MissionId: missionId, QuestId: first.questId, SceneId: mission.SceneId || '',
+    if(reviewed && (!reviewed.Provenance || linkedHidden.some(id=>!quests.some(q=>q.questId===id&&q.isHidden===1)))) reasons.push('invalid-reviewed-hidden');
+    const fact = { ...(reviewed?{ReviewedLinkedHidden:true,Provenance:reviewed.Provenance}:{}), MissionId: missionId, QuestId: first.questId, SceneId: mission.SceneId || '',
         TriggerReason: first.questStartTriggerReason,
         LinkedHiddenQuestIds: linkedHidden,
         SuccessorQuestId: successor?.QuestId || '', ClientActionPorts: ports,

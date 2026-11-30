@@ -29,6 +29,8 @@ public sealed partial class GameServer
         interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
         interest.Dungeons = Data.PlayerSaveManager.LoadDungeons(req.Uid);
         interest.IsAuthenticated = true;
+        if (interest.Inventory.ReconcileEquipmentSlots(_tables))
+            Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
         if (interest.Inventory.ReconcileValuableBagItems(_tables))
             Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
         if (interest.Inventory.UnlockOwnedBlueprintFormulas(_tables).Count > 0)
@@ -149,6 +151,7 @@ public sealed partial class GameServer
 
         await SyncMiningFeedbackAsync(stream, interest, ct);
         ReconcileOwnedItemDiscovery(interest);
+        ReconcilePrts(interest);
 
         // 10. ScSyncAllBitset (CmdId: 165)
         await SendPacketAsync(stream, CmdId.ScSyncAllBitset, ++serverSeqId, interest.Bitsets.BuildSyncPacket(), ct);

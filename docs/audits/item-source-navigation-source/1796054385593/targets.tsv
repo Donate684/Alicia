@@ -1,0 +1,4 @@
+# Wiki initialization and obtain schema, read-only.
+Beyond.Gameplay|WikiSystem|.ctor
+Beyond.Cfg|ItemObtainWayData|@fields
+Beyond.Cfg|ItemObtainWayData|@methods

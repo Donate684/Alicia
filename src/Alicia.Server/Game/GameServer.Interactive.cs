@@ -41,9 +41,27 @@ public sealed partial class GameServer
         bool isChest = tplLower.Contains("trchest")
             || tplLower.Contains("focus_chest")
             || tplLower.Contains("collection_essential");
-        bool isCampfire = tplLower.Contains("campfire");
+        bool isCampfire = tpl == "int_campfire";
 
         OnLog?.Invoke("INFO", "Interactive", $"Triggered id={req.Id} ({tpl}), event='{req.EventName}' in '{scene}'.");
+
+        if (tpl == "int_destructible_union" && inter != null)
+        {
+            await HandleDestructibleWallAsync(stream, head, interest, inter, req.EventName, ct);
+            return;
+        }
+
+        if (tpl == "int_factory_area_unlocker" && inter != null)
+        {
+            await HandleSectorScannerAsync(stream, head, interest, inter, req.EventName, ct);
+            return;
+        }
+
+        if (isCampfire && (req.EventName != "activate" || interest.IsEntityDead(req.Id) || !interest.IsEntityVisible(req.Id)))
+        {
+            await SendPacketAsync(stream, CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger(), ct);
+            return;
+        }
 
         if (tpl == "int_eswitch_lock" && req.EventName == "Unlock" && inter != null)
         {
@@ -66,7 +84,8 @@ public sealed partial class GameServer
             return;
         }
 
-        var mergedProps = new Dictionary<string, DynamicParameter>(req.Properties);
+        // The original mark_id comes from the authored actor, never a request override.
+        var mergedProps = isCampfire ? new Dictionary<string, DynamicParameter>() : new Dictionary<string, DynamicParameter>(req.Properties);
         bool narrativeCollected = TryCollectNarrative(interest, inter, req.EventName, mergedProps);
         if (isCampfire || string.Equals(req.EventName, "activate", StringComparison.OrdinalIgnoreCase))
         {
@@ -94,9 +113,12 @@ public sealed partial class GameServer
             interest.CheckpointPos = new Vector(inter.Position.X, inter.Position.Y, inter.Position.Z);
             interest.RevivalMode = 2; // CheckPoint
             PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+            await SyncActivatedTeleportPointAsync(stream, interest, inter, ct);
         }
 
         await SendPacketAsync(stream, CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger(), ct);
+
+        if (narrativeCollected) await SyncPrtsAsync(stream, interest, ct);
 
         if (mergedProps.Count > 0)
             await ProcessInteractivePropertyChangedAsync(stream, interest, scene, req.Id, mergedProps, ct);
@@ -187,6 +209,15 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsSceneUpdateInteractiveProperty>(bodyMs);
 
         string scene = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
+        if (!string.Equals(scene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+        {
+            await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, head.UpSeqId,
+                new ScSceneUpdateInteractiveProperty { SceneName = scene, Id = req.Id, ClientOperate = true }, ct);
+            return;
+        }
+        var changed = req.Properties.Where(p => !DynamicParameterValues.Same(
+            interest.GetInteractiveProperties(req.Id)?.GetValueOrDefault(p.Key), p.Value))
+            .ToDictionary(p => p.Key, p => p.Value);
         interest.UpdateInteractiveProperties(req.Id, req.Properties);
 
         await SendPacketAsync(stream, CmdId.ScSceneUpdateInteractiveProperty, head.UpSeqId, new ScSceneUpdateInteractiveProperty
@@ -197,7 +228,8 @@ public sealed partial class GameServer
             ClientOperate = true
         }, ct);
 
-        await ProcessInteractivePropertyChangedAsync(stream, interest, scene, req.Id, req.Properties, ct);
+        if (changed.Count > 0) PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        await ProcessInteractivePropertyChangedAsync(stream, interest, scene, req.Id, changed, ct);
     }
 
     private async Task HandleSetLastRecordCampidAsync(

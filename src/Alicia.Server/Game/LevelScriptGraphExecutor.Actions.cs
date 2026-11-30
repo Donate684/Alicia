@@ -221,6 +221,30 @@ public static partial class LevelScriptGraphExecutor
                 break;
             }
 
+            case "SetTargetPropertyInt":
+            {
+                if (!a.TryGetProperty("_target", out var target) ||
+                    !target.TryGetProperty("paramSource", out var source) || source.GetInt32() != 0 ||
+                    !target.TryGetProperty("constValue", out var targetValue) ||
+                    !targetValue.TryGetProperty("logicId", out var logic) || !logic.TryGetUInt64(out ulong tid) || tid == 0 ||
+                    !a.TryGetProperty("_path", out var path) ||
+                    !path.TryGetProperty("paramSource", out var pathSource) || pathSource.GetInt32() != 0 ||
+                    !path.TryGetProperty("constValue", out var key) ||
+                    !key.TryGetProperty("lengthMinusOne", out var length) || length.GetInt32() != 0 ||
+                    !key.TryGetProperty("key0", out var name) || string.IsNullOrEmpty(name.GetString()) ||
+                    !a.TryGetProperty("_value", out var value) ||
+                    !value.TryGetProperty("paramSource", out var valueSource) || valueSource.GetInt32() != 0 ||
+                    !value.TryGetProperty("constValue", out var literal) || !literal.TryGetInt64(out long number))
+                {
+                    Record(ctx, actionId, type, "blocked", "Only literal local target, single property key and integer value are supported.");
+                    return;
+                }
+                if (!output.UpdatedInteractiveProperties.TryGetValue(tid, out var values))
+                    output.UpdatedInteractiveProperties[tid] = values = [];
+                values[name.GetString()!] = MakeIntParam(number);
+                break;
+            }
+
             case "SetTargetPropertyBool":
             {
                 ulong tid = ReadEntityIdParam(a, "_target");
@@ -249,6 +273,17 @@ public static partial class LevelScriptGraphExecutor
                 break;
             }
 
+            case "UnlockPrts":
+            {
+                if (!a.TryGetProperty("_prtsId", out var parameter) ||
+                    !parameter.TryGetProperty("paramSource", out var source) || source.GetInt32() != 0)
+                { Record(ctx, actionId, type, "blocked", "Only literal original PRTS entry IDs are supported"); return; }
+                string entry = ReadStringParam(a, "_prtsId", rt, getters, ctx);
+                if (string.IsNullOrEmpty(entry))
+                { Record(ctx, actionId, type, "blocked", "Empty PRTS entry ID"); return; }
+                output.UnlockedPrtsIds.Add(entry);
+                break;
+            }
             case "TriggerServerEvent":
             {
                 string evName = ReadStringParam(a, "_eventName", rt, getters, ctx);

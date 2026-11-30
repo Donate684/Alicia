@@ -79,10 +79,28 @@ public static class FactoryBootstrap
                 throw new InvalidDataException($"Missing factory logic target {preset.SceneId}/{preset.LogicTargetId}.");
             var position = new LvVector3 { X = anchor.Position.X + preset.Offset.X,
                 Y = anchor.Position.Y + preset.Offset.Y, Z = anchor.Position.Z + preset.Offset.Z };
+            var region = scene.FactoryRegions.First(r => r.RegionId == tables.GetFactoryRegion(preset.SceneId));
+            double angle = -region.Rotation.Y * Math.PI / 180;
+            double dx = position.X - region.Position.X, dz = position.Z - region.Position.Z;
+            int gridX = (int)Math.Round(dx * Math.Cos(angle) + dz * Math.Sin(angle));
+            int gridY = (int)Math.Round(-dx * Math.Sin(angle) + dz * Math.Cos(angle));
             var existing = inventory.FactoryNodes.FirstOrDefault(n => n.SceneName == preset.SceneId &&
                 (n.InstKey == preset.InstKey || n.InteractiveObjectId == preset.InteractiveObjectId));
             if (existing != null)
             {
+                var existingDefinition = tables.GetFactoryNodeDefinition(existing.TemplateId);
+                if (preset.ReconcilePlacement && existing.InstKey == preset.InstKey &&
+                    existing.TemplateId == preset.TemplateId && existing.InteractiveObjectId == preset.InteractiveObjectId &&
+                    existingDefinition.Kind == FactoryNodeKind.PowerGate && !existingDefinition.Building.CanDelete &&
+                    (existing.GridX != gridX || existing.GridY != gridY || existing.Direction != preset.Direction ||
+                     existing.WorldPosition?.X != position.X || existing.WorldPosition?.Y != position.Y || existing.WorldPosition?.Z != position.Z))
+                {
+                    existing.GridX = gridX;
+                    existing.GridY = gridY;
+                    existing.Direction = preset.Direction;
+                    existing.WorldPosition = new() { X = position.X, Y = position.Y, Z = position.Z };
+                    changed = true;
+                }
                 if (existing.LogicTargetId != preset.LogicTargetId)
                 {
                     existing.LogicTargetId = preset.LogicTargetId;
@@ -101,17 +119,14 @@ public static class FactoryBootstrap
                 continue;
             }
             var definition = tables.GetFactoryNodeDefinition(preset.TemplateId);
-            var region = scene.FactoryRegions.First(r => r.RegionId == tables.GetFactoryRegion(preset.SceneId));
             // Inverse horizontal rotation of the level's factory grid; position remains authoritative.
-            double angle = -region.Rotation.Y * Math.PI / 180;
-            double dx = position.X - region.Position.X, dz = position.Z - region.Position.Z;
             inventory.FactoryNodes.Add(new SavedFactoryNode { NodeId = inventory.AllocateFactoryNodeId(),
                 NodeType = (int)definition.Kind, TemplateId = preset.TemplateId, SceneName = preset.SceneId,
                 InstKey = preset.InstKey, InteractiveObjectId = preset.InteractiveObjectId,
                 LogicTargetId = preset.LogicTargetId,
                 InteractiveTemplateId = preset.InteractiveTemplateId,
-                GridX = (int)Math.Round(dx * Math.Cos(angle) + dz * Math.Sin(angle)),
-                GridY = (int)Math.Round(-dx * Math.Sin(angle) + dz * Math.Cos(angle)),
+                GridX = gridX,
+                GridY = gridY,
                 Direction = preset.Direction,
                 Width = definition.Building.Range!.Width, Height = definition.Building.Range.Height,
                 WorldPosition = new() { X = position.X, Y = position.Y, Z = position.Z },

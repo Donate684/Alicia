@@ -361,6 +361,11 @@ public sealed partial class GameServer
             Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
         foreach (var (eid, props) in initEffects.UpdatedInteractiveProperties)
             interest.UpdateInteractiveProperties(eid, props);
+        if (PreStartBattleBarriers.Restore(sceneData, interest) is { Count: > 0 } restored)
+        {
+            OnLog?.Invoke("INFO", "Story", "Restored original pre-start battle barrier defaults: " + string.Join(",", restored));
+            Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        }
         SyncCompletedStoryBarriers(sceneName, sceneData, interest);
 
         var revealIds = new List<ulong>(initEffects.ShowEntityIds);
@@ -409,6 +414,11 @@ public sealed partial class GameServer
         var list = new List<SceneMapMark>();
         foreach (var m in _tables.MapMarks.Values)
         {
+            if (TryGetTeleportPoint(m, out _) && IsTeleportPointOpen(interest, m))
+            {
+                list.Add(BuildTeleportPointMark(interest, m));
+                continue;
+            }
             if (m.DefaultState == 0 && m.VisibleMethod != 0) continue;
             if (!string.Equals(m.LevelId, "map01_lv001", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(m.LevelId, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
@@ -429,6 +439,8 @@ public sealed partial class GameServer
 
         foreach (var dyn in interest.DynamicMapMarks.Values)
         {
+            if (_tables.MapMarks.TryGetValue(dyn.MarkInstId, out var point) && TryGetTeleportPoint(point, out _))
+                continue; // TP state is derived from persisted activation, not transient client mark updates.
             int idx = list.FindIndex(x => string.Equals(x.MarkInstId, dyn.MarkInstId, StringComparison.Ordinal));
             if (idx >= 0) list[idx] = dyn; else list.Add(dyn);
         }
@@ -451,6 +463,13 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneMapMarkUpdateState>(ms);
+
+        if (_tables.MapMarks.TryGetValue(req.MarkInstId, out var point) && TryGetTeleportPoint(point, out _))
+        {
+            await SendPacketAsync(stream, CmdId.ScSceneMapMarkModify, head.UpSeqId,
+                new ScSceneMapMarkModify { ChangedList = [BuildTeleportPointMark(interest, point)] }, ct);
+            return;
+        }
 
         SceneMapMark mark;
         if (interest.DynamicMapMarks.TryGetValue(req.MarkInstId, out var existing))

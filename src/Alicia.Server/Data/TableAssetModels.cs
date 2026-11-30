@@ -142,11 +142,18 @@ public sealed class ItemCountDef
 
 public sealed class EquipTableWrapper
 {
+    [JsonPropertyName("equipTierTable")]
+    public Dictionary<string, EquipTierDef>? EquipTierTable { get; set; }
     [JsonPropertyName("equipBasicTable")]
     public Dictionary<string, EquipDef>? EquipBasicTable { get; set; }
 
     [JsonPropertyName("equipTable")]
     public Dictionary<string, EquipDef>? EquipTable { get; set; }
+}
+
+public sealed class EquipTierDef
+{
+    [JsonPropertyName("minWearLv")] public int MinWearLv { get; set; }
 }
 
 public sealed class EquipAttrModifierDef

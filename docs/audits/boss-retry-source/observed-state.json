@@ -1,0 +1,375 @@
+{
+  "scene": "map01_lv003",
+  "position": {
+    "x": 478.367,
+    "y": 123.302,
+    "z": 317.775
+  },
+  "scripts": [
+    {
+      "scriptId": 10,
+      "state": "Active",
+      "committedSteps": 0,
+      "properties": {
+        "fightComplete": false,
+        "timelineComplete": true
+      },
+      "blackboard": {
+        "started": false
+      }
+    },
+    {
+      "scriptId": 11,
+      "state": "Active",
+      "committedSteps": 0,
+      "properties": {
+        "stage": 0
+      },
+      "blackboard": {}
+    },
+    {
+      "scriptId": 12,
+      "state": "Active",
+      "committedSteps": 0,
+      "properties": {
+        "stage": 0
+      },
+      "blackboard": {}
+    },
+    {
+      "scriptId": 13,
+      "state": "Enabled",
+      "committedSteps": 0,
+      "properties": {},
+      "blackboard": {
+        "mapUI": false
+      }
+    },
+    {
+      "scriptId": 10010,
+      "state": "Active",
+      "committedSteps": 0,
+      "properties": {},
+      "blackboard": {}
+    },
+    {
+      "scriptId": 10011,
+      "state": "Active",
+      "committedSteps": 0,
+      "properties": {},
+      "blackboard": {}
+    },
+    {
+      "scriptId": 30000,
+      "state": "Active",
+      "committedSteps": 0,
+      "properties": {},
+      "blackboard": {}
+    }
+  ],
+  "activeQuests": [
+    {
+      "QuestId": "mission_gpl_e1m4_q#1",
+      "QuestState": 2,
+      "rewardId": null,
+      "objectives": [
+        {
+          "ConditionId": "11219571",
+          "IsComplete": false,
+          "value": 0,
+          "condType": "CheckCostStamina",
+          "scene": null,
+          "scriptId": null,
+          "targetId": null,
+          "targetIds": null,
+          "propertyKey": null,
+          "targetBool": null,
+          "targetInt": null,
+          "dialogId": null,
+          "itemId": null,
+          "areaId": null,
+          "guideGroupId": null
+        }
+      ]
+    },
+    {
+      "QuestId": "mission_mai_e2m1_q#1-2",
+      "QuestState": 2,
+      "rewardId": null,
+      "objectives": []
+    },
+    {
+      "QuestId": "mission_mai_e2m1_q#11-1",
+      "QuestState": 2,
+      "rewardId": null,
+      "objectives": []
+    },
+    {
+      "QuestId": "mission_mai_e2m1_q#16",
+      "QuestState": 2,
+      "rewardId": null,
+      "objectives": [
+        {
+          "ConditionId": "ee389562",
+          "IsComplete": false,
+          "value": 0,
+          "condType": "KillSpecificEnemy",
+          "scene": "map01_lv003",
+          "scriptId": null,
+          "targetId": null,
+          "targetIds": [
+            1557
+          ],
+          "propertyKey": null,
+          "targetBool": null,
+          "targetInt": 1,
+          "dialogId": null,
+          "itemId": null,
+          "areaId": null,
+          "guideGroupId": null
+        }
+      ]
+    },
+    {
+      "QuestId": "mission_mai_e2m1_q#3-1",
+      "QuestState": 2,
+      "rewardId": null,
+      "objectives": []
+    },
+    {
+      "QuestId": "mission_mai_e2m1_q#6-1",
+      "QuestState": 2,
+      "rewardId": null,
+      "objectives": []
+    }
+  ],
+  "nearbyEntities": [
+    {
+      "id": 1560,
+      "kind": "Interactive",
+      "template": "int_barrierwall_battle",
+      "dist": 3.72,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "is_enabled": true
+      }
+    },
+    {
+      "id": 1598,
+      "kind": "Interactive",
+      "template": "int_trigger_volume",
+      "dist": 5.6,
+      "visible": false,
+      "visibilityReason": "default-hidden-awaiting-show",
+      "dead": false,
+      "defaultHide": true,
+      "scriptId": 10,
+      "props": {}
+    },
+    {
+      "id": 1502,
+      "kind": "Interactive",
+      "template": "int_eswitch_experbase_wpower",
+      "dist": 12.29,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "is_on": false
+      }
+    },
+    {
+      "id": 20100,
+      "kind": "Interactive",
+      "template": "int_doodad_insect_1",
+      "dist": 16.29,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "doodad_id": "picks_insect_1"
+      }
+    },
+    {
+      "id": 50006,
+      "kind": "Interactive",
+      "template": "int_barrierwall_questlocknetwork",
+      "dist": 18.86,
+      "visible": false,
+      "visibilityReason": "not-streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "quest_id": "mission_mai_e2m1_q#19"
+      }
+    },
+    {
+      "id": 1400,
+      "kind": "Interactive",
+      "template": "int_edoor_experbase_v1",
+      "dist": 19.34,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {}
+    },
+    {
+      "id": 20047,
+      "kind": "Interactive",
+      "template": "int_doodad_trash_spc_2",
+      "dist": 19.87,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "doodad_id": "picks_trash_spc_2"
+      }
+    },
+    {
+      "id": 10017,
+      "kind": "Interactive",
+      "template": "int_mission_area_box",
+      "dist": 21.14,
+      "visible": false,
+      "visibilityReason": "default-hidden-awaiting-show",
+      "dead": false,
+      "defaultHide": true,
+      "scriptId": 0,
+      "props": {
+        "mode": 0,
+        "mission_area_uid": "ma_e2m1_terminal3"
+      }
+    },
+    {
+      "id": 1159,
+      "kind": "Interactive",
+      "template": "int_collection_essential",
+      "dist": 21.41,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "key": "reward_map01_lv003_int_1159"
+      }
+    },
+    {
+      "id": 10018,
+      "kind": "Interactive",
+      "template": "int_mission_area_box",
+      "dist": 21.94,
+      "visible": false,
+      "visibilityReason": "default-hidden-awaiting-show",
+      "dead": false,
+      "defaultHide": true,
+      "scriptId": 0,
+      "props": {
+        "mode": 0,
+        "mission_area_uid": "ma_e2m1_end",
+        "max_count": 1
+      }
+    },
+    {
+      "id": 1501,
+      "kind": "Interactive",
+      "template": "int_eswitch_terminal_1",
+      "dist": 21.95,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "is_do_once": true,
+        "is_broken": true,
+        "mission_id": "mission_mai_e2m1_q#18-2",
+        "submit_id": "submit_003_1",
+        "fix_use_time_only": false,
+        "need_check_quest": true
+      }
+    },
+    {
+      "id": 20101,
+      "kind": "Interactive",
+      "template": "int_doodad_insect_1",
+      "dist": 22.37,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "doodad_id": "picks_insect_1"
+      }
+    },
+    {
+      "id": 1600,
+      "kind": "Interactive",
+      "template": "int_jumpmachine_free",
+      "dist": 23.45,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "height": 4
+      }
+    },
+    {
+      "id": 30019,
+      "kind": "Interactive",
+      "template": "int_trigger_narrative_uber",
+      "dist": 24.16,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {
+        "is_collectable": true,
+        "reading_pop_id": "text_env_nar_lv003_4_3",
+        "max_count": 1,
+        "prts_id": "nar_col_magazine_003_3"
+      }
+    },
+    {
+      "id": 1559,
+      "kind": "Enemy",
+      "template": "eny_0007_mimicw",
+      "dist": 26.26,
+      "visible": false,
+      "visibilityReason": "default-hidden-awaiting-show",
+      "dead": false,
+      "defaultHide": true,
+      "scriptId": 0,
+      "props": null
+    },
+    {
+      "id": 1554,
+      "kind": "Interactive",
+      "template": "int_test_trigger_area_once",
+      "dist": 26.86,
+      "visible": true,
+      "visibilityReason": "streamed",
+      "dead": false,
+      "defaultHide": false,
+      "scriptId": 0,
+      "props": {}
+    }
+  ]
+}

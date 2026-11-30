@@ -1,0 +1,13 @@
+[
+  {
+    "MissionId": "mission_mai_e2m1",
+    "QuestId": "mission_mai_e2m1_q#22",
+    "ConditionId": "404ba8a7",
+    "SceneId": "map01_lv003",
+    "AreaId": "areaId301",
+    "file": "mission_mai_e2m1.tail",
+    "rid": 1117,
+    "bodyHex": "080000003430346261386137000000000b0000006d617030315f6c7630303300000000000000000000000000090000006172656149643330310000000000000000000000",
+    "sha256": "5a81fe0526ace17e0f110bf4d7956084d76631f26a7db19101e743104f3f2f7e"
+  }
+]

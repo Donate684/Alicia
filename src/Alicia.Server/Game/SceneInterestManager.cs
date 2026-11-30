@@ -41,6 +41,7 @@ public sealed partial class SceneInterestManager
 
     public void ResetToPrologue(TableAssetsLoader tables)
     {
+        UnlockedSceneAreas.Clear();
         Dungeons = new();
         CurrentScene = "map01_dg003";
         ulong sid = tables.GetSceneId("map01_dg003");
@@ -160,6 +161,14 @@ public sealed partial class SceneInterestManager
         LevelScripts.BindDialogQuestOwnership(catalog);
         LevelScripts.StateContext = new ScriptStateContext
         {
+            PlayerPosition = () => Position,
+            SquadAllDead = () =>
+            {
+                var ids = CurrTeamIndex >= 0 && CurrTeamIndex < Teams.Count ? Teams[CurrTeamIndex].CharTeam :
+                    TeamChars.Select(template => (ulong)(OwnedChars.IndexOf(template) + 1)).ToList();
+                if (ids.Count == 0 || ids.Any(id => id == 0 || id > (ulong)OwnedChars.Count || !CharStates.ContainsKey(id))) return null;
+                return ids.All(id => CharStates[id].IsDead);
+            },
             QuestState = id => Missions.GetScriptQuestState(id, catalog),
             MissionState = Missions.GetScriptMissionState
         };

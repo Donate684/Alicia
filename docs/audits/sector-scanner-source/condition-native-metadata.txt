@@ -1,0 +1,9 @@
+GameAssembly base 7FFC01EC0000
+CLASS Beyond.Gameplay.CheckSceneAreaUnlocked image=Gameplay.Beyond.dll
+ FIELD _sceneId offset=40 type=Beyond.Gameplay.Actions.Param<System.String>
+ FIELD _areaId offset=48 type=Beyond.Gameplay.Actions.Param<System.String>
+CLASS Beyond.Gameplay.CheckSceneAreaUnlocked image=Gameplay.Beyond.dll
+ METHOD get_conditionType RVA=229B060
+ RETURN Beyond.GEnums.ConditionType
+ METHOD .ctor RVA=2297E80
+ RETURN System.Void

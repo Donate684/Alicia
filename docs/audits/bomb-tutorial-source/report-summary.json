@@ -1,0 +1,99 @@
+{
+  "Report": "episode-20261130-221811-295-6519931314f44ba8b16c7296f5b7f15a.zip",
+  "Sha256": "c316670bed0cd4ce545858a18af21a1414cdb4c79ff90939c50cb93fd33374b6",
+  "Truncated": false,
+  "QuestRuntime": {
+    "mission_gpl_e1m4_q#1": {
+      "QuestId": "mission_gpl_e1m4_q#1",
+      "QuestState": 2,
+      "Objectives": {
+        "11219571": {
+          "ConditionId": "11219571",
+          "IsComplete": false,
+          "Values": {
+            "11219571": 0
+          }
+        }
+      }
+    },
+    "mission_mai_e2m2_q#2_2": {
+      "QuestId": "mission_mai_e2m2_q#2_2",
+      "QuestState": 2,
+      "Objectives": {
+        "a693c6a5": {
+          "ConditionId": "a693c6a5",
+          "IsComplete": false,
+          "Values": {
+            "a693c6a5": 0
+          }
+        }
+      }
+    },
+    "mission_mai_e2m2_q#2_5": {
+      "QuestId": "mission_mai_e2m2_q#2_5",
+      "QuestState": 2,
+      "Objectives": {}
+    },
+    "mission_mai_e2m2_q#4": {
+      "QuestId": "mission_mai_e2m2_q#4",
+      "QuestState": 2,
+      "Objectives": {
+        "5dce7dbf": {
+          "ConditionId": "5dce7dbf",
+          "IsComplete": false,
+          "Values": {
+            "5dce7dbf": 0
+          }
+        }
+      }
+    }
+  },
+  "Owner": {
+    "State": 3,
+    "Properties": {
+      "isDone": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          true
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      }
+    },
+    "Blackboard": {},
+    "EntityLists": {},
+    "SpawnedEntityIds": [],
+    "BlackboardInitialized": true,
+    "InitialStartExecuted": true,
+    "CommittedCacheSteps": 0,
+    "ConsumedProgressionFlags": [],
+    "ConsumedServerEvents": []
+  },
+  "CompletedGuides": [
+    "guide_group_camp",
+    "guide_group_dungeon",
+    "guide_group_hdwork_equip",
+    "guide_group_hdwork_medic",
+    "guide_group_hub_storage",
+    "guide_group_make_furnance",
+    "guide_group_make_grinder",
+    "guide_group_miner_intro",
+    "guide_group_open_furnance",
+    "guide_group_open_grinder",
+    "guide_group_open_miner",
+    "guide_group_open_procsta",
+    "guide_group_power_link",
+    "guide_group_ppole_place",
+    "guide_group_ppole_qkbar",
+    "guide_group_repair_intro",
+    "guide_group_show_cando",
+    "guide_group_start_techtree",
+    "guide_group_team",
+    "guide_group_use_item",
+    "guide_group_watchmap",
+    "guide_group_weapon"
+  ],
+  "AcceptedGuides": []
+}

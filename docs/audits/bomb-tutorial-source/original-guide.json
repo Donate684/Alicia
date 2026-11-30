@@ -1,0 +1,132 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": -2884292282494459786
+  },
+  "m_Name": "guide_group_start_bomb1",
+  "paramBlackboard": {
+    "value": []
+  },
+  "dataMap": {
+    "headerList": [],
+    "actionList": [
+      {
+        "rid": 3875571116541476866
+      },
+      {
+        "rid": 3875571116541476867
+      }
+    ],
+    "getterList": []
+  },
+  "groupInfo": {
+    "id": "guide_group_start_bomb1",
+    "startStepNodeId": 1,
+    "guidePriority": 0,
+    "autoAcceptWhenComplete": 0,
+    "clientOnly": 0,
+    "type": 1,
+    "startCondition": {
+      "rid": -2
+    },
+    "autoCloseCondition": {
+      "rid": -2
+    },
+    "clientEndActionId": -1
+  },
+  "stepInfos": {
+    "_keyData": [
+      1
+    ],
+    "_valueData": [
+      {
+        "id": 1,
+        "nextStepId": -1,
+        "textInfos": [],
+        "uiHighlightInfos": [],
+        "type": 2,
+        "duration": 1.0,
+        "waitPanelOpenName": "",
+        "startActionId": 2,
+        "startCondition": {
+          "rid": -2
+        },
+        "finishCondition": {
+          "rid": -2
+        },
+        "endActionId": 3,
+        "isKeyStep": 0,
+        "mediaInfos": [
+          {
+            "titleTxtId": "guide_group_start_bomb1_title_1",
+            "descTxtId": "guide_group_start_bomb1_desc_1",
+            "type": 1,
+            "imgPath": "guide_pic_start_bomb_1",
+            "videoPath": "guide_bomb"
+          },
+          {
+            "titleTxtId": "guide_group_start_bomb1_title_2",
+            "descTxtId": "guide_group_start_bomb1_desc_2",
+            "type": 1,
+            "imgPath": "guide_pic_start_bomb_2",
+            "videoPath": "guide_bomb_spawner"
+          }
+        ]
+      }
+    ]
+  },
+  "references": {
+    "version": 2,
+    "RefIds": [
+      {
+        "rid": -2,
+        "type": {
+          "class": "",
+          "ns": "",
+          "asm": ""
+        }
+      },
+      {
+        "rid": 3875571116541476866,
+        "type": {
+          "class": "GuideFreezeWorld",
+          "ns": "Beyond.Gameplay.Actions",
+          "asm": "Gameplay.Beyond"
+        },
+        "data": {
+          "_ID": 2,
+          "_dontLogWarning": 0,
+          "_nextID": -1,
+          "_handle": {
+            "paramTarget": 0,
+            "path": "$2@_handle"
+          }
+        }
+      },
+      {
+        "rid": 3875571116541476867,
+        "type": {
+          "class": "GuideUnFreezeWorld",
+          "ns": "Beyond.Gameplay.Actions",
+          "asm": "Gameplay.Beyond"
+        },
+        "data": {
+          "_ID": 3,
+          "_dontLogWarning": 0,
+          "_nextID": -1,
+          "_handle": {
+            "paramSource": 1,
+            "constValue": 0,
+            "path": "$2@_handle",
+            "idRef": 0
+          }
+        }
+      }
+    ]
+  }
+}

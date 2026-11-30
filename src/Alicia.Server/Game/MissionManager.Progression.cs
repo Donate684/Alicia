@@ -210,7 +210,7 @@ public sealed partial class MissionManager
         var completedDef = def.Quests[idx];
         if (completedDef.NextHiddenQuestNum > 0)
         {
-            foreach (var hDef in ResolveLinkedHiddenQuests(def, idx))
+            foreach (var hDef in ResolveLinkedHiddenQuests(def, idx, catalog))
             {
                 if (_curQuests.ContainsKey(hDef.QuestId)) continue;
                 _curQuests[hDef.QuestId] = BuildQuestProgress(hDef);
@@ -236,9 +236,10 @@ public sealed partial class MissionManager
         return true;
     }
 
-    private static List<QuestDefinition> ResolveLinkedHiddenQuests(MissionDefinition def, int completedIdx)
+    private static List<QuestDefinition> ResolveLinkedHiddenQuests(MissionDefinition def, int completedIdx, MissionConfigLoader catalog)
     {
         var parent = def.Quests[completedIdx];
+        if (catalog.EntryEvidence.ReviewedHiddenFor(parent.QuestId, catalog) is { } reviewed) return reviewed;
         int needed = parent.NextHiddenQuestNum;
         if (needed <= 0) return [];
 

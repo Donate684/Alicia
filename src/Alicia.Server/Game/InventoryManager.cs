@@ -317,7 +317,7 @@ public sealed partial class InventoryManager
 
             case ItemDepotType.Equip:
             {
-                int slot = tables.Items.TryGetValue(itemId, out var cfg) ? cfg.ShowingType : 0;
+                int slot = tables.Equips.TryGetValue(itemId, out var slotDefinition) ? EquipmentSlots.DefaultForPart(slotDefinition.PartType) : -1;
                 List<EquipAttr> attrs = tables.Equips.TryGetValue(itemId, out var eq)
                     ? [.. eq.AttrModifiers.Select(a => new EquipAttr { AttrType = a.AttrType, ModifierType = a.ModifierType, ModifierValue = a.AttrValue })]
                     : [];

@@ -1,0 +1,97 @@
+{
+  "Report": "episode-20261130-175359-765-45b727d410004709adc31188451f2e95.zip",
+  "ReportSha256": "63354234d5e31d4fa88f7e0989c34b5317f8d637fe85b4e50e66afc69d44a35e",
+  "SessionId": "45b727d410004709adc31188451f2e95",
+  "Truncated": true,
+  "Scene": "map01_lv003",
+  "Position": [
+    451.05432,
+    141.95236,
+    336.42484
+  ],
+  "QuestRuntime": {
+    "mission_gpl_e1m4_q#1": {
+      "QuestId": "mission_gpl_e1m4_q#1",
+      "QuestState": 2,
+      "Objectives": {
+        "11219571": {
+          "ConditionId": "11219571",
+          "IsComplete": false,
+          "Values": {
+            "11219571": 0
+          }
+        }
+      }
+    },
+    "mission_mai_e2m1_q#1-2": {
+      "QuestId": "mission_mai_e2m1_q#1-2",
+      "QuestState": 2,
+      "Objectives": {}
+    },
+    "mission_mai_e2m1_q#11-1": {
+      "QuestId": "mission_mai_e2m1_q#11-1",
+      "QuestState": 2,
+      "Objectives": {}
+    },
+    "mission_mai_e2m1_q#22": {
+      "QuestId": "mission_mai_e2m1_q#22",
+      "QuestState": 2,
+      "Objectives": {
+        "404ba8a7": {
+          "ConditionId": "404ba8a7",
+          "IsComplete": false,
+          "Values": {
+            "404ba8a7": 0
+          }
+        }
+      }
+    },
+    "mission_mai_e2m1_q#3-1": {
+      "QuestId": "mission_mai_e2m1_q#3-1",
+      "QuestState": 2,
+      "Objectives": {}
+    },
+    "mission_mai_e2m1_q#6-1": {
+      "QuestId": "mission_mai_e2m1_q#6-1",
+      "QuestState": 2,
+      "Objectives": {}
+    },
+    "mission_mai_e2m1_q#e14b66": {
+      "QuestId": "mission_mai_e2m1_q#e14b66",
+      "QuestState": 2,
+      "Objectives": {}
+    }
+  },
+  "ScannerSavedProperties": {
+    "area_id": {
+      "ValueType": 7,
+      "RealType": 7,
+      "ValueBoolList": [],
+      "ValueIntList": [],
+      "ValueFloatList": [],
+      "ValueStringList": [
+        "areaId301"
+      ]
+    },
+    "data_key": {
+      "ValueType": 7,
+      "RealType": 7,
+      "ValueBoolList": [],
+      "ValueIntList": [],
+      "ValueFloatList": [],
+      "ValueStringList": [
+        "PrefabCine_fac_unlocker_lv003_Timeline_1"
+      ]
+    },
+    "mark_id": {
+      "ValueType": 7,
+      "RealType": 7,
+      "ValueBoolList": [],
+      "ValueIntList": [],
+      "ValueFloatList": [],
+      "ValueStringList": [
+        "fac_unlocker_lv003_20031"
+      ]
+    }
+  }
+}

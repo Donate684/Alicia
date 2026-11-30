@@ -56,6 +56,8 @@ public sealed record FactoryNodeDefinition(FactoryBuildingDef Building, FactoryN
 
 public sealed class FactorySceneNodeDefinition
 {
+    // Explicit correction of an immutable reconstructed preset, never player buildings.
+    public bool ReconcilePlacement { get; set; }
     public int Direction { get; set; }
     public string SceneId { get; set; } = string.Empty;
     public string TemplateId { get; set; } = string.Empty;

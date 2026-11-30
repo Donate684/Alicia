@@ -74,7 +74,8 @@ public sealed partial class GameServer
             return;
         }
 
-        if (interest.CharStates.TryGetValue(req.Id, out var state))
+        bool newlyDead = interest.CharStates.TryGetValue(req.Id, out var state) && !state.IsDead;
+        if (interest.CharStates.ContainsKey(req.Id))
             interest.CharStates[req.Id] = (0.0, state.Sp, true);
         interest.SyncCharStateToProfile(req.Id);
 
@@ -88,6 +89,13 @@ public sealed partial class GameServer
             Id = req.Id,
             Reason = 1
         }, ct);
+        if (newlyDead)
+        {
+            var sceneData = _levelData.GetScene(interest.CurrentScene);
+            var effects = interest.LevelScripts.ExecuteOnActiveScripts(interest.CurrentScene, sceneData,
+                "OnAnyEntityDie", entityId: req.Id, isMonster: false, isCharacterDeath: true);
+            await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], effects, ct);
+        }
         await ReconcileDungeonDefeatAsync(stream, interest, notifyExisting: false, ct);
     }
 
@@ -211,6 +219,7 @@ public sealed partial class GameServer
             LastCampId = interest.LastCampId,
             ReviveChars = revivedIds,
             SelfInfoReason = 2,
+            LevelScripts = interest.LevelScripts.PackedLevelScripts(interest.CurrentScene, _levelData.GetScene(interest.CurrentScene)),
             UnlockArea = CurrentUnlockedAreas(interest),
             Empty = new SceneImplEmpty(),
             RevivalMode = interest.RevivalMode
@@ -255,6 +264,11 @@ public sealed partial class GameServer
 
         var charList = CreateSceneCharacters(interest);
 
+        var revivalScene = _levelData.GetScene(interest.CurrentScene);
+        var staleInteractives = interest.InvalidateRevivalInteractives(revivalScene);
+        if (staleInteractives != null)
+            await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), staleInteractives, ct);
+
         ulong selfSeq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, selfSeq, new ScSelfSceneInfo
         {
@@ -264,6 +278,7 @@ public sealed partial class GameServer
             LastCampId = interest.LastCampId,
             ReviveChars = revivedIds,
             SelfInfoReason = 1,
+            LevelScripts = interest.LevelScripts.PackedLevelScripts(interest.CurrentScene, revivalScene),
             UnlockArea = CurrentUnlockedAreas(interest),
             Empty = new SceneImplEmpty(),
             RevivalMode = interest.RevivalMode
@@ -271,6 +286,14 @@ public sealed partial class GameServer
 
         ulong revSeq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendPacketAsync(stream, CmdId.ScSceneRevival, revSeq, new ScSceneRevival(), ct);
+
+        // The native25 revival cycle resets script-owned presentation. Reconcile
+        // checkpoint AOI and recreate surviving interactives, not quests or kills.
+        var (revivalEnter, revivalLeave) = interest.UpdatePosition(revivalScene, interest.Position, interest.Rotation);
+        if (revivalLeave != null)
+            await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), revivalLeave, ct);
+        if (revivalEnter != null)
+            await SendEntityEnterAsync(stream, interest, revivalEnter, Interlocked.Increment(ref _serverNotifySeqId), ct);
 
         await SendPacketAsync(stream, CmdId.ScObjectEnterView, head.UpSeqId, new ScObjectEnterView
         {

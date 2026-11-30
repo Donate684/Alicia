@@ -1,0 +1,14 @@
+{
+  "..\\extracted\\luascripts\\ui\\panels\\prtsmain\\prtsmainctrl.lua": "27a501b54c70066810806665e2fcf163f3e026328a8209866433dccf1ef9852c",
+  "..\\extracted\\luascripts\\ui\\panels\\prtsrecord\\prtsrecordctrl.lua": "973109e2ca57faf130f19b14919ecd726be86a6477c7d6627e011c52b14faaa1",
+  "..\\extracted\\luascripts\\ui\\panels\\prtsdocument\\prtsdocumentctrl.lua": "e0ab65d66619db3cf83e003bc2b297462c002e89e12b013dfffdaf22d585f9ad",
+  "..\\extracted\\luascripts\\ui\\panels\\prtsmultimedia\\prtsmultimediactrl.lua": "843707a881a823d950bbc52cf719bf082bc432b814d1538a41dd2481d33c3216",
+  "..\\extracted\\luascripts\\ui\\panels\\reading\\readingctrl.lua": "8e42ea329a19931157f3ac03bea0cd7210c79e1f5822b29b1e9527bf087c6d47",
+  "assets\\tables\\PrtsAllItem.json": "3f8f39132524fe529a9281dadde57cb8a5c061eebe8cbf8f1bafda32564908fc",
+  "assets\\tables\\PrtsRecord.json": "d2905f62173e62f5c5cd1c3c6cb0659f5a28c4ea6faab15f48b02d4dc66f38e6",
+  "assets\\tables\\PrtsDocument.json": "7d1568b66aca9f1d47f60b776fb9ec98a6bc80fc26ea5f6c4c046547c7e37bc8",
+  "assets\\tables\\PrtsMultimedia.json": "956d9860151ba21d3efa24bf036fdc9d09f78e29e3633499a40f30a5953237bc",
+  "assets\\tables\\PrtsFirstLv.json": "3f5c56837ab1cfeddaff76284d401863e1958356b8045173cef1c1b620e7643b",
+  "assets\\tables\\PrtsReading.json": "711cb55e9093d64202b93634ad641d75694e7b4abffa9515c687305a0f4973c2",
+  "assets\\tables\\StrIdNumTable.json": "27a7980029e424024cf1cfcdd56f9ffa8a40d2ddf228f82fcd63695b1d952666"
+}

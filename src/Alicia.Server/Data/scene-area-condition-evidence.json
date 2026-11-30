@@ -1,0 +1,13 @@
+{
+  "Version": 1,
+  "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
+  "Entries": [
+    {
+      "MissionId": "mission_mai_e2m1",
+      "QuestId": "mission_mai_e2m1_q#22",
+      "ConditionId": "404ba8a7",
+      "SceneId": "map01_lv003",
+      "AreaId": "areaId301"
+    }
+  ]
+}

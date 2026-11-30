@@ -1,0 +1,676 @@
+{
+  "report": "episode-20261130-143933-867-ab1c3eb6c789400ab64cd089133a729a.zip",
+  "reportSha256": "0E0A364CC2CC25DD4FE50396865663EFDF3CCF8A51F645DC7B632F3FD9801C05",
+  "position": {
+    "x": 352.276,
+    "y": 118.508,
+    "z": 271.301
+  },
+  "originalSource": "assets\\config\\level_data\\map01_lv003_lv_data.json",
+  "sourceSha256": "020918060B29F2FD12CCC3327F3F774657F88BBEE2DA911D3A66EFEE95E90147",
+  "interactives": [
+    {
+      "levelLogicId": 580,
+      "belongLevelScriptId": 11,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_experbase_wpower",
+      "defaultHide": false,
+      "position": {
+        "x": 353.540222,
+        "y": 118.563354,
+        "z": 273.860016
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 84.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_on",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "power_generated",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 100
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 588,
+      "belongLevelScriptId": 11,
+      "entityType": 32,
+      "entityDataIdKey": "int_eswitch_experbase_wpower",
+      "defaultHide": false,
+      "position": {
+        "x": 377.310577,
+        "y": 109.7916,
+        "z": 283.5027
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 264.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "is_on",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "ElectricNode": [
+          {
+            "key": "power_generated",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 100
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 1549,
+      "belongLevelScriptId": 11,
+      "entityType": 32,
+      "entityDataIdKey": "int_lifter_extendible_dynamicmodel",
+      "defaultHide": false,
+      "position": {
+        "x": 364.05,
+        "y": 107.2,
+        "z": 283.94
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 353.3,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "speed",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1045220557
+              }
+            ]
+          }
+        },
+        {
+          "key": "current_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "available_list",
+          "value": {
+            "type": 4,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              },
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1087792742
+              }
+            ]
+          }
+        },
+        {
+          "key": "standard_height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1087792742
+              }
+            ]
+          }
+        },
+        {
+          "key": "offset",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 1077936128
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_locked",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_lifter_extendible_large_postmodel_2"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 1551,
+      "belongLevelScriptId": 11,
+      "entityType": 32,
+      "entityDataIdKey": "int_lifter_extendible_dynamicmodel",
+      "defaultHide": false,
+      "position": {
+        "x": 366.8,
+        "y": 108.75,
+        "z": 263.88
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 353.3,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "speed",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1045220557
+              }
+            ]
+          }
+        },
+        {
+          "key": "current_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_floor",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "available_list",
+          "value": {
+            "type": 4,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              },
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1087792742
+              }
+            ]
+          }
+        },
+        {
+          "key": "standard_height",
+          "value": {
+            "type": 5,
+            "valueArray": [
+              {
+                "valueBit64": 1087792742
+              }
+            ]
+          }
+        },
+        {
+          "key": "offset",
+          "value": {
+            "type": 11,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              },
+              {
+                "valueBit64": 1077936128
+              },
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "is_locked",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "DynamicModel": [
+          {
+            "key": "model_path",
+            "value": {
+              "type": 7,
+              "valueArray": [
+                {
+                  "valueBit64": 0,
+                  "valueString": "Gameplay/Interactives/PostModels/int_lifter_extendible_large_postmodel"
+                }
+              ]
+            }
+          },
+          {
+            "key": "euler_angles",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -2147483648
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "script": {
+    "scriptId": 11,
+    "allowTick": false,
+    "isEmbedded": true,
+    "refActionMapPath": null,
+    "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[{\"key\":\"switches\",\"value\":{\"type\":14,\"valueArray\":[{\"valueBit64\":588,\"valueString\":\"\"},{\"valueBit64\":580,\"valueString\":\"\"}]}}]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnScriptActive, Gameplay.Beyond\",\"_triggerTarget\":0,\"_nextID\":1,\"_ID\":0},{\"$type\":\"Beyond.Gameplay.Actions.ScriptEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyKey\":{\"paramSource\":0,\"constValue\":\"stage\"},\"_value\":{\"paramTarget\":0,\"path\":\"$10@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$10@_oldValue\"},\"_triggerTarget\":0,\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$20@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$20@_oldValue\"},\"_triggerTarget\":2,\"_targetEntityList\":{\"paramSource\":1,\"constValue\":null,\"path\":\"switches\"},\"_nextID\":21,\"_ID\":20},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$24@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$24@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_nextID\":25,\"_ID\":24},{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnPropertyChanged, Gameplay.Beyond\",\"_propertyPath\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramTarget\":0,\"path\":\"$28@_value\"},\"_oldValue\":{\"paramTarget\":0,\"path\":\"$28@_oldValue\"},\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_nextID\":29,\"_ID\":28},{\"$type\":\"Beyond.Gameplay.Actions.LevelEvent.OnAnyEntityDie, Gameplay.Beyond\",\"_entity\":{\"paramTarget\":0,\"path\":\"$32@_entity\"},\"_isMonster\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":33,\"_ID\":32}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.SwitchInt, Gameplay.Beyond\",\"_value\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.stage\"},\"_caseValueList\":[0,1],\"_caseIDList\":[2,6],\"_defaultID\":0,\"_nextID\":-1,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1551}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"current_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":3,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1551}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"current_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":7,\"_ID\":6},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":4,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":8,\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1549}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"current_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":5,\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1549}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"current_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":9,\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.SwitchInt, Gameplay.Beyond\",\"_value\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.stage\"},\"_caseValueList\":[0,1],\"_caseIDList\":[12,16],\"_defaultID\":0,\"_nextID\":-1,\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1551}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"target_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":13,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1551}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"target_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":17,\"_ID\":16},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":14,\"_ID\":13},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":580}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":18,\"_ID\":17},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1549}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"target_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":15,\"_ID\":14},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyInt, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":1549}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"target_floor\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":19,\"_ID\":18},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":-1,\"_ID\":15},{\"$type\":\"Beyond.Gameplay.Actions.SetTargetPropertyBool, Gameplay.Beyond\",\"_target\":{\"paramSource\":0,\"constValue\":{\"logicId\":588}},\"_path\":{\"paramSource\":0,\"constValue\":{\"lengthMinusOne\":0,\"key0\":\"is_on\",\"key1\":\"\",\"key2\":\"\",\"key3\":\"\"}},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":19},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":1,\"constValue\":false,\"path\":\"$20@_value\"},\"_onTrueID\":22,\"_onFalseID\":23,\"_nextID\":-1,\"_ID\":21},{\"$type\":\"Beyond.Gameplay.Actions.SetInt, Gameplay.Beyond\",\"_key\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.stage\"},\"_value\":{\"paramSource\":0,\"constValue\":1},\"_nextID\":-1,\"_ID\":22},{\"$type\":\"Beyond.Gameplay.Actions.SetInt, Gameplay.Beyond\",\"_key\":{\"paramSource\":4,\"constValue\":0,\"path\":\"self_bb.stage\"},\"_value\":{\"paramSource\":0,\"constValue\":0},\"_nextID\":-1,\"_ID\":23},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":26,\"_ID\":25},{\"$type\":\"Beyond.Gameplay.Actions.BlendToCamera, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":4}},\"_blendTime\":{\"paramSource\":0,\"constValue\":0.01},\"_durationTime\":{\"paramSource\":0,\"constValue\":5.0},\"_nextID\":27,\"_ID\":26},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":27},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":30,\"_ID\":29},{\"$type\":\"Beyond.Gameplay.Actions.BlendToCamera, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":3}},\"_blendTime\":{\"paramSource\":0,\"constValue\":0.01},\"_durationTime\":{\"paramSource\":0,\"constValue\":5.0},\"_nextID\":31,\"_ID\":30},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":31},{\"$type\":\"Beyond.Gameplay.Actions.CheckBoolIfTrue, Gameplay.Beyond\",\"_value\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":35},\"_nextID\":34,\"_ID\":33},{\"$type\":\"Beyond.Gameplay.Actions.ShowHideEntireHUD, Gameplay.Beyond\",\"_isShow\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":34}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.GetCurSquadAllDead, Gameplay.Beyond\",\"_ID\":35}]}}",
+    "resetModeWhenActive": 0,
+    "resetModeWhenEnd": 0,
+    "activeShapeList": [],
+    "startShapeList": [
+      {
+        "type": 2,
+        "offset": {
+          "x": 367.1502,
+          "y": 118.563553,
+          "z": 273.7
+        },
+        "eulerAngles": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "size": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "radius": 40.0
+      }
+    ],
+    "properties": [
+      {
+        "key": "stage",
+        "value": {
+          "type": 3,
+          "valueArray": [
+            {
+              "valueBit64": 0,
+              "valueString": ""
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "recordedOwnerRuntime": {
+    "State": 2,
+    "Properties": {
+      "stage": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      }
+    },
+    "Blackboard": {},
+    "EntityLists": {
+      "switches": [
+        588,
+        580
+      ]
+    },
+    "SpawnedEntityIds": [],
+    "BlackboardInitialized": true,
+    "InitialStartExecuted": false,
+    "CommittedCacheSteps": 0,
+    "ConsumedProgressionFlags": [],
+    "ConsumedServerEvents": []
+  },
+  "spatialActiveOnlyInventory": [
+    {
+      "scene": "map01_lv001",
+      "script": 30015,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_02.json",
+      "sourceSha256": "F37B89B07148982D11B42FF8289D5F3E4C25873C7477DF72464EFE30626352BD"
+    },
+    {
+      "scene": "map01_lv001",
+      "script": 20004,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_mission_e1m2.json",
+      "sourceSha256": "663698E5FA590CF9B70D97229D5229343A859CC7D348E8B47261EE48F0C1EBB8"
+    },
+    {
+      "scene": "map01_lv001",
+      "script": 20005,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_mission_e1m2.json",
+      "sourceSha256": "663698E5FA590CF9B70D97229D5229343A859CC7D348E8B47261EE48F0C1EBB8"
+    },
+    {
+      "scene": "map01_lv001",
+      "script": 20006,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_mission_e1m2.json",
+      "sourceSha256": "663698E5FA590CF9B70D97229D5229343A859CC7D348E8B47261EE48F0C1EBB8"
+    },
+    {
+      "scene": "map01_lv001",
+      "script": 20007,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_mission_e1m2.json",
+      "sourceSha256": "663698E5FA590CF9B70D97229D5229343A859CC7D348E8B47261EE48F0C1EBB8"
+    },
+    {
+      "scene": "map01_lv001",
+      "script": 20008,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_mission_e1m2.json",
+      "sourceSha256": "663698E5FA590CF9B70D97229D5229343A859CC7D348E8B47261EE48F0C1EBB8"
+    },
+    {
+      "scene": "map01_lv001",
+      "script": 10006,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_mission_e1m3.json",
+      "sourceSha256": "C667CDD67AFD1B258DC112FDE3BCC1B04FDF797BB106C9AB924775BBC453D6D6"
+    },
+    {
+      "scene": "map01_lv001",
+      "script": 10008,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_mission_e1m3.json",
+      "sourceSha256": "C667CDD67AFD1B258DC112FDE3BCC1B04FDF797BB106C9AB924775BBC453D6D6"
+    },
+    {
+      "scene": "map01_lv001",
+      "script": 10009,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_mission_e1m3.json",
+      "sourceSha256": "C667CDD67AFD1B258DC112FDE3BCC1B04FDF797BB106C9AB924775BBC453D6D6"
+    },
+    {
+      "scene": "map01_lv001",
+      "script": 60000,
+      "source": "assets\\config\\level_data\\map01_lv001_lv_data_sub_side_e1m1.json",
+      "sourceSha256": "1F6FB5B4D1A7B46D204EC6E43A66CD86BADA0359148339545AF4A0AF8137D696"
+    },
+    {
+      "scene": "map01_lv002",
+      "script": 10011,
+      "source": "assets\\config\\level_data\\map01_lv002_lv_data_sub_mission_sl.json",
+      "sourceSha256": "18CA823DA0020621041ECB8FE069E570FB3083C84A7F024E10D46577FBE11CC0"
+    },
+    {
+      "scene": "map01_lv002",
+      "script": 10012,
+      "source": "assets\\config\\level_data\\map01_lv002_lv_data_sub_mission_sl.json",
+      "sourceSha256": "18CA823DA0020621041ECB8FE069E570FB3083C84A7F024E10D46577FBE11CC0"
+    },
+    {
+      "scene": "map01_lv002",
+      "script": 10014,
+      "source": "assets\\config\\level_data\\map01_lv002_lv_data_sub_mission_sl.json",
+      "sourceSha256": "18CA823DA0020621041ECB8FE069E570FB3083C84A7F024E10D46577FBE11CC0"
+    },
+    {
+      "scene": "map01_lv003",
+      "script": 11,
+      "source": "assets\\config\\level_data\\map01_lv003_lv_data.json",
+      "sourceSha256": "020918060B29F2FD12CCC3327F3F774657F88BBEE2DA911D3A66EFEE95E90147"
+    },
+    {
+      "scene": "map01_lv003",
+      "script": 12,
+      "source": "assets\\config\\level_data\\map01_lv003_lv_data.json",
+      "sourceSha256": "020918060B29F2FD12CCC3327F3F774657F88BBEE2DA911D3A66EFEE95E90147"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 40005,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub01.json",
+      "sourceSha256": "541D6C351834B09D5789150AA9D6981C19B67C59DC964C069089A84707DA6DBE"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 40006,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub01.json",
+      "sourceSha256": "541D6C351834B09D5789150AA9D6981C19B67C59DC964C069089A84707DA6DBE"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 50000,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub03.json",
+      "sourceSha256": "0B0D6DCE63988FB658F178D59DC22C2DFF59E4F2F387F5238CAA12F7310FA444"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 50006,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub03.json",
+      "sourceSha256": "0B0D6DCE63988FB658F178D59DC22C2DFF59E4F2F387F5238CAA12F7310FA444"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 50008,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub03.json",
+      "sourceSha256": "0B0D6DCE63988FB658F178D59DC22C2DFF59E4F2F387F5238CAA12F7310FA444"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 50023,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub03.json",
+      "sourceSha256": "0B0D6DCE63988FB658F178D59DC22C2DFF59E4F2F387F5238CAA12F7310FA444"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 140002,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub_factory.json",
+      "sourceSha256": "CCC65491924DC4265554F17520C4B5862FE14F82CF08A31FE6EEC1EED164C3CC"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 140004,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub_factory.json",
+      "sourceSha256": "CCC65491924DC4265554F17520C4B5862FE14F82CF08A31FE6EEC1EED164C3CC"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 140005,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub_factory.json",
+      "sourceSha256": "CCC65491924DC4265554F17520C4B5862FE14F82CF08A31FE6EEC1EED164C3CC"
+    },
+    {
+      "scene": "map01_lv005",
+      "script": 100012,
+      "source": "assets\\config\\level_data\\map01_lv005_lv_data_sub_mission_e2m2.json",
+      "sourceSha256": "E630193809AB6E667908C8CB907B1DD25925FEFCAA93CC9ED08650F24C257710"
+    },
+    {
+      "scene": "map01_lv006",
+      "script": 20000,
+      "source": "assets\\config\\level_data\\map01_lv006_lv_data_sub01.json",
+      "sourceSha256": "AA40B1C7B3D12030FAE34437DC7A894ED6174A870DC8E97716EED0037243D98E"
+    },
+    {
+      "scene": "map01_lv006",
+      "script": 20022,
+      "source": "assets\\config\\level_data\\map01_lv006_lv_data_sub01.json",
+      "sourceSha256": "AA40B1C7B3D12030FAE34437DC7A894ED6174A870DC8E97716EED0037243D98E"
+    },
+    {
+      "scene": "map01_lv006",
+      "script": 20025,
+      "source": "assets\\config\\level_data\\map01_lv006_lv_data_sub01.json",
+      "sourceSha256": "AA40B1C7B3D12030FAE34437DC7A894ED6174A870DC8E97716EED0037243D98E"
+    },
+    {
+      "scene": "map01_lv006",
+      "script": 20026,
+      "source": "assets\\config\\level_data\\map01_lv006_lv_data_sub01.json",
+      "sourceSha256": "AA40B1C7B3D12030FAE34437DC7A894ED6174A870DC8E97716EED0037243D98E"
+    },
+    {
+      "scene": "map01_lv006",
+      "script": 120001,
+      "source": "assets\\config\\level_data\\map01_lv006_lv_data_sub_e2m9.json",
+      "sourceSha256": "CEA9C1E750A90EDE902C786C88A9D2B18FBCB4C1120BC88B499CC166BE38ABF3"
+    }
+  ]
+}
