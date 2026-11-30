@@ -1,0 +1,352 @@
+{
+  "reportSha256": "291F6583A6DA4E0D8F396FC154B8426BF22A9B12CD27E16CAAB988C30D1E4D7D",
+  "sourceSha256": {
+    "bin\\relay-map01_lv001_lv_data_sub_factory.txt": "E086D61A294C45E7434D7593472DB12F934BFC45FD727DF5C376404496F2564B",
+    "bin\\relay-map01_lv001_lv_data_submission_e1m9.txt": "25D5C1931C01591D5FF2DC214043C977F89D46EAFE99E41CC8C21B21ECAD32B4"
+  },
+  "factoryPredefineData": {
+    "powerGates": [
+      {
+        "instKey": "map01_lv001_power_gate_1",
+        "toScene": "map01_lv002",
+        "toInstKey": "map01_lv002_power_gate_1",
+        "outLinkDirection": {
+          "x": -1.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "outLinkLength": 50.0
+      },
+      {
+        "instKey": "map01_lv001_power_gate_2",
+        "toScene": "map01_lv003",
+        "toInstKey": "map01_lv003_power_gate_1",
+        "outLinkDirection": {
+          "x": 51.01,
+          "y": 0.0,
+          "z": -10.6
+        },
+        "outLinkLength": 50.0
+      }
+    ]
+  },
+  "interactives": [
+    {
+      "levelLogicId": 40040,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 752.04,
+        "y": 97.6898956,
+        "z": 216.21
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 308.9812,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "ma_e2m1_blockclear"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1099956224
+                },
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 1084227584
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40041,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 768.71,
+        "y": 98.4111,
+        "z": 211.54
+      },
+      "rotation": {
+        "x": -1.33402134e-08,
+        "y": 20.2797546,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "ma_e2m1_quarryentrance"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1084227584
+                },
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 40052,
+      "belongLevelScriptId": 40007,
+      "entityType": 32,
+      "entityDataIdKey": "int_trigger_volume",
+      "defaultHide": false,
+      "position": {
+        "x": 740.33,
+        "y": 99.22,
+        "z": 222.39
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "radius",
+            "value": {
+              "type": 5,
+              "valueArray": [
+                {
+                  "valueBit64": 1090519040
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "cameraPoses": [
+    {
+      "cameraId": 40001,
+      "position": {
+        "x": 743.497864,
+        "y": 102.786354,
+        "z": 222.4565
+      },
+      "rotation": {
+        "x": 11.4476089,
+        "y": 135.200516,
+        "z": 359.85
+      },
+      "fov": 40.0
+    },
+    {
+      "cameraId": 40002,
+      "position": {
+        "x": 744.89856,
+        "y": 112.734695,
+        "z": 221.008331
+      },
+      "rotation": {
+        "x": 11.447588,
+        "y": 135.200516,
+        "z": 359.85
+      },
+      "fov": 40.0
+    },
+    {
+      "cameraId": 40003,
+      "position": {
+        "x": 343.0911,
+        "y": 130.9606,
+        "z": 287.767822
+      },
+      "rotation": {
+        "x": 13.8851976,
+        "y": 102.442894,
+        "z": 1.71814942
+      },
+      "fov": 40.0
+    }
+  ],
+  "levelScripts": [
+    {
+      "scriptId": 40007,
+      "allowTick": false,
+      "isEmbedded": true,
+      "refActionMapPath": null,
+      "embeddedActionMap": "{\"paramBlackboard\":{\"value\":[]},\"dataMap\":{\"headerList\":[{\"$type\":\"Beyond.Gameplay.Actions.EntityEvent.OnLeaderEnterTrigger, Gameplay.Beyond\",\"_triggerTarget\":1,\"_targetEntity\":{\"paramSource\":0,\"constValue\":{\"logicId\":40052}},\"_nextID\":1,\"_ID\":0}],\"actionList\":[{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":4,\"constValue\":false,\"path\":\"self_bb.do_once\"},\"_onTrueID\":0,\"_onFalseID\":2,\"_nextID\":-1,\"_ID\":1},{\"$type\":\"Beyond.Gameplay.Actions.IfElseAction, Gameplay.Beyond\",\"_condition\":{\"paramSource\":-1,\"constValue\":false,\"path\":\"_result\",\"idRef\":14},\"_onTrueID\":3,\"_onFalseID\":0,\"_nextID\":-1,\"_ID\":2},{\"$type\":\"Beyond.Gameplay.Actions.SetBool, Gameplay.Beyond\",\"_key\":{\"paramSource\":4,\"constValue\":false,\"path\":\"self_bb.do_once\"},\"_value\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":4,\"_ID\":3},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":5,\"_ID\":4},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":false},\"_nextID\":6,\"_ID\":5},{\"$type\":\"Beyond.Gameplay.Actions.PlayRadio, Gameplay.Beyond\",\"_radioId\":{\"paramSource\":0,\"constValue\":\"radio_e2m1q25\"},\"_nextID\":7,\"_ID\":6},{\"$type\":\"Beyond.Gameplay.Actions.BlendIntoCameraNoReturn, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":40001}},\"_blendTime\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":8,\"_ID\":7},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":1.0},\"_nextID\":9,\"_ID\":8},{\"$type\":\"Beyond.Gameplay.Actions.BlendIntoCameraNoReturn, Gameplay.Beyond\",\"_camPoseId\":{\"paramSource\":0,\"constValue\":{\"logicId\":40002}},\"_blendTime\":{\"paramSource\":0,\"constValue\":3.0},\"_nextID\":10,\"_ID\":9},{\"$type\":\"Beyond.Gameplay.Actions.WaitForSeconds, Gameplay.Beyond\",\"_seconds\":{\"paramSource\":0,\"constValue\":4.0},\"_nextID\":11,\"_ID\":10},{\"$type\":\"Beyond.Gameplay.Actions.BlendOutFromCamera, Gameplay.Beyond\",\"_blendTime\":{\"paramSource\":0,\"constValue\":2.0},\"_nextID\":12,\"_ID\":11},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerMove, Gameplay.Beyond\",\"_enable\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":13,\"_ID\":12},{\"$type\":\"Beyond.Gameplay.Actions.SetEnablePlayerAction, Gameplay.Beyond\",\"_enablePlayerInput\":{\"paramSource\":0,\"constValue\":true},\"_nextID\":-1,\"_ID\":13}],\"getterList\":[{\"$type\":\"Beyond.Gameplay.Actions.CheckMissionOrQuestIsProcessing, Gameplay.Beyond\",\"_isQuest\":{\"paramSource\":0,\"constValue\":false},\"_missionId\":{\"paramSource\":0,\"constValue\":\"mission_mai_e2m1\"},\"_ID\":14}]}}",
+      "resetModeWhenActive": 0,
+      "resetModeWhenEnd": 0,
+      "activeShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 740.3314,
+            "y": 99.22269,
+            "z": 222.39
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 95.0
+        },
+        {
+          "type": 2,
+          "offset": {
+            "x": 740.33,
+            "y": 99.22,
+            "z": 222.39
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 75.0
+        }
+      ],
+      "startShapeList": [
+        {
+          "type": 2,
+          "offset": {
+            "x": 740.3314,
+            "y": 99.22269,
+            "z": 222.39
+          },
+          "eulerAngles": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 20.0
+        }
+      ],
+      "properties": [
+        {
+          "key": "do_once",
+          "value": {
+            "type": 1,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": ""
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "reconstruction": {
+    "SceneId": "map01_lv001",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv001_power_gate_2",
+    "InteractiveObjectId": 950003,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 40040,
+    "Offset": {
+      "x": 5.58,
+      "y": 0,
+      "z": -7.19
+    },
+    "Direction": 2,
+    "Provenance": "USER-APPROVED RECONSTRUCTION (2026-11-30): placement on the base-gate rock at world757.62/97.6898956/209.02, grid(-420,143), using authored area40040 height and the approximately20m forward view of original camera40001/40002 in the Sector Relay Tower introduction (script40007/trigger40052/radio_e2m1q25). Exact original server coordinates are unavailable; client model/height confirmation pending. Original factoryPredefineData links this InstKey to map01_lv003/map01_lv003_power_gate_1. This placement does not implement cross-map electricity transfer or grant power/research."
+  }
+}

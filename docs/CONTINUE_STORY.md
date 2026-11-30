@@ -1,5 +1,312 @@
 # Alicia: актуальная передача сюжетной отладки
 
+## RESTORED RECONSTRUCTION: missing Sector Relay Tower — 30 November 2026
+
+Fresh report134739/session915d8ac1 ends on map01_lv001, e2m1_q#004,
+position736.2577/100.1166/229.17908, with no power_gate_1 node. User's Alpha
+reference shows tower during source40007/radio_e2m1q25/cameras40001/40002.
+Original FactoryTable category19 → FCNodeType.PowerGate20, original interactive
+int_fac_power_gate_1, DP InstKey map01_lv001_power_gate_2 → map01_lv003 gate1.
+Exact original server position unavailable. User explicitly approved reconstruction:
+world757.62/97.6898956/209.02, grid(-420,143), direction2; height from anchor40040,
+offset5.58/0/-7.19. Config provenance labels this; actual model/height need client
+confirmation. Stable bootstrap adds one node/actor950003, preserves player nodes
+and IDs across save reload; no live save edits, quest credit or resource grants.
+Original component enum has no PowerGate payload; native234CED0 wrapper has only
+placeholder string. Minimal node20/transform/InstKey/interactive serialized; no
+invented StablePower generation. Cross-map electricity and peer tower placement
+remain separate, not declared restored by the source endpoint metadata alone.
+316/316 full tests, both external smokes and three synthetic scenarios pass.
+Storage test now hydrates its existing node like production to reserve ID7.
+Synthetic scenarios explicitly opt into changed assets (AllowAssetMismatch=true),
+retain original ZIP/SHA/inputs/endpoints; real report replay remains strict by default.
+Server/Inspect builds zero warnings/errors; audit/index refreshed, diff clean.
+Core unchanged26B4A012..., no GUI closure needed. Standing native enemy target
+restored, collector/loader intact. User Hot Reload/reconnect then inspect rock;
+actual original-client appearance/UI confirmation pending. Evidence/checksums:
+audits/SECTOR_RELAY_TOWER.md and sector-relay-source/.
+
+
+## RESTORED RECONSTRUCTION: repaired-base stealth phase retirement — 30 November 2026
+
+User confirms old stealth behavior should not operate in repaired-base phase; asks
+about stale scripts/NPCs. Same map01_lv001 contains merged source sub-levels; live
+phase/state gates remain partial globally. Fresh717c23b6 report131855 is truncated;
+retained event371/103/seq253 requests explicit zero position/reason1, echoed46 then
+falls toY=-150.51535. e1m3 is already3; old70004 checkpointpos4 remains. Original
+scene5 emits MoveSneak when e1m3 completes, also checks on reconnect. Handler was
+missing; Perlica has no implementation. Native GetEntityPosition23E4A00 returnszero
+for missing EntityPtr; authored pos4 anchor70746 is463.33548/106.747696/409.5592.
+Exact MoveSneak relocation/retirement behavior is unavailable. User-requested
+bounded RECONSTRUCTION retires only70004 and21owned objects (10enemies/11interactive,
+NO NPCs) after actuale1m3 completion. Initial context/state/activate/force/cache,
+AOI/create/reveal/reset share gate; no dead/kill/quest credit or mass-hide writes.
+Normal mobs/Qin40037/other maps preserved; active early stealth stage stays allowed.
+Actual mission completion publishes112 before37 so original client music cleanup
+can run. Source MoveSneak and mission completion notify retirement; saved properties
+survive. Queued same-scene reason1zero reset gets46 at unchanged transform/UpSeq,
+no origin teleport. Already falling save is not edited/rewound. Active-stage missing
+checkpoint streaming and general NPC/world phase completion remain separate work.
+314/314 full tests pass (four new regressions), both external smokes and all three
+pinned scenarios pass. Server/Inspect builds clean. Audit/index regenerated; diff
+check clean. Core unchanged26B4A012..., no GUI closure needed. Native evidence saved,
+standing enemy targets restored, loader intact. User Hot Reload/reconnect/test fight;
+actual original-client confirmation pending. Do not generalize this policy to all
+completed-mission actors. Details: audits/STEALTH_SCENE_PHASE.md and stealth-phase-source.
+
+
+## FIXED AIC → Quarry acceptance must preserve the base-gate walk — 30 November 2026
+
+Fresh nontruncated report125929/session69517b27a111404fbe311704c265918f proves event165
+315/seq114 finishes e1m9 d0d84f/1994fa00 after Andre, accepts e2m1_q#001 then wrongly
+emits24 to map01_lv003. Generic acceptance used Mission.SceneId as transport.
+Original q#001 and its Qin tracking are at Hub Base; Qin40037 source position
+573.817/106.034/202.171, both initial dialogue targets remain map01_lv001; q#004
+later waits for actual quarry entry. No quest/catalog ordering change was needed.
+Acceptance now preserves current map/position and demanded NPC/tracking; retain
+only guarded established post-FMV e0m1-complete→e1m1 dg003→dg001 compatibility
+handoff. Explicit client/script travel and reviewed e1m8 TravelStage stay separate.
+No travel from map-objective activation alone. Already misplaced live character
+and quest progress are not rewritten or automatically returned; player can use
+ordinary map travel back to Hub Base and continue the still-active Qin objective.
+Two new production-handler tests use exact report315 body, assert no24/88, actual
+Qin40037, reconnect, both dialogues→q#004 still incomplete; preserve prologue trip.
+Final310/310 tests, both external smokes and three pinned scenarios pass. Server/
+Inspect builds zero warnings/errors; script audit/index refreshed, diff check clean.
+Core unchanged (26B4A012... previously installed). User Hot Reload/reconnect needed;
+actual corrected walk/client confirmation pending. No gameplay launch/save editing.
+Details: audits/MISSION_ACCEPTANCE_TRAVEL.md and mission-acceptance-travel-source.json.
+
+
+## RESTORED Basic FAC research lifecycle — 30 November 2026
+
+Fresh report122828/session45b44bc10b374198a0ae5711ab841bda contains both saved
+miner_1 nodes19/21 and current d0d92a/CheckUnlockTech(Basic FAC).200.Stt was empty;
+211 and quest predicate had no implementation. Original32node projection now sends
+saved states and504 placed-template progress/flags; placement/dismantle update204.
+211 checks source pre-nodes/previous layer, actual materials and supported501action.
+Cost25powder, blueprint1, pole10/diamond30 and technology/formulas commit atomically;
+failed write rolls back, retry/reconnect cannot duplicate rewards. Zero-count UI
+unlock reward is not a second grant. Basic building blueprint has no manual recipe
+link; no invented205. Normal CheckUnlockTech(PropertyKey) advances real quest only
+after actual research; reconnect evaluates persisted unlock. No live-save edits.
+Scope: generic16regular501blueprint nodes when all gates met. Other502/2004/3000/5001
+and special actions remain rejected;511production criteria remain false pending
+original meaning/durable producer. Perlica useful count/action comparison, not proof
+of entire server semantics. Native6010CheckInPowerMinerCount is unrelated to504.
+Final full Debug suite308/308 passed, including six new research regressions:
+count/reload, actual unlock/reward/quest/retry, failed-save rollback, invalid gates,
+dismantle wire order and distinct composite leaves across reconnect. Both external
+smokes and three pinned scenarios pass. User closed Alicia; full Debug solution
+zero warnings/errors. Script audit/index regenerated; diff check clean.
+Source/App Core SHA25626B4A01204D472536A4BF5B61B568E7B8C2BFF467C7EB4816C4C821885F6E0BB
+matches. Native source evidence retained; standing enemy targets restored, loader
+unchanged. User launch Alicia/reconnect/open Tech Tree: expect Basic FAC2/2; manually
+research for25powder, then check rewards/quest. Original client confirmation pending.
+Details: audits/FACTORY_TECHNOLOGY.md and technology-source/manifest.json.
+
+
+## RESTORED mining timer units and discovered-beacon formulas — 30 November 2026
+
+User confirms initialized rig/pickup but screenshot shows34560s and empty Formulas.
+Fresh live log14:11:44 has221 rate15; the old114818 ZIP predates this state.
+Native concrete get_generalTotalProgress2393E50 returns literal518400000 (1EE62800),
+so original Lua total/(rate*1000) reproduces34560 exactly. Only outgoing collector
+progress/rate now scale to native units: source30000→259200000,15→129600,4s/50%.
+Saved progress/table60000 and approved four-second server cycle stay unchanged.
+Local feedback is preloaded after context/scene and refreshed on power/cache sync
+so once-only panel initialization does not precede its asynchronous202 response.
+Miner references are gated by original IsItemFound(building beacon), not Visible.
+Original item_id.dic now maps actual owned items/player-placed beacons to FoundItem1
+bits; preserve history and unknown/unowned/recipe-only exclusion. Save before166,
+login reconcile before165; no resource/unlock/quest grants. Numeric miner1beacon225.
+302/302 tests pass (four new MiningUiContractTests), both external smokes and three
+pinned scenarios pass. Server/Inspect builds zero warnings/errors. Script audit/index
+regenerated and diff check clean. Core unchanged (51A7F103... preceding installed
+version). Native source windows/checksums retained, standing enemy targets restored.
+User Hot Reload/reconnect/open rig/Formulas; actual corrected duration/list pending.
+Details: audits/MINING_UI_UNITS_DISCOVERY.md, superseding old15work/ms wire claim.
+
+
+## RESTORED miner panel and approved mining reconstruction — 30 November 2026
+
+Fresh report114818/session7d7c9354: placement quest advanced, d0d890c now awaits
+real guide_group_open_miner. Player.log proves FacMinerCtrl:59 nil cacheTransport;
+server sent only Collector. All collectors now have source-required outputcache51
+and cacheTransport26, preserving collector16/component ID. Native234C460/Lua prove
+unconditional consumption; original FactoryUIHelper only signals panel-open after
+initialization. No guide completion is forced from focus202.
+User explicitly authorized marked mining reconstruction.84 original scene/prototype
+anchors select a compatible single mineral under original rotated footprint.
+One ore/cycle; source speed250/tickBased60000 with existing reconstructed60frames/s
+means4seconds at base rate. Exact density/depletion unknown: renewable deposits,
+no density multiplier/offline accrual. Source buffer50/power/disable/overload gates,
+atomic progress+output rollback, recharge resume, output12/14 and common belt source.
+Miner1 works buffer/belt; miner2/3 wireless/drone toggle remains unsupported.
+Original221 feedback now carries collector work/ms/current progress so UI can animate;
+Undo/unmatched focus gets no collector entries. Core required user closure/rebuild.
+298/298 tests pass (five new cases), both external smokes and three pinned scenarios
+pass. Full Debug solution zero warnings/errors after user closed Alicia. Source/App
+Core hash51A7F103F19E3AA531F8FE90E98B232EE6300051A4F7780D364400FE8DBE9DBC.
+Script audit/index regenerated; diff check clean. Native evidence retained and standing
+enemy collector targets restored; loader unchanged. User launch/reconnect/open powered
+existing rig; expect initialized window and one ore per4seconds to output, then pickup.
+Actual UI/guide/animation confirmation pending. No live-save/resource/quest edits.
+Details: audits/MINING_RIG_PANEL_PRODUCTION.md and mining-source/source-manifest.json.
+
+
+## Mining rigs0/2: original mission-area geometry — 30 November 2026
+
+Fresh report112628/sessionbd1f411c has saved miner_1 nodes19/21 in e1m9_13 sphere15,
+but building evaluator searched only int_building_area/area_id. Shared lookup now
+also resolves original mission_area_uid; SceneTriggerGeometry uses known sphere
+shape2 default when absent, retaining explicit instance overrides. Both captured
+positions count; second was outside old default box halfwidth5. Original typed
+reference1132/a79804fd explicitlystateAny10/count2: no invented production/power gate.
+Pole footprint coverage now includes native Collector miners as well as Producer.
+Captured small pole22 covers19, NOT21; normal wiring/coverage still needed for second
+rig's power. Quest advancement/power is NOT mining simulation; resource selection,
+progress/output/depletion remain separate. No save/catalog/target/coordinates edits.
+293/293 tests pass (three new MiningRigObjectiveTests), both external smokes and all
+three pinned scenarios pass. Server/Inspect builds zero warnings/errors; script
+audit/index regenerated, diff check clean. Core unchanged. Server ready for user
+Hot Reload/reconnect; existing saved rigs should be counted without rebuilding.
+Actual HUD/power UI confirmation pending. PPE stage progressed in this session;
+that is observed later quest state, not universal inventory UI confirmation.
+Details: audits/MINING_RIG_OBJECTIVE.md with report/source hashes and limits.
+
+
+## Assembly equipment physical Bag and formula-read warnings — 30 November 2026
+
+Report110128/session4debc50d: building_unit_1_5 crafting succeeded (231→101/217/234),
+but Active PPE I/InstId2 was routed directly to Depot3. Original d0d86f requires
+physical PlayerHasItemInItemBag>=1; native22AC300/22AC5A0 call GetItemCountInBag22B1490,
+which scans physical cells. Do not fake this predicate with total/depot ownership.
+Shared98 equipment assembly outputs now retain an actual instance in Bag using
+SavedEquipInstance.BagGridIndex,101/100 Bag.Inst, separate depot projection and single
+ownership count. Preflight full Bag, reuse freed material slot without delete,
+move/swap/tidy/stash/discard/reload/lock preserve identity. Stash writes and lock72
+save failures roll back; lock72 no longer merely echoes. Bag gear is stashed before
+EquipGear. Existing depot pieces stay untouched; user must craft a new piece normally
+after reconnect to test. No resource grant or automatic quest completion. Gem/item
+routing unchanged. Numeric432 clears only requested existing UnreadFormula14 bits,
+with persisted rollback and167 removal, distinct from229 string read markers.
+290/290 tests pass (six new cases), both external smokes and three pinned scenarios
+pass. Full Debug solution clean, zero warnings/errors, built after user closed Alicia.
+Core/App hashA80076FDB282D9D84B1AC8E94C867C982A788BD928A00121C4A70946D3E1DCEA.
+Audits/index regenerated and diff check clean. Native read-only evidence retained;
+standing enemy collector targets restored, loader/gameplay untouched. User launch
+rebuilt Alicia/reconnect/new craft required; actual physical Bag/UI confirmation pending.
+Details: audits/ASSEMBLY_STATION_EQUIP_BAG.md, including source/routing inference limits.
+
+
+## Factory output cache transfers — 30 November 2026
+
+RESTORED shared203 receipt semantics: CHANNEL_ITEM_TRANSFER is a reusable UI channel,
+not a transaction ID. Report104358/acebe7c8 shows repeated identical payloads with
+new UpSeqId receiving old success without mutation. Bounded256 session receipts
+now use UpSeqId+canonical body hash; new clicks/replenished buffers execute, actual
+retries replay and same-sequence/different-body rejects. Legacy saved receipts are
+preserved/inert; there is no durable cross-connection retry guarantee.
+Captured Op14/tag24 cache-to-Depot now has the original Core request/result schema
+and an atomic validated server handler with101/factory-sync/223 then item evaluation.
+284/284 tests pass (six new cases), both external smokes and all three pinned
+scenarios pass. Full Debug solution built after user confirmed Alicia closed:
+zero warnings/errors. Core hash85B6D01CE12F94F243495E8737577E0020F008241833D0748F97729E57E819F7
+matches GUI copy. Script audit/index regenerated and whitespace check clean.
+Initial checks used isolated in-repo artifacts while GUI open. An old construction
+test reused a successful sequence for a different operation; corrected the fixture
+to use a new sequence, preserving its original NoBuildingItem assertion.
+User must launch rebuilt Alicia/reconnect; actual UI transfer remains pending.
+No live-save edits, resources, quest skips or game/Hot Reload launches by assistant.
+Details: audits/FACTORY_CACHE_TRANSFERS.md (report/source hashes and bounded scope).
+
+
+## Resource HUD labels/counters swapped — 30 November
+
+Report102047/sessionf3a1904e: d0d86g quartz complete52/ore incomplete1; inventory
+quartz57/ore1. User screenshot shows Krystallite1/10, contradicting correct server
+IDs. Original MissionHudCtrl pairs description list and state list by index; server
+sent SortedDictionary condition-ID order, opposite authored ore/quartz order.
+Shared BuildClientObjectives now supplies source order for110/116/admission/next/
+hidden/area notifications. Stored values, save schema and progression unchanged.
+Two tests cover asymmetric real pair, serialized native-default consumer, reconnect,
+real guide successor and known multi-objective quests. Final278/278 tests, both
+external smokes and three pinned scenarios pass. Inspect/Server clean build;
+script audit/index regenerated and diff check clean. Core unchanged. User Hot Reload/reconnect after ready;
+expect correct Originium Ore1/10, completed Krystallite hidden. Actual HUD pending.
+Details: audits/OBJECTIVE_WIRE_ORDER.md, including separate Core constructor default caveat.
+
+## Assembly Station crafting: all original recipes / approved rolls — 30 November
+
+Report092925/sessionefef6dd3 confirms processor18 repaired and real d0d86h guide,
+but blank recipe list. Native288B800/288C540 proves IsCraftUnlocked reads the
+FormulaMan.Unlocked set. Seven initial level1 recipes now admitted; item-gated
+recipes unlock from owned source items and persist, all original level gates kept.
+Shared230/231/232/233 handler validates processor/repair/scene/region/type/count/
+full materials/selected distinct unlocked unattached gems; creates real instances,
+atomic save/rollback then101/217/234 and real quest reevaluation.229 read markers.
+User explicitly approved gem1primary+2differentextra/first-level source effects and
+refine+5% base attributes for1point at original allowed recipe/level; both are
+RECONSTRUCTION, not recovered Alpha distributions. Exact native gem wire is
+termId:cost (22C16E0); source first-level costs may be10. Saved terms/totalCost,
+instance IDs and node points survive reconnect; recorded random seed reproduces rolls.
+Current level1 remains; no upgrade/worker/technology/guide bypass was added.
+Core/GUI rebuilt clean while observed closed, hash8478A17E1790EBEF9C7E582540AB4384C
+B18AAC4BA2ECEF2A188E35F846E70C1; user relaunched for native read checks. Final276/276
+tests pass, including all200 original recipes and approved reconstruction policies.
+Both external smokes/three pinned scenarios pass; Inspect/Server clean build and
+audit/index regenerated. Core remains same installed hash. User Hot Reload/reconnect/open station.
+Actual final craft/render/reward confirmation pending. Native targets restored.
+Details and explicit source/policy limits: audits/ASSEMBLY_STATION_CRAFTING.md.
+
+## Assembly Station preplaced instance restored — 30 November
+
+Report090752/sessiona45f7d06: d0d83f active, sp_proc_sta_1 absent, only hub repaired.
+User requested original building restoration. Existing retained factory_state_3 has
+processor at(21,-20)/face2/level1; exact text hash reverified. Single-state placement,
+NOT hub-style consensus; snapshot broken=false is not imported. Original repair
+row requires5 item_crystal_powder. Embedded selected placement now bootstraps one
+repair-bound physical Special17/25 node; type20 registered in200 Processor.Machines
+level1. No invented Interactive wrapper; no resource/progress/quest edits or grants.
+Two new repair/context/reload/cost/retry tests; final260/260 tests, both external
+smokes and three pinned scenarios pass. Inspect/Server clean build; audit/index
+regenerated and diff check clean. Core unchanged.
+After ready: user Hot Reload/reconnect, verify Assembly Station visible/Repair, pay
+original five powder and observe actual quest transition. Actual UI pending.
+Details: audits/ASSEMBLY_STATION_PLACEMENT.md; full processor crafting remains separate.
+
+## RESTORED: global factory formula reference lists — 30 November
+
+User explicitly requested all known buildings and a restoration note. Report090107
+has empty Shredding formula panel; actual200 lacks machine recipe IDs. Original
+FormulaCtrl -> FactoryUtils.getBuildingCrafts filters IsFormulaVisible. Shared200
+Visible now covers all four authored recipe families: manual16/workshop22/machine60/
+manufacture4, no building allowlist or Unlocked changes. Manufacture display does
+not implement queues; technology execution restrictions remain separate. Fuel/miner
+discovery and processor-specific UI retain original separate predicates.
+FactoryFormulaVisibilityTests covers serialized200/all original collections/reload/
+locked exclusions. Final258/258 tests, both smokes/three scenarios pass; Inspect/Server
+build clean and script audit/index regenerated. Core unchanged. User Hot Reload/
+reconnect/open Formulas after ready; actual display still awaits client confirmation.
+Detailed restoration marker: audits/FACTORY_FORMULA_VISIBILITY.md.
+Report also confirms Origocrust stage progressed to d0d82g.
+
+## Origocrust in bag not credited — 30 November
+
+Fresh report083801/session59b041f1 contains6 item_crystal_shell in Bag, confirmed
+by actual101; d0d81i requires5 but remains0. Machine extraction and belt pickup
+omitted item-condition evaluation. Both now use the existing item/blueprint
+notification evaluator after successful committed operation/reply. Rejections and
+receipt retries remain unchanged. Scene-load reevaluation already handles existing
+bag contents. Two real-dispatch test cases cover original quest, invalid component,
+buffer-not-bag, pickup, reply ordering, inventory/mission persistence and retry.
+257/257 tests, both external smokes and three pinned scenarios pass. Inspect/Server
+build clean; script audit/index regenerated; diff check clean. Core unchanged.
+User Hot Reload/reconnect after ready.
+Actual client advancement pending. See audits/FACTORY_PICKUP_QUESTS.md.
+Latest report also confirms previous building objective has progressed beyond d0d80l.
+
 ## Refining/Shredding placed but objective 0/2 — 30 November
 
 User confirms crafting and visible placement after the CON-Term level fix.

@@ -1,0 +1,674 @@
+[
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 185,
+    "Y": 224
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 178,
+    "Y": 230
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 188,
+    "Y": 218
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 182,
+    "Y": 212
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 176,
+    "Y": 219
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 89,
+    "Y": -68
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 93,
+    "Y": -57
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 102,
+    "Y": -64
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 99,
+    "Y": -72
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 100,
+    "Y": -56
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 109,
+    "Y": 64
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 97,
+    "Y": 67
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 118,
+    "Y": 74
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 113,
+    "Y": 85
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 110,
+    "Y": 76
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 42,
+    "Y": 26
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": -71,
+    "Y": 69
+  },
+  {
+    "Scene": "map01_lv001",
+    "Region": "region_102",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": -86,
+    "Y": 61
+  },
+  {
+    "Scene": "map01_lv002",
+    "Region": "region_301",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": -408,
+    "Y": 87
+  },
+  {
+    "Scene": "map01_lv002",
+    "Region": "region_301",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": -398,
+    "Y": 76
+  },
+  {
+    "Scene": "map01_lv002",
+    "Region": "region_301",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": -399,
+    "Y": 98
+  },
+  {
+    "Scene": "map01_lv002",
+    "Region": "region_301",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": -386,
+    "Y": 83
+  },
+  {
+    "Scene": "map01_lv002",
+    "Region": "region_301",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": -387,
+    "Y": 93
+  },
+  {
+    "Scene": "map01_lv002",
+    "Region": "region_301",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": -361,
+    "Y": -55
+  },
+  {
+    "Scene": "map01_lv002",
+    "Region": "region_301",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": -218,
+    "Y": -213
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 269,
+    "Y": 436
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 279,
+    "Y": 433
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 272,
+    "Y": 426
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 262,
+    "Y": 419
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 271,
+    "Y": 419
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 282,
+    "Y": 422
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 299,
+    "Y": 259
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 313,
+    "Y": 262
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 307,
+    "Y": 252
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 296,
+    "Y": 250
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 302,
+    "Y": 242
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 319,
+    "Y": 246
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 335,
+    "Y": 363
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 351,
+    "Y": 317
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 341,
+    "Y": 311
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 360,
+    "Y": 354
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 378,
+    "Y": 336
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "quartz_mine_01",
+    "Item": "item_quartz_sand",
+    "X": 342,
+    "Y": 329
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 408,
+    "Y": 388
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 441,
+    "Y": 303
+  },
+  {
+    "Scene": "map01_lv003",
+    "Region": "region_401",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 429,
+    "Y": 301
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 411,
+    "Y": 453
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 406,
+    "Y": 471
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 400,
+    "Y": 466
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 401,
+    "Y": 451
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 416,
+    "Y": 462
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 784,
+    "Y": 255
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 805,
+    "Y": 263
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 801,
+    "Y": 252
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 799,
+    "Y": 274
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 795,
+    "Y": 259
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 787,
+    "Y": 265
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 534,
+    "Y": 381
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 543,
+    "Y": 378
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 849,
+    "Y": 470
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 848,
+    "Y": 478
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 837,
+    "Y": 479
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 841,
+    "Y": 468
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 845,
+    "Y": 487
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 427,
+    "Y": 371
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 418,
+    "Y": 375
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 844,
+    "Y": 290
+  },
+  {
+    "Scene": "map01_lv005",
+    "Region": "region_501",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 835,
+    "Y": 287
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 314,
+    "Y": 402
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 313,
+    "Y": 396
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 509,
+    "Y": 317
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 514,
+    "Y": 327
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 524,
+    "Y": 325
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 508,
+    "Y": 322
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 522,
+    "Y": 311
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 680,
+    "Y": 742
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 688,
+    "Y": 742
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 684,
+    "Y": 727
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 683,
+    "Y": 734
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 689,
+    "Y": 733
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 670,
+    "Y": 549
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "originium_mine_01",
+    "Item": "item_originium_ore",
+    "X": 666,
+    "Y": 536
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 378,
+    "Y": 727
+  },
+  {
+    "Scene": "map01_lv006",
+    "Region": "region_601",
+    "Prototype": "iron_mine_01",
+    "Item": "item_iron_ore",
+    "X": 385,
+    "Y": 726
+  }
+]

@@ -38,7 +38,7 @@ public sealed partial class GameServer
             await RejectFactoryOpAsync(stream, head, request, "Unknown storage component, empty source or unavailable destination slot.", ct);
             return;
         }
-        if (!SaveFactoryRequest(interest, request))
+        if (!SaveFactoryRequest(interest, request, head))
         {
             node.GridBoxItems = originalCells;
             interest.Inventory.LoadFromSave(before, _tables);

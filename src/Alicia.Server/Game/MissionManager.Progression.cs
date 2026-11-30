@@ -45,7 +45,7 @@ public sealed partial class MissionManager
             var qp = BuildQuestProgress(firstQuest);
             _curQuests[firstQuest.QuestId] = qp;
             result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = qp.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
-            result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = qp.QuestId, QuestObjectives = [.. qp.Objectives.Values] });
+            result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = qp.QuestId, QuestObjectives = BuildClientObjectives(qp, catalog) });
         }
     }
 
@@ -97,7 +97,7 @@ public sealed partial class MissionManager
         if (nextQuestId != null && _curQuests.TryGetValue(nextQuestId, out var nextQuest))
         {
             result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = nextQuest.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
-            result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = nextQuest.QuestId, QuestObjectives = [.. nextQuest.Objectives.Values] });
+            result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = nextQuest.QuestId, QuestObjectives = BuildClientObjectives(nextQuest, catalog) });
         }
 
         foreach (string hId in activatedHidden)
@@ -106,7 +106,7 @@ public sealed partial class MissionManager
             {
                 result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = hQuest.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
                 if (hQuest.Objectives.Count > 0)
-                    result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = hQuest.QuestId, QuestObjectives = [.. hQuest.Objectives.Values] });
+                    result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = hQuest.QuestId, QuestObjectives = BuildClientObjectives(hQuest, catalog) });
             }
         }
 
@@ -141,7 +141,7 @@ public sealed partial class MissionManager
         if (active == null)
             return new MissionUpdateResult();
 
-        var pending = active.Objectives.Values.First(o => !o.IsComplete);
+        var pending = BuildClientObjectives(active, catalog).First(o => !o.IsComplete);
         return ApplyObjectiveOps(
             active.QuestId,
             [new ObjectiveValueOp { ConditionId = pending.ConditionId, Value = 1, IsAdd = true }],

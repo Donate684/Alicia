@@ -224,7 +224,18 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsFactoryProcessorMakeItem:
-                await HandleFactoryProcessorMakeItemAsync(stream, bodyBuf, head, interest, ct);
+            case CmdId.CsFactoryProcessorMakeEquip:
+            case CmdId.CsFactoryProcessorMakeGem:
+            case CmdId.CsFactoryProcessorRecastGem:
+                await HandleProcessorCraftAsync(stream, bodyBuf, head, interest, cmdId, ct);
+                break;
+
+            case CmdId.CsFactorySttUnlockNode:
+                await HandleFactoryTechnologyAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsFactoryProcessorMarkUnlockFormulaRead:
+                await HandleProcessorReadAsync(stream, bodyBuf, interest, ct);
                 break;
 
             case CmdId.CsCharSetBattleInfo:
@@ -355,16 +366,12 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsFactoryHsFb:
-            {
-                using var ms = new MemoryStream(bodyBuf);
-                var req = Serializer.Deserialize<CsFactoryHsFb>(ms);
-                OnLog?.Invoke("INFO", "Factory", $"Factory HS focus: name='{req.Name}', undo={req.Undo}, nodes=[{string.Join(',', req.NodeIdList)}]");
-                await SendPacketAsync(stream, CmdId.ScFactoryHs, head.UpSeqId, new ScFactoryHs
-                {
-                    Tms = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()
-                }, ct);
+                await HandleFactoryFocusAsync(stream, bodyBuf, head, interest, ct);
                 break;
-            }
+
+            case CmdId.CsRedDotReadFormula:
+                await HandleReadFormulaRedDotsAsync(stream, bodyBuf, interest, ct);
+                break;
 
             case CmdId.CsBitsetAdd:
             {

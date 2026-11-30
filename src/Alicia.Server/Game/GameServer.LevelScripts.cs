@@ -130,6 +130,9 @@ public sealed partial class GameServer
         var sceneData = _levelData.GetScene(req.SceneName);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
+        if (req.SceneName == StoryScenePhases.StealthScene && req.ScriptId == 5 && req.EventName == "MoveSneak")
+            await SyncRetiredStealthPhaseAsync(stream, interest, ct);
+
         var activeEvEffects = interest.LevelScripts.ExecuteOnActiveScripts(
             req.SceneName, sceneData, "OnCustomEvent", eventName: req.EventName);
 

@@ -1,0 +1,9 @@
+# Read-only collector component positions and rates
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|.ctor
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|get_totalProgress
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|get_collectingItemId
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|get_speedPercentage
+Beyond.Gameplay.RemoteFactory|FBUtil/Collector|@methods
+Beyond.Gameplay.RemoteFactory|FBUtil/Collector|@fields
+Beyond.Gameplay.RemoteFactory|FBUtil/CacheTransport|@fields
+Beyond.FactoryCore|FactoryGlobalUnlockIndex|@enum

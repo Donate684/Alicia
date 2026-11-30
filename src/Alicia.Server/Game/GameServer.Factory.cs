@@ -28,7 +28,7 @@ public partial class GameServer
             return;
         }
 
-        int arms = new object?[] { req.EnableNode, req.MoveItemConveyorToBag, req.PlaceBoxConveyor, req.DismantleBoxConveyor, req.MoveItemCacheToCache, req.MoveItemBagToCache, req.MoveItemCacheToBag, req.MoveNode, req.Place,
+        int arms = new object?[] { req.EnableNode, req.MoveItemConveyorToBag, req.PlaceBoxConveyor, req.DismantleBoxConveyor, req.MoveItemCacheToCache, req.MoveItemBagToCache, req.MoveItemCacheToBag, req.MoveItemCacheToDepot, req.MoveNode, req.Place,
             req.Dismantle, req.AddConnection, req.DelConnection, req.MoveItemGridBoxToBag, req.MoveItemBagToGridBox }
             .Count(value => value != null);
         if (arms > 1)
@@ -36,10 +36,16 @@ public partial class GameServer
             await RejectFactoryOpAsync(stream, head, req, "Ambiguous factory operation.", ct);
             return;
         }
-        string? requestKey = req.Index.Length > 0 ? FactoryRequestKey(req, regionName) : null;
-        if (requestKey != null && interest.Inventory.FactoryReceipts.FirstOrDefault(r => r.Key == requestKey) is { } receipt)
+        var receiptCache = _factoryReplies.GetOrCreateValue(interest);
+        using var canonicalRequest = new MemoryStream();
+        Serializer.Serialize(canonicalRequest, req);
+        string requestHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(canonicalRequest.ToArray()));
+        if (head.UpSeqId != 0 && receiptCache.TryGetValue(head.UpSeqId, out var previous))
         {
-            await SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId, FactoryReceiptReply(req, receipt), ct);
+            if (previous.Hash != requestHash)
+                await RejectFactoryOpAsync(stream, head, req, "Factory sequence reused with a different payload.", ct);
+            else
+                await SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId, FactoryReceiptReply(req, previous.Receipt), ct);
             return;
         }
         if (req.MoveItemGridBoxToBag != null || req.MoveItemBagToGridBox != null)
@@ -61,6 +67,10 @@ public partial class GameServer
                 break;
             case FactoryOpType.MoveItemCacheToCache when req.MoveItemCacheToCache != null:
                 await HandleFactoryCacheTransferAsync(stream, head, interest, req, regionName, ct);
+                break;
+
+            case FactoryOpType.MoveItemCacheToDepot when req.MoveItemCacheToDepot != null:
+                await HandleFactoryCacheToDepotAsync(stream, head, interest, req, regionName, ct);
                 break;
 
             case FactoryOpType.MoveItemBagToCache when req.MoveItemBagToCache != null:
@@ -271,7 +281,7 @@ public partial class GameServer
             node.WorldPosition = new() { X = pos.X, Y = pos.Y, Z = pos.Z };
         if (move.InteractiveParam?.Rotation is { } rot)
             node.WorldRotation = new() { X = rot.X, Y = rot.Y, Z = rot.Z };
-        if (!SaveFactoryRequest(interest, req))
+        if (!SaveFactoryRequest(interest, req, head))
         {
             (node.GridX, node.GridY, node.Direction, node.WorldPosition, node.WorldRotation) = old;
             await RejectFactoryOpAsync(stream, head, req, "Factory move could not be saved.", ct);
@@ -370,6 +380,7 @@ public partial class GameServer
                 RemoveNodes = [nodeId]
             }, ct);
 
+        await SyncFactoryTechnologyAsync(stream, interest, ct);
         await SyncFactoryPowerAsync(stream, interest, regionName, ct);
 
         await SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
@@ -497,27 +508,6 @@ public partial class GameServer
         }, ct);
     }
 
-    private static string FactoryRequestKey(CsFactoryOp request, string region)
-    {
-        using var bytes = new MemoryStream();
-        Serializer.SerializeWithLengthPrefix(bytes, region, PrefixStyle.Base128);
-        Serializer.Serialize(bytes, request);
-        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes.ToArray()));
-    }
-
-    private bool SaveFactoryRequest(SceneInterestManager interest, CsFactoryOp request, uint nodeId = 0, ulong connectionIndex = 0)
-    {
-        var snapshot = interest.ExportInventorySave();
-        if (request.Index.Length == 0) return PlayerSaveManager.TrySaveInventory(interest.Uid, snapshot);
-        var receipt = new SavedFactoryReceipt(FactoryRequestKey(request, GetFactoryRegion(interest.CurrentScene)!), nodeId, connectionIndex);
-        snapshot.FactoryReceipts = [.. interest.Inventory.FactoryReceipts.TakeLast(255), receipt];
-        if (!PlayerSaveManager.TrySaveInventory(interest.Uid, snapshot)) return false;
-        var receipts = interest.Inventory.FactoryReceipts;
-        receipts.Clear();
-        receipts.AddRange(snapshot.FactoryReceipts);
-        return true;
-    }
-
     private static ScFactoryOpRet FactoryReceiptReply(CsFactoryOp req, SavedFactoryReceipt receipt) => new()
     {
         Index = req.Index, OpType = req.OpType,
@@ -529,13 +519,14 @@ public partial class GameServer
         EnableNode = req.EnableNode == null ? null : new(), MoveItemBagToCache = req.MoveItemBagToCache == null ? null : new(),
         MoveItemCacheToBag = req.MoveItemCacheToBag == null ? null : new(), MoveItemCacheToCache = req.MoveItemCacheToCache == null ? null : new(),
         MoveItemConveyorToBag = req.MoveItemConveyorToBag == null ? null : new(),
+        MoveItemCacheToDepot = req.MoveItemCacheToDepot == null ? null : new(),
         MoveItemGridBoxToBag = req.MoveItemGridBoxToBag == null ? null : new(), MoveItemBagToGridBox = req.MoveItemBagToGridBox == null ? null : new()
     };
 
     private async Task<bool> CommitFactoryOperationAsync(Stream stream, CsHead head, CsFactoryOp request,
         SceneInterestManager interest, InventorySaveState before, CancellationToken ct, uint nodeId = 0, ulong connectionIndex = 0)
     {
-        if (SaveFactoryRequest(interest, request, nodeId, connectionIndex)) return true;
+        if (SaveFactoryRequest(interest, request, head, nodeId, connectionIndex)) return true;
         interest.Inventory.LoadFromSave(before, _tables);
         await RejectFactoryOpAsync(stream, head, request, "Factory inventory could not be saved.", ct);
         return false;
@@ -546,6 +537,8 @@ public partial class GameServer
         SceneInterestManager interest,
         CancellationToken ct)
     {
+        await SyncFactoryTechnologyAsync(stream, interest, ct);
+        await SyncOwnedItemDiscoveryAsync(stream, interest, ct);
         var roleInfo = BuildRoleBaseInfo(interest);
         var aggregate = new MissionUpdateResult();
 

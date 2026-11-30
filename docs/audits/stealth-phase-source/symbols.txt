@@ -1,0 +1,11 @@
+GameAssembly base 7FFBF5A50000
+CLASS Beyond.Gameplay.Actions.GameAction image=Gameplay.Beyond.dll
+ METHOD GetEntityPosition RVA=23E4A00
+ RETURN UnityEngine.Vector3
+CLASS Beyond.Gameplay.Actions.GameAction image=Gameplay.Beyond.dll
+ METHOD TeleportToPosition RVA=23EA320
+ RETURN System.Void
+ METHOD TeleportToPosition RVA=23EA030
+ RETURN System.Void
+CLASS XLua.CSObjectWrap.BeyondGameplayActionsGetEntityPositionWrap image=Assembly-CSharp.dll
+CLASS Beyond.Gameplay.Actions.GetEntityPosition image=Gameplay.Beyond.dll

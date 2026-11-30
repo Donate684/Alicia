@@ -13,6 +13,68 @@ public sealed class FactoryRepairTests
     private const string Repair = "repair_sp_hub_1_1", Quest = "mission_mai_e1m9_q#6049a1";
 
     [Fact]
+    public void AssemblyStation_UsesAuthoredPlacement_SpecialNodeAndProcessorRegistration_AcrossReload()
+    {
+        using var fixture = new Fixture();
+        var inventory = fixture.Interest.Inventory;
+        const string repair = "repair_sp_proc_sta_1_1";
+        var node = FactoryRepair.FindNode(inventory, fixture.Tables, repair);
+        Assert.NotNull(node);
+        Assert.Equal((21, -20, 2), (node.GridX, node.GridY, node.Direction));
+        Assert.Equal("sp_proc_sta_1", node.TemplateId);
+        Assert.NotNull(node.WorldPosition);
+        var context = (ScFactorySyncContext)typeof(GameServer).GetMethod("BuildFactorySyncContext",
+            BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(fixture.Server, [fixture.Interest])!;
+        var wire = Assert.Single(Assert.Single(context.Regions).Nodes, n => n.NodeId == node.NodeId);
+        Assert.Equal(17, wire.NodeType);
+        Assert.Equal(25, Assert.Single(wire.Components).ComponentType);
+        Assert.Null(wire.InteractiveObject); // No invented Interactive wrapper for this original special building.
+        var packet = inventory.BuildFactorySyncPacket(fixture.Tables);
+        var processor = Assert.Single(packet.Processor!.Machines);
+        Assert.Equal(node.NodeId, processor.NodeId);
+        Assert.Equal("test01", processor.Region);
+        Assert.Equal(1, processor.BuildingLevel);
+        Assert.DoesNotContain(packet.Workshop!.Machines, n => n.NodeId == node.NodeId);
+        Assert.Contains(packet.Repair!.Buildings, n => n.NodeId == node.NodeId && n.RepairId == repair);
+        var restored = new InventoryManager();
+        restored.LoadFromSave(inventory.ExportSave(), fixture.Tables);
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        int count = restored.FactoryNodes.Count;
+        FactoryBootstrap.Ensure(restored, fixture.Tables, levels, fixture.Interest.CurrentScene);
+        Assert.Equal(count, restored.FactoryNodes.Count);
+        Assert.Equal(node.NodeId, FactoryRepair.FindNode(restored, fixture.Tables, repair)!.NodeId);
+    }
+
+    [Fact]
+    public async Task AssemblyRepair_RequiresOriginalPowderCost_AndAdvancesOnlyAfterCommittedRepair()
+    {
+        using var fixture = new Fixture();
+        const string repair = "repair_sp_proc_sta_1_1", quest = "mission_mai_e1m9_q#d0d83f";
+        var interest = fixture.Interest;
+        interest.Missions.LoadFromSave(StoryNpcTrackingTests.At("mission_mai_e1m9", quest), fixture.Tables.Missions);
+        Assert.Equal(repair, fixture.Tables.Missions.Get("mission_mai_e1m9")!.Quests.Single(q => q.QuestId == quest)
+            .Objectives.Single().Condition!.RepairId);
+        interest.Inventory.FactoryItems["item_crystal_powder"] = 4;
+        await fixture.Execute(repair, 90);
+        Assert.True(interest.Missions.IsQuestProcessing(quest));
+        Assert.Equal(4, interest.Inventory.GetTotalCount("item_crystal_powder"));
+        interest.Inventory.FactoryItems["item_crystal_powder"] = 6;
+        var packets = await fixture.Execute(repair, 91);
+        var ack = Assert.Single(packets, p => p.Head.MsgId == 209);
+        Assert.Equal(91UL, ack.Head.UpSeqId);
+        Assert.Equal(repair, Assert.Single(Read<ScFactoryModifyRepair>(ack.Body).RepairIds));
+        Assert.False(interest.Missions.IsQuestProcessing(quest));
+        Assert.Equal(1, interest.Inventory.GetTotalCount("item_crystal_powder"));
+        var restored = new InventoryManager();
+        restored.LoadFromSave(PlayerSaveManager.LoadInventory(interest.Uid), fixture.Tables);
+        Assert.Contains(repair, restored.FactoryRepairedBuildings.Keys);
+        Assert.DoesNotContain(restored.BuildFactorySyncPacket(fixture.Tables).Repair!.Buildings, b => b.RepairId == repair);
+        Assert.Single(restored.BuildFactorySyncPacket(fixture.Tables).Processor!.Machines);
+        await fixture.Execute(repair, 92);
+        Assert.Equal(1, interest.Inventory.GetTotalCount("item_crystal_powder"));
+    }
+
+    [Fact]
     public void BrokenMappingUsesExistingUniqueNodeAndCompletedRepairsStayAbsentAfterReload()
     {
         var (tables, levels) = WorldProgressionTests.LoadAssets();

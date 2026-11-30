@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Alicia.Tests;
 
-public sealed class StoryReturnTravelTests
+public sealed partial class StoryReturnTravelTests
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
     private const string Mission = "mission_mai_e1m8";

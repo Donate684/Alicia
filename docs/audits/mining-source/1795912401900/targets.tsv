@@ -1,0 +1,5 @@
+# Construction phase6: storage wire slots and area grid rules.
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_DepositBox|.ctor
+Beyond.Gameplay.RemoteFactory|RemoteFactoryGameWorldController|@methods
+Beyond.Gameplay.RemoteFactory|FBUtil|@methods
+*|FactoryDivision|@classes

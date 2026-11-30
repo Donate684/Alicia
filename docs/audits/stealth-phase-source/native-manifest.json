@@ -1,0 +1,17 @@
+[
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796044998707\\23E4A00.bin",
+    "sha256": "D0D008BDF54F2612AF6AFCFA460E4B8F9AEE3CC25A7F8742E8AC8FD386AD6112",
+    "retainedAs": "23E4A00.bin"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796044998707\\symbols.log",
+    "sha256": "17FE2B03652F9738A2D73E950A2AFD277F7E509A1A4E0AD9B8CE890FB4D0C2D1",
+    "retainedAs": "symbols.txt"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796044998707\\targets.tsv",
+    "sha256": "14F0704527DC585D49CEC4F01846B6978DEE02EDF97C2DB6CF9573E7806BA89B",
+    "retainedAs": "targets.tsv"
+  }
+]

@@ -32,6 +32,8 @@ public sealed partial class InventoryManager
     public List<SavedFactoryConnection> FactoryConnections { get; } = [];
     public Dictionary<string, uint> FactoryRepairedBuildings { get; } = new(StringComparer.Ordinal);
     public HashSet<string> FactorySupplyClaims { get; } = new(StringComparer.Ordinal);
+    public HashSet<string> ReadProcessorFormulas { get; } = new(StringComparer.Ordinal);
+    public HashSet<string> UnlockedTechnologies { get; } = new(StringComparer.Ordinal);
     public HashSet<string> DungeonRewardClaims { get; } = new(StringComparer.Ordinal);
 
     public IReadOnlyDictionary<ulong, SavedWeaponInstance> Weapons => _weapons;
@@ -59,6 +61,8 @@ public sealed partial class InventoryManager
         FactoryConnections.Clear();
         FactoryRepairedBuildings.Clear();
         FactorySupplyClaims.Clear();
+        ReadProcessorFormulas.Clear();
+        UnlockedTechnologies.Clear();
         DungeonRewardClaims.Clear();
         NextWeaponInstId = 1;
         NextGemInstId = 1;
@@ -108,6 +112,8 @@ public sealed partial class InventoryManager
         NextFactoryNodeId = Math.Max(2u, save.NextFactoryNodeId);
         NextFactoryConnectionIndex = Math.Max(1ul, save.NextFactoryConnectionIndex);
         foreach (string claim in save.FactorySupplyClaims ?? []) FactorySupplyClaims.Add(claim);
+        foreach (string id in save.ReadProcessorFormulas ?? []) ReadProcessorFormulas.Add(id);
+        foreach (string id in save.UnlockedTechnologies ?? []) UnlockedTechnologies.Add(id);
         foreach (string claim in save.DungeonRewardClaims ?? []) DungeonRewardClaims.Add(claim);
         FactoryReceipts = [.. save.FactoryReceipts ?? []];
         foreach (var (id, node) in save.FactoryRepairedBuildings) FactoryRepairedBuildings[id] = node;
@@ -149,10 +155,13 @@ public sealed partial class InventoryManager
                 slots[e.Slot] = e.InstId;
             }
         }
+        RestoreEquipBagLocations();
     }
 
     public InventorySaveState ExportSave() => new()
     {
+        ReadProcessorFormulas = ReadProcessorFormulas.Count == 0 ? null : [.. ReadProcessorFormulas.Order(StringComparer.Ordinal)],
+        UnlockedTechnologies = UnlockedTechnologies.Count == 0 ? null : [.. UnlockedTechnologies.Order(StringComparer.Ordinal)],
         SpecialItems = new Dictionary<string, long>(SpecialItems, StringComparer.OrdinalIgnoreCase),
         MissionItems = new Dictionary<string, long>(MissionItems, StringComparer.OrdinalIgnoreCase),
         FactoryItems = new Dictionary<string, long>(FactoryItems, StringComparer.OrdinalIgnoreCase),
@@ -200,7 +209,7 @@ public sealed partial class InventoryManager
             + FactoryItems.GetValueOrDefault(itemId);
         total += _weapons.Values.Count(w => string.Equals(w.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
         total += _gems.Values.Count(g => string.Equals(g.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
-        total += _equips.Values.Count(e => string.Equals(e.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
+        total += _equips.Values.Count(e => e.BagGridIndex == null && string.Equals(e.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
         return total;
     }
 
@@ -350,7 +359,7 @@ public sealed partial class InventoryManager
             {
                 [(int)ItemDepotType.Weapon] = new ScdItemDepot { InstList = [.. _weapons.Values.Select(ToGrid)] },
                 [(int)ItemDepotType.WeaponGem] = new ScdItemDepot { InstList = [.. _gems.Values.Select(ToGrid)] },
-                [(int)ItemDepotType.Equip] = new ScdItemDepot { InstList = [.. _equips.Values.Select(ToGrid)] },
+                [(int)ItemDepotType.Equip] = new ScdItemDepot { InstList = [.. _equips.Values.Where(e => e.BagGridIndex == null).Select(ToGrid)] },
                 [(int)ItemDepotType.SpecialItem] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(SpecialItems) },
                 [(int)ItemDepotType.MissionItem] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(MissionItems) }
             },
@@ -358,7 +367,7 @@ public sealed partial class InventoryManager
             Bag = new ScdItemBag
             {
                 GridLimit = BagGridLimit,
-                Grids = [.. _bagGrids.OrderBy(kv => kv.Key).Select(kv => new ScdItemGrid { GridIndex = kv.Key, Id = kv.Value.Id, Count = kv.Value.Count })]
+                Grids = [.. _bagGrids.OrderBy(kv => kv.Key).Select(kv => BuildBagGrid(kv.Key))]
             },
             CannotDestroy = cannotDestroy,
             UseBlackboard = new ScdItemUseBlackboard { LastUseTime = new Dictionary<string, long>(_useBlackboard) }

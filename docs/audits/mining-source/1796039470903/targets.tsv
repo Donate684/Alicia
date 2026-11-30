@@ -1,0 +1,5 @@
+# Read-only mining UI collector contract 20261130
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|@methods
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|@fields
+Beyond.Gameplay.RemoteFactory|CollectorComponent|@methods
+*|Collector|@classes

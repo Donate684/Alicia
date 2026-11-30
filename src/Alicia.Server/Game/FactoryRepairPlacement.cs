@@ -21,7 +21,8 @@ public static class FactoryRepairPlacement
             inventory.FactoryNodes.Add(new()
             {
                 NodeId = id, NodeType = (int)definition.Kind, TemplateId = repair.BuildingId, SceneName = repair.LevelId,
-                InteractiveObjectId = 1_000_000UL + id, InteractiveTemplateId = placement.InteractiveTemplateId,
+                InteractiveObjectId = placement.InteractiveTemplateId.Length == 0 ? 0 : 1_000_000UL + id,
+                InteractiveTemplateId = placement.InteractiveTemplateId,
                 RepairId = repair.Id, InstKey = repair.LevelId + "_" + repair.BuildingId,
                 GridX = placement.GridX, GridY = placement.GridY, Direction = placement.Direction,
                 Width = definition.Building.Range.Width, Height = definition.Building.Range.Height,

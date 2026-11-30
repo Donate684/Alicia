@@ -124,6 +124,7 @@ public sealed partial class LevelScriptManager
                     rt.State = initState;
             }
             RetireCompletedDialogScript(sceneName, script, dict[script.ScriptId]);
+            if (IsRetiredStoryScript(sceneName, script.ScriptId)) dict[script.ScriptId].State = LevelScriptState.Disabled;
         }
     }
 
@@ -253,14 +254,18 @@ public sealed partial class LevelScriptManager
         return rt;
     }
 
+    private bool IsRetiredStoryScript(string sceneName, int scriptId) => StoryScenePhases.IsRetiredStealth(
+        sceneName, scriptId, StateContext?.MissionState?.Invoke(StoryScenePhases.StealthMission) ?? 0);
+
     private LevelScriptState GetState(string sceneName, int scriptId) =>
-        !ScriptAllowed(sceneName, scriptId) ? LevelScriptState.Disabled :
+        !ScriptAllowed(sceneName, scriptId) || IsRetiredStoryScript(sceneName, scriptId) ? LevelScriptState.Disabled :
         _byScene.TryGetValue(sceneName, out var d) && d.TryGetValue(scriptId, out var r)
             ? r.State
             : LevelScriptState.Enabled;
 
     private bool SetState(string sceneName, int scriptId, LevelScriptState next)
     {
+        if (next != LevelScriptState.Disabled && IsRetiredStoryScript(sceneName, scriptId)) return false;
         if (next != LevelScriptState.Disabled && !ScriptAllowed(sceneName, scriptId)) return false;
         if (next != LevelScriptState.Disabled && _retiredDialogScripts.Contains((sceneName, scriptId))) return false;
         var rt = GetOrCreateRuntime(sceneName, scriptId);

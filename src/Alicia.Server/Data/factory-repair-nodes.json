@@ -7,5 +7,14 @@
     "Direction": 1,
     "InteractiveTemplateId": "int_fac_sp_hub_1",
     "Provenance": "Original TAlpha main/ffa279f918.ab TextAssets factory_state_3 and factory_state_4 agree on region_102/sp_hub_1 position(31,-21), face1, broken=true, one item_hub_key. Matched to RepairBuildingTable by unique scene/template/cost. Interactive.intFacWrapperTable supplies int_fac_sp_hub_1. Selected authored placement only; no inventory, completed quests or other test-state buildings imported. Original-server packet capture remains unavailable."
+  },
+  {
+    "RepairId": "repair_sp_proc_sta_1_1",
+    "RegionId": "region_102",
+    "GridX": 21,
+    "GridY": -20,
+    "Direction": 2,
+    "InteractiveTemplateId": "",
+    "Provenance": "Original retained main/ffa279f918.ab factory_state_3, buildingWorkshops/building_4F8BF15E: sp_proc_sta_1 at (21,-20), face2, level1. Text SHA256 0b3e394b0ac4b6879b4854afac3c8737e51ee6b68efc5a80c89a9b8f4e4e662c; selected record in docs/audits/factory-repair-source/placement-evidence.json. Position is single-state authored evidence, not two-state consensus or original server timing. Source snapshot has broken=false; that progress is NOT imported. Original RepairBuildingTable plus actual active CheckRepairBuilding owns pre-repair broken mapping and five item_crystal_powder cost. No independent Interactive wrapper exists; use original SpecialDesc controller interaction."
   }
 ]

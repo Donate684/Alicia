@@ -371,6 +371,9 @@ public sealed class WorkshopCraftFormulaDef
 
 public sealed class ProcessorCraftFormulaDef
 {
+    [JsonPropertyName("visibleByLevel")] public int VisibleByLevel { get; set; }
+    [JsonPropertyName("visibleByItemId")] public string VisibleByItemId { get; set; } = string.Empty;
+    [JsonPropertyName("canRefine")] public bool CanRefine { get; set; }
     [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
     [JsonPropertyName("procType")] public int ProcType { get; set; }
     [JsonPropertyName("usableLevel")] public int UsableLevel { get; set; }

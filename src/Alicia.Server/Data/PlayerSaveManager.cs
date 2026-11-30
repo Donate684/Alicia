@@ -80,6 +80,8 @@ public static class PlayerSaveManager
     public static BitsetSaveState LoadBitsets(string uid) =>
         LoadFile<BitsetSaveState>(uid, "bitsets.json") ?? new BitsetSaveState();
 
+    public static bool TrySaveBitsets(string uid, BitsetSaveState state) => SaveFile(uid, "bitsets.json", state);
+
     public static void SaveBitsets(string uid, BitsetSaveState state) =>
         SaveFile(uid, "bitsets.json", state);
 

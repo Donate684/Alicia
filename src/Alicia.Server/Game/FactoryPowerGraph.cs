@@ -61,7 +61,7 @@ public static class FactoryPowerGraph
             var r = tables.FactoryBuildings[pole.TemplateId].Range!;
             long left = (long)pole.GridX + r.X - extent.RangeExtendW;
             long bottom = (long)pole.GridY + r.Y - extent.RangeExtendH;
-            foreach (var machine in byId.Values.Where(n => n.SceneName == pole.SceneName && tables.FactoryMachines.ContainsKey(n.TemplateId)))
+            foreach (var machine in byId.Values.Where(n => n.SceneName == pole.SceneName && tables.GetFactoryNodeDefinition(n.TemplateId).Kind is FactoryNodeKind.Producer or FactoryNodeKind.Collector))
             {
                 var m = tables.FactoryBuildings[machine.TemplateId].Range!;
                 long x = (long)machine.GridX + m.X, y = (long)machine.GridY + m.Y;

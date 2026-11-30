@@ -34,7 +34,7 @@ public sealed partial class InventoryManager
         + FactoryItems.GetValueOrDefault(itemId)
         + _weapons.Values.Count(w => string.Equals(w.TemplateId, itemId, StringComparison.OrdinalIgnoreCase))
         + _gems.Values.Count(g => string.Equals(g.TemplateId, itemId, StringComparison.OrdinalIgnoreCase))
-        + _equips.Values.Count(e => string.Equals(e.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
+        + _equips.Values.Count(e => e.BagGridIndex == null && string.Equals(e.TemplateId, itemId, StringComparison.OrdinalIgnoreCase));
 
     public void EnsureDefaultUnlockedFormulas(TableAssetsLoader tables)
     {
@@ -46,6 +46,7 @@ public sealed partial class InventoryManager
         {
             if (f.DefaultUnlock) _unlockedFormulas.Add(f.Id);
         }
+        UnlockProcessorFormulas(tables);
     }
 
     public bool UnlockFormula(string formulaId) => _unlockedFormulas.Add(formulaId);
@@ -53,10 +54,14 @@ public sealed partial class InventoryManager
     public ScFactorySync BuildFactorySyncPacket(TableAssetsLoader tables)
     {
         EnsureDefaultUnlockedFormulas(tables);
-        var visible = tables.ManualCrafts.Keys.Concat(tables.WorkshopCrafts.Keys).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        // FormulaCtrl uses IsFormulaVisible for machineCrafterData.craftList too.
+        // Visibility supplies the recipe reference panel; it does not unlock a building or technology.
+        var visible = tables.ManualCrafts.Keys.Concat(tables.WorkshopCrafts.Keys).Concat(tables.FactoryRecipes.Keys)
+            .Concat(tables.FactoryManufactFormulaIds)
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(id => id, StringComparer.Ordinal).ToList();
         return new ScFactorySync
         {
-            Stt = new ScdFactorySyncStt(),
+            Stt = FactoryTechnology.Project(this, tables),
             FormulaMan = new ScdFactorySyncFormulaMan
             {
                 Unlocked = [.. _unlockedFormulas.OrderBy(x => x, StringComparer.Ordinal)],
@@ -69,7 +74,10 @@ public sealed partial class InventoryManager
             Workshop = new ScdFactoryWorkshop { Machines = FactoryNodes.Where(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 7)
                 .Select(n => FactoryWorkshop.BuildMachine(n, "test01")).ToList() },
             Recycler = new ScdFactoryRecycler(),
-            Processor = new ScdFactoryProcessor(),
+            Processor = new ScdFactoryProcessor { Machines = FactoryNodes.Where(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 20)
+                .Select(n => FactoryProcessor.Project(n, tables.ProcessorConst)).ToList(),
+                NewUnlockedFormula = tables.ProcessorCrafts.Keys.Where(id => _unlockedFormulas.Contains(id) && !ReadProcessorFormulas.Contains(id))
+                    .Order(StringComparer.Ordinal).ToList() },
             Soil = new ScdFactorySoil()
         };
     }
@@ -298,7 +306,7 @@ public sealed partial class InventoryManager
     {
         itemId = string.Empty;
         updatedGrid = new ScdItemGrid { GridIndex = gridIndex };
-        if (count <= 0 || !_bagGrids.TryGetValue(gridIndex, out var slot) || slot.Count < count)
+        if (count <= 0 || EquipInBag(gridIndex) != null || !_bagGrids.TryGetValue(gridIndex, out var slot) || slot.Count < count)
             return false;
 
         itemId = slot.Id;
@@ -323,6 +331,7 @@ public sealed partial class InventoryManager
         if (fromGrid == toGrid || toGrid < 0 || toGrid >= BagGridLimit || !_bagGrids.TryGetValue(fromGrid, out var src))
             return;
 
+        if (MoveEquipInBag(fromGrid, toGrid, modBagGrids, delBagGrids)) return;
         if (!_bagGrids.TryGetValue(toGrid, out var dst))
         {
             _bagGrids.Remove(fromGrid);
@@ -374,9 +383,10 @@ public sealed partial class InventoryManager
 
     public void TidyBag(TableAssetsLoader tables, List<ScdItemGrid> modBagGrids, List<int> delBagGrids)
     {
+        var equips = _equips.Values.Where(e => e.BagGridIndex != null).OrderBy(e => e.BagGridIndex).ToList();
         var totals = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (_, (id, count)) in _bagGrids)
-            totals[id] = totals.GetValueOrDefault(id) + count;
+        foreach (var (grid, (id, count)) in _bagGrids)
+            if (EquipInBag(grid) == null) totals[id] = totals.GetValueOrDefault(id) + count;
 
         var oldKeys = _bagGrids.Keys.ToList();
         _bagGrids.Clear();
@@ -394,6 +404,12 @@ public sealed partial class InventoryManager
                 idx++;
             }
         }
+        foreach (var equip in equips)
+        {
+            equip.BagGridIndex = idx;
+            _bagGrids[idx] = (equip.TemplateId, 1);
+            modBagGrids.Add(BuildBagGrid(idx++));
+        }
         foreach (int oldIdx in oldKeys)
         {
             if (!_bagGrids.ContainsKey(oldIdx)) delBagGrids.Add(oldIdx);
@@ -405,12 +421,22 @@ public sealed partial class InventoryManager
         TableAssetsLoader tables,
         Dictionary<ItemDepotType, Dictionary<string, long>> modStackables,
         List<ScdItemGrid> modBagGrids,
-        List<int> delBagGrids)
+        List<int> delBagGrids,
+        List<(ItemDepotType Depot, ScdItemGrid Grid)>? addedInstances = null)
     {
         bool notAll = false;
         foreach (int idx in gridIndices.Distinct())
         {
             if (!_bagGrids.TryGetValue(idx, out var slot)) continue;
+            if (EquipInBag(idx) is { } equip)
+            {
+                if (addedInstances == null) { notAll = true; continue; }
+                equip.BagGridIndex = null;
+                _bagGrids.Remove(idx);
+                delBagGrids.Add(idx);
+                addedInstances.Add((ItemDepotType.Equip, ToGrid(equip)));
+                continue;
+            }
             var depot = ResolveDepotType(slot.Id, tables);
             if (depot != ItemDepotType.Factory)
             {
@@ -504,6 +530,11 @@ public sealed partial class InventoryManager
         foreach (var (idx, cut) in gridCut)
         {
             if (cut <= 0 || !_bagGrids.TryGetValue(idx, out var slot)) continue;
+            if (EquipInBag(idx) is { } equip)
+            {
+                if (equip.IsLock || equip.EquipCharId != 0) continue;
+                _equips.Remove(equip.InstId);
+            }
             long rem = slot.Count - cut;
             if (rem <= 0)
             {

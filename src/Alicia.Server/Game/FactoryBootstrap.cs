@@ -40,6 +40,11 @@ public static class FactoryBootstrap
         }
         changed |= EnsureSceneNodes(inventory, tables, levels, regions);
         changed |= FactoryRepairPlacement.Ensure(inventory, tables, levels, regions);
+        foreach (var node in inventory.FactoryNodes.Where(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 20 && n.Processor == null))
+        {
+            node.Processor = new() { LastRefinePointRecoverTs = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeSeconds() };
+            changed = true;
+        }
         foreach (var node in inventory.FactoryNodes)
         {
             if (tables.GetFactoryNodeDefinition(node.TemplateId).Kind == FactoryNodeKind.Hub && node.RepairId.Length == 0)
@@ -107,6 +112,7 @@ public static class FactoryBootstrap
                 InteractiveTemplateId = preset.InteractiveTemplateId,
                 GridX = (int)Math.Round(dx * Math.Cos(angle) + dz * Math.Sin(angle)),
                 GridY = (int)Math.Round(-dx * Math.Sin(angle) + dz * Math.Cos(angle)),
+                Direction = preset.Direction,
                 Width = definition.Building.Range!.Width, Height = definition.Building.Range.Height,
                 WorldPosition = new() { X = position.X, Y = position.Y, Z = position.Z },
                 WorldRotation = new() { X = anchor.Rotation.X, Y = anchor.Rotation.Y, Z = anchor.Rotation.Z } });

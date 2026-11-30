@@ -211,6 +211,18 @@ public class ScdFactorySyncStt
 }
 
 [ProtoContract]
+public class CsFactorySttUnlockNode
+{
+    [ProtoMember(1)] public string NodeId { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public class ScFactoryModifyStt
+{
+    [ProtoMember(1)] public List<ScdFactorySttNode> Nodes { get; set; } = [];
+}
+
+[ProtoContract]
 public class ScdFactorySyncFormulaMan
 {
     [ProtoMember(1)] public List<string> Unlocked { get; set; } = [];
@@ -262,6 +274,8 @@ public class ScdFactoryProcessorMachine
     [ProtoMember(2)] public uint NodeId { get; set; }
     [ProtoMember(3)] public string MachineId { get; set; } = string.Empty;
     [ProtoMember(4)] public int BuildingLevel { get; set; }
+    [ProtoMember(11)] public int RefinePoint { get; set; }
+    [ProtoMember(12)] public long LastRefinePointRecoverTs { get; set; }
 }
 
 [ProtoContract]
@@ -362,6 +376,7 @@ public class CsFactoryHsFb
 public class ScFactoryHs
 {
     [ProtoMember(1)] public long Tms { get; set; }
+    [ProtoMember(3)] public List<ScdFactoryHsFb> FbList { get; set; } = [];
 }
 
 [ProtoContract]

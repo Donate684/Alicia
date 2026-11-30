@@ -31,5 +31,6 @@
     101,
     166,
     5
-  ]
+  ],
+  "AllowAssetMismatch": true
 }

@@ -1,0 +1,5 @@
+# Read-only collector consumers and building info components
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|OnUpdateBuilding
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|_CollectorProgressPredict
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|@methods
+Beyond.Gameplay.RemoteFactory|FBUtil|@methods

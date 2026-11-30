@@ -5,6 +5,11 @@ namespace Alicia.Server.Data;
 public sealed partial class TableAssetsLoader
 {
     public Dictionary<string, FactoryRepairDefinition> FactoryRepairs { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, FactoryMinerDef> FactoryMiners { get; } = new();
+    public List<FactoryMineAnchor> FactoryMineAnchors { get; private set; } = [];
+    public ProcessorConstants ProcessorConst { get; private set; } = new();
+    public Dictionary<string, List<string>> ProcessorGemPools { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, ProcessorGemTerm> ProcessorGemTerms { get; } = new(StringComparer.Ordinal);
     public List<FactoryRepairPlacement> FactoryRepairPlacements { get; private set; } = [];
     public Dictionary<string, SceneTableDef> SceneTable { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, SceneDefinition> SceneDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -16,6 +21,8 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, FactoryBeltDef> FactoryBelts { get; } = new();
     public Dictionary<string, FactoryMachineDef> FactoryMachines { get; } = new();
     public Dictionary<string, FactoryRecipeDef> FactoryRecipes { get; } = new();
+    // Reference-panel IDs only. Manufacture queue execution is a separate system.
+    public HashSet<string> FactoryManufactFormulaIds { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, FactoryStoragerDef> FactoryStoragers { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryItemStorageDef> FactoryItemStorage { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, SceneAreaDef> SceneAreas { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -25,6 +32,8 @@ public sealed partial class TableAssetsLoader
 
     private void LoadWorldTables(string root, JsonSerializerOptions options, Action<string, string, string>? log)
     {
+        ProcessorConst = LoadSingleton<ProcessorConstants>(Path.Combine(root, "tables", "FacProcessorConst.json"), options, log) ?? new();
+        LoadProcessorGemTables(root);
         string repairs = Path.Combine(root, "tables", "Repair.json");
         using (var placements = typeof(TableAssetsLoader).Assembly.GetManifestResourceStream("Alicia.Server.Data.factory-repair-nodes.json"))
             if (placements != null) FactoryRepairPlacements = JsonSerializer.Deserialize<List<FactoryRepairPlacement>>(placements, options) ?? [];
@@ -51,6 +60,8 @@ public sealed partial class TableAssetsLoader
         var table = doc.RootElement;
         if (table.TryGetProperty("fuelItemData", out var fuels))
             foreach (var fuel in fuels.EnumerateObject()) FactoryFuelItems.Add(fuel.Name);
+        if (table.TryGetProperty("manufactCraftData", out var manufact))
+            foreach (var formula in manufact.EnumerateObject()) FactoryManufactFormulaIds.Add(formula.Name);
         ReadSection("regionData", FactoryRegions);
         ReadSection("hubData", FactoryHubs);
         ReadSection("powerStationData", FactoryPowerStations);
@@ -65,6 +76,9 @@ public sealed partial class TableAssetsLoader
             FactoryNodeDefinitions[id] = new(tile, FactoryNodeKind.BoxConveyor, 0);
         }
         ReadSection("machineCrafterData", FactoryMachines);
+        ReadSection("minerData", FactoryMiners);
+        using (var mineData = typeof(TableAssetsLoader).Assembly.GetManifestResourceStream("Alicia.Server.Data.factory-mine-anchors.json"))
+            if (mineData != null) FactoryMineAnchors = JsonSerializer.Deserialize<List<FactoryMineAnchor>>(mineData, options) ?? [];
         ReadSection("machineCraftData", FactoryRecipes);
         ReadSection("itemData", FactoryItemStorage);
 
@@ -75,12 +89,12 @@ public sealed partial class TableAssetsLoader
         AddDefinitions("powerStationData", FactoryNodeKind.BurnPower);
         AddDefinitions("powerPoleData", FactoryNodeKind.PowerPole);
         AddDefinitions("storagerData", FactoryNodeKind.DepositBox);
-        // FacBuildingType.Workshop=7 is carried by an FCNodeType.Special.
-        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type == 7))
+        // Workshop=7 and Processor=20 share original buildingWorkshops/SpecialDesc nodes.
+        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 7 or 20))
             FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.Special, 0);
-        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 17 or 18))
+        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 17 or 18 or 19))
             FactoryNodeDefinitions[id] = new FactoryNodeDefinition(building,
-                building.Type == 17 ? FactoryNodeKind.PowerTerminal : FactoryNodeKind.PowerPort, 0);
+                building.Type == 17 ? FactoryNodeKind.PowerTerminal : building.Type == 18 ? FactoryNodeKind.PowerPort : FactoryNodeKind.PowerGate, 0);
         string actors = Path.Combine(root, "config", "factory_interactives.json");
         if (File.Exists(actors))
             foreach (var (id, template) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(actors), options) ?? [])

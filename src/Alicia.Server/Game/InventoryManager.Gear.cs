@@ -232,7 +232,7 @@ public sealed partial class InventoryManager
 
     public ScEquipPuton? EquipGear(ulong charId, int slotId, ulong equipId, TableAssetsLoader tables)
     {
-        if (!_equips.TryGetValue(equipId, out var eq))
+        if (!_equips.TryGetValue(equipId, out var eq) || eq.BagGridIndex != null)
             return null;
         if (slotId != 0 && eq.Slot != 0 && eq.Slot != slotId)
             return null;
@@ -351,6 +351,8 @@ public sealed partial class InventoryManager
             {
                 GemId = g.InstId,
                 TemplateId = g.TemplateId,
+                TotalCost = g.TotalCost,
+                Terms = [.. g.Terms],
                 WeaponId = g.AttachWeaponId
             }
         }

@@ -264,7 +264,7 @@ public sealed partial class MissionManager
         result.ReplyObjectiveUpdate = new ScQuestObjectivesUpdate
         {
             QuestId = quest.QuestId,
-            QuestObjectives = [.. quest.Objectives.Values]
+            QuestObjectives = BuildClientObjectives(quest, catalog)
         };
 
         if (quest.Objectives.Count == 0 || !quest.Objectives.Values.All(o => o.IsComplete))

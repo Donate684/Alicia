@@ -1,0 +1,3 @@
+Beyond.Gameplay.Actions|GameAction|GetEntityPosition
+Beyond.Gameplay.Actions|GameAction|TeleportToPosition
+*|GetEntityPosition|@classes

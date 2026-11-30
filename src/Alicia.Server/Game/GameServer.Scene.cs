@@ -147,6 +147,7 @@ public sealed partial class GameServer
 
         // Include required triggers outside the initial AOI (warehouse longshot is
         // beyond the gate). Do this after ScSelfSceneInfo so client scene state exists.
+        await SyncMiningFeedbackAsync(stream, interest, ct);
         await SyncActiveQuestRequirementsAsync(stream, interest, sceneName, ct);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
         await AcceptRequiredGuideGroupsAsync(stream, interest, ct);

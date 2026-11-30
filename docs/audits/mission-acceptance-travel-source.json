@@ -1,0 +1,30 @@
+[
+  {
+    "path": "docs/audits/mission-entries/source/mission_mai_e2m1.json",
+    "sha256": "04F8F7693145048E5C15E23ADEF2D9B855C20DF00D04B108DD740205FA7DD688"
+  },
+  {
+    "path": "docs/audits/mission-entries/source/mission_mai_e2m1.tail",
+    "sha256": "5A81FE0526ACE17E0F110BF4D7956084D76631F26A7DB19101E743104F3F2F7E"
+  },
+  {
+    "path": "docs/audits/mission-entries/source/mission_mai_e1m9.json",
+    "sha256": "C09770368B2CB0D09B8C3A079003FBF058B3AF7D811F2ACB9217A1C8EF7F42DF"
+  },
+  {
+    "path": "docs/audits/mission-entries/source/mission_mai_e1m9.tail",
+    "sha256": "33F9FBE93231A63CC55BFF20B414377D18B9D042DBB92CAD581A577F73452A21"
+  },
+  {
+    "path": "assets/config/missions_catalog.json",
+    "sha256": "3ACA4A4F48532B1F18C93CE8A7526CED3ABB7ADA8F4D7541399B4CA39E062347"
+  },
+  {
+    "path": "assets/config/level_data/map01_lv001_lv_data_submission_e1m9.json",
+    "sha256": "04A6D5860E8488A4C0C480D5094FD791B9E64CA67B252D4B407479E5A48543DA"
+  },
+  {
+    "path": "assets/config/dialog_scene_actors.json",
+    "sha256": "1D61B1A110AC844D39DE3ADA995F16D40C4CF862CAB36847AFC61764F3D65B5F"
+  }
+]

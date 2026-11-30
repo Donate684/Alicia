@@ -17,6 +17,9 @@ public sealed partial class MissionManager
         for (int pass = 0; pass < 5; pass++)
         {
             var passResult = EvaluateItemConditionsOnce(inventory, catalog, roleInfo);
+            passResult.AbsorbChild(EvaluateMatchingConditions(catalog, roleInfo, cond =>
+                cond.Type == "CheckUnlockTech" && !string.IsNullOrEmpty(cond.PropertyKey) &&
+                inventory.UnlockedTechnologies.Contains(cond.PropertyKey) ? 1 : null));
             if (!passResult.HasAnyChange)
                 break;
 
@@ -142,7 +145,7 @@ public sealed partial class MissionManager
         LvInteractive? areaEntity = null;
         if (sceneData != null && !string.IsNullOrEmpty(cond.AreaId))
         {
-            areaEntity = sceneData.Interactives.FirstOrDefault(i =>
+            areaEntity = sceneData.FindInteractiveByMissionArea(cond.AreaId) ?? sceneData.Interactives.FirstOrDefault(i =>
                 i.EntityDataIdKey == "int_building_area" &&
                 i.Properties.Any(p => p.Key == "area_id" && p.Value?.ValueArray.Any(v => v.ValueString == cond.AreaId) == true));
         }

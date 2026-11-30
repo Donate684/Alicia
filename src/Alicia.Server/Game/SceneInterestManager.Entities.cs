@@ -73,7 +73,7 @@ public sealed partial class SceneInterestManager
             if (id == 0) continue;
             var entity = FindSceneEntity(scene, id);
             if (entity == null) continue;
-            if (!IsDungeonEntityAllowed(entity)) continue;
+            if (!IsDungeonEntityAllowed(entity) || IsRetiredStoryEntity(entity)) continue;
             ClearExplicitHide(id);
             _revealedHiddenEntities.Add(id);
             if (_deadEntities.Contains(id) || _visible.ContainsKey(id))

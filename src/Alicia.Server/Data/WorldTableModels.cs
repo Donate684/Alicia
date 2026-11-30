@@ -45,7 +45,8 @@ public enum FactoryNodeKind
     DepositBox = 13,
     Special = 17,
     PowerTerminal = 18,
-    PowerPort = 19
+    PowerPort = 19,
+    PowerGate = 20
 }
 
 public sealed record FactoryNodeDefinition(FactoryBuildingDef Building, FactoryNodeKind Kind, long PowerGeneration)
@@ -55,6 +56,7 @@ public sealed record FactoryNodeDefinition(FactoryBuildingDef Building, FactoryN
 
 public sealed class FactorySceneNodeDefinition
 {
+    public int Direction { get; set; }
     public string SceneId { get; set; } = string.Empty;
     public string TemplateId { get; set; } = string.Empty;
     public string InstKey { get; set; } = string.Empty;

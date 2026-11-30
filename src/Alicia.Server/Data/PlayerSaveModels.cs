@@ -88,6 +88,9 @@ public sealed class SavedCharProfile
 public sealed class InventorySaveState
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? UnlockedTechnologies { get; set; }
+    public List<string>? ReadProcessorFormulas { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? DungeonRewardClaims { get; set; }
     // Legacy flat map (kept for seamless backward compatibility with older saves)
     public Dictionary<string, long> StackableItems { get; set; } = [];
@@ -125,6 +128,7 @@ public sealed record SavedFactoryReceipt(string Key, uint NodeId, ulong Connecti
 
 public sealed class SavedFactoryNode
 {
+    public SavedFactoryProcessor? Processor { get; set; }
     public string RepairId { get; set; } = string.Empty;
     public uint NodeId { get; set; }
     public int NodeType { get; set; }
@@ -151,6 +155,13 @@ public sealed class SavedFactoryNode
     public long RemainingBurnProgress { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedFactoryStorageItem>? GridBoxItems { get; set; }
+}
+
+public sealed class SavedFactoryProcessor
+{
+    public int Level { get; set; } = 1;
+    public int RefinePoints { get; set; }
+    public long LastRefinePointRecoverTs { get; set; }
 }
 
 public sealed record FactoryCell(int X, int Y);
@@ -234,6 +245,8 @@ public sealed class SavedWeaponInstance
 
 public sealed class SavedGemInstance
 {
+    public int TotalCost { get; set; }
+    public List<string> Terms { get; set; } = [];
     public ulong InstId { get; set; }
     public string TemplateId { get; set; } = string.Empty;
     public int CraftSlot { get; set; }
@@ -245,6 +258,7 @@ public sealed class SavedGemInstance
 
 public sealed class SavedEquipInstance
 {
+    public int? BagGridIndex { get; set; }
     public ulong InstId { get; set; }
     public string TemplateId { get; set; } = string.Empty;
     public int Slot { get; set; }

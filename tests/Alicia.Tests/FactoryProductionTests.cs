@@ -119,6 +119,7 @@ public sealed class FactoryProductionTests
         using var saves = PlayerSaveManager.UseIsolatedRoot(root);
         var step = new DiagnosticStep { UtcTime = DateTimeOffset.UnixEpoch.AddDays(20000) };
         using var time = new DiagnosticExecution(step);
+        ulong operationSequence = 70;
         var interest = Session();
         interest.Inventory.LoadFromSave(new()
         {
@@ -222,11 +223,12 @@ public sealed class FactoryProductionTests
         }
         async Task Op(CsFactoryOp request, bool success = true)
         {
+            ulong sequence = ++operationSequence;
             using var body = new MemoryStream();
             Serializer.Serialize(body, request);
             using var output = new MemoryStream();
             await (Task)typeof(GameServer).GetMethod("HandleFactoryOpAsync", flags)!.Invoke(server,
-                [output, body.ToArray(), new CsHead { UpSeqId = 71 }, interest, CancellationToken.None])!;
+                [output, body.ToArray(), new CsHead { UpSeqId = sequence }, interest, CancellationToken.None])!;
             var bytes = output.ToArray();
             bool replied = false;
             for (int offset = 0; offset < bytes.Length;)
@@ -236,7 +238,7 @@ public sealed class FactoryProductionTests
                 if (head.MsgId == (int)CmdId.ScFactoryOpRet)
                 {
                     var ret = Serializer.Deserialize<ScFactoryOpRet>(new MemoryStream(bytes, offset + 3 + h, b));
-                    Assert.Equal(71UL, head.UpSeqId);
+                    Assert.Equal(sequence, head.UpSeqId);
                     Assert.Equal(success, ret.RetCode == 0);
                     replied = true;
                 }

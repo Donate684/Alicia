@@ -1,0 +1,5 @@
+# Read-only parent UI global source and discovered items initializer
+*|UIInfo|@classes
+Beyond.Gameplay|InventorySystem|InitFoundItems
+Beyond.Gameplay|InventorySystem|OnFoundNewItem
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Collector|get_totalProgress

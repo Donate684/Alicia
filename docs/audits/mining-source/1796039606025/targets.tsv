@@ -1,0 +1,4 @@
+# Read-only synthesis layouts and collector native data
+Beyond.Gameplay.RemoteFactory|FBUtil|Synthesis
+Beyond.FactoryCore|FactoryGlobalUnlockIndex|@classes
+*|Mine|@classes

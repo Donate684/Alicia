@@ -58,6 +58,7 @@ public sealed partial class GameServer
                 Regions = [new() { Name = ToFactoryWireRegion(region), Blackboard = BuildFactoryBlackboard(nodes, power) }]
             }, ct);
         await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId), new ScFlushSync(), ct);
+        await SyncMiningFeedbackAsync(stream, interest, ct);
     }
 
     internal static ScdFactorySyncSceneConnection BuildSyncConnection(SavedFactoryConnection connection) => new()

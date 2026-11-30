@@ -19,6 +19,7 @@ public sealed partial class GameServer
         SceneInterestManager interest,
         CancellationToken ct)
     {
+        await SyncOwnedItemDiscoveryAsync(stream, interest, ct);
         await SyncOwnedBlueprintFormulasAsync(stream, interest, ct);
         var update = interest.Missions.EvaluateItemConditions(interest.Inventory, _tables.Missions, BuildRoleBaseInfo(interest));
         if (!update.HasAnyChange)
@@ -302,54 +303,6 @@ public sealed partial class GameServer
             new ScFactoryCommonRet { Success = true }, ct);
     }
 
-    private async Task HandleFactoryProcessorMakeItemAsync(
-        Stream stream,
-        byte[] bodyBuf,
-        CsHead head,
-        SceneInterestManager interest,
-        CancellationToken ct)
-    {
-        using var ms = new MemoryStream(bodyBuf);
-        var req = Serializer.Deserialize<CsFactoryProcessorMakeItem>(ms);
-        int mult = Math.Max(1, req.Count);
-
-        if (!_tables.ProcessorCrafts.TryGetValue(req.FormulaId, out var formula))
-        {
-            await SendPacketAsync(stream, CmdId.ScFactoryProcessorRet, head.UpSeqId, new ScFactoryProcessorRet(), ct);
-            return;
-        }
-
-        var ingredients = formula.Ingredients.Select(i => (i.Id, (uint)(i.Count * mult))).ToList();
-        if (!interest.Inventory.ValidateAcrossBagAndDepots(ingredients))
-        {
-            await SendPacketAsync(stream, CmdId.ScFactoryProcessorRet, head.UpSeqId, new ScFactoryProcessorRet(), ct);
-            return;
-        }
-
-        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
-        var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
-        var modBagGrids = new List<ScdItemGrid>();
-        var delBagGrids = new List<int>();
-        var newItems = new List<ScdItemGrid>();
-
-        interest.Inventory.ConsumeAcrossBagAndDepots(ingredients, modStackables, modBagGrids, delBagGrids);
-        if (formula.Outcome != null && !string.IsNullOrEmpty(formula.Outcome.Id))
-        {
-            long qty = (long)formula.Outcome.Count * mult;
-            interest.Inventory.GrantToBagOrDepot(formula.Outcome.Id, qty, _tables, modStackables, addedInsts, modBagGrids);
-            newItems.Add(new ScdItemGrid { Id = formula.Outcome.Id, Count = qty });
-        }
-
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
-        await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
-
-        await SendPacketAsync(stream, CmdId.ScFactoryProcessorRet, head.UpSeqId,
-            new ScFactoryProcessorRet { NewItems = newItems }, ct);
-
-        await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
-    }
-
     private async Task HandleItemBagTidyInBagAsync(Stream stream, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
         var modBagGrids = new List<ScdItemGrid>();
@@ -415,14 +368,23 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagBagToFactoryDepot>(ms);
+        var before = System.Text.Json.JsonSerializer.Deserialize<InventorySaveState>(
+            System.Text.Json.JsonSerializer.Serialize(interest.ExportInventorySave()))!;
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var modBagGrids = new List<ScdItemGrid>();
         var delBagGrids = new List<int>();
-        bool notAll = interest.Inventory.MoveBagToFactoryDepot(req.GridList, _tables, modStackables, modBagGrids, delBagGrids);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        var addedInstances = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
+        bool notAll = interest.Inventory.MoveBagToFactoryDepot(req.GridList, _tables, modStackables, modBagGrids, delBagGrids, addedInstances);
+        if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
+        {
+            interest.Inventory.LoadFromSave(before, _tables);
+            await SendPacketAsync(stream, CmdId.ScItemBagBagToFactoryDepot, head.UpSeqId,
+                new ScItemBagBagToFactoryDepot { NotAllSuccess = true }, ct);
+            return;
+        }
         OnLog?.Invoke(notAll ? "WARN" : "INFO", "Inventory", $"BagToFactoryDepot grids=[{string.Join(',', req.GridList)}], moved={delBagGrids.Count}, notAll={notAll}");
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
+            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInstances, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
         await SendPacketAsync(stream, CmdId.ScItemBagBagToFactoryDepot, Interlocked.Increment(ref _serverNotifySeqId),
             new ScItemBagBagToFactoryDepot { NotAllSuccess = notAll }, ct);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
@@ -477,7 +439,15 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagSetItemLock>(ms);
+        var before = System.Text.Json.JsonSerializer.Deserialize<InventorySaveState>(
+            System.Text.Json.JsonSerializer.Serialize(interest.ExportInventorySave()))!;
+        var applied = interest.Inventory.SetInstanceLocks(req.LockInfoList);
+        if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
+        {
+            interest.Inventory.LoadFromSave(before, _tables);
+            applied.Clear();
+        }
         await SendPacketAsync(stream, CmdId.ScItemBagSetItemLock, head.UpSeqId,
-            new ScItemBagSetItemLock { LockInfoList = req.LockInfoList }, ct);
+            new ScItemBagSetItemLock { LockInfoList = applied }, ct);
     }
 }

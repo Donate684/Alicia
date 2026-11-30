@@ -147,6 +147,9 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScFactorySync, ++serverSeqId, interest.Inventory.BuildFactorySyncPacket(_tables), ct);
         await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, factoryContext, ct);
 
+        await SyncMiningFeedbackAsync(stream, interest, ct);
+        ReconcileOwnedItemDiscovery(interest);
+
         // 10. ScSyncAllBitset (CmdId: 165)
         await SendPacketAsync(stream, CmdId.ScSyncAllBitset, ++serverSeqId, interest.Bitsets.BuildSyncPacket(), ct);
 

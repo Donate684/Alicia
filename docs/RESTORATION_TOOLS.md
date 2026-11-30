@@ -1,5 +1,15 @@
 # Restoration diagnostics and regression workflow
 
+## Intentional scenario asset migration
+
+Scenario JSON now supports `AllowAssetMismatch` (default false), the explicit
+equivalent of replay's `--allow-assets`. The three synthetic tests/Scenarios
+fixtures opt in after adding the reconstructed Sector Relay Tower configuration.
+Their original ZIPs, SHA256 pins, inputs and endpoint assertions remain unchanged;
+this is a regression experiment against changed assets, not an exact old replay.
+No-final-state failures include original replay issues so fingerprint rejection is
+visible. Real reports retain strict asset matching unless explicitly requested.
+
 ## Strict source-empty trigger3 entries
 
 Restore-MissionEntries.cjs now admits trigger1/3/4 only with every original

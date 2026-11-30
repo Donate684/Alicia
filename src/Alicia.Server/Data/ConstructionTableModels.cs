@@ -39,6 +39,7 @@ public sealed class FactoryMachineDef
 
 public sealed class FactorySimulationConstants
 {
+    public long TickBasedTotalProgress { get; set; }
     public int MachineCrafterBufferSlotCount { get; set; }
     public long GridCargoMinDistance { get; set; }
 }

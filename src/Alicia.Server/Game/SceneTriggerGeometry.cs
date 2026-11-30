@@ -12,7 +12,10 @@ public static class SceneTriggerGeometry
                 area.Scale.X, area.Scale.Y, area.Scale.Z, area.Rotation.Y) ||
             !area.ComponentProperties.TryGetValue("TriggerObserver", out var props)) return false;
         var shapeValue = props.FirstOrDefault(p => p.Key == "shape")?.Value?.ValueArray;
-        long shape = shapeValue?.FirstOrDefault()?.ValueBit64 ?? 1;
+        // Original template data_int_mission_area_sphere (main/567bc7f274.ab) defaults to2.
+        // Instance shape always overrides its template (including a sphere template used as a box).
+        long shape = shapeValue?.FirstOrDefault()?.ValueBit64 ??
+            (area.EntityDataIdKey == "int_mission_area_sphere" ? 2 : 1);
         var center = props.FirstOrDefault(p => p.Key == "center")?.Value?.ValueArray;
         float cx = 0, cy = 0, cz = 0;
         if (center != null)

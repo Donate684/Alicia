@@ -1,0 +1,5 @@
+# Read-only UIInfo table accessor and found-bit native consumer
+Beyond.Gameplay.RemoteFactory|UIInfo|@methods
+Beyond.Gameplay.RemoteFactory|NodeUIInfo|@methods
+Beyond.Gameplay|BitsetSystem|_HandleSyncAllBitset
+Beyond.Gameplay|BitsetSystem|_HandleBitsetAdd

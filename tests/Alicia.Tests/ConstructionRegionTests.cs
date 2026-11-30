@@ -139,16 +139,16 @@ public sealed class ConstructionRegionTests
             var retry = await Execute(request);
             Assert.Equal(saved.NodeId, Read<ScFactoryOpRet>(Assert.Single(retry).Body).Place!.NodeId);
             request.Index = "second-storage";
-            var noItem = await Execute(request);
+            var noItem = await Execute(request, 74);
             Assert.Equal((int)FactoryOpRetCode.NoBuildingItem, Read<ScFactoryOpRet>(Assert.Single(noItem).Body).RetCode);
             Assert.Single(interest.Inventory.FactoryNodes, n => n.TemplateId == "storager_1");
 
-            async Task<List<(CsHead Head, byte[] Body)>> Execute(CsFactoryOp op)
+            async Task<List<(CsHead Head, byte[] Body)>> Execute(CsFactoryOp op, ulong sequence = 73)
             {
                 using var body = new MemoryStream(); Serializer.Serialize(body, op);
                 using var output = new MemoryStream();
                 await (Task)typeof(GameServer).GetMethod("HandleFactoryOpAsync", Private)!.Invoke(server,
-                    [output, body.ToArray(), new CsHead { UpSeqId = 73 }, interest, CancellationToken.None])!;
+                    [output, body.ToArray(), new CsHead { UpSeqId = sequence }, interest, CancellationToken.None])!;
                 return Frames(output.ToArray());
             }
         }

@@ -1,0 +1,4 @@
+# Clarify inclusive versus exclusive mesh bounds.
+Beyond.Gameplay.RemoteFactory|RemoteFactoryUtil|@methods
+Beyond.Gameplay.RemoteFactory|FBUtil|@methods
+*|RectIntUtil|@classes

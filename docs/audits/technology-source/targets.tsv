@@ -1,0 +1,5 @@
+Beyond.Gameplay|FacTechTreeSystem|SyncFactoryData
+Beyond.Gameplay|FacTechTreeSystem|GetConditionIsCompletedClient
+Beyond.Gameplay|FacTechTreeSystem|GetConditionIsCompleted
+Beyond.Gameplay|FacTechTreeSystem|GetConditionProgress
+Beyond.Gameplay|FacTechTreeSystem|NodeIsLocked

@@ -8,6 +8,7 @@ namespace Alicia.Server.Data;
 /// </summary>
 public sealed partial class TableAssetsLoader
 {
+    public Dictionary<string, uint> ItemNumericIds { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, CharacterDef> Characters { get; } = new(StringComparer.OrdinalIgnoreCase);
     public CharacterConstDef CharacterConst { get; private set; } = new();
     public Dictionary<string, SkillPatchBundleDef> SkillPatches { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -62,6 +63,7 @@ public sealed partial class TableAssetsLoader
         LoadDirect(Path.Combine(tablesDir, "RewardTable.json"), Rewards, options, log);
         LoadDoodads(Path.Combine(tablesDir, "Doodad.json"), options, log);
         LoadFactoryTable(Path.Combine(tablesDir, "FactoryTable.json"), options, log);
+        LoadFactoryTechnology(tablesDir, options);
         LoadDirect(Path.Combine(tablesDir, "MapMarkInsTable.json"), MapMarks, options, log);
         LoadSceneIds(Path.Combine(tablesDir, "StrIdNumTable.json"), log);
         FactoryConst = LoadSingleton<FactoryConstDef>(Path.Combine(tablesDir, "FactoryConst.json"), options, log) ?? new FactoryConstDef();
@@ -346,6 +348,9 @@ public sealed partial class TableAssetsLoader
         try
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            if (doc.RootElement.TryGetProperty("item_id", out var itemIds) && itemIds.TryGetProperty("dic", out var itemDic))
+                foreach (var item in itemDic.EnumerateObject())
+                    if (item.Value.TryGetUInt32(out uint id)) ItemNumericIds[item.Name] = id;
             if (doc.RootElement.TryGetProperty("scene_name_id", out var scenesId) &&
                 scenesId.TryGetProperty("dic", out var dic))
             {

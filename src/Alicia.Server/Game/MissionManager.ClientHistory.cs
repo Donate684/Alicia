@@ -5,13 +5,25 @@ namespace Alicia.Server.Game;
 
 public sealed partial class MissionManager
 {
+    private List<QuestObjective> BuildClientObjectives(QuestProgressState state, MissionConfigLoader? catalog)
+    {
+        var definition = catalog == null ? null : FindQuestDef(state.QuestId, catalog);
+        if (definition == null) return [.. state.Objectives.Values];
+        // TAlpha MissionHudCtrl pairs objectiveList[index] with questObjectives[index].
+        // Internal dictionaries are keyed/sorted by condition ID, not authored UI order.
+        // Unknown legacy child entries stay in server state, never become extra HUD rows.
+        return definition.Objectives.Where(o => !string.IsNullOrEmpty(o.Condition?.ConditionId))
+            .Select(o => state.Objectives.TryGetValue(o.Condition!.ConditionId, out var objective) ? objective :
+                MakeEmptyObjective(o.Condition.ConditionId)).ToList();
+    }
+
     private Dictionary<string, Quest> BuildClientQuestSnapshot(MissionConfigLoader? catalog)
     {
         var result = _curQuests.Where(kv => kv.Value.QuestState != 2 || !_serverConditionOnlyQuestIds.Contains(kv.Key))
             .ToDictionary(kv => kv.Key, kv => new Quest
             {
                 QuestId = kv.Key, QuestState = kv.Value.QuestState,
-                QuestObjectives = [.. kv.Value.Objectives.Values]
+                QuestObjectives = BuildClientObjectives(kv.Value, catalog)
             });
         if (catalog == null) return result;
         // Native IsQuestCompleted first reads its quest dictionary; for an

@@ -30,7 +30,8 @@ public sealed class FactoryStorageProtocolTests
             var progress = StoryNpcTrackingTests.At("mission_mai_e1m5", "mission_mai_e1m5_q#5");
             progress.Quests[0].Objectives.Add(new() { ConditionId = "5919fb27", IsComplete = true, Value = 1 });
             interest.Missions.LoadFromSave(progress, tables.Missions);
-            interest.Inventory.FactoryNodes.Add(node);
+            // Hydrate like production so the allocator reserves this existing ID.
+            interest.Inventory.LoadFromSave(new() { FactoryNodes = [node] }, tables);
             FactoryBootstrap.Ensure(interest.Inventory, tables, levels, interest.CurrentScene);
             // Production login/context path reconciles old empty-box saves.
             var context = (ScFactorySyncContext)typeof(GameServer).GetMethod("BuildFactorySyncContext", flags)!.Invoke(server, [interest])!;
@@ -70,17 +71,17 @@ public sealed class FactoryStorageProtocolTests
             request.MoveItemGridBoxToBag = null;
             request.OpType = 33;
             request.MoveItemBagToGridBox = new() { ComponentId = component, BagGridIndex = 4, GridBoxIndex = 0 };
-            var returned = await Execute(request);
+            var returned = await Execute(request, 78);
             Assert.NotNull(Read<ScFactoryOpRet>(Assert.Single(returned, f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet).Body).MoveItemBagToGridBox);
             Assert.Equal(0, interest.Inventory.GetBagCount(FactoryStorageTests.Medicine));
             Assert.Equal(1, node.GridBoxItems[0].Count);
 
-            async Task<List<(CsHead Head, byte[] Body)>> Execute(CsFactoryOp request)
+            async Task<List<(CsHead Head, byte[] Body)>> Execute(CsFactoryOp request, ulong sequence = 77)
             {
                 using var input = new MemoryStream(); Serializer.Serialize(input, request);
                 using var output = new MemoryStream();
                 await (Task)typeof(GameServer).GetMethod("HandleFactoryOpAsync", flags)!.Invoke(server,
-                    [output, input.ToArray(), new CsHead { UpSeqId = 77 }, interest, CancellationToken.None])!;
+                    [output, input.ToArray(), new CsHead { UpSeqId = sequence }, interest, CancellationToken.None])!;
                 byte[] bytes = output.ToArray(); var result = new List<(CsHead, byte[])>();
                 for (int offset = 0; offset < bytes.Length;)
                 {

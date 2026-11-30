@@ -34,7 +34,7 @@ public sealed partial class SceneInterestManager
     }
 
     private bool IsEligibleForStreaming(LvEntityBase entity) => !_deadEntities.Contains(entity.LevelLogicId) &&
-        IsDungeonEntityAllowed(entity) &&
+        IsDungeonEntityAllowed(entity) && !IsRetiredStoryEntity(entity) &&
         !IsExplicitlyHidden(entity.LevelLogicId) && !IsReconstructedBarrierExcluded(entity) &&
         (!entity.DefaultHide || _revealedHiddenEntities.Contains(entity.LevelLogicId) || HasPopulationDemand(entity.LevelLogicId));
 
@@ -44,7 +44,7 @@ public sealed partial class SceneInterestManager
 
     public bool ResetSceneEntity(SceneData? scene, ulong id)
     {
-        if (FindSceneEntity(scene, id) == null) return false;
+        if (FindSceneEntity(scene, id) is not { } entity || IsRetiredStoryEntity(entity)) return false;
         _deadEntities.Remove(id);
         ClearExplicitHide(id);
         _revealedHiddenEntities.Add(id);

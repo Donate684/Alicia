@@ -1,0 +1,4 @@
+# Read-only native progress scale getter
+Beyond.Gameplay.RemoteFactory|RemoteFactoryStaticDataQuery|get_generalTotalProgress
+Beyond.Gameplay.RemoteFactory|RemoteFactoryStaticDataQuery|QueryMinerData
+Beyond.Gameplay.RemoteFactory|RemoteFactoryStaticDataQuery|.ctor

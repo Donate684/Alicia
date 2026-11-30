@@ -10,6 +10,7 @@ public sealed class DiagnosticScenario
     public string RecordingFile { get; set; } = "";
     public string RecordingSha256 { get; set; } = "";
     public bool RequireExactReplay { get; set; } = true;
+    public bool AllowAssetMismatch { get; set; }
     public string? ExpectedScene { get; set; }
     public Dictionary<string, int> ExpectedQuestStates { get; set; } = [];
     public Dictionary<string, long> BagAtLeast { get; set; } = [];
@@ -32,10 +33,14 @@ public sealed class DiagnosticScenario
         string recordingPath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioFile))!, RecordingFile));
         if (DiagnosticJson.Hash(File.ReadAllBytes(recordingPath)) != RecordingSha256) throw new InvalidDataException("Scenario recording fingerprint differs.");
         var recording = DiagnosticBundle.Read(recordingPath);
-        using var server = new GameServer(); var result = await server.ReplayAsync(recording, ct: ct);
+        using var server = new GameServer(); var result = await server.ReplayAsync(recording, allowAssetMismatch: AllowAssetMismatch, ct: ct);
         var failures = new List<string>();
         if (RequireExactReplay) failures.AddRange(result.Issues);
-        if (result.FinalState == null) { failures.Add("Replay did not produce a final state."); return failures; }
+        if (result.FinalState == null)
+        {
+            failures.AddRange(result.Issues);
+            failures.Add("Replay did not produce a final state."); return failures;
+        }
         if (ExpectedScene != null && ExpectedScene != result.FinalState.World.SceneName) failures.Add("Final scene differs: " + result.FinalState.World.SceneName);
         foreach (var (quest, state) in ExpectedQuestStates)
             if (result.FinalState.QuestRuntime.GetValueOrDefault(quest)?.QuestState != state) failures.Add("Quest state differs: " + quest);

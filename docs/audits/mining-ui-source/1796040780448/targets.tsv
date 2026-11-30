@@ -1,0 +1,6 @@
+# Read-only inherited global getter and native formula discovery
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_Inventory|@methods
+Beyond.Gameplay.RemoteFactory|BuildingUIInfo_MachineCrafter|@methods
+Beyond.Gameplay.RemoteFactory|BuildingUIInfoBase|@methods
+Beyond.Gameplay|InventorySystem|IsItemFound
+*|FactoryGlobal|@classes

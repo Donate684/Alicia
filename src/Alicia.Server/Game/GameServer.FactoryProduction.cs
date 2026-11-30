@@ -23,18 +23,18 @@ public sealed partial class GameServer
         var changes = new Dictionary<string, List<ScdFactorySyncComponent>>();
         foreach (var group in interest.Inventory.FactoryNodes.GroupBy(n => GetFactoryRegion(n.SceneName)))
         {
-            if (group.Key == null || !group.Any(n => n.Machine != null || n.Belt?.Cargo.Length > 0)) continue;
+            if (group.Key == null || !group.Any(n => n.Machine != null || n.Belt?.Cargo.Length > 0 || _tables.FactoryMiners.ContainsKey(n.TemplateId))) continue;
             var nodes = group.ToList();
             var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, _tables);
-            var machines = nodes.Where(n => _tables.FactoryMachines.ContainsKey(n.TemplateId) &&
+            var machines = nodes.Where(n => (_tables.FactoryMachines.ContainsKey(n.TemplateId) || _tables.FactoryMiners.ContainsKey(n.TemplateId)) &&
                 !n.Disabled && power.PoweredNodes.Contains(n.NodeId) && power.Consumption <= power.Generation).ToList();
             var routes = FactoryConveyor.Resolve(nodes, _tables);
             var changed = new HashSet<SavedFactoryNode>();
             var initialBelts = routes.ToDictionary(r => r.Node.NodeId, r => (r.Node.Belt!.Cargo, r.Node.Belt.LoadedTms, r.Node.Belt.LastPopTms));
-            foreach (var node in nodes.Where(n => n.Belt != null || _tables.FactoryMachines.ContainsKey(n.TemplateId)))
+            foreach (var node in nodes.Where(n => n.Belt != null || _tables.FactoryMachines.ContainsKey(n.TemplateId) || _tables.FactoryMiners.ContainsKey(n.TemplateId)))
             {
                 previousStates.Add((node, node.Machine, node.Belt));
-                node.Machine = node.Machine?.Copy();
+                node.Machine = node.Machine?.Copy() ?? (_tables.FactoryMiners.ContainsKey(node.TemplateId) ? new() : null);
                 node.Belt = node.Belt?.Copy();
             }
             // With no transport events all complete cycles can be settled arithmetically.
@@ -46,7 +46,9 @@ public sealed partial class GameServer
                 bool active = false;
                 foreach (var node in machines)
                 {
-                    if (node.Machine == null || !FactoryProduction.Advance(node.Machine, node.TemplateId, _tables, frames)) continue;
+                    if (node.Machine == null || !(_tables.FactoryMiners.ContainsKey(node.TemplateId)
+                        ? FactoryMining.Advance(node, _tables, frames)
+                        : FactoryProduction.Advance(node.Machine, node.TemplateId, _tables, frames))) continue;
                     changed.Add(node);
                     active = true;
                 }
@@ -79,7 +81,7 @@ public sealed partial class GameServer
     private (SavedFactoryNode? Node, int Position) FindMachineBuffer(SceneInterestManager interest, uint component)
     {
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == component / 100 &&
-            n.SceneName == interest.CurrentScene && _tables.FactoryMachines.ContainsKey(n.TemplateId));
+            n.SceneName == interest.CurrentScene && (_tables.FactoryMachines.ContainsKey(n.TemplateId) || _tables.FactoryMiners.ContainsKey(n.TemplateId)));
         if (node == null) return (null, 0);
         var wire = FactoryNodeBuilder.Build(node, _tables, false);
         return (node, wire.ComponentPos.FirstOrDefault(p => p.Value == component).Key);
@@ -90,7 +92,7 @@ public sealed partial class GameServer
     {
         var op = req.EnableNode!;
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == op.NodeId && n.SceneName == interest.CurrentScene &&
-            _tables.FactoryMachines.ContainsKey(n.TemplateId));
+            (_tables.FactoryMachines.ContainsKey(n.TemplateId) || _tables.FactoryMiners.ContainsKey(n.TemplateId)));
         if (node == null)
         {
             await RejectFactoryOpAsync(stream, head, req, "Unknown production machine.", ct);
@@ -99,7 +101,7 @@ public sealed partial class GameServer
         if (node.Disabled == op.Enable)
         {
             node.Disabled = !op.Enable;
-            if (!SaveFactoryRequest(interest, req))
+            if (!SaveFactoryRequest(interest, req, head))
             {
                 node.Disabled = op.Enable;
                 await RejectFactoryOpAsync(stream, head, req, "Machine setting could not be saved.", ct);
@@ -135,7 +137,7 @@ public sealed partial class GameServer
         node.Belt.Cargo = "";
         node.Belt.RemainingFrames = 0;
         node.Belt.LastPopTms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
-        if (!SaveFactoryRequest(interest, req))
+        if (!SaveFactoryRequest(interest, req, head))
         {
             node.Belt = old;
             interest.Inventory.LoadFromSave(before, _tables);
@@ -147,6 +149,7 @@ public sealed partial class GameServer
         await SyncFactoryPowerAsync(stream, interest, region, ct);
         await SendPacketAsync(stream, CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { Index = req.Index, OpType = req.OpType, MoveItemConveyorToBag = new() }, ct);
+        await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
     private async Task HandleFactoryCacheTransferAsync(Stream stream, CsHead head, SceneInterestManager interest,
@@ -178,7 +181,7 @@ public sealed partial class GameServer
         destination[move.ItemId] = destination.GetValueOrDefault(move.ItemId) + amount;
         from.Machine = nextFrom;
         to.Machine = nextTo;
-        if (!SaveFactoryRequest(interest, req))
+        if (!SaveFactoryRequest(interest, req, head))
         {
             from.Machine = oldFrom;
             to.Machine = oldTo;
@@ -213,7 +216,7 @@ public sealed partial class GameServer
             return;
         }
         node.Machine = next;
-        if (!SaveFactoryRequest(interest, req))
+        if (!SaveFactoryRequest(interest, req, head))
         {
             node.Machine = old;
             interest.Inventory.LoadFromSave(before, _tables);
@@ -228,6 +231,7 @@ public sealed partial class GameServer
             Index = req.Index, OpType = req.OpType, MoveItemBagToCache = insert ? new() : null,
             MoveItemCacheToBag = insert ? null : new()
         }, ct);
+        await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 }
 
@@ -242,7 +246,7 @@ public sealed partial class InventoryManager
     {
         if (req.MoveItemBagToCache is { } input)
         {
-            if (!_bagGrids.TryGetValue(input.GridIndex, out var slot)) return false;
+            if (EquipInBag(input.GridIndex) != null || !_bagGrids.TryGetValue(input.GridIndex, out var slot)) return false;
             int amount = (int)Math.Min(slot.Count, FactoryProduction.Room(buffer, slot.Id, tables));
             if (amount <= 0 || !TryConsumeBagGrid(input.GridIndex, amount, out _, out _, changed, removed)) return false;
             buffer[slot.Id] = buffer.GetValueOrDefault(slot.Id) + amount;

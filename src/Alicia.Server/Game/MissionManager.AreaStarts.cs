@@ -52,7 +52,7 @@ public sealed partial class MissionManager
             _curQuests[quest.QuestId] = quest;
             result.AbsorbChild(ReconcileAreaEntryQuests(catalog, roleInfo));
             result.StateUpdates.Add(new() { QuestId = quest.QuestId, QuestState = 2, RoleBaseInfo = roleInfo });
-            result.NotifyObjectiveUpdates.Add(new() { QuestId = quest.QuestId, QuestObjectives = [.. quest.Objectives.Values] });
+            result.NotifyObjectiveUpdates.Add(new() { QuestId = quest.QuestId, QuestObjectives = BuildClientObjectives(quest, catalog) });
 
             // Only an actual entry satisfies ReachDestination. Other objectives (such as
             // script 10003.isDone) remain pending for the original client cutscene.

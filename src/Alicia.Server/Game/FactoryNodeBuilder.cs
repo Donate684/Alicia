@@ -42,6 +42,12 @@ public static class FactoryNodeBuilder
         }
         switch (definition.Kind)
         {
+            case FactoryNodeKind.PowerGate:
+                // Original node kind20 has no PowerGate component/payload enum.
+                // Native BuildingUIInfo_PowerGate wraps FBUtil.PowerGate (placeholder
+                // only); its UI resolves endpoints through DP InstKey and level cfg.
+                // Do not invent StablePower generation for a cross-region relay.
+                break;
             case FactoryNodeKind.Special:
                 Add(10, 25, new()); // SpecialDesc has no protobuf component payload.
                 break;
@@ -84,7 +90,16 @@ public static class FactoryNodeBuilder
                 node.Transform.SceneName = tables.GetFactoryRegion(saved.SceneName) ?? saved.SceneName;
                 break;
             case FactoryNodeKind.Collector:
-                Add(16, 7, new ScdFactorySyncComponent { Collector = new() { InPower = inPower, PowerCost = building.PowerConsume } });
+                // Native BuildingUIInfo_Collector.OnUpdateBuilding234C460 always requests cache51
+                // and CacheTransport26; FacMinerCtrl dereferences transport even on non-drone rigs.
+                Add(16, 7, new ScdFactorySyncComponent { Collector = new() { InPower = inPower, PowerCost = building.PowerConsume,
+                    CurrentProgress = FactoryMining.WireProgress(saved.Machine?.Progress ?? 0, tables), InBlock = FactoryMining.Blocked(saved, tables),
+                    ItemsRound = FactoryMining.ResolveItem(saved, tables) is { Length: > 0 } ore
+                        ? [new() { Id = ore, Count = 1 }] : [] } });
+                Add(51, 5, new() { Cache = new() { Items = saved.Machine?.Buffers.GetValueOrDefault(51)?.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => new ScdFactorySyncItem
+                        { Id = p.Key, Count = p.Value }).ToList() ?? [],
+                    Ports = building.OutputPorts.Select((_, i) => new ScdFactorySyncComponentSubPort { Index = i }).ToList() } });
+                Add(26, 21, new() { CacheTransport = new() { InPower = inPower } });
                 break;
             case FactoryNodeKind.Producer:
                 var status = FactoryProduction.Describe(saved.Machine, saved.TemplateId, tables);

@@ -1,0 +1,9 @@
+# Construction visual data and generation.
+Beyond.Gameplay.RemoteFactory|BuildingViewInfo|@fields
+Beyond.Gameplay.RemoteFactory|RemoteFactoryViewInfo|@fields
+Beyond.Gameplay.RemoteFactory|RemoteFactoryViewInfo|@methods
+Beyond.Gameplay.RemoteFactory|IGameWorldAgent|@methods
+*|FactoryView|@classes
+Beyond.Gameplay.RemoteFactory|RemoteFactoryGameWorldController|BuildStaticScene
+Beyond.Gameplay.RemoteFactory|RemoteFactoryGameWorldController|_ClearUpViewInfoToFill
+Beyond.Gameplay.RemoteFactory|FBUtil|@methods

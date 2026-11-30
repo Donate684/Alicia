@@ -16,6 +16,8 @@ public sealed partial class InventoryManager
                 GetBagCount(item.Id) + GetDepotCount(item.Id) <= 0) continue;
             if (UnlockFormula(formula.Id)) unlocked.Add(formula.Id);
         }
+        if (FactoryNodes.Any(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 20))
+            unlocked.AddRange(UnlockProcessorFormulas(tables));
         return unlocked;
     }
 }

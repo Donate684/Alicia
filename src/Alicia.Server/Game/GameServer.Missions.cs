@@ -106,6 +106,11 @@ public sealed partial class GameServer
             await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, activated, effects, ct);
         }
 
+        // Publish completion before retiring its client subscriber: the original
+        // 70004 OnMissionStateChanged branch also releases battle music blocking.
+        if (update.MissionUpdates.Any(m => m.MissionId == StoryScenePhases.StealthMission && m.MissionState == 3))
+            await SyncRetiredStealthPhaseAsync(stream, interest, ct);
+
         foreach (var obj in update.NotifyObjectiveUpdates)
             await SendPacketAsync(stream, CmdId.ScQuestObjectivesUpdate, Interlocked.Increment(ref _serverNotifySeqId), obj, ct);
 
@@ -119,8 +124,13 @@ public sealed partial class GameServer
             await SendPacketAsync(stream, CmdId.ScTrackMissionChange, Interlocked.Increment(ref _serverNotifySeqId),
                 new ScTrackMissionChange { MissionId = newMissionId }, ct);
 
-            if (!string.IsNullOrEmpty(newSceneId) &&
-                !string.Equals(newSceneId, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+            // Mission.SceneId describes its principal map, not a transport action.
+            // e2m1 starts with Qin at Hub Base before its later quarry map objective.
+            // Keep only the established post-FMV prologue handoff here; other travel
+            // needs an actual scene request/script effect or a reviewed TravelStage.
+            if (newMissionId == "mission_mai_e1m1" && newSceneId == "map01_dg001" &&
+                interest.CurrentScene == "map01_dg003" &&
+                interest.Missions.GetScriptMissionState("mission_mai_e0m1") == 3)
             {
                 sceneTransitionTarget = newSceneId;
                 sceneTransitionMission = newMissionId;

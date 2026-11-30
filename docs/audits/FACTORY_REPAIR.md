@@ -47,7 +47,9 @@ factory_state_3 and factory_state_4 agree on region_102/sp_hub_1 cell(31,-21), f
 broken=true and one item_hub_key. placement-evidence.json preserves source PathIDs,
 bundle/text hashes and selected original records. Other test inventories, completed
 missions and unrelated buildings are NOT imported. The processor has a placement
-in only factory_state_3 and is not enabled here. These bundled local factory states
+in only factory_state_3. It was initially excluded; the later explicit restoration
+request now enables its selected placement (ASSEMBLY_STATION_PLACEMENT.md), without
+importing that snapshot's repaired state. These bundled local factory states
 are authored evidence, not an original-server network trace.
 
 Read-only extraction used the local VFS index/key, the existing EndfieldStudio
@@ -90,10 +92,10 @@ Repair binding prefers an exact authored RepairId, otherwise a unique physical n
 matching the table's scene/template and a unique matching repair row; sentinel1 is
 never a repair target. Multiple same-template large poles have no instance
 discriminator in Repair.json; they are not guessed or globally marked repaired.
-Missing preplaced nodes (including processor if absent) are not fabricated. Only the
-hub's agreed authored placement is activated. This restores the missing repair contract
-and physical hub while providing the shared path for other buildings once their
-authored instance bindings are known.
+Missing preplaced nodes are not guessed. The hub uses agreed authored placement;
+the later processor restoration uses its single-state authored placement and exact
+table/quest repair binding, with that evidence distinction documented separately.
+Other buildings still require their own authored instance bindings.
 No automatic fuel, manufacture, worker or technology system was added.
 
 ## Verification / rollout

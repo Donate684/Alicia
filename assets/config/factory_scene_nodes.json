@@ -19,5 +19,16 @@
     "Offset": { "x": 0, "y": -3, "z": 0 },
     "LogicTargetId": 70737,
     "Provenance": "Warehouse receiver identified by FactoryTable.specialPowerPole. Position reconstructed below quest marker 20138 at floor height near wire 70737; not an original server snapshot. Original int_fac_power_port_1 reads FCPropertyKey.LogicTarget, then ElectricNodeSetConnection. Switch 70693 connects to wire 70737 in lv_data and targets gate 70692."
+  },
+  {
+    "SceneId": "map01_lv001",
+    "TemplateId": "power_gate_1",
+    "InstKey": "map01_lv001_power_gate_2",
+    "InteractiveObjectId": 950003,
+    "InteractiveTemplateId": "int_fac_power_gate_1",
+    "AnchorId": 40040,
+    "Offset": { "x": 5.58, "y": 0, "z": -7.19 },
+    "Direction": 2,
+    "Provenance": "USER-APPROVED RECONSTRUCTION (2026-11-30): placement on the base-gate rock at world757.62/97.6898956/209.02, grid(-420,143), using authored area40040 height and the approximately20m forward view of original camera40001/40002 in the Sector Relay Tower introduction (script40007/trigger40052/radio_e2m1q25). Exact original server coordinates are unavailable; client model/height confirmation pending. Original factoryPredefineData links this InstKey to map01_lv003/map01_lv003_power_gate_1. This placement does not implement cross-map electricity transfer or grant power/research."
   }
 ]

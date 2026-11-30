@@ -1,0 +1,65 @@
+{
+  "report": "episode-20261130-131855-210-717c23b6e2c149aba0ff19e6269d9424.zip",
+  "sha256": "1EF87BCFA46489E05670AF50CFE2E7286E5F0A4BFCFB0F634ADF602A705BCD13",
+  "session": "717c23b6e2c149aba0ff19e6269d9424",
+  "truncated": true,
+  "event": 371,
+  "command": 103,
+  "upSeq": 253,
+  "requestBase64": "CgttYXAwMV9sdjAwMRIAGgAgAQ==",
+  "missionState": 3,
+  "savedStealthProperties": {
+    "pos": {
+      "ValueType": 3,
+      "RealType": 3,
+      "ValueBoolList": [],
+      "ValueIntList": [
+        4
+      ],
+      "ValueFloatList": [],
+      "ValueStringList": []
+    },
+    "firstPlay_safeAreaToast": {
+      "ValueType": 1,
+      "RealType": 1,
+      "ValueBoolList": [
+        false
+      ],
+      "ValueIntList": [],
+      "ValueFloatList": [],
+      "ValueStringList": []
+    }
+  },
+  "ownedObjects": {
+    "enemies": [
+      70310,
+      70311,
+      70312,
+      70355,
+      70356,
+      70360,
+      70370,
+      70744,
+      70781,
+      70782
+    ],
+    "interactives": [
+      70718,
+      70719,
+      70720,
+      70721,
+      70722,
+      70723,
+      70746,
+      70747,
+      70767,
+      70777,
+      70778
+    ],
+    "npcs": []
+  },
+  "sourceHashes": {
+    "assets/config/level_data/map01_lv001_lv_data.json": "DCE1AC36373B259D63D4CCB7A9780F0776D9DBBBABDFF6E75024B2BEE54DB2DD",
+    "assets/config/level_data/map01_lv001_lv_data_sub01.json": "7CAF11FCC64F1D81604885BF6D5E169581E0BEE64D177A32978D69C21CBCD97A"
+  }
+}

@@ -40,12 +40,13 @@ public static class FactoryConveyor
             {
                 var (dx, dy) = direction switch { 0 => (0, 1), 1 => (1, 0), 2 => (0, -1), _ => (-1, 0) };
                 Port? match = null;
-                foreach (var machine in nodes.Where(n => n.SceneName == node.SceneName && tables.FactoryMachines.ContainsKey(n.TemplateId)))
+                foreach (var machine in nodes.Where(n => n.SceneName == node.SceneName && (tables.FactoryMachines.ContainsKey(n.TemplateId) || (!input && tables.FactoryMiners.ContainsKey(n.TemplateId)))))
                 {
-                    var def = tables.FactoryMachines[machine.TemplateId];
                     var building = tables.FactoryBuildings[machine.TemplateId];
+                    var buffers = tables.FactoryMachines.TryGetValue(machine.TemplateId, out var def) ? def.Buffers() :
+                        new[] { (Position: 51, Binding: new FactoryBufferBinding { BindingPortIndices = Enumerable.Range(0, building.OutputPorts.Count).ToList() }) };
                     var ports = input ? building.InputPorts : building.OutputPorts;
-                    foreach (var (pos, binding) in def.Buffers().Where(b => (b.Position < 51) == input))
+                    foreach (var (pos, binding) in buffers.Where(b => (b.Position < 51) == input))
                     foreach (int index in binding.BindingPortIndices)
                     {
                         if (index < 0 || index >= ports.Count) continue;

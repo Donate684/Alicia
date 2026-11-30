@@ -1,0 +1,11 @@
+{
+  "Source": "extracted/gamedata/levelgenforruntime/TotalFactoryRegions.json",
+  "SourceSha256": "052E9701401324D64EAE9980FEDA694D1CCB71AB9201A7CA2704582C28B6C8C4",
+  "AnchorsSha256": "23FAE25AF14D085D1F2AE43C4FF4D22B6998C1640E63D154C152482CB598865D",
+  "MappingsAreReconstruction": {
+    "originium_mine_01": "item_originium_ore",
+    "quartz_mine_01": "item_quartz_sand",
+    "iron_mine_01": "item_iron_ore"
+  },
+  "UserApproved": "Reconstruct mining from original deposit coordinates, miner speed and buffer capacity, preserving progress on power loss."
+}

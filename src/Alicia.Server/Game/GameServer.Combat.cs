@@ -298,6 +298,26 @@ public sealed partial class GameServer
         var targetRot = req.Rotation ?? interest.Rotation;
         bool sceneChanged = !string.Equals(targetScene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase);
 
+        // A queued client reset from the retired stealth controller may arrive
+        // after its disable notification. Its missing EntityPtr resolved to zero.
+        // Complete the request with the unchanged transform so the client can
+        // finish its fade, without authorizing a fall at the world origin.
+        if (!sceneChanged && req.TeleportReason == 1 && req.Position is { X: 0, Y: 0, Z: 0 } &&
+            StoryScenePhases.IsRetiredStealth(interest.CurrentScene, StoryScenePhases.StealthController,
+                interest.Missions.GetScriptMissionState(StoryScenePhases.StealthMission)))
+        {
+            await SyncRetiredStealthPhaseAsync(stream, interest, ct);
+            await SendPacketAsync(stream, CmdId.ScSceneTeleport, head.UpSeqId, new ScSceneTeleport
+            {
+                ObjIdList = [.. Enumerable.Range(1, interest.TeamChars.Count).Select(i => (ulong)i)],
+                SceneName = interest.CurrentScene, Position = interest.Position, Rotation = interest.Rotation,
+                TeleportReason = req.TeleportReason,
+                ServerTime = (uint)(Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF)
+            }, ct);
+            OnLog?.Invoke("WARN", "StoryPhase", "Ignored stale zero-position stealth reset after e1m3; retained current transform.");
+            return;
+        }
+
         OnLog?.Invoke("INFO", "Teleport", $"Teleporting to '{targetScene}' ({targetPos.X:F1}, {targetPos.Y:F1}, {targetPos.Z:F1}) [reason={req.TeleportReason}].");
 
         var sceneData = _levelData.GetScene(targetScene);

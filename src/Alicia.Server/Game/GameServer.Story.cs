@@ -158,6 +158,8 @@ public sealed partial class GameServer
 
         foreach (var (sid, evName) in effects.TriggeredServerEvents)
         {
+            if (sceneName == StoryScenePhases.StealthScene && sid == 5 && evName == "MoveSneak")
+                await SyncRetiredStealthPhaseAsync(stream, interest, ct);
             if (string.Equals(sceneName, "map01_lv001", StringComparison.OrdinalIgnoreCase) &&
                 sid == 20005 &&
                 string.Equals(evName, "default", StringComparison.Ordinal) &&

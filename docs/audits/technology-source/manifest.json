@@ -1,0 +1,69 @@
+[
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042084620\\symbols.log",
+    "file": "symbols.log",
+    "sha256": "c0e99a4dd7f9a7730b689774f76353a68ae4db4862fdcdf72f24427d043cd11c"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042084620\\targets.tsv",
+    "file": "targets.tsv",
+    "sha256": "18e04606b51502273db6309f3cb13e937eada6fe61a49f66b92bfc6af1565857"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042084620\\2898970.bin",
+    "file": "2898970.bin",
+    "sha256": "5a48b6eeacfd3d2c453579fd6213f24632ba73693aa2edf20e708a8dfbb5a477"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042084620\\2898B70.bin",
+    "file": "2898B70.bin",
+    "sha256": "be2c0ab436bbd7e08bf025da63983839e4ce67e0a78ef9a074ef601f4dd1ead5"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042084620\\2898CA0.bin",
+    "file": "2898CA0.bin",
+    "sha256": "ca60336472f412f802a2537780755507b054651e2e47ef355851ce95206c10c2"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042084620\\2899680.bin",
+    "file": "2899680.bin",
+    "sha256": "eef6f798a4115a7537008e38bb9b47f05ed23d1591867f88ed4c99377e1b5238"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042084620\\2899F60.bin",
+    "file": "2899F60.bin",
+    "sha256": "7c46c58c1d6c1522ff48d719b8060f8c030560f6620f05bf798c87f9205e4bcf"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042333782\\2894630.bin",
+    "file": "2894630.bin",
+    "sha256": "0befc872be0594907bfa6ee9c7f4a362de56b3ff06029d57d9a10cbe53e68b3c"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042333782\\289A640.bin",
+    "file": "289A640.bin",
+    "sha256": "68dc4abaaea18c06cef5dc262f3d6494d135c79addf2cb2fb1190c22e110a9b1"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042333782\\2898DD0.bin",
+    "file": "2898DD0.bin",
+    "sha256": "6adc5c4e560081861f6446bde61f733792360fc699ed8df765d08c0104b1a2ed"
+  },
+  {
+    "source": "..\\Client\\AliciaDiagnostics\\1796042438854\\28991F0.bin",
+    "file": "28991F0.bin",
+    "sha256": "1ae6b4245b6c12da2a8532ea49c9a2d9c996187f512c5fa62627f99ce29c1719"
+  },
+  {
+    "source": "assets\\tables\\FactorySTTree.json",
+    "sha256": "505d3728d7665257a4105211f15334924b75cef0735c5f990c0493c9b76372f2"
+  },
+  {
+    "source": "..\\perlica-rs-FactorySystem\\lib\\logic\\src\\factory\\stt.rs",
+    "sha256": "cb491bf1fcd3cd212cfd29cb37f23785676c5cb7aaf9f3db7fe4d2beaf12fc6c"
+  },
+  {
+    "source": "..\\extracted\\luascripts\\ui\\panels\\factechtree\\factechtreectrl.lua",
+    "sha256": "d62c211eb6b3fa5b170d0639944c907ac08044eb19acbe30657082cd0ce567a0"
+  }
+]
