@@ -16,6 +16,10 @@ public sealed class MissionArrivalEvidence
         public string TerminalQuestId { get; init; } = "";
         public string ArrivalScene { get; init; } = "";
         public string? TerminalDialogId { get; init; }
+        public string? TerminalRadioId { get; init; }
+        public string? PreviousQuestId { get; init; }
+        public string? SourceJsonSha256 { get; init; }
+        public string? SourceTailSha256 { get; init; }
         public string NextMissionId { get; init; } = "";
         public List<string> LegacyPostTerminalQuestIds { get; init; } = [];
         public string Provenance { get; init; } = "";
@@ -34,19 +38,34 @@ public sealed class MissionArrivalEvidence
             {
                 var mission = catalog.Get(entry.MissionId);
                 var terminal = mission?.Quests.SingleOrDefault(q => q.QuestId == entry.TerminalQuestId);
-                if (mission == null || terminal is not { Hidden: false, AutoSucceed: true, Objectives.Count: 1 } ||
-                    terminal.Objectives[0].Condition is not { } condition ||
+                if (mission == null || terminal is not { Hidden: false, AutoSucceed: true } ||
                     catalog.GetNextMissionId(entry.MissionId) != entry.NextMissionId || string.IsNullOrWhiteSpace(entry.Provenance) ||
                     entry.LegacyPostTerminalQuestIds.Count == 0 || entry.LegacyPostTerminalQuestIds.Any(id =>
                         mission.Quests.FindIndex(q => q.QuestId == id) <= mission.Quests.IndexOf(terminal))) continue;
+                var condition = terminal.Objectives.Count == 1 ? terminal.Objectives[0].Condition : null;
                 bool arrival = string.IsNullOrEmpty(entry.TerminalDialogId) &&
-                    condition.Type == "CheckPlayerInMap" && condition.SceneId == entry.ArrivalScene;
-                bool dialogue = !string.IsNullOrEmpty(entry.TerminalDialogId) && condition.Type == "CheckTalkFinish" &&
+                    condition?.Type == "CheckPlayerInMap" && condition.SceneId == entry.ArrivalScene;
+                bool dialogue = !string.IsNullOrEmpty(entry.TerminalDialogId) && condition?.Type == "CheckTalkFinish" &&
                     condition.DialogId == entry.TerminalDialogId && mission.SceneId == entry.ArrivalScene &&
                     entry.LegacyPostTerminalQuestIds.Count == 1 &&
                     mission.Quests.Skip(mission.Quests.IndexOf(terminal) + 1).FirstOrDefault(q => !q.Hidden) is { } legacy &&
                     legacy.QuestId == entry.LegacyPostTerminalQuestIds[0] && legacy.AutoSucceed && legacy.Objectives.Count == 0;
-                if (!arrival && !dialogue) continue;
+                // Reviewed post-combat radio boundary. The retained original has
+                // exactly one OnStart -> terminal nonblocking PlayRadio, no waits
+                // or completion RPC. Source hashes/provenance pin that review;
+                // this is not a general empty-stage or historical-kill rule.
+                var preceding = mission.Quests.Take(mission.Quests.IndexOf(terminal)).LastOrDefault(q => !q.Hidden);
+                bool radio = !string.IsNullOrEmpty(entry.TerminalRadioId) && string.IsNullOrEmpty(entry.TerminalDialogId) &&
+                    entry.SourceJsonSha256?.Length == 64 && entry.SourceTailSha256?.Length == 64 &&
+                    terminal.Objectives.Count == 0 && terminal.TriggerReason == 1 &&
+                    string.IsNullOrEmpty(terminal.CompletionDialogId) && string.IsNullOrEmpty(terminal.LevelId) &&
+                    string.IsNullOrEmpty(terminal.EnterMissionAreaId) && string.IsNullOrEmpty(terminal.RewardId) &&
+                    terminal.NextHiddenQuestNum == 0 && mission.SceneId == entry.ArrivalScene &&
+                    preceding?.QuestId == entry.PreviousQuestId && preceding?.Objectives.Count == 1 &&
+                    preceding.Objectives[0].Condition?.Type == "KillSpecificEnemy" &&
+                    mission.Quests.Skip(mission.Quests.IndexOf(terminal) + 1).Where(q => !q.Hidden)
+                        .Select(q => q.QuestId).SequenceEqual(entry.LegacyPostTerminalQuestIds);
+                if (!arrival && !dialogue && !radio) continue;
                 mission.CompletionQuestId = entry.TerminalQuestId;
                 valid.Add(entry);
             }

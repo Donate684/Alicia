@@ -95,8 +95,13 @@ public sealed partial class MissionManager
             string? questId = catalog.Get(mission.MissionId)?.CompletionQuestId;
             if (string.IsNullOrEmpty(questId) || !IsQuestProcessing(questId)) continue;
             var definition = FindQuestDef(questId, catalog);
-            // Only explicitly reconstructed terminal entries without client actions.
-            // Dialog/cutscene/guide stages and arbitrary empty quests are excluded.
+            var radio = catalog.ArrivalEvidence.Entries.FirstOrDefault(e => e.MissionId == mission.MissionId &&
+                e.TerminalQuestId == questId && !string.IsNullOrEmpty(e.TerminalRadioId));
+            if (radio != null && (!string.Equals(radio.ArrivalScene, roleInfo?.SceneName, StringComparison.OrdinalIgnoreCase) ||
+                _curQuests.Values.Count(q => q.QuestState == 2 && ResolveQuestOwner(q.QuestId, catalog)?.MissionId == mission.MissionId &&
+                    FindQuestDef(q.QuestId, catalog)?.Hidden == false) != 1)) continue;
+            // Only reviewed terminals: actionless or source-verified nonblocking
+            // radio. Dialog/cutscene/wait/unknown empty stages remain excluded.
             if (definition is not { AutoSucceed: true, Hidden: false, Objectives.Count: 0 }) continue;
             if (!string.IsNullOrEmpty(roleInfo?.SceneName) && !string.IsNullOrEmpty(definition.MissionAreaLevelId) &&
                 !string.Equals(roleInfo.SceneName, definition.MissionAreaLevelId, StringComparison.OrdinalIgnoreCase)) continue;
@@ -123,7 +128,8 @@ public sealed partial class MissionManager
     private MissionUpdateResult RestoreReviewedArrivalObjective(string sceneName, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
     {
         var result = new MissionUpdateResult();
-        foreach (var entry in catalog.ArrivalEvidence.Entries.Where(e => string.IsNullOrEmpty(e.TerminalDialogId) && e.ArrivalScene == sceneName))
+        foreach (var entry in catalog.ArrivalEvidence.Entries.Where(e => string.IsNullOrEmpty(e.TerminalDialogId) &&
+                     string.IsNullOrEmpty(e.TerminalRadioId) && e.ArrivalScene == sceneName))
         {
             if (!_missions.TryGetValue(entry.MissionId, out var mission) || mission.MissionState != 2 ||
                 IsQuestProcessing(entry.TerminalQuestId)) continue;

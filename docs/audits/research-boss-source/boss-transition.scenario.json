@@ -1,0 +1,24 @@
+{
+  "Version": 1,
+  "Label": "Real Research Center boss kill completes radio terminal then starts original e2m4 area; no movement or historical kills",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-153205-356-285f2b48da794dc8954f160c84cf759a.zip",
+  "RecordingSha256": "1F02BD2FB37D72E30C1501161507F5F6683228C48AFA0B89C77073B64055F657",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": false,
+  "ExpectedScene": "map01_lv005",
+  "ExpectedStatePointers": {
+    "/Missions/TrackMissionId": "\"mission_mai_e2m4\"",
+    "/Missions/Missions": "[{\"MissionId\": \"mission_gpl_e1m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_gpl_e1m4\", \"MissionState\": 2, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e0m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m10\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m2\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m4\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m5\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m6\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m7\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m8\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m9\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m2\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m4\", \"MissionState\": 2, \"SucceedId\": 0}]",
+    "/Missions/Quests": "[{\"QuestId\": \"mission_gpl_e1m4_q#1\", \"QuestState\": 2, \"Objectives\": [{\"ConditionId\": \"11219571\", \"IsComplete\": false, \"Value\": 0}]}, {\"QuestId\": \"mission_mai_e2m4_q#01\", \"QuestState\": 2, \"Objectives\": [{\"ConditionId\": \"415a1216\", \"IsComplete\": false, \"Value\": 0}]}]",
+    "/CountedKills": "[{\"QuestId\": \"mission_mai_e2m3_q25\", \"EntityId\": 40281}]",
+    "/World/PosX": "736.6647",
+    "/World/PosY": "116.50755",
+    "/World/PosZ": "450.81113"
+  },
+  "RequiredOutgoingCommands": [
+    111,
+    112,
+    116,
+    101
+  ]
+}

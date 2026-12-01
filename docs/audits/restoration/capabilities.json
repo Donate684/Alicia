@@ -839,8 +839,8 @@
   {
     "Kind": "action",
     "Type": "BoolCompare",
-    "Status": "unsupported-legacy-pass-through",
-    "Ownership": "unclassified",
+    "Status": "implemented",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 17,
     "Locations": [
@@ -1013,8 +1013,8 @@
   {
     "Kind": "action",
     "Type": "CheckBool",
-    "Status": "unsupported-legacy-pass-through",
-    "Ownership": "unclassified",
+    "Status": "implemented",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 6,
     "Locations": [
@@ -1376,8 +1376,8 @@
   {
     "Kind": "action",
     "Type": "CheckInt",
-    "Status": "unsupported-legacy-pass-through",
-    "Ownership": "unclassified",
+    "Status": "implemented",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 11,
     "Locations": [
@@ -6789,7 +6789,7 @@
   {
     "Kind": "action",
     "Type": "WaitForSeconds",
-    "Status": "approximate-timing",
+    "Status": "scheduled-ge5s-approximate-lt5s",
     "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 644,
@@ -8018,8 +8018,8 @@
   {
     "Kind": "getter",
     "Type": "CheckMissionQuestIdIsProcessing",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 4,
     "Locations": [
@@ -8475,8 +8475,8 @@
   {
     "Kind": "getter",
     "Type": "FloatGetter",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 12,
     "Locations": [
@@ -8501,8 +8501,8 @@
   {
     "Kind": "getter",
     "Type": "FloatGetterDivide",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 1,
     "Locations": [
@@ -8516,8 +8516,8 @@
   {
     "Kind": "getter",
     "Type": "FloatGetterIntToFloat",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 5,
     "Locations": [
@@ -8535,8 +8535,8 @@
   {
     "Kind": "getter",
     "Type": "FloatGetterMinus",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 6,
     "Locations": [
@@ -8555,8 +8555,8 @@
   {
     "Kind": "getter",
     "Type": "FloatGetterMultiply",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 3,
     "Locations": [
@@ -8572,8 +8572,8 @@
   {
     "Kind": "getter",
     "Type": "FloatNewCompare",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 32,
     "Locations": [
@@ -8743,8 +8743,8 @@
   {
     "Kind": "getter",
     "Type": "GetEntityExist",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 16,
     "Locations": [
@@ -8933,8 +8933,8 @@
   {
     "Kind": "getter",
     "Type": "GetLevelScriptPropertyBool",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 22,
     "Locations": [
@@ -9903,8 +9903,8 @@
   {
     "Kind": "getter",
     "Type": "IntNotEqual",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 3,
     "Locations": [
@@ -10015,8 +10015,8 @@
   {
     "Kind": "getter",
     "Type": "StringConcat",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 24,
     "Locations": [
@@ -10175,8 +10175,8 @@
   {
     "Kind": "getter",
     "Type": "StringGetterFloatToString",
-    "Status": "unsupported-blocks-evaluation",
-    "Ownership": "unclassified",
+    "Status": "implemented-partial-parameters",
+    "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 4,
     "Locations": [
@@ -10738,7 +10738,7 @@
   {
     "Kind": "header",
     "Type": "OnEntityDie",
-    "Status": "handler-only-missing-server-producer",
+    "Status": "server-dispatch",
     "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 159,
@@ -11698,7 +11698,7 @@
   {
     "Kind": "header",
     "Type": "OnScriptEnd",
-    "Status": "not-dispatched-by-server-interpreter",
+    "Status": "server-dispatch-client-reset-or-deactivate",
     "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 43,
@@ -11952,7 +11952,7 @@
   {
     "Kind": "header",
     "Type": "OnSpecificEntityDie",
-    "Status": "handler-only-missing-server-producer",
+    "Status": "server-dispatch",
     "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 28,
@@ -11994,7 +11994,7 @@
   {
     "Kind": "header",
     "Type": "OnSpecificEntityListDie",
-    "Status": "not-dispatched-by-server-interpreter",
+    "Status": "server-dispatch",
     "Ownership": "server-handler-or-approximation",
     "ParameterCoverage": "Partial: handler presence does not prove all parameter forms.",
     "Occurrences": 2,

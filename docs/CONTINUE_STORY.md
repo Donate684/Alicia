@@ -4,6 +4,29 @@
 > Записи ниже идут от новых к старым. Последняя коррекция заменяет прежние координаты
 > и выводы; старые результаты тестов не являются текущим статусом.
 
+## Research Center: босс засчитан, переход с радио на e2m4 — 1 декабря 2026
+
+Свежий отчёт285f2b48/153205 (233inputs801..1033, truncated) содержит реальный
+87/event995/40281/UpSeq661: q25Completed, затем вечный пустой q26Processing.
+Read-only live-state подтверждает тот же q26 на map01_lv005. Рефакторинг учтён:
+чистая исходная база f6d7f97, исправление в текущей mission orchestration.
+Оригинальный q26 имеет единственный OnStart40→PlayRadio(ref1011,radio_e2m3q25)→-1;
+nonblocking Execute2411090 уже проверен. Пользователь показал ожидаемый следующий
+Blitzing down the Blighted Path / Keep going down the road; original next=e2m4.
+
+Добавлена reviewed radio terminal boundary q26 в catalog-SHA-bound metadata,
+с source hashes, kill predecessor и точным appended legacy-set. Полный маршрут
+не восстановлен: это явно обозначенная реконструкция терминальной границы.
+Настоящий бой остаётся обязательным; q26Processing для радио сохраняется до
+Completed. Exact sole-main q26 на исходной карте завершается при обычном
+scene-load sync без повторного kill/dialogue/start. Следующий реальный area-goal
+q#01/415a1216 остаётся невыполненным. Другие стадии/карты/parallel не пропускаются.
+Реальный233-input сценарий прошёл со строгими asset hashes;8профильных случаев.
+Финальные497/497 тестов, оба smoke и три pinned-сценария прошли; сборка чистая.
+Общие проверки — audits/VALIDATION.md; разбор — audits/RESEARCH_BOSS_COMPLETION.md.
+Нужны пользовательские Hot Reload+reconnect и проверка HUD. Live saves/Core/App/
+client/localization не меняли; игру/GM/Hot Reload не запускали.
+
 ## Прокачка навыков: исходная стоимость и списание цветов — 1 декабря 2026
 
 Отчёт301f9c6d/113209 усечён, но сохраняет245 входов929..1173, включая45

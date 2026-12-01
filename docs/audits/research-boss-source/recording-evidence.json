@@ -1,0 +1,979 @@
+{
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-153205-356-285f2b48da794dc8954f160c84cf759a.zip",
+  "RecordingSha256": "1F02BD2FB37D72E30C1501161507F5F6683228C48AFA0B89C77073B64055F657",
+  "SessionId": "285f2b48da794dc8954f160c84cf759a",
+  "ServerSha256": "3D27B0CDF2019BB6A06990B1AC32D1135A5ACD51724B8BFFAF98AD00CFF14D1F",
+  "Truncated": true,
+  "Inputs": 233,
+  "FirstEvent": 801,
+  "LastEvent": 1033,
+  "BossInput": {
+    "Sequence": 995,
+    "UtcTime": "2026-12-01T15:31:48.9415511+00:00",
+    "RandomSeed": 1617248203,
+    "Kind": "packet",
+    "CommandId": 87,
+    "HeaderBase64": "CFcQlQU=",
+    "BodyBase64": "CNm6Ag==",
+    "GmCommand": "",
+    "NotifySequenceBefore": 5081,
+    "GmCounterBefore": 900000,
+    "OutgoingFramesBase64": [
+      "BRMACCAQ2icKC21hcDAxX2x2MDA1ENm6AhgB",
+      "BUgACG8Q2ycKFG1pc3Npb25fbWFpX2UybTNfcTI1EANSLggDEg8NsiA1RBXeA+lCHb6q4EMaBRXEY1xCIgttYXAwMV9sdjAwNVjNlO+RozQ=",
+      "BRMACCUQ3CcKC21hcDAxX2x2MDA1EKmNBhgD",
+      "BUgACG8Q3ScKFG1pc3Npb25fbWFpX2UybTNfcTI2EAJSLggDEg8NsiA1RBXeA+lCHb6q4EMaBRXEY1xCIgttYXAwMV9sdjAwNVjNlO+RozQ=",
+      "BTIACHQQ3icKFG1pc3Npb25fbWFpX2UybTNfcTI1IhoKCGNjMmYxMGVmGAEiDAoIY2MyZjEwZWYQAQ==",
+      "BRYACHQQ3ycKFG1pc3Npb25fbWFpX2UybTNfcTI2",
+      "BR8ACBYQ4CcKC21hcDAxX2x2MDA1ECIaBgggEPOiBBoGCCAQ9KIE"
+    ],
+    "StateSha256": "82398139663AB18B8EC45E0AAEB826608D329B2DEAA93627A350F074383021B0",
+    "StateChanges": [
+      {
+        "Path": "/CountedKills",
+        "BeforeJson": "[]",
+        "AfterJson": "[\r\n    {\r\n      \"QuestId\": \"mission_mai_e2m3_q25\",\r\n      \"EntityId\": 40281\r\n    }\r\n  ]"
+      },
+      {
+        "Path": "/LastSweep/X",
+        "BeforeJson": "724.8673",
+        "AfterJson": "724.51086"
+      },
+      {
+        "Path": "/LastSweep/Y",
+        "BeforeJson": "116.50766",
+        "AfterJson": "116.50755"
+      },
+      {
+        "Path": "/LastSweep/Z",
+        "BeforeJson": "449.59973",
+        "AfterJson": "449.33392"
+      },
+      {
+        "Path": "/Missions/Quests/1/Objectives",
+        "BeforeJson": "[\r\n          {\r\n            \"ConditionId\": \"cc2f10ef\",\r\n            \"IsComplete\": false,\r\n            \"Value\": 0\r\n          }\r\n        ]",
+        "AfterJson": "[]"
+      },
+      {
+        "Path": "/Missions/Quests/1/QuestId",
+        "BeforeJson": "\"mission_mai_e2m3_q25\"",
+        "AfterJson": "\"mission_mai_e2m3_q26\""
+      },
+      {
+        "Path": "/QuestRuntime/mission_mai_e2m3_q25",
+        "BeforeJson": "{\r\n      \"QuestId\": \"mission_mai_e2m3_q25\",\r\n      \"QuestState\": 2,\r\n      \"Objectives\": {\r\n        \"cc2f10ef\": {\r\n          \"ConditionId\": \"cc2f10ef\",\r\n          \"IsComplete\": false,\r\n          \"Values\": {\r\n            \"cc2f10ef\": 0\r\n          }\r\n        }\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/QuestRuntime/mission_mai_e2m3_q26",
+        "BeforeJson": null,
+        "AfterJson": "{\r\n      \"QuestId\": \"mission_mai_e2m3_q26\",\r\n      \"QuestState\": 2,\r\n      \"Objectives\": {}\r\n    }"
+      },
+      {
+        "Path": "/ScriptRuntime/map01_lv005/100009/InitialStartExecuted",
+        "BeforeJson": "false",
+        "AfterJson": "true"
+      },
+      {
+        "Path": "/ScriptRuntime/map01_lv005/100009/State",
+        "BeforeJson": "2",
+        "AfterJson": "3"
+      },
+      {
+        "Path": "/Scripts/StatesByScene/map01_lv005/100009",
+        "BeforeJson": "2",
+        "AfterJson": "3"
+      },
+      {
+        "Path": "/Visible/40281",
+        "BeforeJson": "{\r\n      \"EntityType\": 16,\r\n      \"Position\": {\r\n        \"x\": 727.2278,\r\n        \"y\": 116.52578,\r\n        \"z\": 455.03375\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/Visible/70003",
+        "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 670.31,\r\n        \"y\": 116.43845,\r\n        \"z\": 415.16\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/Visible/70004",
+        "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 660.66,\r\n        \"y\": 112.0581,\r\n        \"z\": 411.06\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/World/DeadEntities",
+        "BeforeJson": "[\r\n      30119,\r\n      30176,\r\n      30162,\r\n      30161,\r\n      30156,\r\n      30168,\r\n      30036,\r\n      30166,\r\n      30038,\r\n      30041,\r\n      30042,\r\n      30169,\r\n      110000,\r\n      40158,\r\n      40157,\r\n      40154,\r\n      30123,\r\n      30179,\r\n      40268,\r\n      110001,\r\n      40087,\r\n      40061,\r\n      40018,\r\n      40017,\r\n      40016,\r\n      120042,\r\n      110002,\r\n      110003,\r\n      110004,\r\n      40253,\r\n      40257,\r\n      40041,\r\n      40038,\r\n      40040,\r\n      110030,\r\n      70001,\r\n      40327,\r\n      110005,\r\n      40277,\r\n      40278,\r\n      40280,\r\n      40279,\r\n      110006,\r\n      40252,\r\n      40258,\r\n      110007,\r\n      110011,\r\n      110033,\r\n      110013,\r\n      110016,\r\n      110015,\r\n      110014\r\n    ]",
+        "AfterJson": "[\r\n      30119,\r\n      30176,\r\n      30162,\r\n      30161,\r\n      30156,\r\n      30168,\r\n      30036,\r\n      30166,\r\n      30038,\r\n      30041,\r\n      30042,\r\n      30169,\r\n      110000,\r\n      40158,\r\n      40157,\r\n      40154,\r\n      30123,\r\n      30179,\r\n      40268,\r\n      110001,\r\n      40087,\r\n      40061,\r\n      40018,\r\n      40017,\r\n      40016,\r\n      120042,\r\n      110002,\r\n      110003,\r\n      110004,\r\n      40253,\r\n      40257,\r\n      40041,\r\n      40038,\r\n      40040,\r\n      110030,\r\n      70001,\r\n      40327,\r\n      110005,\r\n      40277,\r\n      40278,\r\n      40280,\r\n      40279,\r\n      110006,\r\n      40252,\r\n      40258,\r\n      110007,\r\n      110011,\r\n      110033,\r\n      110013,\r\n      110016,\r\n      110015,\r\n      110014,\r\n      40281\r\n    ]"
+      },
+      {
+        "Path": "/World/HiddenEntitiesByScene/map01_lv005",
+        "BeforeJson": "[\r\n        70001\r\n      ]",
+        "AfterJson": "[\r\n        70001,\r\n        70003,\r\n        70004\r\n      ]"
+      }
+    ],
+    "StateChangesTruncated": false,
+    "Trace": [
+      {
+        "Sequence": 201,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 0,
+          "NodeType": "OnAnyEntityDie",
+          "Status": "matched",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 202,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 1,
+          "NodeType": "CheckBoolIfTrue",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 203,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 4,
+          "NodeType": "GetCurSquadAllDead",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 204,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 5,
+          "NodeType": "OnAnyEntityDie",
+          "Status": "matched",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 205,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 8,
+          "NodeType": "CheckBool",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 206,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 7,
+          "NodeType": "StringEqual",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 207,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 6,
+          "NodeType": "EntityToString",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 208,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 12,
+          "NodeType": "OnAnyEntityDie",
+          "Status": "matched",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 209,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 13,
+          "NodeType": "CheckBoolIfTrue",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 210,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnAnyEntityDie",
+          "NodeId": 15,
+          "NodeType": "GetCurSquadAllDead",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 211,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnSpecificEntityDie",
+          "NodeId": 51,
+          "NodeType": "OnSpecificEntityDie",
+          "Status": "matched",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 212,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnSpecificEntityDie",
+          "NodeId": 48,
+          "NodeType": "SetTargetPropertyBool",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 213,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnSpecificEntityDie",
+          "NodeId": 49,
+          "NodeType": "SetTargetPropertyBool",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 214,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 40007,
+          "Header": "OnSpecificEntityDie",
+          "NodeId": 50,
+          "NodeType": "SetTargetPropertyBool",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 215,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100009,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q25 newState=3 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 216,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 3,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q25 newState=3 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 217,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 6,
+          "NodeType": "IfElseAction",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 218,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 5,
+          "NodeType": "BoolGetterAnd",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 219,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 4,
+          "NodeType": "StringEqual",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 220,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 6,
+          "NodeType": "IfElseAction",
+          "Status": "condition",
+          "Message": "False"
+        }
+      },
+      {
+        "Sequence": 221,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "action",
+          "Status": "blocked",
+          "Message": "Missing action reference."
+        }
+      },
+      {
+        "Sequence": 222,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 7,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q25 newState=3 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 223,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 10,
+          "NodeType": "IfElseAction",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 224,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 9,
+          "NodeType": "BoolGetterAnd",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 225,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 8,
+          "NodeType": "StringEqual",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 226,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 10,
+          "NodeType": "IfElseAction",
+          "Status": "condition",
+          "Message": "False"
+        }
+      },
+      {
+        "Sequence": 227,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "action",
+          "Status": "blocked",
+          "Message": "Missing action reference."
+        }
+      },
+      {
+        "Sequence": 228,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 4,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q25 newState=3 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 229,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 7,
+          "NodeType": "IfElseAction",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 230,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 6,
+          "NodeType": "BoolGetterAnd",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 231,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 5,
+          "NodeType": "StringEqual",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 232,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 7,
+          "NodeType": "IfElseAction",
+          "Status": "condition",
+          "Message": "False"
+        }
+      },
+      {
+        "Sequence": 233,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "action",
+          "Status": "blocked",
+          "Message": "Missing action reference."
+        }
+      },
+      {
+        "Sequence": 234,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 20000,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q25 newState=3 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 235,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 20000,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 3,
+          "NodeType": "CheckBoolIfTrue",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 236,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 20000,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 2,
+          "NodeType": "BoolGetterAnd",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 237,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 20000,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 5,
+          "NodeType": "StringEqual",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 238,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100009,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q26 newState=2 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 239,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 3,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q26 newState=2 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 240,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 6,
+          "NodeType": "IfElseAction",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 241,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 5,
+          "NodeType": "BoolGetterAnd",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 242,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 4,
+          "NodeType": "StringEqual",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 243,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 6,
+          "NodeType": "IfElseAction",
+          "Status": "condition",
+          "Message": "False"
+        }
+      },
+      {
+        "Sequence": 244,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100014,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "action",
+          "Status": "blocked",
+          "Message": "Missing action reference."
+        }
+      },
+      {
+        "Sequence": 245,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 7,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q26 newState=2 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 246,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 10,
+          "NodeType": "IfElseAction",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 247,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 9,
+          "NodeType": "BoolGetterAnd",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 248,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 8,
+          "NodeType": "StringEqual",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 249,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 10,
+          "NodeType": "IfElseAction",
+          "Status": "condition",
+          "Message": "False"
+        }
+      },
+      {
+        "Sequence": 250,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100016,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "action",
+          "Status": "blocked",
+          "Message": "Missing action reference."
+        }
+      },
+      {
+        "Sequence": 251,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 4,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q26 newState=2 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 252,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 7,
+          "NodeType": "IfElseAction",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 253,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 6,
+          "NodeType": "BoolGetterAnd",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 254,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 5,
+          "NodeType": "StringEqual",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 255,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 7,
+          "NodeType": "IfElseAction",
+          "Status": "condition",
+          "Message": "False"
+        }
+      },
+      {
+        "Sequence": 256,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 100017,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "action",
+          "Status": "blocked",
+          "Message": "Missing action reference."
+        }
+      },
+      {
+        "Sequence": 257,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 20000,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 0,
+          "NodeType": "OnQuestStateChanged",
+          "Status": "matched",
+          "Message": "id=mission_mai_e2m3_q26 newState=2 succeedId=0"
+        }
+      },
+      {
+        "Sequence": 258,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 20000,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 3,
+          "NodeType": "CheckBoolIfTrue",
+          "Status": "action",
+          "Message": "visited"
+        }
+      },
+      {
+        "Sequence": 259,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 20000,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 2,
+          "NodeType": "BoolGetterAnd",
+          "Status": "getter",
+          "Message": ""
+        }
+      },
+      {
+        "Sequence": 260,
+        "Scene": "map01_lv005",
+        "Step": {
+          "ScriptId": 20000,
+          "Header": "OnQuestStateChanged",
+          "NodeId": 5,
+          "NodeType": "StringEqual",
+          "Status": "getter",
+          "Message": ""
+        }
+      }
+    ],
+    "HandlerError": null,
+    "Result": null
+  },
+  "RecordedMissions": {
+    "TrackMissionId": "mission_mai_e2m3",
+    "Missions": [
+      {
+        "MissionId": "mission_gpl_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_gpl_e1m4",
+        "MissionState": 2,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e0m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m10",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m2",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m4",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m5",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m6",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m7",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m8",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m9",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m2",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m3",
+        "MissionState": 2,
+        "SucceedId": 0
+      }
+    ],
+    "Quests": [
+      {
+        "QuestId": "mission_gpl_e1m4_q#1",
+        "QuestState": 2,
+        "Objectives": [
+          {
+            "ConditionId": "11219571",
+            "IsComplete": false,
+            "Value": 0
+          }
+        ]
+      },
+      {
+        "QuestId": "mission_mai_e2m3_q26",
+        "QuestState": 2,
+        "Objectives": []
+      }
+    ],
+    "CompletedGuideGroups": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_hdwork_equip",
+      "guide_group_hdwork_medic",
+      "guide_group_hub_storage",
+      "guide_group_make_furnance",
+      "guide_group_make_grinder",
+      "guide_group_miner_intro",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_open_miner",
+      "guide_group_open_procsta",
+      "guide_group_power_link",
+      "guide_group_ppole_place",
+      "guide_group_ppole_qkbar",
+      "guide_group_repair_intro",
+      "guide_group_show_cando",
+      "guide_group_start_bomb1",
+      "guide_group_start_techtree",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap",
+      "guide_group_weapon"
+    ],
+    "CompletedGuideKeySteps": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_make_grinder",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_ppole_qkbar",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap"
+    ]
+  },
+  "Scene": "map01_lv005"
+}

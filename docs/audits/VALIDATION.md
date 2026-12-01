@@ -4,6 +4,31 @@
 > Записи ниже идут от новых к старым. Последняя коррекция заменяет прежние координаты
 > и выводы; старые результаты тестов не являются текущим статусом.
 
+## Research Center boss radio terminal → e2m4 — 1 December 2026
+
+Final497/497 in-repo tests pass (2m30s), including8 ResearchBossCompletionTests.
+Both positive production cases failed on the prior server. Final tests assert
+actual87 q25→q26Processing→q26Completed, next112/116 HUD, incomplete415a1216,
+no24/46/movement, durable mission state and once-only reward across reload/repeat.
+Saved exact-q26 scene-load recovery does not replay q25 or q26Processing.
+Wrong enemy, early/appended stage, wrong map and parallel-main rejection pass.
+
+Server/Inspect builds0warnings/errors. Both required external E1m2/story smoke
+projects pass; all3 pinned synthetic scenarios pass. Real233-input report285f2b48
+passes research-boss-source/boss-transition.scenario.json with strict assets,
+original ZIP/SHA unchanged. Desired assertions are e2m3Completed/e2m4Processing,
+tracking, exact next incomplete objective+side quest, unchanged counted kills
+and final coordinates. Old stuck packets/state are intentionally not baseline.
+Script audit/index regenerated250/91 and15578/16806/698; capability status refresh
+also reflects the already committed core refactor, not new executor changes here.
+
+Reviewed terminal placement is reconstruction based on user next-HUD observation
+and original NextMissions/nonblocking radio chain. Full-route reconstruction and
+client radio/HUD confirmation are separate. User Hot Reload+reconnect pending;
+no assistant gameplay/GM/live-save/Core/App/client/localization edits.
+Details: RESEARCH_BOSS_COMPLETION.md; fresh source/hash/event evidence under
+research-boss-source/. Current base was clean f6d7f97 Core Refactoring.
+
 ## Paid skill upgrade costs — 1 December 2026
 
 Final471/471 tests pass without warnings/errors; both external smokes and three

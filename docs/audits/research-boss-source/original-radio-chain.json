@@ -1,0 +1,27 @@
+{
+  "mission": "mission_mai_e2m3",
+  "jsonSha256": "992a875531131da642b9eb514a4994ba8af5455827b9565181203b561668761c",
+  "tailSha256": "84d7e11090eff6bbe95b70e2adda6220962f6578a4be79756bf0c0b77cfd5f35",
+  "results": [
+    {
+      "questId": "mission_mai_e2m3_q26",
+      "actionEnum": 0,
+      "triggerFlags": 1,
+      "autoSucceed": 1,
+      "hidden": 0,
+      "objectives": 0,
+      "requireLevel": 0,
+      "requireArea": 0,
+      "completeVerifiedChain": true,
+      "chain": [
+        {
+          "id": 40,
+          "next": -1,
+          "rid": 1011,
+          "type": "PlayRadio",
+          "resource": "radio_e2m3q25"
+        }
+      ]
+    }
+  ]
+}

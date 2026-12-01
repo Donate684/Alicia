@@ -1,0 +1,44 @@
+{
+  "uid": "000000001",
+  "scene": "map01_lv005",
+  "sceneId": 34,
+  "position": {
+    "x": 734.76,
+    "y": 116.508,
+    "z": 451.191
+  },
+  "trackMissionId": "mission_mai_e2m3",
+  "activeQuests": [
+    {
+      "QuestId": "mission_gpl_e1m4_q#1",
+      "QuestState": 2,
+      "rewardId": null,
+      "objectives": [
+        {
+          "ConditionId": "11219571",
+          "IsComplete": false,
+          "value": 0,
+          "condType": "CheckCostStamina",
+          "scene": null,
+          "scriptId": null,
+          "targetId": null,
+          "targetIds": null,
+          "propertyKey": null,
+          "targetBool": null,
+          "targetInt": null,
+          "dialogId": null,
+          "itemId": null,
+          "areaId": null,
+          "guideGroupId": null
+        }
+      ]
+    },
+    {
+      "QuestId": "mission_mai_e2m3_q26",
+      "QuestState": 2,
+      "rewardId": null,
+      "objectives": []
+    }
+  ],
+  "timestamp": "2026-12-01T17:41:19.9196425+02:00"
+}

@@ -20,6 +20,18 @@
       "NextMissionId": "mission_mai_e2m3",
       "LegacyPostTerminalQuestIds": ["mission_mai_e2m2_q#1_3"],
       "Provenance": "REVIEWED DIALOGUE BOUNDARY: user compared Kyostin Alpha video and supplied the next Deep in the Research Center / Enter the Research Center HUD. Live log13:09:28 confirms real dlg_e2m2q11 completion, followed incorrectly by the immediate legacy main q1_3. Original q11 has CheckTalkFinish(c1e21159,dlg_e2m2q11); source q1_3 is actionless/empty and NextMissions explicitly links e2m3. Mark q11 terminal. Only the exact sole visible immediate legacy successor on the original map may recover its already-passed completion; no invented dialogue event, arbitrary empty-stage skip or full-route reconstruction. Evidence: docs/audits/PERIPHERAL_PARK_COMPLETION.md."
+    },
+    {
+      "MissionId": "mission_mai_e2m3",
+      "TerminalQuestId": "mission_mai_e2m3_q26",
+      "ArrivalScene": "map01_lv005",
+      "TerminalRadioId": "radio_e2m3q25",
+      "PreviousQuestId": "mission_mai_e2m3_q25",
+      "SourceJsonSha256": "992a875531131da642b9eb514a4994ba8af5455827b9565181203b561668761c",
+      "SourceTailSha256": "84d7e11090eff6bbe95b70e2adda6220962f6578a4be79756bf0c0b77cfd5f35",
+      "NextMissionId": "mission_mai_e2m4",
+      "LegacyPostTerminalQuestIds": ["mission_mai_e2m3_q13", "mission_mai_e2m3_q15", "mission_mai_e2m3_q16", "mission_mai_e2m3_q18", "mission_mai_e2m3_q17"],
+      "Provenance": "REVIEWED POST-BOSS BOUNDARY: user supplies Blitzing down the Blighted Path / Keep going down the road as expected successor after boss. Fresh episode285f2b48 event995 kills40281 and passes q25, stalls q26. Original q26 has only OnStart40 -> terminal PlayRadio(ref1011,radio_e2m3q25); native PlayRadio Execute2411090 is nonblocking. Original NextMissions links e2m4. Mark q26 terminal, preserve its start notification/radio, do not return to catalog-appended earlier area stages. Exact active q26 on original map reconciles normally; no synthetic kill/dialogue or earlier-stage credit. Terminal placement is reconstruction from source facts plus user observation, not a recovered whole mission route. Evidence: docs/audits/RESEARCH_BOSS_COMPLETION.md."
     }
   ]
 }
