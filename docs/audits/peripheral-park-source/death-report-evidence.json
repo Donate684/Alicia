@@ -1,0 +1,29 @@
+{
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming/Alicia/diagnostics/episode-20261201-105145-715-0c5438ca371042378e2b5af25d802b67.zip",
+  "RecordingSha256": "DAFBA870A877F3DC8A5F94C4852A7D77FF1914C4280E90593DC424D7548F1633",
+  "SessionId": "0c5438ca371042378e2b5af25d802b67",
+  "Truncated": true,
+  "RetainedInputs": 256,
+  "RecordedKills": [
+    {
+      "Sequence": 331,
+      "Id": 30038,
+      "Command": 87
+    },
+    {
+      "Sequence": 369,
+      "Id": 30041,
+      "Command": 87
+    }
+  ],
+  "ExportTimestamp": "2026-12-01T12:51:45.6962932+02:00",
+  "OriginalOwnerState": 3,
+  "OriginalProgress": 0,
+  "OriginalProperties": {
+    "30038Dead": false,
+    "30042Dead": false,
+    "30169Dead": false,
+    "30041Dead": false
+  },
+  "EvidenceBoundary": "Both actual kills are retained. Earlier session commands were evicted. No original-server producer graph is present; declared death-state projection is reconstruction."
+}

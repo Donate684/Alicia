@@ -1,0 +1,162 @@
+[
+  {
+    "goldCost": 63,
+    "itemBundle": [
+      {
+        "count": 8,
+        "id": "item_mtl_skillup_normal_02"
+      },
+      {
+        "count": 1,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 2,
+    "skillID": "chr_0004_pelica_normal_skill",
+    "skillType": 1
+  },
+  {
+    "goldCost": 152,
+    "itemBundle": [
+      {
+        "count": 19,
+        "id": "item_mtl_skillup_normal_02"
+      },
+      {
+        "count": 1,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 3,
+    "skillID": "chr_0004_pelica_normal_skill",
+    "skillType": 1
+  },
+  {
+    "goldCost": 307,
+    "itemBundle": [
+      {
+        "count": 38,
+        "id": "item_mtl_skillup_normal_02"
+      },
+      {
+        "count": 1,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 4,
+    "skillID": "chr_0004_pelica_normal_skill",
+    "skillType": 1
+  },
+  {
+    "goldCost": 800,
+    "itemBundle": [
+      {
+        "count": 43,
+        "id": "item_mtl_skillup_rare_02"
+      },
+      {
+        "count": 1,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 5,
+    "skillID": "chr_0004_pelica_normal_skill",
+    "skillType": 1
+  },
+  {
+    "goldCost": 891,
+    "itemBundle": [
+      {
+        "count": 43,
+        "id": "item_mtl_skillup_rare_02"
+      },
+      {
+        "count": 2,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 6,
+    "skillID": "chr_0004_pelica_normal_skill",
+    "skillType": 1
+  },
+  {
+    "goldCost": 63,
+    "itemBundle": [
+      {
+        "count": 8,
+        "id": "item_mtl_skillup_normal_02"
+      },
+      {
+        "count": 1,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 2,
+    "skillID": "chr_0004_pelica_ultimate_skill",
+    "skillType": 2
+  },
+  {
+    "goldCost": 152,
+    "itemBundle": [
+      {
+        "count": 19,
+        "id": "item_mtl_skillup_normal_02"
+      },
+      {
+        "count": 1,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 3,
+    "skillID": "chr_0004_pelica_ultimate_skill",
+    "skillType": 2
+  },
+  {
+    "goldCost": 307,
+    "itemBundle": [
+      {
+        "count": 38,
+        "id": "item_mtl_skillup_normal_02"
+      },
+      {
+        "count": 1,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 4,
+    "skillID": "chr_0004_pelica_ultimate_skill",
+    "skillType": 2
+  },
+  {
+    "goldCost": 800,
+    "itemBundle": [
+      {
+        "count": 43,
+        "id": "item_mtl_skillup_rare_02"
+      },
+      {
+        "count": 1,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 5,
+    "skillID": "chr_0004_pelica_ultimate_skill",
+    "skillType": 2
+  },
+  {
+    "goldCost": 891,
+    "itemBundle": [
+      {
+        "count": 43,
+        "id": "item_mtl_skillup_rare_02"
+      },
+      {
+        "count": 2,
+        "id": "item_plant_orgplant_2"
+      }
+    ],
+    "level": 6,
+    "skillID": "chr_0004_pelica_ultimate_skill",
+    "skillType": 2
+  }
+]

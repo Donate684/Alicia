@@ -1,0 +1,21 @@
+{
+  "Version": 1,
+  "Label": "Real skill upgrade report: two rank3-to4 costs, two flowers,76 materials,614 gold",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming/Alicia/diagnostics/episode-20261201-113209-948-301f9c6dd55b4ed7baf94dd77dd330b6.zip",
+  "RecordingSha256": "9550B6CC0D6F2F8C187E4EC9AF455741E02354F8CC8C6535162EA72AA50B45EE",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": false,
+  "ExpectedStatePointers": {
+    "/World/CharProfiles/chr_0004_pelica/SkillLevels/chr_0004_pelica_normal_skill": "4",
+    "/World/CharProfiles/chr_0004_pelica/SkillLevels/chr_0004_pelica_ultimate_skill": "4",
+    "/Wallet/Gold": "985732",
+    "/Inventory/SpecialItems/item_mtl_skillup_normal_02": "298",
+    "/Inventory/BagGrids": "[{\"GridIndex\":0,\"Id\":\"item_plant_mushroom_2\",\"Count\":50},{\"GridIndex\":1,\"Id\":\"item_plant_mushroom_2\",\"Count\":49},{\"GridIndex\":3,\"Id\":\"item_port_miner_1\",\"Count\":1},{\"GridIndex\":4,\"Id\":\"item_port_power_pole_1\",\"Count\":12},{\"GridIndex\":5,\"Id\":\"item_plant_tundra_insect_1\",\"Count\":2}]",
+    "/Inventory/FactoryItems": "{\"item_gold\":20718,\"item_plant_moss_1\":90,\"item_bp_handwork_equip_1\":1,\"item_diamond\":109,\"item_glass_bottle\":10,\"item_plant_mushroom_1\":107,\"item_plant_tundra_insect_1\":12,\"item_quartz_sand\":7,\"item_crystal_powder\":25,\"item_originium_powder\":11,\"item_originium_ore\":100,\"item_quartz_glass\":1,\"item_quest_e1m5_inhibit\":1,\"item_bp_power_pole_1\":1,\"item_trash_tundra_1\":1,\"item_plant_moss_2\":54}"
+  },
+  "RequiredOutgoingCommands": [
+    101,
+    70,
+    84
+  ]
+}

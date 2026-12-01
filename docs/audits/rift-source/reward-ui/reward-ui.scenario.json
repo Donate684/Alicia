@@ -1,17 +1,18 @@
 {
   "Version": 1,
-  "Label": "Real Rift popup: native toast rewardpack brackets inventory before308; one grant",
+  "Label": "Real Rift popup: native toast brackets tenfold inventory before308; one grant",
   "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia/diagnostics/episode-20261129-222355-297-6eff5ddcd58f4b468bf77c93f969471c.zip",
   "RecordingSha256": "B2038A2DDCC673BEAFBD5EA4353AACE666143D3C2EE0DACCA7A42ADEDD043030",
   "RequireExactReplay": false,
+  "AllowAssetMismatch": true,
   "ExpectedScene": "map01_dg010",
   "ExpectedStatePointers": {
     "/Dungeons/ActiveRun/Completed": "true",
     "/Dungeons/ActiveRun/RewardClaimed": "true",
-    "/Inventory/SpecialItems/item_expcard_1": "266",
-    "/Inventory/SpecialItems/item_expcard_2_1": "114",
-    "/Inventory/SpecialItems/item_expcard_2_2": "7",
-    "/Inventory/SpecialItems/item_expcard_2_3": "5"
+    "/Inventory/SpecialItems/item_expcard_1": "1301",
+    "/Inventory/SpecialItems/item_expcard_2_1": "177",
+    "/Inventory/SpecialItems/item_expcard_2_2": "70",
+    "/Inventory/SpecialItems/item_expcard_2_3": "50"
   },
   "RequiredOutgoingCommands": [
     260,

@@ -12,6 +12,9 @@ namespace Alicia.Server.Game;
 /// </summary>
 public sealed class DungeonHandler(IServerTransport transport, ISessionEventDispatcher events)
 {
+    // User-selected anti-grind policy. Persist it with each inventory receipt so
+    // retries of old claims retain their actual original display quantities.
+    private const int RewardMultiplier = 10;
     private readonly IServerTransport _transport = transport;
     private readonly ISessionEventDispatcher _events = events;
 
@@ -276,15 +279,31 @@ public sealed class DungeonHandler(IServerTransport transport, ISessionEventDisp
             }
         }
         bool alreadyGranted = interest.Inventory.DungeonRewardClaims.Contains(run.RewardClaimKey);
+        int multiplier = alreadyGranted ? interest.Inventory.DungeonRewardMultipliers.GetValueOrDefault(run.RewardClaimKey, 1) : RewardMultiplier;
+        List<RewardBundle> bundles;
+        try
+        {
+            bundles = reward.ItemBundles.GroupBy(b => b.Id, StringComparer.Ordinal)
+                .Select(group => new RewardBundle { Id = group.Key, Count = checked(group.Sum(b => b.Count) * multiplier) }).ToList();
+            if (!alreadyGranted)
+                foreach (var bundle in bundles)
+                    _ = checked(interest.Inventory.GetTotalCount(bundle.Id) + bundle.Count);
+        }
+        catch (OverflowException)
+        {
+            await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "rift reward quantity overflow");
+            return;
+        }
         if (!alreadyGranted)
         {
             var before = interest.Inventory.ExportSave();
             var stackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
             var instances = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
             var bag = new List<ScdItemGrid>();
-            foreach (var bundle in reward.ItemBundles)
+            foreach (var bundle in bundles)
                 interest.Inventory.GrantToBagOrDepot(bundle.Id, bundle.Count, tables, stackables, instances, bag);
             interest.Inventory.DungeonRewardClaims.Add(run.RewardClaimKey);
+            interest.Inventory.DungeonRewardMultipliers[run.RewardClaimKey] = multiplier;
             // Items and claim receipt share the same atomic inventory file. If
             // saving fails, restore memory and send no reward-success packet.
             if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.Inventory.ExportSave()))
@@ -305,7 +324,7 @@ public sealed class DungeonHandler(IServerTransport transport, ISessionEventDisp
             await ctx.NotifyAsync(CmdId.ScRewardToastBegin, new ScRewardToastBegin { RewardSourceType = 6 });
             await ctx.NotifyAsync(CmdId.ScRewardToastEnd, new ScRewardToastEnd
             {
-                RewardVirtualList = reward.ItemBundles.Select(b => new RewardItem { Id = b.Id, Count = b.Count }).ToList()
+                RewardVirtualList = bundles.Select(b => new RewardItem { Id = b.Id, Count = b.Count }).ToList()
             });
         }
         run.RewardClaimed = true;

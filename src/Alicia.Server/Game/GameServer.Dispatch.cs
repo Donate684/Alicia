@@ -107,7 +107,7 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsCharSkillLevelUp:
-                await _charProgression.HandleCharSkillLevelUpAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                await CharacterSkillUpgradeHandler.HandleAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsCharSetTeamSkill:

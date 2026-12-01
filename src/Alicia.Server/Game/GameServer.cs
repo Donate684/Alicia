@@ -34,6 +34,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     private readonly DialogAndGuideHandler _dialogAndGuide;
     private readonly StoryProgressionService _story;
     private readonly QuestSyncService _questSync;
+    private readonly EnemyDeathPropertyService _enemyDeathProperties;
 
     public GameServer()
     {
@@ -49,7 +50,8 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         _squadAndEquipment = new SquadAndEquipmentHandler(this, _worldMechanics, _charProgression);
         _dialogAndGuide = new DialogAndGuideHandler(this, this);
         _story = new StoryProgressionService(this, _progression, _charProgression, this);
-        _questSync = new QuestSyncService(this, _progression, _worldMechanics, _factorySync, _dialogAndGuide, _story, this);
+        _enemyDeathProperties = new EnemyDeathPropertyService(this);
+        _questSync = new QuestSyncService(this, _progression, _worldMechanics, _factorySync, _dialogAndGuide, _story, this, _enemyDeathProperties);
     }
 
     internal ProgressionArchiveService Progression => _progression;

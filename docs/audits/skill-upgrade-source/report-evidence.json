@@ -1,0 +1,45 @@
+{
+  "Session": "301f9c6dd55b4ed7baf94dd77dd330b6",
+  "Truncated": true,
+  "Engine": "FCCFF9D1E53401A943CF1A1DD5739AA1CE8B4E937CB99B3155B81125317BEA9A",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming/Alicia/diagnostics/episode-20261201-113209-948-301f9c6dd55b4ed7baf94dd77dd330b6.zip",
+  "RecordingSha256": "9550B6CC0D6F2F8C187E4EC9AF455741E02354F8CC8C6535162EA72AA50B45EE",
+  "InputCount": 245,
+  "FirstSequence": 929,
+  "LastSequence": 1173,
+  "RetainedSkillInputs": [
+    {
+      "Sequence": 1117,
+      "BodyBase64": "CAISHGNocl8wMDA0X3BlbGljYV9ub3JtYWxfc2tpbGwYAQ=="
+    },
+    {
+      "Sequence": 1128,
+      "BodyBase64": "CAISHmNocl8wMDA0X3BlbGljYV91bHRpbWF0ZV9za2lsbBgC"
+    }
+  ],
+  "Profile": {
+    "Level": 40,
+    "Exp": 0,
+    "BreakStage": 2,
+    "Hp": 890.2458397301568,
+    "UltimateSp": 1,
+    "IsDead": false,
+    "OwnTime": 1795796275480,
+    "NormalSkill": "chr_0004_pelica_normal_skill",
+    "SkillLevels": {
+      "chr_0004_pelica_disp_attack": 1,
+      "chr_0004_pelica_normal_skill": 4,
+      "chr_0004_pelica_talent_0": 1,
+      "chr_0004_pelica_ultimate_skill": 4
+    }
+  },
+  "FlowerBag": [
+    {
+      "GridIndex": 2,
+      "Id": "item_plant_orgplant_2",
+      "Count": 1
+    }
+  ],
+  "FlowerDepot": 1,
+  "Gold": 986346
+}

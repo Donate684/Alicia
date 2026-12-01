@@ -1,0 +1,14 @@
+{
+  "CatalogSha256": "3ACA4A4F48532B1F18C93CE8A7526CED3ABB7ADA8F4D7541399B4CA39E062347",
+  "Mission": "mission_mai_e2m2",
+  "TerminalQuest": "mission_mai_e2m2_q#11",
+  "Dialog": "dlg_e2m2q11",
+  "OldSuccessor": "mission_mai_e2m2_q#1_3",
+  "NextMissions": [
+    "mission_mai_e2m3"
+  ],
+  "NextMission": "mission_mai_e2m3",
+  "NextGoal": "mission_mai_e2m3_q1",
+  "UserObservation": "User supplied Alpha/Kyostin comparison: after this conversation next HUD is Deep in the Research Center / Enter the Research Center.",
+  "EvidenceBoundary": "Reviewed terminal reconstruction, not recovered original server succession graph. Preserved current live state and detailed dialog frames; no new diagnostic ZIP exported for this step."
+}

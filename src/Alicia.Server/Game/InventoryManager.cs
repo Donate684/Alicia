@@ -35,6 +35,7 @@ public sealed partial class InventoryManager
     public HashSet<string> ReadProcessorFormulas { get; } = new(StringComparer.Ordinal);
     public HashSet<string> UnlockedTechnologies { get; } = new(StringComparer.Ordinal);
     public HashSet<string> DungeonRewardClaims { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, int> DungeonRewardMultipliers { get; } = new(StringComparer.Ordinal);
 
     public IReadOnlyDictionary<ulong, SavedWeaponInstance> Weapons => _weapons;
     public IReadOnlyDictionary<ulong, SavedGemInstance> Gems => _gems;
@@ -64,6 +65,7 @@ public sealed partial class InventoryManager
         ReadProcessorFormulas.Clear();
         UnlockedTechnologies.Clear();
         DungeonRewardClaims.Clear();
+        DungeonRewardMultipliers.Clear();
         NextWeaponInstId = 1;
         NextGemInstId = 1;
         NextEquipInstId = 1;
@@ -115,6 +117,8 @@ public sealed partial class InventoryManager
         foreach (string id in save.ReadProcessorFormulas ?? []) ReadProcessorFormulas.Add(id);
         foreach (string id in save.UnlockedTechnologies ?? []) UnlockedTechnologies.Add(id);
         foreach (string claim in save.DungeonRewardClaims ?? []) DungeonRewardClaims.Add(claim);
+        foreach (var (claim, multiplier) in save.DungeonRewardMultipliers ?? [])
+            if (multiplier > 0 && DungeonRewardClaims.Contains(claim)) DungeonRewardMultipliers[claim] = multiplier;
         FactoryReceipts = [.. save.FactoryReceipts ?? []];
         foreach (var (id, node) in save.FactoryRepairedBuildings) FactoryRepairedBuildings[id] = node;
         foreach (var node in save.FactoryNodes)
@@ -184,7 +188,8 @@ public sealed partial class InventoryManager
         FactoryConnections = [.. FactoryConnections],
         FactoryRepairedBuildings = new(FactoryRepairedBuildings, StringComparer.Ordinal),
         FactorySupplyClaims = FactorySupplyClaims.Count == 0 ? null : [.. FactorySupplyClaims.Order(StringComparer.Ordinal)],
-        DungeonRewardClaims = DungeonRewardClaims.Count == 0 ? null : [.. DungeonRewardClaims.Order(StringComparer.Ordinal)]
+        DungeonRewardClaims = DungeonRewardClaims.Count == 0 ? null : [.. DungeonRewardClaims.Order(StringComparer.Ordinal)],
+        DungeonRewardMultipliers = DungeonRewardMultipliers.Count == 0 ? null : new(DungeonRewardMultipliers, StringComparer.Ordinal)
     };
 
     public uint AllocateFactoryNodeId() => NextFactoryNodeId++;

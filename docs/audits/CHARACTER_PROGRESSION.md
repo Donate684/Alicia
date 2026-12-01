@@ -1,5 +1,9 @@
 # Character materials invisible in Enhance — 2026-11-29
 
+Follow-up1December2026: explicit-ID skill upgrade material/gold spending is now
+implemented separately; see CHARACTER_SKILL_COSTS.md. The historical scope below
+describes the earlier character-leveling fix, not current skill-cost behavior.
+
 User confirmation16:02: leveling works. The next active investigation is enemy movement/combat interruption, documented in MONSTER_MOVEMENT.md. Earlier pending UI status below is historical.
 
 ## Current evidence (15:37–15:40 Kyiv)

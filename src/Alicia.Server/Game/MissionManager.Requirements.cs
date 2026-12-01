@@ -16,14 +16,23 @@ public sealed partial class MissionManager
 
             foreach (var obj in qDef.Objectives)
             {
-                if (obj.Condition?.ScriptId is int sid &&
-                    string.Equals(obj.Condition.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
-                {
-                    ids.Add(sid);
-                }
+                CollectActiveScriptIds(obj.Condition, sceneName, ids);
             }
         }
         return ids;
+    }
+
+    private static void CollectActiveScriptIds(ConditionDefinition? condition, string sceneName, List<int> ids)
+    {
+        if (condition == null) return;
+        if (condition.ScriptId is int sid &&
+            string.Equals(condition.SceneId, sceneName, StringComparison.OrdinalIgnoreCase) &&
+            !ids.Contains(sid))
+            ids.Add(sid);
+        // CombineCondition carries the script reference on its leaves. The
+        // parent has no scene/owner, so it must not stop requirement discovery.
+        foreach (var child in condition.SubConditions)
+            CollectActiveScriptIds(child, sceneName, ids);
     }
 
     public List<string> GetRequiredGuideGroupIds(

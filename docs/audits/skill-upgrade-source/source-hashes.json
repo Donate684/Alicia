@@ -1,0 +1,18 @@
+[
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\assets\\tables\\Character.json",
+    "Sha256": "8F51ABBA9F22F2044AD04028D3EEB45269549819D6C395C7331705F5F5F53B81"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\extracted\\luascripts\\ui\\widgets\\skillupgradenode.lua",
+    "Sha256": "FEB86D9EC5F9DA7FC0B1E43CD12D048D6E7B5F32F267F692CD057CC44C581E92"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\extracted\\luascripts\\common\\utils\\charinfoutils.lua",
+    "Sha256": "743E2ADAD3CD2202DEA63692898CF4CB135D85480BDDE661A1EB234E68844A50"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\docs\\audits\\skill-upgrade-source\\upgrade-packets.log",
+    "Sha256": "BB7243A023F5A78E149D8F65477F4EFD70BDD0356AC1A868FA17D7506543A541"
+  }
+]

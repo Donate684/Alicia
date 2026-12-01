@@ -89,7 +89,7 @@ public sealed partial class MissionManager
 
     public MissionUpdateResult ReconcileTerminalQuests(MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
     {
-        var result = new MissionUpdateResult();
+        var result = RestoreReviewedDialogTerminal(catalog, roleInfo);
         foreach (var mission in _missions.Values.Where(m => m.MissionState == 2).ToList())
         {
             string? questId = catalog.Get(mission.MissionId)?.CompletionQuestId;
@@ -123,7 +123,7 @@ public sealed partial class MissionManager
     private MissionUpdateResult RestoreReviewedArrivalObjective(string sceneName, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
     {
         var result = new MissionUpdateResult();
-        foreach (var entry in catalog.ArrivalEvidence.Entries.Where(e => e.ArrivalScene == sceneName))
+        foreach (var entry in catalog.ArrivalEvidence.Entries.Where(e => string.IsNullOrEmpty(e.TerminalDialogId) && e.ArrivalScene == sceneName))
         {
             if (!_missions.TryGetValue(entry.MissionId, out var mission) || mission.MissionState != 2 ||
                 IsQuestProcessing(entry.TerminalQuestId)) continue;
@@ -139,6 +139,29 @@ public sealed partial class MissionManager
             result.StateUpdates.Add(new() { QuestId = quest.QuestId, QuestState = 2, RoleBaseInfo = roleInfo });
             // Normal CheckPlayerInMap evaluation consumes actual arrival below.
             // The obsolete successor is removed by mission completion, not faked complete.
+        }
+        return result;
+    }
+
+    private MissionUpdateResult RestoreReviewedDialogTerminal(MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        var result = new MissionUpdateResult();
+        foreach (var entry in catalog.ArrivalEvidence.Entries.Where(e => !string.IsNullOrEmpty(e.TerminalDialogId) &&
+                     string.Equals(e.ArrivalScene, roleInfo?.SceneName, StringComparison.OrdinalIgnoreCase)))
+        {
+            if (!_missions.TryGetValue(entry.MissionId, out var mission) || mission.MissionState != 2 ||
+                IsQuestProcessing(entry.TerminalQuestId)) continue;
+            var definition = catalog.Get(entry.MissionId)!;
+            var active = _curQuests.Values.Where(q => q.QuestState == 2 && catalog.GetQuestOwner(q.QuestId) == definition &&
+                FindQuestDef(q.QuestId, catalog)?.Hidden == false).ToList();
+            if (active.Count != 1 || !entry.LegacyPostTerminalQuestIds.Contains(active[0].QuestId)) continue;
+            // Only this reviewed immediate successor proves the old server already
+            // consumed the terminal dialogue objective. Do not replay its start or
+            // publish Processing: that would reopen the original client dialogue.
+            var terminal = definition.Quests.Single(q => q.QuestId == entry.TerminalQuestId);
+            _curQuests[terminal.QuestId] = BuildQuestProgress(terminal);
+            result.AbsorbChild(ApplyObjectiveOps(terminal.QuestId,
+                [new() { ConditionId = terminal.Objectives[0].Condition!.ConditionId, Value = 1 }], catalog, roleInfo));
         }
         return result;
     }

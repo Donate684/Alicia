@@ -1,0 +1,26 @@
+[
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\assets\\config\\missions_catalog.json",
+    "Sha256": "3ACA4A4F48532B1F18C93CE8A7526CED3ABB7ADA8F4D7541399B4CA39E062347"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\docs\\audits\\mission-entries\\source\\mission_mai_e2m2.json",
+    "Sha256": "1AB04FE6A0813433FF2E95CAA8C6D6C20664F9E95C7ED5ACA4FBA66E47FF384C"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\docs\\audits\\mission-entries\\source\\mission_mai_e2m2.tail",
+    "Sha256": "9FB61C6EB89277DEECD8B80B21BD9DB28DFAA501C48EA5E3C74B73F1D9BB54CD"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\docs\\audits\\mission-entries\\source\\mission_mai_e2m3.json",
+    "Sha256": "992A875531131DA642B9EB514A4994BA8AF5455827B9565181203B561668761C"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\docs\\audits\\mission-entries\\source\\mission_mai_e2m3.tail",
+    "Sha256": "84D7E11090EFF6BBE95B70E2ADDA6220962F6578A4BE79756BF0C0B77CFD5F35"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\docs\\audits\\peripheral-park-completion-source\\dialog-transition.log",
+    "Sha256": "46DF25D987A0E22B18042691853052F2AB2FE094AE5DD3B27DAC5073B3CF58CC"
+  }
+]

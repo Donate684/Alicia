@@ -4,6 +4,103 @@
 > Записи ниже идут от новых к старым. Последняя коррекция заменяет прежние координаты
 > и выводы; старые результаты тестов не являются текущим статусом.
 
+## Paid skill upgrade costs — 1 December 2026
+
+Final471/471 tests pass without warnings/errors; both external smokes and three
+pinned synthetic scenarios pass.17 CharacterSkillUpgradeTests cover captured
+normal/ultimate3→4, source rank6 rare price/two-flower split, exact resource/gold
+remainders, correlation/order, persistence/reload, each of inventory/wallet/world
+write failures with prior-file rollback/retry, full prevalidation, foreign/type/
+cap/cost-row/overflow guards and aggregate duplicate-item shortage. Initial15
+regressions failed against the old unconditional increment. Intermediate469
+suite passed; final471 includes direct45 routing and two additional cost cases.
+
+Fresh real report301f9c6d/113209 is truncated but retains245 inputs929..1173,
+including actual45 at1117/1128. Hash-pinned skill-costs.scenario.json passes the
+unchanged ZIP with both ranks4, material374→298, gold986346→985732 and both
+flower stores empty, plus101/70/84. Exact old unpaid output intentionally differs;
+no recording or source prices were regenerated. Server/Inspect builds clean;
+audit/index15578/16806/698 regenerated. No live-save/Core/client changes.
+Ordinary multi-file I/O rollback is tested; abrupt-crash atomicity is not claimed.
+User Hot Reload/actual material UI confirmation remains pending. Scope/limits:
+CHARACTER_SKILL_COSTS.md, skill-upgrade-source/.
+
+## Peripheral Park terminal dialogue → e2m3 — 1 December 2026
+
+Full454/454 tests pass; both required external smokes and three pinned synthetic
+scenarios pass. Nine PeripheralParkCompletionTests cover actual341/131-first473,
+new mission/objective wire notifications, exact legacy88 recovery at current
+position, next q1 incomplete/no24/46, mission reward once across repeat/reload,
+earlier/parallel/wrong-map/unlisted/unfinished dialogue rejection and wrong actual
+dialogue/map. Focused9 pass again after explicit HUD notification assertions.
+Server/Inspect builds0warnings/errors; script audit/index15578/16806/698 regenerated.
+
+Evidence is the fresh13:09 detailed dialogue log plus live state13:15 and original
+typed JSON/tails; no new episode ZIP was available/exported for this boundary.
+The production test request reproduces the15 decoded trunk fields, not a claimed
+full session replay. Both positive cases failed before the correction. Reviewed
+terminal metadata is catalog-SHA-bound and explicitly reconstructed from user
+video observation plus original talk/next-mission facts. Legacy recovery never
+publishes terminalProcessing/replays its dialogue. Source definitions remain.
+User Hot Reload+reconnect/new HUD confirmation pending; no live-save/Core/client
+changes or assistant gameplay/GM progression. See PERIPHERAL_PARK_COMPLETION.md.
+
+## User-selected Rift rewards ×10 — 1 December 2026
+
+Full445/445 tests pass; both required external smokes and three pinned scenarios
+pass. Five focused DungeonRewardTests assert×10 grant/display/reload, durable
+receipt/multiplier rollback, onceReward/repeated resource runs, legacy×1 receipts
+and checked bundle/inventory overflow. Server/Inspect builds0warnings/errors;
+audit/index regenerated15578/16806/698.
+
+Both retained real reward and reward-ui scenarios pass with intended new totals
+1301/177/70/50 from151/107/0/0 plus one×10 EXP payout. Original ZIP/hash/order
+assertions preserved; expected amounts explicitly changed for user balance policy.
+An initial strict attempt rejected asset drift: factory_interactives.json,
+factory_scene_nodes.json and guides_catalog.json differ from these old captures.
+Scenarios now explicitly allow those unrelated migrations; reward source tables
+match. No record was regenerated and no live items were granted by the assistant.
+User Hot Reload/new claim remains the actual client confirmation boundary.
+See RIFT_REWARD_MULTIPLIER.md.
+
+## Peripheral Park real death producer/reconnect — 1 December 2026
+
+Full442/442 tests pass; both external smokes and three pinned scenarios pass.
+Server/Inspect build0warnings/errors; script audit/index15578/16806/698 regenerated.
+Sixteen new EnemyDeathPropertyTests cover actual87→32→49→116,1/4→2/4,
+duplicate/reload/no dead spawn, fourth death then original q7_4 switch gate,
+old false flags and saved true flags with missing mission progress, all guarded
+negative shapes and failed script save. Two positive paths reproduced0 before
+the producer; initial negative fixture snapshots included unrelated quest-sync
+activation and were refined to call only the standalone service.
+
+Real report0c5438ca/105145 is truncated to256 inputs, but retains BOTH kills
+(events331/369, actors30038/30041). Local hash-pinned death-report.scenario.json
+passes all256 inputs, requires q7Processing/root2, ownerActive3, true flags for
+those two deaths and false flags for both survivors, plus32/49/116. Original
+ZIP/hash retained; exact old0/4 comparison is intentionally disabled. No recording
+was regenerated. Association of original declarations/ownership/quest predicates
+is explicit bounded reconstruction, not recovered server graph; no general
+KillSpecificEnemy historical credit added. User's combat confirms prior spawn
+fix for these actors; final2/4 HUD awaits user Hot Reload+reconnect.
+No assistant gameplay/GM/Hot Reload/live-save/Core/client changes.
+Details: PERIPHERAL_PARK_ENEMIES.md, peripheral-park-source/death-report-evidence.json.
+
+## Peripheral Park nested script requirements — 1 December 2026
+
+Full426/426 tests pass; both external smokes and three pinned scenarios pass.
+Server/Inspect build0warnings/errors. Four new focused cases reproduce missing
+nested owner discovery before correction, then pass scene-load/transition/reload,
+scene/stage/dedup guards and four property reports followed by pending q7_4 switch.
+Focused suite passed again after explicit next-boundary assertions were added.
+Real report6ac9f960 replay executes166 inputs; event49 now emits37/30003/Active3
+while endpoint remains q7 Processing/0, original false death flags and position.
+Exact historical comparison intentionally differs. Source hashes/native samples,
+replay summary/local pinned scenario: peripheral-park-source/.
+Script audit/index regenerated15578/16806/698. Client rendering/death-report
+confirmation pending user Hot Reload+reconnect. No live-save/Core/client changes.
+See PERIPHERAL_PARK_ENEMIES.md.
+
 ## BUILT GM full heal/revive and vertical command help — 1 December 2026
 
 Userrequests all-owned heal/resurrection plus verticalhelp. heal/healall/revive now

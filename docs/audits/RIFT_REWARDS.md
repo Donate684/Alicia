@@ -1,5 +1,10 @@
 # Finite combat Rift rewards and HUD investigation
 
+Balance update1December2026: user requested×10 for new Rift payouts. Original
+bundle counts below are historical source values; actual new grants now multiply
+them by10. Receipts store their multiplier, legacy receipts retain×1 with no
+top-up/regrant. See RIFT_REWARD_MULTIPLIER.md for scope and validation.
+
 SUPERSEDED UI packet interpretation: RIFT_REWARD_UI.md establishes260/261, not
 the263/264 sequence described in this first implementation. Item grant/receipt
 tests alone did not establish client reward-pack display. Use current contract.

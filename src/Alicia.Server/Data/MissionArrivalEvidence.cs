@@ -15,6 +15,7 @@ public sealed class MissionArrivalEvidence
         public string MissionId { get; init; } = "";
         public string TerminalQuestId { get; init; } = "";
         public string ArrivalScene { get; init; } = "";
+        public string? TerminalDialogId { get; init; }
         public string NextMissionId { get; init; } = "";
         public List<string> LegacyPostTerminalQuestIds { get; init; } = [];
         public string Provenance { get; init; } = "";
@@ -34,10 +35,18 @@ public sealed class MissionArrivalEvidence
                 var mission = catalog.Get(entry.MissionId);
                 var terminal = mission?.Quests.SingleOrDefault(q => q.QuestId == entry.TerminalQuestId);
                 if (mission == null || terminal is not { Hidden: false, AutoSucceed: true, Objectives.Count: 1 } ||
-                    terminal.Objectives[0].Condition is not { Type: "CheckPlayerInMap" } condition || condition.SceneId != entry.ArrivalScene ||
+                    terminal.Objectives[0].Condition is not { } condition ||
                     catalog.GetNextMissionId(entry.MissionId) != entry.NextMissionId || string.IsNullOrWhiteSpace(entry.Provenance) ||
                     entry.LegacyPostTerminalQuestIds.Count == 0 || entry.LegacyPostTerminalQuestIds.Any(id =>
                         mission.Quests.FindIndex(q => q.QuestId == id) <= mission.Quests.IndexOf(terminal))) continue;
+                bool arrival = string.IsNullOrEmpty(entry.TerminalDialogId) &&
+                    condition.Type == "CheckPlayerInMap" && condition.SceneId == entry.ArrivalScene;
+                bool dialogue = !string.IsNullOrEmpty(entry.TerminalDialogId) && condition.Type == "CheckTalkFinish" &&
+                    condition.DialogId == entry.TerminalDialogId && mission.SceneId == entry.ArrivalScene &&
+                    entry.LegacyPostTerminalQuestIds.Count == 1 &&
+                    mission.Quests.Skip(mission.Quests.IndexOf(terminal) + 1).FirstOrDefault(q => !q.Hidden) is { } legacy &&
+                    legacy.QuestId == entry.LegacyPostTerminalQuestIds[0] && legacy.AutoSucceed && legacy.Objectives.Count == 0;
+                if (!arrival && !dialogue) continue;
                 mission.CompletionQuestId = entry.TerminalQuestId;
                 valid.Add(entry);
             }
@@ -46,6 +55,12 @@ public sealed class MissionArrivalEvidence
         catch (Exception ex) when (ex is IOException or JsonException)
         { log?.Invoke("WARN","Mission","Arrival evidence unavailable: " + ex.Message); return new(); }
     }
+
+    public bool AllowsTerminalDialog(ConditionDefinition condition, string? scene, MissionConfigLoader catalog) =>
+        Entries.Where(e => !string.IsNullOrEmpty(e.TerminalDialogId) &&
+            catalog.Get(e.MissionId)!.Quests.Single(q => q.QuestId == e.TerminalQuestId)
+                .Objectives.Any(o => ReferenceEquals(o.Condition, condition)))
+            .All(e => string.Equals(e.ArrivalScene, scene, StringComparison.OrdinalIgnoreCase));
 }
 
 public sealed partial class MissionConfigLoader

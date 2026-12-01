@@ -1,0 +1,26 @@
+{
+  "Version": 1,
+  "Label": "Local real Peripheral Park kills: actual 87 deaths produce 2/4, keep two survivors",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming/Alicia/diagnostics/episode-20261201-105145-715-0c5438ca371042378e2b5af25d802b67.zip",
+  "RecordingSha256": "DAFBA870A877F3DC8A5F94C4852A7D77FF1914C4280E90593DC424D7548F1633",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": false,
+  "ExpectedScene": "map01_lv005",
+  "ExpectedQuestStates": {
+    "mission_mai_e2m2_q#7": 2
+  },
+  "ExpectedStatePointers": {
+    "/Scripts/StatesByScene/map01_lv005/30003": "3",
+    "/QuestRuntime/mission_mai_e2m2_q#7/Objectives/1874c736/IsComplete": "false",
+    "/QuestRuntime/mission_mai_e2m2_q#7/Objectives/1874c736/Values/1874c736": "2",
+    "/Scripts/PropertiesByScene/map01_lv005/30003/30038Dead/ValueBoolList/0": "true",
+    "/Scripts/PropertiesByScene/map01_lv005/30003/30041Dead/ValueBoolList/0": "true",
+    "/Scripts/PropertiesByScene/map01_lv005/30003/30042Dead/ValueBoolList/0": "false",
+    "/Scripts/PropertiesByScene/map01_lv005/30003/30169Dead/ValueBoolList/0": "false"
+  },
+  "RequiredOutgoingCommands": [
+    32,
+    49,
+    116
+  ]
+}

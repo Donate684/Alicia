@@ -89,7 +89,8 @@ public sealed partial class MissionManager
             .Select(q => q.QuestId).ToList();
         var result = EvaluateMatchingConditions(catalog, roleInfo, cond =>
             (cond.Type is "CheckTalkFinish" or "CheckRepeatableTalkFinish") &&
-            string.Equals(cond.DialogId, dialogId, StringComparison.Ordinal) ? 1 : null);
+            string.Equals(cond.DialogId, dialogId, StringComparison.Ordinal) ? 1 : null,
+            rootFilter: condition => catalog.ArrivalEvidence.AllowsTerminalDialog(condition, roleInfo?.SceneName, catalog));
         foreach (string questId in actionQuests)
             result.AbsorbChild(CompleteZeroObjectiveQuest(questId, catalog, roleInfo));
         return result;

@@ -16,7 +16,30 @@
 
 ## Текущая точка передачи
 
-Текущая задача — взрыв хрупкой стены: в отчёте5303706f/222650 событие стены
+Расход цветов при улучшении навыков: старый45 лишь повышал ранг. Добавлены
+исходные Character.skillLevelUp costs, проверки бюджета и сохранение до101/70/84.
+Пелика3→4 требует38 материалов,1 цветок и307gold за каждый навык. Старые ранги
+не откатываются и не оплачиваются задним числом. Нужны пользовательский
+Hot Reload и проверка следующего доступного улучшения.
+[Разбор](audits/CHARACTER_SKILL_COSTS.md).
+
+Предыдущая задача: после dlg_e2m2q11 сервер включал пустой q1_3 вместо завершения Peripheral Park.
+Подготовлена reviewed terminal boundary и узкое восстановление exact sole-main
+legacy-этапа на map01_lv005. Следующая e2m3 открывает реальную цель
+Enter the Research Center (q1/ma_e2m3_01), без телепорта/пропуска области.
+Нужны пользовательские Hot Reload+reconnect и проверка нового HUD.
+[Разбор](audits/PERIPHERAL_PARK_COMPLETION.md).
+
+Предыдущая проблема Peripheral Park: после включения владельца30003 пользователь смог убить двух
+врагов, но получил0/4. Новый отчёт0c5438ca/105145 содержит обе реальные87,
+dead=true и по-прежнемуfalse у30038Dead/30041Dead. Добавлен ограниченный
+producer объявленных свойств из реального dead-state и сверка при reconnect.
+Реконструкция основана на полном совпадении пустого владельца, типизированных
+свойств, его врагов и bool-условий текущего квеста. Нужны пользовательские
+Hot Reload+reconnect и проверка2/4; смерти не отменяются, враги не респавнятся.
+[Разбор](audits/PERIPHERAL_PARK_ENEMIES.md).
+
+Предыдущая задача — взрыв хрупкой стены: в отчёте5303706f/222650 событие стены
 получало только ACK. Добавлено сохранение/отправка is_brokenTrue по исходному
 контракту int_destructible_union; актёр остаётся жив, состояние разрушения
 применяет оригинальный animator. Повтор не повторяет эффекты. Нужна проверка
@@ -88,7 +111,7 @@ BombTutor. Добавлен приём исходного guide_group_start_bomb
 | Экипировка | EquipmentSlots, PartType и ShowingType — разные enum. Слоты Hand0/Body1/Kit2,3; старые записи согласовываются при normal login, загрузка сама по себе остаётся faithful. Не удваивать локально рассчитанные клиентом атрибуты. | [Gear](audits/EQUIPMENT_SLOTS.md) |
 | Энциклопедия / Source | Wiki bitsets по исходному wiki_id и реальному обнаружению. Пользователь явно отложил дальнейшую починку некликабельного Source; не возобновлять автоматически. | [Item Source](audits/ITEM_SOURCE_NAVIGATION.md) |
 | PRTS | Раздельные bitsets entry8/unread9/group10/terminal11. Только собранные исходные actors, literal UnlockPrts и явные terminal links. Не открывать всё по присутствию на карте. 3 панели/радио ещё требуют клиентского подтверждения. | [Archive](audits/PRTS_ARCHIVE.md) |
-| Rift | Отдельный run/save/return origin, оригинальные challenge variants и реальные смерти/claim receipts. Награда в inventory и показ popup — разные вещи. Не выдавать победу на entry/leave/restart. | [Lifecycle](audits/RIFT_LIFECYCLE.md), [defeat](audits/RIFT_DEFEAT_VARIANTS.md), [reward UI](audits/RIFT_REWARD_UI.md) |
+| Rift | Отдельный run/save/return origin, оригинальные challenge variants и реальные смерти/claim receipts. По просьбе пользователя новые предметные награды ×10; старые receipts сохраняют исходный множитель. Награда в inventory и показ popup — разные вещи. Не выдавать победу на entry/leave/restart. | [Lifecycle](audits/RIFT_LIFECYCLE.md), [defeat](audits/RIFT_DEFEAT_VARIANTS.md), [reward UI](audits/RIFT_REWARD_UI.md), [×10](audits/RIFT_REWARD_MULTIPLIER.md) |
 
 ## Что подтверждено, а что ещё нет
 

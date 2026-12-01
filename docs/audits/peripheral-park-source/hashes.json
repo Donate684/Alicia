@@ -1,0 +1,22 @@
+[
+  {
+    "Path": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-102758-145-6ac9f96097d8417c8cad4efa7a6d13cb.zip",
+    "Sha256": "8853F48A355CF992AC0CAAD74E596B4A47CFCC3BA149A9287D36B754F1202A3A"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\assets\\config\\level_data\\map01_lv005_lv_data_sub02.json",
+    "Sha256": "10ACF98616066230B2253ADF9601FCF7622EFACA14ADFCCB2EA723BE4EC50152"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\assets\\config\\missions_catalog.json",
+    "Sha256": "3ACA4A4F48532B1F18C93CE8A7526CED3ABB7ADA8F4D7541399B4CA39E062347"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\docs\\audits\\peripheral-park-source\\enemies-A.log",
+    "Sha256": "8402EA53352D986D9CE11BC6B1B46FCED9707CBE6127393CB7F78280BF58E028"
+  },
+  {
+    "Path": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\docs\\audits\\peripheral-park-source\\enemies-B.log",
+    "Sha256": "A5B3BAAA2D083F7FB0C15F9BACFE9FE29403A9CA1B20BB38A805566191EE2E74"
+  }
+]

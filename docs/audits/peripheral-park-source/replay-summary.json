@@ -1,0 +1,88 @@
+{
+  "Compatible": true,
+  "EngineFingerprintMatches": false,
+  "ExecutedSteps": 166,
+  "FirstIssues": [
+    "Event 49: Packet count: expected 9, actual 10.",
+    "Event 49: server state differs.",
+    "  /ScriptRuntime/map01_lv005/30003/State: expected 2, actual 3",
+    "  /Scripts/StatesByScene/map01_lv005/30003: expected 2, actual 3"
+  ],
+  "OwnerState": 3,
+  "Quest": {
+    "QuestId": "mission_mai_e2m2_q#7",
+    "QuestState": 2,
+    "Objectives": {
+      "1874c736": {
+        "ConditionId": "1874c736",
+        "IsComplete": false,
+        "Values": {
+          "1874c736": 0
+        }
+      }
+    }
+  },
+  "DeathProperties": {
+    "30038Dead": {
+      "ValueType": 1,
+      "RealType": 1,
+      "ValueBoolList": [
+        false
+      ],
+      "ValueIntList": [],
+      "ValueFloatList": [],
+      "ValueStringList": []
+    },
+    "30041Dead": {
+      "ValueType": 1,
+      "RealType": 1,
+      "ValueBoolList": [
+        false
+      ],
+      "ValueIntList": [],
+      "ValueFloatList": [],
+      "ValueStringList": []
+    },
+    "30042Dead": {
+      "ValueType": 1,
+      "RealType": 1,
+      "ValueBoolList": [
+        false
+      ],
+      "ValueIntList": [],
+      "ValueFloatList": [],
+      "ValueStringList": []
+    },
+    "30169Dead": {
+      "ValueType": 1,
+      "RealType": 1,
+      "ValueBoolList": [
+        false
+      ],
+      "ValueIntList": [],
+      "ValueFloatList": [],
+      "ValueStringList": []
+    }
+  },
+  "World": {
+    "SceneName": "map01_lv005",
+    "PosX": 572.60065,
+    "PosY": 96.90751,
+    "PosZ": 526.7557,
+    "DeadEntities": [
+      30119,
+      30176,
+      30162,
+      30161,
+      30156,
+      30168,
+      30036,
+      30166
+    ]
+  },
+  "TransitionEvent": {
+    "Sequence": 49,
+    "CommandId": 315,
+    "Kind": "packet"
+  }
+}

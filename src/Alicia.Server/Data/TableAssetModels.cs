@@ -37,6 +37,16 @@ public sealed class CharacterDef
     [JsonPropertyName("rarity")] public int Rarity { get; set; }
     [JsonPropertyName("breakData")] public List<CharBreakDataDef> BreakData { get; set; } = [];
     [JsonPropertyName("attributes")] public List<CharAttributesDef> Attributes { get; set; } = [];
+    [JsonPropertyName("skillLevelUp")] public List<CharacterSkillUpgradeDef> SkillLevelUp { get; set; } = [];
+}
+
+public sealed class CharacterSkillUpgradeDef
+{
+    [JsonPropertyName("skillID")] public string SkillId { get; set; } = string.Empty;
+    [JsonPropertyName("skillType")] public int SkillType { get; set; }
+    [JsonPropertyName("level")] public int Level { get; set; }
+    [JsonPropertyName("goldCost")] public long GoldCost { get; set; }
+    [JsonPropertyName("itemBundle")] public List<RewardBundle> Items { get; set; } = [];
 }
 
 public sealed class CharBreakDataDef

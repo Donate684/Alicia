@@ -73,10 +73,16 @@ public static class PlayerSaveManager
     public static void SaveLevelScripts(string uid, LevelScriptSaveState state) =>
         SaveFile(uid, "level_scripts.json", state);
 
+    public static bool TrySaveLevelScripts(string uid, LevelScriptSaveState state) =>
+        SaveFile(uid, "level_scripts.json", state);
+
     public static WalletSaveState LoadWallet(string uid) =>
         LoadFile<WalletSaveState>(uid, "wallet.json") ?? new WalletSaveState();
 
     public static void SaveWallet(string uid, WalletSaveState state) =>
+        SaveFile(uid, "wallet.json", state);
+
+    public static bool TrySaveWallet(string uid, WalletSaveState state) =>
         SaveFile(uid, "wallet.json", state);
 
     public static BitsetSaveState LoadBitsets(string uid) =>

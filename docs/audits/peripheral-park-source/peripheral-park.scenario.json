@@ -1,0 +1,34 @@
+{
+  "Version": 1,
+  "Label": "Local real Peripheral Park report: activate nested owner, retain four live enemies and 0/4",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming/Alicia/diagnostics/episode-20261201-102758-145-6ac9f96097d8417c8cad4efa7a6d13cb.zip",
+  "RecordingSha256": "8853F48A355CF992AC0CAAD74E596B4A47CFCC3BA149A9287D36B754F1202A3A",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": false,
+  "ExpectedScene": "map01_lv005",
+  "ExpectedQuestStates": {
+    "mission_mai_e2m2_q#7": 2
+  },
+  "ExpectedStatePointers": {
+    "/Scripts/StatesByScene/map01_lv005/30003": "3",
+    "/QuestRuntime/mission_mai_e2m2_q#7/Objectives/1874c736/IsComplete": "false",
+    "/World/PosX": "572.60065",
+    "/World/PosY": "96.90751",
+    "/World/PosZ": "526.7557",
+    "/Scripts/PropertiesByScene/map01_lv005/30003/30038Dead/ValueBoolList/0": "false",
+    "/Visible/30038/EntityType": "16",
+    "/Scripts/PropertiesByScene/map01_lv005/30003/30041Dead/ValueBoolList/0": "false",
+    "/Visible/30041/EntityType": "16",
+    "/Scripts/PropertiesByScene/map01_lv005/30003/30042Dead/ValueBoolList/0": "false",
+    "/Visible/30042/EntityType": "16",
+    "/Scripts/PropertiesByScene/map01_lv005/30003/30169Dead/ValueBoolList/0": "false",
+    "/Visible/30169/EntityType": "16"
+  },
+  "RequiredOutgoingCommands": [
+    21,
+    25,
+    37,
+    111,
+    116
+  ]
+}

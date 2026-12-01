@@ -16,7 +16,8 @@ public sealed class QuestSyncService(
     FactorySyncAndSimulationService factorySync,
     DialogAndGuideHandler dialogAndGuide,
     StoryProgressionService story,
-    ISessionEventDispatcher events)
+    ISessionEventDispatcher events,
+    EnemyDeathPropertyService enemyDeathProperties)
 {
     private static readonly (string Scene, int ScriptId, string PropertyKey, string RequiredCompletedQuest)[] NpcTalkPropertyRules =
     [
@@ -271,6 +272,9 @@ public sealed class QuestSyncService(
         }
         var sceneData = _transport.LevelData.GetScene(sceneName);
         if (sceneData == null) return;
+
+        if (string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+            await enemyDeathProperties.SyncAsync(ctx);
 
         await _worldMechanics.SyncReconstructedPopulationAsync(ctx, sceneData);
         var revealIds = CollectMissionRequiredEntityIds(sceneName, sceneData, interest);

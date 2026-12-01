@@ -13,7 +13,7 @@ public sealed class DungeonRewardTests
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
     private static readonly int[] RewardOrder = [260, 101, 261, 308];
     [Fact]
-    public async Task RewardRequiresAllSelectedDeaths_GrantsOriginalBundlesOnce_ReceiptsSurviveReconnect()
+    public async Task RewardRequiresAllSelectedDeaths_GrantsTenfoldBundlesOnce_ReceiptsSurviveReconnect()
     {
         using var server = new GameServer();
         var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(server)!; tables.LoadFromAssets();
@@ -41,13 +41,14 @@ public sealed class DungeonRewardTests
             var reply = Assert.Single(result, f => f.Head.MsgId == 308); Assert.Equal(77UL, reply.Head.UpSeqId);
             Assert.True(Read<ScDungeonReward>(reply.Body).IsPass);
             var bundles = tables.Rewards["reward_dung_exp_20"].ItemBundles;
-            foreach (var bundle in bundles) Assert.Equal(bundle.Count, interest.Inventory.GetTotalCount(bundle.Id));
+            foreach (var bundle in bundles) Assert.Equal(bundle.Count * 10, interest.Inventory.GetTotalCount(bundle.Id));
+            Assert.Equal(10, PlayerSaveManager.LoadInventory(interest.Uid).DungeonRewardMultipliers![interest.Dungeons.ActiveRun!.RewardClaimKey!]);
             var repeated = await Claim(server, interest);
             Assert.Equal(3, repeated.Count); Assert.DoesNotContain(repeated, f => f.Head.MsgId == 101);
             var display = Read<ScRewardToastEnd>(Assert.Single(repeated, f => f.Head.MsgId == 261).Body).RewardVirtualList;
             Assert.Equal(4, display.Count);
             foreach (var bundle in bundles)
-                Assert.Equal(bundle.Count, Assert.Single(display, i => i.Id == bundle.Id).Count);
+                Assert.Equal(bundle.Count * 10, Assert.Single(display, i => i.Id == bundle.Id).Count);
             using (var clock = new Alicia.Server.Diagnostics.DiagnosticExecution(new()
                 { UtcTime = DateTimeOffset.FromUnixTimeSeconds(interest.Dungeons.ActiveRun!.RewardLeaveTs + 2) }))
             {
@@ -59,7 +60,9 @@ public sealed class DungeonRewardTests
             var savedRun = interest.Dungeons.ActiveRun!; savedRun.RewardClaimed = false; // Cross-file crash after inventory receipt persisted.
             var reload = new SceneInterestManager(); reload.RestoreDiagnosticCheckpoint(interest.Uid, interest.CaptureDiagnosticCheckpoint(), tables);
             var retry = await Claim(server, reload); Assert.Equal(3, retry.Count); Assert.DoesNotContain(retry, f => f.Head.MsgId == 101);
-            foreach (var bundle in bundles) Assert.Equal(bundle.Count, reload.Inventory.GetTotalCount(bundle.Id));
+            foreach (var bundle in bundles) Assert.Equal(bundle.Count * 10, reload.Inventory.GetTotalCount(bundle.Id));
+            foreach (var bundle in bundles) Assert.Equal(bundle.Count * 10,
+                Assert.Single(Read<ScRewardToastEnd>(Assert.Single(retry, f => f.Head.MsgId == 261).Body).RewardVirtualList, i => i.Id == bundle.Id).Count);
             Assert.Single(PlayerSaveManager.LoadInventory(interest.Uid).DungeonRewardClaims!);
             Assert.True(PlayerSaveManager.LoadDungeons(interest.Uid).ActiveRun!.RewardClaimed);
             reload.Dungeons.ActiveRun!.Failed = true;
@@ -67,7 +70,7 @@ public sealed class DungeonRewardTests
             // New resource run is rewardable; the old receipt must not suppress it.
             reload.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
             await Claim(server, reload);
-            foreach (var bundle in bundles) Assert.Equal(bundle.Count * 2, reload.Inventory.GetTotalCount(bundle.Id));
+            foreach (var bundle in bundles) Assert.Equal(bundle.Count * 20, reload.Inventory.GetTotalCount(bundle.Id));
             Assert.Equal(2, reload.Inventory.DungeonRewardClaims.Count);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
@@ -90,16 +93,70 @@ public sealed class DungeonRewardTests
             string blocked = Path.Combine(root, interest.Uid, "inventory.json"); Directory.CreateDirectory(blocked);
             var failed = await Claim(server, interest);
             Assert.DoesNotContain(failed, f => f.Head.MsgId is 308 or 101 or 260);
-            Assert.Empty(interest.Inventory.DungeonRewardClaims); Assert.Equal(0, interest.Inventory.GetTotalCount("item_expcard_1"));
+            Assert.Empty(interest.Inventory.DungeonRewardClaims); Assert.Empty(interest.Inventory.DungeonRewardMultipliers);
+            Assert.Equal(0, interest.Inventory.GetTotalCount("item_expcard_1"));
             Directory.Delete(blocked);
             Assert.Contains(await Claim(server, interest), f => f.Head.MsgId == 308);
-            Assert.Equal(115, interest.Inventory.GetTotalCount("item_expcard_1"));
+            Assert.Equal(1150, interest.Inventory.GetTotalCount("item_expcard_1"));
             tables.DungeonTypes["resource"].OnceReward = true;
             interest.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
-            await Claim(server, interest); Assert.Equal(230, interest.Inventory.GetTotalCount("item_expcard_1"));
+            await Claim(server, interest); Assert.Equal(2300, interest.Inventory.GetTotalCount("item_expcard_1"));
             interest.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
             var once = await Claim(server, interest); Assert.DoesNotContain(once, f => f.Head.MsgId == 101);
-            Assert.Equal(230, interest.Inventory.GetTotalCount("item_expcard_1"));
+            Assert.Equal(2300, interest.Inventory.GetTotalCount("item_expcard_1"));
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Theory]
+    [InlineData("legacy-receipt")]
+    [InlineData("bundle-overflow")]
+    [InlineData("inventory-overflow")]
+    public async Task LegacyClaimsKeepOriginalAmount_AndOverflowNeverGrantsPartialRewards(string variant)
+    {
+        using var server = new GameServer();
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(server)!; tables.LoadFromAssets();
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(server)!; levels.LoadFromAssets();
+        var interest = new SceneInterestManager { Uid = "reward-policy-test" }; interest.EnsureCharProfilesAndTeams(tables);
+        interest.TransitionToScene("map01_dg010", 20, new(), new()); interest.PendingTeleportOnSceneLoad = false;
+        interest.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
+        foreach (var enemy in levels.GetScene("map01_dg010")!.Enemies.Where(e => e.BelongLevelScriptId == 2)) interest.MarkEntityKilled(enemy.LevelLogicId);
+        string root = Path.Combine(Path.GetTempPath(), "alicia-rift-policy-" + Guid.NewGuid().ToString("N"));
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        try
+        {
+            var original = tables.Rewards["reward_dung_exp_20"].ItemBundles;
+            if (variant == "legacy-receipt")
+            {
+                const string key = "run:dung01_exp01:old";
+                interest.Dungeons.ActiveRun.RewardClaimKey = key;
+                interest.Inventory.LoadFromSave(new() { DungeonRewardClaims = [key],
+                    SpecialItems = original.ToDictionary(b => b.Id, b => b.Count) }, tables);
+                var retry = await Claim(server, interest);
+                Assert.DoesNotContain(retry, f => f.Head.MsgId == 101);
+                var display = Read<ScRewardToastEnd>(Assert.Single(retry, f => f.Head.MsgId == 261).Body).RewardVirtualList;
+                foreach (var bundle in original)
+                {
+                    Assert.Equal(bundle.Count, interest.Inventory.GetTotalCount(bundle.Id));
+                    Assert.Equal(bundle.Count, Assert.Single(display, b => b.Id == bundle.Id).Count);
+                }
+                Assert.Empty(interest.Inventory.DungeonRewardMultipliers);
+                interest.Dungeons.ActiveRun = new() { DungeonId = "dung01_exp01", SceneName = "map01_dg010", CharTeam = [1] };
+                await Claim(server, interest);
+                foreach (var bundle in original) Assert.Equal(bundle.Count * 11, interest.Inventory.GetTotalCount(bundle.Id));
+                Assert.Equal(115, original.Single(b => b.Id == "item_expcard_1").Count); // Source reward stays unchanged.
+            }
+            else
+            {
+                if (variant == "bundle-overflow") original[0].Count = long.MaxValue;
+                else interest.Inventory.SpecialItems[original[0].Id] = long.MaxValue;
+                var before = interest.Inventory.ExportSave();
+                var failed = await Claim(server, interest);
+                Assert.DoesNotContain(failed, f => f.Head.MsgId is 101 or 260 or 261 or 308);
+                Assert.Empty(interest.Inventory.DungeonRewardClaims);
+                Assert.Empty(interest.Inventory.DungeonRewardMultipliers);
+                Assert.Equal(before.SpecialItems, interest.Inventory.ExportSave().SpecialItems);
+            }
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }

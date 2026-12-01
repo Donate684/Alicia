@@ -47,6 +47,7 @@ public sealed partial class GameServer
         var ctx = CreateContext(stream, interest, ct);
         await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, [], dieEffects);
         PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+        await _enemyDeathProperties.SyncAsync(ctx);
         await _dungeons.ReconcileDungeonSuccessAsync(ctx);
 
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);

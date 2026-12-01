@@ -208,32 +208,6 @@ public sealed class CharacterProgressionHandler(IServerTransport transport)
         });
     }
 
-    public async Task HandleCharSkillLevelUpAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
-    {
-        var interest = ctx.Interest;
-        var req = Serializer.Deserialize<CsCharSkillLevelUp>(new MemoryStream(bodyBuf));
-        var prof = interest.GetCharProfileByObjId(req.ObjId);
-        string? tpl = interest.GetCharTemplateByObjId(req.ObjId);
-
-        if (prof == null || tpl == null)
-        {
-            await ctx.SendAsync(CmdId.ScCharSkillLevelUp, head.UpSeqId, new ScCharSkillLevelUp { ObjId = req.ObjId });
-            return;
-        }
-
-        int maxLv = _transport.Tables.GetSkillMaxLevel(tpl, req.SkillId);
-        int cur = prof.SkillLevels.GetValueOrDefault(req.SkillId, 1);
-        int next = Math.Min(cur + 1, Math.Max(1, maxLv));
-        prof.SkillLevels[req.SkillId] = next;
-        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
-
-        await ctx.SendAsync(CmdId.ScCharSkillLevelUp, head.UpSeqId, new ScCharSkillLevelUp
-        {
-            ObjId = req.ObjId,
-            LevelInfo = new SkillLevelInfo { SkillId = req.SkillId, SkillLevel = next, SkillMaxLevel = maxLv }
-        });
-    }
-
     public async Task HandleCharSetTeamSkillAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
     {
         var interest = ctx.Interest;

@@ -11,6 +11,15 @@
         "mission_mai_e2m1_q#002"
       ],
       "Provenance": "REVIEWED BOUNDARY: user video observation ends Lost in the Quarry on actual Research Center arrival. Original q20 condition2db25177 requires map01_lv005, next mission link is e2m2. Legacy q002 is appended after q20 and requests return to lv003; only that exact sole-main successor on actual lv005 permits recovering the already-passed terminal objective. No arbitrary older stages or map-only mission completion."
+    },
+    {
+      "MissionId": "mission_mai_e2m2",
+      "TerminalQuestId": "mission_mai_e2m2_q#11",
+      "ArrivalScene": "map01_lv005",
+      "TerminalDialogId": "dlg_e2m2q11",
+      "NextMissionId": "mission_mai_e2m3",
+      "LegacyPostTerminalQuestIds": ["mission_mai_e2m2_q#1_3"],
+      "Provenance": "REVIEWED DIALOGUE BOUNDARY: user compared Kyostin Alpha video and supplied the next Deep in the Research Center / Enter the Research Center HUD. Live log13:09:28 confirms real dlg_e2m2q11 completion, followed incorrectly by the immediate legacy main q1_3. Original q11 has CheckTalkFinish(c1e21159,dlg_e2m2q11); source q1_3 is actionless/empty and NextMissions explicitly links e2m3. Mark q11 terminal. Only the exact sole visible immediate legacy successor on the original map may recover its already-passed completion; no invented dialogue event, arbitrary empty-stage skip or full-route reconstruction. Evidence: docs/audits/PERIPHERAL_PARK_COMPLETION.md."
     }
   ]
 }
