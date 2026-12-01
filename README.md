@@ -1,6 +1,6 @@
 # Alicia.ClientPatch
 
-Standalone native client patch workspace for *Arknights: Endfield* (`Endfield_TAlpha.exe`).
+Standalone native client patch workspace for game about factories.
 
 ## Layout
 
