@@ -44,16 +44,17 @@ public sealed partial class GameServer
 
         var dieEffects = interest.LevelScripts.ExecuteOnActiveScripts(
             interest.CurrentScene, sceneData, "OnAnyEntityDie", entityId: req.Id, isMonster: true);
-        await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], dieEffects, ct);
+        var ctx = CreateContext(stream, interest, ct);
+        await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, [], dieEffects);
         PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
-        await ReconcileDungeonSuccessAsync(stream, interest, ct);
+        await _dungeons.ReconcileDungeonSuccessAsync(ctx);
 
-        var roleInfo = BuildRoleBaseInfo(interest);
+        var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var killUpdate = interest.Missions.EvaluateEnemyKilledConditions(
             interest.CurrentScene, req.Id, _tables.Missions, roleInfo);
         if (killUpdate.HasAnyChange)
         {
-            await DispatchMissionUpdateNotificationsAsync(stream, interest, killUpdate, sendReplyAsNotify: true, ct);
+            await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, killUpdate, sendReplyAsNotify: true);
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
     }
@@ -94,9 +95,9 @@ public sealed partial class GameServer
             var sceneData = _levelData.GetScene(interest.CurrentScene);
             var effects = interest.LevelScripts.ExecuteOnActiveScripts(interest.CurrentScene, sceneData,
                 "OnAnyEntityDie", entityId: req.Id, isMonster: false, isCharacterDeath: true);
-            await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, [], effects, ct);
+            await _story.ApplyScriptEffectsAsync(CreateContext(stream, interest, ct), interest.CurrentScene, [], effects);
         }
-        await ReconcileDungeonDefeatAsync(stream, interest, notifyExisting: false, ct);
+        await _dungeons.ReconcileDungeonDefeatAsync(CreateContext(stream, interest, ct), notifyExisting: false);
     }
 
     private async Task HandleDestroyEntityAsync(
@@ -118,6 +119,7 @@ public sealed partial class GameServer
             return;
         }
 
+        var ctx = CreateContext(stream, interest, ct);
         foreach (ulong id in req.IdList)
         {
             // Native HideEntity uses this generic removal RPC. It is not a
@@ -142,26 +144,26 @@ public sealed partial class GameServer
             bool isMonster = sceneData?.EnemiesById.ContainsKey(id) == true;
             var dieEffects = interest.LevelScripts.ExecuteOnActiveScripts(
                 scene, sceneData, "OnAnyEntityDie", entityId: id, isMonster: isMonster);
-            await ApplyScriptEffectsAsync(stream, interest, scene, [], dieEffects, ct);
+            await _story.ApplyScriptEffectsAsync(ctx, scene, [], dieEffects);
 
             if (string.Equals(scene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
             {
                 var destroyed = interest.Missions.EvaluateDestroyedInteractives(scene, sceneData,
-                    interest.IsEntityDead, _tables.Missions, BuildRoleBaseInfo(interest));
+                    interest.IsEntityDead, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
                 if (destroyed.HasAnyChange)
                 {
-                    await DispatchMissionUpdateNotificationsAsync(stream, interest, destroyed, sendReplyAsNotify: true, ct);
+                    await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, destroyed, sendReplyAsNotify: true);
                     PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
                 }
             }
 
             if (isMonster)
             {
-                var roleInfo = BuildRoleBaseInfo(interest);
+                var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
                 var killUpdate = interest.Missions.EvaluateEnemyKilledConditions(scene, id, _tables.Missions, roleInfo);
                 if (killUpdate.HasAnyChange)
                 {
-                    await DispatchMissionUpdateNotificationsAsync(stream, interest, killUpdate, sendReplyAsNotify: true, ct);
+                    await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, killUpdate, sendReplyAsNotify: true);
                     PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
                 }
             }
@@ -215,12 +217,12 @@ public sealed partial class GameServer
         {
             SceneName = interest.CurrentScene,
             SceneId = interest.CurrentSceneId,
-            Detail = new SceneObjectDetailContainer { CharList = CreateSceneCharacters(interest) },
+            Detail = new SceneObjectDetailContainer { CharList = SquadAndEquipmentHandler.CreateSceneCharacters(interest) },
             LastCampId = interest.LastCampId,
             ReviveChars = revivedIds,
             SelfInfoReason = 2,
             LevelScripts = interest.LevelScripts.PackedLevelScripts(interest.CurrentScene, _levelData.GetScene(interest.CurrentScene)),
-            UnlockArea = CurrentUnlockedAreas(interest),
+            UnlockArea = _worldMechanics.CurrentUnlockedAreas(interest),
             Empty = new SceneImplEmpty(),
             RevivalMode = interest.RevivalMode
         }, ct);
@@ -262,7 +264,7 @@ public sealed partial class GameServer
             interest.Position = new Vector(interest.CheckpointPos.X, interest.CheckpointPos.Y, interest.CheckpointPos.Z);
         }
 
-        var charList = CreateSceneCharacters(interest);
+        var charList = SquadAndEquipmentHandler.CreateSceneCharacters(interest);
 
         var revivalScene = _levelData.GetScene(interest.CurrentScene);
         var staleInteractives = interest.InvalidateRevivalInteractives(revivalScene);
@@ -279,7 +281,7 @@ public sealed partial class GameServer
             ReviveChars = revivedIds,
             SelfInfoReason = 1,
             LevelScripts = interest.LevelScripts.PackedLevelScripts(interest.CurrentScene, revivalScene),
-            UnlockArea = CurrentUnlockedAreas(interest),
+            UnlockArea = _worldMechanics.CurrentUnlockedAreas(interest),
             Empty = new SceneImplEmpty(),
             RevivalMode = interest.RevivalMode
         }, ct);
@@ -329,7 +331,7 @@ public sealed partial class GameServer
             StoryScenePhases.IsRetiredStealth(interest.CurrentScene, StoryScenePhases.StealthController,
                 interest.Missions.GetScriptMissionState(StoryScenePhases.StealthMission)))
         {
-            await SyncRetiredStealthPhaseAsync(stream, interest, ct);
+            await _story.SyncRetiredStealthPhaseAsync(CreateContext(stream, interest, ct));
             await SendPacketAsync(stream, CmdId.ScSceneTeleport, head.UpSeqId, new ScSceneTeleport
             {
                 ObjIdList = [.. Enumerable.Range(1, interest.TeamChars.Count).Select(i => (ulong)i)],

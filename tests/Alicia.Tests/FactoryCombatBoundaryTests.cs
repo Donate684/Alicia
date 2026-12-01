@@ -24,7 +24,7 @@ public sealed class FactoryCombatBoundaryTests
         FactoryBootstrap.Ensure(interest.Inventory, tables, levels, scene.SceneId);
         interest.Inventory.FactoryNodes.Add(new() { NodeId = interest.Inventory.AllocateFactoryNodeId(),
             TemplateId = "storager_1", SceneName = scene.SceneId, GridX = -203, GridY = -201 });
-        var context = (ScFactorySyncContext)typeof(GameServer).GetMethod("BuildClientBootstrapContext", flags)!.Invoke(server, [interest])!;
+        var context = server.FactorySync.BuildClientBootstrapContext(interest);
         var world = Assert.Single(context.Regions);
         var wire = Assert.Single(world.Scenes, s => s.Name == scene.SceneId);
         foreach (ulong id in new ulong[] { 258, 560 })
@@ -41,7 +41,7 @@ public sealed class FactoryCombatBoundaryTests
         Assert.NotEmpty(Assert.Single(world.Scenes, s => s.Name == "map01_lv001").MainMesh);
         // Preserve genuine authored main territory; do not disable all base protection.
         authored.IsMainRegion = true;
-        var mainContext = (ScFactorySyncContext)typeof(GameServer).GetMethod("BuildClientBootstrapContext", flags)!.Invoke(server, [interest])!;
+        var mainContext = server.FactorySync.BuildClientBootstrapContext(interest);
         Assert.NotEmpty(Assert.Single(Assert.Single(mainContext.Regions).Scenes, s => s.Name == scene.SceneId).MainMesh);
     }
 }

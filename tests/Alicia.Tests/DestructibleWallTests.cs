@@ -90,16 +90,18 @@ public sealed class DestructibleWallTests
             Player.InitializeScene(data,scene,Tables.GetSceneId(scene),Player.Position,new(),false);
             Player.RevealEntities(data,[id]);
         }
-        public Task<List<(CsHead Head, byte[] Body)>> Apply(ScriptExecutionOutput output) => Invoke("ApplyScriptEffectsAsync", [Player, Player.CurrentScene, Array.Empty<int>(), output, CancellationToken.None]);
+        public Task<List<(CsHead Head, byte[] Body)>> Apply(ScriptExecutionOutput output) => InvokeAsync(s => _server.Story.ApplyScriptEffectsAsync(_server.CreateContext(s, Player, CancellationToken.None), Player.CurrentScene, Array.Empty<int>(), output));
         public Task<List<(CsHead Head, byte[] Body)>> Dispatch<T>(CmdId cmd, T request)
         {
             using var body = new MemoryStream(); Serializer.Serialize(body, request);
             return Invoke("DispatchCommandCoreAsync", [(int)cmd, body.ToArray(), new CsHead { UpSeqId = 77 }, "wall-test", Player, CancellationToken.None]);
         }
-        private async Task<List<(CsHead Head, byte[] Body)>> Invoke(string method, object?[] args)
+        private Task<List<(CsHead Head, byte[] Body)>> Invoke(string method, object?[] args) =>
+            InvokeAsync(s => (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(_server, new object?[] { s }.Concat(args).ToArray())!);
+        private static async Task<List<(CsHead Head, byte[] Body)>> InvokeAsync(Func<Stream, Task> action)
         {
             using var stream = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(_server, new object?[] { stream }.Concat(args).ToArray())!;
+            await action(stream);
             byte[] bytes = stream.ToArray(); var frames = new List<(CsHead, byte[])>();
             for (int offset = 0; offset < bytes.Length;)
             {

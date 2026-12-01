@@ -105,7 +105,7 @@ public sealed class MiningProductionTests
         async Task<bool> Tick(int seconds)
         {
             step.UtcTime = step.UtcTime.AddSeconds(seconds); using var output = new MemoryStream();
-            return await (Task<bool>)typeof(GameServer).GetMethod("AdvanceFactoryAsync", flags)!.Invoke(server, [output, interest, CancellationToken.None])!;
+            return await server.FactorySync.AdvanceFactoryAsync(server.CreateContext(output, interest, CancellationToken.None));
         }
         async Task<List<(CsHead Head, byte[] Body)>> Send(object request, int command, ulong sequence)
         {

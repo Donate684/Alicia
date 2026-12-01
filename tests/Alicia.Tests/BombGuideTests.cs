@@ -79,23 +79,25 @@ public sealed class BombGuideTests
             Levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(_server)!;
             Tables.LoadFromAssets(); Levels.LoadFromAssets();
         }
-        public Task<List<(CsHead Head, byte[] Body)>> SyncGuide() => Invoke("AcceptRequiredGuideGroupsAsync", [Player, CancellationToken.None]);
+        public Task<List<(CsHead Head, byte[] Body)>> SyncGuide() => InvokeAsync(s => _server.DialogAndGuide.AcceptRequiredGuideGroupsAsync(_server.CreateContext(s, Player, CancellationToken.None)));
         public void Setup(bool seen = false)
         {
             Player.LoadSaves(Player.Uid, new() { SceneName = "map01_lv005", PosX = 614.84064f, PosY = 93.047424f, PosZ = 316.4007f }, new(), new(), new(), Tables);
             Player.LevelScripts.ForceSetState(Player.CurrentScene,100009,LevelScriptState.Active,Levels.GetScene(Player.CurrentScene));
             if(seen) Player.LevelScripts.UpdateProperties(Player.CurrentScene,100009,new() { ["isDone"] = new() { ValueType=1, RealType=1, ValueBoolList=[true] } },Levels.GetScene(Player.CurrentScene));
         }
-        public Task<List<(CsHead Head, byte[] Body)>> Apply(ScriptExecutionOutput output) => Invoke("ApplyScriptEffectsAsync", [Player, Player.CurrentScene, Array.Empty<int>(), output, CancellationToken.None]);
+        public Task<List<(CsHead Head, byte[] Body)>> Apply(ScriptExecutionOutput output) => InvokeAsync(s => _server.Story.ApplyScriptEffectsAsync(_server.CreateContext(s, Player, CancellationToken.None), Player.CurrentScene, Array.Empty<int>(), output));
         public Task<List<(CsHead Head, byte[] Body)>> Dispatch<T>(CmdId cmd, T request)
         {
             using var body = new MemoryStream(); Serializer.Serialize(body, request);
             return Invoke("DispatchCommandCoreAsync", [(int)cmd, body.ToArray(), new CsHead { UpSeqId = 77 }, "bomb-guide-test", Player, CancellationToken.None]);
         }
-        private async Task<List<(CsHead Head, byte[] Body)>> Invoke(string method, object?[] args)
+        private Task<List<(CsHead Head, byte[] Body)>> Invoke(string method, object?[] args) =>
+            InvokeAsync(s => (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(_server, new object?[] { s }.Concat(args).ToArray())!);
+        private static async Task<List<(CsHead Head, byte[] Body)>> InvokeAsync(Func<Stream, Task> action)
         {
             using var stream = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(_server, new object?[] { stream }.Concat(args).ToArray())!;
+            await action(stream);
             byte[] bytes = stream.ToArray(); var frames = new List<(CsHead, byte[])>();
             for (int offset = 0; offset < bytes.Length;)
             {

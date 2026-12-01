@@ -48,7 +48,7 @@ public sealed partial class GameServer
 
         long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
         await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
-            BuildCharBagSyncPacket(interest, now), ct);
+            _charProgression.BuildCharBagSyncPacket(interest, now), ct);
         await GmHealSquadAsync(stream, interest, ct);
         await SendPacketAsync(stream, CmdId.ScSyncAllMission, Interlocked.Increment(ref _serverNotifySeqId),
             interest.Missions.BuildSyncMissionPacket(_tables.Missions), ct);
@@ -70,7 +70,7 @@ public sealed partial class GameServer
 
         long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
         await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
-            BuildCharBagSyncPacket(interest, now), ct);
+            _charProgression.BuildCharBagSyncPacket(interest, now), ct);
         await GmHealSquadAsync(stream, interest, ct);
         await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
         {
@@ -88,9 +88,9 @@ public sealed partial class GameServer
         if (parts.Length < 2 || !string.Equals(parts[1], "next", StringComparison.OrdinalIgnoreCase))
             return "Usage: quest next";
 
-        var roleInfo = BuildRoleBaseInfo(interest);
+        var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var update = interest.Missions.AdvanceTrackedQuestStep(_tables.Missions, roleInfo);
-        await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
+        await _questSync.DispatchMissionUpdateNotificationsAsync(CreateContext(stream, interest, ct), update, sendReplyAsNotify: true);
         Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         return $"Advanced tracked mission '{interest.Missions.TrackMissionId}'.";
     }

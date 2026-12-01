@@ -107,8 +107,8 @@ public sealed class EquipmentSlotTests
             using var input = new MemoryStream();
             Serializer.Serialize(input, new CsEquipPuton { CharId = 1, SlotId = slot, EquipId = armor.InstId });
             using var output = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod("HandleEquipPutonAsync", flags)!.Invoke(server,
-                [output, input.ToArray(), new CsHead { UpSeqId = 45 }, player, CancellationToken.None])!;
+            await server.SquadAndEquipment.HandleEquipPutonAsync(
+                server.CreateContext(output, player, CancellationToken.None), input.ToArray(), new CsHead { UpSeqId = 45 });
             byte[] bytes = output.ToArray(); var frames = new List<(CsHead Head, byte[] Body)>();
             for (int offset = 0; offset < bytes.Length;)
             {

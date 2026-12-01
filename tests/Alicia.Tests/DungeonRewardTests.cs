@@ -108,8 +108,8 @@ public sealed class DungeonRewardTests
     private static async Task<List<(CsHead Head, byte[] Body)>> Claim(GameServer server, SceneInterestManager interest, string id = "dung01_exp01")
     {
         using var body = new MemoryStream(); Serializer.Serialize(body, new CsDungeonReward { DungeonId = id }); using var output = new MemoryStream();
-        await (Task)typeof(GameServer).GetMethod("HandleDungeonRewardAsync", Flags)!.Invoke(server,
-            [output, body.ToArray(), new CsHead { UpSeqId = 77 }, interest, CancellationToken.None])!;
+        await server.Dungeons.HandleDungeonRewardAsync(
+            server.CreateContext(output, interest, CancellationToken.None), body.ToArray(), new CsHead { UpSeqId = 77 });
         var bytes = output.ToArray(); var result = new List<(CsHead, byte[])>();
         for (int i = 0; i < bytes.Length;)
         { int h = bytes[i], b = bytes[i + 1] | bytes[i + 2] << 8; result.Add((Read<CsHead>(bytes[(i + 3)..(i + 3 + h)]), bytes[(i + 3 + h)..(i + 3 + h + b)])); i += 3 + h + b; }

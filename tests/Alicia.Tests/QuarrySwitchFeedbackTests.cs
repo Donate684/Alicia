@@ -73,8 +73,8 @@ public sealed class QuarrySwitchFeedbackTests
             async Task<List<(CsHead Head, byte[] Body)>> Send(byte[] request)
             {
                 using var output = new MemoryStream();
-                await (Task)typeof(GameServer).GetMethod("HandleUpdateInteractivePropertyAsync", Flags)!.Invoke(server,
-                    [output, request, new CsHead { UpSeqId = 71 }, interest, CancellationToken.None])!;
+                await server.WorldInteraction.HandleUpdateInteractivePropertyAsync(
+                    server.CreateContext(output, interest, CancellationToken.None), request, new CsHead { UpSeqId = 71 });
                 var frames = Frames(output.ToArray());
                 Assert.Equal(71UL, Assert.Single(frames, f => f.Head.MsgId == 28 && f.Head.UpSeqId == 71).Head.UpSeqId);
                 Assert.DoesNotContain(frames, f => f.Head.MsgId is 24 or 46 or 111);

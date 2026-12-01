@@ -71,7 +71,7 @@ public sealed class DungeonDefeatTests
         using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
         try
         {
-            await Call(server, "HandleEnterDungeonAsync", interest, new CsEnterDungeon { DungeonId = "dung01_exp01" });
+            await CallDungeon(server, server.Dungeons.HandleEnterDungeonAsync, interest, new CsEnterDungeon { DungeonId = "dung01_exp01" });
             var arrival = await Call(server, "HandleSceneLoadFinishAsync", interest, new CsSceneLoadFinish { SceneName = "map01_dg010" });
             var spawned = arrival.Where(f => f.Head.MsgId == 21).SelectMany(f => Read<ScObjectEnterView>(f.Body).Detail!.MonsterList).ToList();
             Assert.InRange(spawned.Count, 1, 15);
@@ -91,7 +91,7 @@ public sealed class DungeonDefeatTests
             Assert.Contains(recovered, f => f.Head.MsgId == 309);
             Assert.True(Read<ScSelfSceneInfo>(Assert.Single(recovered, f => f.Head.MsgId == 25).Body).Dungeon!.IsCalc);
             Assert.Empty(recovered.Where(f => f.Head.MsgId == 21).SelectMany(f => Read<ScObjectEnterView>(f.Body).Detail!.MonsterList));
-            await Call(server, "HandleLeaveDungeonAsync", reconnect, new CsLeaveDungeon { DungeonId = "dung01_exp01" });
+            await CallDungeon(server, server.Dungeons.HandleLeaveDungeonAsync, reconnect, new CsLeaveDungeon { DungeonId = "dung01_exp01" });
             Assert.Equal("map01_lv001", reconnect.CurrentScene); Assert.Null(reconnect.Dungeons.ActiveRun);
             Assert.Empty(reconnect.Dungeons.PassedDungeonIds);
             foreach (ulong id in new ulong[] { 1, 2, 3 })
@@ -101,12 +101,26 @@ public sealed class DungeonDefeatTests
     }
 
     private static T Read<T>(byte[] bytes) => Serializer.Deserialize<T>(new MemoryStream(bytes));
-    private static async Task<List<(CsHead Head, byte[] Body)>> Call<T>(GameServer server, string method, SceneInterestManager interest, T request, bool head = true)
+    private static Task<List<(CsHead Head, byte[] Body)>> CallDungeon<T>(
+        GameServer server, Func<SessionContext, byte[], CsHead, Task> handler, SceneInterestManager interest, T request)
     {
-        using var body = new MemoryStream(); Serializer.Serialize(body, request); using var output = new MemoryStream();
-        object[] args = head ? [output, body.ToArray(), new CsHead { UpSeqId = 90 }, interest, CancellationToken.None]
-            : [output, body.ToArray(), interest, CancellationToken.None];
-        await (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(server, args)!;
+        using var body = new MemoryStream(); Serializer.Serialize(body, request);
+        return ReadOutput(output => handler(server.CreateContext(output, interest, CancellationToken.None), body.ToArray(), new CsHead { UpSeqId = 90 }));
+    }
+    private static Task<List<(CsHead Head, byte[] Body)>> Call<T>(GameServer server, string method, SceneInterestManager interest, T request, bool head = true)
+    {
+        using var body = new MemoryStream(); Serializer.Serialize(body, request);
+        return ReadOutput(output =>
+        {
+            object[] args = head ? [output, body.ToArray(), new CsHead { UpSeqId = 90 }, interest, CancellationToken.None]
+                : [output, body.ToArray(), interest, CancellationToken.None];
+            return (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(server, args)!;
+        });
+    }
+    private static async Task<List<(CsHead Head, byte[] Body)>> ReadOutput(Func<MemoryStream, Task> exec)
+    {
+        using var output = new MemoryStream();
+        await exec(output);
         var bytes = output.ToArray(); var result = new List<(CsHead, byte[])>();
         for (int i = 0; i < bytes.Length;)
         { int h = bytes[i], b = bytes[i + 1] | bytes[i + 2] << 8; result.Add((Read<CsHead>(bytes[(i + 3)..(i + 3 + h)]), bytes[(i + 3 + h)..(i + 3 + h + b)])); i += 3 + h + b; }

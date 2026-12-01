@@ -89,7 +89,7 @@ public sealed partial class GameServer
 
                 case "unlock":
                     await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, Interlocked.Increment(ref _serverNotifySeqId),
-                        BuildClientUnlocks(), ct);
+                        ProgressionArchiveService.BuildClientUnlocks(), ct);
                     return $"Pushed ScSyncAllUnlock (all systems) to {endpoint}.";
 
                 case "tp":

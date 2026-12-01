@@ -3,6 +3,9 @@
     <OutputType>Library</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Alicia.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Alicia.Core\Alicia.Core.csproj" />
     <EmbeddedResource Include="Data\mission-entry-evidence.json" />
     <EmbeddedResource Include="Data\mission-dialog-evidence.json" />

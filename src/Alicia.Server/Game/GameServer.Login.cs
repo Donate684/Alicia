@@ -102,7 +102,7 @@ public sealed partial class GameServer
             ]
         }, ct);
 
-        await SendPacketAsync(stream, CmdId.ScSyncFullDungeonStatus, ++serverSeqId, BuildDungeonStatus(interest), ct);
+        await SendPacketAsync(stream, CmdId.ScSyncFullDungeonStatus, ++serverSeqId, _dungeons.BuildDungeonStatus(interest), ct);
         if (interest.Dungeons.ActiveRun is { } dungeon && dungeon.SceneName == interest.CurrentScene)
             await SendPacketAsync(stream, CmdId.ScEnterDungeon, ++serverSeqId, new ScEnterDungeon
             {
@@ -115,10 +115,10 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScItemBagSyncQuickBar, ++serverSeqId, interest.Inventory.BuildSyncQuickBar(), ct);
 
         // 4. ScSyncCharBagInfo (CmdId: 60)
-        await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, ++serverSeqId, BuildCharBagSyncPacket(interest, now), ct);
+        await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, ++serverSeqId, _charProgression.BuildCharBagSyncPacket(interest, now), ct);
 
         // 5. ScSyncAllUnlock (CmdId: 160)
-        await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, BuildClientUnlocks(), ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, ProgressionArchiveService.BuildClientUnlocks(), ct);
 
         // 6. ScSyncAllGuide (CmdId: 140)
         await SendPacketAsync(stream, CmdId.ScSyncAllGuide, ++serverSeqId, interest.Missions.BuildSyncGuidePacket(), ct);
@@ -132,7 +132,7 @@ public sealed partial class GameServer
             await SendPacketAsync(stream, CmdId.ScSyncAttr, ++serverSeqId, new ScSyncAttr
             {
                 ObjId = id,
-                AttrList = BuildAttributesForChar(interest, id)
+                AttrList = _charProgression.BuildAttributesForChar(interest, id)
             }, ct);
 
             var st = interest.CharStates.TryGetValue(id, out var cur) ? cur : (Hp: 1500.0, Sp: 0.0f, IsDead: false);
@@ -145,13 +145,13 @@ public sealed partial class GameServer
         }
 
         // 9. ScFactorySync (CmdId: 200) & ScFactorySyncContext (CmdId: 201)
-        var factoryContext = BuildFactorySyncContext(interest);
+        var factoryContext = _factorySync.BuildFactorySyncContext(interest);
         await SendPacketAsync(stream, CmdId.ScFactorySync, ++serverSeqId, interest.Inventory.BuildFactorySyncPacket(_tables), ct);
         await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, factoryContext, ct);
 
-        await SyncMiningFeedbackAsync(stream, interest, ct);
-        ReconcileOwnedItemDiscovery(interest);
-        ReconcilePrts(interest);
+        await _factorySync.SyncMiningFeedbackAsync(CreateContext(stream, interest, ct));
+        _progression.ReconcileOwnedItemDiscovery(interest);
+        _progression.ReconcilePrts(interest);
 
         // 10. ScSyncAllBitset (CmdId: 165)
         await SendPacketAsync(stream, CmdId.ScSyncAllBitset, ++serverSeqId, interest.Bitsets.BuildSyncPacket(), ct);
@@ -164,7 +164,7 @@ public sealed partial class GameServer
         {
             SubmitEtherLevel = 1,
             SubmitEtherCount = 0,
-            UnlockAreaInfo = BuildKnownSceneAreas(interest)
+            UnlockAreaInfo = _worldMechanics.BuildKnownSceneAreas(interest)
         }, ct);
         await SendPacketAsync(stream, CmdId.ScSceneMapMarkSync, ++serverSeqId, BuildMapMarkSyncPacket(interest), ct);
 
@@ -178,95 +178,5 @@ public sealed partial class GameServer
         }, ct);
 
         OnLog?.Invoke("SUCCESS", "LoginSequence", $"Login sequence dispatched successfully! Sent ScEnterSceneNotify for '{interest.CurrentScene}' (SceneId={interest.CurrentSceneId}).");
-    }
-
-    private ScSyncCharBagInfo BuildCharBagSyncPacket(SceneInterestManager interest, long now)
-    {
-        interest.EnsureCharProfilesAndTeams(_tables);
-        var chars = new List<CharInfo>();
-        for (int i = 0; i < interest.OwnedChars.Count; i++)
-            chars.Add(CreateCharInfo((ulong)(i + 1), interest.OwnedChars[i], interest, now));
-
-        var teams = new List<CharTeamInfo>(interest.Teams.Count);
-        foreach (var t in interest.Teams)
-        {
-            var memberInfo = new Dictionary<ulong, CharTeamMemberInfo>();
-            foreach (ulong id in t.CharTeam)
-            {
-                string? tpl = interest.GetCharTemplateByObjId(id);
-                if (tpl == null) continue;
-                var prof = interest.GetCharProfileByObjId(id);
-                string skill = !string.IsNullOrEmpty(prof?.NormalSkill) ? prof.NormalSkill : _tables.GetNormalSkillId(tpl);
-                memberInfo[id] = new CharTeamMemberInfo { NormalSkillId = skill };
-            }
-            teams.Add(new CharTeamInfo
-            {
-                TeamName = t.TeamName,
-                CharTeam = [.. t.CharTeam],
-                LeaderId = t.LeaderId,
-                MemberInfo = memberInfo
-            });
-        }
-
-        return new ScSyncCharBagInfo
-        {
-            CharInfo = chars,
-            TeamInfo = teams,
-            CurrTeamIndex = interest.CurrTeamIndex,
-            MaxCharTeamMemberCount = 4
-        };
-    }
-
-    private CharInfo CreateCharInfo(ulong objId, string templateId, SceneInterestManager interest, long now)
-    {
-        var prof = interest.GetCharProfileByObjId(objId);
-        string normalSkill = !string.IsNullOrEmpty(prof?.NormalSkill) ? prof.NormalSkill : _tables.GetNormalSkillId(templateId);
-        var st = interest.CharStates.TryGetValue(objId, out var cur) ? cur : (Hp: prof?.Hp ?? 1500.0, Sp: prof?.UltimateSp ?? 0.0f, IsDead: prof?.IsDead ?? false);
-
-        var levelInfos = new List<SkillLevelInfo>();
-        var bundles = _tables.GetCharSkills(templateId);
-        if (bundles.Count > 0)
-        {
-            foreach (var bundle in bundles)
-            {
-                var first = bundle.Entries.FirstOrDefault();
-                if (first == null) continue;
-                int lv = prof != null && prof.SkillLevels.TryGetValue(first.SkillId, out int savedLv) ? savedLv : 1;
-                int maxLv = bundle.Entries.Max(e => e.Level);
-                var matched = bundle.Entries.FirstOrDefault(e => e.Level == lv) ?? first;
-                levelInfos.Add(new SkillLevelInfo
-                {
-                    SkillId = matched.SkillId,
-                    SkillLevel = matched.Level,
-                    SkillMaxLevel = Math.Max(1, maxLv)
-                });
-            }
-        }
-        else
-        {
-            levelInfos.Add(new SkillLevelInfo { SkillId = $"{templateId}_disp_attack", SkillLevel = 1, SkillMaxLevel = 10 });
-            levelInfos.Add(new SkillLevelInfo { SkillId = normalSkill, SkillLevel = 1, SkillMaxLevel = 10 });
-        }
-
-        return new CharInfo
-        {
-            ObjId = objId,
-            TemplateId = templateId,
-            Level = prof?.Level ?? 1,
-            Exp = prof?.Exp ?? 0,
-            FinishBreakStage = prof?.BreakStage ?? 0,
-            EquipCol = interest.Inventory.GetEquippedCols(objId),
-            EquipSuit = interest.Inventory.ComputeSuitInfo(objId, _tables),
-            NormalSkill = normalSkill,
-            IsDead = st.IsDead,
-            WeaponId = interest.Inventory.GetEquippedWeaponId(objId),
-            OwnTime = prof?.OwnTime > 0 ? prof.OwnTime : now,
-            BattleInfo = new BattleInfo { Hp = st.Hp, UltimateSp = st.Sp },
-            SkillInfo = new SkillInfo
-            {
-                NormalSkill = normalSkill,
-                LevelInfo = levelInfos
-            }
-        };
     }
 }

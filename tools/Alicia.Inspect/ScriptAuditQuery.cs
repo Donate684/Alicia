@@ -24,11 +24,24 @@ internal static class ScriptAuditQuery
         if (root == null) throw new DirectoryNotFoundException("Cannot locate Alicia assets/config/level_data.");
         var report = ScriptGraphAudit.AnalyzeDirectory(Path.Combine(root, "assets", "config", "level_data"));
         string runtimeDir = Path.Combine(root, "src", "Alicia.Server", "Game");
-        foreach (string path in Directory.EnumerateFiles(runtimeDir, "*.cs")
-            .Where(path => Path.GetFileName(path).StartsWith("LevelScript", StringComparison.Ordinal) ||
-                Path.GetFileName(path).StartsWith("ScriptGraph", StringComparison.Ordinal) ||
-                new[] { "ScriptStateContext.cs", "GameServer.Missions.cs", "GameServer.DialogAndGuide.cs", "GameServer.Story.cs", "GameServer.Scene.cs", "GameServer.Debug.cs", "SceneInterestManager.cs", "MissionManager.cs" }.Contains(Path.GetFileName(path), StringComparer.Ordinal)).Order(StringComparer.Ordinal))
-            report.RuntimeSourceSha256[Path.GetFileName(path)] = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+        string[] explicitRuntimeFiles =
+        [
+            "ScriptStateContext.cs",
+            "Handlers/DialogAndGuideHandler.cs",
+            "Services/StoryProgressionService.cs",
+            "Services/QuestSyncService.cs",
+            "GameServer.Scene.cs",
+            "GameServer.Debug.cs",
+            "SceneInterestManager.cs",
+            "MissionManager.cs"
+        ];
+        foreach (var item in Directory.EnumerateFiles(runtimeDir, "*.cs", SearchOption.AllDirectories)
+            .Select(path => (FullPath: path, RelPath: Path.GetRelativePath(runtimeDir, path).Replace('\\', '/')))
+            .Where(item => Path.GetFileName(item.FullPath).StartsWith("LevelScript", StringComparison.Ordinal) ||
+                Path.GetFileName(item.FullPath).StartsWith("ScriptGraph", StringComparison.Ordinal) ||
+                explicitRuntimeFiles.Contains(item.RelPath, StringComparer.Ordinal))
+            .OrderBy(item => item.RelPath, StringComparer.Ordinal))
+            report.RuntimeSourceSha256[item.RelPath] = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(item.FullPath)));
         Directory.CreateDirectory(outputDirectory);
         string json = JsonSerializer.Serialize(report, JsonOptions);
         File.WriteAllText(Path.Combine(outputDirectory, "script-graph-audit.json"), json);

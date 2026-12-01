@@ -1,0 +1,193 @@
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+
+namespace Alicia.Server.Game;
+
+public sealed partial class MissionManager
+{
+    public MissionUpdateResult ReconcileAutomaticSideMissions(MissionConfigLoader catalog, RoleBaseInfo? role)
+    {
+        var result = new MissionUpdateResult();
+        foreach (var definition in catalog.All)
+        {
+            if (_missions.ContainsKey(definition.MissionId) || !CanAcceptSourceSideMission(definition, catalog)) continue;
+            string tracked = TrackMissionId;
+            AcceptMissionInternal(definition.MissionId, catalog, role, result, setTrack: false);
+            TrackMissionId = tracked; // Availability never starts tracking/travel, even with no tracked mission.
+        }
+        return result;
+    }
+
+    private bool CanAcceptSourceSideMission(MissionDefinition definition, MissionConfigLoader catalog)
+    {
+        var entry = catalog.AcceptanceEvidence.Resolve(definition);
+        if (entry == null) return false;
+        return entry.Condition.Type switch
+        {
+            "CheckQuestState" => GetScriptQuestState(entry.Condition.TargetId, catalog) == 3,
+            "CheckMissionState" => GetScriptMissionState(entry.Condition.TargetId) == 3,
+            _ => false
+        };
+    }
+
+    // Cross-mission objectives react to actual persisted state; completing a side
+    // mission is distinct from satisfying it because the story needs that mission.
+    public MissionUpdateResult EvaluateStoryStateConditions(MissionConfigLoader catalog, RoleBaseInfo? role)
+    {
+        var aggregate = new MissionUpdateResult();
+        for (int pass = 0; pass < 32; pass++)
+        {
+            var update = EvaluateMatchingConditions(catalog, role, condition =>
+            {
+                int? actual = condition.Type switch
+                {
+                    "CheckMissionState" when !string.IsNullOrEmpty(condition.TargetMissionId) => GetScriptMissionState(condition.TargetMissionId),
+                    "CheckQuestState" when !string.IsNullOrEmpty(condition.TargetQuestId) => GetScriptQuestState(condition.TargetQuestId, catalog),
+                    _ => null
+                };
+                if (actual == null || condition.TargetInt == null) return null;
+                bool? matches = condition.CompareOp switch
+                {
+                    null or 0 => actual == condition.TargetInt,
+                    1 => actual != condition.TargetInt,
+                    2 => actual > condition.TargetInt,
+                    3 => actual >= condition.TargetInt,
+                    4 => actual < condition.TargetInt,
+                    5 => actual <= condition.TargetInt,
+                    _ => null
+                };
+                return matches == true ? 1 : null;
+            });
+            if (!update.HasAnyChange) break;
+            aggregate.AbsorbChild(update);
+        }
+        return aggregate;
+    }
+
+    // Called after quest-start notifications (or login sync) reached the client.
+    // Verified presentation-only chains and actionless setup entries have no
+    // server objective or client completion RPC. Unknown empty stages still wait.
+    public MissionUpdateResult ReconcilePresentationStages(string sceneName,
+        MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        var result = new MissionUpdateResult();
+        foreach (var quest in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
+        {
+            var definition = FindQuestDef(quest.QuestId, catalog);
+            if (definition is not { AutoSucceed: true, Hidden: false, Objectives.Count: 0 } ||
+                !string.IsNullOrEmpty(definition.CompletionDialogId)) continue;
+            bool entry = catalog.EntryEvidence.IsVerified(quest.QuestId, sceneName, catalog) &&
+                definition.TriggerReason is 1 or 3 or 4 &&
+                string.IsNullOrEmpty(definition.LevelId) && string.IsNullOrEmpty(definition.EnterMissionAreaId) &&
+                string.IsNullOrEmpty(definition.RewardId) && catalog.All.Any(m =>
+                    m.ProgressionQuests.FirstOrDefault(q => !q.Hidden) == definition);
+            if (!entry && !MissionPresentationStages.IsVerified(quest.QuestId, sceneName)) continue;
+            result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
+        }
+        return result;
+    }
+
+    public MissionUpdateResult ReconcileTerminalQuests(MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        var result = new MissionUpdateResult();
+        foreach (var mission in _missions.Values.Where(m => m.MissionState == 2).ToList())
+        {
+            string? questId = catalog.Get(mission.MissionId)?.CompletionQuestId;
+            if (string.IsNullOrEmpty(questId) || !IsQuestProcessing(questId)) continue;
+            var definition = FindQuestDef(questId, catalog);
+            // Only explicitly reconstructed terminal entries without client actions.
+            // Dialog/cutscene/guide stages and arbitrary empty quests are excluded.
+            if (definition is not { AutoSucceed: true, Hidden: false, Objectives.Count: 0 }) continue;
+            if (!string.IsNullOrEmpty(roleInfo?.SceneName) && !string.IsNullOrEmpty(definition.MissionAreaLevelId) &&
+                !string.Equals(roleInfo.SceneName, definition.MissionAreaLevelId, StringComparison.OrdinalIgnoreCase)) continue;
+            result.AbsorbChild(CompleteZeroObjectiveQuest(questId, catalog, roleInfo));
+        }
+        return result;
+    }
+
+    // Compatibility recovery for the collisionless post-FMV corridor in TAlpha.
+    // Kept in one place for both mission updates and reconnects, until client physics is restored.
+    public MissionUpdateResult ReconcileSceneTransition(string sceneName, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
+            IsQuestProcessing("mission_mai_e0m1_q#17"))
+            return CompleteQuestDirect("mission_mai_e0m1_q#17", catalog, roleInfo);
+        return new MissionUpdateResult();
+    }
+
+    private static bool IsObsoleteArrivalCondition(ConditionDefinition condition, MissionConfigLoader catalog) =>
+        catalog.ArrivalEvidence.Entries.Any(entry => catalog.Get(entry.MissionId)!.Quests
+            .Where(q => entry.LegacyPostTerminalQuestIds.Contains(q.QuestId))
+            .Any(q => q.Objectives.Any(o => ReferenceEquals(o.Condition, condition))));
+
+    private MissionUpdateResult RestoreReviewedArrivalObjective(string sceneName, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        var result = new MissionUpdateResult();
+        foreach (var entry in catalog.ArrivalEvidence.Entries.Where(e => e.ArrivalScene == sceneName))
+        {
+            if (!_missions.TryGetValue(entry.MissionId, out var mission) || mission.MissionState != 2 ||
+                IsQuestProcessing(entry.TerminalQuestId)) continue;
+            var definition = catalog.Get(entry.MissionId)!;
+            var active = _curQuests.Values.Where(q => q.QuestState == 2 &&
+                catalog.GetQuestOwner(q.QuestId) == definition && FindQuestDef(q.QuestId, catalog)?.Hidden == false).ToList();
+            // This exact legacy successor proves the old linear server passed the
+            // terminal objective. Earlier/parallel/unknown main stages never recover.
+            if (active.Count != 1 || !entry.LegacyPostTerminalQuestIds.Contains(active[0].QuestId)) continue;
+            var terminal = definition.Quests.Single(q => q.QuestId == entry.TerminalQuestId);
+            var quest = BuildQuestProgress(terminal);
+            _curQuests[quest.QuestId] = quest;
+            result.StateUpdates.Add(new() { QuestId = quest.QuestId, QuestState = 2, RoleBaseInfo = roleInfo });
+            // Normal CheckPlayerInMap evaluation consumes actual arrival below.
+            // The obsolete successor is removed by mission completion, not faked complete.
+        }
+        return result;
+    }
+
+    private void ConfigureRouteVisibility(MissionConfigLoader catalog)
+    {
+        // Derived metadata, not a new save/checkpoint field. Recompute on save
+        // loading and acceptance so diagnostic replay uses the same policy.
+        _serverConditionOnlyQuestIds.Clear();
+        foreach (string missionId in _missions.Keys)
+        {
+            var route = catalog.Get(missionId)?.Route;
+            if (route == null) continue;
+            foreach (var branch in route.Branches.Where(b => b.ServerConditionOnly))
+                _serverConditionOnlyQuestIds.Add(branch.QuestId);
+        }
+    }
+
+    private bool AdvanceReviewedRoute(MissionDefinition definition, string completedQuestId,
+        out string? nextQuestId, out bool missionCompleted, List<string> activatedBranches)
+    {
+        nextQuestId = null; missionCompleted = false;
+        var route = definition.Route!;
+        bool main = route.IsMain(completedQuestId);
+        if (main) _curQuests.Remove(completedQuestId);
+        // Retain real branch completion in the existing save schema. It cannot
+        // be inferred from a later main stage, nor from another parallel branch.
+        foreach (var branch in route.Branches.Where(b => b.StartAfterQuestId == completedQuestId))
+        {
+            if (_curQuests.ContainsKey(branch.QuestId)) continue;
+            var quest = definition.Quests.Single(q => q.QuestId == branch.QuestId);
+            var progress = BuildQuestProgress(quest);
+            _curQuests[quest.QuestId] = progress;
+            if (!branch.ServerConditionOnly) activatedBranches.Add(quest.QuestId);
+        }
+        if (!main) return true;
+        int index = route.MainQuestIds.IndexOf(completedQuestId);
+        if (index + 1 < route.MainQuestIds.Count)
+        {
+            string next = route.MainQuestIds[index + 1];
+            nextQuestId = next;
+            _curQuests[next] = BuildQuestProgress(definition.Quests.Single(q => q.QuestId == next));
+        }
+        else if (_missions.TryGetValue(definition.MissionId, out var mission))
+        {
+            mission.MissionState = 3;
+            missionCompleted = true;
+            foreach (string id in definition.Quests.Select(q => q.QuestId)) _curQuests.Remove(id);
+        }
+        return true;
+    }
+}

@@ -98,8 +98,8 @@ public sealed class CharacterLevelUpTests
             {
                 using var input = new MemoryStream(); Serializer.Serialize(input, new CsCharLevelUp { CharObjId = 1, Items = items });
                 using var output = new MemoryStream();
-                await (Task)typeof(GameServer).GetMethod("HandleCharLevelUpAsync", flags)!.Invoke(server,
-                    [output, input.ToArray(), new CsHead { UpSeqId = 77 }, interest, CancellationToken.None])!;
+                await server.CharProgression.HandleCharLevelUpAsync(
+                    server.CreateContext(output, interest, CancellationToken.None), input.ToArray(), new CsHead { UpSeqId = 77 });
                 byte[] bytes = output.ToArray(); var result = new List<(CsHead, byte[])>();
                 for (int offset = 0; offset < bytes.Length;)
                 {
@@ -185,8 +185,8 @@ public sealed class CharacterLevelUpTests
         {
             using var input = new MemoryStream(); Serializer.Serialize(input, request);
             using var output = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod("HandleCharLevelUpAsync", Flags)!.Invoke(_server,
-                [output, input.ToArray(), new CsHead { UpSeqId = 33 }, Player, CancellationToken.None])!;
+            await _server.CharProgression.HandleCharLevelUpAsync(
+                _server.CreateContext(output, Player, CancellationToken.None), input.ToArray(), new CsHead { UpSeqId = 33 });
             byte[] bytes = output.ToArray(); var frames = new List<(CsHead, byte[])>();
             for (int offset = 0; offset < bytes.Length;)
             {

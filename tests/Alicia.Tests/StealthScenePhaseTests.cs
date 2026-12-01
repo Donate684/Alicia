@@ -56,7 +56,8 @@ public sealed partial class StoryReturnTravelTests
             var completion = new MissionUpdateResult();
             completion.MissionUpdates.Add(new() { MissionId = "mission_mai_e1m3", MissionState = 3 });
             using var output = new MemoryStream();
-            await Invoke(server, "DispatchMissionUpdateNotificationsAsync", output, interest, completion, true, CancellationToken.None);
+            await server.QuestSync.DispatchMissionUpdateNotificationsAsync(
+                server.CreateContext(output, interest, CancellationToken.None), completion, sendReplyAsNotify: true);
             var frames = Frames(output.ToArray());
             int retired = frames.FindIndex(f => f.Head.MsgId == 37 && Read<ScSceneLevelScriptStateNotify>(f.Body).ScriptId == 70004);
             Assert.True(frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScMissionStateUpdate) < retired);

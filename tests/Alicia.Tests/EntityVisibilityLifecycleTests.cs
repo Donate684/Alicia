@@ -166,8 +166,7 @@ public sealed class EntityVisibilityLifecycleTests
             interest.TransitionToScene("test", 1, new(500, 0, 0), new());
             var effects = new ScriptExecutionOutput(); effects.HideEntity(100);
             using var output = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod("ApplyScriptEffectsAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
-                .Invoke(server, [output, interest, "test", new List<int>(), effects, CancellationToken.None])!;
+            await server.Story.ApplyScriptEffectsAsync(server.CreateContext(output, interest, CancellationToken.None), "test", [], effects);
             Assert.Empty(output.ToArray());
             Assert.Contains(100UL, PlayerSaveManager.LoadWorld(interest.Uid, out _).HiddenEntitiesByScene!["test"]);
         }

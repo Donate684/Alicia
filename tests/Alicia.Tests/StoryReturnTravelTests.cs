@@ -28,8 +28,10 @@ public sealed partial class StoryReturnTravelTests
         try
         {
             using var departure = new MemoryStream();
-            await Invoke(server, "HandleFinishDialogAsync", departure, Serialize(new CsFinishDialog { DialogId = "dlg_e1m8q5" }),
-                new CsHead { UpSeqId = 99 }, interest, CancellationToken.None);
+            await server.DialogAndGuide.HandleFinishDialogAsync(
+                server.CreateContext(departure, interest, CancellationToken.None),
+                Serialize(new CsFinishDialog { DialogId = "dlg_e1m8q5" }),
+                new CsHead { UpSeqId = 99 });
             var frames = Frames(departure.ToArray());
             Assert.Equal(131, frames[0].Head.MsgId);
             Assert.Equal(99UL, frames[0].Head.UpSeqId);
@@ -95,8 +97,7 @@ public sealed partial class StoryReturnTravelTests
             Assert.False(interest.Missions.HasMission(Next));
             Assert.Equal("map01_lv001", PlayerSaveManager.LoadWorld(interest.Uid, out _).SceneName);
             using var repeated = new MemoryStream();
-            Assert.False(await (Task<bool>)typeof(GameServer).GetMethod("TryResumeStoryTravelAsync", Flags)!.Invoke(server,
-                [repeated, interest, CancellationToken.None])!);
+            Assert.False(await server.Story.TryResumeStoryTravelAsync(server.CreateContext(repeated, interest, CancellationToken.None)));
             Assert.Empty(repeated.ToArray());
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
@@ -107,13 +108,11 @@ public sealed partial class StoryReturnTravelTests
     {
         using var server = new GameServer(); var (tables, interest) = Prepare(server, Before);
         using var output = new MemoryStream();
-        Assert.False(await (Task<bool>)typeof(GameServer).GetMethod("TryResumeStoryTravelAsync", Flags)!.Invoke(server,
-            [output, interest, CancellationToken.None])!);
+        Assert.False(await server.Story.TryResumeStoryTravelAsync(server.CreateContext(output, interest, CancellationToken.None)));
         interest.Missions.LoadFromSave(StoryNpcTrackingTests.At(Mission, Waiting), tables.Missions);
         interest.TransitionToScene("map01_lv003", tables.GetSceneId("map01_lv003"), new(1, 2, 3), new());
         interest.PendingTeleportOnSceneLoad = false;
-        Assert.False(await (Task<bool>)typeof(GameServer).GetMethod("TryResumeStoryTravelAsync", Flags)!.Invoke(server,
-            [output, interest, CancellationToken.None])!);
+        Assert.False(await server.Story.TryResumeStoryTravelAsync(server.CreateContext(output, interest, CancellationToken.None)));
         Assert.Empty(output.ToArray());
         Assert.Single(tables.Missions.TravelStages);
         Assert.False(new MissionTravelDefinition { MissionId = Mission, SourceScene = "map01_lv002", DestinationScene = "map01_lv001",

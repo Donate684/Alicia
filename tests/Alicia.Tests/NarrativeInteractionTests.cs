@@ -111,8 +111,8 @@ public sealed class NarrativeInteractionTests
             using var body = new MemoryStream();
             Serializer.Serialize(body, new CsSceneInteractiveEventTrigger { SceneName = Interest.CurrentScene, Id = id, EventName = eventName });
             using var output = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod("HandleInteractiveTriggerAsync", Private)!.Invoke(Server,
-                [output, body.ToArray(), new CsHead { UpSeqId = 77 }, Interest, CancellationToken.None])!;
+            await Server.WorldInteraction.HandleInteractiveTriggerAsync(
+                Server.CreateContext(output, Interest, CancellationToken.None), body.ToArray(), new CsHead { UpSeqId = 77 });
             var bytes = output.ToArray(); var result = new List<(CsHead, byte[])>();
             for (int offset = 0; offset < bytes.Length;)
             {

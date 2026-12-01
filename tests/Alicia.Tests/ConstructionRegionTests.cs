@@ -27,7 +27,7 @@ public sealed class ConstructionRegionTests
             FactoryBootstrap.Ensure(interest.Inventory, tables, levels, source.LevelId);
             uint storageId = interest.Inventory.AllocateFactoryNodeId();
             interest.Inventory.FactoryNodes.Add(new() { NodeId = storageId, TemplateId = "storager_1", SceneName = source.LevelId });
-            var context = (ScFactorySyncContext)typeof(GameServer).GetMethod("BuildClientBootstrapContext", Private)!.Invoke(server, [interest])!;
+            var context = server.FactorySync.BuildClientBootstrapContext(interest);
             // Actual client snapshot selected test01 on lv002 even while context.CurrentRegion=region_301.
             var region = Assert.Single(context.Regions, r => r.Name == "test01");
             Assert.Single(context.Regions);
@@ -43,7 +43,7 @@ public sealed class ConstructionRegionTests
             Assert.Equal(region.Nodes.Count, region.Nodes.Select(n => n.NodeId).Distinct().Count());
             Assert.Equal(1u, region.Blackboard!.InventoryNodeId);
             Assert.All(context.Quickbars, b => Assert.Equal(32, b.List.Count));
-            var areas = (List<AreaUnlockInfo>)typeof(GameServer).GetMethod("BuildKnownSceneAreas", Private)!.Invoke(server, [interest])!;
+            var areas = server.WorldMechanics.BuildKnownSceneAreas(interest);
             if (source.LevelId == "map01_lv002")
                 Assert.Equal(["areaId201"], Assert.Single(areas, a => a.SceneId == source.LevelId).UnlockAreaId);
             if (source.LevelId is "map01_lv003" or "map01_lv005" or "map01_lv006")
@@ -147,8 +147,8 @@ public sealed class ConstructionRegionTests
             {
                 using var body = new MemoryStream(); Serializer.Serialize(body, op);
                 using var output = new MemoryStream();
-                await (Task)typeof(GameServer).GetMethod("HandleFactoryOpAsync", Private)!.Invoke(server,
-                    [output, body.ToArray(), new CsHead { UpSeqId = sequence }, interest, CancellationToken.None])!;
+                await server.FactoryCommands.HandleFactoryOpAsync(
+                    server.CreateContext(output, interest, CancellationToken.None), body.ToArray(), new CsHead { UpSeqId = sequence });
                 return Frames(output.ToArray());
             }
         }

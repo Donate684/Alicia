@@ -27,11 +27,11 @@ public sealed class FactoryClockTests
         var start = new DateTimeOffset(2026, 11, 29, 0, 47, 20, TimeSpan.Zero);
         var step = new DiagnosticStep { UtcTime = start };
         using var clock = new DiagnosticExecution(step);
-        var context = (ScFactorySyncContext)typeof(GameServer).GetMethod("BuildClientBootstrapContext", flags)!.Invoke(server, [interest])!;
+        var context = server.FactorySync.BuildClientBootstrapContext(interest);
         step.UtcTime = start.AddMilliseconds(16799);
         using var output = new MemoryStream();
-        await (Task)typeof(GameServer).GetMethod("SyncFactoryPowerAsync", flags)!.Invoke(server,
-            [output, interest, tables.GetFactoryRegion(scene)!, CancellationToken.None])!;
+        await server.FactorySync.SyncFactoryPowerAsync(
+            server.CreateContext(output, interest, CancellationToken.None), tables.GetFactoryRegion(scene)!);
         byte[] bytes = output.ToArray();
         long factoryServerTime = context.Tms + 17000; // ForceCalibrate(context.Tms) plus local elapsed time.
         int deltas = 0;

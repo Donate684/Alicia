@@ -1,0 +1,205 @@
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+using Alicia.Server.Diagnostics;
+
+namespace Alicia.Server.Game;
+
+public sealed partial class SceneInterestManager
+{
+    public SemaphoreSlim CommandGate { get; } = new(1, 1);
+    public DiagnosticRecorder Recorder { get; } = new();
+
+    public void LoadSaves(
+        string uid,
+        WorldSaveState world,
+        InventorySaveState inv,
+        MissionsSaveState missions,
+        LevelScriptSaveState levelScripts,
+        TableAssetsLoader tables,
+        WalletSaveState? wallet = null,
+        BitsetSaveState? bitsets = null,
+        MailSaveState? mail = null)
+    {
+        Uid = uid;
+        UnlockedSceneAreas.Clear();
+        UnlockedSceneAreas.UnionWith(world.UnlockedSceneAreas ?? []);
+        Dungeons = new();
+        CurrentScene = string.IsNullOrWhiteSpace(world.SceneName) ? "map01_dg003" : world.SceneName;
+        ulong resolvedId = tables.GetSceneId(CurrentScene);
+        CurrentSceneId = resolvedId != 0 ? resolvedId : (CurrentScene == "map01_dg003" ? 11UL : 21UL);
+        Position = new Vector(world.PosX, world.PosY, world.PosZ);
+        Rotation = new Vector(world.RotX, world.RotY, world.RotZ);
+
+        LastCampId = world.LastCampId;
+        RoleLevel = Math.Clamp(world.RoleLevel, 1, 100);
+        RoleExp = Math.Max(0, world.RoleExp);
+        RevivalMode = world.RevivalMode;
+        CheckpointScene = world.CheckpointScene ?? string.Empty;
+        CheckpointPos = new Vector(world.CheckpointX, world.CheckpointY, world.CheckpointZ);
+
+        Roster.LoadFromSave(world, CurrentScene);
+        Visibility.LoadFromSave(world);
+        LoadSavedInteractiveProperties(world);
+
+        Inventory.LoadFromSave(inv, tables);
+        Wallet = wallet ?? new WalletSaveState();
+        Bitsets.LoadFromSave(bitsets ?? new BitsetSaveState());
+        if (CurrentSceneId > 0)
+            Bitsets.Set((int)Alicia.Core.Network.BitsetType.LevelHaveBeen, [(uint)CurrentSceneId]);
+        Mail.LoadFromSave(mail ?? new MailSaveState());
+
+        EnsureCharProfilesAndTeams(tables);
+        Missions.LoadFromSave(missions, tables.Missions);
+        LevelScripts.LoadFromSave(levelScripts);
+    }
+
+    public WorldSaveState ExportWorldSave()
+    {
+        var world = new WorldSaveState
+        {
+            UnlockedSceneAreas = UnlockedSceneAreas.Count == 0 ? null : new(UnlockedSceneAreas, StringComparer.Ordinal),
+            SceneName = CurrentScene,
+            RoleLevel = RoleLevel,
+            RoleExp = RoleExp,
+            PosX = Position.X,
+            PosY = Position.Y,
+            PosZ = Position.Z,
+            RotX = Rotation.X,
+            RotY = Rotation.Y,
+            RotZ = Rotation.Z,
+            OwnedChars = [.. OwnedChars],
+            TeamChars = [.. TeamChars],
+            LastCampId = LastCampId,
+            RevivalMode = RevivalMode,
+            CheckpointScene = CheckpointScene,
+            CheckpointX = CheckpointPos.X,
+            CheckpointY = CheckpointPos.Y,
+            CheckpointZ = CheckpointPos.Z,
+            CurrTeamIndex = CurrTeamIndex,
+            Teams = [.. Teams],
+            CharProfiles = new Dictionary<string, SavedCharProfile>(CharProfiles, StringComparer.OrdinalIgnoreCase),
+            InteractivePropertiesByScene = ExportInteractivePropertiesByScene()
+        };
+        Visibility.PopulateWorldSave(world);
+        return world;
+    }
+
+    public InventorySaveState ExportInventorySave() => Inventory.ExportSave();
+
+    public DiagnosticCheckpoint CaptureDiagnosticCheckpoint()
+    {
+        var checkpoint = new DiagnosticCheckpoint
+        {
+            FactoryFrame = Inventory.FactoryNodes.Any(n => n.Machine != null || n.Belt != null) ? FactoryFrame : null,
+            World = ExportWorldSave(), Inventory = ExportInventorySave(), Missions = Missions.ExportSave(),
+            Dungeons = Dungeons.ActiveRun != null || Dungeons.PassedDungeonIds.Count > 0 ? Dungeons : null,
+            Scripts = LevelScripts.ExportSave(), Wallet = Wallet, Bitsets = Bitsets.ExportSave(), Mail = Mail.ExportSave(),
+            Visible = Visibility.ExportVisibleForReplay(),
+            CharStates = CharStates.ToDictionary(x => x.Key, x => new ReplayCharState(x.Value.Hp, x.Value.Sp, x.Value.IsDead)),
+            AcceptedGuides = [.. AcceptedGuideGroups], MapMarks = new(DynamicMapMarks), TrackPoint = TrackPointMarkInstId,
+            NextDynamicId = Visibility.NextDynamicEntityId, LastSweep = Visibility.LastSweepPos, HasSwept = Visibility.HasSwept,
+            PendingTeleport = PendingTeleportOnSceneLoad, LeaderId = LeaderObjId, SceneId = CurrentSceneId,
+            Authenticated = IsAuthenticated
+        };
+        Missions.CaptureDiagnosticRuntime(checkpoint);
+        LevelScripts.CaptureDiagnosticRuntime(checkpoint);
+        return DiagnosticJson.Clone(checkpoint);
+    }
+
+    public void RestoreDiagnosticCheckpoint(string uid, DiagnosticCheckpoint source, TableAssetsLoader tables)
+    {
+        var c = DiagnosticJson.Clone(source);
+        LoadSaves(uid, c.World, c.Inventory, c.Missions, c.Scripts, tables, c.Wallet, c.Bitsets, c.Mail);
+        FactoryFrame = c.FactoryFrame;
+        Dungeons = c.Dungeons ?? new();
+        CurrentSceneId = c.SceneId;
+        Visibility.RestoreFromCheckpoint(c);
+        CharStates.Clear();
+        foreach (var (id, v) in c.CharStates) CharStates[id] = (v.Hp, v.Sp, v.IsDead);
+        AcceptedGuideGroups.Clear(); AcceptedGuideGroups.UnionWith(c.AcceptedGuides);
+        DynamicMapMarks.Clear(); foreach (var (id, mark) in c.MapMarks) DynamicMapMarks[id] = mark;
+        TrackPointMarkInstId = c.TrackPoint;
+        PendingTeleportOnSceneLoad = c.PendingTeleport; LeaderObjId = c.LeaderId; IsAuthenticated = c.Authenticated;
+        Missions.RestoreDiagnosticRuntime(c);
+        LevelScripts.RestoreDiagnosticRuntime(c);
+        BindMissionCatalog(tables.Missions);
+    }
+
+    private void LoadSavedInteractiveProperties(WorldSaveState world)
+    {
+        _savedInteractivePropsByScene.Clear();
+        _interactiveProps.Clear();
+        foreach (var (scene, entityMap) in world.InteractivePropertiesByScene)
+        {
+            var sceneDict = new Dictionary<ulong, Dictionary<string, DynamicParameter>>();
+            foreach (var (eid, propMap) in entityMap)
+            {
+                if (propMap.Count == 0) continue;
+                sceneDict[eid] = propMap.ToDictionary(kv => kv.Key, kv => kv.Value.ToDynamic(), StringComparer.Ordinal);
+            }
+            if (sceneDict.Count > 0)
+                _savedInteractivePropsByScene[scene] = sceneDict;
+        }
+        RestoreInteractivePropsForScene(CurrentScene);
+    }
+
+    private void SyncCurrentInteractivePropsToSaved()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentScene) || _interactiveProps.Count == 0)
+            return;
+
+        if (!_savedInteractivePropsByScene.TryGetValue(CurrentScene, out var sceneDict))
+        {
+            sceneDict = [];
+            _savedInteractivePropsByScene[CurrentScene] = sceneDict;
+        }
+
+        foreach (var (eid, props) in _interactiveProps)
+        {
+            if (props.Count == 0) continue;
+            sceneDict[eid] = props.ToDictionary(kv => kv.Key, kv => SavedDynamicParam.FromDynamic(kv.Value).ToDynamic(), StringComparer.Ordinal);
+        }
+    }
+
+    private void RestoreInteractivePropsForScene(string sceneName)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName) || !_savedInteractivePropsByScene.TryGetValue(sceneName, out var sceneDict))
+            return;
+
+        foreach (var (eid, props) in sceneDict)
+            _interactiveProps[eid] = props.ToDictionary(kv => kv.Key, kv => SavedDynamicParam.FromDynamic(kv.Value).ToDynamic(), StringComparer.Ordinal);
+    }
+
+    private void MergeDefaultInteractiveProperties(LvInteractive item)
+    {
+        if (!_interactiveProps.TryGetValue(item.LevelLogicId, out var dict))
+        {
+            dict = [];
+            _interactiveProps[item.LevelLogicId] = dict;
+        }
+
+        foreach (var (k, v) in LevelScriptManager.ConvertProperties(item.Properties))
+            dict.TryAdd(k, v);
+
+        if (string.Equals(item.EntityDataIdKey, "int_fixable_battary", StringComparison.OrdinalIgnoreCase))
+            dict.TryAdd("is_broken", new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] });
+    }
+
+    private Dictionary<string, Dictionary<ulong, Dictionary<string, SavedDynamicParam>>> ExportInteractivePropertiesByScene()
+    {
+        SyncCurrentInteractivePropsToSaved();
+        var result = new Dictionary<string, Dictionary<ulong, Dictionary<string, SavedDynamicParam>>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (scene, entityMap) in _savedInteractivePropsByScene)
+        {
+            var exportedEntities = new Dictionary<ulong, Dictionary<string, SavedDynamicParam>>();
+            foreach (var (eid, propMap) in entityMap)
+            {
+                if (propMap.Count == 0) continue;
+                exportedEntities[eid] = propMap.ToDictionary(kv => kv.Key, kv => SavedDynamicParam.FromDynamic(kv.Value), StringComparer.Ordinal);
+            }
+            if (exportedEntities.Count > 0)
+                result[scene] = exportedEntities;
+        }
+        return result;
+    }
+}

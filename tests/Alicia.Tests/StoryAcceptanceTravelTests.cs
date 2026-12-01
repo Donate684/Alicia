@@ -22,9 +22,10 @@ public sealed partial class StoryReturnTravelTests
             interest.Missions.LoadFromSave(StoryNpcTrackingTests.At("mission_mai_e1m9", "mission_mai_e1m9_q#d0d84f"), tables.Missions);
             using var output = new MemoryStream();
             // Exact body of report69517b27 event165/315/seq114, following Andre dialogue.
-            await Invoke(server, "HandleUpdateQuestObjectiveAsync", output,
+            await server.QuestSync.HandleUpdateQuestObjectiveAsync(
+                server.CreateContext(output, interest, CancellationToken.None),
                 Convert.FromBase64String("ChltaXNzaW9uX21haV9lMW05X3EjZDBkODRmEgwKCDE5OTRmYTAwEAE="),
-                new CsHead { UpSeqId = 114 }, interest, CancellationToken.None);
+                new CsHead { UpSeqId = 114 });
             var frames = Frames(output.ToArray());
             Assert.DoesNotContain(frames, f => f.Head.MsgId is 24 or 88);
             Assert.Equal("map01_lv001", interest.CurrentScene); Assert.False(interest.PendingTeleportOnSceneLoad);
@@ -40,8 +41,10 @@ public sealed partial class StoryReturnTravelTests
             foreach (string dialog in new[] { "dlg_e2m1q1_new", "dlg_e2m1q2_new" })
             {
                 using var reply = new MemoryStream();
-                await Invoke(server, "HandleFinishDialogAsync", reply, Serialize(new CsFinishDialog { DialogId = dialog }),
-                    new CsHead { UpSeqId = 115 }, interest, CancellationToken.None);
+                await server.DialogAndGuide.HandleFinishDialogAsync(
+                    server.CreateContext(reply, interest, CancellationToken.None),
+                    Serialize(new CsFinishDialog { DialogId = dialog }),
+                    new CsHead { UpSeqId = 115 });
                 Assert.DoesNotContain(Frames(reply.ToArray()), f => f.Head.MsgId == 24);
                 Assert.Equal("map01_lv001", interest.CurrentScene);
             }
@@ -68,7 +71,8 @@ public sealed partial class StoryReturnTravelTests
             interest.Missions.LoadFromSave(state, tables.Missions);
             var update = new MissionUpdateResult(); update.NewlyAcceptedMissions.Add(("mission_mai_e1m1", "map01_dg001"));
             using var output = new MemoryStream();
-            await Invoke(server, "DispatchMissionUpdateNotificationsAsync", output, interest, update, true, CancellationToken.None);
+            await server.QuestSync.DispatchMissionUpdateNotificationsAsync(
+                server.CreateContext(output, interest, CancellationToken.None), update, sendReplyAsNotify: true);
             Assert.Equal("map01_dg001", Read<ScEnterSceneNotify>(Assert.Single(Frames(output.ToArray()), f => f.Head.MsgId == 24).Body).SceneName);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }

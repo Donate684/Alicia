@@ -301,12 +301,4 @@ public sealed partial class MissionManager
         IsComplete = false,
         Values = new Dictionary<string, int> { [conditionId] = 0 }
     };
-    // Compatibility recovery for the collisionless post-FMV corridor in TAlpha.
-    // Kept in one place for both mission updates and reconnects, until client physics is restored.
-    public MissionUpdateResult ReconcileSceneTransition(string sceneName, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
-    {
-        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
-            IsQuestProcessing("mission_mai_e0m1_q#17"))
-            return CompleteQuestDirect("mission_mai_e0m1_q#17", catalog, roleInfo);
-        return new MissionUpdateResult();
-    }}
+}

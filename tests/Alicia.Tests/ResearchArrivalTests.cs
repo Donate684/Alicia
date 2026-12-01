@@ -94,8 +94,18 @@ public sealed class ResearchArrivalTests
             Levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(_server)!;
             Tables.LoadFromAssets(); Levels.LoadFromAssets();
         }
-        public Task<List<(CsHead Head, byte[] Body)>> Sync(IEnumerable<string>? entries = null) => Invoke("SyncPrtsAsync", [Player, CancellationToken.None, entries]);
-        public Task<List<(CsHead Head, byte[] Body)>> Apply(ScriptExecutionOutput output) => Invoke("ApplyScriptEffectsAsync", [Player, Player.CurrentScene, Array.Empty<int>(), output, CancellationToken.None]);
+        public async Task<List<(CsHead Head, byte[] Body)>> Sync(IEnumerable<string>? entries = null)
+        {
+            using var stream = new MemoryStream();
+            await _server.Progression.SyncPrtsAsync(_server.CreateContext(stream, Player, CancellationToken.None), entries);
+            return ReadFrames(stream.ToArray());
+        }
+        public async Task<List<(CsHead Head, byte[] Body)>> Apply(ScriptExecutionOutput output)
+        {
+            using var stream = new MemoryStream();
+            await _server.Story.ApplyScriptEffectsAsync(_server.CreateContext(stream, Player, CancellationToken.None), Player.CurrentScene, Array.Empty<int>(), output);
+            return ReadFrames(stream.ToArray());
+        }
         public Task<List<(CsHead Head, byte[] Body)>> Dispatch<T>(CmdId cmd, T request)
         {
             using var body = new MemoryStream(); Serializer.Serialize(body, request);
@@ -105,7 +115,11 @@ public sealed class ResearchArrivalTests
         {
             using var stream = new MemoryStream();
             await (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(_server, new object?[] { stream }.Concat(args).ToArray())!;
-            byte[] bytes = stream.ToArray(); var frames = new List<(CsHead, byte[])>();
+            return ReadFrames(stream.ToArray());
+        }
+        private static List<(CsHead Head, byte[] Body)> ReadFrames(byte[] bytes)
+        {
+            var frames = new List<(CsHead, byte[])>();
             for (int offset = 0; offset < bytes.Length;)
             {
                 int h = bytes[offset], b = bytes[offset + 1] | bytes[offset + 2] << 8;

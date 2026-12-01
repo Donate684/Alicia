@@ -19,13 +19,14 @@ public sealed partial class GameServer
         SceneInterestManager interest,
         CancellationToken ct)
     {
-        await SyncOwnedItemDiscoveryAsync(stream, interest, ct);
-        await SyncOwnedBlueprintFormulasAsync(stream, interest, ct);
-        var update = interest.Missions.EvaluateItemConditions(interest.Inventory, _tables.Missions, BuildRoleBaseInfo(interest));
+        var ctx = CreateContext(stream, interest, ct);
+        await _progression.SyncOwnedItemDiscoveryAsync(ctx);
+        await _progression.SyncOwnedBlueprintFormulasAsync(ctx);
+        var update = interest.Missions.EvaluateItemConditions(interest.Inventory, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
         if (!update.HasAnyChange)
             return;
 
-        await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
+        await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify: true);
         PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
     }
 
@@ -136,7 +137,7 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsFactoryManuallyWorkAppend>(ms);
         int mult = Math.Max(1, req.Count);
 
-        await SyncOwnedBlueprintFormulasAsync(stream, interest, ct);
+        await _progression.SyncOwnedBlueprintFormulasAsync(CreateContext(stream, interest, ct));
         if (!_tables.ManualCrafts.TryGetValue(req.FormulaId, out var formula) ||
             !interest.Inventory.UnlockedFormulas.Contains(req.FormulaId))
         {

@@ -159,8 +159,8 @@ public sealed class FactoryCacheTransferTests
                 Assert.Equal(14, actual.OpType);
             }
             using var output = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod("HandleFactoryOpAsync", Flags)!.Invoke(_server,
-                [output, input.ToArray(), new CsHead { UpSeqId = seq }, Interest, CancellationToken.None])!;
+            await _server.FactoryCommands.HandleFactoryOpAsync(
+                _server.CreateContext(output, Interest, CancellationToken.None), input.ToArray(), new CsHead { UpSeqId = seq });
             var bytes = output.ToArray(); var result = new List<(CsHead, byte[])>();
             for (int offset = 0; offset < bytes.Length;)
             {

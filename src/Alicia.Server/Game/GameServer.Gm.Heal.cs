@@ -42,10 +42,10 @@ public sealed partial class GameServer
         // rest refresh after all records, keeping the current transform and script state.
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, Interlocked.Increment(ref _serverNotifySeqId),
             new ScSelfSceneInfo { SceneName = interest.CurrentScene, SceneId = interest.CurrentSceneId,
-                Detail = new() { CharList = CreateSceneCharacters(interest) }, ReviveChars = revived,
+                Detail = new() { CharList = SquadAndEquipmentHandler.CreateSceneCharacters(interest) }, ReviveChars = revived,
                 LastCampId = interest.LastCampId, RevivalMode = interest.RevivalMode, SelfInfoReason = 2,
                 LevelScripts = interest.LevelScripts.PackedLevelScripts(interest.CurrentScene, _levelData.GetScene(interest.CurrentScene)),
-                UnlockArea = CurrentUnlockedAreas(interest), Empty = new() }, ct);
+                UnlockArea = _worldMechanics.CurrentUnlockedAreas(interest), Empty = new() }, ct);
         return $"Healed all {interest.OwnedChars.Count} owned operators to full HP and SP; revived {revived.Count}.";
     }
 }

@@ -87,8 +87,7 @@ public sealed class MiningUiContractTests
         async Task<byte[]> Sync()
         {
             using var output = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod("SyncOwnedItemDiscoveryAsync", flags)!.Invoke(server,
-                [output, interest, CancellationToken.None])!;
+            await server.Progression.SyncOwnedItemDiscoveryAsync(server.CreateContext(output, interest, CancellationToken.None));
             return output.ToArray();
         }
     }
@@ -107,8 +106,7 @@ public sealed class MiningUiContractTests
             new() { NodeId = 22, TemplateId = "power_pole_1", SceneName = "map01_lv001", GridX = -68, GridY = 69 }]);
         interest.Inventory.FactoryConnections.Add(new() { SceneName = "map01_lv001", Ports = [new() { Id = 1 }, new() { Id = 2201 }] });
         using var output = new MemoryStream();
-        await (Task)typeof(GameServer).GetMethod("SyncMiningFeedbackAsync", flags)!.Invoke(server,
-            [output, interest, CancellationToken.None])!;
+        await server.FactorySync.SyncMiningFeedbackAsync(server.CreateContext(output, interest, CancellationToken.None));
         byte[] bytes = output.ToArray();
         var header = Serializer.Deserialize<CsHead>(new MemoryStream(bytes, 3, bytes[0]));
         Assert.Equal(221, header.MsgId);

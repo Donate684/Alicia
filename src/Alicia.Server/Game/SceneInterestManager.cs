@@ -3,41 +3,65 @@ using Alicia.Server.Data;
 
 namespace Alicia.Server.Game;
 
-public sealed partial class SceneInterestManager
+public sealed record NpcVisibilityDecision(long Sequence, string Scene, ulong Id, bool RequestedVisible,
+    string Source, string Outcome, string Eligibility)
 {
-    private const float EnterRadius = 80.0f;
-    private const float LeaveRadius = 120.0f;
-    private const float MinSweepMoveDelta = 3.0f;
+    public int EntityType { get; init; }
+}
 
-    private const float EnterRadiusSq = EnterRadius * EnterRadius;
-    private const float LeaveRadiusSq = LeaveRadius * LeaveRadius;
-    private const float MinSweepMoveDeltaSq = MinSweepMoveDelta * MinSweepMoveDelta;
-
-    private readonly Dictionary<ulong, (int EntityType, LvVector3 Position)> _visible = [];
-    private readonly HashSet<ulong> _deadEntities = [];
-    private readonly HashSet<ulong> _revealedHiddenEntities = [];
+public sealed partial class SceneInterestManager : ISceneVisibilityHost
+{
     private readonly Dictionary<ulong, Dictionary<string, DynamicParameter>> _interactiveProps = [];
     private readonly Dictionary<string, Dictionary<ulong, Dictionary<string, DynamicParameter>>> _savedInteractivePropsByScene =
         new(StringComparer.OrdinalIgnoreCase);
-    private ulong _nextDynamicEntityId = 900_000;
-    private Vector _lastSweepPos = new();
-    private bool _hasSwept;
+    private MissionConfigLoader? _activeMissionCatalog;
+
+    public CharacterRosterState Roster { get; } = new();
+    public EntityVisibilityTracker Visibility { get; }
+
+    public SceneInterestManager() => Visibility = new(this);
 
     public string Uid { get; set; } = "default";
     public string CurrentScene { get; private set; } = "map01_dg003";
     public ulong CurrentSceneId { get; private set; } = 11;
-    public ulong LeaderObjId { get; set; } = 1;
     public bool PendingTeleportOnSceneLoad { get; set; }
     public Vector Position { get; set; } = new(825.11f, 14.602f, 421.61f);
     public Vector Rotation { get; set; } = new(0.0f, -101.1418f, 0.0f);
-    public List<string> OwnedChars { get; } = ["chr_0003_endmin"];
-    public List<string> TeamChars { get; } = ["chr_0003_endmin"];
+
     public MissionManager Missions { get; } = new();
     public DungeonSaveState Dungeons { get; set; } = new();
     public LevelScriptManager LevelScripts { get; } = new();
+    public InventoryManager Inventory { get; } = new();
+    public WalletSaveState Wallet { get; private set; } = new();
+    public BitsetManager Bitsets { get; } = new();
+    public HashSet<string> UnlockedSceneAreas { get; } = new(StringComparer.Ordinal);
+    public MailManager Mail { get; } = new();
+
+    public bool IsAuthenticated { get; set; }
+    public int RoleLevel { get; set; } = 1;
+    public int RoleExp { get; set; }
+    public int LastCampId { get; set; }
+    public int RevivalMode { get; set; }
+    public string CheckpointScene { get; set; } = string.Empty;
+    public Vector CheckpointPos { get; set; } = new();
     public HashSet<string> AcceptedGuideGroups { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, SceneMapMark> DynamicMapMarks { get; } = new(StringComparer.Ordinal);
     public string TrackPointMarkInstId { get; set; } = string.Empty;
+
+    // Roster forwarding surface preserved for existing session handlers and tests.
+    public ulong LeaderObjId { get => Roster.LeaderObjId; set => Roster.LeaderObjId = value; }
+    public int CurrTeamIndex { get => Roster.CurrTeamIndex; set => Roster.CurrTeamIndex = value; }
+    public List<string> OwnedChars => Roster.OwnedChars;
+    public List<string> TeamChars => Roster.TeamChars;
+    public Dictionary<ulong, (double Hp, float Sp, bool IsDead)> CharStates => Roster.CharStates;
+    public List<SavedTeam> Teams => Roster.Teams;
+    public Dictionary<string, SavedCharProfile> CharProfiles => Roster.CharProfiles;
+
+    // Visibility forwarding surface preserved for existing session handlers and tests.
+    public List<string> PopulationIssues => Visibility.PopulationIssues;
+    public IReadOnlyDictionary<ulong, string> ReconstructedEntityDemands => Visibility.ReconstructedEntityDemands;
+    public IReadOnlyList<NpcVisibilityDecision> EntityVisibilityDecisions => Visibility.EntityVisibilityDecisions;
+    public IReadOnlyList<NpcVisibilityDecision> NpcVisibilityDecisions => Visibility.NpcVisibilityDecisions;
 
     public void ResetToPrologue(TableAssetsLoader tables)
     {
@@ -52,109 +76,46 @@ public sealed partial class SceneInterestManager
         RevivalMode = 0;
         CheckpointScene = string.Empty;
         CheckpointPos = new Vector();
-        OwnedChars.Clear();
-        OwnedChars.Add("chr_0003_endmin");
-        TeamChars.Clear();
-        TeamChars.Add("chr_0003_endmin");
-        Teams.Clear();
-        CharProfiles.Clear();
-        Inventory.Clear();
-        EnsureCharProfilesAndTeams(tables);
-        _deadEntities.Clear();
-        _hiddenEntitiesByScene.Clear();
-        _revealedHiddenEntities.Clear();
-        _inactiveSceneEntities.Clear();
+        Roster.ResetToPrologue(Inventory, tables);
+        Visibility.ClearAll(clearHiddenAndTransforms: true);
         _interactiveProps.Clear();
         _savedInteractivePropsByScene.Clear();
         AcceptedGuideGroups.Clear();
         LevelScripts.ResetAll();
-        _npcTransforms.Clear();
         Missions.ResetToStarter(tables.Missions);
-    }
-
-    public void TransitionToScene(
-        string sceneName,
-        ulong sceneId,
-        Vector position,
-        Vector rotation,
-        IEnumerable<string>? teamOverride = null)
-    {
-        SyncCurrentInteractivePropsToSaved();
-        SwitchEntityScene(sceneName);
-        CurrentScene = sceneName;
-        CurrentSceneId = sceneId != 0 ? sceneId : CurrentSceneId;
-        Position = position;
-        Rotation = rotation;
-        PendingTeleportOnSceneLoad = true;
-        _visible.Clear();
-        _interactiveProps.Clear();
-        RestoreInteractivePropsForScene(sceneName);
-        _hasSwept = false;
-
-        if (teamOverride != null)
-        {
-            var nextTeam = teamOverride.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
-            foreach (string id in nextTeam)
-            {
-                if (!OwnedChars.Contains(id, StringComparer.Ordinal))
-                    OwnedChars.Add(id);
-            }
-            var teamIds = new List<ulong>();
-            for (int i = 0; i < OwnedChars.Count; i++)
-            {
-                ulong objId = (ulong)(i + 1);
-                if (!CharStates.ContainsKey(objId))
-                    CharStates[objId] = (1500.0, 0.0f, false);
-            }
-            if (nextTeam.Count > 0)
-            {
-                TeamChars.Clear();
-                TeamChars.AddRange(nextTeam);
-                foreach (string tpl in nextTeam)
-                {
-                    int idx = OwnedChars.FindIndex(o => string.Equals(o, tpl, StringComparison.OrdinalIgnoreCase));
-                    if (idx >= 0) teamIds.Add((ulong)(idx + 1));
-                }
-                if (Teams.Count > 0 && CurrTeamIndex >= 0 && CurrTeamIndex < Teams.Count)
-                {
-                    Teams[CurrTeamIndex].CharTeam = teamIds;
-                    Teams[CurrTeamIndex].LeaderId = teamIds.Count > 0 ? teamIds[0] : 1;
-                }
-            }
-            LeaderObjId = teamIds.Count > 0 ? teamIds[0] : 1;
-        }
     }
 
     public void ResetToFreeroam(TableAssetsLoader tables)
     {
         Dungeons = new();
-        _npcTransforms.Clear();
         CurrentScene = "map01_lv001";
         ulong sid = tables.GetSceneId("map01_lv001");
         CurrentSceneId = sid != 0 ? sid : 21;
         Position = new Vector(469.0f, 107.11f, 217.83f);
         Rotation = new Vector(0.0f, 0.0f, 0.0f);
-        OwnedChars.Clear();
-        OwnedChars.AddRange(["chr_0013_aglina", "chr_0004_pelica", "chr_0005_chen", "chr_0006_wolfgd"]);
-        _hiddenEntitiesByScene.Clear();
-        _inactiveSceneEntities.Clear();
-        _revealedHiddenEntities.Clear();
-        TeamChars.Clear();
-        TeamChars.AddRange(OwnedChars);
-        Teams.Clear();
-        CharProfiles.Clear();
-        EnsureCharProfilesAndTeams(tables);
-        _deadEntities.Clear();
+        Roster.ResetToFreeroam(Inventory, tables);
+        Visibility.ClearAll(clearHiddenAndTransforms: true);
         _interactiveProps.Clear();
         _savedInteractivePropsByScene.Clear();
     }
 
-    public Dictionary<ulong, (double Hp, float Sp, bool IsDead)> CharStates { get; } = new()
+    public void TransitionToScene(string sceneName, ulong sceneId, Vector position, Vector rotation,
+        IEnumerable<string>? teamOverride = null)
     {
-        [1] = (1500.0, 0.0f, false)
-    };
+        SyncCurrentInteractivePropsToSaved();
+        Visibility.OnTransitionScene(sceneName);
+        CurrentScene = sceneName;
+        CurrentSceneId = sceneId != 0 ? sceneId : CurrentSceneId;
+        Position = position;
+        Rotation = rotation;
+        PendingTeleportOnSceneLoad = true;
+        _interactiveProps.Clear();
+        RestoreInteractivePropsForScene(sceneName);
 
-    private MissionConfigLoader? _activeMissionCatalog;
+        if (teamOverride != null)
+            Roster.ApplyTeamOverride(teamOverride);
+    }
+
     public void BindMissionCatalog(MissionConfigLoader catalog)
     {
         _activeMissionCatalog = catalog;
@@ -162,13 +123,7 @@ public sealed partial class SceneInterestManager
         LevelScripts.StateContext = new ScriptStateContext
         {
             PlayerPosition = () => Position,
-            SquadAllDead = () =>
-            {
-                var ids = CurrTeamIndex >= 0 && CurrTeamIndex < Teams.Count ? Teams[CurrTeamIndex].CharTeam :
-                    TeamChars.Select(template => (ulong)(OwnedChars.IndexOf(template) + 1)).ToList();
-                if (ids.Count == 0 || ids.Any(id => id == 0 || id > (ulong)OwnedChars.Count || !CharStates.ContainsKey(id))) return null;
-                return ids.All(id => CharStates[id].IsDead);
-            },
+            SquadAllDead = Roster.AreActiveSquadAllDead,
             QuestState = id => Missions.GetScriptQuestState(id, catalog),
             MissionState = Missions.GetScriptMissionState
         };
@@ -177,69 +132,64 @@ public sealed partial class SceneInterestManager
     public (List<SceneMonster> Monsters, List<SceneInteractive> Interactives, List<SceneNpc> Npcs) InitializeScene(
         SceneData? scene, string sceneName, ulong sceneId, Vector spawnPos, Vector spawnRot, bool resetDead = true)
     {
-        SwitchEntityScene(sceneName);
+        Visibility.SwitchEntityScene(sceneName);
         CurrentScene = sceneName;
         CurrentSceneId = sceneId;
         Position = spawnPos;
         Rotation = spawnRot;
-        _visible.Clear();
         if (resetDead)
         {
             SyncCurrentInteractivePropsToSaved();
-            _deadEntities.Clear();
-            _revealedHiddenEntities.Clear();
             _interactiveProps.Clear();
             RestoreInteractivePropsForScene(sceneName);
         }
-        _lastSweepPos = new Vector(spawnPos.X, spawnPos.Y, spawnPos.Z);
-        _hasSwept = true;
-
-        var monsters = new List<SceneMonster>();
-        var interactives = new List<SceneInteractive>();
-        var npcs = new List<SceneNpc>();
-        if (scene == null)
-            return (monsters, interactives, npcs);
-
-        foreach (var enemy in scene.Enemies)
-        {
-            if (!IsEligibleForStreaming(enemy))
-                continue;
-
-            if (DistanceSq(enemy.Position, spawnPos) > EnterRadiusSq)
-                continue;
-
-            _visible[enemy.LevelLogicId] = (enemy.EntityType, enemy.Position);
-            monsters.Add(ToSceneMonster(enemy));
-        }
-
-        foreach (var item in EnumerateSceneInteractives(scene))
-        {
-            MergeDefaultInteractiveProperties(item);
-
-            if (!IsEligibleForStreaming(item))
-                continue;
-            if (IsQuestLockBarrierCleared(item))
-                continue;
-
-            if (DistanceSq(item.Position, spawnPos) > EnterRadiusSq)
-                continue;
-
-            _visible[item.LevelLogicId] = (item.EntityType, item.Position);
-            interactives.Add(ToSceneInteractive(item));
-        }
-
-        foreach (var npc in scene.Npcs)
-        {
-            if (!IsEligibleForStreaming(npc))
-                continue;
-
-            if (DistanceSq(GetNpcPosition(npc), spawnPos) > EnterRadiusSq)
-                continue;
-
-            _visible[npc.LevelLogicId] = (npc.EntityType, GetNpcPosition(npc));
-            npcs.Add(ToSceneNpc(npc));
-        }
-
-        return (monsters, interactives, npcs);
+        return Visibility.InitializeVisibleScene(scene, sceneName, spawnPos, resetDead);
     }
+
+    public (ScObjectEnterView? EnterView, ScObjectLeaveView? LeaveView) UpdatePosition(
+        SceneData? scene, Vector newPos, Vector? newRot)
+    {
+        Position = newPos;
+        if (newRot != null)
+            Rotation = newRot;
+        return Visibility.UpdatePosition(scene, newPos);
+    }
+
+    // Roster delegations
+    public void EnsureCharProfilesAndTeams(TableAssetsLoader tables) => Roster.EnsureCharProfilesAndTeams(Inventory, tables);
+    internal void EnsureOwnedCharProfile(TableAssetsLoader tables, string tpl, ulong objId, long now) => Roster.EnsureOwnedCharProfile(Inventory, tables, tpl, objId, now);
+    public void SyncActiveTeamFromTeams() => Roster.SyncActiveTeamFromTeams();
+    public SavedCharProfile? GetCharProfileByObjId(ulong objId) => Roster.GetCharProfileByObjId(objId);
+    public bool IsCharInActiveTeam(ulong objId) => Roster.IsCharInActiveTeam(objId);
+    public string? GetCharTemplateByObjId(ulong objId) => Roster.GetCharTemplateByObjId(objId);
+    public double GetCharMaxHp(ulong objId, TableAssetsLoader tables) => Roster.GetCharMaxHp(objId, tables);
+    public void SyncCharStateToProfile(ulong objId) => Roster.SyncCharStateToProfile(objId);
+
+    // Visibility delegations
+    public LvEntityBase? FindSceneEntity(SceneData? scene, ulong id) => Visibility.FindSceneEntity(scene, id);
+    public string GetEntityVisibilityReason(LvEntityBase entity) => Visibility.GetEntityVisibilityReason(entity);
+    public void MarkEntityKilled(ulong id) => Visibility.MarkEntityKilled(id);
+    public ulong AllocateDynamicEntityId(ulong requestedId) => Visibility.AllocateDynamicEntityId(requestedId);
+    public bool IsEntityRevealed(ulong id) => Visibility.IsEntityRevealed(id);
+    public bool IsEntityVisible(ulong id) => Visibility.IsEntityVisible(id);
+    public bool IsEntityDead(ulong id) => Visibility.IsEntityDead(id);
+    public void ForgetStreamedEntity(ulong id) => Visibility.ForgetStreamedEntity(id);
+    public void MarkEntitiesRevealed(IEnumerable<ulong> entityIds) => Visibility.MarkEntitiesRevealed(entityIds);
+    public bool ResetSceneEntity(SceneData? scene, ulong id) => Visibility.ResetSceneEntity(scene, id);
+    public ScObjectEnterView? RevealEntities(SceneData? scene, IEnumerable<ulong> entityIds) => Visibility.RevealEntities(scene, entityIds);
+    public ScObjectLeaveView? HideEntities(IEnumerable<ulong> entityIds) => Visibility.HideEntities(entityIds);
+    public List<MoveObjectMoveInfo> ApplyNpcTransforms(SceneData? scene, IReadOnlyDictionary<ulong, NpcTransform> transforms) => Visibility.ApplyNpcTransforms(scene, transforms);
+    public List<MoveObjectMoveInfo> GetStreamedNpcTransformMoves(IEnumerable<ulong> ids) => Visibility.GetStreamedNpcTransformMoves(ids);
+    public (ScObjectEnterView? Enter, ScObjectLeaveView? Leave) RefreshPopulation(SceneData scene, ReconstructedPopulation population, MissionConfigLoader catalog, bool stream) => Visibility.RefreshPopulation(scene, population, catalog, stream);
+    public ScObjectLeaveView? InvalidateRevivalInteractives(SceneData? scene) => Visibility.InvalidateRevivalInteractives(scene);
+    public void RecordNpcVisibilityDecision(SceneData? scene, IEnumerable<ulong> ids, bool show, string source, ScObjectEnterView? enter = null, ScObjectLeaveView? leave = null) =>
+        Visibility.RecordNpcVisibilityDecision(scene, ids, show, source, enter, leave);
+
+    IEnumerable<LvInteractive> ISceneVisibilityHost.EnumerateSceneInteractives(SceneData scene) => EnumerateSceneInteractives(scene);
+    bool ISceneVisibilityHost.IsQuestLockBarrierCleared(LvInteractive item, MissionConfigLoader? catalog) => IsQuestLockBarrierCleared(item, catalog);
+    void ISceneVisibilityHost.PrepareInteractiveProperties(LvInteractive item) => MergeDefaultInteractiveProperties(item);
+    Dictionary<string, DynamicParameter> ISceneVisibilityHost.BuildInteractiveProperties(LvInteractive item) =>
+        _interactiveProps.TryGetValue(item.LevelLogicId, out var props)
+            ? new Dictionary<string, DynamicParameter>(props)
+            : LevelScriptManager.ConvertProperties(item.Properties);
 }

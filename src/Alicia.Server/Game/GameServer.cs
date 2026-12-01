@@ -13,7 +13,7 @@ using ProtoBuf;
 
 namespace Alicia.Server.Game;
 
-public sealed partial class GameServer : IDisposable
+public sealed partial class GameServer : IDisposable, IServerTransport, ISessionEventDispatcher
 {
     private TcpListener? _listener;
     private CancellationTokenSource? _cts;
@@ -21,6 +21,87 @@ public sealed partial class GameServer : IDisposable
     private readonly LevelDataLoader _levelData = new();
     private readonly TableAssetsLoader _tables = new();
     private readonly ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)> _sessions = new();
+    private readonly ProgressionArchiveService _progression;
+    private readonly WorldMechanicsService _worldMechanics;
+    private readonly WorldInteractionHandler _worldInteraction;
+    private readonly FactorySyncAndSimulationService _factorySync;
+    private readonly FactoryCraftAndTechHandler _factoryCraftAndTech;
+    private readonly FactoryLogisticsHandler _factoryLogistics;
+    private readonly FactoryCommandHandler _factoryCommands;
+    private readonly DungeonHandler _dungeons;
+    private readonly CharacterProgressionHandler _charProgression;
+    private readonly SquadAndEquipmentHandler _squadAndEquipment;
+    private readonly DialogAndGuideHandler _dialogAndGuide;
+    private readonly StoryProgressionService _story;
+    private readonly QuestSyncService _questSync;
+
+    public GameServer()
+    {
+        _progression = new ProgressionArchiveService(this);
+        _worldMechanics = new WorldMechanicsService(this, this);
+        _worldInteraction = new WorldInteractionHandler(this, _progression, _worldMechanics, this);
+        _factorySync = new FactorySyncAndSimulationService(this, _progression, this);
+        _factoryCraftAndTech = new FactoryCraftAndTechHandler(this, this);
+        _factoryLogistics = new FactoryLogisticsHandler(this, _factorySync, this);
+        _factoryCommands = new FactoryCommandHandler(this, _factorySync, _factoryLogistics);
+        _dungeons = new DungeonHandler(this, this);
+        _charProgression = new CharacterProgressionHandler(this);
+        _squadAndEquipment = new SquadAndEquipmentHandler(this, _worldMechanics, _charProgression);
+        _dialogAndGuide = new DialogAndGuideHandler(this, this);
+        _story = new StoryProgressionService(this, _progression, _charProgression, this);
+        _questSync = new QuestSyncService(this, _progression, _worldMechanics, _factorySync, _dialogAndGuide, _story, this);
+    }
+
+    internal ProgressionArchiveService Progression => _progression;
+    internal WorldMechanicsService WorldMechanics => _worldMechanics;
+    internal WorldInteractionHandler WorldInteraction => _worldInteraction;
+    internal FactorySyncAndSimulationService FactorySync => _factorySync;
+    internal FactoryCraftAndTechHandler FactoryCraftAndTech => _factoryCraftAndTech;
+    internal FactoryCommandHandler FactoryCommands => _factoryCommands;
+    internal DungeonHandler Dungeons => _dungeons;
+    internal CharacterProgressionHandler CharProgression => _charProgression;
+    internal SquadAndEquipmentHandler SquadAndEquipment => _squadAndEquipment;
+    internal DialogAndGuideHandler DialogAndGuide => _dialogAndGuide;
+    internal StoryProgressionService Story => _story;
+    internal QuestSyncService QuestSync => _questSync;
+
+    Task ISessionEventDispatcher.ProcessInteractivePropertyChangedAsync(SessionContext ctx, string sceneName, ulong entityId, Dictionary<string, DynamicParameter> properties) =>
+        _story.ProcessInteractivePropertyChangedAsync(ctx, sceneName, entityId, properties);
+
+    Task ISessionEventDispatcher.EvaluateAndNotifyItemConditionsAsync(SessionContext ctx) =>
+        EvaluateAndNotifyItemConditionsAsync(ctx.Stream, ctx.Interest, ctx.Ct);
+
+    Task ISessionEventDispatcher.ApplyScriptEffectsAsync(SessionContext ctx, string sceneName, IEnumerable<int> activatedScripts, ScriptExecutionOutput? effects) =>
+        _story.ApplyScriptEffectsAsync(ctx, sceneName, activatedScripts, effects);
+
+    Task ISessionEventDispatcher.DispatchMissionUpdateNotificationsAsync(SessionContext ctx, MissionUpdateResult update, bool sendReplyAsNotify) =>
+        _questSync.DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify);
+
+    Task ISessionEventDispatcher.SendEntityEnterAsync(SessionContext ctx, ScObjectEnterView enter, ulong sequence) =>
+        SendEntityEnterAsync(ctx.Stream, ctx.Interest, enter, sequence, ctx.Ct);
+
+    Task ISessionEventDispatcher.ResetAndPublishEntityAsync(SessionContext ctx, SceneData scene, ulong id, ulong sequence) =>
+        ResetAndPublishEntityAsync(ctx.Stream, ctx.Interest, scene, id, sequence, ctx.Ct);
+
+    Task ISessionEventDispatcher.TransitionToSceneForStoryAsync(SessionContext ctx, string targetScene, string? triggerMissionId) =>
+        TransitionToSceneForStoryAsync(ctx.Stream, ctx.Interest, targetScene, triggerMissionId, ctx.Ct);
+
+    Task ISessionEventDispatcher.TransitionToSceneForStoryWithSpawnAsync(SessionContext ctx, string sceneName, string? missionId, SceneSpawn spawn) =>
+        TransitionToSceneForStoryWithSpawnAsync(ctx.Stream, ctx.Interest, sceneName, missionId, spawn, ctx.Ct);
+
+    TableAssetsLoader IServerTransport.Tables => _tables;
+    LevelDataLoader IServerTransport.LevelData => _levelData;
+    ulong IServerTransport.NextSeqId() => Interlocked.Increment(ref _serverNotifySeqId);
+    void IServerTransport.Log(string level, string source, string message) => OnLog?.Invoke(level, source, message);
+    Task IServerTransport.SendPacketAsync<T>(Stream stream, CmdId cmdId, ulong seqId, T payload, CancellationToken ct) =>
+        SendPacketAsync(stream, cmdId, seqId, payload, ct);
+    Task IServerTransport.SendErrorCodeAsync(Stream stream, ErrCode code, string details, CancellationToken ct) =>
+        SendErrorCodeAsync(stream, code, details, ct);
+
+    internal IServerTransport Transport => this;
+
+    internal SessionContext CreateContext(Stream stream, SceneInterestManager interest, CancellationToken ct, string endpoint = "") =>
+        new(stream, interest, this, endpoint, ct);
 
     public event Action<string, string, string>? OnLog;
     public event Action<int>? OnPlayerCountChanged;
@@ -168,6 +249,13 @@ public sealed partial class GameServer : IDisposable
         SniffPacket("OUT", (int)cmdId, CmdIdHelper.ResolveName("OUT", (int)cmdId), seqId, bodyLen, hexSnippet, $"Payload: {typeof(T).Name}", detail);
     }
 
+    private Task SendErrorCodeAsync(Stream stream, ErrCode code, string details, CancellationToken ct) =>
+        SendPacketAsync(stream, CmdId.ScNtfErrorCode, Transport.NextSeqId(), new ScNtfErrorCode
+        {
+            ErrorCode = (int)code,
+            Details = details
+        }, ct);
+
     private void SniffPacket(string dir, int cmdId, string cmdName, ulong seqId, int len, string hex, string summary, string detail = "")
     {
         OnPacketSniffed?.Invoke(new PacketSniffItem(DateTime.Now, dir, cmdId, cmdName, seqId, len, hex, summary, detail));
@@ -263,7 +351,7 @@ public sealed partial class GameServer : IDisposable
                 await SendPacketAsync(stream, CmdId.ScItemBagSync, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Inventory.BuildFullBagSync(_tables), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
-                    BuildCharBagSyncPacket(interest, now), ct);
+                    _charProgression.BuildCharBagSyncPacket(interest, now), ct);
                 await GmHealSquadAsync(stream, interest, ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllGuide, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Missions.BuildSyncGuidePacket(), ct);

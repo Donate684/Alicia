@@ -19,7 +19,7 @@ public sealed class TeleportPointTests
         var interest = context.At(point);
         Assert.Equal(1, Mark(context.Server, interest, point.MarkInsId).MarkState);
         // Exact command84 body from report6700246d event162/seq98.
-        var frames = await Call(context.Server, "HandleInteractiveTriggerAsync", interest,
+        var frames = await CallTrigger(context.Server, interest,
             Convert.FromBase64String("CgttYXAwMV9sdjAwMxCCBBoIYWN0aXZhdGUiHwoHbWFya19pZBIUCAcQBzIOY2FtcF9sdjAwM181MTQ="));
         var changed = Read<ScSceneMapMarkModify>(Assert.Single(frames, f => f.Head.MsgId == 45).Body);
         Assert.Equal(2, Assert.Single(changed.ChangedList).MarkState);
@@ -51,7 +51,7 @@ public sealed class TeleportPointTests
             var interest = context.At(point);
             var request = new CsSceneInteractiveEventTrigger { SceneName = point.LevelId, Id = point.LogicId,
                 EventName = "activate", Properties = new() { ["mark_id"] = new() { ValueType = 7, RealType = 7, ValueStringList = ["forged_point"] } } };
-            var frames = await Call(context.Server, "HandleInteractiveTriggerAsync", interest, Bytes(request));
+            var frames = await CallTrigger(context.Server, interest, Bytes(request));
             var mark = Assert.Single(Read<ScSceneMapMarkModify>(Assert.Single(frames, f => f.Head.MsgId == 45).Body).ChangedList);
             Assert.Equal(point.MarkInsId, mark.MarkInstId); Assert.Equal(2, mark.MarkState);
             Assert.False(interest.GetInteractiveProperties(point.LogicId)!.ContainsKey("mark_id") &&
@@ -71,7 +71,7 @@ public sealed class TeleportPointTests
         var interest = context.At(point);
         if (variant == "dead") interest.MarkEntityKilled(point.LogicId);
         if (variant == "not-visible") interest.TransitionToScene(point.LevelId, 3, new(-1000, 0, -1000), new());
-        var frames = await Call(context.Server, "HandleInteractiveTriggerAsync", interest,
+        var frames = await CallTrigger(context.Server, interest,
             Bytes(new CsSceneInteractiveEventTrigger { SceneName = point.LevelId, Id = point.LogicId,
                 EventName = variant == "inactive" ? "other" : "activate" }));
         Assert.DoesNotContain(frames, f => f.Head.MsgId == 45);
@@ -114,11 +114,16 @@ public sealed class TeleportPointTests
         (ScSceneMapMarkSync)typeof(GameServer).GetMethod("BuildMapMarkSyncPacket", Flags)!.Invoke(server, [interest])!;
     private static T Read<T>(byte[] body) => Serializer.Deserialize<T>(new MemoryStream(body));
     private static byte[] Bytes<T>(T value) { using var stream = new MemoryStream(); Serializer.Serialize(stream, value); return stream.ToArray(); }
-    private static async Task<List<(CsHead Head, byte[] Body)>> Call(GameServer server, string method, SceneInterestManager interest, byte[] input)
+    private static Task<List<(CsHead Head, byte[] Body)>> CallTrigger(GameServer server, SceneInterestManager interest, byte[] input) =>
+        RunFrame(output => server.WorldInteraction.HandleInteractiveTriggerAsync(
+            server.CreateContext(output, interest, CancellationToken.None), input, new CsHead { UpSeqId = 98 }));
+    private static Task<List<(CsHead Head, byte[] Body)>> Call(GameServer server, string method, SceneInterestManager interest, byte[] input) =>
+        RunFrame(output => (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(server,
+            [output, input, new CsHead { UpSeqId = 98 }, interest, CancellationToken.None])!);
+    private static async Task<List<(CsHead Head, byte[] Body)>> RunFrame(Func<MemoryStream, Task> exec)
     {
         using var output = new MemoryStream();
-        await (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(server,
-            [output, input, new CsHead { UpSeqId = 98 }, interest, CancellationToken.None])!;
+        await exec(output);
         byte[] bytes = output.ToArray(); var frames = new List<(CsHead, byte[])>();
         for (int offset = 0; offset < bytes.Length;)
         {

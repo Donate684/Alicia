@@ -38,7 +38,6 @@ public sealed class FactoryTopologyProtocolTests
         using var sender = await accepted;
         using var output = sender.GetStream();
         using var input = receiver.GetStream();
-        var handler = typeof(GameServer).GetMethod("HandleFactoryOpAsync", flags)!;
         try
         {
             var first = await Execute(AddLink(1, 2), 41);
@@ -84,7 +83,8 @@ public sealed class FactoryTopologyProtocolTests
             using var body = new MemoryStream();
             Serializer.Serialize(body, request);
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            await (Task)handler.Invoke(server, [output, body.ToArray(), new CsHead { UpSeqId = sequence }, interest, timeout.Token])!;
+            await server.FactoryCommands.HandleFactoryOpAsync(
+                server.CreateContext(output, interest, timeout.Token), body.ToArray(), new CsHead { UpSeqId = sequence });
             var frames = new List<(CsHead Head, byte[] Body)>();
             while (true)
             {

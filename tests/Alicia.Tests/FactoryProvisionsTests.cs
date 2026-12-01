@@ -70,7 +70,8 @@ public sealed class FactoryProvisionsTests
             Place = new() { TemplateId = "sp_workshop_1", SceneName = "map01_lv001", Position = new(21, -30), Direction = 2,
                 InteractiveParam = new() { Position = new(316.62f, 115.21f, 382.02f), Rotation = new() } } };
         using var body = new MemoryStream(); Serializer.Serialize(body, request);
-        var frames = await f.Invoke("HandleFactoryOpAsync", [body.ToArray(), new CsHead { UpSeqId = 77 }, f.Interest, CancellationToken.None]);
+        var frames = await Fixture.Exec(o => f.Server.FactoryCommands.HandleFactoryOpAsync(
+            f.Server.CreateContext(o, f.Interest, CancellationToken.None), body.ToArray(), new CsHead { UpSeqId = 77 }));
         var reply = Read<ScFactoryOpRet>(Assert.Single(frames, p => p.Head.MsgId == 223).Body);
         Assert.Equal(0, reply.RetCode);
         Assert.NotNull(reply.Place);
@@ -98,7 +99,8 @@ public sealed class FactoryProvisionsTests
         request = new() { Name = "test01", Index = "workshop-remove", OpType = (int)FactoryOpType.Dismantle,
             Dismantle = new() { NodeId = node.NodeId, SceneName = "map01_lv001" } };
         using var removeBody = new MemoryStream(); Serializer.Serialize(removeBody, request);
-        var removed = await f.Invoke("HandleFactoryOpAsync", [removeBody.ToArray(), new CsHead { UpSeqId = 78 }, f.Interest, CancellationToken.None]);
+        var removed = await Fixture.Exec(o => f.Server.FactoryCommands.HandleFactoryOpAsync(
+            f.Server.CreateContext(o, f.Interest, CancellationToken.None), removeBody.ToArray(), new CsHead { UpSeqId = 78 }));
         Assert.Equal(0, Read<ScFactoryOpRet>(Assert.Single(removed, p => p.Head.MsgId == 223).Body).RetCode);
         Assert.Equal(node.NodeId, Assert.Single(Read<ScFactoryModifyWorkshop>(Assert.Single(removed, p => p.Head.MsgId == 210).Body).DelList).NodeId);
         Assert.Empty(f.Interest.Inventory.BuildFactorySyncPacket(f.Tables).Workshop!.Machines);
@@ -112,6 +114,7 @@ public sealed class FactoryProvisionsTests
         public string Root { get; } = Path.Combine(Path.GetTempPath(), "alicia-provisions-" + Guid.NewGuid().ToString("N"));
         private readonly IDisposable _saves;
         private readonly GameServer _server = new();
+        public GameServer Server => _server;
         public SceneInterestManager Interest { get; } = new() { Uid = "provisions-test" };
         public TableAssetsLoader Tables { get; }
         public Fixture()
@@ -126,12 +129,11 @@ public sealed class FactoryProvisionsTests
             FactoryBootstrap.Ensure(Interest.Inventory, Tables, levels, Interest.CurrentScene);
         }
         public void Activate() => Interest.Missions.LoadFromSave(StoryNpcTrackingTests.At("mission_mai_e1m9", Quest), Tables.Missions);
-        public Task<List<(CsHead Head, byte[] Body)>> Provision() => Invoke("SyncFactoryStoryProvisionsAsync", [Interest, CancellationToken.None]);
-        public async Task<List<(CsHead Head, byte[] Body)>> Invoke(string name, object[] args)
+        public Task<List<(CsHead Head, byte[] Body)>> Provision() => Exec(o => _server.FactorySync.SyncFactoryStoryProvisionsAsync(_server.CreateContext(o, Interest, CancellationToken.None)));
+        public static async Task<List<(CsHead Head, byte[] Body)>> Exec(Func<MemoryStream, Task> action)
         {
             using var output = new MemoryStream();
-            var method = typeof(GameServer).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
-            await (Task)method.Invoke(_server, new object[] { output }.Concat(args).ToArray())!;
+            await action(output);
             var bytes = output.ToArray(); var result = new List<(CsHead Head, byte[] Body)>();
             for (int offset = 0; offset < bytes.Length;)
             {

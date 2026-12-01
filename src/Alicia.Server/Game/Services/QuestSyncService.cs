@@ -1,0 +1,418 @@
+using Alicia.Core.Network;
+using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
+using ProtoBuf;
+
+namespace Alicia.Server.Game;
+
+/// <summary>
+/// Handles mission/quest command RPCs, mission update notification orchestration,
+/// reward grants, active quest requirement synchronization, and actor readiness.
+/// </summary>
+public sealed class QuestSyncService(
+    IServerTransport transport,
+    ProgressionArchiveService progression,
+    WorldMechanicsService worldMechanics,
+    FactorySyncAndSimulationService factorySync,
+    DialogAndGuideHandler dialogAndGuide,
+    StoryProgressionService story,
+    ISessionEventDispatcher events)
+{
+    private static readonly (string Scene, int ScriptId, string PropertyKey, string RequiredCompletedQuest)[] NpcTalkPropertyRules =
+    [
+        ("map01_lv001", 20004, "canQinjcTalk", "mission_mai_e1m2_q#10"),
+        ("map01_lv001", 20006, "cantTalk", "mission_mai_e1m2_q#45"),
+        ("map01_lv001", 20007, "canworktalk", "mission_mai_e1m2_q#705")
+    ];
+
+    private readonly IServerTransport _transport = transport;
+    private readonly ProgressionArchiveService _progression = progression;
+    private readonly WorldMechanicsService _worldMechanics = worldMechanics;
+    private readonly FactorySyncAndSimulationService _factorySync = factorySync;
+    private readonly DialogAndGuideHandler _dialogAndGuide = dialogAndGuide;
+    private readonly StoryProgressionService _story = story;
+    private readonly ISessionEventDispatcher _events = events;
+
+    public async Task HandleUpdateQuestObjectiveAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
+    {
+        var interest = ctx.Interest;
+        var req = Serializer.Deserialize<CsUpdateQuestObjective>(new MemoryStream(bodyBuf));
+        ctx.Log("INFO", "Mission", $"UpdateObjective quest={req.QuestId}, ops={req.ObjectiveValueOps.Count}");
+
+        var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
+        var update = interest.Missions.ApplyObjectiveOps(req.QuestId, req.ObjectiveValueOps, _transport.Tables.Missions, roleInfo);
+
+        await ctx.SendAsync(CmdId.ScQuestObjectivesUpdate, head.UpSeqId,
+            update.ReplyObjectiveUpdate ?? new ScQuestObjectivesUpdate { QuestId = req.QuestId });
+
+        await DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify: false);
+        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+    }
+
+    public static async Task HandleTrackMissionAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
+    {
+        var interest = ctx.Interest;
+        var req = Serializer.Deserialize<CsTrackMission>(new MemoryStream(bodyBuf));
+        if (interest.Missions.HasMission(req.MissionId))
+            interest.Missions.TrackMission(req.MissionId);
+
+        await ctx.SendAsync(CmdId.ScTrackMissionChange, head.UpSeqId,
+            new ScTrackMissionChange { MissionId = interest.Missions.TrackMissionId });
+        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+    }
+
+    public static async Task HandleStopTrackingMissionAsync(SessionContext ctx, CsHead head)
+    {
+        var interest = ctx.Interest;
+        interest.Missions.StopTracking();
+        await ctx.SendAsync(CmdId.ScTrackMissionChange, head.UpSeqId,
+            new ScTrackMissionChange { MissionId = string.Empty });
+        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+    }
+
+    public async Task HandleAcceptMissionAsync(SessionContext ctx, byte[] bodyBuf)
+    {
+        var interest = ctx.Interest;
+        var req = Serializer.Deserialize<CsAcceptMission>(new MemoryStream(bodyBuf));
+        var update = interest.Missions.AcceptMission(req.MissionId, _transport.Tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
+        if (update != null)
+        {
+            await DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify: true);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            ctx.Log("SUCCESS", "Mission", $"Accepted mission '{req.MissionId}'.");
+        }
+    }
+
+    public async Task DispatchMissionUpdateNotificationsAsync(SessionContext ctx, MissionUpdateResult update, bool sendReplyAsNotify)
+    {
+        var interest = ctx.Interest;
+        var tables = _transport.Tables;
+        var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
+        update.AbsorbChild(interest.Missions.ReconcileAutomaticSideMissions(tables.Missions, roleInfo));
+        update.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(tables.Missions, roleInfo));
+        update.AbsorbChild(interest.Missions.ReconcileSceneTransition(interest.CurrentScene, tables.Missions, roleInfo));
+        update.AbsorbChild(interest.Missions.ReconcileTerminalQuests(tables.Missions, roleInfo));
+        interest.BindMissionCatalog(tables.Missions);
+        // Recruit before the next quest/guide tells the player to add that operator to a team.
+        await _story.SyncStoryCharacterRewardsAsync(ctx);
+
+        if (sendReplyAsNotify && update.ReplyObjectiveUpdate != null)
+            await ctx.NotifyAsync(CmdId.ScQuestObjectivesUpdate, update.ReplyObjectiveUpdate);
+
+        var sceneData = _transport.LevelData.GetScene(interest.CurrentScene);
+        if (sceneData != null)
+            await PrepareQuestActorsBeforeNotificationsAsync(ctx, sceneData, update);
+        bool questActivated = false;
+        foreach (var st in update.StateUpdates)
+        {
+            await ctx.NotifyAsync(CmdId.ScQuestStateUpdate, st);
+            if (st.QuestState == 2) questActivated = true;
+            var (activated, effects) = interest.LevelScripts.DispatchStateEvent(interest.CurrentScene, sceneData,
+                new("OnQuestStateChanged", st.QuestId, st.QuestState), interest.Missions.IsQuestProcessing);
+            await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, activated, effects);
+        }
+
+        foreach (var ms in update.MissionUpdates)
+        {
+            await ctx.NotifyAsync(CmdId.ScMissionStateUpdate, ms);
+            var (activated, effects) = interest.LevelScripts.DispatchStateEvent(interest.CurrentScene, sceneData,
+                new("OnMissionStateChanged", ms.MissionId, ms.MissionState, SucceedId: ms.SucceedId), interest.Missions.IsQuestProcessing);
+            await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, activated, effects);
+        }
+
+        // Publish completion before retiring its client subscriber: the original
+        // 70004 OnMissionStateChanged branch also releases battle music blocking.
+        if (update.MissionUpdates.Any(m => m.MissionId == StoryScenePhases.StealthMission && m.MissionState == 3))
+            await _story.SyncRetiredStealthPhaseAsync(ctx);
+
+        foreach (var obj in update.NotifyObjectiveUpdates)
+            await ctx.NotifyAsync(CmdId.ScQuestObjectivesUpdate, obj);
+
+        await _story.ClearBarriersForCompletedQuestsAsync(ctx, update, sceneData);
+
+        string? sceneTransitionTarget = null;
+        string? sceneTransitionMission = null;
+        foreach (var (newMissionId, newSceneId) in update.NewlyAcceptedMissions)
+        {
+            if (interest.Missions.TrackMissionId != newMissionId) continue; // Background side missions do not hijack story tracking or travel.
+            await ctx.NotifyAsync(CmdId.ScTrackMissionChange, new ScTrackMissionChange { MissionId = newMissionId });
+
+            // Mission.SceneId describes its principal map, not a transport action.
+            // e2m1 starts with Qin at Hub Base before its later quarry map objective.
+            // Keep only the established post-FMV prologue handoff here; other travel
+            // needs an actual scene request/script effect or a reviewed TravelStage.
+            if (newMissionId == "mission_mai_e1m1" && newSceneId == "map01_dg001" &&
+                interest.CurrentScene == "map01_dg003" &&
+                interest.Missions.GetScriptMissionState("mission_mai_e0m1") == 3)
+            {
+                sceneTransitionTarget = newSceneId;
+                sceneTransitionMission = newMissionId;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(sceneTransitionTarget))
+        {
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            await _events.TransitionToSceneForStoryAsync(ctx, sceneTransitionTarget, sceneTransitionMission);
+            return;
+        }
+
+        if (update.CompletedRewardIds.Count > 0)
+            await GrantQuestRewardsAsync(ctx, update.CompletedRewardIds);
+
+        if (update.StateUpdates.Any(state => state.QuestState == 2 &&
+                tables.Missions.TravelStages.Any(travel => travel.WaitingQuestId == state.QuestId)) &&
+            await _story.TryResumeStoryTravelAsync(ctx)) return;
+
+        if (sceneData != null) await _worldMechanics.SyncReconstructedPopulationAsync(ctx, sceneData);
+        if (questActivated)
+            await SyncActiveQuestRequirementsAsync(ctx, interest.CurrentScene);
+
+        if (questActivated || update.CompletedRewardIds.Count > 0)
+            await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
+    }
+
+    private async Task GrantQuestRewardsAsync(SessionContext ctx, IReadOnlyList<string> rewardIds)
+    {
+        var interest = ctx.Interest;
+        var tables = _transport.Tables;
+        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+        var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
+        var modBagGrids = new List<ScdItemGrid>();
+
+        foreach (string rewardId in rewardIds)
+        {
+            if (!tables.Rewards.TryGetValue(rewardId, out var rewardDef)) continue;
+            foreach (var bundle in rewardDef.ItemBundles)
+                interest.Inventory.GrantToBagOrDepot(bundle.Id, bundle.Count, tables, modStackables, addedInsts, modBagGrids);
+        }
+
+        if (modStackables.Count == 0 && addedInsts.Count == 0 && modBagGrids.Count == 0) return;
+
+        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
+            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
+        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        ctx.Log("INFO", "Mission", $"Granted quest reward(s) [{string.Join(',', rewardIds)}] to UID '{interest.Uid}'.");
+    }
+
+    // TAlpha CollectNpcSpawnData ignores CommonInfo.position/rotation. Its script
+    // SetNpcPosRot needs a live actor/controller and silently does nothing if absent.
+    // Materialize the next quest's actors/areas before publishing lifecycle events.
+    private async Task PrepareQuestActorsBeforeNotificationsAsync(SessionContext ctx, SceneData scene, MissionUpdateResult update)
+    {
+        var interest = ctx.Interest;
+        if (!update.StateUpdates.Any(q => q.QuestState == 2) ||
+            update.NewlyAcceptedMissions.Any(m => !string.IsNullOrEmpty(m.SceneId) &&
+                !string.Equals(m.SceneId, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))) return;
+
+        await _worldMechanics.SyncReconstructedPopulationAsync(ctx, scene);
+        var ids = CollectMissionRequiredEntityIds(interest.CurrentScene, scene, interest)
+            .Where(scene.NpcsById.ContainsKey).ToHashSet();
+        // Client quest-start actions can subscribe to these areas immediately on
+        // Processing. Do not expose unrelated interactives, enemies or story gates.
+        foreach (string area in interest.Missions.GetRequiredMissionAreaIds(_transport.Tables.Missions, interest.CurrentScene))
+            if (scene.FindInteractiveByMissionArea(area) is { } entity) ids.Add(entity.LevelLogicId);
+
+        var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(scene, ids, interest.Missions.IsQuestProcessing);
+        await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, [], placement);
+        var enter = interest.RevealEntities(scene, ids);
+        interest.RecordNpcVisibilityDecision(scene, ids, true, "quest-actors-before-notifications", enter: enter);
+        if (enter == null) return;
+        await _events.SendEntityEnterAsync(ctx, enter, ctx.NextSeqId());
+        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+    }
+
+    public List<ulong> CollectMissionRequiredEntityIds(string sceneName, SceneData sceneData, SceneInterestManager interest)
+    {
+        var tables = _transport.Tables;
+        var revealIds = new List<ulong>();
+        foreach (string dialogId in interest.Missions.GetRequiredDialogIds(tables.Missions, sceneName))
+        {
+            if (!tables.DialogSceneActors.TryGetValue(dialogId, out var participants)) continue;
+            foreach (var npc in sceneData.Npcs.Where(n => participants.NpcIds.Contains(n.EntityDataIdKey)))
+                if (!interest.IsEntityDead(npc.LevelLogicId)) revealIds.Add(npc.LevelLogicId);
+        }
+        revealIds.AddRange(interest.Missions.GetRequiredTrackingEntityIds(tables.Missions, sceneName, sceneData)
+            .Where(id => !interest.IsEntityDead(id)));
+        foreach (string areaId in interest.Missions.GetRequiredMissionAreaIds(tables.Missions, sceneName, tables.Guides))
+        {
+            var inter = sceneData.FindInteractiveByMissionArea(areaId);
+            if (inter != null) revealIds.Add(inter.LevelLogicId);
+        }
+        foreach (ulong enemyId in interest.Missions.GetRequiredEnemyIds(tables.Missions, sceneName))
+        {
+            if (sceneData.EnemiesById.ContainsKey(enemyId) && !interest.IsEntityDead(enemyId))
+                revealIds.Add(enemyId);
+        }
+        var reqItems = interest.Missions.GetRequiredItemIds(tables.Missions, sceneName);
+        foreach (ulong interId in sceneData.FindHiddenQuestRewardInteractives(reqItems, tables.Rewards))
+        {
+            bool alreadyCollected = interest.TryGetInteractiveBool(interId, "is_collected", out bool collected) && collected;
+            if (!alreadyCollected && !interest.IsEntityDead(interId))
+                revealIds.Add(interId);
+        }
+        return revealIds;
+    }
+
+    public async Task SyncActiveQuestRequirementsAsync(SessionContext ctx, string sceneName)
+    {
+        var interest = ctx.Interest;
+        var tables = _transport.Tables;
+        await _factorySync.SyncFactoryStoryProvisionsAsync(ctx);
+        var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
+        var availability = interest.Missions.ReconcileAutomaticSideMissions(tables.Missions, roleInfo);
+        availability.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(tables.Missions, roleInfo));
+        availability.AbsorbChild(interest.Missions.EvaluateSceneAreaConditions(
+            _worldMechanics.BuildKnownSceneAreas(interest), tables.Missions, roleInfo));
+        if (availability.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(ctx, availability, sendReplyAsNotify: true);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
+        var sceneData = _transport.LevelData.GetScene(sceneName);
+        if (sceneData == null) return;
+
+        await _worldMechanics.SyncReconstructedPopulationAsync(ctx, sceneData);
+        var revealIds = CollectMissionRequiredEntityIds(sceneName, sceneData, interest);
+        var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData, revealIds, interest.Missions.IsQuestProcessing);
+        await _story.ApplyScriptEffectsAsync(ctx, sceneName, [], placement);
+        if (revealIds.Count > 0)
+        {
+            var enter = interest.RevealEntities(sceneData, revealIds);
+            interest.RecordNpcVisibilityDecision(sceneData, revealIds, true, "active-quest-requirements", enter: enter);
+            if (enter != null)
+            {
+                await _events.SendEntityEnterAsync(ctx, enter, ctx.NextSeqId());
+                ctx.Log("INFO", "Mission", $"Revealed mission entity [{string.Join(',', revealIds)}] for active quest.");
+                PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+            }
+        }
+
+        await ProcessAreaQuestStartsAsync(ctx);
+
+        // An event can finish the previous stage and accept another objective on
+        // the same actor. Evaluate its actual persisted value, not only later deltas.
+        roleInfo = SessionContext.BuildRoleBaseInfo(interest);
+        var interactive = interest.Missions.EvaluateCurrentInteractiveState(sceneName,
+            interest.GetInteractiveProperties, tables.Missions, roleInfo);
+        if (string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+        {
+            interactive.AbsorbChild(interest.Missions.EvaluateDestroyedInteractives(sceneName, sceneData,
+                interest.IsEntityDead, tables.Missions, roleInfo));
+            interactive.AbsorbChild(interest.Missions.EvaluateBuildingConditions(interest.Inventory,
+                tables.Missions, _transport.LevelData, roleInfo, tables));
+        }
+        if (interactive.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(ctx, interactive, sendReplyAsNotify: true);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
+
+        var reqScripts = interest.Missions.GetRequiredActiveScriptIds(tables.Missions, sceneName);
+        if (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) && reqScripts.Contains(10001))
+        {
+            var p20006 = interest.LevelScripts.GetProperty(sceneName, 20006, "isOver");
+            if (p20006 != null && LevelScriptManager.IsBoolTrue(p20006))
+                reqScripts.Remove(10001);
+            else
+            {
+                var disabled = interest.LevelScripts.DeactivateScripts(sceneName, [20006]);
+                await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, sceneName, disabled);
+            }
+        }
+        if (reqScripts.Count > 0)
+        {
+            var (activated, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData);
+            if (activated.Count > 0 || effects.ShowEntityIds.Count > 0 || effects.HideEntityIds.Count > 0 || effects.UpdatedScriptProperties.Count > 0)
+            {
+                ctx.Log("INFO", "Mission", $"Activated quest-linked LevelScripts [{string.Join(',', activated)}] in '{sceneName}'.");
+                await _story.ApplyScriptEffectsAsync(ctx, sceneName, activated, effects);
+            }
+        }
+
+        var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(
+            sceneName, interest.Position, sceneData, interest.Missions.IsQuestProcessing);
+        if (proxActivated.Count > 0 || proxEffects.ShowEntityIds.Count > 0 || proxEffects.HideEntityIds.Count > 0)
+            await _story.ApplyScriptEffectsAsync(ctx, sceneName, proxActivated, proxEffects);
+
+        foreach (var (entityId, properties) in _story.SyncCompletedStoryBarriers(sceneName, sceneData, interest))
+        {
+            await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
+            {
+                SceneName = sceneName,
+                Id = entityId,
+                Properties = properties,
+                ClientOperate = false
+            });
+        }
+
+        var talkProps = SyncMissionNpcTalkProperties(sceneName, sceneData, interest);
+        if (talkProps.Count > 0)
+        {
+            foreach (var (sid, sProps) in talkProps)
+            {
+                ctx.Log("INFO", "LevelScript", $"Synced NPC talk property scene={sceneName}, script={sid}, keys=[{string.Join(',', sProps.Keys)}]");
+                await ctx.NotifyAsync(CmdId.ScSceneUpdateLevelScriptProperty, new ScSceneUpdateLevelScriptProperty
+                {
+                    SceneName = sceneName,
+                    ScriptId = sid,
+                    Properties = sProps,
+                    ClientOperate = false
+                });
+            }
+            PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+        }
+
+        await _progression.SyncOwnedBlueprintFormulasAsync(ctx);
+        await _dialogAndGuide.AcceptRequiredGuideGroupsAsync(ctx);
+
+        // Also recover a terminal stage saved by an older server, after scene/bag sync.
+        var terminal = interest.Missions.ReconcileTerminalQuests(tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
+        if (terminal.HasAnyChange)
+        {
+            await DispatchMissionUpdateNotificationsAsync(ctx, terminal, sendReplyAsNotify: true);
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        }
+    }
+
+    public async Task ProcessAreaQuestStartsAsync(SessionContext ctx)
+    {
+        var interest = ctx.Interest;
+        var tables = _transport.Tables;
+        var scene = _transport.LevelData.GetScene(interest.CurrentScene);
+        var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
+        var update = interest.Missions.EvaluateAreaQuestStarts(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo);
+        update.AbsorbChild(interest.Missions.EvaluateCurrentMissionAreas(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo));
+        // Runs after initial sync/quest start, also on movement for an already
+        // stuck stage. No timer or client completion RPC is invented.
+        update.AbsorbChild(interest.Missions.ReconcilePresentationStages(interest.CurrentScene, tables.Missions, roleInfo));
+        if (!update.HasAnyChange) return;
+        await DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify: true);
+        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+    }
+
+    public Dictionary<int, Dictionary<string, DynamicParameter>> SyncMissionNpcTalkProperties(
+        string sceneName, SceneData? sceneData, SceneInterestManager interest)
+    {
+        var changed = new Dictionary<int, Dictionary<string, DynamicParameter>>();
+        if (sceneData == null) return changed;
+
+        foreach (var (ruleScene, scriptId, propKey, reqQuest) in NpcTalkPropertyRules)
+        {
+            if (!string.Equals(sceneName, ruleScene, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!interest.Missions.IsQuestCompletedOrPassed(reqQuest, _transport.Tables.Missions)) continue;
+
+            var updated = interest.LevelScripts.SetBoolProperty(sceneName, scriptId, propKey, true, sceneData);
+            if (updated == null) continue;
+
+            if (!changed.TryGetValue(scriptId, out var map))
+            {
+                map = new Dictionary<string, DynamicParameter>(StringComparer.Ordinal);
+                changed[scriptId] = map;
+            }
+            map[propKey] = updated;
+        }
+
+        return changed;
+    }
+}

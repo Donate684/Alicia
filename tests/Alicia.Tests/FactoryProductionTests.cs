@@ -217,8 +217,7 @@ public sealed class FactoryProductionTests
         {
             step.UtcTime = step.UtcTime.AddSeconds(seconds);
             using var output = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod("AdvanceFactoryAsync", flags)!.Invoke(server,
-                [output, interest, CancellationToken.None])!;
+            await server.FactorySync.AdvanceFactoryAsync(server.CreateContext(output, interest, CancellationToken.None));
             return output.Length;
         }
         async Task Op(CsFactoryOp request, bool success = true)
@@ -227,8 +226,8 @@ public sealed class FactoryProductionTests
             using var body = new MemoryStream();
             Serializer.Serialize(body, request);
             using var output = new MemoryStream();
-            await (Task)typeof(GameServer).GetMethod("HandleFactoryOpAsync", flags)!.Invoke(server,
-                [output, body.ToArray(), new CsHead { UpSeqId = sequence }, interest, CancellationToken.None])!;
+            await server.FactoryCommands.HandleFactoryOpAsync(
+                server.CreateContext(output, interest, CancellationToken.None), body.ToArray(), new CsHead { UpSeqId = sequence });
             var bytes = output.ToArray();
             bool replied = false;
             for (int offset = 0; offset < bytes.Length;)

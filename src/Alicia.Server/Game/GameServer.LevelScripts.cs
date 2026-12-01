@@ -24,10 +24,11 @@ public sealed partial class GameServer
             return;
 
         var sceneData = _levelData.GetScene(req.SceneName);
+        var ctx = CreateContext(stream, interest, ct);
         if (req.IsActive && !interest.LevelScripts.CanActivateScript(req.SceneName, req.ScriptId, sceneData, interest.Missions.IsQuestProcessing))
         {
             OnLog?.Invoke("INFO", "LevelScript", $"Blocked premature client activation of script {req.ScriptId} in '{req.SceneName}'.");
-            await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, [req.ScriptId], ct);
+            await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, req.SceneName, [req.ScriptId]);
             return;
         }
 
@@ -36,11 +37,11 @@ public sealed partial class GameServer
             var effects = req.IsActive
                 ? interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, [req.ScriptId])
                 : null;
-            await ApplyScriptEffectsAsync(stream, interest, req.SceneName, [req.ScriptId], effects, ct);
+            await _story.ApplyScriptEffectsAsync(ctx, req.SceneName, [req.ScriptId], effects);
         }
         else if (interest.LevelScripts.GetScriptState(req.SceneName, req.ScriptId) == LevelScriptState.Disabled)
         {
-            await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, [req.ScriptId], ct);
+            await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, req.SceneName, [req.ScriptId]);
         }
     }
 
@@ -81,9 +82,10 @@ public sealed partial class GameServer
             ClientOperate = true
         }, ct);
 
+        var ctx = CreateContext(stream, interest, ct);
         var activated = interest.LevelScripts.OnPropertyUpdated(req.SceneName, req.ScriptId, req.Properties, sceneData);
         var propEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, activated);
-        await ApplyScriptEffectsAsync(stream, interest, req.SceneName, activated, propEffects, ct);
+        await _story.ApplyScriptEffectsAsync(ctx, req.SceneName, activated, propEffects);
 
         // Fallback: if player already triggered fog zone past barrier 107 without interacting, clear barrier step
         if (string.Equals(req.SceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
@@ -97,18 +99,18 @@ public sealed partial class GameServer
         }
 
         var update = interest.Missions.EvaluatePropertyConditions(
-            req.SceneName, req.ScriptId, replyProps, _tables.Missions, BuildRoleBaseInfo(interest));
+            req.SceneName, req.ScriptId, replyProps, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
         if (string.Equals(req.SceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
             req.ScriptId == 14 &&
             replyProps.TryGetValue("is_spot_interacted", out var spotProp) &&
             LevelScriptManager.IsBoolTrue(spotProp))
         {
             var disabled = interest.LevelScripts.DeactivateScripts(req.SceneName, [19, 10000]);
-            await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, disabled, ct);
+            await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, req.SceneName, disabled);
         }
         if (update.HasAnyChange)
         {
-            await DispatchMissionUpdateNotificationsAsync(stream, interest, update, sendReplyAsNotify: true, ct);
+            await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify: true);
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
         PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
@@ -127,11 +129,12 @@ public sealed partial class GameServer
             return;
         }
 
+        var ctx = CreateContext(stream, interest, ct);
         var sceneData = _levelData.GetScene(req.SceneName);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
         if (req.SceneName == StoryScenePhases.StealthScene && req.ScriptId == 5 && req.EventName == "MoveSneak")
-            await SyncRetiredStealthPhaseAsync(stream, interest, ct);
+            await _story.SyncRetiredStealthPhaseAsync(ctx);
 
         var activeEvEffects = interest.LevelScripts.ExecuteOnActiveScripts(
             req.SceneName, sceneData, "OnCustomEvent", eventName: req.EventName);
@@ -142,16 +145,16 @@ public sealed partial class GameServer
         foreach (int id in interest.LevelScripts.ActivateServerTriggeredScripts(req.SceneName, sceneData)) toNotify.Add(id);
 
         var newEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, toNotify);
-        await ApplyScriptEffectsAsync(stream, interest, req.SceneName, toNotify, activeEvEffects, ct);
-        await ApplyScriptEffectsAsync(stream, interest, req.SceneName, [], newEffects, ct);
+        await _story.ApplyScriptEffectsAsync(ctx, req.SceneName, toNotify, activeEvEffects);
+        await _story.ApplyScriptEffectsAsync(ctx, req.SceneName, [], newEffects);
 
         if (req.Properties.Count > 0)
         {
             var propUpdate = interest.Missions.EvaluatePropertyConditions(
-                req.SceneName, req.ScriptId, req.Properties, _tables.Missions, BuildRoleBaseInfo(interest));
+                req.SceneName, req.ScriptId, req.Properties, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
             if (propUpdate.HasAnyChange)
             {
-                await DispatchMissionUpdateNotificationsAsync(stream, interest, propUpdate, sendReplyAsNotify: true, ct);
+                await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, propUpdate, sendReplyAsNotify: true);
                 PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
             }
         }
@@ -160,17 +163,17 @@ public sealed partial class GameServer
             string.Equals(req.EventName, "MonsterAppear", StringComparison.Ordinal) &&
             interest.Missions.IsQuestProcessing("mission_mai_e1m1_q#1"))
         {
-            var introUpdate = interest.Missions.CompleteZeroObjectiveQuest("mission_mai_e1m1_q#1", _tables.Missions, BuildRoleBaseInfo(interest));
+            var introUpdate = interest.Missions.CompleteZeroObjectiveQuest("mission_mai_e1m1_q#1", _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
             if (introUpdate.HasAnyChange)
             {
-                await DispatchMissionUpdateNotificationsAsync(stream, interest, introUpdate, sendReplyAsNotify: true, ct);
+                await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, introUpdate, sendReplyAsNotify: true);
                 PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
             }
         }
 
         await SendPacketAsync(stream, CmdId.ScSceneLevelScriptEventTrigger, head.UpSeqId, new ScSceneLevelScriptEventTrigger(), ct);
 
-        await AcceptScriptEventGuidesAsync(stream, interest, ct, req.ScriptId, req.EventName);
+        await _dialogAndGuide.AcceptScriptEventGuidesAsync(ctx, req.ScriptId, req.EventName);
 
         if (string.Equals(req.SceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase) &&
             string.Equals(req.EventName, "dlg_teleport", StringComparison.OrdinalIgnoreCase))
@@ -178,7 +181,7 @@ public sealed partial class GameServer
             var disabled = interest.LevelScripts.DeactivateScripts(req.SceneName, [10001]);
             if (disabled.Count > 0)
             {
-                await NotifyActivatedScriptsAsync(stream, interest, req.SceneName, disabled, ct);
+                await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, req.SceneName, disabled);
                 PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
             }
 

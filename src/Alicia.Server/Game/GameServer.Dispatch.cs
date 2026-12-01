@@ -31,11 +31,12 @@ public sealed partial class GameServer
 
         if ((CmdId)cmdId is CmdId.CsPing or CmdId.CsFactoryOp or CmdId.CsFactoryHsFb)
         {
-            bool saved = await AdvanceFactoryAsync(stream, interest, ct);
+            var factoryCtx = CreateContext(stream, interest, ct, endpoint);
+            bool saved = await _factorySync.AdvanceFactoryAsync(factoryCtx);
             if (!saved && (CmdId)cmdId == CmdId.CsFactoryOp)
             {
                 var request = Serializer.Deserialize<CsFactoryOp>(new MemoryStream(bodyBuf));
-                await RejectFactoryOpAsync(stream, head, request, "Pending factory progress could not be saved.", ct);
+                await FactorySyncAndSimulationService.RejectFactoryOpAsync(factoryCtx, head, request, "Pending factory progress could not be saved.");
                 return;
             }
         }
@@ -43,7 +44,7 @@ public sealed partial class GameServer
         switch ((CmdId)cmdId)
         {
             case CmdId.CsFactoryRepairBuilding:
-                await HandleFactoryRepairAsync(stream, bodyBuf, head, interest, ct);
+                await _factoryCraftAndTech.HandleFactoryRepairAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
             case CmdId.CsMergeMsg:
                 await HandleMergeMsgAsync(stream, bodyBuf, endpoint, interest, ct);
@@ -78,71 +79,71 @@ public sealed partial class GameServer
             }
 
             case CmdId.CsCharBagSetTeamLeader:
-                await HandleCharBagSetTeamLeaderAsync(stream, bodyBuf, head, interest, ct);
+                await SquadAndEquipmentHandler.HandleCharBagSetTeamLeaderAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsCharBagSetCurrTeamIndex:
-                await HandleCharBagSetCurrTeamIndexAsync(stream, bodyBuf, head, interest, ct);
+                await _squadAndEquipment.HandleCharBagSetCurrTeamIndexAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsCharBagSetTeam:
-                await HandleCharBagSetTeamAsync(stream, bodyBuf, head, interest, ct);
+                await _squadAndEquipment.HandleCharBagSetTeamAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsCharBagSetTeamName:
-                await HandleCharBagSetTeamNameAsync(stream, bodyBuf, head, interest, ct);
+                await SquadAndEquipmentHandler.HandleCharBagSetTeamNameAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsCharLevelUp:
-                await HandleCharLevelUpAsync(stream, bodyBuf, head, interest, ct);
+                await _charProgression.HandleCharLevelUpAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsCharBreak:
-                await HandleCharBreakAsync(stream, bodyBuf, head, interest, ct);
+                await _charProgression.HandleCharBreakAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsCharSetNormalSkill:
-                await HandleCharSetNormalSkillAsync(stream, bodyBuf, head, interest, ct);
+                await _charProgression.HandleCharSetNormalSkillAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsCharSkillLevelUp:
-                await HandleCharSkillLevelUpAsync(stream, bodyBuf, head, interest, ct);
+                await _charProgression.HandleCharSkillLevelUpAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsCharSetTeamSkill:
-                await HandleCharSetTeamSkillAsync(stream, bodyBuf, head, interest, ct);
+                await _charProgression.HandleCharSetTeamSkillAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsWeaponPuton:
-                await HandleWeaponPutonAsync(stream, bodyBuf, head, interest, ct);
+                await SquadAndEquipmentHandler.HandleWeaponPutonAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsWeaponAddExp:
-                await HandleWeaponAddExpAsync(stream, bodyBuf, head, interest, ct);
+                await _squadAndEquipment.HandleWeaponAddExpAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsWeaponBreakthrough:
-                await HandleWeaponBreakthroughAsync(stream, bodyBuf, head, interest, ct);
+                await _squadAndEquipment.HandleWeaponBreakthroughAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsWeaponAttachGem:
-                await HandleWeaponAttachGemAsync(stream, bodyBuf, head, interest, ct);
+                await SquadAndEquipmentHandler.HandleWeaponAttachGemAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsWeaponDetachGem:
-                await HandleWeaponDetachGemAsync(stream, bodyBuf, head, interest, ct);
+                await SquadAndEquipmentHandler.HandleWeaponDetachGemAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsEquipPuton:
-                await HandleEquipPutonAsync(stream, bodyBuf, head, interest, ct);
+                await _squadAndEquipment.HandleEquipPutonAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsEquipPutoff:
-                await HandleEquipPutoffAsync(stream, bodyBuf, head, interest, ct);
+                await _squadAndEquipment.HandleEquipPutoffAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsRemoveItemNewTags:
-                await HandleRemoveItemNewTagsAsync(stream, bodyBuf, head, interest, ct);
+                await SquadAndEquipmentHandler.HandleRemoveItemNewTagsAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsItemBagUseItem:
@@ -198,7 +199,7 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsFactoryOp:
-                await HandleFactoryOpAsync(stream, bodyBuf, head, interest, ct);
+                await _factoryCommands.HandleFactoryOpAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsFactoryQuickbarSetOne:
@@ -229,15 +230,15 @@ public sealed partial class GameServer
             case CmdId.CsFactoryProcessorMakeEquip:
             case CmdId.CsFactoryProcessorMakeGem:
             case CmdId.CsFactoryProcessorRecastGem:
-                await HandleProcessorCraftAsync(stream, bodyBuf, head, interest, cmdId, ct);
+                await _factoryCraftAndTech.HandleProcessorCraftAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head, cmdId);
                 break;
 
             case CmdId.CsFactorySttUnlockNode:
-                await HandleFactoryTechnologyAsync(stream, bodyBuf, head, interest, ct);
+                await _factoryCraftAndTech.HandleFactoryTechnologyAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsFactoryProcessorMarkUnlockFormulaRead:
-                await HandleProcessorReadAsync(stream, bodyBuf, interest, ct);
+                await FactoryCraftAndTechHandler.HandleProcessorReadAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
 
             case CmdId.CsCharSetBattleInfo:
@@ -273,31 +274,31 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsSceneSetLastRecordCampid:
-                await HandleSetLastRecordCampidAsync(stream, bodyBuf, head, interest, ct);
+                await _worldInteraction.HandleSetLastRecordCampidAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsSceneSetSafeZone:
-                await HandleSetSafeZoneAsync(stream, bodyBuf, head, ct);
+                await WorldInteractionHandler.HandleSetSafeZoneAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsSceneInteractiveEventTrigger:
-                await HandleInteractiveTriggerAsync(stream, bodyBuf, head, interest, ct);
+                await _worldInteraction.HandleInteractiveTriggerAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsSceneUpdateInteractiveProperty:
-                await HandleUpdateInteractivePropertyAsync(stream, bodyBuf, head, interest, ct);
+                await _worldInteraction.HandleUpdateInteractivePropertyAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsSceneInteractSpInteractive:
-                await HandleInteractSpInteractiveAsync(stream, bodyBuf, head, interest, ct);
+                await _worldInteraction.HandleInteractSpInteractiveAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
 
             case CmdId.CsSceneInteractTree:
-                await HandleInteractTreeAsync(stream, bodyBuf, head, interest, ct);
+                await _worldInteraction.HandleInteractTreeAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
 
             case CmdId.CsSceneSubmitItem:
-                await HandleSubmitItemAsync(stream, bodyBuf, head, interest, ct);
+                await _worldInteraction.HandleSubmitItemAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsSceneTeleport:
@@ -337,93 +338,68 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsUpdateQuestObjective:
-                await HandleUpdateQuestObjectiveAsync(stream, bodyBuf, head, interest, ct);
+                await _questSync.HandleUpdateQuestObjectiveAsync(CreateContext(stream, interest, ct), bodyBuf, head);
                 break;
 
             case CmdId.CsTrackMission:
-                await HandleTrackMissionAsync(stream, bodyBuf, head, interest, ct);
+                await QuestSyncService.HandleTrackMissionAsync(CreateContext(stream, interest, ct), bodyBuf, head);
                 break;
 
             case CmdId.CsStopTrackingMission:
-                await HandleStopTrackingMissionAsync(stream, head, interest, ct);
+                await QuestSyncService.HandleStopTrackingMissionAsync(CreateContext(stream, interest, ct), head);
                 break;
 
             case CmdId.CsAcceptMission:
-                await HandleAcceptMissionAsync(stream, bodyBuf, interest, ct);
+                await _questSync.HandleAcceptMissionAsync(CreateContext(stream, interest, ct), bodyBuf);
                 break;
 
             case CmdId.CsFinishDialog:
-                await HandleFinishDialogAsync(stream, bodyBuf, head, interest, ct);
+                await _dialogAndGuide.HandleFinishDialogAsync(CreateContext(stream, interest, ct), bodyBuf, head);
                 break;
 
             case CmdId.CsCompleteGuideGroup:
-                await HandleCompleteGuideGroupAsync(stream, bodyBuf, head, interest, ct);
+                await _dialogAndGuide.HandleCompleteGuideGroupAsync(CreateContext(stream, interest, ct), bodyBuf, head);
                 break;
 
             case CmdId.CsCompleteGuideGroupKeyStep:
-                await HandleCompleteGuideGroupKeyStepAsync(stream, bodyBuf, head, interest, ct);
+                await DialogAndGuideHandler.HandleCompleteGuideGroupKeyStepAsync(CreateContext(stream, interest, ct), bodyBuf, head);
                 break;
 
             case CmdId.CsSceneMoveStateSet:
                 break;
 
             case CmdId.CsFactoryHsFb:
-                await HandleFactoryFocusAsync(stream, bodyBuf, head, interest, ct);
+                await _factorySync.HandleFactoryFocusAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsRedDotReadFormula:
-                await HandleReadFormulaRedDotsAsync(stream, bodyBuf, interest, ct);
+                await ProgressionArchiveService.HandleReadFormulaRedDotsAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
 
             case CmdId.CsUnlockWiki:
-                await HandleUnlockItemWikiAsync(stream, bodyBuf, interest, ct);
+                await _progression.HandleUnlockItemWikiAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
             case CmdId.CsPrtsMarkRead:
-                await HandlePrtsMarkReadAsync(stream, bodyBuf, interest, ct);
+                await _progression.HandlePrtsMarkReadAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
             case CmdId.CsPrtsMarkTerminalRead:
-                await HandlePrtsTerminalReadAsync(stream, bodyBuf, interest, ct);
+                await _progression.HandlePrtsTerminalReadAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
             case CmdId.CsMarkWikiRead:
-                await HandleMarkWikiReadAsync(stream, bodyBuf, interest, ct);
+                await ProgressionArchiveService.HandleMarkWikiReadAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
 
             case CmdId.CsBitsetAdd:
-            {
-                using var ms = new MemoryStream(bodyBuf);
-                var req = Serializer.Deserialize<CsBitsetAdd>(ms);
-                interest.Bitsets.Set(req.Type, req.Value);
-                Data.PlayerSaveManager.SaveBitsets(interest.Uid, interest.Bitsets.ExportSave());
-                await SendPacketAsync(stream, CmdId.ScBitsetAdd, head.UpSeqId, new ScBitsetAdd
-                {
-                    Type = req.Type,
-                    Value = req.Value
-                }, ct);
+                await ProgressionArchiveService.HandleBitsetAddAsync(CreateContext(stream, interest, ct, endpoint), head, bodyBuf);
                 break;
-            }
 
             case CmdId.CsBitsetRemove:
-            {
-                using var ms = new MemoryStream(bodyBuf);
-                var req = Serializer.Deserialize<CsBitsetRemove>(ms);
-                interest.Bitsets.Unset(req.Type, req.Value);
-                Data.PlayerSaveManager.SaveBitsets(interest.Uid, interest.Bitsets.ExportSave());
-                await SendPacketAsync(stream, CmdId.ScBitsetRemove, head.UpSeqId, new ScBitsetRemove
-                {
-                    Type = req.Type,
-                    Value = req.Value
-                }, ct);
+                await ProgressionArchiveService.HandleBitsetRemoveAsync(CreateContext(stream, interest, ct, endpoint), head, bodyBuf);
                 break;
-            }
 
             case CmdId.CsBitsetRemoveAll:
-            {
-                using var ms = new MemoryStream(bodyBuf);
-                var req = Serializer.Deserialize<CsBitsetRemoveAll>(ms);
-                interest.Bitsets.RemoveAll(req.Type);
-                Data.PlayerSaveManager.SaveBitsets(interest.Uid, interest.Bitsets.ExportSave());
+                ProgressionArchiveService.HandleBitsetRemoveAll(interest, bodyBuf);
                 break;
-            }
 
             case CmdId.CsGetMail:
                 await HandleGetMailAsync(stream, bodyBuf, head, interest, ct);
@@ -450,19 +426,19 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsDungeonRecoverAp:
-                await SyncUnlimitedStaminaAsync(stream, head, ct);
+                await DungeonHandler.SyncUnlimitedStaminaAsync(CreateContext(stream, interest, ct, endpoint), head);
                 break;
             case CmdId.CsEnterDungeon:
-                await HandleEnterDungeonAsync(stream, bodyBuf, head, interest, ct);
+                await _dungeons.HandleEnterDungeonAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
             case CmdId.CsLeaveDungeon:
-                await HandleLeaveDungeonAsync(stream, bodyBuf, head, interest, ct);
+                await _dungeons.HandleLeaveDungeonAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
             case CmdId.CsRestartDungeon:
-                await HandleRestartDungeonAsync(stream, bodyBuf, head, interest, ct);
+                await _dungeons.HandleRestartDungeonAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
             case CmdId.CsDungeonReward:
-                await HandleDungeonRewardAsync(stream, bodyBuf, head, interest, ct);
+                await _dungeons.HandleDungeonRewardAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             default:

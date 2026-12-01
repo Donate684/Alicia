@@ -34,7 +34,7 @@ public sealed class FactoryStorageProtocolTests
             interest.Inventory.LoadFromSave(new() { FactoryNodes = [node] }, tables);
             FactoryBootstrap.Ensure(interest.Inventory, tables, levels, interest.CurrentScene);
             // Production login/context path reconciles old empty-box saves.
-            var context = (ScFactorySyncContext)typeof(GameServer).GetMethod("BuildFactorySyncContext", flags)!.Invoke(server, [interest])!;
+            var context = server.FactorySync.BuildFactorySyncContext(interest);
             var storageWire = Assert.Single(Assert.Single(context.Regions).Nodes, n => n.NodeId == 7);
             uint component = storageWire.ComponentPos[81];
             Assert.Equal(FactoryStorageTests.Medicine, Assert.Single(storageWire.Components, c => c.GridBox != null).GridBox!.Items[0].Id);
@@ -80,8 +80,8 @@ public sealed class FactoryStorageProtocolTests
             {
                 using var input = new MemoryStream(); Serializer.Serialize(input, request);
                 using var output = new MemoryStream();
-                await (Task)typeof(GameServer).GetMethod("HandleFactoryOpAsync", flags)!.Invoke(server,
-                    [output, input.ToArray(), new CsHead { UpSeqId = sequence }, interest, CancellationToken.None])!;
+                await server.FactoryCommands.HandleFactoryOpAsync(
+                    server.CreateContext(output, interest, CancellationToken.None), input.ToArray(), new CsHead { UpSeqId = sequence });
                 byte[] bytes = output.ToArray(); var result = new List<(CsHead, byte[])>();
                 for (int offset = 0; offset < bytes.Length;)
                 {

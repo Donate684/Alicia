@@ -34,7 +34,7 @@ public sealed partial class GameServer
         var spawnPos = interest.Position;
         var spawnRot = interest.Rotation;
         var (monsters, interactives, npcs) = interest.InitializeScene(sceneData, sceneName, sceneId, spawnPos, spawnRot, resetDead: false);
-        var sceneChars = CreateSceneCharacters(interest);
+        var sceneChars = SquadAndEquipmentHandler.CreateSceneCharacters(interest);
         var levelScripts = interest.LevelScripts.PackedLevelScripts(sceneName, sceneData);
         bool isDungeon = interest.Dungeons.ActiveRun?.SceneName == sceneName;
 
@@ -64,7 +64,7 @@ public sealed partial class GameServer
             await SendPacketAsync(stream, CmdId.ScSyncAttr, seq, new ScSyncAttr
             {
                 ObjId = id,
-                AttrList = BuildAttributesForChar(interest, id)
+                AttrList = _charProgression.BuildAttributesForChar(interest, id)
             }, ct);
 
             var st = interest.CharStates.TryGetValue(id, out var cur) ? cur : (Hp: 1500.0, Sp: 0.0f, IsDead: false);
@@ -88,7 +88,7 @@ public sealed partial class GameServer
             },
             LastCampId = interest.LastCampId,
             LevelScripts = levelScripts,
-            UnlockArea = CurrentUnlockedAreas(interest),
+            UnlockArea = _worldMechanics.CurrentUnlockedAreas(interest),
             SelfInfoReason = 0,
             Empty = new SceneImplEmpty(),
             RevivalMode = interest.RevivalMode
@@ -126,31 +126,32 @@ public sealed partial class GameServer
         {
             Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
             await SendPacketAsync(stream, CmdId.ScFactorySyncContext, Interlocked.Increment(ref _serverNotifySeqId),
-                BuildFactorySyncContext(interest), ct);
+                _factorySync.BuildFactorySyncContext(interest), ct);
         }
-        else if (GetFactoryRegion(sceneName) is string loadedFactoryRegion)
+        else if (_factorySync.GetFactoryRegion(sceneName) is string loadedFactoryRegion)
         {
             // Revisiting an existing region still changes the client's active factory.
-            await SyncFactoryPowerAsync(stream, interest, loadedFactoryRegion, ct);
+            await _factorySync.SyncFactoryPowerAsync(CreateContext(stream, interest, ct), loadedFactoryRegion);
         }
-        await SyncCurrentSceneAreasAsync(stream, interest, ct);
-        await ReconcileDungeonDefeatAsync(stream, interest, notifyExisting: true, ct);
-        await ReconcileDungeonSuccessAsync(stream, interest, ct);
-        await AdvanceRepairQuestsAsync(stream, interest, ct);
+        var ctx = CreateContext(stream, interest, ct);
+        await _worldMechanics.SyncCurrentSceneAreasAsync(ctx);
+        await _dungeons.ReconcileDungeonDefeatAsync(ctx, notifyExisting: true);
+        await _dungeons.ReconcileDungeonSuccessAsync(ctx);
+        await _factoryCraftAndTech.AdvanceRepairQuestsAsync(ctx);
 
-        var mapUpdate = interest.Missions.EvaluateMapEnteredConditions(sceneName, _tables.Missions, BuildRoleBaseInfo(interest));
+        var mapUpdate = interest.Missions.EvaluateMapEnteredConditions(sceneName, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
         if (mapUpdate.HasAnyChange)
         {
-            await DispatchMissionUpdateNotificationsAsync(stream, interest, mapUpdate, sendReplyAsNotify: true, ct);
+            await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, mapUpdate, sendReplyAsNotify: true);
             Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
 
         // Include required triggers outside the initial AOI (warehouse longshot is
         // beyond the gate). Do this after ScSelfSceneInfo so client scene state exists.
-        await SyncMiningFeedbackAsync(stream, interest, ct);
-        await SyncActiveQuestRequirementsAsync(stream, interest, sceneName, ct);
+        await _factorySync.SyncMiningFeedbackAsync(ctx);
+        await _questSync.SyncActiveQuestRequirementsAsync(ctx, sceneName);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
-        await AcceptRequiredGuideGroupsAsync(stream, interest, ct);
+        await _dialogAndGuide.AcceptRequiredGuideGroupsAsync(ctx);
 
         if (sceneId > 0 && !interest.Bitsets.Contains((int)BitsetType.LevelHaveBeen, (uint)sceneId))
         {
@@ -163,7 +164,7 @@ public sealed partial class GameServer
                 Value = [bit]
             }, ct);
         }
-        await TryResumeStoryTravelAsync(stream, interest, ct);
+        await _story.TryResumeStoryTravelAsync(ctx);
     }
 
     private Task TransitionToSceneForStoryAsync(Stream stream, SceneInterestManager interest,
@@ -194,7 +195,7 @@ public sealed partial class GameServer
 
         if (teamChanged || interest.OwnedChars.Count != prevOwnedCount)
         {
-            await SendStorySquadChangesAsync(stream, interest, prevOwnedCount, previousWeaponIds, ct);
+            await _squadAndEquipment.SendStorySquadChangesAsync(CreateContext(stream, interest, ct), prevOwnedCount, previousWeaponIds);
             await GmHealSquadAsync(stream, interest, ct);
         }
 
@@ -241,72 +242,6 @@ public sealed partial class GameServer
 
         OnLog?.Invoke("INFO", "Scene", $"Story teleport inside '{interest.CurrentScene}' to ({targetPos.X:F1}, {targetPos.Y:F1}, {targetPos.Z:F1}).");
     }
-
-    private static List<AttrInfo> CreateDefaultAttributes() =>
-    [
-        new() { AttrType = 0, BasicValue = 1.0, Value = 1.0 },
-        new() { AttrType = 1, BasicValue = 1500.0, Value = 1500.0 },
-        new() { AttrType = 2, BasicValue = 250.0, Value = 250.0 },
-        new() { AttrType = 3, BasicValue = 120.0, Value = 120.0 },
-        new() { AttrType = 4, BasicValue = 0.0, Value = 0.0 },
-        new() { AttrType = 5, BasicValue = 0.0, Value = 0.0 },
-        new() { AttrType = 6, BasicValue = 0.0, Value = 0.0 },
-        new() { AttrType = 7, BasicValue = 0.0, Value = 0.0 },
-        new() { AttrType = 8, BasicValue = 100.0, Value = 100.0 },
-        new() { AttrType = 9, BasicValue = 0.05, Value = 0.05 },
-        new() { AttrType = 10, BasicValue = 1.5, Value = 1.5 },
-        new() { AttrType = 11, BasicValue = 100.0, Value = 100.0 },
-        new() { AttrType = 12, BasicValue = 2.0, Value = 2.0 },
-        new() { AttrType = 13, BasicValue = 1.0, Value = 1.0 },
-        new() { AttrType = 14, BasicValue = 1.0, Value = 1.0 },
-        new() { AttrType = 15, BasicValue = 1.0, Value = 1.0 },
-        new() { AttrType = 24, BasicValue = 100.0, Value = 100.0 },
-        new() { AttrType = 26, BasicValue = 100.0, Value = 100.0 }
-    ];
-
-    private static List<SceneCharacter> CreateSceneCharacters(SceneInterestManager interest)
-    {
-        var activeTeam = interest.Teams.Count > 0 && interest.CurrTeamIndex >= 0 && interest.CurrTeamIndex < interest.Teams.Count
-            ? interest.Teams[interest.CurrTeamIndex].CharTeam
-            : [];
-
-        if (activeTeam.Count > 0)
-        {
-            var result = new List<SceneCharacter>(activeTeam.Count);
-            foreach (ulong id in activeTeam)
-            {
-                string? tpl = interest.GetCharTemplateByObjId(id);
-                if (tpl == null) continue;
-                int lv = interest.GetCharProfileByObjId(id)?.Level ?? 1;
-                result.Add(CreateSceneCharacter(id, tpl, interest.Position, interest.Rotation, lv));
-            }
-            return result;
-        }
-
-        return CreateSceneCharacters(interest.TeamChars, interest.Position, interest.Rotation);
-    }
-
-    private static List<SceneCharacter> CreateSceneCharacters(List<string> teamChars, Vector spawnPos, Vector spawnRot)
-    {
-        var list = new List<SceneCharacter>(teamChars.Count);
-        for (int i = 0; i < teamChars.Count; i++)
-            list.Add(CreateSceneCharacter((ulong)(i + 1), teamChars[i], spawnPos, spawnRot));
-        return list;
-    }
-
-    private static SceneCharacter CreateSceneCharacter(ulong id, string templateId, Vector pos, Vector rot, int level = 1) => new()
-    {
-        CommonInfo = new SceneObjectCommonInfo
-        {
-            Id = id,
-            TemplateId = templateId,
-            Position = new Vector(pos.X, pos.Y, pos.Z),
-            Rotation = new Vector(rot.X, rot.Y, rot.Z),
-            Type = 8
-        },
-        Level = level,
-        Name = "Player"
-    };
 
     private void PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
     {
@@ -357,7 +292,7 @@ public sealed partial class GameServer
         interest.HideEntities(initEffects.HideEntityIds);
         interest.LevelScripts.RecordExecutionTrace(sceneName, initEffects);
         interest.ApplyNpcTransforms(sceneData, initEffects.NpcTransforms);
-        if (SyncMissionNpcTalkProperties(sceneName, sceneData, interest).Count > 0)
+        if (_questSync.SyncMissionNpcTalkProperties(sceneName, sceneData, interest).Count > 0)
             Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
         foreach (var (eid, props) in initEffects.UpdatedInteractiveProperties)
             interest.UpdateInteractiveProperties(eid, props);
@@ -366,10 +301,10 @@ public sealed partial class GameServer
             OnLog?.Invoke("INFO", "Story", "Restored original pre-start battle barrier defaults: " + string.Join(",", restored));
             Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         }
-        SyncCompletedStoryBarriers(sceneName, sceneData, interest);
+        _story.SyncCompletedStoryBarriers(sceneName, sceneData, interest);
 
         var revealIds = new List<ulong>(initEffects.ShowEntityIds);
-        revealIds.AddRange(CollectMissionRequiredEntityIds(sceneName, sceneData, interest));
+        revealIds.AddRange(_questSync.CollectMissionRequiredEntityIds(sceneName, sceneData, interest));
         var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData, revealIds, interest.Missions.IsQuestProcessing);
         interest.LevelScripts.RecordExecutionTrace(sceneName, placement);
         interest.ApplyNpcTransforms(sceneData, placement.NpcTransforms);
@@ -414,9 +349,9 @@ public sealed partial class GameServer
         var list = new List<SceneMapMark>();
         foreach (var m in _tables.MapMarks.Values)
         {
-            if (TryGetTeleportPoint(m, out _) && IsTeleportPointOpen(interest, m))
+            if (_worldMechanics.TryGetTeleportPoint(m, out _) && _worldMechanics.IsTeleportPointOpen(interest, m))
             {
-                list.Add(BuildTeleportPointMark(interest, m));
+                list.Add(_worldMechanics.BuildTeleportPointMark(interest, m));
                 continue;
             }
             if (m.DefaultState == 0 && m.VisibleMethod != 0) continue;
@@ -439,7 +374,7 @@ public sealed partial class GameServer
 
         foreach (var dyn in interest.DynamicMapMarks.Values)
         {
-            if (_tables.MapMarks.TryGetValue(dyn.MarkInstId, out var point) && TryGetTeleportPoint(point, out _))
+            if (_tables.MapMarks.TryGetValue(dyn.MarkInstId, out var point) && _worldMechanics.TryGetTeleportPoint(point, out _))
                 continue; // TP state is derived from persisted activation, not transient client mark updates.
             int idx = list.FindIndex(x => string.Equals(x.MarkInstId, dyn.MarkInstId, StringComparison.Ordinal));
             if (idx >= 0) list[idx] = dyn; else list.Add(dyn);
@@ -464,10 +399,10 @@ public sealed partial class GameServer
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneMapMarkUpdateState>(ms);
 
-        if (_tables.MapMarks.TryGetValue(req.MarkInstId, out var point) && TryGetTeleportPoint(point, out _))
+        if (_tables.MapMarks.TryGetValue(req.MarkInstId, out var point) && _worldMechanics.TryGetTeleportPoint(point, out _))
         {
             await SendPacketAsync(stream, CmdId.ScSceneMapMarkModify, head.UpSeqId,
-                new ScSceneMapMarkModify { ChangedList = [BuildTeleportPointMark(interest, point)] }, ct);
+                new ScSceneMapMarkModify { ChangedList = [_worldMechanics.BuildTeleportPointMark(interest, point)] }, ct);
             return;
         }
 

@@ -23,8 +23,7 @@ public sealed class FactoryRepairTests
         Assert.Equal((21, -20, 2), (node.GridX, node.GridY, node.Direction));
         Assert.Equal("sp_proc_sta_1", node.TemplateId);
         Assert.NotNull(node.WorldPosition);
-        var context = (ScFactorySyncContext)typeof(GameServer).GetMethod("BuildFactorySyncContext",
-            BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(fixture.Server, [fixture.Interest])!;
+        var context = fixture.Server.FactorySync.BuildFactorySyncContext(fixture.Interest);
         var wire = Assert.Single(Assert.Single(context.Regions).Nodes, n => n.NodeId == node.NodeId);
         Assert.Equal(17, wire.NodeType);
         Assert.Equal(25, Assert.Single(wire.Components).ComponentType);
@@ -122,8 +121,7 @@ public sealed class FactoryRepairTests
     public void ClientContextContainsPhysicalHubAndSeparateInventorySentinelWithoutDoublingPower()
     {
         using var fixture = new Fixture();
-        var method = typeof(GameServer).GetMethod("BuildFactorySyncContext", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        var context = (ScFactorySyncContext)method.Invoke(fixture.Server, [fixture.Interest])!;
+        var context = fixture.Server.FactorySync.BuildFactorySyncContext(fixture.Interest);
         var world = Assert.Single(context.Regions);
         Assert.Equal("test01", world.Name);
         Assert.Equal(1, Assert.Single(world.Nodes, n => n.NodeId == 1).NodeType);
@@ -136,7 +134,7 @@ public sealed class FactoryRepairTests
         Assert.Equal(100, world.Blackboard!.Power!.PowerGen);
         Assert.Equal(100000, world.Blackboard.Power.PowerSaveMax);
         int count = fixture.Interest.Inventory.FactoryNodes.Count;
-        method.Invoke(fixture.Server, [fixture.Interest]);
+        fixture.Server.FactorySync.BuildFactorySyncContext(fixture.Interest);
         Assert.Equal(count, fixture.Interest.Inventory.FactoryNodes.Count);
     }
 

@@ -94,8 +94,13 @@ public sealed class SectorScannerTests
             Levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(_server)!;
             Tables.LoadFromAssets(); Levels.LoadFromAssets();
         }
-        public List<AreaUnlockInfo> Areas() => (List<AreaUnlockInfo>)typeof(GameServer).GetMethod("BuildKnownSceneAreas", Flags)!.Invoke(_server, [Player])!;
-        public Task<List<(CsHead Head, byte[] Body)>> SyncAreas() => Invoke("SyncCurrentSceneAreasAsync", [Player, CancellationToken.None]);
+        public List<AreaUnlockInfo> Areas() => _server.WorldMechanics.BuildKnownSceneAreas(Player);
+        public async Task<List<(CsHead Head, byte[] Body)>> SyncAreas()
+        {
+            using var stream = new MemoryStream();
+            await _server.WorldMechanics.SyncCurrentSceneAreasAsync(_server.CreateContext(stream, Player, CancellationToken.None));
+            return ReadFrames(stream.ToArray());
+        }
         public void Enter(string sceneName, ulong actorId)
         {
             var scene = Levels.GetScene(sceneName)!; var actor = scene.InteractivesById[actorId];
@@ -103,7 +108,12 @@ public sealed class SectorScannerTests
             Player.InitializeScene(scene, sceneName, Tables.GetSceneId(sceneName), Player.Position, new(), false);
             Player.RevealEntities(scene, [actorId]);
         }
-        public Task<List<(CsHead Head, byte[] Body)>> Apply(ScriptExecutionOutput output) => Invoke("ApplyScriptEffectsAsync", [Player, Player.CurrentScene, Array.Empty<int>(), output, CancellationToken.None]);
+        public async Task<List<(CsHead Head, byte[] Body)>> Apply(ScriptExecutionOutput output)
+        {
+            using var stream = new MemoryStream();
+            await _server.Story.ApplyScriptEffectsAsync(_server.CreateContext(stream, Player, CancellationToken.None), Player.CurrentScene, Array.Empty<int>(), output);
+            return ReadFrames(stream.ToArray());
+        }
         public Task<List<(CsHead Head, byte[] Body)>> Dispatch<T>(CmdId cmd, T request)
         {
             using var body = new MemoryStream(); Serializer.Serialize(body, request);
@@ -113,7 +123,11 @@ public sealed class SectorScannerTests
         {
             using var stream = new MemoryStream();
             await (Task)typeof(GameServer).GetMethod(method, Flags)!.Invoke(_server, new object?[] { stream }.Concat(args).ToArray())!;
-            byte[] bytes = stream.ToArray(); var frames = new List<(CsHead, byte[])>();
+            return ReadFrames(stream.ToArray());
+        }
+        private static List<(CsHead Head, byte[] Body)> ReadFrames(byte[] bytes)
+        {
+            var frames = new List<(CsHead, byte[])>();
             for (int offset = 0; offset < bytes.Length;)
             {
                 int h = bytes[offset], b = bytes[offset + 1] | bytes[offset + 2] << 8;

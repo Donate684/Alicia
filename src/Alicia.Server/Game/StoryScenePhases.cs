@@ -14,9 +14,3 @@ public static class StoryScenePhases
     public static bool IsRetiredStealth(string scene, int script, int missionState) =>
         scene == StealthScene && script == StealthController && missionState == 3;
 }
-
-public sealed partial class SceneInterestManager
-{
-    public bool IsRetiredStoryEntity(LvEntityBase entity) => StoryScenePhases.IsRetiredStealth(
-        CurrentScene, entity.BelongLevelScriptId, Missions.GetScriptMissionState(StoryScenePhases.StealthMission));
-}

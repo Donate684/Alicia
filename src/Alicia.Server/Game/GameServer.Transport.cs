@@ -69,6 +69,7 @@ public sealed partial class GameServer
         SceneInterestManager interest,
         CancellationToken ct)
     {
+        var ctx = CreateContext(stream, interest, ct);
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsMoveObjectMove>(bodyMs);
 
@@ -84,50 +85,46 @@ public sealed partial class GameServer
 
             if ((motion.Position != null && !posValid) || !rotValid)
             {
-                OnLog?.Invoke("WARN", "Move", $"Rejected non-finite movement vector for UID '{interest.Uid}'.");
-                await SendErrorCodeAsync(stream, ErrCode.ErrSceneAoiobjectPosError, "position or rotation contains non-finite value", ct);
+                ctx.Log("WARN", "Move", $"Rejected non-finite movement vector for UID '{interest.Uid}'.");
+                await ctx.SendErrorAsync(ErrCode.ErrSceneAoiobjectPosError, "position or rotation contains non-finite value");
             }
             else if (motion.Position is { } pos)
             {
                 var rot = motion.Rotation;
-                var sceneData = _levelData.GetScene(interest.CurrentScene);
+                var sceneData = ctx.LevelData.GetScene(interest.CurrentScene);
                 var (enterView, leaveView) = interest.UpdatePosition(sceneData, pos, rot);
 
                 if (enterView != null)
                 {
-                    ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
-                    await SendEntityEnterAsync(stream, interest, enterView, seq, ct);
+                    await SendEntityEnterAsync(stream, interest, enterView, ctx.NextSeqId(), ct);
                     int mCount = enterView.Detail?.MonsterList.Count ?? 0;
                     int iCount = enterView.Detail?.InteractiveList.Count ?? 0;
                     int nCount = enterView.Detail?.NpcList.Count ?? 0;
-                    OnLog?.Invoke("INFO", "AOI", $"Streamed in +{mCount} enemies, +{iCount} interactives, +{nCount} npcs near ({pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}).");
+                    ctx.Log("INFO", "AOI", $"Streamed in +{mCount} enemies, +{iCount} interactives, +{nCount} npcs near ({pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}).");
                 }
 
                 if (leaveView != null)
-                {
-                    ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
-                    await SendPacketAsync(stream, CmdId.ScObjectLeaveView, seq, leaveView, ct);
-                }
+                    await ctx.NotifyAsync(CmdId.ScObjectLeaveView, leaveView);
 
-                await ProcessAreaQuestStartsAsync(stream, interest, ct);
+                await _questSync.ProcessAreaQuestStartsAsync(ctx);
 
                 var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(
                     interest.CurrentScene, pos, sceneData, interest.Missions.IsQuestProcessing);
                 if (proxActivated.Count > 0 || proxEffects.Trace.Count > 0)
                 {
-                    await ApplyScriptEffectsAsync(stream, interest, interest.CurrentScene, proxActivated, proxEffects, ct);
+                    await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, proxActivated, proxEffects);
                 }
             }
         }
 
-        await SendPacketAsync(stream, CmdId.ScMoveObjectMove, head.UpSeqId, new ScMoveObjectMove
+        await ctx.SendAsync(CmdId.ScMoveObjectMove, head.UpSeqId, new ScMoveObjectMove
         {
             MoveInfo = req.MoveInfo,
             // TAlpha's _Handle_ObjectMove applies transforms only when this is
             // true. An echo of locally simulated squad/enemy movement is an ACK,
             // not a server-authored teleport; replaying it fights local physics/AI.
             ServerNotify = false
-        }, ct);
+        });
     }
 
     private static bool IsFinite(Vector v) =>

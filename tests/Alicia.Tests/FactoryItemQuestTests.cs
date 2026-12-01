@@ -64,8 +64,8 @@ public sealed class FactoryItemQuestTests
             {
                 using var body = new MemoryStream(); Serializer.Serialize(body, request);
                 using var output = new MemoryStream();
-                await (Task)typeof(GameServer).GetMethod("HandleFactoryOpAsync", flags)!.Invoke(server,
-                    [output, body.ToArray(), new CsHead { UpSeqId = 77 }, interest, CancellationToken.None])!;
+                await server.FactoryCommands.HandleFactoryOpAsync(
+                    server.CreateContext(output, interest, CancellationToken.None), body.ToArray(), new CsHead { UpSeqId = 77 });
                 byte[] bytes = output.ToArray();
                 var packets = new List<(CsHead, byte[])>();
                 for (int offset = 0; offset < bytes.Length;)

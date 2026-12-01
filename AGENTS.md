@@ -123,7 +123,8 @@ For gameplay work, first read the latest section of `docs/CONTINUE_STORY.md`, th
     1. **100% Single-Call Context (`read_file`):** Files fit into a single tool invocation without truncation.
     2. **Surgical Diff Modification (`edit_file`):** Prevents search-target ambiguity and collateral damage.
     3. **Domain Cohesion:** Each class owns a single distinct responsibility (e.g. `GamePackets.cs`, `WindowStateManager.cs`, `DynamicServerManager.cs`).
-  - **God Object Prohibition:** Classes exceeding 600 lines must be refactored into domain services or partial classes.
+  - **God Object Prohibition:** Classes exceeding 600 lines must be refactored into domain services or cohesive modules.
+  - **No Micro-`partial` Fragmentation:** Strictly forbidden to add new small `partial class GameServer` / `SceneInterestManager` / `MissionManager` fragments for new features. Implement new features as standalone domain services or handlers (under `Game/Services/`, `Game/Handlers/`, `Game/Factory/`, or `Game/State/`) with explicit dependencies (`IServerTransport`, `SessionContext`, `ISessionEventDispatcher`) rather than accessing private `GameServer` or `SceneInterestManager` fields.
 
 ### 2.6. Avalonia UI/UX Standards (Sonoko Design System)
 - **TitleBar Isolation:**
@@ -178,31 +179,45 @@ Alicia/
     │   │   └── TableAssetsLoader.cs     # Loads SparkBuffer tables (Item, Scene, Enemy, Doodad, Craft, etc.)
     │   ├── Game/
     │   │   ├── BitsetAndMailManagers.cs # 64-bit mask BitsetManager & MailManager
-    │   │   ├── GameServer.cs            # TCP Game server host & fault-isolated session loop (port 1337)
-    │   │   ├── GameServer.Character.cs  # Character level-up, break & squad sync handlers
-    │   │   ├── GameServer.Combat.cs     # Monster/char kill, entity create/destroy, rest/revival, teleports
+    │   │   ├── SessionContext.cs        # Explicit transport/session context & ISessionEventDispatcher
+    │   │   ├── GameServer.cs            # TCP host, lifecycle, backup/restore & ISessionEventDispatcher bridge
+    │   │   ├── GameServer.Combat.cs     # Monster/char kill, revival, rest & teleports
     │   │   ├── GameServer.Debug.cs      # Live session state_dump.json & /debug/state snapshot builder
-    │   │   ├── GameServer.Dispatch.cs   # Command routing, CsMergeMsg, HSFB & leader movement/AOI
-    │   │   ├── GameServer.Equipment.cs  # Weapon & equipment puton/putoff handlers
-    │   │   ├── GameServer.Gm.cs         # Built-in GM command parser & execution (incl. dump)
-    │   │   ├── GameServer.Interactive.cs # Gather/doodads, chests, SubmitItem repairs & interactive props
+    │   │   ├── GameServer.Dispatch.cs   # Command routing, CsMergeMsg & HSFB
+    │   │   ├── GameServer.EntityLifecycle.cs # Dynamic entity creation, reset & enter notifications
+    │   │   ├── GameServer.Gm*.cs        # Built-in GM command parser, dispatch & heal helpers
     │   │   ├── GameServer.InventoryAndCraft.cs # Bag <-> Depot transfers, quickbar, use item & manual craft
-    │   │   ├── GameServer.Login.cs      # Login handshake & character/bag/scene sync
+    │   │   ├── GameServer.LevelScripts.cs # Client LevelScript activate/property/event handlers
+    │   │   ├── GameServer.Login.cs      # Login handshake & initial player/bag/scene sync
     │   │   ├── GameServer.Mail.cs       # Mail read/claim/delete handlers
+    │   │   ├── GameServer.Recording.cs  # Diagnostic session packet & state recording
+    │   │   ├── GameServer.Replay.cs     # Deterministic session replay engine
     │   │   ├── GameServer.Scene.cs      # Scene load finish, story teleports & spawn prep
-    │   │   ├── GameServer.Story.cs      # LevelScript, mission, quest, dialog & guide handlers
+    │   │   ├── GameServer.Transport.cs  # Leader movement, AOI & proximity LevelScript dispatch
+    │   │   ├── Factory/                 # Cohesive factory command, logistics, craft/tech & sync services
+    │   │   │   ├── FactoryCommandHandler.cs
+    │   │   │   ├── FactoryCraftAndTechHandler.cs
+    │   │   │   ├── FactoryLogisticsHandler.cs
+    │   │   │   └── FactorySyncAndSimulationService.cs
+    │   │   ├── Handlers/                # Standalone packet/command domain handlers
+    │   │   │   ├── CharacterProgressionHandler.cs
+    │   │   │   ├── DialogAndGuideHandler.cs
+    │   │   │   ├── DungeonHandler.cs
+    │   │   │   ├── SquadAndEquipmentHandler.cs
+    │   │   │   └── WorldInteractionHandler.cs
+    │   │   ├── Services/                # Standalone cross-cutting domain services
+    │   │   │   ├── ProgressionArchiveService.cs
+    │   │   │   ├── QuestSyncService.cs
+    │   │   │   ├── StoryProgressionService.cs
+    │   │   │   └── WorldMechanicsService.cs
+    │   │   ├── State/                   # Extracted sub-states composed by SceneInterestManager
+    │   │   │   ├── CharacterRosterState.cs
+    │   │   │   └── EntityVisibilityTracker.cs
     │   │   ├── PacketDebugFormatter.cs  # Compact JSON/wire payload formatter for packets_detail.log
-    │   │   ├── InventoryManager.cs      # Depots, BagGrids, QuickBar & Validate/Consume across Bag+Depots
-    │   │   ├── InventoryManager.Bag.cs  # Bag grid moves, splits & Bag <-> FactoryDepot transfers
-    │   │   ├── InventoryManager.Gear.cs # Weapon/gem/equip instance storage
-    │   │   ├── LevelScriptManager.cs    # LevelScript states, proximity activation & saves
-    │   │   ├── LevelScriptManager.Runtime.cs # Action-graph triggers, property updates & resets
-    │   │   ├── LevelScriptGraphExecutor.cs   # EmbeddedActionMap interpreter
-    │   │   ├── LevelScriptGraphExecutor.Getters.cs # Blackboard & condition getter evaluation
-    │   │   ├── MissionManager.cs        # Episode/mission/quest state machine & CombineCondition eval
-    │   │   ├── MissionManager.Items.cs  # Item & interactive property condition evaluation
-    │   │   ├── SceneInterestManager.cs  # Spatial AOI visibility, reveal/hide & dead entity pool
-    │   │   └── SceneInterestManager.Profile.cs # Save hydration/export incl. per-scene interactive state
+    │   │   ├── InventoryManager*.cs     # Depots, BagGrids, QuickBar, Gear, Processor & Factory storage (4 files)
+    │   │   ├── LevelScript*.cs          # LevelScript states, proximity activation & EmbeddedActionMap interpreter
+    │   │   ├── MissionManager*.cs       # Episode/mission/quest state, progression, conditions & reconciliation (6 files)
+    │   │   └── SceneInterestManager*.cs # Spatial AOI coordination, saves & interactive/dungeon facade (3 files)
     │   ├── HotReload/
     │   │   ├── HotReloadEngine.cs       # Server cluster lifecycle controller
     │   │   └── NonLockingAssemblyLoader.cs # Collectible AssemblyLoadContext

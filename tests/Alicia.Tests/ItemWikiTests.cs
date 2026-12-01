@@ -80,8 +80,8 @@ public sealed class ItemWikiTests
             Tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(_server)!;
             Tables.LoadFromAssets();
         }
-        public Task Discover(SceneInterestManager player) => (Task)typeof(GameServer).GetMethod("SyncOwnedItemDiscoveryAsync", Flags)!
-            .Invoke(_server, [new MemoryStream(), player, CancellationToken.None])!;
+        public Task Discover(SceneInterestManager player) =>
+            _server.Progression.SyncOwnedItemDiscoveryAsync(_server.CreateContext(new MemoryStream(), player, CancellationToken.None));
         public async Task<List<(CsHead Head, byte[] Body)>> Dispatch(SceneInterestManager player, CmdId cmd, byte[] body)
         {
             using var stream = new MemoryStream();
