@@ -105,6 +105,9 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
             return;
         }
 
+        var beforeInventory = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
+        var beforeProps = interest.SnapshotInteractiveProperties(id);
+
         var stackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var bag = new List<ScdItemGrid>();
         var deleted = new List<int>();
@@ -114,8 +117,17 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
             ["is_locked"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] }
         };
         interest.UpdateInteractiveProperties(id, delta);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
-        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
+        {
+            Inventory = interest.ExportInventorySave(),
+            World = interest.ExportWorldSave()
+        }))
+        {
+            interest.Inventory.LoadFromSave(beforeInventory, _transport.Tables);
+            interest.RestoreInteractiveProperties(id, beforeProps);
+            await RejectAsync("Could not persist item lock state");
+            return;
+        }
 
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
             InventoryManager.BuildSyncModifyPacket(stackables: stackables, bagGrids: bag, delBagGrids: deleted));

@@ -19,28 +19,35 @@ public sealed partial class GameServer
         interest.FactoryFrame = null;
         OnLog?.Invoke("SUCCESS", "Login", $"Player login request: UID='{req.Uid}', Ver='{req.ClientVersion}'");
 
-        var worldSave = Data.PlayerSaveManager.LoadWorld(req.Uid, out bool isNewPlayer);
-        var invSave = Data.PlayerSaveManager.LoadInventory(req.Uid);
-        var missionsSave = Data.PlayerSaveManager.LoadMissions(req.Uid);
-        var scriptsSave = Data.PlayerSaveManager.LoadLevelScripts(req.Uid);
-        var walletSave = Data.PlayerSaveManager.LoadWallet(req.Uid);
-        var bitsetsSave = Data.PlayerSaveManager.LoadBitsets(req.Uid);
-        var mailSave = Data.PlayerSaveManager.LoadMail(req.Uid);
-        interest.LoadSaves(req.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
-        interest.Dungeons = Data.PlayerSaveManager.LoadDungeons(req.Uid);
+        if (!Data.PlayerSaveManager.TryLoadProfile(req.Uid, out var loaded, out string? loadError))
+        {
+            OnLog?.Invoke("ERROR", "Save", $"Failed to load save profile for UID '{req.Uid}': {loadError}");
+            await SendErrorCodeAsync(stream, ErrCode.ErrUnknown, $"Failed to load save profile: {loadError}", ct);
+            return;
+        }
+
+        bool isNewPlayer = loaded!.IsNewPlayer;
+        interest.LoadSaves(req.Uid, loaded.World, loaded.Inventory, loaded.Missions, loaded.LevelScripts, _tables, loaded.Wallet, loaded.Bitsets, loaded.Mail);
+        interest.Dungeons = loaded.Dungeons;
         interest.IsAuthenticated = true;
+
+        bool invDirty = false;
+        bool worldDirty = false;
+        bool missionsDirty = false;
+        bool scriptsDirty = false;
+
         if (interest.Inventory.ReconcileEquipmentSlots(_tables))
-            Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
+            invDirty = true;
         if (interest.Inventory.ReconcileValuableBagItems(_tables))
-            Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
+            invDirty = true;
         if (interest.Inventory.UnlockOwnedBlueprintFormulas(_tables).Count > 0)
-            Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
+            invDirty = true;
 
         // Recover already-earned roster rewards in older saves before the full bag sync.
         if (StoryCharacterRewards.Reconcile(interest, _tables).Count > 0)
         {
-            Data.PlayerSaveManager.SaveInventory(req.Uid, interest.ExportInventorySave());
-            Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
+            invDirty = true;
+            worldDirty = true;
         }
 
         var recovery = interest.Missions.ReconcileSceneTransition(interest.CurrentScene, _tables.Missions, null);
@@ -49,15 +56,29 @@ public sealed partial class GameServer
             var spawn = SceneSpawnResolver.ResolveStoryEntry(nextScene, next.MissionId, _tables, _levelData);
             interest.TransitionToScene(nextScene, _tables.GetSceneId(nextScene), spawn.Position, spawn.Rotation, spawn.Team);
             interest.EnsureCharProfilesAndTeams(_tables);
-            Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
-            Data.PlayerSaveManager.SaveMissions(req.Uid, interest.Missions.ExportSave());
-            Data.PlayerSaveManager.SaveLevelScripts(req.Uid, interest.LevelScripts.ExportSave());
+            worldDirty = true;
+            missionsDirty = true;
+            scriptsDirty = true;
         }
         if (isNewPlayer)
         {
             OnLog?.Invoke("INFO", "Prologue", $"Brand-new profile '{req.Uid}': starting from zero in '{interest.CurrentScene}' with [{string.Join(", ", interest.TeamChars)}].");
-            Data.PlayerSaveManager.SaveWorld(req.Uid, interest.ExportWorldSave());
-            Data.PlayerSaveManager.SaveMissions(req.Uid, interest.Missions.ExportSave());
+            worldDirty = true;
+            missionsDirty = true;
+        }
+
+        if (invDirty || worldDirty || missionsDirty || scriptsDirty)
+        {
+            if (!Data.PlayerSaveManager.TrySaveBatch(req.Uid, new Data.PlayerSaveBatch
+            {
+                World = worldDirty ? interest.ExportWorldSave() : null,
+                Inventory = invDirty ? interest.ExportInventorySave() : null,
+                Missions = missionsDirty ? interest.Missions.ExportSave() : null,
+                LevelScripts = scriptsDirty ? interest.LevelScripts.ExportSave() : null
+            }))
+            {
+                OnLog?.Invoke("ERROR", "Save", $"Failed to persist initial login state for UID '{req.Uid}'.");
+            }
         }
 
         var rsp = new ScLogin

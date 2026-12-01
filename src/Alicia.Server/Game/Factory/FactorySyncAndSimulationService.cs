@@ -19,6 +19,7 @@ public sealed class FactorySyncAndSimulationService(
     // TAlpha's native bootstrap was verified with this wire-world identifier.
     // Non-main authored regions share this fallback wire world; logical region IDs stay server-side.
     public const string ClientBootstrapRegionName = "test01";
+    public const long MaxBeltFramesPerCall = 216_000;
 
     private readonly IServerTransport _transport = transport;
     private readonly ProgressionArchiveService _progression = progression;
@@ -277,6 +278,8 @@ public sealed class FactorySyncAndSimulationService(
         await ctx.NotifyAsync(CmdId.ScFactoryHs, reply);
     }
 
+    private readonly record struct SimMachine(SavedFactoryNode Node, bool IsMiner, string ResolvedMinerItem);
+
     public async Task<bool> AdvanceFactoryAsync(SessionContext ctx)
     {
         var interest = ctx.Interest;
@@ -285,51 +288,135 @@ public sealed class FactorySyncAndSimulationService(
         long now = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() * 60 / 1000;
         long previous = interest.FactoryFrame ?? now;
         if (now < previous) return true;
-        interest.FactoryFrame = now;
-        if (previous == now) return true;
+        if (previous == now)
+        {
+            interest.FactoryFrame = now;
+            return true;
+        }
 
-        var previousStates = new List<(SavedFactoryNode Node, SavedFactoryMachine? Machine, SavedFactoryBelt? Belt)>();
-        var changes = new Dictionary<string, List<ScdFactorySyncComponent>>();
+        var activeGroups = new List<(string Region, List<SavedFactoryNode> Nodes, FactoryPowerState Power, List<FactoryConveyor.Route> Routes)>();
+        bool anyBelts = false;
         foreach (var group in interest.Inventory.FactoryNodes.GroupBy(n => GetFactoryRegion(n.SceneName)))
         {
             if (group.Key == null || !group.Any(n => n.Machine != null || n.Belt?.Cargo.Length > 0 || tables.FactoryMiners.ContainsKey(n.TemplateId)))
                 continue;
             var nodes = group.ToList();
             var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, tables);
-            var machines = nodes.Where(n => (tables.FactoryMachines.ContainsKey(n.TemplateId) || tables.FactoryMiners.ContainsKey(n.TemplateId)) &&
-                !n.Disabled && power.PoweredNodes.Contains(n.NodeId) && power.Consumption <= power.Generation).ToList();
             var routes = FactoryConveyor.Resolve(nodes, tables);
-            var changed = new HashSet<SavedFactoryNode>();
-            var initialBelts = routes.ToDictionary(r => r.Node.NodeId, r => (r.Node.Belt!.Cargo, r.Node.Belt.LoadedTms, r.Node.Belt.LastPopTms));
-            foreach (var node in nodes.Where(n => n.Belt != null || tables.FactoryMachines.ContainsKey(n.TemplateId) || tables.FactoryMiners.ContainsKey(n.TemplateId)))
+            if (routes.Count > 0) anyBelts = true;
+            activeGroups.Add((group.Key, nodes, power, routes));
+        }
+
+        long targetNow = anyBelts && now - previous > MaxBeltFramesPerCall
+            ? previous + MaxBeltFramesPerCall
+            : now;
+        if (targetNow < now)
+        {
+            _transport.Log("WARN", "Factory",
+                $"Factory catch-up capped at {MaxBeltFramesPerCall} frames ({previous} -> {targetNow}, target={now}); remaining {now - targetNow} frames will catch up gradually.");
+        }
+        interest.FactoryFrame = targetNow;
+
+        var previousStates = new List<(SavedFactoryNode Node, SavedFactoryMachine? Machine, SavedFactoryBelt? Belt)>();
+        var changes = new Dictionary<string, List<ScdFactorySyncComponent>>();
+        foreach (var (region, nodes, power, routes) in activeGroups)
+        {
+            var machines = new List<SimMachine>(nodes.Count);
+            foreach (var node in nodes)
             {
-                previousStates.Add((node, node.Machine, node.Belt));
-                node.Machine = node.Machine?.Copy() ?? (tables.FactoryMiners.ContainsKey(node.TemplateId) ? new() : null);
-                node.Belt = node.Belt?.Copy();
+                bool isMiner = tables.FactoryMiners.ContainsKey(node.TemplateId);
+                bool isMachine = !isMiner && tables.FactoryMachines.ContainsKey(node.TemplateId);
+                if (node.Belt != null || isMiner || isMachine)
+                {
+                    previousStates.Add((node, node.Machine, node.Belt));
+                    node.Machine = node.Machine?.Copy() ?? (isMiner ? new() : null);
+                    node.Belt = node.Belt?.Copy();
+                }
+
+                if ((!isMiner && !isMachine) || node.Disabled ||
+                    !power.PoweredNodes.Contains(node.NodeId) || power.Consumption > power.Generation)
+                {
+                    continue;
+                }
+
+                string minerItem = isMiner ? FactoryMining.ResolveItem(node, tables) : string.Empty;
+                if (!isMiner || minerItem.Length > 0)
+                    machines.Add(new SimMachine(node, isMiner, minerItem));
             }
+
+            var changed = new HashSet<SavedFactoryNode>();
+            var initialBelts = routes.Count > 0
+                ? routes.ToDictionary(r => r.Node.NodeId, r => (r.Node.Belt!.Cargo, r.Node.Belt.LoadedTms, r.Node.Belt.LastPopTms))
+                : null;
+
             // With no transport events all complete cycles can be settled arithmetically.
             // With belts, production precedes transport on each frame. Sorting routes by
             // stable ID arbitrates competition independently of save dictionary ordering.
-            long frames = routes.Count == 0 ? now - previous : 1;
-            for (long frame = previous + frames; frame <= now; frame += frames)
+            if (routes.Count == 0)
             {
-                bool active = false;
-                foreach (var node in machines)
+                long frames = targetNow - previous;
+                for (int i = 0; i < machines.Count; i++)
                 {
-                    if (node.Machine == null || !(tables.FactoryMiners.ContainsKey(node.TemplateId)
-                        ? FactoryMining.Advance(node, tables, frames)
-                        : FactoryProduction.Advance(node.Machine, node.TemplateId, tables, frames))) continue;
-                    changed.Add(node);
-                    active = true;
+                    var m = machines[i];
+                    if (AdvanceSimMachine(m, tables, frames))
+                        changed.Add(m.Node);
                 }
-                var vacant = routes.Where(r => r.Node.Belt!.Cargo.Length == 0).Select(r => r.Node.NodeId).ToHashSet();
-                foreach (var route in routes)
-                    active |= FactoryConveyor.Step(route, tables, frame * 1000 / 60, changed, vacant);
-                if (!active) break;
             }
+            else
+            {
+                var vacant = new HashSet<uint>(routes.Count);
+                for (long frame = previous + 1; frame <= targetNow;)
+                {
+                    if (!CanBeltActNow(routes))
+                    {
+                        long nextOutput = ComputeMinFramesToNextOutput(machines, tables);
+                        if (nextOutput == long.MaxValue)
+                            break;
+                        if (nextOutput > 1)
+                        {
+                            long skip = Math.Min(targetNow - frame + 1, nextOutput - 1);
+                            for (int i = 0; i < machines.Count; i++)
+                            {
+                                var m = machines[i];
+                                if (AdvanceSimMachine(m, tables, skip))
+                                    changed.Add(m.Node);
+                            }
+                            frame += skip;
+                            continue;
+                        }
+                    }
+
+                    bool active = false;
+                    for (int i = 0; i < machines.Count; i++)
+                    {
+                        var m = machines[i];
+                        if (!AdvanceSimMachine(m, tables, 1))
+                            continue;
+                        changed.Add(m.Node);
+                        active = true;
+                    }
+
+                    vacant.Clear();
+                    for (int i = 0; i < routes.Count; i++)
+                    {
+                        var beltNode = routes[i].Node;
+                        if (beltNode.Belt!.Cargo.Length == 0)
+                            vacant.Add(beltNode.NodeId);
+                    }
+
+                    long tms = frame * 1000 / 60;
+                    for (int i = 0; i < routes.Count; i++)
+                        active |= FactoryConveyor.Step(routes[i], tables, tms, changed, vacant);
+
+                    if (!active)
+                        break;
+                    frame++;
+                }
+            }
+
             if (changed.Count > 0)
-                changes[group.Key] = changed.Where(n => n.Belt == null ||
-                    initialBelts[n.NodeId] != (n.Belt.Cargo, n.Belt.LoadedTms, n.Belt.LastPopTms)).OrderBy(n => n.NodeId).SelectMany(n =>
+                changes[region] = changed.Where(n => n.Belt == null ||
+                    initialBelts![n.NodeId] != (n.Belt.Cargo, n.Belt.LoadedTms, n.Belt.LastPopTms)).OrderBy(n => n.NodeId).SelectMany(n =>
                     FactoryNodeBuilder.Build(n, tables, power.PoweredNodes.Contains(n.NodeId)).Components).ToList();
         }
         if (changes.Count == 0) return true;
@@ -349,6 +436,53 @@ public sealed class FactorySyncAndSimulationService(
             });
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
         return true;
+    }
+
+    private static bool AdvanceSimMachine(SimMachine m, TableAssetsLoader tables, long frames)
+    {
+        if (m.Node.Machine == null) return false;
+        return m.IsMiner
+            ? FactoryMining.Advance(m.Node, tables, frames, m.ResolvedMinerItem)
+            : FactoryProduction.Advance(m.Node.Machine, m.Node.TemplateId, tables, frames);
+    }
+
+    private static bool CanBeltActNow(List<FactoryConveyor.Route> routes)
+    {
+        for (int i = 0; i < routes.Count; i++)
+        {
+            var r = routes[i];
+            if (r.Node.Belt!.Cargo.Length > 0)
+                return true;
+            if (r.To != null && r.From?.Node.Machine?.Buffers.GetValueOrDefault(r.From.Buffer) is { Count: > 0 } src)
+            {
+                foreach (var kv in src)
+                {
+                    if (kv.Value > 0)
+                        return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static long ComputeMinFramesToNextOutput(List<SimMachine> machines, TableAssetsLoader tables)
+    {
+        long minFrames = long.MaxValue;
+        for (int i = 0; i < machines.Count; i++)
+        {
+            var m = machines[i];
+            if (m.Node.Machine == null) continue;
+            long frames = m.IsMiner
+                ? FactoryMining.FramesToNextCycle(m.Node, tables, m.ResolvedMinerItem)
+                : FactoryProduction.FramesToNextCycle(m.Node.Machine, m.Node.TemplateId, tables);
+            if (frames < minFrames)
+            {
+                minFrames = frames;
+                if (minFrames <= 1)
+                    return 1;
+            }
+        }
+        return minFrames;
     }
 
     public (SavedFactoryNode? Node, int Position) FindMachineBuffer(SceneInterestManager interest, uint component)

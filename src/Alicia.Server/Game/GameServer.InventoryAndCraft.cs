@@ -30,6 +30,14 @@ public sealed partial class GameServer
         PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
     }
 
+    private bool TryCommitInventory(SceneInterestManager interest, InventorySaveState before)
+    {
+        if (PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
+            return true;
+        interest.Inventory.LoadFromSave(before, _tables);
+        return false;
+    }
+
     private async Task HandleItemBagUseItemAsync(
         Stream stream,
         byte[] bodyBuf,
@@ -40,6 +48,7 @@ public sealed partial class GameServer
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagUseItem>(ms);
         long count = Math.Max(1, req.Count);
+        var beforeInv = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
 
         var modBagGrids = new List<ScdItemGrid>();
         var delBagGrids = new List<int>();
@@ -55,6 +64,10 @@ public sealed partial class GameServer
 
         _tables.ItemUses.TryGetValue(itemId, out var useDef);
         var targetIds = ResolveUseItemTargets(interest, useDef, req.CharInstIdList);
+        var charUpdates = new List<(ulong Cid, double NextHp, float Sp, bool NextDead)>();
+        var charBackups = new List<(ulong Cid, bool HadState, (double Hp, float Sp, bool IsDead) State, double ProfHp, bool ProfDead)>();
+        bool worldChanged = false;
+
         if (useDef != null && targetIds.Count > 0)
         {
             double healEach = useDef.GetBlackboardValue("value");
@@ -64,37 +77,69 @@ public sealed partial class GameServer
 
             if (totalHeal > 0 || canRevive)
             {
+                worldChanged = true;
                 foreach (ulong cid in targetIds)
                 {
                     double maxHp = interest.GetCharMaxHp(cid, _tables);
-                    var st = interest.CharStates.TryGetValue(cid, out var cur) ? cur : (Hp: maxHp, Sp: 0.0f, IsDead: false);
+                    bool hadState = interest.CharStates.TryGetValue(cid, out var cur);
+                    var st = hadState ? cur : (Hp: maxHp, Sp: 0.0f, IsDead: false);
+                    var prof = interest.GetCharProfileByObjId(cid);
+                    charBackups.Add((cid, hadState, cur, prof?.Hp ?? st.Hp, prof?.IsDead ?? st.IsDead));
+
                     bool nextDead = canRevive ? false : st.IsDead;
                     double baseHp = st.IsDead && canRevive && totalHeal <= 0 ? maxHp * 0.5 : st.Hp;
                     double nextHp = st.IsDead && !canRevive ? 0.0 : Math.Clamp(baseHp + totalHeal, 0.0, maxHp);
 
                     interest.CharStates[cid] = (nextHp, st.Sp, nextDead);
                     interest.SyncCharStateToProfile(cid);
-
-                    await SendPacketAsync(stream, CmdId.ScCharSyncStatus, Interlocked.Increment(ref _serverNotifySeqId), new ScCharSyncStatus
-                    {
-                        ObjId = cid,
-                        IsDead = nextDead,
-                        BattleInfo = new BattleInfo { Hp = nextHp, UltimateSp = st.Sp }
-                    }, ct);
+                    charUpdates.Add((cid, nextHp, st.Sp, nextDead));
                 }
-                PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
             }
         }
 
         var bbPatch = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         if (useDef != null && !string.IsNullOrEmpty(useDef.CdGroup))
         {
-            long nowMs = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
+            long nowMs = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
             interest.Inventory.RecordItemUseTime(useDef.CdGroup, nowMs);
             bbPatch[useDef.CdGroup] = nowMs;
         }
 
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
+        {
+            Inventory = interest.ExportInventorySave(),
+            World = worldChanged ? interest.ExportWorldSave() : null
+        }))
+        {
+            interest.Inventory.LoadFromSave(beforeInv, _tables);
+            foreach (var (cid, hadState, prevState, profHp, profDead) in charBackups)
+            {
+                if (hadState) interest.CharStates[cid] = prevState;
+                else interest.CharStates.Remove(cid);
+                if (interest.GetCharProfileByObjId(cid) is { } prof)
+                {
+                    prof.Hp = profHp;
+                    prof.IsDead = profDead;
+                }
+            }
+            await SendPacketAsync(stream, CmdId.ScItemBagUseItem, head.UpSeqId, new ScItemBagUseItem
+            {
+                Result = (int)EUseItemResult.UnknownFail,
+                UsedItem = new ScdItemGrid { GridIndex = req.GridIndex, Count = 0 }
+            }, ct);
+            return;
+        }
+
+        foreach (var (cid, nextHp, sp, nextDead) in charUpdates)
+        {
+            await SendPacketAsync(stream, CmdId.ScCharSyncStatus, Interlocked.Increment(ref _serverNotifySeqId), new ScCharSyncStatus
+            {
+                ObjId = cid,
+                IsDead = nextDead,
+                BattleInfo = new BattleInfo { Hp = nextHp, UltimateSp = sp }
+            }, ct);
+        }
+
         OnLog?.Invoke("INFO", "Inventory", $"UseItem '{itemId}' x{count} (grid={req.GridIndex}, targets=[{string.Join(',', targetIds)}]).");
 
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
@@ -156,6 +201,7 @@ public sealed partial class GameServer
             return;
         }
 
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var modBagGrids = new List<ScdItemGrid>();
@@ -165,7 +211,12 @@ public sealed partial class GameServer
         foreach (var outItem in formula.Outcomes)
             interest.Inventory.GrantToBagOrDepot(outItem.Id, (long)outItem.Count * mult, _tables, modStackables, addedInsts, modBagGrids);
 
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+        {
+            await SendPacketAsync(stream, CmdId.ScFactoryModifyManuallyWork, head.UpSeqId,
+                new ScFactoryModifyManuallyWork(), ct);
+            return;
+        }
         OnLog?.Invoke("INFO", "Craft",
             $"ManualCraft '{req.FormulaId}' x{mult} -> [{string.Join(", ", formula.Outcomes.Select(o => $"{o.Id}x{o.Count * mult}"))}].");
 
@@ -232,6 +283,7 @@ public sealed partial class GameServer
             return;
         }
 
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var modBagGrids = new List<ScdItemGrid>();
@@ -246,7 +298,12 @@ public sealed partial class GameServer
             newItems.Add(new ScdItemGrid { Id = outItem.Id, Count = qty });
         }
 
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+        {
+            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
+                new ScFactoryCommonRet { Success = false, ErrMessage = "Workshop craft could not be persisted" }, ct);
+            return;
+        }
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
             InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
 
@@ -267,8 +324,14 @@ public sealed partial class GameServer
                 new ScFactoryCommonRet { Success = false }, ct);
             return;
         }
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var qb = interest.Inventory.SetFactoryQuickbarOne(req.Type, req.Index, req.ItemId);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+        {
+            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
+                new ScFactoryCommonRet { Success = false }, ct);
+            return;
+        }
         OnLog?.Invoke("INFO", "Factory", $"QuickBar set type={req.Type}, index={req.Index}, item='{req.ItemId}'.");
 
         await SendPacketAsync(stream, CmdId.ScFactoryModifyQuickbar, Interlocked.Increment(ref _serverNotifySeqId),
@@ -292,8 +355,14 @@ public sealed partial class GameServer
                 new ScFactoryCommonRet { Success = false }, ct);
             return;
         }
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var qb = interest.Inventory.MoveFactoryQuickbarOne(req.Type, req.FromIndex, req.ToIndex);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+        {
+            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
+                new ScFactoryCommonRet { Success = false }, ct);
+            return;
+        }
         OnLog?.Invoke("INFO", "Factory", $"QuickBar move type={req.Type}, {req.FromIndex} -> {req.ToIndex}.");
 
         await SendPacketAsync(stream, CmdId.ScFactoryModifyQuickbar, Interlocked.Increment(ref _serverNotifySeqId),
@@ -306,10 +375,15 @@ public sealed partial class GameServer
 
     private async Task HandleItemBagTidyInBagAsync(Stream stream, CsHead head, SceneInterestManager interest, CancellationToken ct)
     {
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var modBagGrids = new List<ScdItemGrid>();
         var delBagGrids = new List<int>();
         interest.Inventory.TidyBag(_tables, modBagGrids, delBagGrids);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+        {
+            modBagGrids.Clear();
+            delBagGrids.Clear();
+        }
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
             InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
     }
@@ -318,10 +392,15 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagMoveInBag>(ms);
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var modBagGrids = new List<ScdItemGrid>();
         var delBagGrids = new List<int>();
         interest.Inventory.MoveInBag(req.FromGrid, req.ToGrid, _tables, modBagGrids, delBagGrids);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+        {
+            modBagGrids.Clear();
+            delBagGrids.Clear();
+        }
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
             InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
     }
@@ -330,9 +409,11 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagSplitInBag>(ms);
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var modBagGrids = new List<ScdItemGrid>();
         interest.Inventory.SplitInBag(req.FromGrid, req.ToGrid, req.MoveCount, modBagGrids);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+            modBagGrids.Clear();
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
             InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids), ct);
     }
@@ -341,10 +422,15 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagFactoryDepotToBag>(ms);
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var modBagGrids = new List<ScdItemGrid>();
         interest.Inventory.MoveFactoryDepotToBag(req.Items, _tables, modStackables, modBagGrids);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+        {
+            modStackables.Clear();
+            modBagGrids.Clear();
+        }
         OnLog?.Invoke("INFO", "Inventory", $"FactoryDepotToBag items={req.Items.Count}, modGrids={modBagGrids.Count}");
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
             InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids), ct);
@@ -355,10 +441,15 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagFactoryDepotToBagGrid>(ms);
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var modBagGrids = new List<ScdItemGrid>();
         interest.Inventory.MoveFactoryDepotToBagGrid(req.GridIndex, req.Id, req.Count, _tables, modStackables, modBagGrids);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+        {
+            modStackables.Clear();
+            modBagGrids.Clear();
+        }
         OnLog?.Invoke("INFO", "Inventory", $"FactoryDepotToBagGrid '{req.Id}' x{req.Count} -> grid={req.GridIndex}, modGrids={modBagGrids.Count}");
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
             InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids), ct);
@@ -395,10 +486,15 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagDestroyInBag>(ms);
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var modBagGrids = new List<ScdItemGrid>();
         var delBagGrids = new List<int>();
         interest.Inventory.DestroyInBag(req.GridCut, modBagGrids, delBagGrids);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+        {
+            modBagGrids.Clear();
+            delBagGrids.Clear();
+        }
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
             InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
@@ -408,9 +504,11 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagDestroyInDepot>(ms);
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         interest.Inventory.DestroyInDepot(req.Depot, req.Items, modStackables);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before))
+            modStackables.Clear();
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
             InventoryManager.BuildSyncModifyPacket(stackables: modStackables), ct);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
@@ -420,8 +518,9 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagSetQuickBar>(ms);
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         interest.Inventory.SetQuickBar(req.ItemId);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        TryCommitInventory(interest, before);
         await SendPacketAsync(stream, CmdId.ScItemBagSetQuickBar, head.UpSeqId,
             new ScItemBagSetQuickBar { ItemId = [.. interest.Inventory.QuickBarItems] }, ct);
     }
@@ -430,8 +529,9 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagSetQuickBarPos>(ms);
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         interest.Inventory.SetQuickBarPos(req.Pos);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        TryCommitInventory(interest, before);
         await SendPacketAsync(stream, CmdId.ScItemBagSetQuickBarPos, head.UpSeqId,
             new ScItemBagSetQuickBarPos { Pos = interest.Inventory.QuickBarPos }, ct);
     }

@@ -94,11 +94,40 @@ public sealed class WorldInteractionHandler(
             mergedProps["is_enabled"] = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] };
         }
 
+        if (mergedProps.Count > 0 || (isCampfire && inter != null))
+        {
+            var beforeProps = interest.SnapshotInteractiveProperties(req.Id);
+            int prevCampId = interest.LastCampId;
+            string prevCheckpointScene = interest.CheckpointScene;
+            Vector prevCheckpointPos = interest.CheckpointPos;
+            int prevRevivalMode = interest.RevivalMode;
+
+            if (mergedProps.Count > 0)
+                interest.UpdateInteractiveProperties(req.Id, mergedProps);
+
+            if (isCampfire && inter != null)
+            {
+                interest.LastCampId = (int)req.Id;
+                interest.CheckpointScene = scene;
+                interest.CheckpointPos = new Vector(inter.Position.X, inter.Position.Y, inter.Position.Z);
+                interest.RevivalMode = 2; // CheckPoint
+            }
+
+            if ((narrativeCollected || (isCampfire && inter != null)) &&
+                !PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+            {
+                interest.RestoreInteractiveProperties(req.Id, beforeProps);
+                interest.LastCampId = prevCampId;
+                interest.CheckpointScene = prevCheckpointScene;
+                interest.CheckpointPos = prevCheckpointPos;
+                interest.RevivalMode = prevRevivalMode;
+                await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+                return;
+            }
+        }
+
         if (mergedProps.Count > 0)
         {
-            interest.UpdateInteractiveProperties(req.Id, mergedProps);
-            if (narrativeCollected)
-                PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
             await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
             {
                 SceneName = scene,
@@ -109,14 +138,7 @@ public sealed class WorldInteractionHandler(
         }
 
         if (isCampfire && inter != null)
-        {
-            interest.LastCampId = (int)req.Id;
-            interest.CheckpointScene = scene;
-            interest.CheckpointPos = new Vector(inter.Position.X, inter.Position.Y, inter.Position.Z);
-            interest.RevivalMode = 2; // CheckPoint
-            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
             await _mechanics.SyncActivatedTeleportPointAsync(ctx, inter);
-        }
 
         await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
 
@@ -134,12 +156,50 @@ public sealed class WorldInteractionHandler(
         CsSceneInteractiveEventTrigger req)
     {
         var interest = ctx.Interest;
+        var beforeProps = interest.SnapshotInteractiveProperties(req.Id);
         var props = new Dictionary<string, DynamicParameter>(req.Properties)
         {
             ["is_collected"] = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] }
         };
         interest.UpdateInteractiveProperties(req.Id, props);
-        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+
+        string? rewardId = req.Properties.TryGetValue("key", out var reqKey) ? reqKey.ValueStringList.FirstOrDefault() : null;
+        if (string.IsNullOrEmpty(rewardId) && inter != null)
+        {
+            var keyProp = inter.Properties.FirstOrDefault(p => string.Equals(p.Key, "key", StringComparison.Ordinal));
+            rewardId = keyProp?.Value?.ValueArray.FirstOrDefault()?.ValueString;
+        }
+
+        RewardDef? rewardDef = null;
+        if (!string.IsNullOrEmpty(rewardId))
+            _transport.Tables.Rewards.TryGetValue(rewardId, out rewardDef);
+
+        InventorySaveState? beforeInv = null;
+        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+        var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
+        var modBagGrids = new List<ScdItemGrid>();
+        bool invChanged = false;
+
+        if (rewardDef != null)
+        {
+            beforeInv = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
+            foreach (var b in rewardDef.ItemBundles)
+                interest.Inventory.GrantToBagOrDepot(b.Id, b.Count, _transport.Tables, modStackables, addedInsts, modBagGrids);
+            invChanged = modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0;
+        }
+
+        if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
+        {
+            World = interest.ExportWorldSave(),
+            Inventory = invChanged ? interest.ExportInventorySave() : null
+        }))
+        {
+            interest.RestoreInteractiveProperties(req.Id, beforeProps);
+            if (beforeInv != null && invChanged)
+                interest.Inventory.LoadFromSave(beforeInv, _transport.Tables);
+            await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+            return;
+        }
 
         await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
         {
@@ -149,14 +209,7 @@ public sealed class WorldInteractionHandler(
             ClientOperate = false
         });
 
-        string? rewardId = req.Properties.TryGetValue("key", out var reqKey) ? reqKey.ValueStringList.FirstOrDefault() : null;
-        if (string.IsNullOrEmpty(rewardId) && inter != null)
-        {
-            var keyProp = inter.Properties.FirstOrDefault(p => string.Equals(p.Key, "key", StringComparison.Ordinal));
-            rewardId = keyProp?.Value?.ValueArray.FirstOrDefault()?.ValueString;
-        }
-
-        if (!string.IsNullOrEmpty(rewardId) && _transport.Tables.Rewards.TryGetValue(rewardId, out var rewardDef))
+        if (rewardDef != null)
         {
             string tpl = inter?.EntityDataIdKey ?? "int_trchest_common_normal";
             await ctx.NotifyAsync(CmdId.ScRewardToSceneBegin, new ScRewardToSceneBegin
@@ -177,17 +230,10 @@ public sealed class WorldInteractionHandler(
                 CollectionList = collections
             });
 
-            var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
-            var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
-            var modBagGrids = new List<ScdItemGrid>();
-            foreach (var b in rewardDef.ItemBundles)
-                interest.Inventory.GrantToBagOrDepot(b.Id, b.Count, _transport.Tables, modStackables, addedInsts, modBagGrids);
-
-            if (modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0)
+            if (invChanged)
             {
                 await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
                     InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
-                PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
             }
 
             await ctx.NotifyAsync(CmdId.ScRewardToSceneEnd, new ScRewardToSceneEnd());
@@ -214,17 +260,25 @@ public sealed class WorldInteractionHandler(
         var changed = req.Properties.Where(p => !DynamicParameterValues.Same(
             interest.GetInteractiveProperties(req.Id)?.GetValueOrDefault(p.Key), p.Value))
             .ToDictionary(p => p.Key, p => p.Value);
-        interest.UpdateInteractiveProperties(req.Id, req.Properties);
+        if (changed.Count > 0)
+        {
+            var beforeProps = interest.SnapshotInteractiveProperties(req.Id);
+            interest.UpdateInteractiveProperties(req.Id, req.Properties);
+            if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+            {
+                interest.RestoreInteractiveProperties(req.Id, beforeProps);
+                changed.Clear();
+            }
+        }
 
         await ctx.SendAsync(CmdId.ScSceneUpdateInteractiveProperty, head.UpSeqId, new ScSceneUpdateInteractiveProperty
         {
             SceneName = scene,
             Id = req.Id,
-            Properties = req.Properties,
+            Properties = changed.Count > 0 || req.Properties.Count == 0 ? req.Properties : new Dictionary<string, DynamicParameter>(),
             ClientOperate = true
         });
 
-        if (changed.Count > 0) PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         await _events.ProcessInteractivePropertyChangedAsync(ctx, scene, req.Id, changed);
     }
 
@@ -232,6 +286,11 @@ public sealed class WorldInteractionHandler(
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsSceneSetLastRecordCampid>(new MemoryStream(bodyBuf));
+
+        int prevCampId = interest.LastCampId;
+        int prevRevivalMode = interest.RevivalMode;
+        string prevCheckpointScene = interest.CheckpointScene;
+        Vector prevCheckpointPos = interest.CheckpointPos;
 
         interest.LastCampId = req.LastCampId;
         interest.RevivalMode = 2; // CheckPoint
@@ -252,10 +311,19 @@ public sealed class WorldInteractionHandler(
             interest.CheckpointPos = chosen;
         }
 
-        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        int replyCampId = req.LastCampId;
+        if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+        {
+            interest.LastCampId = prevCampId;
+            interest.RevivalMode = prevRevivalMode;
+            interest.CheckpointScene = prevCheckpointScene;
+            interest.CheckpointPos = prevCheckpointPos;
+            replyCampId = prevCampId;
+        }
+
         await ctx.SendAsync(CmdId.ScSceneSetLastRecordCampid, head.UpSeqId, new ScSceneSetLastRecordCampid
         {
-            LastCampId = req.LastCampId
+            LastCampId = replyCampId
         });
     }
 
@@ -323,20 +391,68 @@ public sealed class WorldInteractionHandler(
             .ToList();
 
         bool ok = interest.Inventory.ValidateAcrossBagAndDepots(required);
-        if (ok && required.Count > 0)
+        bool isRepairable = false;
+        ulong repairObjId = 0;
+        if (ok && req.SourceType == 2 && req.Interactive is { ObjId: > 0 } ip)
         {
-            var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
-            var modBagGrids = new List<ScdItemGrid>();
-            var delBagGrids = new List<int>();
-            interest.Inventory.ConsumeAcrossBagAndDepots(required, modStackables, modBagGrids, delBagGrids);
+            var scene = _transport.LevelData.GetScene(interest.CurrentScene);
+            LvInteractive? inter = null;
+            scene?.InteractivesById.TryGetValue(ip.ObjId, out inter);
 
-            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids, delBagGrids: delBagGrids));
-            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+            isRepairable = (inter != null &&
+                            (string.Equals(inter.EntityDataIdKey, "int_fixable_battary", StringComparison.OrdinalIgnoreCase) ||
+                             inter.Properties.Any(p => string.Equals(p.Key, "submit_id", StringComparison.OrdinalIgnoreCase)))) ||
+                           (interest.GetInteractiveProperties(ip.ObjId)?.ContainsKey("is_broken") == true);
+            repairObjId = ip.ObjId;
+        }
+
+        InventorySaveState? beforeInv = null;
+        Dictionary<string, DynamicParameter>? beforeProps = null;
+        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+        var modBagGrids = new List<ScdItemGrid>();
+        var delBagGrids = new List<int>();
+        Dictionary<string, DynamicParameter>? delta = null;
+        IReadOnlyDictionary<string, DynamicParameter>? merged = null;
+
+        if (ok && (required.Count > 0 || isRepairable))
+        {
+            if (required.Count > 0)
+            {
+                beforeInv = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
+                interest.Inventory.ConsumeAcrossBagAndDepots(required, modStackables, modBagGrids, delBagGrids);
+            }
+            if (isRepairable)
+            {
+                beforeProps = interest.SnapshotInteractiveProperties(repairObjId);
+                delta = new Dictionary<string, DynamicParameter>
+                {
+                    ["is_broken"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] }
+                };
+                merged = interest.UpdateInteractiveProperties(repairObjId, delta);
+            }
+
+            if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
+            {
+                Inventory = required.Count > 0 ? interest.ExportInventorySave() : null,
+                World = isRepairable ? interest.ExportWorldSave() : null
+            }))
+            {
+                if (beforeInv != null)
+                    interest.Inventory.LoadFromSave(beforeInv, _transport.Tables);
+                if (isRepairable)
+                    interest.RestoreInteractiveProperties(repairObjId, beforeProps);
+                ok = false;
+            }
         }
 
         ctx.Log("INFO", "Interactive",
             $"SubmitItem submitId='{req.SubmitId}', src={req.SourceType}, objId={req.Interactive?.ObjId ?? 0}, quest='{req.Mission?.QuestId ?? ""}', items={required.Count}, ok={ok}.");
+
+        if (ok && required.Count > 0)
+        {
+            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
+                InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids, delBagGrids: delBagGrids));
+        }
 
         await ctx.SendAsync(CmdId.ScSceneSubmitItem, head.UpSeqId, new ScSceneSubmitItem
         {
@@ -346,36 +462,17 @@ public sealed class WorldInteractionHandler(
 
         if (ok)
         {
-            if (req.SourceType == 2 && req.Interactive is { ObjId: > 0 } ip)
+            if (isRepairable && merged != null && delta != null)
             {
-                var scene = _transport.LevelData.GetScene(interest.CurrentScene);
-                LvInteractive? inter = null;
-                scene?.InteractivesById.TryGetValue(ip.ObjId, out inter);
-
-                bool isRepairable = (inter != null &&
-                                     (string.Equals(inter.EntityDataIdKey, "int_fixable_battary", StringComparison.OrdinalIgnoreCase) ||
-                                      inter.Properties.Any(p => string.Equals(p.Key, "submit_id", StringComparison.OrdinalIgnoreCase)))) ||
-                                    (interest.GetInteractiveProperties(ip.ObjId)?.ContainsKey("is_broken") == true);
-
-                if (isRepairable)
+                await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
                 {
-                    var delta = new Dictionary<string, DynamicParameter>
-                    {
-                        ["is_broken"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] }
-                    };
-                    var merged = interest.UpdateInteractiveProperties(ip.ObjId, delta);
-                    PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+                    SceneName = interest.CurrentScene,
+                    Id = repairObjId,
+                    Properties = new Dictionary<string, DynamicParameter>(merged),
+                    ClientOperate = false
+                });
 
-                    await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
-                    {
-                        SceneName = interest.CurrentScene,
-                        Id = ip.ObjId,
-                        Properties = new Dictionary<string, DynamicParameter>(merged),
-                        ClientOperate = false
-                    });
-
-                    await _events.ProcessInteractivePropertyChangedAsync(ctx, interest.CurrentScene, ip.ObjId, delta);
-                }
+                await _events.ProcessInteractivePropertyChangedAsync(ctx, interest.CurrentScene, repairObjId, delta);
             }
 
             await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
@@ -390,10 +487,27 @@ public sealed class WorldInteractionHandler(
         bool isBreak)
     {
         var bundles = _transport.Tables.ResolveDoodadBundles(doodadId);
-        await GrantWorldDropsAsync(ctx, doodadId, bundles);
+        var interest = ctx.Interest;
+        var before = interest.CaptureDiagnosticCheckpoint();
+        long? prevFactoryFrame = interest.FactoryFrame;
 
-        ctx.Interest.MarkEntityKilled(objId);
-        PlayerSaveManager.SaveWorld(ctx.Interest.Uid, ctx.Interest.ExportWorldSave());
+        var (modStackables, addedInsts, modBagGrids) = GrantDropsInMemory(interest, bundles);
+        bool invChanged = modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0;
+        interest.MarkEntityKilled(objId);
+
+        if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
+        {
+            World = interest.ExportWorldSave(),
+            Inventory = invChanged ? interest.ExportInventorySave() : null
+        }))
+        {
+            interest.RestoreDiagnosticCheckpoint(interest.Uid, before, _transport.Tables);
+            interest.FactoryFrame = prevFactoryFrame;
+            return;
+        }
+
+        if (bundles.Count > 0)
+            await PublishWorldDropsAsync(ctx, doodadId, modStackables, addedInsts, modBagGrids);
 
         await ctx.NotifyAsync(CmdId.ScSceneDestroyEntity, new ScSceneDestroyEntity
         {
@@ -411,24 +525,48 @@ public sealed class WorldInteractionHandler(
         if (bundles.Count == 0)
             return;
 
+        var interest = ctx.Interest;
+        var beforeInv = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
+        var (modStackables, addedInsts, modBagGrids) = GrantDropsInMemory(interest, bundles);
+        bool invChanged = modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0;
+        if (invChanged && !PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
+        {
+            interest.Inventory.LoadFromSave(beforeInv, _transport.Tables);
+            return;
+        }
+
+        await PublishWorldDropsAsync(ctx, sourceTemplateId, modStackables, addedInsts, modBagGrids);
+    }
+
+    private (Dictionary<ItemDepotType, Dictionary<string, long>> Stackables,
+        List<(ItemDepotType Depot, ScdItemGrid Grid)> AddedInsts,
+        List<ScdItemGrid> BagGrids) GrantDropsInMemory(SceneInterestManager interest, List<RewardBundle> bundles)
+    {
+        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+        var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
+        var modBagGrids = new List<ScdItemGrid>();
+        foreach (var b in bundles)
+            interest.Inventory.GrantToBagOrDepot(b.Id, b.Count, _transport.Tables, modStackables, addedInsts, modBagGrids);
+        return (modStackables, addedInsts, modBagGrids);
+    }
+
+    private async Task PublishWorldDropsAsync(
+        SessionContext ctx,
+        string sourceTemplateId,
+        Dictionary<ItemDepotType, Dictionary<string, long>> modStackables,
+        List<(ItemDepotType Depot, ScdItemGrid Grid)> addedInsts,
+        List<ScdItemGrid> modBagGrids)
+    {
         await ctx.NotifyAsync(CmdId.ScRewardToSceneBegin, new ScRewardToSceneBegin
         {
             RewardSourceType = 2,
             SourceTemplateId = sourceTemplateId
         });
 
-        var interest = ctx.Interest;
-        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
-        var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
-        var modBagGrids = new List<ScdItemGrid>();
-        foreach (var b in bundles)
-            interest.Inventory.GrantToBagOrDepot(b.Id, b.Count, _transport.Tables, modStackables, addedInsts, modBagGrids);
-
         if (modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0)
         {
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
                 InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
-            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         }
 
         await ctx.NotifyAsync(CmdId.ScRewardToSceneEnd, new ScRewardToSceneEnd());

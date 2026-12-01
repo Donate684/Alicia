@@ -156,13 +156,20 @@ public sealed partial class GameServer
         if (sceneId > 0 && !interest.Bitsets.Contains((int)BitsetType.LevelHaveBeen, (uint)sceneId))
         {
             uint bit = (uint)sceneId;
+            var beforeBitsets = Diagnostics.DiagnosticJson.Clone(interest.Bitsets.ExportSave());
             interest.Bitsets.Set((int)BitsetType.LevelHaveBeen, [bit]);
-            Data.PlayerSaveManager.SaveBitsets(interest.Uid, interest.Bitsets.ExportSave());
-            await SendPacketAsync(stream, CmdId.ScBitsetAdd, Interlocked.Increment(ref _serverNotifySeqId), new ScBitsetAdd
+            if (Data.PlayerSaveManager.TrySaveBitsets(interest.Uid, interest.Bitsets.ExportSave()))
             {
-                Type = (int)BitsetType.LevelHaveBeen,
-                Value = [bit]
-            }, ct);
+                await SendPacketAsync(stream, CmdId.ScBitsetAdd, Interlocked.Increment(ref _serverNotifySeqId), new ScBitsetAdd
+                {
+                    Type = (int)BitsetType.LevelHaveBeen,
+                    Value = [bit]
+                }, ct);
+            }
+            else
+            {
+                interest.Bitsets.LoadFromSave(beforeBitsets);
+            }
         }
         await _story.TryResumeStoryTravelAsync(ctx);
     }
@@ -187,21 +194,44 @@ public sealed partial class GameServer
         bool teamChanged = teamOverride != null &&
             !interest.TeamChars.SequenceEqual(teamOverride, StringComparer.Ordinal);
 
+        var before = interest.CaptureDiagnosticCheckpoint();
+        long? prevFactoryFrame = interest.FactoryFrame;
+
         interest.TransitionToScene(targetScene, resolvedSceneId, spawnPos, spawnRot, teamOverride);
         // Reviewed arrivals preserve the live team and combat state. Reinitializing
         // unchanged owners here can replace live HP/SP with older profile values.
         if (spawnOverride == null || teamChanged || interest.OwnedChars.Count != prevOwnedCount)
             interest.EnsureCharProfilesAndTeams(_tables);
 
-        if (teamChanged || interest.OwnedChars.Count != prevOwnedCount)
+        bool squadUpdated = teamChanged || interest.OwnedChars.Count != prevOwnedCount;
+        if (squadUpdated)
+        {
+            for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)
+            {
+                double maxHp = interest.GetCharMaxHp(id, _tables);
+                interest.CharStates[id] = (maxHp, 1.0f, false);
+                interest.SyncCharStateToProfile(id);
+            }
+        }
+
+        if (!Data.PlayerSaveManager.TrySaveBatch(interest.Uid, new Data.PlayerSaveBatch
+        {
+            World = interest.ExportWorldSave(),
+            Inventory = interest.ExportInventorySave(),
+            LevelScripts = interest.LevelScripts.ExportSave()
+        }))
+        {
+            interest.RestoreDiagnosticCheckpoint(interest.Uid, before, _tables);
+            interest.FactoryFrame = prevFactoryFrame;
+            OnLog?.Invoke("ERROR", "Save", $"Failed to persist story transition to '{targetScene}' for UID '{interest.Uid}'; rolled back.");
+            return;
+        }
+
+        if (squadUpdated)
         {
             await _squadAndEquipment.SendStorySquadChangesAsync(CreateContext(stream, interest, ct), prevOwnedCount, previousWeaponIds);
             await GmHealSquadAsync(stream, interest, ct);
         }
-
-        Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
-        Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
-        Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
 
         await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
         {

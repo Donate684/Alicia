@@ -81,6 +81,13 @@ public sealed class CharacterProgressionHandler(IServerTransport transport)
             return;
         }
 
+        var beforeInv = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
+        long beforeGold = interest.Wallet.Gold;
+        int beforeLevel = prof.Level;
+        int beforeExp = prof.Exp;
+        double beforeHp = prof.Hp;
+        bool hadState = interest.CharStates.TryGetValue(req.CharObjId, out var beforeState);
+
         foreach (var (id, count) in requested)
         {
             long remaining = interest.Inventory.SpecialItems[id] - count;
@@ -103,6 +110,25 @@ public sealed class CharacterProgressionHandler(IServerTransport transport)
                 interest.CharStates[req.CharObjId] = (prof.Hp, sp, prof.IsDead);
             }
 
+            if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
+            {
+                World = interest.ExportWorldSave(),
+                Inventory = interest.ExportInventorySave(),
+                Wallet = goldCost > 0 ? interest.Wallet : null
+            }))
+            {
+                interest.Inventory.LoadFromSave(beforeInv, tables);
+                interest.Wallet.Gold = beforeGold;
+                prof.Level = beforeLevel;
+                prof.Exp = beforeExp;
+                prof.Hp = beforeHp;
+                if (hadState) interest.CharStates[req.CharObjId] = beforeState;
+                else interest.CharStates.Remove(req.CharObjId);
+                await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "character level-up could not be persisted");
+                await ctx.SendAsync(CmdId.ScCharLevelUp, head.UpSeqId, new ScCharLevelUp { CharObjId = req.CharObjId });
+                return;
+            }
+
             await ctx.NotifyAsync(CmdId.ScSyncAttr, new ScSyncAttr
             {
                 ObjId = req.CharObjId,
@@ -119,15 +145,12 @@ public sealed class CharacterProgressionHandler(IServerTransport transport)
             if (consumed.Count > 0)
                 await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, InventoryManager.BuildSyncModifyPacket(stackables: consumed));
 
-            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
-            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
             if (goldCost > 0)
             {
                 await ctx.NotifyAsync(CmdId.ScSyncWallet, new ScSyncWallet
                 {
                     MoneyList = [new MoneyInfo { Id = "item_gold", Amount = interest.Wallet.Gold }]
                 });
-                PlayerSaveManager.SaveWallet(interest.Uid, interest.Wallet);
             }
             ctx.Log("INFO", "Char", $"CharLevelUp objId={req.CharObjId} ({tpl}) -> Lv.{prof.Level} (exp={prof.Exp}).");
         }
@@ -151,6 +174,9 @@ public sealed class CharacterProgressionHandler(IServerTransport transport)
 
         if (req.Stage == prof.BreakStage)
         {
+            int beforeBreak = prof.BreakStage;
+            double beforeHp = prof.Hp;
+            bool hadState = interest.CharStates.TryGetValue(req.CharObjId, out var beforeState);
             prof.BreakStage += 1;
             if (tables.GetCharStats(tpl, prof.Level, prof.BreakStage) is { } stats)
             {
@@ -158,13 +184,23 @@ public sealed class CharacterProgressionHandler(IServerTransport transport)
                 float sp = interest.CharStates.TryGetValue(req.CharObjId, out var st) ? st.Sp : prof.UltimateSp;
                 interest.CharStates[req.CharObjId] = (prof.Hp, sp, prof.IsDead);
             }
-            await ctx.NotifyAsync(CmdId.ScSyncAttr, new ScSyncAttr
+            if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
             {
-                ObjId = req.CharObjId,
-                AttrList = BuildAttributesForChar(interest, req.CharObjId)
-            });
-            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
-            ctx.Log("INFO", "Char", $"CharBreak objId={req.CharObjId} ({tpl}) -> stage {prof.BreakStage}.");
+                prof.BreakStage = beforeBreak;
+                prof.Hp = beforeHp;
+                if (hadState) interest.CharStates[req.CharObjId] = beforeState;
+                else interest.CharStates.Remove(req.CharObjId);
+                await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "character breakthrough could not be persisted");
+            }
+            else
+            {
+                await ctx.NotifyAsync(CmdId.ScSyncAttr, new ScSyncAttr
+                {
+                    ObjId = req.CharObjId,
+                    AttrList = BuildAttributesForChar(interest, req.CharObjId)
+                });
+                ctx.Log("INFO", "Char", $"CharBreak objId={req.CharObjId} ({tpl}) -> stage {prof.BreakStage}.");
+            }
         }
 
         await ctx.SendAsync(CmdId.ScCharBreak, head.UpSeqId, new ScCharBreak
@@ -193,18 +229,27 @@ public sealed class CharacterProgressionHandler(IServerTransport transport)
             return;
         }
 
+        string replySkillId = req.NormalSkillId;
         if (prof != null)
         {
+            string prevSkill = prof.NormalSkill;
+            bool hadSkillLv = prof.SkillLevels.TryGetValue(req.NormalSkillId, out int prevSkillLv);
             prof.NormalSkill = req.NormalSkillId;
-            if (!prof.SkillLevels.ContainsKey(req.NormalSkillId))
+            if (!hadSkillLv)
                 prof.SkillLevels[req.NormalSkillId] = 1;
-            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+            if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+            {
+                prof.NormalSkill = prevSkill;
+                if (!hadSkillLv) prof.SkillLevels.Remove(req.NormalSkillId);
+                else prof.SkillLevels[req.NormalSkillId] = prevSkillLv;
+                replySkillId = prevSkill;
+            }
         }
 
         await ctx.SendAsync(CmdId.ScCharSetNormalSkill, head.UpSeqId, new ScCharSetNormalSkill
         {
             CharObjId = req.CharObjId,
-            NormalSkillId = req.NormalSkillId
+            NormalSkillId = replySkillId
         });
     }
 
@@ -231,7 +276,8 @@ public sealed class CharacterProgressionHandler(IServerTransport transport)
         if (prof != null && !prof.SkillLevels.ContainsKey(req.NormalSkillId))
         {
             prof.SkillLevels[req.NormalSkillId] = 1;
-            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+            if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+                prof.SkillLevels.Remove(req.NormalSkillId);
         }
 
         await ctx.SendAsync(CmdId.ScCharSetTeamSkill, head.UpSeqId, new ScCharSetTeamSkill

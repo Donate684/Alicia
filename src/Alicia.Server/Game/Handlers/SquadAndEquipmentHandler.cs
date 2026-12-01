@@ -24,21 +24,29 @@ public sealed class SquadAndEquipmentHandler(
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsCharBagSetTeamLeader>(new MemoryStream(bodyBuf));
+        ulong replyLeaderId = req.LeaderId;
         if (req.TeamIndex >= 0 && req.TeamIndex < interest.Teams.Count)
         {
             var team = interest.Teams[req.TeamIndex];
             if (team.CharTeam.Contains(req.LeaderId))
             {
+                ulong prevTeamLeader = team.LeaderId;
+                ulong prevLeaderObjId = interest.LeaderObjId;
                 team.LeaderId = req.LeaderId;
                 if (req.TeamIndex == interest.CurrTeamIndex)
                     interest.LeaderObjId = req.LeaderId;
-                PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+                if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+                {
+                    team.LeaderId = prevTeamLeader;
+                    interest.LeaderObjId = prevLeaderObjId;
+                    replyLeaderId = prevTeamLeader;
+                }
             }
         }
         await ctx.SendAsync(CmdId.ScCharBagSetTeamLeader, head.UpSeqId, new ScCharBagSetTeamLeader
         {
             TeamIndex = req.TeamIndex,
-            LeaderId = req.LeaderId
+            LeaderId = replyLeaderId
         });
     }
 
@@ -52,14 +60,22 @@ public sealed class SquadAndEquipmentHandler(
             return;
         }
 
-        var oldIds = interest.Teams[interest.CurrTeamIndex].CharTeam.ToList();
+        int prevTeamIndex = interest.CurrTeamIndex;
+        var oldIds = interest.Teams[prevTeamIndex].CharTeam.ToList();
         interest.CurrTeamIndex = req.CurrTeamIndex;
         interest.SyncActiveTeamFromTeams();
         var newIds = interest.Teams[interest.CurrTeamIndex].CharTeam.ToList();
 
+        if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+        {
+            interest.CurrTeamIndex = prevTeamIndex;
+            interest.SyncActiveTeamFromTeams();
+            await ctx.SendAsync(CmdId.ScCharBagSetCurrTeamIndex, head.UpSeqId, new ScCharBagSetCurrTeamIndex { CurrTeamIndex = prevTeamIndex });
+            return;
+        }
+
         await ctx.SendAsync(CmdId.ScCharBagSetCurrTeamIndex, head.UpSeqId, new ScCharBagSetCurrTeamIndex { CurrTeamIndex = req.CurrTeamIndex });
         await PushActiveTeamSceneSwapAsync(ctx, oldIds, newIds);
-        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 
     public async Task HandleCharBagSetTeamAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
@@ -89,6 +105,7 @@ public sealed class SquadAndEquipmentHandler(
 
         var team = interest.Teams[req.TeamIndex];
         var oldIds = team.CharTeam.ToList();
+        ulong oldLeader = team.LeaderId;
         var nextIds = req.CharTeam.Where(id => id != 0).Take(4).ToList();
         team.CharTeam = nextIds;
         if (!nextIds.Contains(team.LeaderId))
@@ -98,6 +115,20 @@ public sealed class SquadAndEquipmentHandler(
         if (isActive)
             interest.SyncActiveTeamFromTeams();
 
+        if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+        {
+            team.CharTeam = oldIds;
+            team.LeaderId = oldLeader;
+            if (isActive)
+                interest.SyncActiveTeamFromTeams();
+            await ctx.SendAsync(CmdId.ScCharBagSetTeam, head.UpSeqId, new ScCharBagSetTeam
+            {
+                TeamIndex = req.TeamIndex,
+                CharTeam = [.. oldIds]
+            });
+            return;
+        }
+
         await ctx.SendAsync(CmdId.ScCharBagSetTeam, head.UpSeqId, new ScCharBagSetTeam
         {
             TeamIndex = req.TeamIndex,
@@ -106,8 +137,6 @@ public sealed class SquadAndEquipmentHandler(
 
         if (isActive)
             await PushActiveTeamSceneSwapAsync(ctx, oldIds, nextIds);
-
-        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 
     public static async Task HandleCharBagSetTeamNameAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
@@ -119,8 +148,13 @@ public sealed class SquadAndEquipmentHandler(
 
         if (req.TeamIndex >= 0 && req.TeamIndex < interest.Teams.Count)
         {
+            string prevName = interest.Teams[req.TeamIndex].TeamName;
             interest.Teams[req.TeamIndex].TeamName = sanitized;
-            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+            if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+            {
+                interest.Teams[req.TeamIndex].TeamName = prevName;
+                sanitized = prevName;
+            }
         }
         else
         {
@@ -251,17 +285,28 @@ public sealed class SquadAndEquipmentHandler(
 
     // ── Weapons, Equipment & Item Tags ───────────────────────────────────────
 
-    public static async Task HandleWeaponPutonAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
+    private static bool TryCommitInventory(SceneInterestManager interest, InventorySaveState before, TableAssetsLoader tables)
+    {
+        if (PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
+            return true;
+        interest.Inventory.LoadFromSave(before, tables);
+        return false;
+    }
+
+    public async Task HandleWeaponPutonAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsWeaponPuton>(new MemoryStream(bodyBuf));
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var rsp = interest.Inventory.EquipWeapon(req.CharId, req.WeaponId)
             ?? new ScWeaponPuton { CharId = req.CharId, WeaponId = 0 };
 
         if (rsp.WeaponId != 0)
         {
-            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
-            ctx.Log("INFO", "Weapon", $"Equipped weapon inst={req.WeaponId} on char={req.CharId}.");
+            if (!TryCommitInventory(interest, before, _transport.Tables))
+                rsp = new ScWeaponPuton { CharId = req.CharId, WeaponId = 0 };
+            else
+                ctx.Log("INFO", "Weapon", $"Equipped weapon inst={req.WeaponId} on char={req.CharId}.");
         }
 
         await ctx.SendAsync(CmdId.ScWeaponPuton, head.UpSeqId, rsp);
@@ -271,16 +316,22 @@ public sealed class SquadAndEquipmentHandler(
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsWeaponAddExp>(new MemoryStream(bodyBuf));
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var (rsp, consumed, removedFodder) = interest.Inventory.AddWeaponExp(req.WeaponId, req.CostItemId2Count, req.CostWeaponIds, _transport.Tables);
 
         if (rsp != null && (consumed.Count > 0 || removedFodder.Count > 0))
         {
+            if (!TryCommitInventory(interest, before, _transport.Tables))
+            {
+                await ctx.SendAsync(CmdId.ScWeaponAddExp, head.UpSeqId,
+                    new ScWeaponAddExp { WeaponId = req.WeaponId, WeaponLv = 1 });
+                return;
+            }
             var delMap = removedFodder.Count > 0
                 ? new Dictionary<ItemDepotType, List<ulong>> { [ItemDepotType.Weapon] = removedFodder }
                 : null;
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
                 InventoryManager.BuildSyncModifyPacket(stackables: consumed, deletedInsts: delMap));
-            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         }
 
         await ctx.SendAsync(CmdId.ScWeaponAddExp, head.UpSeqId,
@@ -291,6 +342,8 @@ public sealed class SquadAndEquipmentHandler(
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsWeaponBreakthrough>(new MemoryStream(bodyBuf));
+        var beforeInv = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
+        long beforeGold = interest.Wallet.Gold;
         var (success, newLv, goldCost, consumed, error) = interest.Inventory.BreakthroughWeapon(req.WeaponId, interest.Wallet, _transport.Tables);
 
         if (!success)
@@ -302,40 +355,55 @@ public sealed class SquadAndEquipmentHandler(
             return;
         }
 
+        if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
+        {
+            Inventory = interest.ExportInventorySave(),
+            Wallet = goldCost > 0 ? interest.Wallet : null
+        }))
+        {
+            interest.Inventory.LoadFromSave(beforeInv, _transport.Tables);
+            interest.Wallet.Gold = beforeGold;
+            await ctx.SendAsync(CmdId.ScWeaponBreakthrough, head.UpSeqId,
+                new ScWeaponBreakthrough { WeaponId = req.WeaponId, BreakthroughLv = 0 });
+            return;
+        }
+
         if (goldCost > 0)
         {
             await ctx.NotifyAsync(CmdId.ScSyncWallet, new ScSyncWallet
             {
                 MoneyList = [new MoneyInfo { Id = "item_gold", Amount = interest.Wallet.Gold }]
             });
-            PlayerSaveManager.SaveWallet(interest.Uid, interest.Wallet);
         }
 
         if (consumed.Count > 0)
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, InventoryManager.BuildSyncModifyPacket(stackables: consumed));
 
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         await ctx.SendAsync(CmdId.ScWeaponBreakthrough, head.UpSeqId,
             new ScWeaponBreakthrough { WeaponId = req.WeaponId, BreakthroughLv = newLv });
     }
 
-    public static async Task HandleWeaponAttachGemAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
+    public async Task HandleWeaponAttachGemAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsWeaponAttachGem>(new MemoryStream(bodyBuf));
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var rsp = interest.Inventory.AttachGem(req.WeaponId, req.GemId);
-        if (rsp != null) PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (rsp != null && !TryCommitInventory(interest, before, _transport.Tables))
+            rsp = null;
 
         await ctx.SendAsync(CmdId.ScWeaponAttachGem, head.UpSeqId,
             rsp ?? new ScWeaponAttachGem { WeaponId = req.WeaponId });
     }
 
-    public static async Task HandleWeaponDetachGemAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
+    public async Task HandleWeaponDetachGemAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsWeaponDetachGem>(new MemoryStream(bodyBuf));
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var rsp = interest.Inventory.DetachGem(req.WeaponId);
-        if (rsp != null) PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (rsp != null && !TryCommitInventory(interest, before, _transport.Tables))
+            rsp = null;
 
         await ctx.SendAsync(CmdId.ScWeaponDetachGem, head.UpSeqId,
             rsp ?? new ScWeaponDetachGem { WeaponId = req.WeaponId });
@@ -350,15 +418,17 @@ public sealed class SquadAndEquipmentHandler(
         bool valid = profile != null && interest.Inventory.Equips.TryGetValue(req.EquipId, out var equip) &&
             tables.Equips.TryGetValue(equip.TemplateId, out var definition) &&
             tables.EquipTiers.TryGetValue(definition.TierId, out var tier) && profile.Level >= tier.MinWearLv;
+        var before = valid ? Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave()) : null;
         var rsp = valid ? interest.Inventory.EquipGear(req.CharId, req.SlotId, req.EquipId, tables) : null;
         if (rsp == null)
         {
             await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "invalid gear, character, slot or required level");
             rsp = new ScEquipPuton { CharId = req.CharId, SlotId = req.SlotId, EquipId = 0 };
         }
-
-        if (rsp.EquipId != 0)
-            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        else if (rsp.EquipId != 0 && before != null && !TryCommitInventory(interest, before, tables))
+        {
+            rsp = new ScEquipPuton { CharId = req.CharId, SlotId = req.SlotId, EquipId = 0 };
+        }
 
         await ctx.SendAsync(CmdId.ScEquipPuton, head.UpSeqId, rsp);
     }
@@ -367,18 +437,21 @@ public sealed class SquadAndEquipmentHandler(
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsEquipPutoff>(new MemoryStream(bodyBuf));
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var rsp = interest.Inventory.UnequipGear(req.CharId, req.SlotId, _transport.Tables);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        if (!TryCommitInventory(interest, before, _transport.Tables))
+            rsp = new ScEquipPutoff { CharId = req.CharId, SlotId = req.SlotId };
 
         await ctx.SendAsync(CmdId.ScEquipPutoff, head.UpSeqId, rsp);
     }
 
-    public static async Task HandleRemoveItemNewTagsAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
+    public async Task HandleRemoveItemNewTagsAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsRemoveItemNewTags>(new MemoryStream(bodyBuf));
+        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         interest.Inventory.ClearNewTags(req);
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+        TryCommitInventory(interest, before, _transport.Tables);
 
         await ctx.SendAsync(CmdId.ScRemoveItemNewTags, head.UpSeqId, new ScRemoveItemNewTags());
     }

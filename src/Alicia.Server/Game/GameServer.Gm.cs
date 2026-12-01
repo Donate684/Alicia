@@ -12,17 +12,18 @@ public sealed partial class GameServer
 {
     private ulong _gmSpawnEntityCounter = 900_000;
 
-    private static void SaveAllPlayerState(SceneInterestManager interest)
-    {
-        Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
-        Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
-        Data.PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
-        Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
-        Data.PlayerSaveManager.SaveWallet(interest.Uid, interest.Wallet);
-        Data.PlayerSaveManager.SaveBitsets(interest.Uid, interest.Bitsets.ExportSave());
-        Data.PlayerSaveManager.SaveMail(interest.Uid, interest.Mail.ExportSave());
-        Data.PlayerSaveManager.SaveDungeons(interest.Uid, interest.Dungeons);
-    }
+    private static bool SaveAllPlayerState(SceneInterestManager interest) =>
+        Data.PlayerSaveManager.TrySaveBatch(interest.Uid, new Data.PlayerSaveBatch
+        {
+            World = interest.ExportWorldSave(),
+            Inventory = interest.ExportInventorySave(),
+            Missions = interest.Missions.ExportSave(),
+            LevelScripts = interest.LevelScripts.ExportSave(),
+            Wallet = interest.Wallet,
+            Bitsets = interest.Bitsets.ExportSave(),
+            Mail = interest.Mail.ExportSave(),
+            Dungeons = interest.Dungeons
+        });
 
     private async Task GmHealSquadAsync(Stream stream, SceneInterestManager interest, CancellationToken ct)
     {
@@ -289,7 +290,8 @@ public sealed partial class GameServer
         switch (sub)
         {
             case "save":
-                SaveAllPlayerState(interest);
+                if (!SaveAllPlayerState(interest))
+                    return $"ERROR: Failed to save player state for UID '{interest.Uid}'.";
                 return Alicia.Core.Server.SaveBackupManager.CreateBackup(interest.Uid, slotName);
 
             case "load":

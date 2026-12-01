@@ -32,27 +32,54 @@ public static class FactoryMining
         return items.Count == 1 ? items[0] : "";
     }
 
-    public static bool Advance(SavedFactoryNode node, TableAssetsLoader tables, long frames)
+    private static readonly Dictionary<string, int> EmptyBuffer = [];
+
+    public static bool Advance(SavedFactoryNode node, TableAssetsLoader tables, long frames) =>
+        Advance(node, tables, frames, ResolveItem(node, tables));
+
+    public static bool Advance(SavedFactoryNode node, TableAssetsLoader tables, long frames, string resolvedItem)
     {
-        string item = ResolveItem(node, tables);
         long total = tables.FactoryConstants.TickBasedTotalProgress;
-        if (item.Length == 0 || total <= 0 || frames <= 0 || tables.FactoryMiners[node.TemplateId].Speed <= 0) return false;
+        if (resolvedItem.Length == 0 || total <= 0 || frames <= 0 || !tables.FactoryMiners.TryGetValue(node.TemplateId, out var miner) || miner.Speed <= 0)
+            return false;
         var state = node.Machine!;
         // Moving onto a different mineral cannot turn already-paid progress into another item.
-        if (state.FormulaId.Length > 0 && state.FormulaId != item && state.Progress > 0) return false;
-        var output = state.Buffers.GetValueOrDefault(51) ?? [];
-        int room = FactoryProduction.Room(output, item, tables);
+        if (state.FormulaId.Length > 0 && state.FormulaId != resolvedItem && state.Progress > 0) return false;
+        state.Buffers.TryGetValue(51, out var existing);
+        int room = FactoryProduction.Room(existing ?? EmptyBuffer, resolvedItem, tables);
         if (room <= 0) return false;
-        int speed = tables.FactoryMiners[node.TemplateId].Speed;
+        int speed = miner.Speed;
         long work = Math.Min(Math.Min(frames, long.MaxValue / speed) * speed, (long)room * total - state.Progress);
         if (work <= 0) return false;
         long progress = state.Progress + work;
         int cycles = (int)(progress / total);
         state.Progress = progress % total;
-        state.FormulaId = item;
-        if (cycles > 0) output[item] = output.GetValueOrDefault(item) + cycles;
-        state.Buffers[51] = output;
+        state.FormulaId = resolvedItem;
+        if (cycles > 0)
+        {
+            existing ??= [];
+            existing[resolvedItem] = existing.GetValueOrDefault(resolvedItem) + cycles;
+            state.Buffers[51] = existing;
+        }
+        else
+        {
+            state.Buffers[51] = existing ?? [];
+        }
         return true;
+    }
+
+    public static long FramesToNextCycle(SavedFactoryNode node, TableAssetsLoader tables, string resolvedItem)
+    {
+        long total = tables.FactoryConstants.TickBasedTotalProgress;
+        if (resolvedItem.Length == 0 || total <= 0 || !tables.FactoryMiners.TryGetValue(node.TemplateId, out var miner) || miner.Speed <= 0)
+            return long.MaxValue;
+        var state = node.Machine;
+        if (state == null) return long.MaxValue;
+        if (state.FormulaId.Length > 0 && state.FormulaId != resolvedItem && state.Progress > 0) return long.MaxValue;
+        state.Buffers.TryGetValue(51, out var existing);
+        if (FactoryProduction.Room(existing ?? EmptyBuffer, resolvedItem, tables) <= 0) return long.MaxValue;
+        long rem = total - state.Progress;
+        return rem <= 0 ? 1 : (rem + miner.Speed - 1) / miner.Speed;
     }
 
     public static bool Blocked(SavedFactoryNode node, TableAssetsLoader tables)

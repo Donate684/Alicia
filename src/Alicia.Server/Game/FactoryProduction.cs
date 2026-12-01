@@ -63,6 +63,22 @@ public static class FactoryProduction
         }
     }
 
+    public static long FramesToNextCycle(SavedFactoryMachine state, string template, TableAssetsLoader tables)
+    {
+        if (!tables.FactoryMachines.TryGetValue(template, out var machine) || machine.Speed <= 0)
+            return long.MaxValue;
+        foreach (var id in machine.CraftList)
+        {
+            if (state.Progress > 0 && state.FormulaId != id) continue;
+            if (!tables.FactoryRecipes.TryGetValue(id, out var candidate) || candidate.MachineId != template ||
+                candidate.TotalProgress <= 0 || state.Progress >= candidate.TotalProgress) continue;
+            if (CyclesAvailable(candidate, machine, state, tables) <= 0) continue;
+            long rem = candidate.TotalProgress - state.Progress;
+            return rem <= 0 ? 1 : (rem + machine.Speed - 1) / machine.Speed;
+        }
+        return long.MaxValue;
+    }
+
     public static (string Formula, bool Blocked) Describe(SavedFactoryMachine? state, string template, TableAssetsLoader tables)
     {
         if (state == null) return ("", false);

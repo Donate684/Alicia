@@ -115,8 +115,9 @@ public sealed partial class GameServer
                     return await GmQuestAsync(stream, interest, parts, ct);
 
                 case "save":
-                    SaveAllPlayerState(interest);
-                    return $"Saved world, inventory, mission & script state for UID '{interest.Uid}'.";
+                    return SaveAllPlayerState(interest)
+                        ? $"Saved world, inventory, mission & script state for UID '{interest.Uid}'."
+                        : $"ERROR: Failed to save player state for UID '{interest.Uid}'.";
 
                 case "backup":
                     return await GmBackupCommandAsync(interest, parts);

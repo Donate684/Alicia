@@ -120,9 +120,14 @@ public static class FactoryConveyor
         }
         else
         {
-            if (route.From?.Node.Machine?.Buffers.GetValueOrDefault(route.From.Buffer) is not { } source ||
+            if (route.From?.Node.Machine?.Buffers.GetValueOrDefault(route.From.Buffer) is not { Count: > 0 } source ||
                 route.To == null) return false;
-            string? item = source.Keys.Where(k => source[k] > 0).Order(StringComparer.Ordinal).FirstOrDefault();
+            string? item = null;
+            foreach (var (key, count) in source)
+            {
+                if (count > 0 && (item == null || StringComparer.Ordinal.Compare(key, item) < 0))
+                    item = key;
+            }
             if (item == null) return false;
             if (--source[item] == 0) source.Remove(item);
             belt.Cargo = item;

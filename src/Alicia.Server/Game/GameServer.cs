@@ -280,10 +280,12 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         {
             if (interest.IsAuthenticated)
             {
+                bool saved;
                 await interest.CommandGate.WaitAsync();
-                try { SaveAllPlayerState(interest); }
+                try { saved = SaveAllPlayerState(interest); }
                 finally { interest.CommandGate.Release(); }
-                OnLog?.Invoke("INFO", "Session", $"Session closed & saved ({interest.Uid}): {endpoint}");
+                OnLog?.Invoke(saved ? "INFO" : "ERROR", "Session",
+                    saved ? $"Session closed & saved ({interest.Uid}): {endpoint}" : $"Session closed, failed to save state ({interest.Uid}): {endpoint}");
             }
             else
             {
@@ -344,7 +346,11 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                     StringComparison.OrdinalIgnoreCase))
             {
                 session.Interest.CommandGate.Wait();
-                try { SaveAllPlayerState(session.Interest); }
+                try
+                {
+                    if (!SaveAllPlayerState(session.Interest))
+                        OnLog?.Invoke("ERROR", "Save", $"Failed to flush player state for UID '{session.Interest.Uid}'.");
+                }
                 finally { session.Interest.CommandGate.Release(); }
             }
         }
@@ -391,15 +397,14 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                 continue;
             }
 
-            var worldSave = PlayerSaveManager.LoadWorld(interest.Uid, out _);
-            var invSave = PlayerSaveManager.LoadInventory(interest.Uid);
-            var missionsSave = PlayerSaveManager.LoadMissions(interest.Uid);
-            var scriptsSave = PlayerSaveManager.LoadLevelScripts(interest.Uid);
-            var walletSave = PlayerSaveManager.LoadWallet(interest.Uid);
-            var bitsetsSave = PlayerSaveManager.LoadBitsets(interest.Uid);
-            var mailSave = PlayerSaveManager.LoadMail(interest.Uid);
-            interest.LoadSaves(interest.Uid, worldSave, invSave, missionsSave, scriptsSave, _tables, walletSave, bitsetsSave, mailSave);
-            interest.Dungeons = PlayerSaveManager.LoadDungeons(interest.Uid);
+            if (!PlayerSaveManager.TryLoadProfile(interest.Uid, out var loaded, out string? loadError))
+            {
+                OnLog?.Invoke("ERROR", "Save", $"Failed to load restored backup '{slotName}' for UID '{interest.Uid}' ({endpoint}): {loadError}");
+                return $"ERROR: Backup '{slotName}' restored on disk, but failed to load save data for {endpoint}: {loadError}";
+            }
+
+            interest.LoadSaves(interest.Uid, loaded!.World, loaded.Inventory, loaded.Missions, loaded.LevelScripts, _tables, loaded.Wallet, loaded.Bitsets, loaded.Mail);
+            interest.Dungeons = loaded.Dungeons;
             interest.Recorder.Discontinue("External save restore; a new replay checkpoint starts after this boundary.");
             reloadedSessions++;
 

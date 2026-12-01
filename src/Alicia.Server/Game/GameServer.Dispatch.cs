@@ -121,7 +121,7 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsWeaponPuton:
-                await SquadAndEquipmentHandler.HandleWeaponPutonAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                await _squadAndEquipment.HandleWeaponPutonAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsWeaponAddExp:
@@ -133,11 +133,11 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsWeaponAttachGem:
-                await SquadAndEquipmentHandler.HandleWeaponAttachGemAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                await _squadAndEquipment.HandleWeaponAttachGemAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsWeaponDetachGem:
-                await SquadAndEquipmentHandler.HandleWeaponDetachGemAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                await _squadAndEquipment.HandleWeaponDetachGemAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsEquipPuton:
@@ -149,7 +149,7 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsRemoveItemNewTags:
-                await SquadAndEquipmentHandler.HandleRemoveItemNewTagsAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                await _squadAndEquipment.HandleRemoveItemNewTagsAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsItemBagUseItem:

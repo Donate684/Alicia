@@ -32,7 +32,7 @@ public static class CharacterSkillUpgradeHandler
         world.CharProfiles[plan.Template] = CopyWithLevel(profile, request.SkillId, plan.NextLevel);
         var after = new SaveState(world, staged.ExportSave(),
             new() { Gold = before.Wallet.Gold - plan.GoldCost, Diamond = before.Wallet.Diamond });
-        if (!Commit(ctx, before, after))
+        if (!Commit(ctx, after))
         {
             await RejectAsync(ctx, request, head, "skill upgrade could not be persisted");
             return;
@@ -112,20 +112,18 @@ public static class CharacterSkillUpgradeHandler
         catch (OverflowException) { return null; }
     }
 
-    private static bool Commit(SessionContext ctx, SaveState before, SaveState after)
+    private static bool Commit(SessionContext ctx, SaveState after)
     {
-        // Each file uses the existing atomic replacement. On an ordinary I/O
-        // failure roll back files already written; publish no success or costs.
-        // This does not claim a crash-atomic multi-file filesystem transaction.
-        bool inventoryWritten = PlayerSaveManager.TrySaveInventory(ctx.Interest.Uid, after.Inventory);
-        bool walletWritten = inventoryWritten && PlayerSaveManager.TrySaveWallet(ctx.Interest.Uid, after.Wallet);
-        if (walletWritten && PlayerSaveManager.TrySaveWorld(ctx.Interest.Uid, after.World)) return true;
-        bool restored = true;
-        if (walletWritten) restored &= PlayerSaveManager.TrySaveWallet(ctx.Interest.Uid, before.Wallet);
-        if (inventoryWritten) restored &= PlayerSaveManager.TrySaveInventory(ctx.Interest.Uid, before.Inventory);
-        ctx.Log(restored ? "WARN" : "ERROR", "Char", restored
-            ? "Skill save failed; prior committed resource files restored."
-            : "Skill save and resource-file rollback failed; no success published.");
+        if (PlayerSaveManager.TrySaveBatch(ctx.Interest.Uid, new PlayerSaveBatch
+        {
+            Inventory = after.Inventory,
+            Wallet = after.Wallet,
+            World = after.World
+        }))
+        {
+            return true;
+        }
+        ctx.Log("ERROR", "Char", "Skill save batch failed; prior save files retained and no success published.");
         return false;
     }
 

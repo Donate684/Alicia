@@ -53,8 +53,11 @@ public sealed class EnemyDeathPropertyService(ISessionEventDispatcher events)
                 if (!properties.TryGetValue(script.ScriptId, out var values))
                     properties[script.ScriptId] = values = [];
                 foreach (var (key, value) in changed) values[key] = SavedDynamicParam.FromDynamic(value);
-                if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()) ||
-                    !PlayerSaveManager.TrySaveLevelScripts(interest.Uid, candidate))
+                if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
+                {
+                    World = interest.ExportWorldSave(),
+                    LevelScripts = candidate
+                }))
                 {
                     ctx.Log("WARN", "Combat", "Could not persist reconstructed enemy death properties; will retry on requirement sync.");
                     continue;

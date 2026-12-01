@@ -23,6 +23,19 @@ public sealed partial class SceneInterestManager
         return dict;
     }
 
+    public Dictionary<string, DynamicParameter>? SnapshotInteractiveProperties(ulong entityId) =>
+        _interactiveProps.TryGetValue(entityId, out var dict)
+            ? dict.ToDictionary(kv => kv.Key, kv => SavedDynamicParam.FromDynamic(kv.Value).ToDynamic(), StringComparer.Ordinal)
+            : null;
+
+    public void RestoreInteractiveProperties(ulong entityId, Dictionary<string, DynamicParameter>? snapshot)
+    {
+        if (snapshot == null)
+            _interactiveProps.Remove(entityId);
+        else
+            _interactiveProps[entityId] = snapshot;
+    }
+
     public IReadOnlyDictionary<string, DynamicParameter>? GetInteractiveProperties(ulong entityId) =>
         _interactiveProps.TryGetValue(entityId, out var dict) ? dict : null;
 

@@ -331,11 +331,22 @@ public sealed class StoryProgressionService(
     public async Task SyncStoryCharacterRewardsAsync(SessionContext ctx)
     {
         var interest = ctx.Interest;
+        var before = interest.CaptureDiagnosticCheckpoint();
+        long? prevFactoryFrame = interest.FactoryFrame;
         var previousWeapons = interest.Inventory.Weapons.Keys.ToHashSet();
         var grants = StoryCharacterRewards.Reconcile(interest, _transport.Tables);
         if (grants.Count == 0) return;
-        PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
-        PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
+        {
+            Inventory = interest.ExportInventorySave(),
+            World = interest.ExportWorldSave()
+        }))
+        {
+            interest.RestoreDiagnosticCheckpoint(interest.Uid, before, _transport.Tables);
+            interest.FactoryFrame = prevFactoryFrame;
+            ctx.Log("ERROR", "Story", $"Could not persist story character rewards for UID '{interest.Uid}'; rolled back.");
+            return;
+        }
         // A CharInfo's weapon instance must already exist on the receiving client.
         var weapons = interest.Inventory.BuildAddedWeaponSync(previousWeapons);
         if (weapons.Depot.Count > 0)
