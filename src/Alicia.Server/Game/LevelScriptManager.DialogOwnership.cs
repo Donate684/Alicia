@@ -28,19 +28,20 @@ public sealed partial class LevelScriptManager
         string[] owners = [];
         try
         {
-            using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-            var map = doc.RootElement.GetProperty("dataMap");
-            var headers = map.GetProperty("headerList").EnumerateArray().ToList();
-            var actions = map.GetProperty("actionList").EnumerateArray().ToList();
-            var starts = headers.Where(h => ShortTypeName(h) == "OnScriptStart").ToList();
+            var graph = script.GetParsedGraph();
+            if (graph == null || graph.ParseError != null || !graph.HasDataMap)
+                return [];
+            var headers = graph.Headers;
+            var actions = graph.Actions;
+            var starts = headers.Where(h => h.Type == "OnScriptStart").ToList();
             if (starts.Count == 1 && actions.Count == 1 &&
-                headers.All(h => ShortTypeName(h) == "OnScriptStart" ||
-                    ShortTypeName(h) == "OnScriptActive" && h.GetProperty("_nextID").GetInt32() == -1))
+                headers.All(h => h.Type == "OnScriptStart" ||
+                    h.Type == "OnScriptActive" && h.NextId == -1))
             {
-                var action = actions[0];
-                if (ShortTypeName(action) == "StartDialogAction" &&
-                    starts[0].GetProperty("_nextID").GetInt32() == action.GetProperty("_ID").GetInt32() &&
-                    action.GetProperty("_nextID").GetInt32() == -1 &&
+                var action = actions[0].Element;
+                if (actions[0].Type == "StartDialogAction" &&
+                    starts[0].NextId == actions[0].Id &&
+                    actions[0].NextId == -1 &&
                     action.TryGetProperty("_dialogId", out var parameter) &&
                     parameter.TryGetProperty("paramSource", out var source) && source.GetInt32() == 0 &&
                     !parameter.TryGetProperty("idRef", out _) &&

@@ -126,6 +126,50 @@ public sealed class ScriptGraphRuntimeTests
         Assert.Empty(manager.RecentExecutionTrace);
     }
 
+    [Fact]
+    public void ParsedGraphCache_IsThreadSafe_WarmsOnIndex_InvalidatesOnMutation_AndClonesDefaults()
+    {
+        var script = new LvLevelScript { ScriptId = 7, EmbeddedActionMap = """
+        {"paramBlackboard":{"value":[
+          {"key":"flag","value":{"type":1,"valueArray":[{"valueBit64":0}]}},
+          {"key":"group","value":{"type":14,"valueArray":[{"valueBit64":101}]}}
+        ]},
+         "dataMap":{"headerList":[{"$type":"OnScriptStart","_ID":0,"_nextID":1}],
+          "actionList":[{"$type":"ShowEntityList","_ID":1,"_targetList":{"paramSource":4,"path":"group"},"_nextID":-1}],
+          "getterList":[]}}
+        """ };
+        var scene = Scene(script);
+        var warmed = script.GetParsedGraph();
+        Assert.NotNull(warmed);
+        Assert.Null(warmed!.ParseError);
+        var results = Enumerable.Range(0, 8).AsParallel().Select(_ => script.GetParsedGraph()).ToArray();
+        Assert.All(results, g => Assert.Same(warmed, g));
+
+        var rt1 = new ScriptRuntimeState();
+        var rt2 = new ScriptRuntimeState();
+        LevelScriptGraphExecutor.InitializeBlackboard(script, rt1);
+        LevelScriptGraphExecutor.InitializeBlackboard(script, rt2);
+        rt1.EntityLists["group"].Add(202);
+        rt1.Blackboard["flag"].ValueBoolList[0] = true;
+        Assert.Single(rt2.EntityLists["group"]);
+        Assert.False(rt2.Blackboard["flag"].ValueBoolList[0]);
+
+        script.EmbeddedActionMap = """
+        {"dataMap":{"headerList":[{"$type":"OnScriptStart","_ID":0,"_nextID":1}],
+         "actionList":[{"$type":"ShowEntity","_ID":1,"_target":{"constValue":{"logicId":555}},"_nextID":-1}],
+         "getterList":[]}}
+        """;
+        var updated = script.GetParsedGraph();
+        Assert.NotNull(updated);
+        Assert.NotSame(warmed, updated);
+        Assert.Contains(555UL, LevelScriptGraphExecutor.ExecuteTrigger(script, new(), "OnScriptStart").ShowEntityIds);
+
+        script.EmbeddedActionMap = "{";
+        Assert.NotNull(script.GetParsedGraph()!.ParseError);
+        Assert.Contains(LevelScriptGraphExecutor.ExecuteTrigger(script, new(), "OnScriptStart").Trace, t => t.Status == "error");
+        Assert.Empty(scene.ScriptsById[7].GetParsedGraph()!.Headers);
+    }
+
     private static SceneData Scene(LvLevelScript script)
     {
         var scene = new SceneData { SceneId = "test" };

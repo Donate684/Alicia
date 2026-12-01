@@ -18,6 +18,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     private TcpListener? _listener;
     private CancellationTokenSource? _cts;
     private Task? _listenTask;
+    private Task? _timerTask;
     private readonly LevelDataLoader _levelData = new();
     private readonly TableAssetsLoader _tables = new();
     private readonly ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)> _sessions = new();
@@ -127,6 +128,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
             _listener.Start();
             OnLog?.Invoke("SUCCESS", "GameServer", $"TCP Server listening on 0.0.0.0:{port} (Protobuf Framing)");
             _listenTask = Task.Run(() => AcceptLoopAsync(_listener, _cts.Token));
+            _timerTask = Task.Run(() => TimerDrainLoopAsync(_cts.Token));
         }
         catch (Exception ex)
         {
@@ -140,8 +142,63 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         _cts?.Cancel();
         _listener?.Stop();
         _listener = null;
+        _timerTask = null;
         _activePlayers = 0;
         OnPlayerCountChanged?.Invoke(0);
+    }
+
+    private async Task TimerDrainLoopAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                if (!IsRunning || Diagnostics.DiagnosticExecution.Current != null)
+                    continue;
+
+                long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                foreach (var (endpoint, session) in _sessions)
+                {
+                    var interest = session.Interest;
+                    if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad ||
+                        !interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, nowMs))
+                    {
+                        continue;
+                    }
+
+                    await interest.CommandGate.WaitAsync(ct);
+                    try
+                    {
+                        if (!IsRunning || !interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad)
+                            continue;
+                        if (!interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()))
+                            continue;
+
+                        var step = NewDiagnosticStep("timer");
+                        await ExecuteCapturedAsync(interest, step, async () =>
+                        {
+                            await _story.DrainDueScriptContinuationsAsync(CreateContext(session.Stream, interest, ct, endpoint));
+                            return null;
+                        });
+                    }
+                    catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+                    {
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        OnLog?.Invoke("WARN", "ScriptTimer", $"Background timer drain failed for {endpoint}: {ex.Message}");
+                    }
+                    finally
+                    {
+                        interest.CommandGate.Release();
+                    }
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 
     private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)

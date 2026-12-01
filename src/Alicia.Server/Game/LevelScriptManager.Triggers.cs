@@ -46,30 +46,25 @@ public sealed partial class LevelScriptManager
             if (script.StartShapeList.Count > 0 || script.ActiveShapeList.Count > 0 || string.IsNullOrEmpty(script.EmbeddedActionMap))
                 continue;
 
-            try
-            {
-                using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-                if (!doc.RootElement.TryGetProperty("dataMap", out var dataMap) ||
-                    !dataMap.TryGetProperty("headerList", out var headers))
-                    continue;
+            var graph = script.GetParsedGraph();
+            if (graph == null || graph.ParseError != null || !graph.HasDataMap)
+                continue;
 
-                if (!HasRootHeader(headers, "OnScriptActive", out _))
-                    continue;
-                // OnScriptActive also exists on quest-owned scripts as a resume handler.
-                // It does not authorize starting their OnScriptStart graph on an unrelated event.
-                // In particular, prologue script 14 teleports to the arena and belongs to q#13.
-                if (HasRootHeader(headers, "OnScriptStart", out _))
-                    continue;
+            if (!graph.HasHeader("OnScriptActive"))
+                continue;
+            // OnScriptActive also exists on quest-owned scripts as a resume handler.
+            // It does not authorize starting their OnScriptStart graph on an unrelated event.
+            // In particular, prologue script 14 teleports to the arena and belongs to q#13.
+            if (graph.HasHeader("OnScriptStart"))
+                continue;
 
-                var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
-                if (rt.Properties.TryGetValue("isOver", out var isOver) &&
-                    isOver.ValueBoolList.Count > 0 && isOver.ValueBoolList[0])
-                    continue;
+            var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
+            if (rt.Properties.TryGetValue("isOver", out var isOver) &&
+                isOver.ValueBoolList.Count > 0 && isOver.ValueBoolList[0])
+                continue;
 
-                if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
-                    activated.Add(script.ScriptId);
-            }
-            catch { }
+            if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
+                activated.Add(script.ScriptId);
         }
 
         return activated;
@@ -77,25 +72,25 @@ public sealed partial class LevelScriptManager
 
     public List<int> OnCustomEvent(string sceneName, string eventName, SceneData? sceneData) =>
         MatchAndActivate(sceneName, sceneData, h =>
-            ShortTypeName(h) == "OnCustomEvent" &&
-            GetNestedConstString(h, "_eventKey") == eventName);
+            h.Type == "OnCustomEvent" &&
+            GetNestedConstString(h.Element, "_eventKey") == eventName);
 
     public List<int> OnDialogFinished(string sceneName, SceneData? sceneData) =>
-        MatchAndActivate(sceneName, sceneData, h => ShortTypeName(h) == "OnServerDialogExit");
+        MatchAndActivate(sceneName, sceneData, h => h.Type == "OnServerDialogExit");
 
     public List<int> OnQuestStateChanged(string sceneName, string questId, int newState, SceneData? sceneData) =>
         MatchAndActivate(sceneName, sceneData, h =>
-            ShortTypeName(h) == "OnQuestStateChanged" &&
-            GetNestedConstString(h, "_filtedQuestId") == questId &&
-            GetNestedConstInt(h, "_filtedNewState") == newState);
+            h.Type == "OnQuestStateChanged" &&
+            GetNestedConstString(h.Element, "_filtedQuestId") == questId &&
+            GetNestedConstInt(h.Element, "_filtedNewState") == newState);
 
     public List<int> OnMissionStateChanged(string sceneName, string missionId, int newState, SceneData? sceneData) =>
         MatchAndActivate(sceneName, sceneData, h =>
-            ShortTypeName(h) == "OnMissionStateChanged" &&
-            GetNestedConstString(h, "_filtedMissionId") == missionId &&
-            GetNestedConstInt(h, "_filtedNewState") == newState);
+            h.Type == "OnMissionStateChanged" &&
+            GetNestedConstString(h.Element, "_filtedMissionId") == missionId &&
+            GetNestedConstInt(h.Element, "_filtedNewState") == newState);
 
-    private List<int> MatchAndActivate(string sceneName, SceneData? sceneData, Func<JsonElement, bool> predicate)
+    private List<int> MatchAndActivate(string sceneName, SceneData? sceneData, Func<ParsedScriptNode, bool> predicate)
     {
         if (sceneData == null) return [];
         SyncScene(sceneName, sceneData);
@@ -105,24 +100,19 @@ public sealed partial class LevelScriptManager
         {
             if (string.IsNullOrEmpty(script.EmbeddedActionMap))
                 continue;
-            try
+            var graph = script.GetParsedGraph();
+            if (graph == null || graph.ParseError != null || !graph.HasDataMap ||
+                !graph.DataMap.TryGetProperty("headerList", out var hl) || hl.ValueKind != JsonValueKind.Array)
+                continue;
+
+            bool matched = false;
+            foreach (var h in graph.Headers)
             {
-                using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-                if (!doc.RootElement.TryGetProperty("dataMap", out var dataMap) ||
-                    !dataMap.TryGetProperty("headerList", out var headers) ||
-                    headers.ValueKind != JsonValueKind.Array)
-                    continue;
-
-                bool matched = false;
-                foreach (var h in headers.EnumerateArray())
-                {
-                    if (predicate(h)) { matched = true; break; }
-                }
-
-                if (matched && SetState(sceneName, script.ScriptId, LevelScriptState.Active))
-                    activated.Add(script.ScriptId);
+                if (predicate(h)) { matched = true; break; }
             }
-            catch { }
+
+            if (matched && SetState(sceneName, script.ScriptId, LevelScriptState.Active))
+                activated.Add(script.ScriptId);
         }
 
         return activated;

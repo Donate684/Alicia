@@ -13,7 +13,7 @@ public static partial class LevelScriptGraphExecutor
         string? propertyKey,
         DynamicParameter? newPropertyValue,
         ScriptRuntimeState rt,
-        Dictionary<int, JsonElement> getters)
+        IReadOnlyDictionary<int, JsonElement> getters)
     {
         switch (headerKind)
         {
@@ -36,10 +36,39 @@ public static partial class LevelScriptGraphExecutor
                 return true;
             }
             case "OnEntityDie":
+            {
+                if (ctx.IsCharacterDeath || ctx.EntityId == 0) return false;
+                if (h.TryGetProperty("_targetEntity", out _))
+                {
+                    ulong target = ReadEntityIdParam(h, "_targetEntity", ctx);
+                    return target != 0 && target == ctx.EntityId;
+                }
+                if (h.TryGetProperty("_targetEntityList", out _))
+                    return MatchesEntityListParam(h, "_targetEntityList", ctx.EntityId, rt);
+                return false;
+            }
             case "OnSpecificEntityDie":
             {
-                ulong target = ReadEntityIdParam(h, "_targetEntity");
-                return target == 0 || target == ctx.EntityId;
+                if (ctx.IsCharacterDeath || ctx.EntityId == 0) return false;
+                ulong target = h.TryGetProperty("_filterEntity", out _)
+                    ? ReadEntityIdParam(h, "_filterEntity", ctx)
+                    : ReadEntityIdParam(h, "_targetEntity", ctx);
+                if (target == 0 || target != ctx.EntityId) return false;
+                if (hid >= 0) ctx.HeaderLocals[$"${hid}@_entity"] = ctx.EntityId;
+                return true;
+            }
+            case "OnSpecificEntityListDie":
+            {
+                if (ctx.IsCharacterDeath || ctx.EntityId == 0) return false;
+                if (!MatchesEntityListParam(h, "_filterEntityList", ctx.EntityId, rt)) return false;
+                if (hid >= 0) ctx.HeaderLocals[$"${hid}@_entity"] = ctx.EntityId;
+                return true;
+            }
+            case "OnScriptEnd":
+            {
+                if (!h.TryGetProperty("_reasonFilter", out var rf) || rf.ValueKind == JsonValueKind.Null)
+                    return true;
+                return EvalIntParam(rf, rt, getters, ctx) == 0;
             }
             case "OnGuideGroupComplete":
             {
@@ -63,7 +92,7 @@ public static partial class LevelScriptGraphExecutor
                     if (ctx.EntityId == 0) return false;
                     ulong target = ReadEntityIdParam(h, "_targetEntity");
                     if (target != 0 && target != ctx.EntityId) return false;
-                    if (target == 0 && !MatchesTargetEntityList(h, ctx.EntityId, rt)) return false;
+                    if (target == 0 && !MatchesEntityListParam(h, "_targetEntityList", ctx.EntityId, rt)) return false;
                     key0 = h.TryGetProperty("_propertyPath", out var pp) &&
                               pp.TryGetProperty("constValue", out var cv) &&
                               (!cv.TryGetProperty("lengthMinusOne", out var length) || length.GetInt32() == 0) &&

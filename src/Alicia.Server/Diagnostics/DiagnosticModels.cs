@@ -49,6 +49,9 @@ public sealed class DiagnosticCheckpoint
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DungeonSaveState? Dungeons { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<PendingScriptContinuation>? PendingScriptContinuations { get; set; }
     public WorldSaveState World { get; set; } = new();
     public InventorySaveState Inventory { get; set; } = new();
     public MissionsSaveState Missions { get; set; } = new();

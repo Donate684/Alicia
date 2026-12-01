@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Alicia.Core.Network.Packets;
 
@@ -5,7 +6,7 @@ namespace Alicia.Server.Game;
 
 public static partial class LevelScriptGraphExecutor
 {
-    private static bool EvalBoolParam(JsonElement el, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    private static bool EvalBoolParam(JsonElement el, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
         if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g))
             return EvalBoolGetter(g, rt, getters, ctx);
@@ -26,7 +27,7 @@ public static partial class LevelScriptGraphExecutor
         return el.TryGetProperty("constValue", out var cv) && cv.ValueKind == JsonValueKind.True;
     }
 
-    private static bool EvalBoolGetter(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    private static bool EvalBoolGetter(JsonElement g, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
         EvaluationGuard(ctx);
         string type = ShortType(g);
@@ -49,10 +50,16 @@ public static partial class LevelScriptGraphExecutor
                 ReadStringParam(g, "_valueB", rt, getters, ctx),
                 StringComparison.Ordinal),
             "IntCompare" or "CompareQuestState" or "CompareMissionState" => EvalIntCompare(g, rt, getters, ctx),
+            "FloatNewCompare" => EvalFloatCompare(g, rt, getters, ctx),
             "CheckMissionOrQuestIsProcessing" => CheckStoryState(g, 2, rt, getters, ctx),
             "CheckMissionOrQuestIsComplete" => CheckStoryState(g, 3, rt, getters, ctx),
+            "CheckMissionQuestIdIsProcessing" => CheckQuestIdProcessing(g, rt, getters, ctx),
+            "GetLevelScriptPropertyBool" => EvalScriptPropertyBool(g, rt, ctx),
+            "GetEntityExist" => EvalEntityExist(g, ctx),
             "IntEqual" => (g.TryGetProperty("_valueA", out var ea) ? EvalIntParam(ea, rt, getters, ctx) : 0) ==
                           (g.TryGetProperty("_valueB", out var eb) ? EvalIntParam(eb, rt, getters, ctx) : 0),
+            "IntNotEqual" => (g.TryGetProperty("_valueA", out var na) ? EvalIntParam(na, rt, getters, ctx) : 0) !=
+                             (g.TryGetProperty("_valueB", out var nb) ? EvalIntParam(nb, rt, getters, ctx) : 0),
             "EntityCompare" => EvalEntityCompare(g, rt, getters, ctx),
             "GetCurSquadAllDead" => ctx.State?.SquadAllDead?.Invoke() ??
                 throw new ScriptEvaluationException("Current squad death state is unavailable"),
@@ -60,7 +67,7 @@ public static partial class LevelScriptGraphExecutor
         };
     }
 
-    private static bool EvalBoolCompare(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    private static bool EvalBoolCompare(JsonElement g, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
         bool a = g.TryGetProperty("_valueA", out var va) && EvalBoolParam(va, rt, getters, ctx);
         bool b = g.TryGetProperty("_valueB", out var vb) && EvalBoolParam(vb, rt, getters, ctx);
@@ -97,17 +104,17 @@ public static partial class LevelScriptGraphExecutor
         throw new ScriptEvaluationException($"Unsupported nested condition: {ShortType(cEl)}");
     }
 
-    private static bool MatchesTargetEntityList(JsonElement header, ulong entityId, ScriptRuntimeState runtime)
+    private static bool MatchesEntityListParam(JsonElement header, string propName, ulong entityId, ScriptRuntimeState runtime)
     {
-        if (!header.TryGetProperty("_targetEntityList", out var listWrap)) return false;
+        if (!header.TryGetProperty(propName, out var listWrap)) return false;
         if (listWrap.TryGetProperty("path", out var path) && path.GetString() is { Length: > 0 } key)
         {
             if (!runtime.EntityLists.TryGetValue(StripScopePrefix(key), out var ids))
-                throw new ScriptEvaluationException("Unresolved property subscriber entity list: " + key);
+                throw new ScriptEvaluationException("Unresolved entity list: " + key);
             return ids.Contains(entityId);
         }
         if (!listWrap.TryGetProperty("constValue", out var arr) || arr.ValueKind != JsonValueKind.Array)
-            throw new ScriptEvaluationException("Unsupported property subscriber entity list.");
+            throw new ScriptEvaluationException("Unsupported entity list.");
         foreach (var item in arr.EnumerateArray())
         {
             if (item.TryGetProperty("logicId", out var lid) && lid.TryGetUInt64(out ulong id) && id == entityId)
@@ -116,24 +123,84 @@ public static partial class LevelScriptGraphExecutor
         return false;
     }
 
-    private static bool EvalIntCompare(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    private static bool EvalIntCompare(JsonElement g, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
         long a = g.TryGetProperty("_valueA", out var va) ? EvalIntParam(va, rt, getters, ctx) : 0;
         long b = g.TryGetProperty("_valueB", out var vb) ? EvalIntParam(vb, rt, getters, ctx) : 0;
         long cmp = g.TryGetProperty("_comparer", out var c) ? EvalIntParam(c, rt, getters, ctx) : 0;
+        return CompareNumeric(a, b, cmp);
+    }
+
+    private static bool EvalFloatCompare(JsonElement g, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        double a = g.TryGetProperty("_valueA", out var va) ? EvalFloatParam(va, rt, getters, ctx) : 0;
+        double b = g.TryGetProperty("_valueB", out var vb) ? EvalFloatParam(vb, rt, getters, ctx) : 0;
+        long cmp = g.TryGetProperty("_comparer", out var c) ? EvalIntParam(c, rt, getters, ctx) : 0;
+        return CompareNumeric(a, b, cmp);
+    }
+
+    private static bool CompareNumeric<T>(T a, T b, long cmp) where T : IComparable<T>
+    {
+        int res = a.CompareTo(b);
         return cmp switch
         {
-            0 => a == b,
-            1 => a != b,
-            2 => a > b,
-            3 => a >= b,
-            4 => a < b,
-            5 => a <= b,
+            0 => res == 0,
+            1 => res != 0,
+            2 => res > 0,
+            3 => res >= 0,
+            4 => res < 0,
+            5 => res <= 0,
             _ => false
         };
     }
 
-    private static bool EvalEntityCompare(JsonElement g, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    private static bool CheckQuestIdProcessing(JsonElement g, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        string id = ReadStringParam(g, "_missionId", rt, getters, ctx);
+        var lookup = ctx.State?.QuestState ?? throw new ScriptEvaluationException("Story state provider is unavailable.");
+        return !string.IsNullOrEmpty(id) && lookup(id) == 2;
+    }
+
+    private static bool EvalScriptPropertyBool(JsonElement g, ScriptRuntimeState rt, TriggerContext ctx)
+    {
+        int targetScriptId = g.TryGetProperty("_target", out var tEl) &&
+                             tEl.TryGetProperty("constValue", out var cv) &&
+                             cv.ValueKind == JsonValueKind.Object &&
+                             cv.TryGetProperty("scriptId", out var sidEl) &&
+                             sidEl.TryGetInt32(out int sid)
+            ? sid
+            : 0;
+        string key = g.TryGetProperty("_path", out var pEl) &&
+                     pEl.TryGetProperty("constValue", out var kcv) &&
+                     kcv.ValueKind == JsonValueKind.String
+            ? kcv.GetString() ?? string.Empty
+            : string.Empty;
+        if (string.IsNullOrEmpty(key)) return false;
+
+        if (targetScriptId == 0 || targetScriptId == ctx.ScriptId)
+        {
+            var local = ResolveVariable(rt, StripScopePrefix(key));
+            if (local != null) return LevelScriptManager.IsBoolTrue(local);
+            if (ctx.State?.GetScriptPropertyBool != null)
+                return ctx.State.GetScriptPropertyBool(ctx.ScriptId, StripScopePrefix(key)) ?? false;
+            return false;
+        }
+
+        if (ctx.State?.GetScriptPropertyBool == null)
+            throw new ScriptEvaluationException("Cross-script property state is unavailable.");
+        return ctx.State.GetScriptPropertyBool(targetScriptId, StripScopePrefix(key)) ?? false;
+    }
+
+    private static bool EvalEntityExist(JsonElement g, TriggerContext ctx)
+    {
+        if (ctx.State?.EntityExists == null)
+            throw new ScriptEvaluationException("Entity existence state is unavailable.");
+        ulong tid = ReadEntityIdParam(g, "_target", ctx);
+        if (tid == 0) return false;
+        return ctx.State.EntityExists(tid) ?? false;
+    }
+
+    private static bool EvalEntityCompare(JsonElement g, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
         ulong a = ReadEntityIdParam(g, "_valueA", ctx);
         ulong b = ReadEntityIdParam(g, "_valueB", ctx);
@@ -145,8 +212,9 @@ public static partial class LevelScriptGraphExecutor
         return cmp == 1 ? !equal : equal;
     }
 
-    private static long EvalIntParam(JsonElement el, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    private static long EvalIntParam(JsonElement el, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
+        if (el.ValueKind == JsonValueKind.Number) return el.GetInt64();
         if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g))
         {
             EvaluationGuard(ctx);
@@ -183,13 +251,29 @@ public static partial class LevelScriptGraphExecutor
         return el.TryGetProperty("constValue", out var cv) && cv.ValueKind == JsonValueKind.Number ? cv.GetInt64() : 0;
     }
 
-    private static string ReadStringParam(JsonElement container, string propName, ScriptRuntimeState rt, Dictionary<int, JsonElement> getters, TriggerContext ctx)
+    private static string ReadStringParam(JsonElement container, string propName, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
         if (!container.TryGetProperty(propName, out var el)) return string.Empty;
-        if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g) &&
-            ShortType(g) == "StringGetter" && g.TryGetProperty("_value", out var gv))
+        return EvalStringElement(el, rt, getters, ctx);
+    }
+
+    private static string EvalStringElement(JsonElement el, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g))
         {
-            el = gv;
+            EvaluationGuard(ctx);
+            string gType = ShortType(g);
+            RecordGetter(ctx, g, gType);
+            if (gType == "StringGetter" && g.TryGetProperty("_value", out var gv))
+                return EvalStringElement(gv, rt, getters, ctx);
+            if (gType == "StringConcat")
+                return ReadStringParam(g, "_valueA", rt, getters, ctx) + ReadStringParam(g, "_valueB", rt, getters, ctx);
+            if (gType == "StringGetterFloatToString")
+            {
+                double v = ReadFloatParam(g, "_value", rt, getters, ctx);
+                return v.ToString("G", CultureInfo.InvariantCulture);
+            }
+            return string.Empty;
         }
         if (el.TryGetProperty("path", out var pEl) && pEl.GetString() is string path)
         {
@@ -216,10 +300,57 @@ public static partial class LevelScriptGraphExecutor
         return 0;
     }
 
-    private static double ReadFloatParam(JsonElement container, string propName)
+    private static double ReadFloatParam(JsonElement container, string propName, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
         if (!container.TryGetProperty(propName, out var el)) return 0;
+        return EvalFloatParam(el, rt, getters, ctx);
+    }
+
+    private static double EvalFloatParam(JsonElement el, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        if (el.ValueKind == JsonValueKind.Number) return el.GetDouble();
+        if (el.TryGetProperty("idRef", out var idRef) && getters.TryGetValue(idRef.GetInt32(), out var g))
+        {
+            EvaluationGuard(ctx);
+            string type = ShortType(g);
+            RecordGetter(ctx, g, type);
+            return type switch
+            {
+                "FloatGetter" => g.TryGetProperty("_value", out var v) ? EvalFloatParam(v, rt, getters, ctx) : 0,
+                "FloatGetterMinus" => (g.TryGetProperty("_valueA", out var ma) ? EvalFloatParam(ma, rt, getters, ctx) : 0) -
+                                      (g.TryGetProperty("_valueB", out var mb) ? EvalFloatParam(mb, rt, getters, ctx) : 0),
+                "FloatGetterMultiply" => (g.TryGetProperty("_valueA", out var xa) ? EvalFloatParam(xa, rt, getters, ctx) : 0) *
+                                         (g.TryGetProperty("_valueB", out var xb) ? EvalFloatParam(xb, rt, getters, ctx) : 0),
+                "FloatGetterDivide" => EvalFloatDivide(g, rt, getters, ctx),
+                "FloatGetterIntToFloat" => g.TryGetProperty("_value", out var iv) ? EvalIntParam(iv, rt, getters, ctx) : 0,
+                _ => throw new ScriptEvaluationException($"Unsupported float getter: {type}")
+            };
+        }
+
+        if (el.TryGetProperty("path", out var pEl) && pEl.GetString() is string path && !string.IsNullOrEmpty(path))
+        {
+            if (ctx.HeaderLocals.TryGetValue(path, out var local))
+            {
+                if (local is double d) return d;
+                if (local is float f) return f;
+                if (local is long l) return l;
+            }
+            var param = ResolveVariable(rt, StripScopePrefix(path));
+            if (param != null)
+            {
+                if (param.ValueFloatList.Count > 0) return param.ValueFloatList[0];
+                if (param.ValueIntList.Count > 0) return param.ValueIntList[0];
+            }
+        }
+
         return el.TryGetProperty("constValue", out var cv) && cv.ValueKind == JsonValueKind.Number ? cv.GetDouble() : 0;
+    }
+
+    private static double EvalFloatDivide(JsonElement g, ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
+    {
+        double a = g.TryGetProperty("_valueA", out var da) ? EvalFloatParam(da, rt, getters, ctx) : 0;
+        double b = g.TryGetProperty("_valueB", out var db) ? EvalFloatParam(db, rt, getters, ctx) : 0;
+        return Math.Abs(b) < 1e-12 ? 0 : a / b;
     }
 
     private static DynamicParameter? ResolveVariable(ScriptRuntimeState rt, string key)
@@ -279,40 +410,6 @@ public static partial class LevelScriptGraphExecutor
         string typeName = comma >= 0 ? full[..comma] : full;
         int dot = typeName.LastIndexOf('.');
         return dot >= 0 ? typeName[(dot + 1)..] : typeName;
-    }
-
-    private static Dictionary<int, JsonElement> IndexById(JsonElement arr, string primaryKey, string? fallbackKey = null)
-    {
-        var map = new Dictionary<int, JsonElement>();
-        foreach (var item in arr.EnumerateArray())
-        {
-            if (item.TryGetProperty(primaryKey, out var idEl) && idEl.ValueKind == JsonValueKind.Number)
-                map[idEl.GetInt32()] = item;
-            else if (fallbackKey != null && item.TryGetProperty(fallbackKey, out var fbEl) && fbEl.ValueKind == JsonValueKind.Number)
-                map[fbEl.GetInt32()] = item;
-        }
-        return map;
-    }
-
-    private static DynamicParameter ParseBlackboardParam(int realType, JsonElement vEl)
-    {
-        var param = new DynamicParameter { RealType = realType };
-        if (!vEl.TryGetProperty("valueArray", out var vArr) || vArr.ValueKind != JsonValueKind.Array)
-            return param;
-
-        if (realType == 1)
-        {
-            param.ValueType = 1;
-            foreach (var item in vArr.EnumerateArray())
-                param.ValueBoolList.Add(item.TryGetProperty("valueBit64", out var b) && b.GetInt64() != 0);
-        }
-        else
-        {
-            param.ValueType = 3;
-            foreach (var item in vArr.EnumerateArray())
-                param.ValueIntList.Add(item.TryGetProperty("valueBit64", out var b) ? b.GetInt64() : 0);
-        }
-        return param;
     }
 
     private static DynamicParameter MakeBoolParam(bool v) => new() { ValueType = 1, RealType = 1, ValueBoolList = [v] };

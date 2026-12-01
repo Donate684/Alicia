@@ -6,13 +6,14 @@ public static class ScriptGraphCapabilities
 {
     public static readonly IReadOnlySet<string> Headers = new HashSet<string>(StringComparer.Ordinal)
     {
-        "OnScriptStart", "OnScriptActive", "OnCustomEvent", "OnAnyEntityDie", "OnEntityDie",
-        "OnSpecificEntityDie", "OnGuideGroupComplete", "OnPropertyChanged", "OnQuestStateChanged",
-        "OnMissionStateChanged", "OnServerDialogExit"
+        "OnScriptStart", "OnScriptActive", "OnScriptEnd", "OnCustomEvent", "OnAnyEntityDie", "OnEntityDie",
+        "OnSpecificEntityDie", "OnSpecificEntityListDie", "OnGuideGroupComplete", "OnPropertyChanged",
+        "OnQuestStateChanged", "OnMissionStateChanged", "OnServerDialogExit"
     };
     public static readonly IReadOnlySet<string> Actions = new HashSet<string>(StringComparer.Ordinal)
     {
         "Branch", "Split", "Split2Action", "Split3Action", "CheckBoolIfTrue", "CheckBoolIfFalse",
+        "BoolCompare", "CheckBool", "CheckInt",
         "IfElseAction", "SwitchInt", "ShowEntity", "ShowEntityList", "HideEntity", "HideEntityList", "DestroyEntity",
         "SetBool", "BlackboardSetBool", "SetInt", "BlackboardSetInt", "SetIntIncrease",
         "BlackboardSetIntIncrease", "BlackboardSetIntInc", "SetTargetPropertyBool", "SetTargetPropertyInt",
@@ -25,23 +26,32 @@ public static class ScriptGraphCapabilities
     public static readonly IReadOnlySet<string> Getters = new HashSet<string>(StringComparer.Ordinal)
     {
         "BoolGetter", "BoolGetterInvert", "BoolGetterAnd", "BoolGetterOr", "BoolGetterMultOr", "BooleanCompare",
-        "GetTargetPropertyBool", "GetConditionResult", "StringEqual", "IntCompare", "IntEqual", "EntityCompare",
+        "GetTargetPropertyBool", "GetLevelScriptPropertyBool", "GetEntityExist", "GetConditionResult",
+        "StringEqual", "StringConcat", "StringGetterFloatToString",
+        "IntCompare", "IntEqual", "IntNotEqual", "EntityCompare",
+        "FloatNewCompare", "FloatGetter", "FloatGetterMinus", "FloatGetterMultiply", "FloatGetterDivide", "FloatGetterIntToFloat",
         "IntGetter", "IntGetterPlus", "IntGetterMinus", "EntityListGetLength", "StringGetter",
         "GetQuestState", "GetMissionState", "CompareQuestState", "CompareMissionState",
-        "CheckMissionOrQuestIsProcessing", "CheckMissionOrQuestIsComplete", "GetCurSquadAllDead"
+        "CheckMissionOrQuestIsProcessing", "CheckMissionQuestIdIsProcessing", "CheckMissionOrQuestIsComplete", "GetCurSquadAllDead"
     };
 
     public static string Describe(string kind, string type) => kind switch
     {
-        "header" when type is "OnEntityDie" or "OnSpecificEntityDie" => "handler-only-missing-server-producer",
+        "header" when type == "OnScriptEnd" => "server-dispatch-client-reset-or-deactivate",
         "header" when Headers.Contains(type) => "server-dispatch",
+        // Client-physics TriggerObserver events (213 OnLeaderEnterTrigger, 44 OnLeaderLeaveTrigger):
+        // 34 targets lack server geometry (shape-only map01_dg005/1, map01_dg010/1, map01_dg011/4..13;
+        // empty int_mission_area_box map01_lv002/10016; empty int_gameplay_anchorwave map01_lv006/30001..30003;
+        // missing logicId=0/20957 in map01_lv002/40006, map01_lv006/50000,90007..90012), 14 use _targetEntityList,
+        // and the rest propagate state via client TriggerObserver -> CsSceneUpdateLevelScriptProperty.
+        "header" when type is "OnLeaderEnterTrigger" or "OnLeaderLeaveTrigger" => "not-dispatched-by-server-interpreter",
         "action" when type == "SetNpcTransform" => "implemented-constant-parameters",
         "action" when type == "UnlockPrts" => "implemented-literal-id-known-catalog-only",
         "action" when type == "SetTargetPropertyInt" => "implemented-literal-local-target-single-key-integer-only",
         "action" when type is "ShowEntityList" or "HideEntityList" => "implemented-local-constant-or-blackboard-list-no-callback",
         "action" when Actions.Contains(type) => "implemented",
         "action" when Boundaries.Contains(type) => "client-boundary",
-        "action" when type == "WaitForSeconds" => "approximate-timing",
+        "action" when type == "WaitForSeconds" => "scheduled-ge5s-approximate-lt5s",
         "getter" when Getters.Contains(type) => "implemented-partial-parameters",
         "condition" when type == "CheckGuideGroupComplete" => "implemented-in-GetConditionResult",
         "header" => "not-dispatched-by-server-interpreter",

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
+using Alicia.Server.Diagnostics;
 
 namespace Alicia.Server.Game;
 
@@ -24,6 +25,7 @@ public sealed class ScriptExecutionOutput
     public List<(int ScriptId, string EventName)> TriggeredServerEvents { get; } = [];
     public List<ScriptTraceEntry> Trace { get; } = [];
     public HashSet<string> UnlockedPrtsIds { get; } = new(StringComparer.Ordinal);
+    public List<PendingScriptContinuation> ScheduledContinuations { get; } = [];
 }
 
 /// <summary>
@@ -37,6 +39,8 @@ public static partial class LevelScriptGraphExecutor
 
     private sealed class TriggerContext
     {
+        public string SceneName { get; init; } = string.Empty;
+        public long UtcNowMs { get; init; }
         public string? EventName { get; init; }
         public string? GuideGroupId { get; init; }
         public ulong EntityId { get; init; }
@@ -60,40 +64,15 @@ public static partial class LevelScriptGraphExecutor
             return;
         rt.BlackboardInitialized = true;
 
-        try
-        {
-            using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-            if (!doc.RootElement.TryGetProperty("paramBlackboard", out var pbb) ||
-                !pbb.TryGetProperty("value", out var arr) ||
-                arr.ValueKind != JsonValueKind.Array)
-            {
-                return;
-            }
+        var graph = script.GetParsedGraph();
+        if (graph == null || graph.ParseError != null)
+            return;
 
-            foreach (var entry in arr.EnumerateArray())
-            {
-                string key = entry.TryGetProperty("key", out var kEl) ? kEl.GetString() ?? string.Empty : string.Empty;
-                if (string.IsNullOrEmpty(key) || !entry.TryGetProperty("value", out var vEl))
-                    continue;
+        foreach (var entry in graph.EntityListDefaults)
+            rt.EntityLists[entry.Key] = [.. entry.Ids];
 
-                int realType = vEl.TryGetProperty("type", out var tEl) ? tEl.GetInt32() : 0;
-                if (realType == 14 && vEl.TryGetProperty("valueArray", out var vArr) && vArr.ValueKind == JsonValueKind.Array)
-                {
-                    var ids = new List<ulong>();
-                    foreach (var item in vArr.EnumerateArray())
-                    {
-                        if (item.TryGetProperty("valueBit64", out var bit) && bit.TryGetInt64(out long raw) && raw > 0)
-                            ids.Add((ulong)raw);
-                    }
-                    rt.EntityLists[key] = ids;
-                    continue;
-                }
-
-                var param = ParseBlackboardParam(realType, vEl);
-                rt.Blackboard.TryAdd(key, param);
-            }
-        }
-        catch { }
+        foreach (var entry in graph.BlackboardDefaults)
+            rt.Blackboard.TryAdd(entry.Key, ParsedLevelScriptGraph.CloneParameter(entry.Value));
     }
 
     public static ScriptExecutionOutput ExecuteTrigger(
@@ -111,23 +90,31 @@ public static partial class LevelScriptGraphExecutor
         ScriptStateContext? stateContext = null,
         ScriptStateEvent? stateEvent = null,
         Vector? playerPosition = null,
-        bool isCharacterDeath = false)
+        bool isCharacterDeath = false,
+        string sceneName = "",
+        long? utcNowMs = null)
     {
         var output = new ScriptExecutionOutput();
         if (string.IsNullOrEmpty(script.EmbeddedActionMap))
             return output;
 
         InitializeBlackboard(script, rt);
+        long nowMs = utcNowMs ?? DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
 
         try
         {
-            using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-            if (!doc.RootElement.TryGetProperty("dataMap", out var dataMap))
+            var graph = script.GetParsedGraph();
+            if (graph == null)
+                return output;
+            if (graph.ParseError != null)
+            {
+                output.Trace.Add(new ScriptTraceEntry(script.ScriptId, headerKind, -1, "graph", "error", graph.ParseError));
+                return output;
+            }
+            if (!graph.HasDataMap)
                 return output;
 
-            var headers = dataMap.TryGetProperty("headerList", out var hl) && hl.ValueKind == JsonValueKind.Array ? hl : default;
-            if (headerKind == "OnScriptStart" && script.StartShapeList.Count > 0 &&
-                headers.ValueKind == JsonValueKind.Array && headers.EnumerateArray().Any(h => ShortType(h) == "OnScriptStart"))
+            if (headerKind == "OnScriptStart" && script.StartShapeList.Count > 0 && graph.HasHeader("OnScriptStart"))
             {
                 var position = playerPosition ?? stateContext?.PlayerPosition?.Invoke();
                 if (position == null || !script.StartShapeList.Any(s => LevelScriptManager.ShapeContains(s, position)))
@@ -138,17 +125,19 @@ public static partial class LevelScriptGraphExecutor
                 }
                 rt.InitialStartExecuted = true;
             }
-            var actionsEl = dataMap.TryGetProperty("actionList", out var al) && al.ValueKind == JsonValueKind.Array ? al : default;
-            var gettersEl = dataMap.TryGetProperty("getterList", out var gl) && gl.ValueKind == JsonValueKind.Array ? gl : default;
-            if (headers.ValueKind != JsonValueKind.Array || actionsEl.ValueKind != JsonValueKind.Array)
+            if (!graph.DataMap.TryGetProperty("headerList", out var hl) || hl.ValueKind != JsonValueKind.Array ||
+                !graph.DataMap.TryGetProperty("actionList", out var al) || al.ValueKind != JsonValueKind.Array)
                 return output;
 
-            var actions = IndexById(actionsEl, "_ID");
-            var getters = gettersEl.ValueKind == JsonValueKind.Array ? IndexById(gettersEl, "_id", "_ID") : [];
+            var headers = graph.Headers;
+            var actions = graph.ActionsById;
+            var getters = graph.GettersById;
             var customQueue = new Queue<string>();
 
             var ctx = new TriggerContext
             {
+                SceneName = sceneName,
+                UtcNowMs = nowMs,
                 EventName = eventName,
                 GuideGroupId = guideGroupId,
                 EntityId = entityId,
@@ -160,16 +149,7 @@ public static partial class LevelScriptGraphExecutor
             };
 
             RunMatchingHeaders(script.ScriptId, rt, headers, headerKind, ctx, propertyKey, newPropertyValue, actions, getters, output, customQueue);
-
-            int guard = 0;
-            while (customQueue.Count > 0 && guard++ < 16)
-            {
-                string ev = customQueue.Dequeue();
-                var evCtx = new TriggerContext { EventName = ev, State = stateContext, Output = output,
-                    ScriptId = script.ScriptId, GetEntityBool = getEntityBool, IsGuideCompleted = isGuideCompleted };
-                RunMatchingHeaders(script.ScriptId, rt, headers, "OnCustomEvent", evCtx, null, null, actions, getters, output, customQueue);
-            }
-            if (customQueue.Count > 0) Record(ctx, -1, "OnCustomEvent", "blocked", "Custom event budget exceeded.");
+            DrainCustomEvents(script.ScriptId, sceneName, nowMs, rt, headers, actions, getters, stateContext, getEntityBool, isGuideCompleted, output, customQueue, ctx);
         }
         catch (Exception ex)
         {
@@ -181,27 +161,155 @@ public static partial class LevelScriptGraphExecutor
         return output;
     }
 
+    public static ScriptExecutionOutput ResumeContinuation(
+        LvLevelScript script,
+        ScriptRuntimeState rt,
+        PendingScriptContinuation pending,
+        ScriptStateContext? stateContext = null,
+        long? utcNowMs = null,
+        Func<ulong, string, bool?>? getEntityBool = null,
+        Func<string, bool>? isGuideCompleted = null)
+    {
+        var output = new ScriptExecutionOutput();
+        if (string.IsNullOrEmpty(script.EmbeddedActionMap))
+            return output;
+
+        InitializeBlackboard(script, rt);
+        long nowMs = utcNowMs ?? DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
+
+        try
+        {
+            var graph = script.GetParsedGraph();
+            if (graph == null || graph.ParseError != null || !graph.HasDataMap)
+                return output;
+
+            var ctx = new TriggerContext
+            {
+                SceneName = pending.SceneName,
+                UtcNowMs = nowMs,
+                GetEntityBool = getEntityBool,
+                IsGuideCompleted = isGuideCompleted,
+                State = stateContext,
+                Output = output,
+                ScriptId = script.ScriptId,
+                Header = pending.HeaderKind
+            };
+            RestoreHeaderLocals(pending.HeaderLocals, ctx.HeaderLocals);
+
+            var customQueue = new Queue<string>();
+            int steps = Math.Max(0, MaxVisitedPerTrigger - pending.RemainingSteps);
+            Record(ctx, pending.WaitNodeId, "WaitForSeconds", "resumed", $"Resumed continuation at node={pending.NextActionId}.");
+            try
+            {
+                WalkAction(script.ScriptId, rt, pending.NextActionId, graph.ActionsById, graph.GettersById, ctx, output, customQueue, ref steps);
+                DrainCustomEvents(script.ScriptId, pending.SceneName, nowMs, rt, graph.Headers, graph.ActionsById, graph.GettersById,
+                    stateContext, getEntityBool, isGuideCompleted, output, customQueue, ctx);
+            }
+            catch (ScriptEvaluationException ex)
+            {
+                Record(ctx, pending.NextActionId, "WaitForSeconds", "blocked", ex.Message);
+            }
+        }
+        catch (Exception ex)
+        {
+            var entry = new ScriptTraceEntry(script.ScriptId, pending.HeaderKind, pending.NextActionId, "graph", "error", ex.Message);
+            if (output.Trace.Count < 256) output.Trace.Add(entry);
+            else output.Trace[^1] = entry;
+        }
+
+        return output;
+    }
+
+    private static void DrainCustomEvents(
+        int scriptId,
+        string sceneName,
+        long nowMs,
+        ScriptRuntimeState rt,
+        IReadOnlyList<ParsedScriptNode> headers,
+        IReadOnlyDictionary<int, JsonElement> actions,
+        IReadOnlyDictionary<int, JsonElement> getters,
+        ScriptStateContext? stateContext,
+        Func<ulong, string, bool?>? getEntityBool,
+        Func<string, bool>? isGuideCompleted,
+        ScriptExecutionOutput output,
+        Queue<string> customQueue,
+        TriggerContext guardCtx)
+    {
+        int guard = 0;
+        while (customQueue.Count > 0 && guard++ < 16)
+        {
+            string ev = customQueue.Dequeue();
+            var evCtx = new TriggerContext
+            {
+                SceneName = sceneName,
+                UtcNowMs = nowMs,
+                EventName = ev,
+                State = stateContext,
+                Output = output,
+                ScriptId = scriptId,
+                GetEntityBool = getEntityBool,
+                IsGuideCompleted = isGuideCompleted
+            };
+            RunMatchingHeaders(scriptId, rt, headers, "OnCustomEvent", evCtx, null, null, actions, getters, output, customQueue);
+        }
+        if (customQueue.Count > 0) Record(guardCtx, -1, "OnCustomEvent", "blocked", "Custom event budget exceeded.");
+    }
+
+    private static Dictionary<string, ScriptLocalValue>? CaptureHeaderLocals(Dictionary<string, object?> locals)
+    {
+        if (locals.Count == 0) return null;
+        var captured = new Dictionary<string, ScriptLocalValue>(StringComparer.Ordinal);
+        foreach (var (key, val) in locals)
+        {
+            captured[key] = val switch
+            {
+                string s => new ScriptLocalValue("string", StringValue: s),
+                long l => new ScriptLocalValue("long", IntValue: l),
+                ulong u => new ScriptLocalValue("ulong", EntityIdValue: u),
+                bool b => new ScriptLocalValue("bool", BoolValue: b),
+                _ => new ScriptLocalValue("null")
+            };
+        }
+        return captured;
+    }
+
+    private static void RestoreHeaderLocals(Dictionary<string, ScriptLocalValue>? source, Dictionary<string, object?> target)
+    {
+        if (source == null) return;
+        foreach (var (key, val) in source)
+        {
+            target[key] = val.Kind switch
+            {
+                "string" => val.StringValue,
+                "long" => val.IntValue ?? 0L,
+                "ulong" => val.EntityIdValue ?? 0UL,
+                "bool" => val.BoolValue ?? false,
+                _ => null
+            };
+        }
+    }
+
     private static void RunMatchingHeaders(
         int scriptId,
         ScriptRuntimeState rt,
-        JsonElement headers,
+        IReadOnlyList<ParsedScriptNode> headers,
         string headerKind,
         TriggerContext ctx,
         string? propertyKey,
         DynamicParameter? newPropertyValue,
-        Dictionary<int, JsonElement> actions,
-        Dictionary<int, JsonElement> getters,
+        IReadOnlyDictionary<int, JsonElement> actions,
+        IReadOnlyDictionary<int, JsonElement> getters,
         ScriptExecutionOutput output,
         Queue<string> customQueue)
     {
-        foreach (var h in headers.EnumerateArray())
+        foreach (var hNode in headers)
         {
-            string typeName = ShortType(h);
-            if (!string.Equals(typeName, headerKind, StringComparison.Ordinal))
+            if (!string.Equals(hNode.Type, headerKind, StringComparison.Ordinal))
                 continue;
 
-            int hid = h.TryGetProperty("_ID", out var idEl) ? idEl.GetInt32() : -1;
-            int nextId = h.TryGetProperty("_nextID", out var nEl) ? nEl.GetInt32() : -1;
+            var h = hNode.Element;
+            int hid = hNode.Id;
+            int nextId = hNode.NextId;
             ctx.Header = headerKind;
             ctx.Evaluations = 0;
             ctx.HeaderLocals.Clear();

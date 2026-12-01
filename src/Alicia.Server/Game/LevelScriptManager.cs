@@ -31,12 +31,14 @@ public sealed partial class LevelScriptManager
     public Func<string, int, bool>? ScriptEligibility { get; set; }
     private bool ScriptAllowed(string scene, int script) => ScriptEligibility?.Invoke(scene, script) != false;
     private readonly Dictionary<string, Dictionary<int, ScriptRuntimeState>> _byScene = new(StringComparer.OrdinalIgnoreCase);
+    public LevelScriptScheduler Continuations { get; } = new();
 
     public void ResetAll()
     {
         ScriptEligibility = null;
         _retiredDialogScripts.Clear();
         _byScene.Clear();
+        Continuations.Clear();
         ClearExecutionTrace();
     }
 
@@ -46,6 +48,7 @@ public sealed partial class LevelScriptManager
         _retiredDialogScripts.Clear();
         ClearExecutionTrace();
         _byScene.Clear();
+        Continuations.Clear();
         foreach (var (scene, states) in save.StatesByScene)
         {
             var dict = new Dictionary<int, ScriptRuntimeState>();
@@ -131,6 +134,7 @@ public sealed partial class LevelScriptManager
     public void ResetScene(string sceneName, SceneData? sceneData)
     {
         _byScene.Remove(sceneName);
+        Continuations.CancelScene(sceneName);
         SyncScene(sceneName, sceneData);
     }
 
@@ -177,9 +181,43 @@ public sealed partial class LevelScriptManager
         return SetState(sceneName, scriptId, isActive ? LevelScriptState.Active : LevelScriptState.Enabled);
     }
 
+    /// <summary>
+    /// Transitions a client-deactivated or client-reset Active script back to Enabled and dispatches
+    /// OnScriptEnd only if the script actually started (InitialStartExecuted) or has no OnScriptStart gate.
+    /// Never fires for pre-start ActiveShape preparation scripts (preserving PreStartBattleBarriers).
+    /// </summary>
+    public (bool StateChanged, ScriptExecutionOutput Effects) EndClientActiveScript(
+        string sceneName, int scriptId, SceneData? sceneData)
+    {
+        SyncScene(sceneName, sceneData);
+        var current = GetState(sceneName, scriptId);
+        if (current == LevelScriptState.Disabled)
+            return (false, new ScriptExecutionOutput());
+
+        var rt = GetOrCreateRuntime(sceneName, scriptId);
+        var script = sceneData?.ScriptsById.TryGetValue(scriptId, out var s) == true ? s : null;
+        var graph = script?.GetParsedGraph();
+        bool canFireEnd = current == LevelScriptState.Active &&
+                          script != null &&
+                          graph is { ParseError: null, HasDataMap: true } &&
+                          graph.HasHeader("OnScriptEnd") &&
+                          (rt.InitialStartExecuted || !graph.HasHeader("OnScriptStart"));
+
+        bool changed = SetState(sceneName, scriptId, LevelScriptState.Enabled);
+        rt.InitialStartExecuted = false;
+        Continuations.CancelScript(sceneName, scriptId);
+        if (!canFireEnd)
+            return (changed, new ScriptExecutionOutput());
+
+        var effects = LevelScriptGraphExecutor.ExecuteTrigger(script!, rt, "OnScriptEnd", stateContext: StateContext, sceneName: sceneName);
+        return (changed, effects);
+    }
+
     public bool ForceSetState(string sceneName, int scriptId, LevelScriptState state, SceneData? sceneData)
     {
         SyncScene(sceneName, sceneData);
+        if (state == LevelScriptState.Disabled)
+            Continuations.CancelScript(sceneName, scriptId);
         return SetState(sceneName, scriptId, state);
     }
 

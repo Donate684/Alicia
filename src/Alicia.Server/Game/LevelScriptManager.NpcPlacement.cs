@@ -20,27 +20,29 @@ public sealed partial class LevelScriptManager
             if (owner == 0 || !scene.ScriptsById.TryGetValue(owner, out var script) ||
                 string.IsNullOrEmpty(script.EmbeddedActionMap) ||
                 !CanActivateScript(scene.SceneId, owner, scene, isQuestProcessing)) continue;
-            try
+            var graph = script.GetParsedGraph();
+            if (graph == null) continue;
+            if (graph.ParseError != null)
             {
-                using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-                if (!doc.RootElement.TryGetProperty("dataMap", out var map) ||
-                    !map.TryGetProperty("actionList", out var actions) ||
-                    !actions.EnumerateArray().Any(a => ShortTypeName(a) == "SetNpcTransform") ||
-                    actions.EnumerateArray().Any(a => ShortTypeName(a) is not ("SetNpcTransform" or "IfElseAction" or
-                        "Branch" or "Split" or "Split2Action" or "Split3Action" or "CheckBoolIfTrue" or "CheckBoolIfFalse"))) continue;
-                var runtime = DiagnosticJson.Clone(GetOrCreateRuntime(scene.SceneId, owner));
-                var output = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnScriptActive", stateContext: StateContext);
-                // A failed predicate must not leave a partial derived placement.
-                if (output.Trace.Any(t => t.Status is "blocked" or "error"))
-                {
-                    result.Trace.AddRange(output.Trace);
-                    continue;
-                }
-                foreach (var (id, transform) in output.NpcTransforms)
-                    if (required.Contains(id)) result.NpcTransforms[id] = transform;
-                result.Trace.AddRange(output.Trace);
+                result.Trace.Add(new(owner, "OnScriptActive", -1, "placement", "error", graph.ParseError));
+                continue;
             }
-            catch (JsonException ex) { result.Trace.Add(new(owner, "OnScriptActive", -1, "placement", "error", ex.Message)); }
+            if (!graph.HasDataMap ||
+                !graph.DataMap.TryGetProperty("actionList", out var actionsEl) || actionsEl.ValueKind != JsonValueKind.Array ||
+                !graph.Actions.Any(a => a.Type == "SetNpcTransform") ||
+                graph.Actions.Any(a => a.Type is not ("SetNpcTransform" or "IfElseAction" or
+                    "Branch" or "Split" or "Split2Action" or "Split3Action" or "CheckBoolIfTrue" or "CheckBoolIfFalse"))) continue;
+            var runtime = DiagnosticJson.Clone(GetOrCreateRuntime(scene.SceneId, owner));
+            var output = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnScriptActive", stateContext: StateContext);
+            // A failed predicate must not leave a partial derived placement.
+            if (output.Trace.Any(t => t.Status is "blocked" or "error"))
+            {
+                result.Trace.AddRange(output.Trace);
+                continue;
+            }
+            foreach (var (id, transform) in output.NpcTransforms)
+                if (required.Contains(id)) result.NpcTransforms[id] = transform;
+            result.Trace.AddRange(output.Trace);
         }
         return result;
     }

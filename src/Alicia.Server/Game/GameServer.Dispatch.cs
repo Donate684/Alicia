@@ -41,6 +41,12 @@ public sealed partial class GameServer
             }
         }
 
+        if (interest.IsAuthenticated && !interest.PendingTeleportOnSceneLoad &&
+            (CmdId)cmdId is not (CmdId.CsLogin or CmdId.CsMergeMsg or CmdId.CsSceneLoadFinish))
+        {
+            await _story.DrainDueScriptContinuationsAsync(CreateContext(stream, interest, ct, endpoint));
+        }
+
         switch ((CmdId)cmdId)
         {
             case CmdId.CsFactoryRepairBuilding:
@@ -451,6 +457,12 @@ public sealed partial class GameServer
                 OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}){fields} Hex: {hexSnippet}{note}");
                 break;
             }
+        }
+
+        if (interest.IsAuthenticated && !interest.PendingTeleportOnSceneLoad &&
+            (CmdId)cmdId is not (CmdId.CsLogin or CmdId.CsMergeMsg))
+        {
+            await _story.DrainDueScriptContinuationsAsync(CreateContext(stream, interest, ct, endpoint));
         }
     }
 }

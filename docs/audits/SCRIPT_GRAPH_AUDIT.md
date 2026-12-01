@@ -6,7 +6,7 @@ This report is intended for an AI engineer planning batch repairs. It inventorie
 
 Run from Alicia: dotnet run --project tools/Alicia.Inspect -c Debug -- script-audit docs/audits
 The companion JSON contains every source/scene/script, graph SHA256, runtime source SHA256 fingerprints, node kind/type/ID/path/support and structural issue. Negative action targets are normal terminators. Unresolved getter references need inspection of paramSource; they are findings, not automatically corrupt data.
-Companion JSON SHA256: 8100C81EC07B7D82FC89D06C4F85F1582DD3C51F07772F64D87A4A898D391D47
+Companion JSON SHA256: 0EA7D3FBE80E2D791CBBA59943BAA50AD88B23C10AD67DC2824A6B1486DE6780
 
 ## Inventory
 
@@ -16,20 +16,20 @@ Companion JSON SHA256: 8100C81EC07B7D82FC89D06C4F85F1582DD3C51F07772F64D87A4A898
 
 | Category | Status | Occurrences | Distinct types |
 |---|---|---:|---:|
-| action | approximate-timing | 644 | 1 |
 | action | client-boundary | 62 | 5 |
-| action | implemented | 2527 | 21 |
+| action | implemented | 2561 | 24 |
 | action | implemented-constant-parameters | 4 | 1 |
 | action | implemented-literal-local-target-single-key-integer-only | 18 | 1 |
 | action | implemented-local-constant-or-blackboard-list-no-callback | 181 | 2 |
-| action | unsupported-legacy-pass-through | 2196 | 100 |
+| action | scheduled-ge5s-approximate-lt5s | 644 | 1 |
+| action | unsupported-legacy-pass-through | 2162 | 97 |
 | condition | implemented-in-GetConditionResult | 1 | 1 |
 | condition | unsupported-blocks-evaluation | 7 | 3 |
-| getter | implemented-partial-parameters | 1321 | 24 |
-| getter | unsupported-blocks-evaluation | 580 | 38 |
-| header | handler-only-missing-server-producer | 187 | 2 |
-| header | not-dispatched-by-server-interpreter | 434 | 24 |
-| header | server-dispatch | 657 | 9 |
+| getter | implemented-partial-parameters | 1453 | 36 |
+| getter | unsupported-blocks-evaluation | 448 | 26 |
+| header | not-dispatched-by-server-interpreter | 389 | 22 |
+| header | server-dispatch | 846 | 12 |
+| header | server-dispatch-client-reset-or-deactivate | 43 | 1 |
 
 ## Runtime changes delivered in this audit
 
@@ -44,9 +44,9 @@ Companion JSON SHA256: 8100C81EC07B7D82FC89D06C4F85F1582DD3C51F07772F64D87A4A898
 ## Important remaining gaps and compatibility behavior
 
 1. Unsupported actions still use the historical pass-through behavior, now explicitly diagnosed. They are not implemented or proven client-owned. Do not count them as successful server actions. Stopping all of them globally needs an ownership audit first.
-2. WaitForSeconds still approximates short delays by immediate traversal and stops long delays without a server continuation scheduler. Client-boundary nodes stop traversal; no generic callback/continuation persistence exists.
-3. Header coverage lists only routes understood by this server interpreter. OnEntityDie/OnSpecificEntityDie currently have matcher code but no server event producer (only OnAnyEntityDie is delivered by combat). Other original headers may execute on the client or require missing server producers; they are not safe to activate indiscriminately.
-4. Story-state providers are wired through LevelScriptManager; direct executor callers must supply context. Arbitrary cross-script property getters, entity-list parameter forms, nested conditions and many arithmetic/vector/entity operations remain partial or unsupported.
+2. WaitForSeconds >= 5s now schedules deterministic DiagnosticExecution.UtcNow continuations drained under CommandGate and recorded in DiagnosticCheckpoint; short delays (< 5s) still traverse immediately for compatibility. Client-boundary nodes stop traversal.
+3. OnEntityDie, OnSpecificEntityDie, and OnSpecificEntityListDie are dispatched by combat/destruction (excluding Reason=0 NPC/enemy hides and character deaths). OnScriptEnd is dispatched only on client reset/deactivation of started or Active-only scripts (never pre-start ActiveShape preparation or server DeactivateScripts). OnLeaderEnterTrigger (213, incl. 34 without server geometry in map01_dg005/1, map01_dg010/1, map01_dg011/4..13, map01_lv002/10016,40006, map01_lv006/30001..30003,50000,90007..90012) and OnLeaderLeaveTrigger (44) remain client TriggerObserver events.
+4. Story-state providers are wired through LevelScriptManager; direct executor callers must supply context. Cross-script bool property getters, entity existence checks, float comparisons and arithmetic, and string concatenation are supported; vector/entity list operations and client UI/camera nodes remain partial or unsupported.
 5. ShowSceneDecoration remains unsupported: GroupCar may remain visible after barrier70793 is disabled. Do not remove the proven barrier recovery until generic replay/state synchronization is verified.
 6. Event delivery is per current scene; there is no global gameplay history reconstruction or durable wait scheduler. Separate offline diagnostic replay now captures private runtime/checkpoints and authenticated command episodes; see docs/RESTORATION_TOOLS.md. It reproduces recorded server behavior, not missing callbacks or original-server correctness.
 7. This audit does not prove extraction completeness, protocol correctness, UI/native action behavior or spawn correctness. The map01_lv002 wrong-entry-position bug remains a separate unresolved live issue.
@@ -59,10 +59,9 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 
 | Kind | Type | Status | Count | Graphs | Examples (scene/script/node) |
 |---|---|---|---:|---:|---|
-| action | WaitForSeconds | approximate-timing | 644 | 121 | map01_dg001/1/21; map01_dg001/1/28; map01_dg001/1/37 |
+| action | WaitForSeconds | scheduled-ge5s-approximate-lt5s | 644 | 121 | map01_dg001/1/21; map01_dg001/1/28; map01_dg001/1/37 |
 | action | ShowUIToast_DevOnly | unsupported-legacy-pass-through | 345 | 61 | map01_dg003/2/7; map01_dg003/2/11; map01_dg003/2/17 |
 | header | OnLeaderEnterTrigger | not-dispatched-by-server-interpreter | 213 | 87 | map01_dg001/10000/0; map01_dg001/10000/2; map01_dg001/10000/8 |
-| header | OnEntityDie | handler-only-missing-server-producer | 159 | 25 | map01_dg001/10004/0; map01_dg009/100000/58; map01_dg009/100000/64 |
 | action | PlayRadio | unsupported-legacy-pass-through | 126 | 59 | map01_dg001/1/48; map01_dg001/10000/4; map01_dg001/10000/6 |
 | action | EntityMoveToWithDuration | unsupported-legacy-pass-through | 119 | 9 | map01_dg003/15/27; map01_dg003/19/21; map01_dg004/1/16 |
 | getter | GetMainCharacter | unsupported-blocks-evaluation | 100 | 35 | map01_dg003/2/52; map01_dg003/2/46; map01_dg003/2/88 |
@@ -78,7 +77,6 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | FinishBuffs | unsupported-legacy-pass-through | 46 | 30 | map01_dg001/1/58; map01_dg003/10000/168; map01_dg009/10000/35 |
 | getter | GetSquadMembers | unsupported-blocks-evaluation | 46 | 29 | map01_dg001/1/59; map01_dg001/1/56; map01_dg009/10000/160 |
 | header | OnLeaderLeaveTrigger | not-dispatched-by-server-interpreter | 44 | 19 | map01_dg003/2/62; map01_dg003/2/66; map01_dg003/5/32 |
-| header | OnScriptEnd | not-dispatched-by-server-interpreter | 43 | 43 | map01_dg001/1/57; map01_dg001/10001/19; map01_dg003/5/42 |
 | action | FinishEffect | unsupported-legacy-pass-through | 42 | 5 | map01_lv001/70005/3; map01_lv006/30001/60; map01_lv006/30001/68 |
 | action | PushableBoxReset | unsupported-legacy-pass-through | 41 | 5 | map01_dg005/2/6; map01_dg005/2/7; map01_dg005/2/8 |
 | action | SetEnablePlayerMove | unsupported-legacy-pass-through | 40 | 17 | map01_lv001/5/33; map01_lv001/5/38; map01_lv001/5/43 |
@@ -87,9 +85,7 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | AddBuffToTarget | unsupported-legacy-pass-through | 37 | 19 | map01_dg003/10/4; map01_dg003/13/22; map01_dg003/21/1 |
 | action | TeleportToPosition | unsupported-legacy-pass-through | 37 | 26 | map01_dg003/2/2; map01_dg003/2/22; map01_dg003/8/5 |
 | action | PrepareSubBlackboard | unsupported-legacy-pass-through | 33 | 23 | map01_dg003/10000/134; map01_dg009/10000/11; map01_dg009/20000/32 |
-| getter | FloatNewCompare | unsupported-blocks-evaluation | 32 | 8 | map01_dg006/1/3; map01_dg006/1/45; map01_dg008/3/3 |
 | action | SetCharacterGait | unsupported-legacy-pass-through | 31 | 12 | map01_dg003/2/53; map01_dg003/2/56; map01_dg003/2/86 |
-| header | OnSpecificEntityDie | handler-only-missing-server-producer | 28 | 10 | map01_dg009/90000/0; map01_dg009/90000/14; map01_dg009/90000/24 |
 | action | WaitForOneFrame | unsupported-legacy-pass-through | 28 | 20 | map01_dg003/13/13; map01_dg003/10000/39; map01_dg003/10000/160 |
 | action | ChangeEnvironment | unsupported-legacy-pass-through | 27 | 11 | map01_dg003/7/57; map01_dg003/13/3; map01_dg003/19/4 |
 | action | RaiseLevelEvent | unsupported-legacy-pass-through | 26 | 5 | map01_lv006/30001/15; map01_lv006/30001/138; map01_lv006/30001/139 |
@@ -99,9 +95,7 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | SwitchToCamera | unsupported-legacy-pass-through | 25 | 17 | map01_dg003/7/74; map01_dg003/13/7; map01_dg003/15/4 |
 | action | OverrideCameraParams | unsupported-legacy-pass-through | 24 | 20 | map01_dg001/1/54; map01_dg001/10001/4; map01_dg003/5/81 |
 | action | RestoreCharacterGait | unsupported-legacy-pass-through | 24 | 13 | map01_dg003/2/55; map01_dg003/2/47; map01_dg003/2/82 |
-| getter | StringConcat | unsupported-blocks-evaluation | 24 | 6 | map01_dg004/4/10; map01_dg004/4/9; map01_dg009/1/14 |
 | getter | EntityToString | unsupported-blocks-evaluation | 23 | 6 | map01_lv001/70006/7; map01_lv002/1/19; map01_lv002/1/29 |
-| getter | GetLevelScriptPropertyBool | unsupported-blocks-evaluation | 22 | 18 | map01_dg003/20006/4; map01_lv001/70004/79; map01_lv001/10004/18 |
 | action | ContextSetBool | unsupported-legacy-pass-through | 21 | 4 | map01_lv006/30001/13; map01_lv006/30001/144; map01_lv006/30001/146 |
 | header | OnEntityCastSkill | not-dispatched-by-server-interpreter | 21 | 4 | map01_dg003/22/17; map01_dg003/10000/56; map01_dg003/10000/215 |
 | getter | Vector3GetterPlus | unsupported-blocks-evaluation | 21 | 5 | map01_dg003/19/90; map01_dg004/1/72; map01_dg004/1/57 |
@@ -110,10 +104,8 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | getter | GetCurrentCameraController | unsupported-blocks-evaluation | 19 | 18 | map01_dg001/1/55; map01_dg001/10001/26; map01_dg003/5/80 |
 | action | SetCameraLookAt | unsupported-legacy-pass-through | 19 | 16 | map01_dg003/7/76; map01_dg003/13/9; map01_dg003/15/6 |
 | action | BlendToCamera | unsupported-legacy-pass-through | 17 | 14 | map01_dg011/13/4; map01_lv001/30001/14; map01_lv002/4/3 |
-| action | BoolCompare | unsupported-legacy-pass-through | 17 | 3 | map01_lv001/5/62; map01_lv002/1/32; map01_lv002/1/40 |
 | action | CreateEffectAtPosition | unsupported-legacy-pass-through | 16 | 5 | map01_lv001/70005/2; map01_lv006/30001/61; map01_lv006/30001/159 |
 | action | EntityMoveToWithSpeed | unsupported-legacy-pass-through | 16 | 2 | map01_dg012/1/4; map01_dg012/1/5; map01_dg012/1/18 |
-| getter | GetEntityExist | unsupported-blocks-evaluation | 16 | 8 | map01_lv001/10008/33; map01_lv001/10008/34; map01_lv001/10008/35 |
 | action | PlayEffectOnTarget | unsupported-legacy-pass-through | 16 | 10 | map01_dg003/20008/2; map01_dg003/20010/2; map01_dg003/20011/2 |
 | action | SetLookatCameraHorizontalVerticalValue | unsupported-legacy-pass-through | 15 | 14 | map01_dg003/13/10; map01_dg003/15/7; map01_dg003/15/10 |
 | action | ShowMapName | unsupported-legacy-pass-through | 15 | 15 | map01_dg001/1/30; map01_dg003/5/21; map01_dg004/4/20 |
@@ -126,10 +118,8 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | SetTargetForceInFight | unsupported-legacy-pass-through | 13 | 8 | map01_dg001/1/23; map01_dg001/1/24; map01_lv001/70006/36 |
 | action | SpawnEnergyShared | unsupported-legacy-pass-through | 13 | 5 | map01_dg003/10000/158; map01_dg009/50000/80; map01_dg009/50000/82 |
 | action | ToggleUI_DevOnly | unsupported-legacy-pass-through | 13 | 5 | map01_dg003/2/42; map01_dg003/2/43; map01_dg003/2/44 |
-| getter | FloatGetter | unsupported-blocks-evaluation | 12 | 5 | map01_dg004/1/23; map01_dg004/1/50; map01_dg004/1/82 |
 | header | OnBeingScanned | not-dispatched-by-server-interpreter | 12 | 8 | map01_lv006/90003/0; map01_lv006/90003/6; map01_lv006/90003/12 |
 | header | OnNpcPatrolCheckpointReach | not-dispatched-by-server-interpreter | 12 | 10 | map01_dg003/20008/6; map01_dg003/20010/6; map01_dg003/20011/6 |
-| action | CheckInt | unsupported-legacy-pass-through | 11 | 1 | map01_lv006/30010/87; map01_lv006/30010/95; map01_lv006/30010/101 |
 | action | CameraShake | unsupported-legacy-pass-through | 10 | 10 | map01_dg003/10/2; map01_dg003/13/23; map01_dg003/21/28 |
 | getter | GetCurrentRealTime | unsupported-blocks-evaluation | 10 | 6 | map01_dg004/4/0; map01_dg004/4/3; map01_dg009/1/9 |
 | action | PlayAudiAtPosition | unsupported-legacy-pass-through | 10 | 4 | map01_dg003/10/3; map01_dg003/21/29; map01_lv005/40001/2 |
@@ -151,11 +141,9 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | SetEntityPosition | unsupported-legacy-pass-through | 7 | 4 | map01_lv001/5/54; map01_lv001/5/60; map01_lv001/5/65 |
 | action | SpawnTempEnemy | unsupported-legacy-pass-through | 7 | 2 | map01_dg009/100000/11; map01_dg009/100000/18; map01_dg009/100000/24 |
 | action | BlackboardSetFloat | unsupported-legacy-pass-through | 6 | 4 | map01_dg004/4/1; map01_dg004/4/4; map01_dg009/1/7 |
-| action | CheckBool | unsupported-legacy-pass-through | 6 | 5 | map01_lv001/70006/9; map01_lv002/1/21; map01_lv005/40007/8 |
 | action | ClearMainCharFocusTarget | unsupported-legacy-pass-through | 6 | 6 | map01_dg003/5/103; map01_dg003/15/14; map01_dg003/17/13 |
 | action | CreateEffectSafeZone | unsupported-legacy-pass-through | 6 | 3 | map01_lv006/30001/153; map01_lv006/30001/84; map01_lv006/30002/177 |
 | getter | EntityGetter | unsupported-blocks-evaluation | 6 | 6 | map01_dg003/20008/0; map01_dg003/20010/0; map01_dg003/20011/0 |
-| getter | FloatGetterMinus | unsupported-blocks-evaluation | 6 | 6 | map01_dg004/4/7; map01_dg009/1/11; map01_dg012/1/91 |
 | getter | GetEntityEulerAngles | unsupported-blocks-evaluation | 6 | 2 | map01_dg003/8/57; map01_dg013/1/12; map01_dg013/1/21 |
 | header | OnIntHpZero | not-dispatched-by-server-interpreter | 6 | 1 | map01_lv006/20013/0; map01_lv006/20013/2; map01_lv006/20013/5 |
 | header | OnSquadInFightChanged | not-dispatched-by-server-interpreter | 6 | 6 | map01_dg009/90000/8; map01_lv001/70004/0; map01_lv001/70006/11 |
@@ -166,13 +154,11 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | condition | CheckTalkFinish | unsupported-blocks-evaluation | 5 | 4 | map01_lv001/10003/; map01_lv001/40004/; map01_lv002/10014/ |
 | action | DestroyAbilityEntity | unsupported-legacy-pass-through | 5 | 5 | map01_dg003/10000/159; map01_dg009/50000/95; map01_dg009/60000/93 |
 | action | EntityPtrListRemoveValue | unsupported-legacy-pass-through | 5 | 5 | map01_dg009/50000/108; map01_dg009/60000/111; map01_dg009/70000/111 |
-| getter | FloatGetterIntToFloat | unsupported-blocks-evaluation | 5 | 2 | map01_lv005/100013/23; map01_lv005/100022/36; map01_lv005/100022/8 |
 | header | OnDialogEnter | not-dispatched-by-server-interpreter | 5 | 4 | map01_lv001/70004/68; map01_lv005/100013/27; map01_lv005/100022/9 |
 | header | OnEntityStart | not-dispatched-by-server-interpreter | 5 | 3 | map01_lv002/3/10; map01_lv005/40000/39; map01_lv005/50022/30 |
 | header | OnIgniteEnergyFusion | not-dispatched-by-server-interpreter | 5 | 5 | map01_dg003/10000/172; map01_dg009/50000/107; map01_dg009/60000/110 |
 | action | PlayVoice | unsupported-legacy-pass-through | 5 | 2 | map01_lv001/10008/23; map01_lv001/10008/26; map01_lv001/10008/29 |
 | action | SetMainCharFocusTarget | unsupported-legacy-pass-through | 5 | 5 | map01_dg003/5/101; map01_dg003/15/18; map01_dg003/17/5 |
-| getter | CheckMissionQuestIdIsProcessing | unsupported-blocks-evaluation | 4 | 4 | map01_dg001/10002/4; map01_lv001/50000/0; map01_lv001/50001/5 |
 | getter | EntityPtrListGetLength | unsupported-blocks-evaluation | 4 | 2 | map01_dg009/100000/38; map01_dg009/110000/26; map01_dg009/110000/27 |
 | action | FillCharacterUsp | unsupported-legacy-pass-through | 4 | 2 | map01_dg003/22/33; map01_dg003/10000/42; map01_dg003/10000/100 |
 | action | ManuallyStopGuideGroup | unsupported-legacy-pass-through | 4 | 3 | map01_dg003/5/16; map01_dg003/17/27; map01_dg003/19/67 |
@@ -182,13 +168,10 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | header | OnSavepointReach | not-dispatched-by-server-interpreter | 4 | 1 | map01_lv001/70004/21; map01_lv001/70004/24; map01_lv001/70004/29 |
 | action | SetSquadMemberPosRot | unsupported-legacy-pass-through | 4 | 1 | map01_dg001/1/6; map01_dg001/1/7; map01_dg001/1/52 |
 | action | SpawnTempEntity | unsupported-legacy-pass-through | 4 | 1 | map01_lv002/1/3; map01_lv002/1/4; map01_lv002/1/5 |
-| getter | StringGetterFloatToString | unsupported-blocks-evaluation | 4 | 4 | map01_dg004/4/8; map01_dg009/1/12; map01_dg012/1/92 |
 | action | CameraShakeAtPosition | unsupported-legacy-pass-through | 3 | 3 | map01_lv006/30001/80; map01_lv006/30002/120; map01_lv006/30003/134 |
 | action | EntityAttachToParent | unsupported-legacy-pass-through | 3 | 1 | map01_lv005/50022/32; map01_lv005/50022/35; map01_lv005/50022/38 |
 | action | FinishExecution | unsupported-legacy-pass-through | 3 | 1 | map01_lv001/70004/27; map01_lv001/70004/31; map01_lv001/70004/35 |
-| getter | FloatGetterMultiply | unsupported-blocks-evaluation | 3 | 1 | map01_dg004/1/24; map01_dg004/1/51; map01_dg004/1/53 |
 | getter | GetSquadInFight | unsupported-blocks-evaluation | 3 | 3 | map01_lv001/10009/6; map01_lv002/20000/12; map01_lv002/30001/7 |
-| getter | IntNotEqual | unsupported-blocks-evaluation | 3 | 1 | map01_lv005/50000/87; map01_lv005/50000/89; map01_lv005/50000/91 |
 | action | NpcPatrolPause | unsupported-legacy-pass-through | 3 | 1 | map01_lv005/50022/3; map01_lv005/50022/13; map01_lv005/50022/21 |
 | header | OnMusicBeatEvent | not-dispatched-by-server-interpreter | 3 | 3 | map01_lv006/30001/150; map01_lv006/30002/174; map01_lv006/30003/180 |
 | header | OnSafeZoneScanHit | not-dispatched-by-server-interpreter | 3 | 3 | map01_lv006/30001/124; map01_lv006/30002/149; map01_lv006/30003/163 |
@@ -200,7 +183,6 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | DebugChangeTMPText | unsupported-legacy-pass-through | 2 | 1 | map01_dg009/10000/135; map01_dg009/10000/138 |
 | action | EnterSplineMove | unsupported-legacy-pass-through | 2 | 2 | map01_dg003/13/28; map01_dg003/20000/3 |
 | header | OnAnyEnemyPoiseZero | not-dispatched-by-server-interpreter | 2 | 2 | map01_dg003/22/28; map01_lv006/30010/73 |
-| header | OnSpecificEntityListDie | not-dispatched-by-server-interpreter | 2 | 2 | map01_dg010/16/23; map01_lv001/50001/0 |
 | action | PreLoadAction | unsupported-legacy-pass-through | 2 | 2 | map01_dg001/1/5; map01_lv006/20025/1 |
 | action | SetEntityScale | unsupported-legacy-pass-through | 2 | 1 | map01_dg009/10000/83; map01_dg009/10000/94 |
 | action | SetTargetPropertyString | unsupported-legacy-pass-through | 2 | 1 | map01_lv005/20000/4; map01_lv005/20000/27 |
@@ -211,7 +193,6 @@ P0: inspect structural findings and unsupported predicates used by quest/mission
 | action | ContextSetInt | unsupported-legacy-pass-through | 1 | 1 | map01_lv006/10000/18 |
 | action | DebugSetTeamSquadMember | unsupported-legacy-pass-through | 1 | 1 | map01_dg001/1/8 |
 | action | EntityPtrListClear | unsupported-legacy-pass-through | 1 | 1 | map01_dg009/50000/89 |
-| getter | FloatGetterDivide | unsupported-blocks-evaluation | 1 | 1 | map01_dg004/1/83 |
 | action | GetCameraParam | unsupported-legacy-pass-through | 1 | 1 | map01_dg003/13/11 |
 | getter | GetEntityHp | unsupported-blocks-evaluation | 1 | 1 | map01_lv001/20008/4 |
 | getter | GetEntityScale | unsupported-blocks-evaluation | 1 | 1 | map01_dg009/10000/99 |
@@ -241,20 +222,20 @@ Repeated getter/action IDs are ambiguous because runtime IndexById retains the l
 
 | Scene | Script entries | Nodes | Unsupported action occurrences | Unsupported getter occurrences | Structural findings |
 |---|---:|---:|---:|---:|---:|
-| map01_dg001 | 7 | 114 | 34 | 5 | 1 |
-| map01_dg003 | 28 | 1022 | 373 | 85 | 6 |
-| map01_dg004 | 3 | 256 | 70 | 27 | 2 |
+| map01_dg001 | 7 | 114 | 34 | 4 | 1 |
+| map01_dg003 | 28 | 1022 | 373 | 84 | 6 |
+| map01_dg004 | 3 | 256 | 70 | 13 | 2 |
 | map01_dg005 | 3 | 107 | 44 | 0 | 1 |
-| map01_dg006 | 5 | 131 | 27 | 37 | 5 |
+| map01_dg006 | 5 | 131 | 27 | 35 | 5 |
 | map01_dg007 | 1 | 36 | 10 | 4 | 1 |
-| map01_dg008 | 2 | 363 | 190 | 48 | 0 |
-| map01_dg009 | 12 | 1126 | 228 | 59 | 9 |
+| map01_dg008 | 2 | 363 | 190 | 24 | 0 |
+| map01_dg009 | 12 | 1126 | 228 | 53 | 9 |
 | map01_dg010 | 12 | 809 | 140 | 11 | 1 |
 | map01_dg011 | 10 | 921 | 113 | 21 | 0 |
-| map01_dg012 | 1 | 122 | 20 | 26 | 3 |
-| map01_dg013 | 1 | 133 | 34 | 21 | 4 |
-| map01_lv001 | 51 | 850 | 231 | 32 | 86 |
-| map01_lv002 | 27 | 336 | 76 | 17 | 27 |
+| map01_dg012 | 1 | 122 | 20 | 20 | 3 |
+| map01_dg013 | 1 | 133 | 34 | 15 | 4 |
+| map01_lv001 | 51 | 850 | 229 | 19 | 86 |
+| map01_lv002 | 27 | 336 | 71 | 11 | 27 |
 | map01_lv003 | 11 | 243 | 40 | 1 | 16 |
-| map01_lv005 | 49 | 905 | 157 | 50 | 92 |
-| map01_lv006 | 27 | 1345 | 409 | 136 | 87 |
+| map01_lv005 | 49 | 905 | 156 | 21 | 92 |
+| map01_lv006 | 27 | 1345 | 383 | 112 | 87 |

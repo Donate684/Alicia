@@ -13,8 +13,6 @@ namespace Alicia.Server.Game;
 /// </summary>
 public sealed class EnemyDeathPropertyService(ISessionEventDispatcher events)
 {
-    private static readonly string[] GraphLists = ["headerList", "actionList", "getterList"];
-
     public async Task SyncAsync(SessionContext ctx)
     {
         var interest = ctx.Interest;
@@ -122,19 +120,7 @@ public sealed class EnemyDeathPropertyService(ISessionEventDispatcher events)
     {
         if (script.DefaultDisabled || script.StartShapeList.Count != 0 || script.ActiveShapeList.Count != 0 ||
             !string.IsNullOrEmpty(script.RefActionMapPath) || string.IsNullOrEmpty(script.EmbeddedActionMap)) return false;
-        try
-        {
-            using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-            var root = doc.RootElement;
-            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("dataMap", out var map) ||
-                map.ValueKind != JsonValueKind.Object ||
-                !root.TryGetProperty("paramBlackboard", out var blackboard) ||
-                blackboard.ValueKind != JsonValueKind.Object ||
-                !blackboard.TryGetProperty("value", out var parameters) ||
-                parameters.ValueKind != JsonValueKind.Array || parameters.GetArrayLength() != 0) return false;
-            return GraphLists.All(key =>
-                map.TryGetProperty(key, out var list) && list.ValueKind == JsonValueKind.Array && list.GetArrayLength() == 0);
-        }
-        catch (JsonException) { return false; }
+        var graph = script.GetParsedGraph();
+        return graph is { ParseError: null, IsEmptyActionlessGraph: true };
     }
 }

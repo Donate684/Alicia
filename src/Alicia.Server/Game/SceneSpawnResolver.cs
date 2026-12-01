@@ -44,32 +44,35 @@ public static class SceneSpawnResolver
             foreach (var script in scene.LevelScripts.OrderBy(s => s.ScriptId))
             {
                 if (script.DefaultDisabled || string.IsNullOrEmpty(script.EmbeddedActionMap)) continue;
-                using var graph = JsonDocument.Parse(script.EmbeddedActionMap);
-                if (!graph.RootElement.TryGetProperty("dataMap", out var map) ||
-                    !map.TryGetProperty("headerList", out var headers) || !map.TryGetProperty("actionList", out var actions)) continue;
-                var indexed = actions.EnumerateArray().Where(a => a.TryGetProperty("_ID", out _))
-                    .GroupBy(a => a.GetProperty("_ID").GetInt32()).ToDictionary(g => g.Key, g => g.First());
-                foreach (var header in headers.EnumerateArray())
+                var graph = script.GetParsedGraph();
+                if (graph == null || graph.ParseError != null || !graph.HasDataMap ||
+                    !graph.DataMap.TryGetProperty("headerList", out var hl) || hl.ValueKind != JsonValueKind.Array ||
+                    !graph.DataMap.TryGetProperty("actionList", out var al) || al.ValueKind != JsonValueKind.Array) continue;
+                var indexed = graph.Actions.Where(a => a.Element.TryGetProperty("_ID", out _))
+                    .GroupBy(a => a.Id).ToDictionary(g => g.Key, g => g.First());
+                foreach (var hNode in graph.Headers)
                 {
-                    if (!IsType(header, "OnScriptStart") || header.TryGetProperty("_validate", out _) ||
-                        !header.TryGetProperty("_nextID", out var next)) continue;
+                    var header = hNode.Element;
+                    if (hNode.Type != "OnScriptStart" || header.TryGetProperty("_validate", out _) ||
+                        !header.TryGetProperty("_nextID", out _)) continue;
                     var queue = new Queue<int>();
                     var visited = new HashSet<int>();
-                    queue.Enqueue(next.GetInt32());
+                    queue.Enqueue(hNode.NextId);
                     while (queue.TryDequeue(out int id))
                     {
-                        if (!visited.Add(id) || !indexed.TryGetValue(id, out var action)) continue;
-                        if (IsType(action, "DebugSetTeamSquadMember") && action.TryGetProperty("_memberIds", out var memberIds) &&
+                        if (!visited.Add(id) || !indexed.TryGetValue(id, out var actionNode)) continue;
+                        var action = actionNode.Element;
+                        if (actionNode.Type == "DebugSetTeamSquadMember" && action.TryGetProperty("_memberIds", out var memberIds) &&
                             memberIds.TryGetProperty("constValue", out var values) && values.ValueKind == JsonValueKind.Array)
                             team = values.EnumerateArray().Select(v => v.GetString()!).Where(tables.Characters.ContainsKey).ToArray();
-                        if (IsType(action, "SetSquadMemberPosRot") && action.TryGetProperty("_slot", out var slot) &&
+                        if (actionNode.Type == "SetSquadMemberPosRot" && action.TryGetProperty("_slot", out var slot) &&
                             slot.TryGetProperty("constValue", out var slotValue) && slotValue.GetInt32() == 0)
                         {
                             position = ReadVector(action, "_position") ?? position;
                             rotation = ReadVector(action, "_rotation") ?? rotation;
                         }
                         // Evaluate startup branches using the exported public blackboard defaults.
-                        if (IsType(action, "IfElseAction"))
+                        if (actionNode.Type == "IfElseAction")
                         {
                             var condition = action.GetProperty("_condition");
                             if (condition.TryGetProperty("idRef", out _)) continue;
@@ -78,9 +81,9 @@ public static class SceneSpawnResolver
                                 value = (script.Properties.FirstOrDefault(p => p.Key == key[8..])?.Value?.ValueArray.FirstOrDefault()?.ValueBit64 ?? 0) != 0;
                             if (action.TryGetProperty(value ? "_onTrueID" : "_onFalseID", out var branch)) queue.Enqueue(branch.GetInt32());
                         }
-                        if (IsType(action, "SwitchInt")) continue;
+                        if (actionNode.Type == "SwitchInt") continue;
                         if (action.TryGetProperty("_nextID", out var following)) queue.Enqueue(following.GetInt32());
-                        if ((IsType(action, "Branch") || IsType(action, "Split")) && action.TryGetProperty("_idList", out var children))
+                        if ((actionNode.Type == "Branch" || actionNode.Type == "Split") && action.TryGetProperty("_idList", out var children))
                             foreach (var child in children.EnumerateArray()) queue.Enqueue(child.GetInt32());
                     }
                 }
@@ -95,8 +98,4 @@ public static class SceneSpawnResolver
             ? new Vector(value.TryGetProperty("x", out var x) ? x.GetSingle() : 0,
                 value.TryGetProperty("y", out var y) ? y.GetSingle() : 0,
                 value.TryGetProperty("z", out var z) ? z.GetSingle() : 0) : null;
-
-    private static bool IsType(JsonElement node, string name) =>
-        node.TryGetProperty("$type", out var type) &&
-        (type.GetString()?.Split(',')[0].EndsWith("." + name, StringComparison.Ordinal) ?? false);
 }

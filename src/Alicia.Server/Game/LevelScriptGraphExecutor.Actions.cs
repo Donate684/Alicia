@@ -10,8 +10,8 @@ public static partial class LevelScriptGraphExecutor
         int scriptId,
         ScriptRuntimeState rt,
         int actionId,
-        Dictionary<int, JsonElement> actions,
-        Dictionary<int, JsonElement> getters,
+        IReadOnlyDictionary<int, JsonElement> actions,
+        IReadOnlyDictionary<int, JsonElement> getters,
         TriggerContext ctx,
         ScriptExecutionOutput output,
         Queue<string> customQueue,
@@ -44,10 +44,33 @@ public static partial class LevelScriptGraphExecutor
 
         if (type == "WaitForSeconds")
         {
-            double secs = ReadFloatParam(a, "_seconds");
-            Record(ctx, actionId, type, secs >= 5.0 ? "deferred" : "approximate", "No server timer continuation is scheduled.");
-            if (secs >= 5.0) return;
-            WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+            double secs = ReadFloatParam(a, "_seconds", rt, getters, ctx);
+            if (!double.IsFinite(secs) || secs < 5.0)
+            {
+                // Keep short/non-positive delays (< 5s) synchronous for compatibility with existing flows.
+                Record(ctx, actionId, type, "approximate", "Short delay (< 5s) executed immediately.");
+                WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+                return;
+            }
+
+            if (nextId < 0)
+            {
+                Record(ctx, actionId, type, "deferred", "WaitForSeconds >= 5s has no continuation target.");
+                return;
+            }
+
+            long delayMs = Math.Clamp((long)Math.Round(secs * 1000.0), 5000L, 3_600_000L);
+            long dueUtcMs = ctx.UtcNowMs + delayMs;
+            output.ScheduledContinuations.Add(new PendingScriptContinuation(
+                ctx.SceneName,
+                scriptId,
+                nextId,
+                dueUtcMs,
+                ctx.Header,
+                CaptureHeaderLocals(ctx.HeaderLocals),
+                actionId,
+                Math.Max(0, MaxVisitedPerTrigger - steps)));
+            Record(ctx, actionId, type, "scheduled", $"Scheduled continuation node={nextId} after {secs:0.##}s (due={dueUtcMs}).");
             return;
         }
 
@@ -90,6 +113,17 @@ public static partial class LevelScriptGraphExecutor
 
             case "CheckBoolIfFalse":
                 if (a.TryGetProperty("_value", out var bf) && !EvalBoolParam(bf, rt, getters, ctx))
+                    WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+                return;
+
+            case "BoolCompare":
+            case "CheckBool":
+                if (EvalBoolCompare(a, rt, getters, ctx))
+                    WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+                return;
+
+            case "CheckInt":
+                if (EvalIntCompare(a, rt, getters, ctx))
                     WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
                 return;
 

@@ -23,24 +23,12 @@ public static class ReconstructedBarriers
                 if (!string.IsNullOrWhiteSpace(script.RefActionMapPath)) return [];
                 continue;
             }
-            try
-            {
-                using var json = JsonDocument.Parse(script.EmbeddedActionMap);
-                CollectReferences(json.RootElement, referenced);
-                if (json.RootElement.TryGetProperty("paramBlackboard", out var board) &&
-                    board.TryGetProperty("value", out var entries))
-                    foreach (var entry in entries.EnumerateArray())
-                        if (entry.TryGetProperty("value", out var value) &&
-                            value.TryGetProperty("type", out var type) && type.GetInt32() == 13 &&
-                            value.TryGetProperty("valueArray", out var values))
-                            foreach (var element in values.EnumerateArray())
-                                if (element.TryGetProperty("valueBit64", out var id) && id.TryGetUInt64(out ulong number))
-                                    referenced.Add(number);
-            }
-            catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)
-            {
+            var graph = script.GetParsedGraph();
+            if (graph == null || graph.ParseError != null)
                 return []; // Incomplete ownership evidence conservatively retains all walls.
-            }
+
+            referenced.UnionWith(graph.ReferencedLogicIds);
+            referenced.UnionWith(graph.BlackboardEntityRefIds);
         }
         var excluded = new List<ulong>();
         foreach (var item in scene.Interactives)
@@ -54,16 +42,5 @@ public static class ReconstructedBarriers
             excluded.Add(item.LevelLogicId);
         }
         return excluded;
-    }
-
-    private static void CollectReferences(JsonElement element, HashSet<ulong> ids)
-    {
-        if (element.ValueKind == JsonValueKind.Array)
-            foreach (var child in element.EnumerateArray()) CollectReferences(child, ids);
-        else if (element.ValueKind == JsonValueKind.Object)
-        {
-            if (element.TryGetProperty("logicId", out var id) && id.TryGetUInt64(out ulong number)) ids.Add(number);
-            foreach (var child in element.EnumerateObject()) CollectReferences(child.Value, ids);
-        }
     }
 }

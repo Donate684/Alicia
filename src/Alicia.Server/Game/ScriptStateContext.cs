@@ -8,6 +8,8 @@ public sealed class ScriptStateContext
     public Func<bool?>? SquadAllDead { get; init; }
     public Func<string, int>? QuestState { get; init; }
     public Func<string, int>? MissionState { get; init; }
+    public Func<int, string, bool?>? GetScriptPropertyBool { get; init; }
+    public Func<ulong, bool?>? EntityExists { get; init; }
 }
 
 public sealed record ScriptStateEvent(string Kind, string Id, int NewState, int? OldState = null, int SucceedId = 0);
@@ -37,7 +39,7 @@ public static partial class LevelScriptGraphExecutor
     }
 
     private static bool MatchStateHeader(JsonElement h, string kind, int hid, TriggerContext ctx,
-        ScriptRuntimeState rt, Dictionary<int, JsonElement> getters)
+        ScriptRuntimeState rt, IReadOnlyDictionary<int, JsonElement> getters)
     {
         var ev = ctx.StateEvent;
         if (ev == null || ev.Kind != kind) return false;
@@ -68,7 +70,7 @@ public static partial class LevelScriptGraphExecutor
     }
 
     private static long ReadStoryState(JsonElement g, bool quest, ScriptRuntimeState rt,
-        Dictionary<int, JsonElement> getters, TriggerContext ctx)
+        IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
         string id = ReadStringParam(g, quest ? "_questId" : "_missionId", rt, getters, ctx);
         var lookup = quest ? ctx.State?.QuestState : ctx.State?.MissionState;
@@ -77,7 +79,7 @@ public static partial class LevelScriptGraphExecutor
     }
 
     private static bool CheckStoryState(JsonElement g, int expected, ScriptRuntimeState rt,
-        Dictionary<int, JsonElement> getters, TriggerContext ctx)
+        IReadOnlyDictionary<int, JsonElement> getters, TriggerContext ctx)
     {
         bool quest = g.TryGetProperty("_isQuest", out var q) && EvalBoolParam(q, rt, getters, ctx);
         string id = ReadStringParam(g, "_missionId", rt, getters, ctx);

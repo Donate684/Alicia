@@ -28,18 +28,10 @@ public sealed partial class LevelScriptManager
         if (string.IsNullOrEmpty(script.EmbeddedActionMap))
             return true;
 
-        try
-        {
-            using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-            if (!doc.RootElement.TryGetProperty("dataMap", out var dataMap))
-                return true;
-            var getters = dataMap.TryGetProperty("getterList", out var gProp) ? gProp : default;
-            return RequiredProcessingQuestsPass(getters, isQuestProcessing);
-        }
-        catch
-        {
+        var graph = script.GetParsedGraph();
+        if (graph == null || graph.ParseError != null || !graph.HasDataMap)
             return true;
-        }
+        return RequiredProcessingQuestsPass(graph, isQuestProcessing);
     }
 
     public List<int> ActivateEligibleProximateScripts(
@@ -64,47 +56,36 @@ public sealed partial class LevelScriptManager
             if (!CanActivateScript(sceneName, script.ScriptId, sceneData, isQuestProcessing))
                 continue;
 
-            try
-            {
-                using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-                if (!doc.RootElement.TryGetProperty("dataMap", out var dataMap))
-                    continue;
+            var graph = script.GetParsedGraph();
+            if (graph == null || graph.ParseError != null || !graph.HasDataMap)
+                continue;
 
-                var headers = dataMap.TryGetProperty("headerList", out var hProp) ? hProp : default;
-                var getters = dataMap.TryGetProperty("getterList", out var gProp) ? gProp : default;
+            // Persistent mechanisms may initialize only from OnScriptActive,
+            // while StartShapeList still defines their original spatial gate.
+            // Requiring a nonexistent OnScriptStart leaves their owned actors
+            // unable to start on the native client (AllowEntityToStart).
+            if (!graph.TryGetFirstHeader("OnScriptStart", out var rootStart) &&
+                !graph.TryGetFirstHeader("OnScriptActive", out rootStart))
+                continue;
 
-                // Persistent mechanisms may initialize only from OnScriptActive,
-                // while StartShapeList still defines their original spatial gate.
-                // Requiring a nonexistent OnScriptStart leaves their owned actors
-                // unable to start on the native client (AllowEntityToStart).
-                if (!HasRootHeader(headers, "OnScriptStart", out var rootStart) &&
-                    !HasRootHeader(headers, "OnScriptActive", out rootStart))
-                    continue;
+            var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
+            if (!ValidatePasses(rootStart.Element, graph.Getters, rt.Properties))
+                continue;
+            if (isQuestProcessing != null && !RequiredProcessingQuestsPass(graph, isQuestProcessing))
+                continue;
 
-                var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
-                if (!ValidatePasses(rootStart, getters, rt.Properties))
-                    continue;
-                if (isQuestProcessing != null && !RequiredProcessingQuestsPass(getters, isQuestProcessing))
-                    continue;
-
-                if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
-                    activated.Add(script.ScriptId);
-            }
-            catch { }
+            if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
+                activated.Add(script.ScriptId);
         }
 
         return activated;
     }
 
-    private static bool RequiredProcessingQuestsPass(JsonElement getters, Func<string, bool> isQuestProcessing)
+    private static bool RequiredProcessingQuestsPass(ParsedLevelScriptGraph graph, Func<string, bool> isQuestProcessing)
     {
-        if (getters.ValueKind != JsonValueKind.Array) return true;
-        foreach (var g in getters.EnumerateArray())
+        foreach (string qid in graph.RequiredProcessingQuests)
         {
-            if (ShortTypeName(g) != "CheckMissionQuestIdIsProcessing")
-                continue;
-            string? qid = GetNestedConstString(g, "_missionId");
-            if (!string.IsNullOrEmpty(qid) && !isQuestProcessing(qid))
+            if (!isQuestProcessing(qid))
                 return false;
         }
         return true;
@@ -127,24 +108,7 @@ public sealed partial class LevelScriptManager
         return dx * dx + dy * dy + dz * dz <= shape.Radius * shape.Radius;
     }
 
-    private static bool HasRootHeader(JsonElement headers, string expectedType, out JsonElement matched)
-    {
-        matched = default;
-        if (headers.ValueKind != JsonValueKind.Array) return false;
-        foreach (var h in headers.EnumerateArray())
-        {
-            // Header IDs are graph-local identifiers, not priorities. An OnScriptStart can follow
-            // an OnScriptActive in the export and therefore have any nonzero ID.
-            if (ShortTypeName(h) == expectedType)
-            {
-                matched = h;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static bool ValidatePasses(JsonElement header, JsonElement getters, Dictionary<string, DynamicParameter> props)
+    private static bool ValidatePasses(JsonElement header, IReadOnlyList<ParsedScriptNode> getters, Dictionary<string, DynamicParameter> props)
     {
         if (!header.TryGetProperty("_validate", out var valProp) ||
             valProp.ValueKind != JsonValueKind.Object ||
@@ -155,15 +119,15 @@ public sealed partial class LevelScriptManager
         return EvalGetter(idRef, getters, props);
     }
 
-    private static bool EvalGetter(int id, JsonElement getters, Dictionary<string, DynamicParameter> props)
+    private static bool EvalGetter(int id, IReadOnlyList<ParsedScriptNode> getters, Dictionary<string, DynamicParameter> props)
     {
-        if (getters.ValueKind != JsonValueKind.Array) return true;
-        foreach (var g in getters.EnumerateArray())
+        foreach (var gNode in getters)
         {
+            var g = gNode.Element;
             if (!g.TryGetProperty("_ID", out var idProp) || !idProp.TryGetInt32(out int gId) || gId != id)
                 continue;
 
-            string gType = ShortTypeName(g);
+            string gType = gNode.Type;
             if (gType == "BoolGetter")
             {
                 string path = GetNestedPath(g, "_value");
@@ -183,16 +147,6 @@ public sealed partial class LevelScriptManager
             return true;
         }
         return true;
-    }
-
-    private static string ShortTypeName(JsonElement elem)
-    {
-        if (!elem.TryGetProperty("$type", out var tProp)) return string.Empty;
-        string raw = tProp.GetString() ?? string.Empty;
-        int comma = raw.IndexOf(',');
-        if (comma >= 0) raw = raw[..comma];
-        int dot = raw.LastIndexOf('.');
-        return dot >= 0 ? raw[(dot + 1)..] : raw;
     }
 
     private static string GetNestedConstString(JsonElement elem, string propName) =>

@@ -27,8 +27,8 @@ public sealed partial class LevelScriptManager
             if (SetState(sceneName, id, LevelScriptState.Active))
             {
                 activated.Add(id);
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext, sceneName: sceneName));
             }
         }
 
@@ -48,8 +48,8 @@ public sealed partial class LevelScriptManager
             if (sceneData.ScriptsById.TryGetValue(id, out var script))
             {
                 var rt = GetOrCreateRuntime(sceneName, id);
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, playerPosition: playerPos));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, playerPosition: playerPos, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext, sceneName: sceneName));
             }
         }
         // An already prepared Active script may only now enter its smaller StartShape.
@@ -61,7 +61,7 @@ public sealed partial class LevelScriptManager
             var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
             if (rt.InitialStartExecuted) continue;
             rt.InitialStartExecuted = true;
-            MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, playerPosition: playerPos));
+            MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, playerPosition: playerPos, sceneName: sceneName));
         }
         return (activated, effects);
     }
@@ -90,7 +90,7 @@ public sealed partial class LevelScriptManager
                 continue;
 
             var outPart = LevelScriptGraphExecutor.ExecuteTrigger(
-                script, rt, headerKind, eventName, guideGroupId, entityId, isMonster, propertyKey, newPropertyValue, getEntityBool, isGuideCompleted, stateContext: StateContext, isCharacterDeath: isCharacterDeath);
+                script, rt, headerKind, eventName, guideGroupId, entityId, isMonster, propertyKey, newPropertyValue, getEntityBool, isGuideCompleted, stateContext: StateContext, isCharacterDeath: isCharacterDeath, sceneName: sceneName);
             MergeOutput(effects, outPart);
         }
 
@@ -111,8 +111,8 @@ public sealed partial class LevelScriptManager
             if (sceneData.ScriptsById.TryGetValue(id, out var script) && dict.TryGetValue(id, out var rt))
             {
                 if (!ScriptAllowed(sceneName, id) || !DialogQuestAllowsActivation(sceneName, script)) continue;
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext, sceneName: sceneName));
             }
         }
         return effects;
@@ -135,8 +135,8 @@ public sealed partial class LevelScriptManager
                 DialogQuestAllowsActivation(sceneName, script))
             {
                 rt.InitialStartExecuted = true;
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext, sceneName: sceneName));
             }
         }
         return effects;
@@ -191,6 +191,7 @@ public sealed partial class LevelScriptManager
         if (!_byScene.TryGetValue(sceneName, out var dict)) return changed;
         foreach (int sid in scriptIds)
         {
+            Continuations.CancelScript(sceneName, sid);
             if (dict.TryGetValue(sid, out var rt) && rt.State != LevelScriptState.Disabled)
             {
                 rt.State = LevelScriptState.Disabled;
@@ -200,8 +201,46 @@ public sealed partial class LevelScriptManager
         return changed;
     }
 
-    private static void MergeOutput(ScriptExecutionOutput dst, ScriptExecutionOutput src)
+    public ScriptExecutionOutput DrainDueContinuations(
+        string sceneName,
+        SceneData? sceneData,
+        long utcNowMs,
+        Func<ulong, string, bool?>? getEntityBool = null,
+        Func<string, bool>? isGuideCompleted = null)
     {
+        var effects = new ScriptExecutionOutput();
+        if (sceneData == null || !_byScene.TryGetValue(sceneName, out var dict))
+            return effects;
+
+        var due = Continuations.TakeDue(sceneName, utcNowMs);
+        if (due.Count == 0) return effects;
+
+        foreach (var item in due)
+        {
+            if (!ScriptAllowed(sceneName, item.ScriptId) ||
+                !dict.TryGetValue(item.ScriptId, out var rt) ||
+                rt.State != LevelScriptState.Active ||
+                !sceneData.ScriptsById.TryGetValue(item.ScriptId, out var script))
+            {
+                continue;
+            }
+
+            var outPart = LevelScriptGraphExecutor.ResumeContinuation(
+                script, rt, item, stateContext: StateContext, utcNowMs: utcNowMs,
+                getEntityBool: getEntityBool, isGuideCompleted: isGuideCompleted);
+            MergeOutput(effects, outPart);
+        }
+
+        return effects;
+    }
+
+    private void MergeOutput(ScriptExecutionOutput dst, ScriptExecutionOutput src)
+    {
+        if (src.ScheduledContinuations.Count > 0)
+        {
+            Continuations.EnqueueRange(src.ScheduledContinuations);
+            dst.ScheduledContinuations.AddRange(src.ScheduledContinuations);
+        }
         dst.ResetEntityIds.UnionWith(src.ResetEntityIds);
         foreach (var (id, transform) in src.NpcTransforms) dst.NpcTransforms[id] = transform;
         foreach (ulong id in src.ShowEntityIds) dst.ShowEntity(id, src.VisibilityOrigins.GetValueOrDefault(id));

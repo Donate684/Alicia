@@ -104,6 +104,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     {
         SyncCurrentInteractivePropsToSaved();
         Visibility.OnTransitionScene(sceneName);
+        LevelScripts.Continuations.CancelOtherScenes(sceneName);
         CurrentScene = sceneName;
         CurrentSceneId = sceneId != 0 ? sceneId : CurrentSceneId;
         Position = position;
@@ -125,7 +126,12 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
             PlayerPosition = () => Position,
             SquadAllDead = Roster.AreActiveSquadAllDead,
             QuestState = id => Missions.GetScriptQuestState(id, catalog),
-            MissionState = Missions.GetScriptMissionState
+            MissionState = Missions.GetScriptMissionState,
+            GetScriptPropertyBool = (scriptId, key) =>
+                LevelScripts.GetProperty(CurrentScene, scriptId, key) is { } prop
+                    ? LevelScriptManager.IsBoolTrue(prop)
+                    : false,
+            EntityExists = id => IsEntityVisible(id) && !IsEntityDead(id)
         };
     }
 

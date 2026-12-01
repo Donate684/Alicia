@@ -32,12 +32,24 @@ public sealed partial class GameServer
             return;
         }
 
-        if (interest.LevelScripts.SetClientActive(req.SceneName, req.ScriptId, req.IsActive, sceneData))
+        if (req.IsActive)
         {
-            var effects = req.IsActive
-                ? interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, [req.ScriptId])
-                : null;
-            await _story.ApplyScriptEffectsAsync(ctx, req.SceneName, [req.ScriptId], effects);
+            if (interest.LevelScripts.SetClientActive(req.SceneName, req.ScriptId, true, sceneData))
+            {
+                var effects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, [req.ScriptId]);
+                await _story.ApplyScriptEffectsAsync(ctx, req.SceneName, [req.ScriptId], effects);
+            }
+            else if (interest.LevelScripts.GetScriptState(req.SceneName, req.ScriptId) == LevelScriptState.Disabled)
+            {
+                await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, req.SceneName, [req.ScriptId]);
+            }
+            return;
+        }
+
+        var (changed, endEffects) = interest.LevelScripts.EndClientActiveScript(req.SceneName, req.ScriptId, sceneData);
+        if (changed)
+        {
+            await _story.ApplyScriptEffectsAsync(ctx, req.SceneName, [req.ScriptId], endEffects);
         }
         else if (interest.LevelScripts.GetScriptState(req.SceneName, req.ScriptId) == LevelScriptState.Disabled)
         {
@@ -221,12 +233,21 @@ public sealed partial class GameServer
             return;
 
         var sceneData = _levelData.GetScene(req.SceneName);
-        if (interest.LevelScripts.SetClientActive(req.SceneName, req.ScriptId, false, sceneData) ||
-            interest.LevelScripts.GetScriptState(req.SceneName, req.ScriptId) == LevelScriptState.Disabled)
+        var (changed, endEffects) = interest.LevelScripts.EndClientActiveScript(req.SceneName, req.ScriptId, sceneData);
+        if (changed || interest.LevelScripts.GetScriptState(req.SceneName, req.ScriptId) == LevelScriptState.Disabled)
         {
             var notify = interest.LevelScripts.BuildStateNotify(req.SceneName, req.ScriptId);
             if (notify != null)
                 await SendPacketAsync(stream, CmdId.ScSceneLevelScriptStateNotify, Interlocked.Increment(ref _serverNotifySeqId), notify, ct);
+        }
+        if (endEffects.Trace.Count > 0 || endEffects.UpdatedScriptProperties.Count > 0 || endEffects.UpdatedInteractiveProperties.Count > 0 ||
+            endEffects.ShowEntityIds.Count > 0 || endEffects.HideEntityIds.Count > 0 || endEffects.TriggeredServerEvents.Count > 0)
+        {
+            await _story.ApplyScriptEffectsAsync(CreateContext(stream, interest, ct), req.SceneName, [], endEffects);
+        }
+        if (changed && endEffects.UpdatedScriptProperties.Count == 0)
+        {
+            Data.PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
         }
     }
 }

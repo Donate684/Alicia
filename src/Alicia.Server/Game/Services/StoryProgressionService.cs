@@ -20,6 +20,35 @@ public sealed class StoryProgressionService(
     private readonly ISessionEventDispatcher _events = events;
     private readonly HashSet<string> _reportedGraphWarnings = new(StringComparer.Ordinal);
 
+    public async Task DrainDueScriptContinuationsAsync(SessionContext ctx)
+    {
+        var interest = ctx.Interest;
+        if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad)
+            return;
+
+        long nowMs = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
+        if (!interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, nowMs))
+            return;
+
+        var sceneData = _transport.LevelData.GetScene(interest.CurrentScene);
+        var effects = interest.LevelScripts.DrainDueContinuations(
+            interest.CurrentScene,
+            sceneData,
+            nowMs,
+            getEntityBool: (eid, pkey) => interest.TryGetInteractiveBool(eid, pkey, out bool b) ? b : null,
+            isGuideCompleted: interest.Missions.IsGuideGroupCompleted);
+        if (effects.Trace.Count == 0 && effects.ScheduledContinuations.Count == 0 &&
+            effects.ShowEntityIds.Count == 0 && effects.HideEntityIds.Count == 0 &&
+            effects.ResetEntityIds.Count == 0 && effects.UpdatedInteractiveProperties.Count == 0 &&
+            effects.UpdatedScriptProperties.Count == 0 && effects.TriggeredServerEvents.Count == 0 &&
+            effects.UnlockedPrtsIds.Count == 0 && effects.NpcTransforms.Count == 0)
+        {
+            return;
+        }
+
+        await ApplyScriptEffectsAsync(ctx, interest.CurrentScene, [], effects);
+    }
+
     public async Task ProcessInteractivePropertyChangedAsync(
         SessionContext ctx, string sceneName, ulong entityId, Dictionary<string, DynamicParameter> props)
     {

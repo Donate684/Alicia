@@ -42,10 +42,8 @@ public sealed partial class GameServer
             Reason = 1 // Dead
         }, ct);
 
-        var dieEffects = interest.LevelScripts.ExecuteOnActiveScripts(
-            interest.CurrentScene, sceneData, "OnAnyEntityDie", entityId: req.Id, isMonster: true);
         var ctx = CreateContext(stream, interest, ct);
-        await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, [], dieEffects);
+        await DispatchEntityDieTriggersAsync(ctx, interest.CurrentScene, sceneData, req.Id, isMonster: true);
         PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
         await _enemyDeathProperties.SyncAsync(ctx);
         await _dungeons.ReconcileDungeonSuccessAsync(ctx);
@@ -143,9 +141,7 @@ public sealed partial class GameServer
             }, ct);
 
             bool isMonster = sceneData?.EnemiesById.ContainsKey(id) == true;
-            var dieEffects = interest.LevelScripts.ExecuteOnActiveScripts(
-                scene, sceneData, "OnAnyEntityDie", entityId: id, isMonster: isMonster);
-            await _story.ApplyScriptEffectsAsync(ctx, scene, [], dieEffects);
+            await DispatchEntityDieTriggersAsync(ctx, scene, sceneData, id, isMonster: isMonster);
 
             if (string.Equals(scene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
             {
@@ -386,6 +382,23 @@ public sealed partial class GameServer
                 {
                     RoleId = 1, SceneName = targetScene, SceneId = interest.CurrentSceneId, Position = targetPos
                 }, ct);
+        }
+    }
+
+    private async Task DispatchEntityDieTriggersAsync(
+        SessionContext ctx, string sceneName, SceneData? sceneData, ulong entityId, bool isMonster)
+    {
+        foreach (string header in new[] { "OnAnyEntityDie", "OnEntityDie", "OnSpecificEntityDie", "OnSpecificEntityListDie" })
+        {
+            var effects = ctx.Interest.LevelScripts.ExecuteOnActiveScripts(
+                sceneName, sceneData, header, entityId: entityId, isMonster: isMonster);
+            if (effects.Trace.Count > 0 || effects.ShowEntityIds.Count > 0 || effects.HideEntityIds.Count > 0 ||
+                effects.ResetEntityIds.Count > 0 || effects.UpdatedInteractiveProperties.Count > 0 ||
+                effects.UpdatedScriptProperties.Count > 0 || effects.TriggeredServerEvents.Count > 0 ||
+                effects.UnlockedPrtsIds.Count > 0 || effects.NpcTransforms.Count > 0)
+            {
+                await _story.ApplyScriptEffectsAsync(ctx, sceneName, [], effects);
+            }
         }
     }
 }

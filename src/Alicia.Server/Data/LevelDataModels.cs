@@ -54,6 +54,44 @@ public sealed class LvLevelScript
     [JsonPropertyName("embeddedActionMap")]
     public string? EmbeddedActionMap { get; set; }
 
+    private sealed record CachedGraph(string Source, ParsedLevelScriptGraph Graph);
+
+    private CachedGraph? _cachedGraph;
+    private readonly Lock _parseLock = new();
+
+    /// <summary>
+    /// Thread-safe lazy cache of <see cref="EmbeddedActionMap"/>. Invalidates automatically
+    /// if <see cref="EmbeddedActionMap"/> is reassigned (e.g. in unit tests).
+    /// </summary>
+    public ParsedLevelScriptGraph? GetParsedGraph()
+    {
+        string? raw = EmbeddedActionMap;
+        if (string.IsNullOrEmpty(raw))
+            return null;
+
+        var cached = Volatile.Read(ref _cachedGraph);
+        if (cached != null && ReferenceEquals(cached.Source, raw))
+            return cached.Graph;
+
+        lock (_parseLock)
+        {
+            raw = EmbeddedActionMap;
+            if (string.IsNullOrEmpty(raw))
+                return null;
+
+            cached = Volatile.Read(ref _cachedGraph);
+            if (cached != null && (ReferenceEquals(cached.Source, raw) || string.Equals(cached.Source, raw, StringComparison.Ordinal)))
+            {
+                Volatile.Write(ref _cachedGraph, cached with { Source = raw });
+                return cached.Graph;
+            }
+
+            var parsed = ParsedLevelScriptGraph.Parse(raw);
+            Volatile.Write(ref _cachedGraph, new CachedGraph(raw, parsed));
+            return parsed;
+        }
+    }
+
     [JsonPropertyName("startShapeList")]
     public List<LvShape> StartShapeList { get; set; } = [];
 
@@ -183,7 +221,11 @@ public sealed class SceneData
         NpcsById.Clear();
         foreach (var n in Npcs) NpcsById[n.LevelLogicId] = n;
         ScriptsById.Clear();
-        foreach (var s in LevelScripts) ScriptsById[s.ScriptId] = s;
+        foreach (var s in LevelScripts)
+        {
+            ScriptsById[s.ScriptId] = s;
+            s.GetParsedGraph();
+        }
     }
 
     public LvInteractive? FindInteractiveByMissionArea(string areaId)

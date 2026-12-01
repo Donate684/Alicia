@@ -18,33 +18,30 @@ public sealed partial class LevelScriptManager
         {
             if (!CanActivateScript(sceneName, script.ScriptId, sceneData, isQuestProcessing) ||
                 string.IsNullOrEmpty(script.EmbeddedActionMap)) continue;
-            try
+            var graph = script.GetParsedGraph();
+            if (graph == null) continue;
+            if (graph.ParseError != null)
             {
-                using var doc = JsonDocument.Parse(script.EmbeddedActionMap);
-                if (!doc.RootElement.TryGetProperty("dataMap", out var map) ||
-                    !map.TryGetProperty("headerList", out var headers)) continue;
-                bool candidate = headers.EnumerateArray().Any(h => StateHeaderCouldMatch(h, ev));
-                if (!candidate) continue;
-                var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
-                if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
-                {
-                    activated.Add(script.ScriptId);
-                    rt.InitialStartExecuted = true;
-                }
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, ev.Kind, eventName: ev.Id,
-                    stateContext: StateContext, stateEvent: ev));
+                effects.Trace.Add(new(script.ScriptId, ev.Kind, -1, "graph", "error", graph.ParseError));
+                continue;
             }
-            catch (JsonException ex)
+            if (!graph.HasDataMap || !graph.Headers.Any(h => StateHeaderCouldMatch(h, ev))) continue;
+            var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
+            if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
             {
-                effects.Trace.Add(new(script.ScriptId, ev.Kind, -1, "graph", "error", ex.Message));
+                activated.Add(script.ScriptId);
+                rt.InitialStartExecuted = true;
             }
+            MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, ev.Kind, eventName: ev.Id,
+                stateContext: StateContext, stateEvent: ev, sceneName: sceneName));
         }
         return (activated, effects);
     }
 
-    private static bool StateHeaderCouldMatch(JsonElement h, ScriptStateEvent ev)
+    private static bool StateHeaderCouldMatch(ParsedScriptNode hNode, ScriptStateEvent ev)
     {
-        if (ShortTypeName(h) != ev.Kind) return false;
+        if (hNode.Type != ev.Kind) return false;
+        var h = hNode.Element;
         if (ev.Kind == "OnServerDialogExit")
         {
             string dialog = GetNestedConstString(h, "_filtedDialogId");

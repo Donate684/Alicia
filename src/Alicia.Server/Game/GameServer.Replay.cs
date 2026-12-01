@@ -76,6 +76,10 @@ public sealed partial class GameServer
                             throw new InvalidOperationException("GM operation cannot run in an isolated replay: " + op);
                         actual.Result = await ExecuteSessionGmCoreAsync(sink, interest, "replay", expected.GmCommand, ct);
                     }
+                    else if (expected.Kind == "timer")
+                    {
+                        await _story.DrainDueScriptContinuationsAsync(CreateContext(sink, interest, ct, "replay"));
+                    }
                     else throw new InvalidDataException("Unknown event kind: " + expected.Kind);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
