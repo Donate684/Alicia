@@ -167,16 +167,25 @@ pub(super) fn start() {
     std::thread::spawn(move || {
         let mut previous = previous;
         let mut error = error;
+        let mut last_hits = HITS.load(Ordering::Relaxed);
+        let mut last_error = error.clone();
         loop {
             std::thread::sleep(Duration::from_secs(2));
             let current = fingerprint(&path);
+            let mut changed = false;
             if current != previous {
                 previous = current;
                 // An invalid/transiently missing snapshot never replaces the last valid one.
                 error = reload(&path).err().unwrap_or_default();
                 if !error.is_empty() { println!("[I18n] Retaining previous translations: {error}"); }
+                changed = true;
             }
-            write_status(&directory, &error);
+            let current_hits = HITS.load(Ordering::Relaxed);
+            if changed || current_hits != last_hits || error != last_error {
+                last_hits = current_hits;
+                last_error = error.clone();
+                write_status(&directory, &error);
+            }
         }
     });
 }

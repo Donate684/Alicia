@@ -43,7 +43,6 @@ pub(super) unsafe fn install_text_overloads(
     }
 }
 pub(super) static TEXT_API: LazyLock<Mutex<Option<TextApi>>> = LazyLock::new(|| Mutex::new(None));
-static SEEN_TEXTS: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(|| Mutex::new(HashSet::new()));
 
 pub(super) struct TextApi {
     pub(super) tmp_get_text: *const MethodInfo,
@@ -139,13 +138,6 @@ unsafe fn process_text(str_ptr: *mut Il2CppString) -> Option<*mut Il2CppString> 
         }
         let original = (*str_ptr).to_string();
         if let Some(translated) = super::translation_store::translate_text(&original) {
-            let first_time = SEEN_TEXTS
-                .lock()
-                .map(|mut s| s.insert(original.clone()))
-                .unwrap_or(true);
-            if first_time {
-                println!("[I18n] Replaced: {:?} -> {:?}", original, translated);
-            }
             let new_str = il2cpp::string_from_str(&translated);
             if !new_str.is_null() {
                 return Some(new_str);
