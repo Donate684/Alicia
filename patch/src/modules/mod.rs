@@ -4,10 +4,14 @@ use std::any::{Any, TypeId};
 
 mod ccp_blocker;
 mod http;
+mod i18n;
+mod item_sources;
 mod misc;
 
 pub use ccp_blocker::CcpBlocker;
 pub use http::Http;
+pub use i18n::I18n;
+pub use item_sources::ItemSources;
 
 pub struct Module(Box<dyn HgModule + 'static>);
 
