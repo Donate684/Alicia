@@ -37,6 +37,11 @@ with Lua `loadstring`. The patch adjusts the matching map controller source in
 `TeleportToEntity` through the existing scene teleport path. Alicia validates the discovered entrance
 and loads its world position. Starting the encounter still uses the Rift menu.
 
+## Alpha HUD
+
+The client patch keeps the dedicated Alpha HUD panel closed. This hides the
+technical-test notice and on-screen UID without changing the account ID.
+
 ## Build & Test
 
 ```powershell

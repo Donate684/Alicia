@@ -1,4 +1,4 @@
-use std::ffi::c_void;
+use std::{ffi::c_void, sync::atomic::{AtomicBool, Ordering}};
 
 use anyhow::Result;
 use ilhook::x64::Registers;
@@ -8,6 +8,18 @@ use super::{HgContext, HgModule};
 mod authority;
 
 pub struct RiftTravel;
+
+static RIFT_AUTHORITY_READY: AtomicBool = AtomicBool::new(false);
+
+fn hide_test_banner(source: &str) -> Option<String> {
+    let newline = if source.contains("\r\n") { "\r\n" } else { "\n" };
+    let handler = "UIDPanelCtrl.OnEnterMainGame = HL.StaticMethod() << function()";
+    let anchor = [handler, "    UIManager:Open(PANEL_ID)", "end"].join(newline);
+    if !source.contains("local PANEL_ID = PanelId.UIDPanel") || source.matches(&anchor).count() != 1 {
+        return None;
+    }
+    Some(source.replacen(&anchor, &[handler, "end"].join(newline), 1))
+}
 
 const CAMPFIRE_BUTTON: &str = r"    if markData.state == GEnums.MarkState.Active then
         if markData.markType == GEnums.MarkInfoType.Campfire then
@@ -75,19 +87,20 @@ impl HgModule for HgContext<RiftTravel> {
             println!("[RiftTravel] Unsupported managed Lua loader.");
             return Ok(());
         }
-        if authority::install(&mut self.interceptor, class).is_none() {
+        let rift_ready = authority::install(&mut self.interceptor, class).is_some();
+        RIFT_AUTHORITY_READY.store(rift_ready, Ordering::Release);
+        if !rift_ready {
             println!("[RiftTravel] Map discovery synchronization unavailable.");
-            return Ok(());
         }
-        match self.interceptor.replace((*method).address, rewrite_map_source) {
-            Ok(()) => println!("[RiftTravel] Map button patch ready."),
-            Err(error) => println!("[RiftTravel] Map button patch unavailable: {error}"),
+        match self.interceptor.replace((*method).address, rewrite_ui_source) {
+            Ok(()) => println!("[UI] Lua panel patches ready."),
+            Err(error) => println!("[UI] Lua panel patches unavailable: {error}"),
         }
         Ok(())
     }
 }
 
-unsafe extern "win64" fn rewrite_map_source(
+unsafe extern "win64" fn rewrite_ui_source(
     regs: *mut Registers,
     original_address: usize,
     _: usize,
@@ -110,7 +123,19 @@ unsafe extern "win64" fn rewrite_map_source(
     }
     let path = (*name).to_string();
     let file = path.rsplit(['/', '\\']).next().unwrap_or("");
+    if file.eq_ignore_ascii_case("UIDPanelCtrl") || file.eq_ignore_ascii_case("UIDPanelCtrl.lua") {
+        if let Some(edited) = hide_test_banner(&(*source).to_string()) {
+            let replacement = il2cpp::string_from_str(&edited);
+            if !replacement.is_null() {
+                return replacement as usize;
+            }
+        }
+        return source as usize;
+    }
     if !file.eq_ignore_ascii_case("MapCtrl") && !file.eq_ignore_ascii_case("MapCtrl.lua") {
+        return source as usize;
+    }
+    if !RIFT_AUTHORITY_READY.load(Ordering::Acquire) {
         return source as usize;
     }
     let Some(edited) = enable_rift_travel(&(*source).to_string()) else {
@@ -131,6 +156,18 @@ unsafe extern "win64" fn rewrite_map_source(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_banner_open_is_removed_only_for_uid_panel() {
+        let handler = "UIDPanelCtrl.OnEnterMainGame = HL.StaticMethod() << function()\n    UIManager:Open(PANEL_ID)\nend";
+        let source = format!("local PANEL_ID = PanelId.UIDPanel\n{handler}\nHL.Commit(UIDPanelCtrl)");
+        assert!(hide_test_banner(handler).is_none());
+        for source in [source.clone(), source.replace('\n', "\r\n")] {
+            let edited = hide_test_banner(&source).unwrap();
+            assert!(!edited.contains("UIManager:Open"));
+            assert!(edited.contains("HL.Commit(UIDPanelCtrl)"));
+        }
+    }
 
     #[test]
     fn rewrites_only_the_original_map_button_branch() {
