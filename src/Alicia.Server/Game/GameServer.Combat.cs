@@ -48,15 +48,12 @@ public sealed partial class GameServer
             enemy != null && interest.IsEntityVisible(req.Id) && !interest.IsEntityDead(req.Id)
                 ? _tables.GetEnemyDropItems(enemy.EntityDataIdKey, enemy.Level)
                 : [];
-        ScItemBagSyncModify? drop = null;
-        List<string> dropModels = [];
-        if (dropItems.Count > 0 && !EnemyDrops.TrySaveDeath(ctx, req.Id, dropItems, out drop, out dropModels))
+        if (dropItems.Count > 0 && !EnemyDrops.TrySaveDeath(ctx, enemy!, dropItems))
         {
             ctx.Log("WARN", "Combat", $"Could not persist monster death and loot for {req.Id} in '{interest.CurrentScene}'.");
             return;
         }
 
-        var dropPosition = drop != null ? interest.Visibility.GetEnemyDropPosition(enemy!) : null;
         interest.MarkEntityKilled(req.Id);
         if (interest.CurrentScene == "map01_lv006" && req.Id == Triangel)
             await ClearTriangelSummonsAsync(stream, interest, ct);
@@ -64,8 +61,8 @@ public sealed partial class GameServer
             PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         OnLog?.Invoke("INFO", "Combat", $"Monster killed: Id={req.Id}");
 
-        if (drop != null && dropPosition != null)
-            await EnemyDrops.PublishAsync(ctx, enemy!.EntityDataIdKey, drop, dropModels, dropPosition);
+        if (dropItems.Count > 0)
+            await interest.GroundLoot.SyncViewsAsync(ctx);
 
         ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendPacketAsync(stream, CmdId.ScSceneDestroyEntity, seq, new ScSceneDestroyEntity
@@ -88,8 +85,6 @@ public sealed partial class GameServer
             await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, killUpdate, sendReplyAsNotify: true);
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
-        if (drop != null)
-            await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
     private async Task HandleKillCharAsync(

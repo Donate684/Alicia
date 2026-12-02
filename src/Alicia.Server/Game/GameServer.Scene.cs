@@ -135,6 +135,7 @@ public sealed partial class GameServer
             await _factorySync.SyncFactoryPowerAsync(CreateContext(stream, interest, ct), loadedFactoryRegion);
         }
         var ctx = CreateContext(stream, interest, ct);
+        await interest.GroundLoot.SyncViewsAsync(ctx);
         await _worldMechanics.SyncCurrentSceneAreasAsync(ctx);
         await _dungeons.ReconcileDungeonDefeatAsync(ctx, notifyExisting: true);
         await _dungeons.ReconcileDungeonSuccessAsync(ctx);
@@ -150,6 +151,7 @@ public sealed partial class GameServer
         // Include required triggers outside the initial AOI (warehouse longshot is
         // beyond the gate). Do this after ScSelfSceneInfo so client scene state exists.
         await _factorySync.SyncMiningFeedbackAsync(ctx);
+        await PoweredDoorState.SyncAsync(ctx, sceneData, this);
         await ChipTreasureMission.TryAcceptAsync(ctx, sceneData, this);
         await _questSync.SyncActiveQuestRequirementsAsync(ctx, sceneName);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);

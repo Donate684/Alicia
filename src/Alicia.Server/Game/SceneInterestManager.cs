@@ -59,6 +59,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
 
     // Visibility forwarding surface preserved for existing session handlers and tests.
     public List<string> PopulationIssues => Visibility.PopulationIssues;
+    internal GroundLoot GroundLoot { get; } = new();
     public IReadOnlyDictionary<ulong, string> ReconstructedEntityDemands => Visibility.ReconstructedEntityDemands;
     public IReadOnlyDictionary<ulong, string> QuestEntityDemands => Visibility.QuestEntityDemands;
     public IReadOnlyList<NpcVisibilityDecision> EntityVisibilityDecisions => Visibility.EntityVisibilityDecisions;
@@ -79,6 +80,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         CheckpointPos = new Vector();
         Roster.ResetToPrologue(Inventory, tables);
         Visibility.ClearAll(clearHiddenAndTransforms: true);
+        GroundLoot.Load(null);
         _interactiveProps.Clear();
         _savedInteractivePropsByScene.Clear();
         AcceptedGuideGroups.Clear();
@@ -96,6 +98,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         Rotation = new Vector(0.0f, 0.0f, 0.0f);
         Roster.ResetToFreeroam(Inventory, tables);
         Visibility.ClearAll(clearHiddenAndTransforms: true);
+        GroundLoot.Load(null);
         _interactiveProps.Clear();
         _savedInteractivePropsByScene.Clear();
     }
@@ -105,6 +108,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     {
         SyncCurrentInteractivePropsToSaved();
         Visibility.OnTransitionScene(sceneName);
+        GroundLoot.ClearViews();
         LevelScripts.Continuations.CancelOtherScenes(sceneName);
         CurrentScene = sceneName;
         CurrentSceneId = sceneId != 0 ? sceneId : CurrentSceneId;
@@ -139,6 +143,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     public (List<SceneMonster> Monsters, List<SceneInteractive> Interactives, List<SceneNpc> Npcs) InitializeScene(
         SceneData? scene, string sceneName, ulong sceneId, Vector spawnPos, Vector spawnRot, bool resetDead = true)
     {
+        GroundLoot.ClearViews();
         Visibility.SwitchEntityScene(sceneName);
         CurrentScene = sceneName;
         CurrentSceneId = sceneId;

@@ -252,6 +252,8 @@ public sealed partial class MissionManager
             missions.TryAdd(TerrellMission.Mission, new Mission { MissionId = TerrellMission.Mission, MissionState = 1 });
         if (catalog != null && ReadingSideMission.HasAuthoredEntry(catalog) && GetScriptMissionState(ReadingSideMission.StoryGate) == 3)
             missions.TryAdd(ReadingSideMission.Mission, new Mission { MissionId = ReadingSideMission.Mission, MissionState = 1 });
+        if (catalog != null && ScottSideMission.IsAvailable(catalog) && GetScriptMissionState(ScottSideMission.StoryGate) == 3)
+            missions.TryAdd(ScottSideMission.Mission, new Mission { MissionId = ScottSideMission.Mission, MissionState = 1 });
 
         return new ScSyncAllMission
         {

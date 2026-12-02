@@ -12,9 +12,10 @@ namespace Alicia.Tests;
 public sealed class EnemyDropTests
 {
     private static readonly string[] DropModels = ["int_drop_gem", "int_drop_ergori", "int_drop_monstercore"];
+    private static readonly int[] SpawnPackets = [263, 21, 264, 32];
 
     [Fact]
-    public async Task MonsterDeathSavesAndPublishesAuthoredLootOnce()
+    public async Task MonsterAndChestLootSurvivesReloadAndIsGrantedOnlyOnApproach()
     {
         const ulong id = 21455;
         const string map = "map01_lv006";
@@ -27,23 +28,24 @@ public sealed class EnemyDropTests
         var transport = (IServerTransport)server;
         transport.Tables.LoadFromAssets();
         transport.LevelData.LoadFromAssets();
-        var scene = transport.LevelData.GetScene(map)!;
         var player = new SceneInterestManager { Uid = "enemy-drop-test", IsAuthenticated = true };
 
         void Load(WorldSaveState world, InventorySaveState inventory)
         {
             player.LoadSaves(player.Uid, world, inventory, new(), new(), transport.Tables);
-            player.InitializeScene(scene, map, transport.Tables.GetSceneId(map), player.Position, new(), false);
+            player.InitializeScene(transport.LevelData.GetScene(world.SceneName), world.SceneName,
+                transport.Tables.GetSceneId(world.SceneName), player.Position, new(), false);
         }
 
-        async Task<List<(int Cmd, byte[] Body)>> Kill()
+        async Task<List<(int Cmd, byte[] Body)>> Dispatch<T>(CmdId command, T packet)
         {
             using var request = new MemoryStream();
-            Serializer.Serialize(request, new CsSceneKillMonster { Id = id });
+            Serializer.Serialize(request, packet);
             using var output = new MemoryStream();
             using var roll = new DiagnosticExecution(new DiagnosticStep { RandomSeed = 35, UtcTime = DateTimeOffset.UnixEpoch });
-            await (Task)typeof(GameServer).GetMethod("HandleKillMonsterAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
-                .Invoke(server, [output, request.ToArray(), player, CancellationToken.None])!;
+            await (Task)typeof(GameServer).GetMethod("DispatchCommandCoreAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(server, [output, (int)command, request.ToArray(), new CsHead { UpSeqId = 37 },
+                    player.Uid, player, CancellationToken.None])!;
             var frames = new List<(int, byte[])>();
             byte[] raw = output.ToArray();
             for (int at = 0; at < raw.Length;)
@@ -55,6 +57,11 @@ public sealed class EnemyDropTests
             }
             return frames;
         }
+
+        Task<List<(int Cmd, byte[] Body)>> Kill() => Dispatch(CmdId.CsSceneKillMonster, new CsSceneKillMonster { Id = id });
+        Task<List<(int Cmd, byte[] Body)>> Move(Vector pos, ulong? actor = null) =>
+            Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+                { MoveInfo = [new() { ObjId = actor ?? player.LeaderObjId, MotionInfo = new() { Position = pos } }] });
 
         try
         {
@@ -70,25 +77,62 @@ public sealed class EnemyDropTests
 
             player.Visibility.ObserveEnemyDropPosition(id, new(632, 51, 380));
             var frames = await Kill();
-            Assert.Equal(new[] { 263, (int)CmdId.ScItemBagSyncModify, 21, 264, 32 }, frames.Take(5).Select(f => f.Cmd));
+            Assert.Equal(SpawnPackets, frames.Take(4).Select(f => f.Cmd));
+            Assert.DoesNotContain(frames, f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
             var source = Serializer.Deserialize<ScRewardToSceneBegin>(frames[0].Body.AsSpan());
             Assert.Equal(2, source.RewardSourceType);
             Assert.Equal("eny_0042_erhedge", source.SourceTemplateId);
-            var visuals = Serializer.Deserialize<ScObjectEnterView>(frames[2].Body.AsSpan()).Detail!.InteractiveList;
+            var visuals = Serializer.Deserialize<ScObjectEnterView>(frames[1].Body.AsSpan()).Detail!.InteractiveList;
             Assert.Equal(DropModels, visuals.Select(v => v.CommonInfo!.TemplateId));
             Assert.All(visuals, v => Assert.Equal(632, v.CommonInfo!.Position!.X));
-            Assert.Null(player.Visibility.ExpireEnemyDropViews(9_999));
-            Assert.Equal(visuals.Select(v => v.CommonInfo!.Id), player.Visibility.ExpireEnemyDropViews(10_000)!.ObjList.Select(v => v.ObjId));
-            Assert.Equal(1, player.Inventory.GetTotalCount(material));
-            Assert.Equal(1, player.Inventory.GetTotalCount(gem));
-            Assert.Equal(1, player.Inventory.GetTotalCount(core));
+            Assert.Equal(0, player.Inventory.GetTotalCount(material));
+            Assert.Single(PlayerSaveManager.LoadWorld(player.Uid, out _).GroundLoot!);
 
             Load(PlayerSaveManager.LoadWorld(player.Uid, out _), PlayerSaveManager.LoadInventory(player.Uid));
             Assert.True(player.IsEntityDead(id));
             Assert.DoesNotContain(await Kill(), f => f.Cmd is 263 or 264);
+            var restored = await Move(new(633, 51, 384));
+            Assert.Contains(restored, f => f.Cmd == 263);
+            Assert.DoesNotContain(restored, f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
+            Assert.Contains(await Move(new(690, 51, 384)), f => f.Cmd == (int)CmdId.ScObjectLeaveView);
+            Assert.Contains(await Move(new(633, 51, 384)), f => f.Cmd == 263);
+            Assert.DoesNotContain(await Move(new(632, 51, 380), actor: id), f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
+            using (PlayerSaveManager.UseIsolatedRoot(blockedRoot))
+                Assert.DoesNotContain(await Move(new(632, 51, 380)), f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
+            Assert.Equal(0, player.Inventory.GetTotalCount(material));
+            var pickedUp = await Move(new(632.1f, 51, 380));
+            Assert.Contains(pickedUp, f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
+            Assert.Contains(pickedUp, f => f.Cmd == (int)CmdId.ScObjectLeaveView);
+            Assert.DoesNotContain(await Move(new(632.2f, 51, 380)), f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
             Assert.Equal(1, player.Inventory.GetTotalCount(material));
             Assert.Equal(1, player.Inventory.GetTotalCount(gem));
             Assert.Equal(1, player.Inventory.GetTotalCount(core));
+            Assert.Null(PlayerSaveManager.LoadWorld(player.Uid, out _).GroundLoot);
+            Load(PlayerSaveManager.LoadWorld(player.Uid, out _), PlayerSaveManager.LoadInventory(player.Uid));
+            Assert.DoesNotContain(await Move(new(632.3f, 51, 380)), f => f.Cmd is 263 or (int)CmdId.ScItemBagSyncModify);
+
+            var chest = transport.LevelData.GetScene("map01_lv005")!.InteractivesById[60125];
+            var position = chest.Position;
+            Load(new() { SceneName = "map01_lv005", PosX = position.X + 3.5f, PosY = position.Y, PosZ = position.Z }, new());
+            Assert.True(player.IsEntityVisible(chest.LevelLogicId));
+            var open = new CsSceneInteractiveEventTrigger
+                { Id = chest.LevelLogicId, SceneName = "map01_lv005", EventName = "default" };
+            using (PlayerSaveManager.UseIsolatedRoot(blockedRoot))
+                Assert.DoesNotContain(await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open), f => f.Cmd is 263 or 101);
+            var opened = await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open);
+            Assert.Contains(opened, f => f.Cmd == 263);
+            Assert.Contains(opened, f => f.Cmd == (int)CmdId.ScSceneCollectionSync);
+            Assert.DoesNotContain(opened, f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
+            Assert.DoesNotContain(await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open), f => f.Cmd is 263 or 101);
+            var chestDrop = Assert.Single(PlayerSaveManager.LoadWorld(player.Uid, out _).GroundLoot!);
+            Assert.Equal(GroundLoot.Chest, chestDrop.SourceType);
+            Load(PlayerSaveManager.LoadWorld(player.Uid, out _), PlayerSaveManager.LoadInventory(player.Uid));
+            Assert.DoesNotContain(await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open), f => f.Cmd is 263 or 101);
+            var chestPickup = await Move(new(position.X + 2, position.Y, position.Z));
+            Assert.Contains(chestPickup, f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
+            foreach (var item in chestDrop.Items.GroupBy(item => item.ItemId))
+                Assert.Equal(item.Sum(x => x.Count), player.Inventory.GetTotalCount(item.Key));
+            Assert.Null(PlayerSaveManager.LoadWorld(player.Uid, out _).GroundLoot);
         }
         finally
         {

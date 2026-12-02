@@ -107,8 +107,8 @@ public sealed partial class MissionManager
             var definition = FindQuestDef(quest.QuestId, catalog);
             if (definition is not { AutoSucceed: true, Objectives.Count: 0 } ||
                 !string.IsNullOrEmpty(definition.CompletionDialogId)) continue;
-            if (sceneName == TerrellMission.Map && TerrellMission.IsAvailable(catalog) &&
-                TerrellMission.IsPresentation(quest.QuestId))
+            if (sceneName == TerrellMission.Map && TerrellMission.IsAvailable(catalog) && TerrellMission.IsPresentation(quest.QuestId) ||
+                sceneName == ScottSideMission.Map && ScottSideMission.IsAvailable(catalog) && ScottSideMission.IsPresentation(quest.QuestId))
             {
                 result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
                 continue;

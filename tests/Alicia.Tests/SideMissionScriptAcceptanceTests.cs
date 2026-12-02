@@ -797,6 +797,92 @@ public sealed class SideMissionScriptAcceptanceTests
         Assert.False(session.Player.IsEntityVisible(20056));
     }
 
+    [Fact]
+    public async Task ScottKeepsEarlierFindsAndRequiresBothHandInsBeforeTheReward()
+    {
+        const string map = ScottSideMission.Map;
+        using var session = new Session(position: new(387.814f, 102.538f, 377.17f), sceneName: map, scottUnlocked: true);
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = map });
+        Assert.Equal(1, session.ClientMissionSnapshot().Missions[ScottSideMission.Mission].MissionState);
+        await Find(30012);
+        await Find(30012);
+        Assert.Equal(1, session.Player.Inventory.GetTotalCount("item_003_chips_1"));
+        await Move(new(269.13f, 132.80f, 314.99f));
+        Assert.True(session.Player.IsEntityVisible(ScottSideMission.Scott));
+        await Dialog(ScottSideMission.Intro, "dlg_lv003_dn1_10");
+        Assert.True(session.Player.Missions.IsQuestProcessing(ScottSideMission.Collect));
+        Assert.True(session.Player.Missions.ActiveQuests[ScottSideMission.Collect].Objectives["d6233a1b"].IsComplete);
+
+        await Move(new(520.08f, 125.63f, 363.34f));
+        await Find(30024);
+        Assert.True(session.Player.Missions.IsQuestProcessing(ScottSideMission.Collect));
+        await Move(new(479.56f, 129.11f, 453.91f));
+        await Find(30017);
+        Assert.True(session.Player.Missions.IsQuestProcessing(ScottSideMission.Report));
+
+        await Move(new(269.13f, 132.80f, 314.99f));
+        await Dialog(ScottSideMission.Outro, "dlg_lv003_dn2_9");
+        Assert.True(session.Player.Missions.IsQuestProcessing(ScottSideMission.Report));
+        await Submit(ScottSideMission.SubmitLetter, "submit_003_chips_3", "item_003_chips_3");
+        await Dialog(ScottSideMission.Outro, "dlg_lv003_dn2_9");
+        Assert.True(session.Player.Missions.IsQuestProcessing(ScottSideMission.Report));
+        session.ReloadRuinsState();
+        Assert.Equal(3, session.Player.Missions.ActiveQuests[ScottSideMission.SubmitLetter].QuestState);
+        await Submit(ScottSideMission.SubmitChips, "submit_003_chips", "item_003_chips_1", "item_003_chips_2");
+        long before = session.Player.Inventory.GetTotalCount("item_gold");
+        await Dialog("dlg_lv003_dn2", "dlg_lv003_dn2_9");
+        Assert.Equal(3, session.ClientMissionSnapshot().Missions[ScottSideMission.Mission].MissionState);
+        Assert.True(session.Player.Inventory.GetTotalCount("item_gold") > before);
+        for (int number = 1; number <= 3; number++)
+            Assert.Equal(0, session.Player.Inventory.GetTotalCount($"item_003_chips_{number}"));
+
+        Task Dialog(string id, string trunk) => session.Dispatch(CmdId.CsFinishDialog,
+            new CsFinishDialog { DialogId = id, TrunkIdList = [trunk] });
+        Task Find(ulong id) => session.Dispatch(CmdId.CsSceneInteractiveEventTrigger,
+            new CsSceneInteractiveEventTrigger { SceneName = map, Id = id, EventName = "default_key" });
+        Task Move(Vector pos) => session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+            { MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = pos } }] });
+        Task Submit(string quest, string id, params string[] items) => session.Dispatch(CmdId.CsSceneSubmitItem, new CsSceneSubmitItem
+        {
+            SourceType = (int)SubmitSourceType.Mission, SubmitId = id, Mission = new() { QuestId = quest },
+            SubmitItemList = items.Select(item => new SubmitItem { ItemId = item, Count = 1 }).ToList()
+        });
+    }
+
+    [Fact]
+    public async Task QuarryPowerSwitchPublishesDoorStateImmediatelyAndRecoversStaleSaves()
+    {
+        const string map = ScottSideMission.Map;
+        using var session = new Session(position: new(280.147f, 133.456f, 405.334f), sceneName: map);
+        var load = new CsSceneLoadFinish { SceneName = map };
+        await session.Dispatch(CmdId.CsSceneLoadFinish, load);
+        Assert.True(session.Player.IsEntityVisible(1239));
+        var opened = await Toggle(true);
+        Assert.Contains(opened, frame => frame.Head.MsgId == (int)CmdId.ScSceneUpdateInteractiveProperty &&
+            Read<ScSceneUpdateInteractiveProperty>(frame.Body) is { Id: 1239, ClientOperate: false } update &&
+            update.Properties["is_opened"].ValueBoolList is [true]);
+        Assert.True(session.Player.TryGetInteractiveBool(1239, "is_opened", out bool isOpen) && isOpen);
+        Assert.DoesNotContain(await Toggle(true), IsDoorUpdate);
+        Assert.Contains(await Toggle(false), IsDoorUpdate);
+
+        session.Player.LevelScripts.ForceSetState(map, 10009, LevelScriptState.Active, session.Scene);
+        var terminal = await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty,
+            new CsSceneUpdateInteractiveProperty { SceneName = map, Id = 1403, Properties = new() { ["is_on"] = Bool(true) } });
+        Assert.Contains(terminal, IsDoorUpdate);
+        Assert.Contains(await Toggle(false), IsDoorUpdate);
+
+        session.Player.UpdateInteractiveProperties(1269, new Dictionary<string, DynamicParameter> { ["is_on"] = Bool(true) });
+        Assert.Contains(await session.Dispatch(CmdId.CsSceneLoadFinish, load), IsDoorUpdate);
+        Assert.True(session.Player.TryGetInteractiveBool(1239, "is_opened", out isOpen) && isOpen);
+        Assert.False(session.Player.TryGetInteractiveBool(1240, "is_opened", out bool otherOpen) && otherOpen);
+
+        Task<List<(CsHead Head, byte[] Body)>> Toggle(bool on) => session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty,
+            new CsSceneUpdateInteractiveProperty { SceneName = map, Id = 1269, Properties = new() { ["is_on"] = Bool(on) } });
+        static DynamicParameter Bool(bool value) => new() { ValueType = 1, RealType = 1, ValueBoolList = [value] };
+        static bool IsDoorUpdate((CsHead Head, byte[] Body) frame) => frame.Head.MsgId == (int)CmdId.ScSceneUpdateInteractiveProperty &&
+            Read<ScSceneUpdateInteractiveProperty>(frame.Body).Id == 1239;
+    }
+
     private sealed class Session : IDisposable
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -832,7 +918,7 @@ public sealed class SideMissionScriptAcceptanceTests
                 Player.LevelScripts.ExportSave(), ((IServerTransport)_server).Tables);
 
         public Session(string? sideQuest = null, Vector? position = null, string sceneName = Map,
-            bool fieldReportCompleted = false, bool readingUnlocked = false)
+            bool fieldReportCompleted = false, bool readingUnlocked = false, bool scottUnlocked = false)
         {
             _isolation = PlayerSaveManager.UseIsolatedRoot(_root.FullName);
             var transport = (IServerTransport)_server;
@@ -846,6 +932,8 @@ public sealed class SideMissionScriptAcceptanceTests
                 save.Missions.Add(new() { MissionId = FieldCultivationMission.Mission, MissionState = 3 });
             if (readingUnlocked)
                 save.Missions.Add(new() { MissionId = ReadingSideMission.StoryGate, MissionState = 3 });
+            if (scottUnlocked)
+                save.Missions.Add(new() { MissionId = ScottSideMission.StoryGate, MissionState = 3 });
             var spawn = position ?? new(660.2f, 53.44f, 404.7f);
             Player.LoadSaves(Player.Uid, new() { SceneName = sceneName, PosX = spawn.X, PosY = spawn.Y, PosZ = spawn.Z },
                 new(), save, new(), transport.Tables);

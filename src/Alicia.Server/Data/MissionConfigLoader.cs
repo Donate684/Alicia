@@ -176,6 +176,7 @@ public sealed partial class MissionConfigLoader
         SceneAreaConditionEvidence.Apply(assetsRoot, this, log);
         MissionRouteDefinition.Apply(assetsRoot, this, log);
         TerrellMission.ApplyRoutes(this);
+        ScottSideMission.ApplyRoute(this);
         ArrivalEvidence = MissionArrivalEvidence.Load(assetsRoot, this, log);
         AcceptanceEvidence = MissionAcceptanceEvidence.Load(assetsRoot, log);
     }

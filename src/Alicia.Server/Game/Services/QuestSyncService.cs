@@ -46,6 +46,7 @@ public sealed class QuestSyncService(
         var update = req.QuestId == RuinsQuestFinds.SecondTalk || RuinsQuestFinds.IsSecondSubmitQuest(req.QuestId) ||
             FungusSideMission.UsesAuthoredEvents(req.QuestId) || FieldCultivationMission.UsesAuthoredEvents(req.QuestId) ||
             PreventionSideMission.UsesWorldEvidence(req.QuestId) || TerrellMission.OwnsQuest(req.QuestId) ||
+            ScottSideMission.UsesAuthoredEvents(req.QuestId) ||
             req.QuestId is ChipTreasureMission.Quest or ReadingSideMission.Collect or ReadingSideMission.Report ||
             PreventionSideMission.UsesTerminalCallback(req.QuestId) && !PreventionSideMission.CanRecordTerminalCallback(
                 req.QuestId, interest, _transport.LevelData.GetScene(interest.CurrentScene), _transport.Tables.Missions, req.ObjectiveValueOps)
@@ -292,6 +293,13 @@ public sealed class QuestSyncService(
             interest.Missions.GetScriptMissionState(ReadingSideMission.Mission) is 0 or 2 &&
             sceneData.NpcsById.GetValueOrDefault(ReadingSideMission.Tassia) is { EntityDataIdKey: "npc_3009_male01_g01_i002" })
             AddDemand(ReadingSideMission.Tassia, "reading-side-mission");
+
+        // The native invitation radio is guarded by e2m1 in the Quarry's script 30000.
+        if (sceneName == ScottSideMission.Map && ScottSideMission.IsAvailable(tables.Missions) &&
+            interest.Missions.GetScriptMissionState(ScottSideMission.StoryGate) == 3 &&
+            interest.Missions.GetScriptMissionState(ScottSideMission.Mission) is 0 or 2 &&
+            sceneData.NpcsById.GetValueOrDefault(ScottSideMission.Scott) is { EntityDataIdKey: "npc_0043_scout_g01_i011" })
+            AddDemand(ScottSideMission.Scott, "scott-side-mission");
 
         return demands;
     }

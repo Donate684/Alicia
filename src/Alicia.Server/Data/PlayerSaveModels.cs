@@ -26,6 +26,8 @@ public sealed class WorldSaveState
     public List<string> TeamChars { get; set; } = [];
     public List<ulong> DeadEntities { get; set; } = [];
     public List<ulong> RevealedEntities { get; set; } = [];
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<SavedGroundLoot>? GroundLoot { get; set; }
 
     // Checkpoints & Revival
     public int LastCampId { get; set; }
@@ -60,6 +62,11 @@ public sealed class WorldSaveState
         RevealedEntities = []
     };
 }
+
+public sealed record SavedGroundLoot(string Scene, int SourceType, string SourceTemplate,
+    float X, float Y, float Z, List<SavedGroundLootItem> Items);
+
+public sealed record SavedGroundLootItem(string ItemId, long Count, string Model, List<string>? GemTerms = null);
 
 public sealed class SavedSceneEntityState
 {

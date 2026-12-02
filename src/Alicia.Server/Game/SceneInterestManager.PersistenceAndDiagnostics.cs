@@ -39,6 +39,7 @@ public sealed partial class SceneInterestManager
 
         Roster.LoadFromSave(world, CurrentScene);
         Visibility.LoadFromSave(world);
+        GroundLoot.Load(world.GroundLoot);
         LoadSavedInteractiveProperties(world);
 
         Inventory.LoadFromSave(inv, tables);
@@ -78,7 +79,8 @@ public sealed partial class SceneInterestManager
             CurrTeamIndex = CurrTeamIndex,
             Teams = [.. Teams],
             CharProfiles = new Dictionary<string, SavedCharProfile>(CharProfiles, StringComparer.OrdinalIgnoreCase),
-            InteractivePropertiesByScene = ExportInteractivePropertiesByScene()
+            InteractivePropertiesByScene = ExportInteractivePropertiesByScene(),
+            GroundLoot = GroundLoot.Export()
         };
         Visibility.PopulateWorldSave(world);
         return world;
@@ -108,6 +110,7 @@ public sealed partial class SceneInterestManager
         Missions.CaptureDiagnosticRuntime(checkpoint);
         LevelScripts.CaptureDiagnosticRuntime(checkpoint);
         Visibility.CaptureEnemyDropView(checkpoint);
+        checkpoint.GroundLootViews = GroundLoot.ExportViews();
         return checkpoint;
     }
 
@@ -119,6 +122,7 @@ public sealed partial class SceneInterestManager
         Dungeons = c.Dungeons ?? new();
         CurrentSceneId = c.SceneId;
         Visibility.RestoreFromCheckpoint(c);
+        GroundLoot.RestoreViews(c.GroundLootViews);
         CharStates.Clear();
         foreach (var (id, v) in c.CharStates) CharStates[id] = (v.Hp, v.Sp, v.IsDead);
         AcceptedGuideGroups.Clear(); AcceptedGuideGroups.UnionWith(c.AcceptedGuides);

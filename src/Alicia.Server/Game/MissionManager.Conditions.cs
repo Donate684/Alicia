@@ -121,10 +121,15 @@ public sealed partial class MissionManager
             .Select(q => q.QuestId).ToList();
         var result = EvaluateMatchingConditions(catalog, roleInfo, cond =>
             (cond.Type is "CheckTalkFinish" or "CheckRepeatableTalkFinish") &&
-            string.Equals(cond.DialogId, dialogId, StringComparison.Ordinal) &&
+            string.Equals(cond.DialogId, dialogId, cond.ConditionId == "21fcec4e" && cond.DialogId == ScottSideMission.Outro
+                ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) &&
             (string.IsNullOrEmpty(cond.SceneId) || string.Equals(cond.SceneId, roleInfo?.SceneName, StringComparison.OrdinalIgnoreCase)) &&
             (cond.DialogId != ReadingSideMission.Outro || roleInfo?.SceneName == ReadingSideMission.Map &&
                 trunkIds?.Contains("dlg_lv001_dn4_2_4", StringComparer.Ordinal) == true) &&
+            (cond.DialogId != ScottSideMission.Outro ||
+                trunkIds?.Contains("dlg_lv003_dn2_9", StringComparer.Ordinal) == true &&
+                GetScriptQuestState(ScottSideMission.SubmitChips, catalog) == 3 &&
+                GetScriptQuestState(ScottSideMission.SubmitLetter, catalog) == 3) &&
             FungusSideMission.MatchDialog(cond, dialogId, roleInfo?.SceneName, trunkIds, this) ? 1 : null,
             rootFilter: condition => catalog.ArrivalEvidence.AllowsTerminalDialog(condition, roleInfo?.SceneName, catalog));
         foreach (string questId in actionQuests)

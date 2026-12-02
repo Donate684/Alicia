@@ -96,6 +96,7 @@ public sealed partial class GameServer
             else if (motion.Position is { } pos)
             {
                 var rot = motion.Rotation;
+                var previous = interest.Position;
                 var sceneData = ctx.LevelData.GetScene(interest.CurrentScene);
                 var (enterView, leaveView) = interest.UpdatePosition(sceneData, pos, rot);
 
@@ -110,6 +111,11 @@ public sealed partial class GameServer
 
                 if (leaveView != null)
                     await ctx.NotifyAsync(CmdId.ScObjectLeaveView, leaveView);
+
+                await interest.GroundLoot.SyncViewsAsync(ctx);
+                float dx = pos.X - previous.X, dy = pos.Y - previous.Y, dz = pos.Z - previous.Z;
+                if (dx * dx + dy * dy + dz * dz >= 0.0001f && await interest.GroundLoot.PickUpNearbyAsync(ctx))
+                    await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
 
                 await _questSync.ProcessAreaQuestStartsAsync(ctx);
 

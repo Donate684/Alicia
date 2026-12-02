@@ -106,7 +106,15 @@ public sealed class WorldInteractionHandler(
 
         if (FungusSideMission.IsDatabase(scene, inter))
         {
-            await HandleFungusDatabaseAsync(ctx, head, inter!, req.EventName);
+            await HandleKeyedNarrativeAsync(ctx, head, inter!, req.EventName,
+                FungusSideMission.ResolveDatabaseReward(_transport.Tables, inter!));
+            return;
+        }
+
+        if (ScottSideMission.IsFind(scene, inter))
+        {
+            await HandleKeyedNarrativeAsync(ctx, head, inter!, req.EventName,
+                ScottSideMission.ResolveFindReward(_transport.Tables, inter!));
             return;
         }
 
@@ -204,6 +212,18 @@ public sealed class WorldInteractionHandler(
         CsSceneInteractiveEventTrigger req)
     {
         var interest = ctx.Interest;
+        if (GroundLoot.GetChestReward(ctx, inter) is { } groundReward)
+        {
+            var collected = req.EventName is "default" or "default_key" or "open"
+                ? await interest.GroundLoot.OpenChestAsync(ctx, inter!, groundReward) : null;
+            if (collected != null)
+                await SendChestCollectionAsync(ctx, scene, groundReward);
+            await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+            if (collected != null)
+                await _events.ProcessInteractivePropertyChangedAsync(ctx, interest.CurrentScene, req.Id, collected);
+            return;
+        }
+
         var beforeProps = interest.SnapshotInteractiveProperties(req.Id);
         var props = new Dictionary<string, DynamicParameter>(req.Properties)
         {
@@ -266,17 +286,7 @@ public sealed class WorldInteractionHandler(
                 SourceTemplateId = tpl
             });
 
-            var collections = rewardDef.ItemBundles.Select(b => new SceneCollection
-            {
-                SceneName = scene,
-                PrefabId = "int_trchest_common_normal",
-                Count = (int)b.Count
-            }).ToList();
-
-            await ctx.NotifyAsync(CmdId.ScSceneCollectionSync, new ScSceneCollectionSync
-            {
-                CollectionList = collections
-            });
+            await SendChestCollectionAsync(ctx, scene, rewardDef);
 
             if (invChanged)
             {
@@ -292,7 +302,16 @@ public sealed class WorldInteractionHandler(
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 
-    private async Task HandleFungusDatabaseAsync(SessionContext ctx, CsHead head, LvInteractive actor, string eventName)
+    private static Task SendChestCollectionAsync(SessionContext ctx, string scene, RewardDef reward) =>
+        ctx.NotifyAsync(CmdId.ScSceneCollectionSync, new ScSceneCollectionSync
+        {
+            CollectionList = reward.ItemBundles.Select(item => new SceneCollection
+            {
+                SceneName = scene, PrefabId = "int_trchest_common_normal", Count = (int)item.Count
+            }).ToList()
+        });
+
+    private async Task HandleKeyedNarrativeAsync(SessionContext ctx, CsHead head, LvInteractive actor, string eventName, RewardDef? reward)
     {
         var player = ctx.Interest;
         ulong id = actor.LevelLogicId;
@@ -300,7 +319,7 @@ public sealed class WorldInteractionHandler(
         if (eventName == "default_key" && !player.PendingTeleportOnSceneLoad && player.IsEntityVisible(id) && !player.IsEntityDead(id) &&
             !(player.TryGetInteractiveBool(id, "is_collected", out bool alreadyCollected) && alreadyCollected) &&
             player.TryGetInteractiveBool(id, "is_collectable", out bool enabled) && enabled &&
-            FungusSideMission.ResolveDatabaseReward(_transport.Tables, actor) is { } reward)
+            reward != null)
         {
             var beforeInv = Diagnostics.DiagnosticJson.Clone(player.ExportInventorySave());
             var beforeProps = player.SnapshotInteractiveProperties(id);
@@ -347,13 +366,15 @@ public sealed class WorldInteractionHandler(
         bool chip = ChipTreasureMission.IsChip(scene, actor);
         if (actor != null)
         {
+            if (req.Properties.ContainsKey("is_collected") && GroundLoot.GetChestReward(ctx, actor) != null)
+                req.Properties.Remove("is_collected");
             if (_mechanics.FindRiftEntranceMark(scene, actor) != null) req.Properties.Remove("is_enabled");
             if (FieldCultivationMission.IsPlotPlant(scene, actor)) req.Properties.Remove("is_collected");
             if (ReadingSideMission.IsBook(scene, actor)) req.Properties.Remove("is_collected");
             if (ChipTreasureMission.ChipForChest(scene, actor) != 0 ||
                 chip && req.Properties.TryGetValue("is_collected", out var value) &&
                 !ChipTreasureMission.MayReportChip(interest, req.Id, value)) req.Properties.Remove("is_collected");
-            if (FungusSideMission.IsDatabase(scene, actor))
+            if (FungusSideMission.IsDatabase(scene, actor) || ScottSideMission.IsFind(scene, actor))
             {
                 req.Properties.Remove("is_collected");
                 req.Properties.Remove("is_collectable");
@@ -642,11 +663,14 @@ public sealed class WorldInteractionHandler(
             return false;
 
         if (!_transport.Tables.SubmitItems.TryGetValue(submitId, out var authored) || authored.Count == 0)
-            return true;
+            return !ScottSideMission.IsSubmit(questId);
 
         var totals = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, count) in submitted)
             totals[id] = totals.GetValueOrDefault(id) + count;
+        if (ScottSideMission.IsSubmit(questId))
+            return interest.CurrentScene == ScottSideMission.Map && !interest.PendingTeleportOnSceneLoad &&
+                totals.Count == authored.Count && authored.All(req => totals.GetValueOrDefault(req.ItemId) == req.Count);
         return authored.All(req => totals.GetValueOrDefault(req.ItemId) >= req.Count);
     }
 

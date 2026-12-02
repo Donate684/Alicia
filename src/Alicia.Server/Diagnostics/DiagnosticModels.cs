@@ -105,6 +105,8 @@ public sealed class DiagnosticCheckpoint
     public Dictionary<ulong, Vector>? EnemyDropPositions { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<ulong, long>? EnemyDropViews { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<int, List<ulong>>? GroundLootViews { get; set; }
     public Dictionary<ulong, ReplayCharState> CharStates { get; set; } = [];
     public HashSet<string> AcceptedGuides { get; set; } = [];
     public Dictionary<string, SceneMapMark> MapMarks { get; set; } = [];

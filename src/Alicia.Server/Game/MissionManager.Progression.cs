@@ -9,7 +9,7 @@ public sealed partial class MissionManager
     public MissionUpdateResult? AcceptMission(string missionId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
     {
         if (_missions.ContainsKey(missionId) || missionId is PreventionSideMission.Mission or FieldCultivationMission.Mission
-            or TerrellMission.Mission or TerrellMission.PlantMission or ChipTreasureMission.Mission or ReadingSideMission.Mission ||
+            or TerrellMission.Mission or TerrellMission.PlantMission or ChipTreasureMission.Mission or ReadingSideMission.Mission or ScottSideMission.Mission ||
             SideMissionScriptAcceptance.RequiresScriptAcceptance(missionId)) return null;
         if (catalog.Get(missionId) == null) return null;
         if (catalog.Get(missionId) is { } definition && catalog.AcceptanceEvidence.Resolve(definition) != null &&
@@ -41,6 +41,10 @@ public sealed partial class MissionManager
             trunks.Contains("dlg_lv001_dn4_1_7", StringComparer.Ordinal) &&
             GetScriptMissionState(ReadingSideMission.StoryGate) == 3 && ReadingSideMission.HasAuthoredEntry(catalog))
             AcceptMissionInternal(ReadingSideMission.Mission, catalog, role, result, setTrack: false);
+        if (role.SceneName == ScottSideMission.Map && string.Equals(dialog, ScottSideMission.Intro, StringComparison.OrdinalIgnoreCase) &&
+            trunks.Contains("dlg_lv003_dn1_10", StringComparer.Ordinal) &&
+            GetScriptMissionState(ScottSideMission.StoryGate) == 3 && ScottSideMission.IsAvailable(catalog))
+            AcceptMissionInternal(ScottSideMission.Mission, catalog, role, result, setTrack: false);
         return result;
     }
 

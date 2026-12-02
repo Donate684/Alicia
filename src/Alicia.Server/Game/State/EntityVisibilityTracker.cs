@@ -47,6 +47,7 @@ public sealed class EntityVisibilityTracker
     private ulong _nextDynamicEntityId = 900_000;
     private readonly HashSet<ulong> _encounterMonsters = [];
     private readonly Dictionary<ulong, Vector> _enemyDropPositions = [];
+    // Retained for replaying captures from before loot became a persistent world object.
     private readonly Dictionary<ulong, long> _enemyDropViews = [];
     private Vector _lastSweepPos = new();
     private bool _hasSwept;
@@ -240,14 +241,6 @@ public sealed class EntityVisibilityTracker
 
     internal Vector GetEnemyDropPosition(LvEnemy enemy) => _enemyDropPositions.GetValueOrDefault(enemy.LevelLogicId)
         ?? new(enemy.Position.X, enemy.Position.Y, enemy.Position.Z);
-
-    internal ulong AllocateEnemyDropView(long nowMs)
-    {
-        if (_enemyDropViews.Count >= 48) return 0;
-        ulong id = AllocateDynamicEntityId(0);
-        _enemyDropViews[id] = nowMs + 10_000;
-        return id;
-    }
 
     internal ScObjectLeaveView? ExpireEnemyDropViews(long nowMs)
     {
