@@ -221,7 +221,7 @@ public sealed partial class MissionManager
     private static void CollectCurrentInteractiveIds(ConditionDefinition? condition, string sceneName, HashSet<ulong> ids)
     {
         if (condition == null) return;
-        if (condition.Type == "CheckInteractiveBool" && condition.TargetId is > 0 &&
+        if (IsInteractiveCondition(condition) && condition.TargetId is > 0 &&
             string.Equals(condition.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
             ids.Add((ulong)condition.TargetId.Value);
         foreach (var child in condition.SubConditions) CollectCurrentInteractiveIds(child, sceneName, ids);

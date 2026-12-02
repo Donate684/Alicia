@@ -167,6 +167,7 @@ public sealed partial class MissionConfigLoader
         {
             MergeFallbackTables(tablesDir, log);
         }
+        FieldCultivationMission.RestoreVisibleStages(this);
         RebuildQuestOwnership(log);
         EntryEvidence = MissionEntryEvidence.Load(assetsRoot, log);
         DialogEvidence = MissionDialogEvidence.Load(assetsRoot, log);
@@ -174,6 +175,7 @@ public sealed partial class MissionConfigLoader
         RepairConditionEvidence.Apply(assetsRoot, this, log);
         SceneAreaConditionEvidence.Apply(assetsRoot, this, log);
         MissionRouteDefinition.Apply(assetsRoot, this, log);
+        TerrellMission.ApplyRoutes(this);
         ArrivalEvidence = MissionArrivalEvidence.Load(assetsRoot, this, log);
         AcceptanceEvidence = MissionAcceptanceEvidence.Load(assetsRoot, log);
     }

@@ -45,7 +45,7 @@ public sealed class StoryNpcTrackingTests
             resolved++;
             if (!quest.QuestId.Contains("_q#", StringComparison.Ordinal)) nonstandard++;
         }
-        Assert.Equal(93, resolved);
+        Assert.Equal(94, resolved); // Includes Edel's restored field report step.
         Assert.True(nonstandard > 0);
         Assert.Equal(["mission_sid_e2m9_q#1:npc_2025_richard_g01_i001"], missing);
     }

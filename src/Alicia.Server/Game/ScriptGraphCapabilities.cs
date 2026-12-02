@@ -16,7 +16,7 @@ public static class ScriptGraphCapabilities
         "BoolCompare", "CheckBool", "CheckInt",
         "IfElseAction", "SwitchInt", "ShowEntity", "ShowEntityList", "HideEntity", "HideEntityList", "DestroyEntity",
         "SetBool", "BlackboardSetBool", "SetInt", "BlackboardSetInt", "SetIntIncrease",
-        "BlackboardSetIntIncrease", "BlackboardSetIntInc", "SetTargetPropertyBool", "SetTargetPropertyInt",
+        "BlackboardSetIntIncrease", "BlackboardSetIntInc", "SetTargetPropertyBool", "SetTargetPropertyInt", "SetTargetPropertyString",
         "RaiseScriptEvent", "TriggerServerEvent", "SetNpcTransform", "ResetEntity", "ResetEntityList", "UnlockPrts"
     };
     public static readonly IReadOnlySet<string> Boundaries = new HashSet<string>(StringComparer.Ordinal)
@@ -48,6 +48,7 @@ public static class ScriptGraphCapabilities
         "action" when type == "SetNpcTransform" => "implemented-constant-parameters",
         "action" when type == "UnlockPrts" => "implemented-literal-id-known-catalog-only",
         "action" when type == "SetTargetPropertyInt" => "implemented-literal-local-target-single-key-integer-only",
+        "action" when type == "SetTargetPropertyString" => "implemented-literal-local-target-single-key-string-only",
         "action" when type is "ShowEntityList" or "HideEntityList" => "implemented-local-constant-or-blackboard-list-no-callback",
         "action" when Actions.Contains(type) => "implemented",
         "action" when Boundaries.Contains(type) => "client-boundary",

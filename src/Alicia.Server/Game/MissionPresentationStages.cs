@@ -1,3 +1,5 @@
+using Alicia.Server.Data;
+
 namespace Alicia.Server.Game;
 
 /// <summary>
@@ -14,8 +16,30 @@ internal static class MissionPresentationStages
     // ref1019 PlayRadio(56 ->-1, radio_e1m5q11_3).
     // Native Execute23EDC10 and2411090 both return true immediately.
     public static bool IsVerified(string questId, string sceneName) =>
-        questId == "mission_mai_e1m5_q#11-1" &&
-        string.Equals(sceneName, "map01_lv002", StringComparison.OrdinalIgnoreCase);
+        (questId == "mission_mai_e1m5_q#11-1" &&
+         string.Equals(sceneName, "map01_lv002", StringComparison.OrdinalIgnoreCase)) ||
+        (questId == PreventionSideMission.Ending && sceneName == PreventionSideMission.Map) ||
+        (questId == FieldCultivationMission.Ending && sceneName == FieldCultivationMission.Map);
+
+    // Original side-mission OnStart tails contain one nonblocking PlayRadio apiece.
+    public static bool IsPreventionHint(string questId, string sceneName) =>
+        sceneName == PreventionSideMission.Map && PreventionSideMission.IsHintRadio(questId);
+
+    // Original mission_sid_e2m3 q#1 follows the first talk and has no
+    // objectives, action ports, area, reward, failure condition or hidden links.
+    public static bool IsRuinsSetup(QuestDefinition quest, string sceneName) =>
+        sceneName == "map01_lv006" &&
+        quest is { QuestId: "mission_sid_e2m3_q#1", TriggerReason: 4, NextHiddenQuestNum: 0 } &&
+        string.IsNullOrEmpty(quest.LevelId) && string.IsNullOrEmpty(quest.EnterMissionAreaId) &&
+        string.IsNullOrEmpty(quest.RewardId);
+
+    // Norbert's final OnStart action 17 is a terminal BlackScreenSpecAction.
+    // Native Execute (241B3D0) schedules the fade and returns true without a callback.
+    public static bool IsRuinsEnding(QuestDefinition quest, string sceneName) =>
+        sceneName == RuinsQuestFinds.Map &&
+        quest is { QuestId: RuinsQuestFinds.Ending, TriggerReason: 1, NextHiddenQuestNum: 0, Objectives.Count: 0 } &&
+        string.IsNullOrEmpty(quest.LevelId) && string.IsNullOrEmpty(quest.EnterMissionAreaId) &&
+        string.IsNullOrEmpty(quest.RewardId);
 
     // Pure empty auxiliary hidden quests (isHidden=1, autoSucceed=1, objectiveList=[],
     // clientActionMap=NONE, no enterMissionAreaId/levelId/rewardId, no script/dialog refs).

@@ -9,6 +9,8 @@ public sealed partial class MissionManager
     public List<int> GetRequiredActiveScriptIds(MissionConfigLoader catalog, string sceneName)
     {
         var ids = new List<int>();
+        if (sceneName == TerrellMission.Map && IsQuestProcessing(TerrellMission.Collect))
+            ids.Add(TerrellMission.PatrolOwner);
         foreach (var q in _curQuests.Values.Where(x => x.QuestState == 2))
         {
             var qDef = FindQuestDef(q.QuestId, catalog);
@@ -260,8 +262,9 @@ public sealed partial class MissionManager
                      .SelectMany(m => catalog.Get(m.MissionId)?.Quests ?? [])
                      .Where(q => IsQuestProcessing(q.QuestId)))
         {
-            foreach (var condition in definition.Objectives.Select(o => o.Condition))
-                CollectInteractiveTargets(condition, sceneName, scene, ids);
+            if (!FieldCultivationMission.IsPlantQuest(definition.QuestId) && !TerrellMission.IsPlantCheck(definition.QuestId))
+                foreach (var condition in definition.Objectives.Select(o => o.Condition))
+                    CollectInteractiveTargets(condition, sceneName, scene, ids);
             foreach (var tracking in definition.Objectives.SelectMany(o => o.Tracking))
             {
                 if (!string.Equals(tracking.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)) continue;

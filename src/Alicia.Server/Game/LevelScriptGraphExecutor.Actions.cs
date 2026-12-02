@@ -258,6 +258,7 @@ public static partial class LevelScriptGraphExecutor
             }
 
             case "SetTargetPropertyInt":
+            case "SetTargetPropertyString":
             {
                 if (!a.TryGetProperty("_target", out var target) ||
                     !target.TryGetProperty("paramSource", out var source) || source.GetInt32() != 0 ||
@@ -270,14 +271,27 @@ public static partial class LevelScriptGraphExecutor
                     !key.TryGetProperty("key0", out var name) || string.IsNullOrEmpty(name.GetString()) ||
                     !a.TryGetProperty("_value", out var value) ||
                     !value.TryGetProperty("paramSource", out var valueSource) || valueSource.GetInt32() != 0 ||
-                    !value.TryGetProperty("constValue", out var literal) || !literal.TryGetInt64(out long number))
+                    !value.TryGetProperty("constValue", out var literal))
                 {
-                    Record(ctx, actionId, type, "blocked", "Only literal local target, single property key and integer value are supported.");
+                    Record(ctx, actionId, type, "blocked", "Only literal local target, single property key and literal value are supported.");
+                    return;
+                }
+                DynamicParameter? property = type switch
+                {
+                    "SetTargetPropertyInt" when literal.ValueKind == JsonValueKind.Number && literal.TryGetInt64(out long number)
+                        => MakeIntParam(number),
+                    "SetTargetPropertyString" when literal.ValueKind == JsonValueKind.String
+                        => new DynamicParameter { ValueType = 7, RealType = 7, ValueStringList = [literal.GetString()!] },
+                    _ => null
+                };
+                if (property == null)
+                {
+                    Record(ctx, actionId, type, "blocked", "The literal does not match the property action type.");
                     return;
                 }
                 if (!output.UpdatedInteractiveProperties.TryGetValue(tid, out var values))
                     output.UpdatedInteractiveProperties[tid] = values = [];
-                values[name.GetString()!] = MakeIntParam(number);
+                values[name.GetString()!] = property;
                 break;
             }
 

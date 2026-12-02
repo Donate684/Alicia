@@ -86,7 +86,11 @@ public sealed partial class SceneInterestManager
 
     public InventorySaveState ExportInventorySave() => Inventory.ExportSave();
 
-    public DiagnosticCheckpoint CaptureDiagnosticCheckpoint()
+    public DiagnosticCheckpoint CaptureDiagnosticCheckpoint() => DiagnosticJson.Clone(BuildDiagnosticCheckpoint());
+
+    // This view may contain live objects. The recorder serializes it immediately
+    // under the session command gate and retains only the resulting JSON.
+    internal DiagnosticCheckpoint BuildDiagnosticCheckpoint()
     {
         var checkpoint = new DiagnosticCheckpoint
         {
@@ -103,7 +107,8 @@ public sealed partial class SceneInterestManager
         };
         Missions.CaptureDiagnosticRuntime(checkpoint);
         LevelScripts.CaptureDiagnosticRuntime(checkpoint);
-        return DiagnosticJson.Clone(checkpoint);
+        Visibility.CaptureEnemyDropView(checkpoint);
+        return checkpoint;
     }
 
     public void RestoreDiagnosticCheckpoint(string uid, DiagnosticCheckpoint source, TableAssetsLoader tables)

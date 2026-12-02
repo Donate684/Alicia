@@ -156,7 +156,8 @@ public enum ErrCode
     ErrSceneCharNil = 210,
     ErrSceneNameNotExist = 212,
     ErrSceneAoiobjectPosError = 221,
-    ErrSceneSpInteractiveOpErr = 231
+    ErrSceneSpInteractiveOpErr = 231,
+    ErrBlocShopGoodSellOut = 858
 }
 
 public enum SpInteractiveOpType

@@ -57,29 +57,57 @@ public sealed partial class MissionManager
             roleInfo,
             cond =>
             {
-                if (cond.Type != "CheckInteractiveBool" || cond.TargetId is not int tid)
+                if (!IsInteractiveCondition(cond) || cond.TargetId is not int tid)
                     return null;
                 if (!string.IsNullOrEmpty(cond.SceneId) && !string.Equals(cond.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
                     return null;
                 var props = getEntityProps((ulong)tid);
                 if (props == null || string.IsNullOrEmpty(cond.PropertyKey) || !props.TryGetValue(cond.PropertyKey, out var param))
                     return null;
-                return LevelScriptManager.IsBoolTrue(param) == (cond.TargetBool ?? true) ? 1 : null;
+                if (cond.Type == "CheckInteractiveInt")
+                    return cond.TargetInt is int expected && param.ValueIntList is [var actual]
+                        ? (MatchesInteractiveInt(actual, expected, cond.CompareOp) ? 1 : 0)
+                        : null;
+                if (param.ValueBoolList.Count == 0 && param.ValueIntList.Count == 0)
+                    return null;
+                bool matches = LevelScriptManager.IsBoolTrue(param) == (cond.TargetBool ?? true);
+                if (cond.ConditionId == PreventionSideMission.ThirdPlatformPowerCondition && sceneName == PreventionSideMission.Map)
+                    return matches ? 1 : 0;
+                return matches ? 1 : null;
             },
             root => ReferencesInteractive(root, changedEntityId));
     }
 
     private static bool ReferencesInteractive(ConditionDefinition cond, ulong entityId)
     {
-        if (cond.Type == "CheckInteractiveBool" && cond.TargetId is int tid && (ulong)tid == entityId)
+        if (IsInteractiveCondition(cond) && cond.TargetId is int tid && (ulong)tid == entityId)
             return true;
         return cond.SubConditions.Any(sub => ReferencesInteractive(sub, entityId));
     }
+
+    private static bool IsInteractiveCondition(ConditionDefinition condition) =>
+        condition.Type is "CheckInteractiveBool" or "CheckInteractiveInt";
+
+    private static bool MatchesInteractiveInt(long actual, int target, int? compareOp) => compareOp switch
+    {
+        null or 0 => actual == target,
+        1 => actual != target,
+        2 => actual > target,
+        3 => actual >= target,
+        4 => actual < target,
+        5 => actual <= target,
+        _ => false
+    };
 
     public MissionUpdateResult EvaluateDialogConditions(
         string dialogId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo, IReadOnlyList<string>? trunkIds = null)
     {
         if (!IsConfirmedChoiceDialog(dialogId, trunkIds))
+            return new MissionUpdateResult();
+        if (dialogId == PreventionSideMission.FinalDialog && roleInfo?.SceneName != PreventionSideMission.Map)
+            return new MissionUpdateResult();
+        if (dialogId == RuinsQuestFinds.SecondDialog &&
+            (roleInfo?.SceneName != RuinsQuestFinds.Map || !SecondRuinsDialogueConfirmed(trunkIds)))
             return new MissionUpdateResult();
 
         // Some original client action graphs end in a dialog without an objective.
@@ -93,12 +121,18 @@ public sealed partial class MissionManager
             .Select(q => q.QuestId).ToList();
         var result = EvaluateMatchingConditions(catalog, roleInfo, cond =>
             (cond.Type is "CheckTalkFinish" or "CheckRepeatableTalkFinish") &&
-            string.Equals(cond.DialogId, dialogId, StringComparison.Ordinal) ? 1 : null,
+            string.Equals(cond.DialogId, dialogId, StringComparison.Ordinal) &&
+            (string.IsNullOrEmpty(cond.SceneId) || string.Equals(cond.SceneId, roleInfo?.SceneName, StringComparison.OrdinalIgnoreCase)) &&
+            FungusSideMission.MatchDialog(cond, dialogId, roleInfo?.SceneName, trunkIds, this) ? 1 : null,
             rootFilter: condition => catalog.ArrivalEvidence.AllowsTerminalDialog(condition, roleInfo?.SceneName, catalog));
         foreach (string questId in actionQuests)
             result.AbsorbChild(CompleteZeroObjectiveQuest(questId, catalog, roleInfo));
         return result;
     }
+
+    private bool SecondRuinsDialogueConfirmed(IReadOnlyList<string>? trunkIds) =>
+        trunkIds?.Contains("dlg_sid_e2m3q1_60", StringComparer.Ordinal) == true &&
+        RuinsQuestFinds.SecondSubmissionsComplete(this);
 
     private static bool IsConfirmedChoiceDialog(string dialogId, IReadOnlyList<string>? trunkIds)
     {
@@ -115,6 +149,7 @@ public sealed partial class MissionManager
     public MissionUpdateResult EvaluateGuideConditions(string guideGroupId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>
         EvaluateMatchingConditions(catalog, roleInfo, cond =>
             cond.Type == "CheckGuideGroupComplete" &&
+            (string.IsNullOrEmpty(cond.SceneId) || string.Equals(cond.SceneId, roleInfo?.SceneName, StringComparison.OrdinalIgnoreCase)) &&
             string.Equals(cond.GuideGroupId, guideGroupId, StringComparison.Ordinal) ? 1 : null);
 
     public MissionUpdateResult EvaluateEnemyKilledConditions(string sceneName, ulong entityId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)

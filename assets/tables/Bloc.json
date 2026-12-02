@@ -691,6 +691,26 @@
               "price": 150,
               "shopId": "temp_shop",
               "sortId": 11
+            },
+            {
+              "availCount": 1,
+              "id": 63,
+              "itemCount": 1,
+              "itemId": "chr_0006_wolfgd",
+              "moneyId": "item_diamond",
+              "price": 150,
+              "shopId": "temp_shop",
+              "sortId": 12
+            },
+            {
+              "availCount": 1,
+              "id": 64,
+              "itemCount": 1,
+              "itemId": "chr_0008_kholec",
+              "moneyId": "item_diamond",
+              "price": 150,
+              "shopId": "temp_shop",
+              "sortId": 13
             }
           ]
         }

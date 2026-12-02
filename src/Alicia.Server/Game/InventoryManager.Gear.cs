@@ -26,6 +26,14 @@ public sealed partial class InventoryManager
         return g;
     }
 
+    internal static ScdItemGrid SetGemTerms(SavedGemInstance gem, IReadOnlyList<string> terms, TableAssetsLoader tables)
+    {
+        // The native ItemBundle parser expects each gem term as "id:cost".
+        gem.Terms = terms.Select(id => FormattableString.Invariant($"{id}:{tables.ProcessorGemTerms[id].Cost}")).ToList();
+        gem.TotalCost = terms.Sum(id => tables.ProcessorGemTerms[id].Cost);
+        return ToGrid(gem);
+    }
+
     public SavedEquipInstance AddEquip(string templateId, int slot, List<EquipAttr> attrs, long ownTime)
     {
         ulong id = NextEquipInstId++;

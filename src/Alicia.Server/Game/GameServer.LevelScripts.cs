@@ -77,6 +77,7 @@ public sealed partial class GameServer
         }
 
         var sceneData = _levelData.GetScene(req.SceneName);
+        bool correctedAcceptance = SideMissionScriptAcceptance.NormalizeClientProperties(interest, req.SceneName, req.ScriptId, req.Properties);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
         var replyProps = new Dictionary<string, DynamicParameter>(req.Properties);
@@ -91,7 +92,7 @@ public sealed partial class GameServer
             SceneName = req.SceneName,
             ScriptId = req.ScriptId,
             Properties = replyProps,
-            ClientOperate = true
+            ClientOperate = !correctedAcceptance
         }, ct);
 
         var ctx = CreateContext(stream, interest, ct);
@@ -143,6 +144,20 @@ public sealed partial class GameServer
 
         var ctx = CreateContext(stream, interest, ct);
         var sceneData = _levelData.GetScene(req.SceneName);
+        if (req.EventName == ChipTreasureMission.Mission)
+        {
+            await ctx.SendAsync(CmdId.ScSceneLevelScriptEventTrigger, head.UpSeqId, new ScSceneLevelScriptEventTrigger());
+            if (req.ScriptId == ChipTreasureMission.Owner)
+                await ChipTreasureMission.TryAcceptAsync(ctx, sceneData, this);
+            return;
+        }
+        if (SideMissionScriptAcceptance.IsAcceptanceEvent(req.EventName))
+        {
+            await ctx.SendAsync(CmdId.ScSceneLevelScriptEventTrigger, head.UpSeqId, new ScSceneLevelScriptEventTrigger());
+            await SideMissionScriptAcceptance.AcceptAsync(ctx, sceneData, req, _questSync);
+            return;
+        }
+        SideMissionScriptAcceptance.NormalizeClientProperties(interest, req.SceneName, req.ScriptId, req.Properties);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
         if (req.SceneName == StoryScenePhases.StealthScene && req.ScriptId == 5 && req.EventName == "MoveSneak")
@@ -184,6 +199,43 @@ public sealed partial class GameServer
         }
 
         await SendPacketAsync(stream, CmdId.ScSceneLevelScriptEventTrigger, head.UpSeqId, new ScSceneLevelScriptEventTrigger(), ct);
+
+        if (req.SceneName == FieldCultivationMission.Map && req.EventName == "radio" &&
+            !interest.PendingTeleportOnSceneLoad && sceneData?.ScriptsById.ContainsKey(req.ScriptId) == true &&
+            interest.LevelScripts.GetScriptState(req.SceneName, req.ScriptId) == LevelScriptState.Active)
+        {
+            var plants = FieldCultivationMission.PlantsRevealedBy(req.ScriptId)
+                .Where(id => sceneData.InteractivesById.GetValueOrDefault(id) is { } plant &&
+                    plant.BelongLevelScriptId == req.ScriptId && FieldCultivationMission.IsPlotPlant(req.SceneName, plant))
+                .ToList();
+            if (plants.Count == 2)
+            {
+                var enter = interest.RevealEntities(sceneData, plants);
+                PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+                if (enter != null)
+                    await SendEntityEnterAsync(stream, interest, enter, ctx.NextSeqId(), ct);
+
+                // The original patrol action raises radio immediately before
+                // setting its own show flag. Persist discovery at that boundary.
+                string key = $"show_{req.ScriptId}";
+                if (interest.LevelScripts.SetBoolProperty(req.SceneName, req.ScriptId, key, true, sceneData) is { } discovered)
+                {
+                    PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+                    var properties = new Dictionary<string, DynamicParameter> { [key] = discovered };
+                    await ctx.NotifyAsync(CmdId.ScSceneUpdateLevelScriptProperty, new ScSceneUpdateLevelScriptProperty
+                    {
+                        SceneName = req.SceneName, ScriptId = req.ScriptId, Properties = properties, ClientOperate = false
+                    });
+                    var objectives = interest.Missions.EvaluatePropertyConditions(req.SceneName, req.ScriptId,
+                        properties, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
+                    if (objectives.HasAnyChange)
+                    {
+                        await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, objectives, sendReplyAsNotify: true);
+                        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+                    }
+                }
+            }
+        }
 
         await _dialogAndGuide.AcceptScriptEventGuidesAsync(ctx, req.ScriptId, req.EventName);
 

@@ -55,7 +55,7 @@ public sealed class DiagnosticRecorder
     public void End(SceneInterestManager interest, DiagnosticStep step)
     {
         if (_segments.Count == 0 || !_segments[^1].Steps.Contains(step)) return;
-        var state = JsonSerializer.SerializeToElement(interest.CaptureDiagnosticCheckpoint(), DiagnosticJson.Options);
+        var state = JsonSerializer.SerializeToElement(interest.BuildDiagnosticCheckpoint(), DiagnosticJson.Options);
         step.StateSha256 = DiagnosticStateDiff.Hash(state);
         step.StateChanges = DiagnosticStateDiff.Compare(_lastState!.Value, state, out bool truncated);
         step.StateChangesTruncated = truncated;

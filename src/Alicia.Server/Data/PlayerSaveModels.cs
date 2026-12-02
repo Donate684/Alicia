@@ -278,6 +278,8 @@ public sealed class WalletSaveState
 {
     public long Gold { get; set; } = 999_999;
     public long Diamond { get; set; } = 99_999;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<int, int>? ExchangePurchases { get; set; }
 }
 
 public sealed class BitsetSaveState

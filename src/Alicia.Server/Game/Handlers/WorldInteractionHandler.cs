@@ -89,7 +89,24 @@ public sealed class WorldInteractionHandler(
 
         if (isChest)
         {
+            if (ChipTreasureMission.ChipForChest(scene, inter) is > 0 and var chip)
+            {
+                if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad || !interest.IsEntityVisible(req.Id) ||
+                    interest.IsEntityDead(req.Id) || !ChipTreasureMission.IsCollected(interest, chip) ||
+                    ChipTreasureMission.IsCollected(interest, req.Id) || req.EventName is not ("default" or "default_key"))
+                {
+                    await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+                    return;
+                }
+                req.Properties.Clear();
+            }
             await HandleChestOpenAsync(ctx, head, scene, inter, req);
+            return;
+        }
+
+        if (FungusSideMission.IsDatabase(scene, inter))
+        {
+            await HandleFungusDatabaseAsync(ctx, head, inter!, req.EventName);
             return;
         }
 
@@ -274,6 +291,43 @@ public sealed class WorldInteractionHandler(
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 
+    private async Task HandleFungusDatabaseAsync(SessionContext ctx, CsHead head, LvInteractive actor, string eventName)
+    {
+        var player = ctx.Interest;
+        ulong id = actor.LevelLogicId;
+        Dictionary<string, DynamicParameter>? collected = null;
+        if (eventName == "default_key" && !player.PendingTeleportOnSceneLoad && player.IsEntityVisible(id) && !player.IsEntityDead(id) &&
+            !(player.TryGetInteractiveBool(id, "is_collected", out bool alreadyCollected) && alreadyCollected) &&
+            player.TryGetInteractiveBool(id, "is_collectable", out bool enabled) && enabled &&
+            FungusSideMission.ResolveDatabaseReward(_transport.Tables, actor) is { } reward)
+        {
+            var beforeInv = Diagnostics.DiagnosticJson.Clone(player.ExportInventorySave());
+            var beforeProps = player.SnapshotInteractiveProperties(id);
+            collected = new() { ["is_collected"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } };
+            player.UpdateInteractiveProperties(id, collected);
+            var (stacks, instances, grids) = GrantDropsInMemory(player, reward.ItemBundles);
+            if (PlayerSaveManager.TrySaveBatch(player.Uid, new() { World = player.ExportWorldSave(), Inventory = player.ExportInventorySave() }))
+            {
+                await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
+                    InventoryManager.BuildSyncModifyPacket(stackables: stacks, addedInsts: instances, bagGrids: grids, isNew: true));
+                await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
+                {
+                    SceneName = player.CurrentScene, Id = id, Properties = collected, ClientOperate = false
+                });
+            }
+            else
+            {
+                player.RestoreInteractiveProperties(id, beforeProps);
+                player.Inventory.LoadFromSave(beforeInv, _transport.Tables);
+                collected = null;
+            }
+        }
+        await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+        if (collected == null) return;
+        await _events.ProcessInteractivePropertyChangedAsync(ctx, player.CurrentScene, id, collected);
+        await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
+    }
+
     public async Task HandleUpdateInteractivePropertyAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
     {
         var interest = ctx.Interest;
@@ -287,9 +341,23 @@ public sealed class WorldInteractionHandler(
             return;
         }
 
-        if (_transport.LevelData.GetScene(scene)?.InteractivesById.GetValueOrDefault(req.Id) is { } actor &&
-            _mechanics.FindRiftEntranceMark(scene, actor) != null)
-            req.Properties.Remove("is_enabled");
+        var sceneData = _transport.LevelData.GetScene(scene);
+        var actor = sceneData?.InteractivesById.GetValueOrDefault(req.Id);
+        bool chip = ChipTreasureMission.IsChip(scene, actor);
+        if (actor != null)
+        {
+            if (_mechanics.FindRiftEntranceMark(scene, actor) != null) req.Properties.Remove("is_enabled");
+            if (FieldCultivationMission.IsPlotPlant(scene, actor)) req.Properties.Remove("is_collected");
+            if (ChipTreasureMission.ChipForChest(scene, actor) != 0 ||
+                chip && req.Properties.TryGetValue("is_collected", out var value) &&
+                !ChipTreasureMission.MayReportChip(interest, req.Id, value)) req.Properties.Remove("is_collected");
+            if (FungusSideMission.IsDatabase(scene, actor))
+            {
+                req.Properties.Remove("is_collected");
+                req.Properties.Remove("is_collectable");
+                req.Properties.Remove("key");
+            }
+        }
 
         var changed = req.Properties.Where(p => !DynamicParameterValues.Same(
             interest.GetInteractiveProperties(req.Id)?.GetValueOrDefault(p.Key), p.Value))
@@ -314,6 +382,9 @@ public sealed class WorldInteractionHandler(
         });
 
         await _events.ProcessInteractivePropertyChangedAsync(ctx, scene, req.Id, changed);
+        // The native script can send its acceptance before packet 94 carries the pickup.
+        if (chip && changed.ContainsKey("is_collected"))
+            await ChipTreasureMission.TryAcceptAsync(ctx, sceneData, _events);
     }
 
     public async Task HandleSetLastRecordCampidAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
@@ -605,6 +676,13 @@ public sealed class WorldInteractionHandler(
         var (modStackables, addedInsts, modBagGrids) = GrantDropsInMemory(interest, bundles);
         bool invChanged = modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0;
         interest.MarkEntityKilled(objId);
+        var collected = FieldCultivationMission.IsPlotPlant(scene,
+            _transport.LevelData.GetScene(scene)?.InteractivesById.GetValueOrDefault(objId)) &&
+            !(interest.TryGetInteractiveBool(objId, "is_collected", out bool alreadyCollected) && alreadyCollected)
+            ? new Dictionary<string, DynamicParameter>
+                { ["is_collected"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+            : null;
+        if (collected != null) interest.UpdateInteractiveProperties(objId, collected);
 
         if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
         {
@@ -626,6 +704,8 @@ public sealed class WorldInteractionHandler(
             Id = objId,
             Reason = isBreak ? 1 : 0
         });
+        if (collected != null)
+            await _events.ProcessInteractivePropertyChangedAsync(ctx, scene, objId, collected);
     }
 
     private async Task GrantWorldDropsAsync(

@@ -41,12 +41,33 @@ public sealed class QuestSyncService(
         ctx.Log("INFO", "Mission", $"UpdateObjective quest={req.QuestId}, ops={req.ObjectiveValueOps.Count}");
 
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
-        var update = interest.Missions.ApplyObjectiveOps(req.QuestId, req.ObjectiveValueOps, _transport.Tables.Missions, roleInfo);
+        // These checks use the corresponding dialog and item-submit RPCs, so the
+        // client's objective echo cannot complete a hand-in without consuming it.
+        var update = req.QuestId == RuinsQuestFinds.SecondTalk || RuinsQuestFinds.IsSecondSubmitQuest(req.QuestId) ||
+            FungusSideMission.UsesAuthoredEvents(req.QuestId) || FieldCultivationMission.UsesAuthoredEvents(req.QuestId) ||
+            PreventionSideMission.UsesWorldEvidence(req.QuestId) || TerrellMission.OwnsQuest(req.QuestId) ||
+            req.QuestId == ChipTreasureMission.Quest ||
+            PreventionSideMission.UsesTerminalCallback(req.QuestId) && !PreventionSideMission.CanRecordTerminalCallback(
+                req.QuestId, interest, _transport.LevelData.GetScene(interest.CurrentScene), _transport.Tables.Missions, req.ObjectiveValueOps)
+            ? new MissionUpdateResult()
+            : interest.Missions.ApplyObjectiveOps(req.QuestId, req.ObjectiveValueOps, _transport.Tables.Missions, roleInfo);
 
         await ctx.SendAsync(CmdId.ScQuestObjectivesUpdate, head.UpSeqId,
             update.ReplyObjectiveUpdate ?? new ScQuestObjectivesUpdate { QuestId = req.QuestId });
 
         await DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify: false);
+        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+    }
+
+    public async Task HandleTerminalReadAsync(SessionContext ctx, byte[] bodyBuf)
+    {
+        string? page = await _progression.HandlePrtsTerminalReadAsync(ctx, bodyBuf);
+        if (page is not (PreventionSideMission.FirstPage or PreventionSideMission.SecondPage)) return;
+        var interest = ctx.Interest;
+        var update = PreventionSideMission.EvaluateTerminalRead(interest, _transport.LevelData.GetScene(interest.CurrentScene),
+            _transport.Tables, SessionContext.BuildRoleBaseInfo(interest), page);
+        if (!update.HasAnyChange) return;
+        await DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify: true);
         PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
     }
 
@@ -247,6 +268,8 @@ public sealed class QuestSyncService(
         void AddDemand(ulong id, string source)
         {
             if (interest.IsEntityDead(id) || !sceneData.NpcsById.ContainsKey(id)) return;
+            if (sceneName == FungusSideMission.Map && id == 110003 &&
+                !interest.Missions.IsQuestProcessing(FungusSideMission.FinalTalk)) return;
             demands[id] = demands.TryGetValue(id, out string? existing) && !existing.Contains(source, StringComparison.Ordinal)
                 ? $"{existing} | {source}"
                 : source;
@@ -351,6 +374,8 @@ public sealed class QuestSyncService(
         var sceneData = _transport.LevelData.GetScene(sceneName);
         if (sceneData == null) return;
 
+        await RuinsQuestFinds.SyncAsync(ctx, sceneData);
+
         if (string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
             await enemyDeathProperties.SyncAsync(ctx);
 
@@ -382,6 +407,11 @@ public sealed class QuestSyncService(
         roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var interactive = interest.Missions.EvaluateCurrentInteractiveState(sceneName,
             interest.GetInteractiveProperties, tables.Missions, roleInfo);
+        if (sceneName == TerrellMission.Map && interest.Missions.IsQuestProcessing(TerrellMission.Follow))
+            foreach (int scriptId in TerrellMission.DiscoveryScripts)
+                if (interest.LevelScripts.GetProperty(sceneName, scriptId, $"show_{scriptId}") is { } discovered)
+                    interactive.AbsorbChild(interest.Missions.EvaluatePropertyConditions(sceneName, scriptId,
+                        new() { [$"show_{scriptId}"] = discovered }, tables.Missions, roleInfo));
         if (string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
         {
             interactive.AbsorbChild(interest.Missions.EvaluateDestroyedInteractives(sceneName, sceneData,
@@ -478,12 +508,26 @@ public sealed class QuestSyncService(
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var update = interest.Missions.EvaluateAreaQuestStarts(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo);
         update.AbsorbChild(interest.Missions.EvaluateCurrentMissionAreas(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo));
+        update.AbsorbChild(PreventionSideMission.EvaluateTerminalRead(interest, scene, tables, roleInfo));
+        if (interest.CurrentScene == FieldCultivationMission.Map && interest.Missions.IsQuestProcessing(FieldCultivationMission.InspectPlots) &&
+            (interest.Missions.IsGuideGroupCompleted(FieldCultivationMission.Guide) || HasInspectedFieldPlots(interest, scene)))
+            update.AbsorbChild(interest.Missions.EvaluateGuideConditions(FieldCultivationMission.Guide, tables.Missions, roleInfo));
         // Runs after initial sync/quest start, also on movement for an already
         // stuck stage. No timer or client completion RPC is invented.
         update.AbsorbChild(interest.Missions.ReconcilePresentationStages(interest.CurrentScene, tables.Missions, roleInfo));
         if (!update.HasAnyChange) return;
         await DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify: true);
         PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+    }
+
+    private static bool HasInspectedFieldPlots(SceneInterestManager interest, SceneData? scene)
+    {
+        // The native one-use FarmArea trigger emits DestroyEntity when entered.
+        // The recorded client consumed it without sending CompleteGuideGroup.
+        const ulong inspectionArea = 10016;
+        return scene?.FindInteractiveByMissionArea("FarmArea") is { LevelLogicId: inspectionArea } area &&
+            !interest.PendingTeleportOnSceneLoad && interest.IsEntityDead(inspectionArea) &&
+            SceneTriggerGeometry.Contains(area, interest.Position);
     }
 
     public Dictionary<int, Dictionary<string, DynamicParameter>> SyncMissionNpcTalkProperties(

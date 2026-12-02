@@ -232,17 +232,32 @@ public sealed partial class MissionManager
     public bool IsGuideGroupCompleted(string id) => _completedGuideGroups.Contains(id);
     public void MarkGuideKeyStepCompleted(string id) => _completedGuideKeySteps.Add(id);
 
-    public ScSyncAllMission BuildSyncMissionPacket(MissionConfigLoader? catalog = null) => new()
+    public ScSyncAllMission BuildSyncMissionPacket(MissionConfigLoader? catalog = null)
     {
-        TrackMissionId = TrackMissionId,
-        Missions = _missions.ToDictionary(kv => kv.Key, kv => new Mission
+        var missions = _missions.ToDictionary(kv => kv.Key, kv => new Mission
         {
             MissionId = kv.Value.MissionId,
             MissionState = kv.Value.MissionState,
             SucceedId = kv.Value.SucceedId
-        }),
-        CurQuests = BuildClientQuestSnapshot(catalog)
-    };
+        });
+        // Ryan's pre-acceptance script checks for MsAvailable. Publish that
+        // availability without creating a saved mission or accepting its first quest.
+        if (catalog != null && PreventionSideMission.HasAuthoredEntry(catalog))
+            missions.TryAdd(PreventionSideMission.Mission,
+                new Mission { MissionId = PreventionSideMission.Mission, MissionState = 1 });
+        if (catalog != null && FieldCultivationMission.HasRestoredEntry(catalog))
+            missions.TryAdd(FieldCultivationMission.Mission,
+                new Mission { MissionId = FieldCultivationMission.Mission, MissionState = 1 });
+        if (catalog != null && TerrellMission.IsAvailable(catalog))
+            missions.TryAdd(TerrellMission.Mission, new Mission { MissionId = TerrellMission.Mission, MissionState = 1 });
+
+        return new ScSyncAllMission
+        {
+            TrackMissionId = TrackMissionId,
+            Missions = missions,
+            CurQuests = BuildClientQuestSnapshot(catalog)
+        };
+    }
 
     public ScSyncAllGuide BuildSyncGuidePacket() => new()
     {

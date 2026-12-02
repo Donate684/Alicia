@@ -73,6 +73,11 @@ public sealed partial class GameServer
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsMoveObjectMove>(bodyMs);
 
+        if (!interest.PendingTeleportOnSceneLoad)
+            foreach (var move in req.MoveInfo)
+                if (move.MotionInfo?.Position is { } position && IsFinite(position))
+                    interest.Visibility.ObserveEnemyDropPosition(move.ObjId, position);
+
         var leaderMove = req.MoveInfo.Find(m => m.ObjId == interest.LeaderObjId);
 
         // Movement has no scene identity. While a destination is loading, late

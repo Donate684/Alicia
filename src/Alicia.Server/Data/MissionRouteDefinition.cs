@@ -60,7 +60,7 @@ public sealed class MissionRouteDefinition
     }
 
     private static bool IsServerCondition(ConditionDefinition? condition) => condition != null &&
-        (condition.Type is "CheckTalkFinish" or "ReachDestination" ||
+        (condition.Type is "CheckTalkFinish" or "ReachDestination" or "CheckQuestState" ||
          condition.Type == "CombineCondition" && condition.SubConditions.Count > 0 &&
          condition.SubConditions.All(IsServerCondition));
 

@@ -134,10 +134,7 @@ public sealed partial class InventoryManager
         if (terms != null)
         {
             var gem = _gems[added[0].Grid.Inst!.InstId];
-            // Native ItemBundle ctor22C16E0 splits each entry on ':' and parses the second segment as cost.
-            gem.Terms = terms.Select(id => id + ":" + tables.ProcessorGemTerms[id].Cost.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToList();
-            gem.TotalCost = terms.Sum(id => tables.ProcessorGemTerms[id].Cost);
-            added[0] = (ItemDepotType.WeaponGem, ToGrid(gem));
+            added[0] = (ItemDepotType.WeaponGem, SetGemTerms(gem, terms, tables));
         }
         node.Processor = state;
         var deleted = new Dictionary<ItemDepotType, List<ulong>>();

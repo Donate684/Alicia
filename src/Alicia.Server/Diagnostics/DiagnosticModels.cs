@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
 using Alicia.Server.Game;
@@ -16,13 +17,49 @@ public static class DiagnosticJson
     public static T Clone<T>(T value) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, Options), Options)!;
     public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);
     public static string Hash(ReadOnlySpan<byte> bytes) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
-    public static string Canonical(JsonElement element) => element.ValueKind switch
+    public static string Canonical(JsonElement element)
     {
-        JsonValueKind.Object => "{" + string.Join(",", element.EnumerateObject().OrderBy(p => p.Name, StringComparer.Ordinal)
-            .Select(p => JsonSerializer.Serialize(p.Name) + ":" + Canonical(p.Value))) + "}",
-        JsonValueKind.Array => "[" + string.Join(",", element.EnumerateArray().Select(Canonical)) + "]",
-        _ => element.GetRawText()
-    };
+        var builder = new StringBuilder();
+        AppendCanonical(element, builder, new(StringComparer.Ordinal));
+        return builder.ToString();
+    }
+
+    private static void AppendCanonical(JsonElement element, StringBuilder builder, Dictionary<string, string> escapedNames)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                builder.Append('{');
+                bool first = true;
+                foreach (var property in element.EnumerateObject().OrderBy(p => p.Name, StringComparer.Ordinal))
+                {
+                    if (!first) builder.Append(',');
+                    first = false;
+                    string name = property.Name;
+                    if (!escapedNames.TryGetValue(name, out string? escaped))
+                    {
+                        escaped = JsonSerializer.Serialize(name);
+                        escapedNames[name] = escaped;
+                    }
+                    builder.Append(escaped).Append(':');
+                    AppendCanonical(property.Value, builder, escapedNames);
+                }
+                builder.Append('}');
+                break;
+            case JsonValueKind.Array:
+                builder.Append('[');
+                for (int i = 0; i < element.GetArrayLength(); i++)
+                {
+                    if (i != 0) builder.Append(',');
+                    AppendCanonical(element[i], builder, escapedNames);
+                }
+                builder.Append(']');
+                break;
+            default:
+                builder.Append(element.GetRawText());
+                break;
+        }
+    }
 }
 
 public sealed class DiagnosticManifest
@@ -64,6 +101,10 @@ public sealed class DiagnosticCheckpoint
     public Dictionary<string, QuestProgressState> QuestRuntime { get; set; } = [];
     public List<CountedKill> CountedKills { get; set; } = [];
     public Dictionary<ulong, VisibleReplayEntity> Visible { get; set; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<ulong, Vector>? EnemyDropPositions { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<ulong, long>? EnemyDropViews { get; set; }
     public Dictionary<ulong, ReplayCharState> CharStates { get; set; } = [];
     public HashSet<string> AcceptedGuides { get; set; } = [];
     public Dictionary<string, SceneMapMark> MapMarks { get; set; } = [];

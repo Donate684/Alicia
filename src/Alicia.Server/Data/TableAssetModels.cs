@@ -244,6 +244,7 @@ public sealed class ExpItemDataDef
 public sealed class ItemDef
 {
     [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("modelKey")] public string ModelKey { get; set; } = string.Empty;
     [JsonPropertyName("type")] public int Type { get; set; }
     [JsonPropertyName("showingType")] public int ShowingType { get; set; }
     [JsonPropertyName("rarity")] public int Rarity { get; set; }

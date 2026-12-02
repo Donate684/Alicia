@@ -15,6 +15,13 @@ public sealed partial class MissionManager
             AcceptMissionInternal(definition.MissionId, catalog, role, result, setTrack: false);
             TrackMissionId = tracked; // Availability never starts tracking/travel, even with no tracked mission.
         }
+        if (role?.SceneName == TerrellMission.Map && TerrellMission.IsAvailable(catalog) && !_missions.ContainsKey(TerrellMission.PlantMission) &&
+            (GetScriptMissionState(FieldCultivationMission.Mission) >= 2 || GetScriptMissionState(TerrellMission.Mission) >= 2))
+        {
+            string tracked = TrackMissionId;
+            AcceptMissionInternal(TerrellMission.PlantMission, catalog, role, result, setTrack: false);
+            TrackMissionId = tracked;
+        }
         ReconcileEpisodeBranchAcceptances(catalog, role, result);
         return result;
     }
@@ -78,6 +85,8 @@ public sealed partial class MissionManager
                     5 => actual <= condition.TargetInt,
                     _ => null
                 };
+                if (matches == false && condition.Type == "CheckQuestState" && condition.TargetQuestId is { } target &&
+                    TerrellMission.UsesDiscoveryState(target)) return 0;
                 return matches == true ? 1 : null;
             });
             if (!update.HasAnyChange) break;
@@ -98,19 +107,60 @@ public sealed partial class MissionManager
             var definition = FindQuestDef(quest.QuestId, catalog);
             if (definition is not { AutoSucceed: true, Objectives.Count: 0 } ||
                 !string.IsNullOrEmpty(definition.CompletionDialogId)) continue;
+            if (sceneName == TerrellMission.Map && TerrellMission.IsAvailable(catalog) &&
+                TerrellMission.IsPresentation(quest.QuestId))
+            {
+                result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
+                continue;
+            }
             if (definition.Hidden)
             {
-                if (MissionPresentationStages.IsVerifiedEmptyHidden(quest.QuestId))
+                if (MissionPresentationStages.IsVerifiedEmptyHidden(quest.QuestId) ||
+                    MissionPresentationStages.IsPreventionHint(quest.QuestId, sceneName) ||
+                    quest.QuestId == FungusSideMission.EarlyFade && sceneName == FungusSideMission.Map)
                     result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
                 continue;
             }
             bool entry = catalog.EntryEvidence.IsVerified(quest.QuestId, sceneName, catalog) &&
                 string.IsNullOrEmpty(definition.LevelId) && string.IsNullOrEmpty(definition.EnterMissionAreaId) &&
                 string.IsNullOrEmpty(definition.RewardId);
-            if (!entry && !MissionPresentationStages.IsVerified(quest.QuestId, sceneName)) continue;
+            bool ruinsSetup = MissionPresentationStages.IsRuinsSetup(definition, sceneName) &&
+                GetScriptQuestState("mission_sid_e2m3_q#0", catalog) == 3;
+            bool ruinsEnding = MissionPresentationStages.IsRuinsEnding(definition, sceneName) && RuinsQuestFinds.SecondSubmissionsComplete(this);
+            bool fungusPresentation = sceneName == FungusSideMission.Map &&
+                (quest.QuestId == FungusSideMission.Setup || quest.QuestId == FungusSideMission.Ending && FungusSideMission.AllItemsSubmitted(this));
+            if (!entry && !ruinsSetup && !ruinsEnding && !fungusPresentation && !MissionPresentationStages.IsVerified(quest.QuestId, sceneName)) continue;
             result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
         }
         return result;
+    }
+
+    internal MissionUpdateResult PrepareRuinsSecondHandIn(MissionConfigLoader catalog,
+        IEnumerable<string> pendingSubmissions, RoleBaseInfo? roleInfo)
+    {
+        var result = new MissionUpdateResult();
+        if (roleInfo?.SceneName != RuinsQuestFinds.Map ||
+            GetScriptMissionState(SideMissionScriptAcceptance.MissionId) != 2) return result;
+
+        // An older server could accept the cancel branch as the final dialogue.
+        // Return to the real dialogue while leaving all collection progress in place.
+        if (IsQuestProcessing(RuinsQuestFinds.Ending) && !RuinsQuestFinds.SecondSubmissionsComplete(this))
+        {
+            _curQuests.Remove(RuinsQuestFinds.Ending);
+            Start(RuinsQuestFinds.SecondTalk);
+        }
+        if (IsQuestProcessing(RuinsQuestFinds.SecondTalk))
+            foreach (string questId in pendingSubmissions) Start(questId);
+        return result;
+
+        void Start(string id)
+        {
+            if (_curQuests.ContainsKey(id) || catalog.GetQuest(id) is not { } definition) return;
+            var progress = BuildQuestProgress(definition);
+            _curQuests[id] = progress;
+            result.StateUpdates.Add(new() { QuestId = id, QuestState = 2, RoleBaseInfo = roleInfo });
+            result.NotifyObjectiveUpdates.Add(new() { QuestId = id, QuestObjectives = BuildClientObjectives(progress, catalog) });
+        }
     }
 
     public MissionUpdateResult ReconcileTerminalQuests(MissionConfigLoader catalog, RoleBaseInfo? roleInfo)

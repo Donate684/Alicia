@@ -70,6 +70,9 @@ public sealed partial class GameServer
 
             case CmdId.CsPing:
                 await HandlePingAsync(stream, bodyBuf, head, ct);
+                if (!interest.PendingTeleportOnSceneLoad &&
+                    interest.Visibility.ExpireEnemyDropViews(Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()) is { } expiredDrops)
+                    await CreateContext(stream, interest, ct).NotifyAsync(CmdId.ScObjectLeaveView, expiredDrops);
                 break;
 
             case CmdId.CsFlushSync:
@@ -154,6 +157,9 @@ public sealed partial class GameServer
 
             case CmdId.CsItemBagUseItem:
                 await HandleItemBagUseItemAsync(stream, bodyBuf, head, interest, ct);
+                break;
+            case CmdId.CsBlocShopBuy:
+                await _exchange.BuyAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
             case CmdId.CsItemBagTidyInBag:
@@ -393,7 +399,7 @@ public sealed partial class GameServer
                 await _progression.HandlePrtsMarkReadAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
             case CmdId.CsPrtsMarkTerminalRead:
-                await _progression.HandlePrtsTerminalReadAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
+                await _questSync.HandleTerminalReadAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
             case CmdId.CsMarkWikiRead:
                 await ProgressionArchiveService.HandleMarkWikiReadAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);

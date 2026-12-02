@@ -18,6 +18,9 @@ public static class DiagnosticStateDiff
     private static void Visit(JsonElement before, JsonElement after, string path, List<DiagnosticStateChange> changes, int limit, ref bool overflow)
     {
         if (changes.Count >= limit) { overflow = true; return; }
+        if (path.Length > 0 && before.ValueKind == after.ValueKind &&
+            before.ValueKind is JsonValueKind.Object or JsonValueKind.Array &&
+            before.GetRawText() == after.GetRawText()) return;
         if (before.ValueKind == JsonValueKind.Object && after.ValueKind == JsonValueKind.Object)
         {
             var left = before.EnumerateObject().ToDictionary(p => p.Name, p => p.Value, StringComparer.Ordinal);

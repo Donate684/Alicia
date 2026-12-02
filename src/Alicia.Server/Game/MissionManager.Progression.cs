@@ -8,13 +8,35 @@ public sealed partial class MissionManager
 
     public MissionUpdateResult? AcceptMission(string missionId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
     {
-        if (_missions.ContainsKey(missionId)) return null;
+        if (_missions.ContainsKey(missionId) || missionId is PreventionSideMission.Mission or FieldCultivationMission.Mission
+            or TerrellMission.Mission or TerrellMission.PlantMission or ChipTreasureMission.Mission ||
+            SideMissionScriptAcceptance.RequiresScriptAcceptance(missionId)) return null;
         if (catalog.Get(missionId) == null) return null;
         if (catalog.Get(missionId) is { } definition && catalog.AcceptanceEvidence.Resolve(definition) != null &&
             !CanAcceptSourceSideMission(definition, catalog)) return null;
 
         var result = new MissionUpdateResult();
         AcceptMissionInternal(missionId, catalog, roleBaseInfo, result, setTrack: false);
+        return result;
+    }
+
+    internal MissionUpdateResult AcceptScriptSideMission(string missionId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    {
+        var result = new MissionUpdateResult();
+        AcceptMissionInternal(missionId, catalog, roleBaseInfo, result, setTrack: false);
+        return result;
+    }
+
+    internal MissionUpdateResult AcceptSideMissionFromDialog(string dialog, IReadOnlyList<string> trunks,
+        MissionConfigLoader catalog, RoleBaseInfo role)
+    {
+        var result = new MissionUpdateResult();
+        if (PreventionSideMission.IsAcceptance(dialog, trunks, role.SceneName, catalog))
+            AcceptMissionInternal(PreventionSideMission.Mission, catalog, role, result, setTrack: false);
+        if (FieldCultivationMission.IsAcceptance(dialog, trunks, role.SceneName, catalog))
+            AcceptMissionInternal(FieldCultivationMission.Mission, catalog, role, result, setTrack: false);
+        if (TerrellMission.IsAcceptance(dialog, trunks, role.SceneName, catalog))
+            AcceptMissionInternal(TerrellMission.Mission, catalog, role, result, setTrack: false);
         return result;
     }
 
@@ -228,7 +250,22 @@ public sealed partial class MissionManager
         if (idx < 0) return false;
 
         bool wasHidden = def.Quests[idx].Hidden;
+        // Norbert's dialog reads each submitted find's completed quest state.
+        if (wasHidden && (RuinsQuestFinds.IsSecondSubmitQuest(questId) || FungusSideMission.IsSubmitQuest(questId) ||
+            FieldCultivationMission.IsPlantQuest(questId))) return true;
         _curQuests.Remove(questId);
+        if (PreventionSideMission.IsPlatformHint(questId) && catalog.GetQuest(questId + "_1") is
+            { Hidden: true, AutoSucceed: true, Objectives.Count: 0 } hintRadio && !_curQuests.ContainsKey(hintRadio.QuestId))
+        {
+            _curQuests[hintRadio.QuestId] = BuildQuestProgress(hintRadio);
+            activatedHidden.Add(hintRadio.QuestId);
+        }
+        if (questId == FungusSideMission.EarlyHandIn && catalog.GetQuest(FungusSideMission.EarlyFade) is
+            { Hidden: true, AutoSucceed: true, Objectives.Count: 0 } fade && !_curQuests.ContainsKey(fade.QuestId))
+        {
+            _curQuests[fade.QuestId] = BuildQuestProgress(fade);
+            activatedHidden.Add(fade.QuestId);
+        }
         if (string.Equals(missionId, "mission_mai_e2m9", StringComparison.OrdinalIgnoreCase) &&
             questId is "mission_mai_e2m9_q#473cbd" or "mission_mai_e2m9_q#1b7afe" or "mission_mai_e2m9_q#d11590" or "mission_mai_e2m9_q#1c1c03" &&
             _missions.TryGetValue(missionId, out var e2m9))
@@ -254,7 +291,8 @@ public sealed partial class MissionManager
             }
         }
 
-        var next = string.Equals(def.CompletionQuestId, questId, StringComparison.Ordinal)
+        // Entries after Norbert's original final action are unused submit aliases.
+        var next = questId == RuinsQuestFinds.Ending || string.Equals(def.CompletionQuestId, questId, StringComparison.Ordinal)
             ? null : sequence.Skip(idx + 1).FirstOrDefault(q => !q.Hidden);
         if (next != null)
         {
@@ -275,6 +313,16 @@ public sealed partial class MissionManager
     private static List<QuestDefinition> ResolveLinkedHiddenQuests(MissionDefinition def, int completedIdx, MissionConfigLoader catalog)
     {
         var parent = def.Quests[completedIdx];
+        if (parent.QuestId == FungusSideMission.Setup && parent.NextHiddenQuestNum == 4)
+            return FungusSideMission.SubmitQuests.Prepend(FungusSideMission.EarlyHandIn)
+                .Select(catalog.GetQuest).OfType<QuestDefinition>().Where(q => q.Hidden).ToList();
+        // Both dialogs submit to q#0_2..4. The duplicate q#1_2..4 never own a hand-in.
+        if (parent.QuestId == FungusSideMission.Collect) return [];
+        if (parent.QuestId == PreventionSideMission.ReadTerminal && parent.NextHiddenQuestNum == 3)
+            return PreventionSideMission.PlatformHints.Select(catalog.GetQuest)
+                .OfType<QuestDefinition>().Where(q => q.Hidden).ToList();
+        if (parent.QuestId == FieldCultivationMission.InspectPlots && parent.NextHiddenQuestNum == 3)
+            return def.Quests.Where(q => q.Hidden && FieldCultivationMission.IsPlantQuest(q.QuestId)).ToList();
         if (catalog.EntryEvidence.ReviewedHiddenFor(parent.QuestId, catalog) is { } reviewed) return reviewed;
         int needed = parent.NextHiddenQuestNum;
         if (needed <= 0) return [];

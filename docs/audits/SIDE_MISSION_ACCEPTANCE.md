@@ -1,5 +1,43 @@
 # Source-backed automatic side-mission acceptance
 
+## Triage on 2 December 2026
+
+Run the structural audit separately from the acceptance extractor:
+
+```powershell
+$auditDir = Join-Path $env:TEMP 'alicia-side-missions-audit'
+dotnet run --project tools/Alicia.Inspect -- content-audit $auditDir --kind missions
+node tools/Alicia.Inspect/Restore-MissionAcceptance.cjs docs/audits/mission-sequence/episode-source assets/config/missions_catalog.json (Join-Path $auditDir 'mission-acceptance.json')
+```
+
+The audit classified 8 of the 17 `mission_sid_*` entries as `OrphanedOrCut`.
+The other 9 have structural links, which can include consumers of mission
+state. Neither category establishes that the player can accept the mission.
+The acceptance extractor still emitted 3 supported rules and 17 issues across
+the independent automatic mission families.
+
+- **Duty bound** (`mission_sid_e1m1`): original `episode_sid_1` reference 1002
+  is `CheckTalkFinish(dlg_side1m1q1)`. The dialog names the Hub Base logistics
+  machinist, placed as actor 60019 on `map01_lv001`. The exported NPC dialog
+  selector is a two-byte placeholder. The first visible quest
+  `q#945c67` has no objectives or client actions and declares five hidden
+  successors. Verify the selector and successor ownership before wiring live
+  acceptance so that the mission can actually proceed.
+- **Warehouse reboot** (`mission_sid_e1m9`): original reference 1001 is
+  `CheckTalkFinish(dlg_side1m9q0)`; the episode also has a mode parameter.
+  Resolve that parameter and the two initial dialog objectives together.
+- **The rogue trader** (`mission_sid_e1m4`): original reference 1003 checks
+  `mission_mai_e1m9 == Completed`. The episode and catalog both leave the
+  scene field empty. Valley Pass script 70000 also emits
+  `acceptmission_sid_e1m4` on a branch of the `mission_mai_e2m1` completion
+  event. Trace both paths before treating the episode condition alone as the
+  full activation contract.
+
+The 8 entries under `mission_side_*` and `mission_005_gameplay_*` have no
+quest definitions in the current catalog. The current save had no accepted
+`mission_sid_*` missions at the time of the audit. This pass changed neither
+gameplay behavior nor saves.
+
 29 November 2026. User requests restoration of side missions, starting with PAC
 initialization waiting for Rift. This is a common acceptance layer, not a claim
 that all side-mission gameplay or NPC acceptance has been restored.

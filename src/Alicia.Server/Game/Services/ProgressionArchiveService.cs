@@ -106,18 +106,18 @@ public sealed class ProgressionArchiveService(IServerTransport transport)
         await ctx.NotifyAsync(CmdId.ScBitsetRemove, new ScBitsetRemove { Type = (int)BitsetType.UnreadPrts, Value = [bit] });
     }
 
-    public async Task HandlePrtsTerminalReadAsync(SessionContext ctx, byte[] body)
+    public async Task<string?> HandlePrtsTerminalReadAsync(SessionContext ctx, byte[] body)
     {
         string id = Serializer.Deserialize<CsPrtsMarkTerminalRead>(new MemoryStream(body)).TerminalContentId;
         var tables = _transport.Tables;
         var interest = ctx.Interest;
         if (!tables.PrtsTerminalEntries.TryGetValue(id, out string? entry) || !tables.PrtsTerminalIds.TryGetValue(id, out uint bit))
-            return;
+            return null;
 
         if (interest.Bitsets.Contains((int)BitsetType.PrtsTerminalContent, bit))
         {
             await SyncPrtsAsync(ctx);
-            return;
+            return id;
         }
 
         var before = interest.Bitsets.ExportSave();
@@ -125,12 +125,13 @@ public sealed class ProgressionArchiveService(IServerTransport transport)
         if (!PlayerSaveManager.TrySaveBitsets(interest.Uid, interest.Bitsets.ExportSave()))
         {
             interest.Bitsets.LoadFromSave(before);
-            return;
+            return null;
         }
 
         await ctx.NotifyAsync(CmdId.ScBitsetAdd, new ScBitsetAdd { Type = (int)BitsetType.PrtsTerminalContent, Value = [bit] });
         // Some original terminal tabs explicitly unlock an archive entry; others are reading-only.
         if (entry.Length > 0) await SyncPrtsAsync(ctx, [entry]);
+        return id;
     }
 
     // ── Item Discovery & Wiki ────────────────────────────────────────────────

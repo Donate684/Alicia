@@ -35,6 +35,7 @@ public sealed partial class GameServer
         var spawnRot = interest.Rotation;
         var (monsters, interactives, npcs) = interest.InitializeScene(sceneData, sceneName, sceneId, spawnPos, spawnRot, resetDead: false);
         var sceneChars = SquadAndEquipmentHandler.CreateSceneCharacters(interest);
+        SideMissionScriptAcceptance.ProjectSavedAcceptance(interest, sceneData);
         var levelScripts = interest.LevelScripts.PackedLevelScripts(sceneName, sceneData);
         bool isDungeon = interest.Dungeons.ActiveRun?.SceneName == sceneName;
 
@@ -149,6 +150,7 @@ public sealed partial class GameServer
         // Include required triggers outside the initial AOI (warehouse longshot is
         // beyond the gate). Do this after ScSelfSceneInfo so client scene state exists.
         await _factorySync.SyncMiningFeedbackAsync(ctx);
+        await ChipTreasureMission.TryAcceptAsync(ctx, sceneData, this);
         await _questSync.SyncActiveQuestRequirementsAsync(ctx, sceneName);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
         await _dialogAndGuide.AcceptRequiredGuideGroupsAsync(ctx);

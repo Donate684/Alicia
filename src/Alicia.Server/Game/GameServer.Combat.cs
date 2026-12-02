@@ -28,7 +28,8 @@ public sealed partial class GameServer
         }
 
         var sceneData = _levelData.GetScene(interest.CurrentScene);
-        if (interest.Dungeons.ActiveRun?.SceneName == interest.CurrentScene &&
+        bool inRift = interest.Dungeons.ActiveRun?.SceneName == interest.CurrentScene;
+        if (inRift &&
             (sceneData == null || !sceneData.EnemiesById.TryGetValue(req.Id, out var riftEnemy) ||
              !interest.IsDungeonEntityAllowed(riftEnemy) || !interest.IsEntityVisible(req.Id) || interest.IsEntityDead(req.Id)))
             return;
@@ -41,11 +42,30 @@ public sealed partial class GameServer
             return;
         }
 
+        var ctx = CreateContext(stream, interest, ct);
+        var enemy = sceneData?.EnemiesById.GetValueOrDefault(req.Id);
+        IReadOnlyList<string> dropItems = !inRift && !interest.PendingTeleportOnSceneLoad &&
+            enemy != null && interest.IsEntityVisible(req.Id) && !interest.IsEntityDead(req.Id)
+                ? _tables.GetEnemyDropItems(enemy.EntityDataIdKey, enemy.Level)
+                : [];
+        ScItemBagSyncModify? drop = null;
+        List<string> dropModels = [];
+        if (dropItems.Count > 0 && !EnemyDrops.TrySaveDeath(ctx, req.Id, dropItems, out drop, out dropModels))
+        {
+            ctx.Log("WARN", "Combat", $"Could not persist monster death and loot for {req.Id} in '{interest.CurrentScene}'.");
+            return;
+        }
+
+        var dropPosition = drop != null ? interest.Visibility.GetEnemyDropPosition(enemy!) : null;
         interest.MarkEntityKilled(req.Id);
         if (interest.CurrentScene == "map01_lv006" && req.Id == Triangel)
             await ClearTriangelSummonsAsync(stream, interest, ct);
-        Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        if (dropItems.Count == 0)
+            PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         OnLog?.Invoke("INFO", "Combat", $"Monster killed: Id={req.Id}");
+
+        if (drop != null && dropPosition != null)
+            await EnemyDrops.PublishAsync(ctx, enemy!.EntityDataIdKey, drop, dropModels, dropPosition);
 
         ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendPacketAsync(stream, CmdId.ScSceneDestroyEntity, seq, new ScSceneDestroyEntity
@@ -55,7 +75,6 @@ public sealed partial class GameServer
             Reason = 1 // Dead
         }, ct);
 
-        var ctx = CreateContext(stream, interest, ct);
         await DispatchEntityDieTriggersAsync(ctx, interest.CurrentScene, sceneData, req.Id, isMonster: true);
         PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
         await _enemyDeathProperties.SyncAsync(ctx);
@@ -69,6 +88,8 @@ public sealed partial class GameServer
             await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, killUpdate, sendReplyAsNotify: true);
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
+        if (drop != null)
+            await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
     private async Task HandleKillCharAsync(

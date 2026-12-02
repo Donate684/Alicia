@@ -31,6 +31,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     private readonly FactoryCommandHandler _factoryCommands;
     private readonly DungeonHandler _dungeons;
     private readonly CharacterProgressionHandler _charProgression;
+    private readonly ExchangeHandler _exchange;
     private readonly SquadAndEquipmentHandler _squadAndEquipment;
     private readonly DialogAndGuideHandler _dialogAndGuide;
     private readonly StoryProgressionService _story;
@@ -48,6 +49,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         _factoryCommands = new FactoryCommandHandler(this, _factorySync, _factoryLogistics);
         _dungeons = new DungeonHandler(this, this);
         _charProgression = new CharacterProgressionHandler(this);
+        _exchange = new ExchangeHandler(_charProgression);
         _squadAndEquipment = new SquadAndEquipmentHandler(this, _worldMechanics, _charProgression);
         _dialogAndGuide = new DialogAndGuideHandler(this, this);
         _story = new StoryProgressionService(this, _progression, _charProgression, this);

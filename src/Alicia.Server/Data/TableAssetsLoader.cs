@@ -62,7 +62,9 @@ public sealed partial class TableAssetsLoader
         LoadWeapons(Path.Combine(tablesDir, "Weapon.json"), options, log);
         LoadEquips(Path.Combine(tablesDir, "Equip.json"), options, log);
         LoadItems(Path.Combine(tablesDir, "Item.json"), options, log);
+        LoadExchange(tablesDir, options, log);
         LoadDirect(Path.Combine(tablesDir, "RewardTable.json"), Rewards, options, log);
+        LoadEnemyDrops(tablesDir, options, log);
         LoadDoodads(Path.Combine(tablesDir, "Doodad.json"), options, log);
         LoadFactoryTable(Path.Combine(tablesDir, "FactoryTable.json"), options, log);
         LoadFactoryTechnology(tablesDir, options);

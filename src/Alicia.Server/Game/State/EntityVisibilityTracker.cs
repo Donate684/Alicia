@@ -46,6 +46,8 @@ public sealed class EntityVisibilityTracker
     private const ulong EncounterMonsterIdStart = 1_900_000;
     private ulong _nextDynamicEntityId = 900_000;
     private readonly HashSet<ulong> _encounterMonsters = [];
+    private readonly Dictionary<ulong, Vector> _enemyDropPositions = [];
+    private readonly Dictionary<ulong, long> _enemyDropViews = [];
     private Vector _lastSweepPos = new();
     private bool _hasSwept;
     private HashSet<ulong> _streamingDependencies = [];
@@ -81,6 +83,7 @@ public sealed class EntityVisibilityTracker
 
     internal void ClearAll(bool clearHiddenAndTransforms = true)
     {
+        ClearEnemyDropView();
         RemoveEncounterMonsters();
         _deadEntities.Clear();
         _revealedHiddenEntities.Clear();
@@ -94,6 +97,7 @@ public sealed class EntityVisibilityTracker
 
     internal void OnTransitionScene(string destination)
     {
+        ClearEnemyDropView();
         RemoveEncounterMonsters();
         SwitchEntityScene(destination);
         _visible.Clear();
@@ -131,6 +135,7 @@ public sealed class EntityVisibilityTracker
     internal (List<SceneMonster> Monsters, List<SceneInteractive> Interactives, List<SceneNpc> Npcs) InitializeVisibleScene(
         SceneData? scene, string sceneName, Vector spawnPos, bool resetDead)
     {
+        ClearEnemyDropView();
         RemoveEncounterMonsters();
         _visible.Clear();
         if (resetDead)
@@ -220,8 +225,53 @@ public sealed class EntityVisibilityTracker
 
     public void MarkEntityKilled(ulong id)
     {
+        _enemyDropPositions.Remove(id);
         _visible.Remove(id);
         _deadEntities.Add(id);
+    }
+
+    internal void ObserveEnemyDropPosition(ulong id, Vector position)
+    {
+        if (_visible.TryGetValue(id, out var known) && known.EntityType == 16 &&
+            EntityDemandAndJournalTracker.DistanceSq(known.Position, position) <= LeaveRadiusSq)
+            _enemyDropPositions[id] = new(position.X, position.Y, position.Z);
+    }
+
+    internal Vector GetEnemyDropPosition(LvEnemy enemy) => _enemyDropPositions.GetValueOrDefault(enemy.LevelLogicId)
+        ?? new(enemy.Position.X, enemy.Position.Y, enemy.Position.Z);
+
+    internal ulong AllocateEnemyDropView(long nowMs)
+    {
+        if (_enemyDropViews.Count >= 48) return 0;
+        ulong id = AllocateDynamicEntityId(0);
+        _enemyDropViews[id] = nowMs + 10_000;
+        return id;
+    }
+
+    internal ScObjectLeaveView? ExpireEnemyDropViews(long nowMs)
+    {
+        if (_enemyDropViews.Count == 0) return null;
+        var expired = _enemyDropViews.Where(entry => entry.Value <= nowMs).Select(entry => entry.Key).ToList();
+        if (expired.Count == 0) return null;
+        foreach (ulong id in expired) _enemyDropViews.Remove(id);
+        return new()
+        {
+            SceneName = _host.CurrentScene,
+            SceneId = _host.CurrentSceneId,
+            ObjList = expired.Select(id => new LeaveObjectInfo { ObjId = id, ObjType = 8 }).ToList()
+        };
+    }
+
+    private void ClearEnemyDropView()
+    {
+        _enemyDropPositions.Clear();
+        _enemyDropViews.Clear();
+    }
+
+    internal void CaptureEnemyDropView(DiagnosticCheckpoint checkpoint)
+    {
+        if (_enemyDropPositions.Count > 0) checkpoint.EnemyDropPositions = new(_enemyDropPositions);
+        if (_enemyDropViews.Count > 0) checkpoint.EnemyDropViews = new(_enemyDropViews);
     }
 
     public ulong AllocateDynamicEntityId(ulong requestedId)
@@ -403,7 +453,11 @@ public sealed class EntityVisibilityTracker
                 leaveList.Add(new LeaveObjectInfo { ObjId = id, ObjType = info.EntityType });
             }
         }
-        foreach (ulong id in toRemove) _visible.Remove(id);
+        foreach (ulong id in toRemove)
+        {
+            _visible.Remove(id);
+            _enemyDropPositions.Remove(id);
+        }
 
         var enterMonsters = new List<SceneMonster>();
         var enterInteractives = new List<SceneInteractive>();
@@ -553,6 +607,7 @@ public sealed class EntityVisibilityTracker
 
     internal void LoadFromSave(WorldSaveState world)
     {
+        ClearEnemyDropView();
         RemoveEncounterMonsters();
         _demands.ClearDemands();
         _deadEntities.Clear();
@@ -589,6 +644,11 @@ public sealed class EntityVisibilityTracker
 
     internal void RestoreFromCheckpoint(DiagnosticCheckpoint c)
     {
+        ClearEnemyDropView();
+        if (c.EnemyDropPositions != null)
+            foreach (var (id, position) in c.EnemyDropPositions) _enemyDropPositions[id] = position;
+        if (c.EnemyDropViews != null)
+            foreach (var (id, expires) in c.EnemyDropViews) _enemyDropViews[id] = expires;
         _encounterMonsters.Clear();
         _visible.Clear();
         foreach (var (id, v) in c.Visible) _visible[id] = (v.EntityType, v.Position);
