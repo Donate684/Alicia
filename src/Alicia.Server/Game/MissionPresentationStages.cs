@@ -17,4 +17,9 @@ internal static class MissionPresentationStages
         questId == "mission_mai_e1m5_q#11-1" &&
         string.Equals(sceneName, "map01_lv002", StringComparison.OrdinalIgnoreCase);
 
+    // Pure empty auxiliary hidden quests (isHidden=1, autoSucceed=1, objectiveList=[],
+    // clientActionMap=NONE, no enterMissionAreaId/levelId/rewardId, no script/dialog refs).
+    // Never generalize to hidden quests that carry clientActionMap radios/cutscenes.
+    public static bool IsVerifiedEmptyHidden(string questId) =>
+        questId is "mission_mai_e1m5_q#1-2" or "mission_mai_e1m5_q#2-1" or "mission_mai_e2m2_q#5_1";
 }

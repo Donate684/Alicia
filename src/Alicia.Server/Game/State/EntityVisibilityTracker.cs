@@ -19,8 +19,8 @@ internal interface ISceneVisibilityHost
 }
 
 /// <summary>
-/// Tracks AOI streaming state, entity death/reveal/hide sets, NPC transform overrides,
-/// reconstructed population demands, and visibility decision diagnostics.
+/// Tracks AOI streaming state, entity death/reveal/hide sets, and composes
+/// transient population/quest demands, NPC transform overrides, and decision diagnostics.
 /// </summary>
 public sealed class EntityVisibilityTracker
 {
@@ -33,6 +33,7 @@ public sealed class EntityVisibilityTracker
     private const float MinSweepMoveDeltaSq = MinSweepMoveDelta * MinSweepMoveDelta;
 
     private readonly ISceneVisibilityHost _host;
+    private readonly EntityDemandAndJournalTracker _demands = new();
     private readonly Dictionary<ulong, (int EntityType, LvVector3 Position)> _visible = [];
     private readonly HashSet<ulong> _deadEntities = [];
     private readonly HashSet<ulong> _revealedHiddenEntities = [];
@@ -40,21 +41,17 @@ public sealed class EntityVisibilityTracker
     // AOI membership is transient. Script visibility and actual destruction must
     // survive leaving a scene, without leaking numeric IDs into another scene.
     private readonly Dictionary<string, SavedSceneEntityState> _inactiveSceneEntities = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, Dictionary<ulong, NpcTransform>> _npcTransforms = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, Dictionary<ulong, string>> _populationDemands = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Queue<NpcVisibilityDecision> _npcVisibilityDecisions = new();
-    private long _npcVisibilityDecisionSequence;
     private ulong _nextDynamicEntityId = 900_000;
     private Vector _lastSweepPos = new();
     private bool _hasSwept;
 
     internal EntityVisibilityTracker(ISceneVisibilityHost host) => _host = host;
 
-    public List<string> PopulationIssues { get; } = [];
-    public IReadOnlyDictionary<ulong, string> ReconstructedEntityDemands =>
-        _populationDemands.GetValueOrDefault(_host.CurrentScene) ?? new Dictionary<ulong, string>();
-    public IReadOnlyList<NpcVisibilityDecision> EntityVisibilityDecisions => _npcVisibilityDecisions.ToArray();
-    public IReadOnlyList<NpcVisibilityDecision> NpcVisibilityDecisions => _npcVisibilityDecisions.Where(d => d.EntityType == 256).ToArray();
+    public List<string> PopulationIssues => _demands.PopulationIssues;
+    public IReadOnlyDictionary<ulong, string> ReconstructedEntityDemands => _demands.GetPopulationDemands(_host.CurrentScene);
+    public IReadOnlyDictionary<ulong, string> QuestEntityDemands => _demands.GetQuestDemands(_host.CurrentScene);
+    public IReadOnlyList<NpcVisibilityDecision> EntityVisibilityDecisions => _demands.EntityVisibilityDecisions;
+    public IReadOnlyList<NpcVisibilityDecision> NpcVisibilityDecisions => _demands.NpcVisibilityDecisions;
 
     internal ulong NextDynamicEntityId => _nextDynamicEntityId;
     internal Vector LastSweepPos => _lastSweepPos;
@@ -65,18 +62,19 @@ public sealed class EntityVisibilityTracker
     public bool IsEntityDead(ulong id) => _deadEntities.Contains(id);
     public void ForgetStreamedEntity(ulong id) => _visible.Remove(id);
 
-    internal bool HasPopulationDemand(ulong id) =>
-        _populationDemands.TryGetValue(_host.CurrentScene, out var ids) && ids.ContainsKey(id);
+    internal bool HasPopulationDemand(ulong id) => _demands.HasPopulationDemand(_host.CurrentScene, id);
+    internal bool HasQuestDemand(ulong id) => _demands.HasQuestDemand(_host.CurrentScene, id);
+    private bool HasTemporaryDemand(ulong id) => HasPopulationDemand(id) || HasQuestDemand(id);
 
     internal void ClearAll(bool clearHiddenAndTransforms = true)
     {
         _deadEntities.Clear();
         _revealedHiddenEntities.Clear();
+        _demands.ClearAll(clearHiddenAndTransforms);
         if (clearHiddenAndTransforms)
         {
             _hiddenEntitiesByScene.Clear();
             _inactiveSceneEntities.Clear();
-            _npcTransforms.Clear();
         }
     }
 
@@ -91,7 +89,7 @@ public sealed class EntityVisibilityTracker
     {
         _inactiveSceneEntities.Remove(scene);
         _hiddenEntitiesByScene.Remove(scene);
-        _npcTransforms.Remove(scene);
+        _demands.ResetDungeonScene(scene);
         if (_host.CurrentScene == scene)
         {
             _deadEntities.Clear();
@@ -135,16 +133,16 @@ public sealed class EntityVisibilityTracker
 
         foreach (var enemy in scene.Enemies)
         {
-            if (!IsEligibleForStreaming(enemy) || DistanceSq(enemy.Position, spawnPos) > EnterRadiusSq)
+            if (!IsEligibleForStreaming(enemy) || EntityDemandAndJournalTracker.DistanceSq(enemy.Position, spawnPos) > EnterRadiusSq)
                 continue;
             _visible[enemy.LevelLogicId] = (enemy.EntityType, enemy.Position);
-            monsters.Add(ToSceneMonster(enemy));
+            monsters.Add(EntityDemandAndJournalTracker.ToSceneMonster(enemy));
         }
 
         foreach (var item in _host.EnumerateSceneInteractives(scene))
         {
             _host.PrepareInteractiveProperties(item);
-            if (!IsEligibleForStreaming(item) || _host.IsQuestLockBarrierCleared(item) || DistanceSq(item.Position, spawnPos) > EnterRadiusSq)
+            if (!IsEligibleForStreaming(item) || _host.IsQuestLockBarrierCleared(item) || EntityDemandAndJournalTracker.DistanceSq(item.Position, spawnPos) > EnterRadiusSq)
                 continue;
             _visible[item.LevelLogicId] = (item.EntityType, item.Position);
             interactives.Add(ToSceneInteractive(item));
@@ -152,10 +150,11 @@ public sealed class EntityVisibilityTracker
 
         foreach (var npc in scene.Npcs)
         {
-            if (!IsEligibleForStreaming(npc) || DistanceSq(GetNpcPosition(npc), spawnPos) > EnterRadiusSq)
+            var pos = _demands.GetNpcPosition(_host.CurrentScene, npc);
+            if (!IsEligibleForStreaming(npc) || EntityDemandAndJournalTracker.DistanceSq(pos, spawnPos) > EnterRadiusSq)
                 continue;
-            _visible[npc.LevelLogicId] = (npc.EntityType, GetNpcPosition(npc));
-            npcs.Add(ToSceneNpc(npc));
+            _visible[npc.LevelLogicId] = (npc.EntityType, pos);
+            npcs.Add(_demands.ToSceneNpc(_host.CurrentScene, npc));
         }
 
         return (monsters, interactives, npcs);
@@ -176,7 +175,7 @@ public sealed class EntityVisibilityTracker
     internal bool IsEligibleForStreaming(LvEntityBase entity) => !_deadEntities.Contains(entity.LevelLogicId) &&
         _host.IsDungeonEntityAllowed(entity) && !_host.IsRetiredStoryEntity(entity) &&
         !IsExplicitlyHidden(entity.LevelLogicId) && !IsReconstructedBarrierExcluded(entity) &&
-        (!entity.DefaultHide || _revealedHiddenEntities.Contains(entity.LevelLogicId) || HasPopulationDemand(entity.LevelLogicId));
+        (!entity.DefaultHide || _revealedHiddenEntities.Contains(entity.LevelLogicId) || HasTemporaryDemand(entity.LevelLogicId));
 
     private bool IsReconstructedBarrierExcluded(LvEntityBase entity) =>
         entity is LvInteractive { ReconstructedBarrierExclusion: true } &&
@@ -187,8 +186,9 @@ public sealed class EntityVisibilityTracker
         IsEntityDead(entity.LevelLogicId) ? "dead" :
         IsExplicitlyHidden(entity.LevelLogicId) ? "explicitly-hidden" :
         IsReconstructedBarrierExcluded(entity) ? ReconstructedBarriers.Reason :
-        entity.DefaultHide && !IsEntityRevealed(entity.LevelLogicId) && !HasPopulationDemand(entity.LevelLogicId) ? "default-hidden-awaiting-show" :
+        entity.DefaultHide && !IsEntityRevealed(entity.LevelLogicId) && !HasTemporaryDemand(entity.LevelLogicId) ? "default-hidden-awaiting-show" :
         HasPopulationDemand(entity.LevelLogicId) ? "reconstructed-active-mission-demand" :
+        HasQuestDemand(entity.LevelLogicId) && !IsEntityRevealed(entity.LevelLogicId) ? "active-quest-npc-demand" :
         IsEntityVisible(entity.LevelLogicId) ? "streamed" : "not-streamed";
 
     private void ClearExplicitHide(ulong id)
@@ -257,7 +257,7 @@ public sealed class EntityVisibilityTracker
             if (entity is LvEnemy enemy)
             {
                 _visible[id] = (enemy.EntityType, enemy.Position);
-                monsters.Add(ToSceneMonster(enemy));
+                monsters.Add(EntityDemandAndJournalTracker.ToSceneMonster(enemy));
             }
             else if (entity is LvInteractive inter)
             {
@@ -267,8 +267,8 @@ public sealed class EntityVisibilityTracker
             }
             else if (entity is LvNpc npc)
             {
-                _visible[id] = (npc.EntityType, GetNpcPosition(npc));
-                npcs.Add(ToSceneNpc(npc));
+                _visible[id] = (npc.EntityType, _demands.GetNpcPosition(_host.CurrentScene, npc));
+                npcs.Add(_demands.ToSceneNpc(_host.CurrentScene, npc));
             }
         }
 
@@ -303,10 +303,7 @@ public sealed class EntityVisibilityTracker
                 leaveList.Add(new LeaveObjectInfo { ObjType = info.EntityType, ObjId = id });
         }
 
-        if (leaveList.Count == 0)
-            return null;
-
-        return new ScObjectLeaveView
+        return leaveList.Count == 0 ? null : new ScObjectLeaveView
         {
             SceneName = _host.CurrentScene,
             SceneId = _host.CurrentSceneId,
@@ -327,7 +324,7 @@ public sealed class EntityVisibilityTracker
             return (null, null);
 
         bool staleEligibility = _visible.Keys.Any(id => FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity));
-        if (_hasSwept && DistanceSq(newPos, _lastSweepPos) < MinSweepMoveDeltaSq && !staleEligibility)
+        if (_hasSwept && EntityDemandAndJournalTracker.DistanceSq(newPos, _lastSweepPos) < MinSweepMoveDeltaSq && !staleEligibility)
             return (null, null);
 
         _lastSweepPos = new Vector(newPos.X, newPos.Y, newPos.Z);
@@ -335,19 +332,16 @@ public sealed class EntityVisibilityTracker
 
         var leaveList = new List<LeaveObjectInfo>();
         var toRemove = new List<ulong>();
-
         foreach (var (id, info) in _visible)
         {
-            if (DistanceSq(info.Position, newPos) > LeaveRadiusSq ||
+            if (EntityDemandAndJournalTracker.DistanceSq(info.Position, newPos) > LeaveRadiusSq ||
                 (FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity)))
             {
                 toRemove.Add(id);
-                leaveList.Add(new LeaveObjectInfo { ObjType = info.EntityType, ObjId = id });
+                leaveList.Add(new LeaveObjectInfo { ObjId = id, ObjType = info.EntityType });
             }
         }
-
-        foreach (ulong id in toRemove)
-            _visible.Remove(id);
+        foreach (ulong id in toRemove) _visible.Remove(id);
 
         var enterMonsters = new List<SceneMonster>();
         var enterInteractives = new List<SceneInteractive>();
@@ -356,31 +350,29 @@ public sealed class EntityVisibilityTracker
         foreach (var enemy in scene.Enemies)
         {
             if (!IsEligibleForStreaming(enemy) || _visible.ContainsKey(enemy.LevelLogicId)) continue;
-            if (DistanceSq(enemy.Position, newPos) <= EnterRadiusSq)
+            if (EntityDemandAndJournalTracker.DistanceSq(enemy.Position, newPos) <= EnterRadiusSq)
             {
                 _visible[enemy.LevelLogicId] = (enemy.EntityType, enemy.Position);
-                enterMonsters.Add(ToSceneMonster(enemy));
+                enterMonsters.Add(EntityDemandAndJournalTracker.ToSceneMonster(enemy));
             }
         }
-
         foreach (var item in _host.EnumerateSceneInteractives(scene))
         {
-            if (!IsEligibleForStreaming(item) || _visible.ContainsKey(item.LevelLogicId)) continue;
-            if (_host.IsQuestLockBarrierCleared(item)) continue;
-            if (DistanceSq(item.Position, newPos) <= EnterRadiusSq)
+            if (!IsEligibleForStreaming(item) || _visible.ContainsKey(item.LevelLogicId) || _host.IsQuestLockBarrierCleared(item)) continue;
+            if (EntityDemandAndJournalTracker.DistanceSq(item.Position, newPos) <= EnterRadiusSq)
             {
                 _visible[item.LevelLogicId] = (item.EntityType, item.Position);
                 enterInteractives.Add(ToSceneInteractive(item));
             }
         }
-
         foreach (var npc in scene.Npcs)
         {
+            var pos = _demands.GetNpcPosition(_host.CurrentScene, npc);
             if (!IsEligibleForStreaming(npc) || _visible.ContainsKey(npc.LevelLogicId)) continue;
-            if (DistanceSq(GetNpcPosition(npc), newPos) <= EnterRadiusSq)
+            if (EntityDemandAndJournalTracker.DistanceSq(pos, newPos) <= EnterRadiusSq)
             {
-                _visible[npc.LevelLogicId] = (npc.EntityType, GetNpcPosition(npc));
-                enterNpcs.Add(ToSceneNpc(npc));
+                _visible[npc.LevelLogicId] = (npc.EntityType, pos);
+                enterNpcs.Add(_demands.ToSceneNpc(_host.CurrentScene, npc));
             }
         }
 
@@ -389,63 +381,33 @@ public sealed class EntityVisibilityTracker
             {
                 SceneName = _host.CurrentScene,
                 SceneId = _host.CurrentSceneId,
-                Detail = new SceneObjectDetailContainer
-                {
-                    MonsterList = enterMonsters,
-                    InteractiveList = enterInteractives,
-                    NpcList = enterNpcs
-                },
+                Detail = new SceneObjectDetailContainer { MonsterList = enterMonsters, InteractiveList = enterInteractives, NpcList = enterNpcs },
                 HasExtraObject = false
             }
             : null;
-
         ScObjectLeaveView? leaveView = leaveList.Count > 0
             ? new ScObjectLeaveView { SceneName = _host.CurrentScene, SceneId = _host.CurrentSceneId, ObjList = leaveList }
             : null;
-
         return (enterView, leaveView);
     }
 
-    public List<MoveObjectMoveInfo> ApplyNpcTransforms(SceneData? scene, IReadOnlyDictionary<ulong, NpcTransform> transforms)
-    {
-        var moves = new List<MoveObjectMoveInfo>();
-        if (scene == null) return moves;
-        foreach (var (id, transform) in transforms)
-        {
-            if (!scene.NpcsById.TryGetValue(id, out var npc)) continue;
-            if (!_npcTransforms.TryGetValue(scene.SceneId, out var map)) _npcTransforms[scene.SceneId] = map = [];
-            if (map.TryGetValue(id, out var old) && Same(old.Position, transform.Position) && Same(old.Rotation, transform.Rotation)) continue;
-            map[id] = transform.Copy();
-            if (scene.SceneId.Equals(_host.CurrentScene, StringComparison.OrdinalIgnoreCase) && _visible.ContainsKey(id))
-            {
-                _visible[id] = (npc.EntityType, GetNpcPosition(npc));
-                moves.Add(new() { ObjId = id, MotionInfo = new() { Position = transform.Copy().Position, Rotation = transform.Copy().Rotation } });
-            }
-        }
-        return moves;
-    }
+    public List<MoveObjectMoveInfo> ApplyNpcTransforms(SceneData? scene, IReadOnlyDictionary<ulong, NpcTransform> transforms) =>
+        _demands.ApplyNpcTransforms(scene, _host.CurrentScene, transforms, _visible);
 
-    public List<MoveObjectMoveInfo> GetStreamedNpcTransformMoves(IEnumerable<ulong> ids) => ids.Distinct()
-        .Where(IsEntityVisible).Select(id => (Id: id, Transform: GetNpcTransform(id)))
-        .Where(p => p.Transform != null)
-        .Select(p => new MoveObjectMoveInfo { ObjId = p.Id, MotionInfo = new()
-            { Position = p.Transform!.Copy().Position, Rotation = p.Transform.Copy().Rotation } }).ToList();
+    public List<MoveObjectMoveInfo> GetStreamedNpcTransformMoves(IEnumerable<ulong> ids) =>
+        _demands.GetStreamedNpcTransformMoves(_host.CurrentScene, ids, IsEntityVisible);
 
     public (ScObjectEnterView? Enter, ScObjectLeaveView? Leave) RefreshPopulation(SceneData scene,
         ReconstructedPopulation population, MissionConfigLoader catalog, bool stream)
     {
         if (scene.SceneId != _host.CurrentScene) return (null, null);
-        var previous = _populationDemands.GetValueOrDefault(_host.CurrentScene) ?? [];
         PopulationIssues.Clear();
         var next = population.Resolve(scene, _host.Missions, catalog, PopulationIssues).GroupBy(d => d.Id)
             .ToDictionary(g => g.Key, g => string.Join(" | ", g.Select(d => d.Source)));
-        _populationDemands[_host.CurrentScene] = next;
+        var previous = _demands.ReplacePopulationDemands(_host.CurrentScene, next);
         if (!stream) return (null, null);
-        var leaves = new List<LeaveObjectInfo>();
-        foreach (ulong id in previous.Keys.Except(next.Keys))
-            if (FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity) &&
-                _visible.Remove(id, out var visible))
-                leaves.Add(new() { ObjId = id, ObjType = visible.EntityType });
+
+        var leaves = CollectExpiredDemandLeaves(scene, previous.Keys.Except(next.Keys));
         // Recompute AOI immediately, even if the player stood still during a
         // mission transition. This does not grant persistent Show permission.
         _hasSwept = false;
@@ -457,14 +419,64 @@ public sealed class EntityVisibilityTracker
             { SceneName = _host.CurrentScene, SceneId = _host.CurrentSceneId, ObjList = leaves });
     }
 
+    public (ScObjectEnterView? Enter, ScObjectLeaveView? Leave) RefreshQuestDemands(SceneData scene,
+        IReadOnlyDictionary<ulong, string> nextDemands, bool stream)
+    {
+        if (!string.Equals(scene.SceneId, _host.CurrentScene, StringComparison.OrdinalIgnoreCase)) return (null, null);
+        var previous = _demands.ReplaceQuestDemands(_host.CurrentScene, nextDemands);
+        if (!stream) return (null, null);
+
+        var leaves = CollectExpiredDemandLeaves(scene, previous.Keys.Except(nextDemands.Keys));
+        var enterNpcs = new List<SceneNpc>();
+        foreach (ulong id in nextDemands.Keys)
+        {
+            if (scene.NpcsById.TryGetValue(id, out var npc) && IsEligibleForStreaming(npc) && !_visible.ContainsKey(id))
+            {
+                _visible[id] = (npc.EntityType, _demands.GetNpcPosition(_host.CurrentScene, npc));
+                enterNpcs.Add(_demands.ToSceneNpc(_host.CurrentScene, npc));
+            }
+        }
+
+        ScObjectEnterView? enterView = enterNpcs.Count == 0 ? null : new ScObjectEnterView
+        {
+            SceneName = _host.CurrentScene,
+            SceneId = _host.CurrentSceneId,
+            Detail = new SceneObjectDetailContainer { NpcList = enterNpcs },
+            HasExtraObject = false
+        };
+        ScObjectLeaveView? leaveView = leaves.Count == 0 ? null : new ScObjectLeaveView
+            { SceneName = _host.CurrentScene, SceneId = _host.CurrentSceneId, ObjList = leaves };
+
+        foreach (ulong id in previous.Keys.Except(nextDemands.Keys))
+            RecordNpcVisibilityDecision(scene, [id], false, "quest-demand-ended", leave: leaveView);
+        foreach (var (id, source) in nextDemands)
+            RecordNpcVisibilityDecision(scene, [id], true, source, enter: enterView);
+        return (enterView, leaveView);
+    }
+
+    private List<LeaveObjectInfo> CollectExpiredDemandLeaves(SceneData scene, IEnumerable<ulong> removedIds)
+    {
+        var leaves = new List<LeaveObjectInfo>();
+        foreach (ulong id in removedIds)
+        {
+            if (FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity) && _visible.Remove(id, out var visible))
+                leaves.Add(new() { ObjId = id, ObjType = visible.EntityType });
+        }
+        return leaves;
+    }
+
     /// <summary>Invalidate only interactive presentation after native revival resets.
     /// Durable Show/Hide/death/properties and script state are unchanged.</summary>
     public ScObjectLeaveView? InvalidateRevivalInteractives(SceneData? scene)
     {
         if (scene == null || scene.SceneId != _host.CurrentScene) return null;
         var ids = _visible.Keys.Where(id => FindSceneEntity(scene, id) is LvInteractive).ToList();
-        var leave = new ScObjectLeaveView { SceneName = _host.CurrentScene, SceneId = _host.CurrentSceneId,
-            ObjList = ids.Select(id => new LeaveObjectInfo { ObjId = id, ObjType = _visible[id].EntityType }).ToList() };
+        var leave = new ScObjectLeaveView
+        {
+            SceneName = _host.CurrentScene,
+            SceneId = _host.CurrentSceneId,
+            ObjList = ids.Select(id => new LeaveObjectInfo { ObjId = id, ObjType = _visible[id].EntityType }).ToList()
+        };
         foreach (ulong id in ids) _visible.Remove(id);
         _hasSwept = false; // Reconcile even if the player revives without moving.
         return ids.Count == 0 ? null : leave;
@@ -473,57 +485,35 @@ public sealed class EntityVisibilityTracker
     // Packet preparation is deliberately not labelled delivery/rendering. The
     // recording's outgoing frame list supplies the independent wire evidence.
     public void RecordNpcVisibilityDecision(SceneData? scene, IEnumerable<ulong> ids, bool show,
-        string source, ScObjectEnterView? enter = null, ScObjectLeaveView? leave = null)
-    {
-        if (scene == null) return;
-        foreach (ulong id in ids.Distinct())
-        {
-            var entity = FindSceneEntity(scene, id);
-            if (entity == null) continue;
-            string outcome = show
-                ? enter?.Detail is { } detail && (detail.NpcList.Any(n => n.CommonInfo?.Id == id) ||
-                    detail.MonsterList.Any(n => n.CommonInfo?.Id == id) || detail.InteractiveList.Any(n => n.CommonInfo?.Id == id)) ? "enter-prepared" :
-                    IsEntityDead(id) ? "suppressed-dead" : IsEntityVisible(id) ? "already-streamed-no-duplicate" : "not-materialized"
-                : leave?.ObjList.Any(o => o.ObjId == id) == true ? "leave-prepared" : "hidden-without-leave";
-            _npcVisibilityDecisions.Enqueue(new(++_npcVisibilityDecisionSequence, scene.SceneId, id, show,
-                source.Length > 256 ? source[..256] : source, outcome, GetEntityVisibilityReason(entity))
-                { EntityType = entity.EntityType });
-            while (_npcVisibilityDecisions.Count > 256) _npcVisibilityDecisions.Dequeue();
-        }
-    }
+        string source, ScObjectEnterView? enter = null, ScObjectLeaveView? leave = null) =>
+        _demands.RecordVisibilityDecision(scene, _host.CurrentScene, ids, show, source,
+            id => FindSceneEntity(scene, id), IsEntityDead, IsEntityVisible, GetEntityVisibilityReason, enter, leave);
 
     internal void LoadFromSave(WorldSaveState world)
     {
-        _populationDemands.Clear();
+        _demands.ClearDemands();
         _deadEntities.Clear();
         _inactiveSceneEntities.Clear();
         if (world.InactiveSceneEntityStates != null)
             foreach (var (scene, state) in world.InactiveSceneEntityStates)
                 if (!string.Equals(scene, _host.CurrentScene, StringComparison.OrdinalIgnoreCase))
                     _inactiveSceneEntities[scene] = new() { Dead = [.. state.Dead], Revealed = [.. state.Revealed] };
-        foreach (ulong deadId in world.DeadEntities)
-            _deadEntities.Add(deadId);
+        foreach (ulong deadId in world.DeadEntities) _deadEntities.Add(deadId);
 
         _revealedHiddenEntities.Clear();
         _hiddenEntitiesByScene.Clear();
         if (world.HiddenEntitiesByScene != null)
             foreach (var (scene, ids) in world.HiddenEntitiesByScene)
                 _hiddenEntitiesByScene[scene] = [.. ids];
-        foreach (ulong revId in world.RevealedEntities)
-            _revealedHiddenEntities.Add(revId);
-
-        _npcTransforms.Clear();
-        if (world.NpcTransformsByScene != null)
-            foreach (var (scene, transforms) in world.NpcTransformsByScene)
-                _npcTransforms[scene] = transforms.ToDictionary(p => p.Key, p => p.Value.Copy());
+        foreach (ulong revId in world.RevealedEntities) _revealedHiddenEntities.Add(revId);
+        _demands.LoadTransforms(world.NpcTransformsByScene);
     }
 
     internal void PopulateWorldSave(WorldSaveState world)
     {
         world.DeadEntities = [.. _deadEntities];
         world.RevealedEntities = [.. _revealedHiddenEntities];
-        world.NpcTransformsByScene = _npcTransforms.Count == 0 ? null :
-            _npcTransforms.ToDictionary(p => p.Key, p => p.Value.ToDictionary(t => t.Key, t => t.Value.Copy()), StringComparer.OrdinalIgnoreCase);
+        world.NpcTransformsByScene = _demands.ExportTransforms();
         world.InactiveSceneEntityStates = _inactiveSceneEntities.Count == 0 ? null :
             _inactiveSceneEntities.ToDictionary(p => p.Key, p => new SavedSceneEntityState
                 { Dead = [.. p.Value.Dead], Revealed = [.. p.Value.Revealed] }, StringComparer.OrdinalIgnoreCase);
@@ -543,57 +533,6 @@ public sealed class EntityVisibilityTracker
         _hasSwept = c.HasSwept;
     }
 
-    private NpcTransform? GetNpcTransform(ulong id) => _npcTransforms.GetValueOrDefault(_host.CurrentScene)?.GetValueOrDefault(id);
-    private LvVector3 GetNpcPosition(LvNpc npc) => GetNpcTransform(npc.LevelLogicId) is { } t
-        ? new() { X = t.Position.X, Y = t.Position.Y, Z = t.Position.Z } : npc.Position;
-    private static bool Same(Vector a, Vector b) => a.X == b.X && a.Y == b.Y && a.Z == b.Z;
-
-    private static SceneMonster ToSceneMonster(LvEnemy enemy) => new()
-    {
-        CommonInfo = new SceneObjectCommonInfo
-        {
-            Id = enemy.LevelLogicId, TemplateId = enemy.EntityDataIdKey,
-            Position = new Vector(enemy.Position.X, enemy.Position.Y, enemy.Position.Z),
-            Rotation = new Vector(enemy.Rotation.X, enemy.Rotation.Y, enemy.Rotation.Z),
-            Type = enemy.EntityType, BelongLevelScriptId = enemy.BelongLevelScriptId
-        },
-        OriginId = enemy.LevelLogicId,
-        Level = enemy.Level > 0 ? enemy.Level : 1
-    };
-
-    internal SceneInteractive ToSceneInteractive(LvInteractive item) => new()
-    {
-        CommonInfo = new SceneObjectCommonInfo
-        {
-            Id = item.LevelLogicId, TemplateId = item.EntityDataIdKey,
-            Position = new Vector(item.Position.X, item.Position.Y, item.Position.Z),
-            Rotation = new Vector(item.Rotation.X, item.Rotation.Y, item.Rotation.Z),
-            Type = item.EntityType, BelongLevelScriptId = item.BelongLevelScriptId
-        },
-        OriginId = item.LevelLogicId,
-        Properties = _host.BuildInteractiveProperties(item)
-    };
-
-    private SceneNpc ToSceneNpc(LvNpc npc) => new()
-    {
-        CommonInfo = new SceneObjectCommonInfo
-        {
-            Id = npc.LevelLogicId, TemplateId = npc.EntityDataIdKey,
-            Position = GetNpcTransform(npc.LevelLogicId)?.Copy().Position ?? new Vector(npc.Position.X, npc.Position.Y, npc.Position.Z),
-            Rotation = GetNpcTransform(npc.LevelLogicId)?.Copy().Rotation ?? new Vector(npc.Rotation.X, npc.Rotation.Y, npc.Rotation.Z),
-            Type = npc.EntityType, BelongLevelScriptId = npc.BelongLevelScriptId
-        }
-    };
-
-    private static float DistanceSq(LvVector3 a, Vector b)
-    {
-        float dx = a.X - b.X, dy = a.Y - b.Y, dz = a.Z - b.Z;
-        return dx * dx + dy * dy + dz * dz;
-    }
-
-    private static float DistanceSq(Vector a, Vector b)
-    {
-        float dx = a.X - b.X, dy = a.Y - b.Y, dz = a.Z - b.Z;
-        return dx * dx + dy * dy + dz * dz;
-    }
+    internal SceneInteractive ToSceneInteractive(LvInteractive item) =>
+        EntityDemandAndJournalTracker.ToSceneInteractive(item, _host.BuildInteractiveProperties(item));
 }

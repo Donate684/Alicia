@@ -76,8 +76,12 @@ public sealed partial class MissionManager
         return cond.SubConditions.Any(sub => ReferencesInteractive(sub, entityId));
     }
 
-    public MissionUpdateResult EvaluateDialogConditions(string dialogId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    public MissionUpdateResult EvaluateDialogConditions(
+        string dialogId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo, IReadOnlyList<string>? trunkIds = null)
     {
+        if (!IsConfirmedChoiceDialog(dialogId, trunkIds))
+            return new MissionUpdateResult();
+
         // Some original client action graphs end in a dialog without an objective.
         // Snapshot only quests already processing when this dialog ended; never complete
         // a later quest accepted by evaluating this same event.
@@ -94,6 +98,18 @@ public sealed partial class MissionManager
         foreach (string questId in actionQuests)
             result.AbsorbChild(CompleteZeroObjectiveQuest(questId, catalog, roleInfo));
         return result;
+    }
+
+    private static bool IsConfirmedChoiceDialog(string dialogId, IReadOnlyList<string>? trunkIds)
+    {
+        if (trunkIds is not { Count: > 0 })
+            return true;
+        return dialogId switch
+        {
+            "dlg_e2m9q1" => trunkIds.Contains("dlg_e2m9q1_002", StringComparer.Ordinal),
+            "dlg_e2m9q2" => trunkIds.Contains("dlg_e2m9q2_002", StringComparer.Ordinal),
+            _ => true
+        };
     }
 
     public MissionUpdateResult EvaluateGuideConditions(string guideGroupId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>

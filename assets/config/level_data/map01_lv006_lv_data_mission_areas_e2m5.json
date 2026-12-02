@@ -1,0 +1,1412 @@
+{
+  "sceneId": "map01_lv006",
+  "enemies": [],
+  "interactives": [
+    {
+      "levelLogicId": 50003,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_sphere",
+      "defaultHide": true,
+      "position": {
+        "x": 659.65,
+        "y": 73.759,
+        "z": 224.33
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 337.042267,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_2"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "shape",
+            "value": {
+              "type": 3,
+              "valueArray": [
+                {
+                  "valueBit64": 1
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1086324736
+                },
+                {
+                  "valueBit64": 1086324736
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50005,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area",
+      "defaultHide": true,
+      "position": {
+        "x": 632.56,
+        "y": 47.92,
+        "z": 310.99
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_4"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1086324736
+                },
+                {
+                  "valueBit64": 1090519040
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50006,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 561.5,
+        "y": 51.73,
+        "z": 346.59
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 359.4607,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_6"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1114636288
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1084227584
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50009,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 690.38,
+        "y": 66.615,
+        "z": 141.82
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 11.80586,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_1"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -1061158912
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1106247680
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1094713344
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50011,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 691.05,
+        "y": 59.0016174,
+        "z": 278.02
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 343.3395,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_3"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1086324736
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50012,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 605.49,
+        "y": 47.977,
+        "z": 305.6
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 342.042572,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_5"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": -1073741824
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1090519040
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1106247680
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50013,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 577.53,
+        "y": 63.1224022,
+        "z": 375.75
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_7"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1090519040
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 1077936128
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1109393408
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1101004800
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50014,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 588.09,
+        "y": 52.95,
+        "z": 420.92
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_8"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1073741824
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1106247680
+                },
+                {
+                  "valueBit64": 1101004800
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50015,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 554.97,
+        "y": 52.0803871,
+        "z": 431.61
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_9"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1101004800
+                },
+                {
+                  "valueBit64": 1101004800
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50016,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 523.97,
+        "y": 52.187,
+        "z": 378.09
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_10"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1101004800
+                },
+                {
+                  "valueBit64": 1101004800
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50017,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 484.68,
+        "y": 65.18,
+        "z": 413.51
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 323.4112,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_11"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50018,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 485.059,
+        "y": 68.037,
+        "z": 432.561
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 45.7929649,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_12"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1086324736
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1086324736
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50019,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 476.22,
+        "y": 54.56296,
+        "z": 447.71
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 52.93752,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.9999999,
+        "y": 1.0,
+        "z": 0.9999999
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_13"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1101004800
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50020,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 449.71,
+        "y": 60.955,
+        "z": 503.69
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 69.61941,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.00000012,
+        "y": 1.0,
+        "z": 1.00000012
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_14"
+              }
+            ]
+          }
+        },
+        {
+          "key": "max_count",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": -1
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "center",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 0
+                },
+                {
+                  "valueBit64": 1065353216
+                }
+              ]
+            }
+          },
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1090519040
+                },
+                {
+                  "valueBit64": 1097859072
+                },
+                {
+                  "valueBit64": 1108082688
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50021,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 426.75,
+        "y": 60.05,
+        "z": 520.31
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 8.903312,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_15"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1084227584
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1101004800
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50022,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 480.33,
+        "y": 69.81,
+        "z": 514.06
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 3.82293844,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.99999994,
+        "y": 1.0,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_16"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1084227584
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1101004800
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50023,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 502.17,
+        "y": 52.0803871,
+        "z": 393.8
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_17"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1084227584
+                },
+                {
+                  "valueBit64": 1101004800
+                },
+                {
+                  "valueBit64": 1084227584
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50025,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 693.62,
+        "y": 67.07,
+        "z": 188.83
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 322.786224,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.99999994,
+        "y": 1.0,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_18"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1094713344
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1084227584
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50027,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 658.7,
+        "y": 71.747,
+        "z": 251.74
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 349.642059,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 0.99999994,
+        "y": 1.0,
+        "z": 0.99999994
+      },
+      "properties": [
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_19"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1084227584
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50028,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 585.69,
+        "y": 63.233,
+        "z": 358.68
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_20"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1084227584
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1084227584
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "levelLogicId": 50042,
+      "entityType": 32,
+      "entityDataIdKey": "int_mission_area_box",
+      "defaultHide": true,
+      "position": {
+        "x": 680.57,
+        "y": 57.013,
+        "z": 301.58
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 358.768768,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "properties": [
+        {
+          "key": "mode",
+          "value": {
+            "type": 3,
+            "valueArray": [
+              {
+                "valueBit64": 0
+              }
+            ]
+          }
+        },
+        {
+          "key": "mission_area_uid",
+          "value": {
+            "type": 7,
+            "valueArray": [
+              {
+                "valueBit64": 0,
+                "valueString": "e2m5_21"
+              }
+            ]
+          }
+        }
+      ],
+      "componentProperties": {
+        "TriggerObserver": [
+          {
+            "key": "size",
+            "value": {
+              "type": 11,
+              "valueArray": [
+                {
+                  "valueBit64": 1086324736
+                },
+                {
+                  "valueBit64": 1092616192
+                },
+                {
+                  "valueBit64": 1090519040
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "npcs": [],
+  "levelScripts": []
+}

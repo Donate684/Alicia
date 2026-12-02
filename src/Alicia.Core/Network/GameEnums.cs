@@ -175,6 +175,7 @@ public enum EUseItemResult
 
 public enum SubmitSourceType
 {
-    Mission = 0,
-    Interactive = 1
+    None = 0,
+    Mission = 1,
+    Interactive = 2
 }

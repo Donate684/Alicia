@@ -390,10 +390,14 @@ public sealed class WorldInteractionHandler(
             .Select(s => (s.ItemId, s.Count))
             .ToList();
 
-        bool ok = interest.Inventory.ValidateAcrossBagAndDepots(required);
+        bool isMissionSubmit = req.SourceType == (int)SubmitSourceType.Mission;
+        string? missionQuestId = req.Mission?.QuestId;
+        bool ok = (!isMissionSubmit || ValidateMissionSubmitRequest(interest, req.SubmitId, missionQuestId, required)) &&
+                  interest.Inventory.ValidateAcrossBagAndDepots(required);
+
         bool isRepairable = false;
         ulong repairObjId = 0;
-        if (ok && req.SourceType == 2 && req.Interactive is { ObjId: > 0 } ip)
+        if (ok && req.SourceType == (int)SubmitSourceType.Interactive && req.Interactive is { ObjId: > 0 } ip)
         {
             var scene = _transport.LevelData.GetScene(interest.CurrentScene);
             LvInteractive? inter = null;
@@ -407,14 +411,16 @@ public sealed class WorldInteractionHandler(
         }
 
         InventorySaveState? beforeInv = null;
+        MissionsSaveState? beforeMissions = null;
         Dictionary<string, DynamicParameter>? beforeProps = null;
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var modBagGrids = new List<ScdItemGrid>();
         var delBagGrids = new List<int>();
         Dictionary<string, DynamicParameter>? delta = null;
         IReadOnlyDictionary<string, DynamicParameter>? merged = null;
+        var submitUpdate = new MissionUpdateResult();
 
-        if (ok && (required.Count > 0 || isRepairable))
+        if (ok && (required.Count > 0 || isRepairable || isMissionSubmit))
         {
             if (required.Count > 0)
             {
@@ -430,23 +436,33 @@ public sealed class WorldInteractionHandler(
                 };
                 merged = interest.UpdateInteractiveProperties(repairObjId, delta);
             }
+            if (isMissionSubmit)
+            {
+                beforeMissions = interest.Missions.ExportSave();
+                submitUpdate = interest.Missions.EvaluateQuestSubmitItemConditions(
+                    missionQuestId!, req.SubmitId, _transport.Tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
+            }
 
             if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new PlayerSaveBatch
             {
                 Inventory = required.Count > 0 ? interest.ExportInventorySave() : null,
-                World = isRepairable ? interest.ExportWorldSave() : null
+                World = isRepairable ? interest.ExportWorldSave() : null,
+                Missions = submitUpdate.HasAnyChange ? interest.Missions.ExportSave() : null
             }))
             {
                 if (beforeInv != null)
                     interest.Inventory.LoadFromSave(beforeInv, _transport.Tables);
                 if (isRepairable)
                     interest.RestoreInteractiveProperties(repairObjId, beforeProps);
+                if (beforeMissions != null && submitUpdate.HasAnyChange)
+                    interest.Missions.LoadFromSave(beforeMissions, _transport.Tables.Missions);
+                submitUpdate = new MissionUpdateResult();
                 ok = false;
             }
         }
 
         ctx.Log("INFO", "Interactive",
-            $"SubmitItem submitId='{req.SubmitId}', src={req.SourceType}, objId={req.Interactive?.ObjId ?? 0}, quest='{req.Mission?.QuestId ?? ""}', items={required.Count}, ok={ok}.");
+            $"SubmitItem submitId='{req.SubmitId}', src={req.SourceType}, objId={req.Interactive?.ObjId ?? 0}, quest='{missionQuestId ?? ""}', items={required.Count}, ok={ok}.");
 
         if (ok && required.Count > 0)
         {
@@ -475,8 +491,33 @@ public sealed class WorldInteractionHandler(
                 await _events.ProcessInteractivePropertyChangedAsync(ctx, interest.CurrentScene, repairObjId, delta);
             }
 
+            if (submitUpdate.HasAnyChange)
+            {
+                await _events.DispatchMissionUpdateNotificationsAsync(ctx, submitUpdate, sendReplyAsNotify: true);
+                PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+            }
+
             await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
         }
+    }
+
+    private bool ValidateMissionSubmitRequest(
+        SceneInterestManager interest,
+        string submitId,
+        string? questId,
+        IReadOnlyList<(string ItemId, uint Count)> submitted)
+    {
+        if (string.IsNullOrEmpty(questId) || string.IsNullOrEmpty(submitId) ||
+            !interest.Missions.HasPendingQuestSubmitItem(questId, submitId, _transport.Tables.Missions))
+            return false;
+
+        if (!_transport.Tables.SubmitItems.TryGetValue(submitId, out var authored) || authored.Count == 0)
+            return true;
+
+        var totals = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, count) in submitted)
+            totals[id] = totals.GetValueOrDefault(id) + count;
+        return authored.All(req => totals.GetValueOrDefault(req.ItemId) >= req.Count);
     }
 
     private async Task CollectDoodadNodeAsync(

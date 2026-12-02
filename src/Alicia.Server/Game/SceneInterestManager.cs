@@ -60,6 +60,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     // Visibility forwarding surface preserved for existing session handlers and tests.
     public List<string> PopulationIssues => Visibility.PopulationIssues;
     public IReadOnlyDictionary<ulong, string> ReconstructedEntityDemands => Visibility.ReconstructedEntityDemands;
+    public IReadOnlyDictionary<ulong, string> QuestEntityDemands => Visibility.QuestEntityDemands;
     public IReadOnlyList<NpcVisibilityDecision> EntityVisibilityDecisions => Visibility.EntityVisibilityDecisions;
     public IReadOnlyList<NpcVisibilityDecision> NpcVisibilityDecisions => Visibility.NpcVisibilityDecisions;
 
@@ -187,6 +188,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     public List<MoveObjectMoveInfo> ApplyNpcTransforms(SceneData? scene, IReadOnlyDictionary<ulong, NpcTransform> transforms) => Visibility.ApplyNpcTransforms(scene, transforms);
     public List<MoveObjectMoveInfo> GetStreamedNpcTransformMoves(IEnumerable<ulong> ids) => Visibility.GetStreamedNpcTransformMoves(ids);
     public (ScObjectEnterView? Enter, ScObjectLeaveView? Leave) RefreshPopulation(SceneData scene, ReconstructedPopulation population, MissionConfigLoader catalog, bool stream) => Visibility.RefreshPopulation(scene, population, catalog, stream);
+    public (ScObjectEnterView? Enter, ScObjectLeaveView? Leave) RefreshQuestDemands(SceneData scene, IReadOnlyDictionary<ulong, string> demands, bool stream) => Visibility.RefreshQuestDemands(scene, demands, stream);
     public ScObjectLeaveView? InvalidateRevivalInteractives(SceneData? scene) => Visibility.InvalidateRevivalInteractives(scene);
     public void RecordNpcVisibilityDecision(SceneData? scene, IEnumerable<ulong> ids, bool show, string source, ScObjectEnterView? enter = null, ScObjectLeaveView? leave = null) =>
         Visibility.RecordNpcVisibilityDecision(scene, ids, show, source, enter, leave);

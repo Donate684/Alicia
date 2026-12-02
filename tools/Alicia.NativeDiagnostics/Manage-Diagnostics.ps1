@@ -10,7 +10,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path -LiteralPath $WorkspaceRoot).Path
 $taskClient = Join-Path $taskRoot 'Client\ext.dll'
-$taskNative = Join-Path $taskRoot 'Patch Client'
+$taskNative = Join-Path $taskRoot 'Alicia.ClientPatch\patch'
+if (!(Test-Path -LiteralPath (Join-Path $taskNative 'Cargo.toml'))) {
+    throw 'Current Alicia.ClientPatch/patch source is unavailable; refusing to build the retired Patch Client.'
+}
 $taskKey = (Get-FileHash -LiteralPath (Join-Path $taskNative 'Cargo.toml') -Algorithm SHA256).Hash.Substring(0, 12)
 # Include the installation path so backups from two client copies cannot collide.
 $taskSha = [Security.Cryptography.SHA256]::Create()
@@ -34,19 +37,24 @@ if ($Action -eq 'Build') {
     $taskStage = Join-Path $taskStore ([Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $taskStage | Out-Null
     Copy-Item -LiteralPath (Join-Path $taskNative 'Cargo.toml') -Destination $taskStage
-    if (Test-Path -LiteralPath (Join-Path $taskNative 'Cargo.lock')) {
-        Copy-Item -LiteralPath (Join-Path $taskNative 'Cargo.lock') -Destination $taskStage
+    $taskLock = Join-Path $taskRoot 'Alicia.ClientPatch\Cargo.lock'
+    if (Test-Path -LiteralPath $taskLock) {
+        Copy-Item -LiteralPath $taskLock -Destination $taskStage
     }
     Copy-Item -LiteralPath (Join-Path $taskNative 'src') -Destination (Join-Path $taskStage 'src') -Recurse
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'alicia_diagnostics.rs') -Destination (Join-Path $taskStage 'src\alicia_diagnostics.rs')
     $taskLib = Join-Path $taskStage 'src\lib.rs'
     $taskText = [IO.File]::ReadAllText($taskLib)
     $taskAnchor = 'il2cpp::init().expect("Failed to init IL2CPP");'
-    if (!$taskText.Contains('mod il2cpp;') -or !$taskText.Contains($taskAnchor) -or $taskText.Contains('mod alicia_diagnostics;')) {
+    if (!$taskText.Contains('mod il2cpp;') -or !$taskText.Contains($taskAnchor)) {
         throw 'Loader source differs from the supported integration points; no source was modified.'
     }
-    $taskText = $taskText.Replace('mod il2cpp;', "mod il2cpp;`nmod alicia_diagnostics;")
-    $taskText = $taskText.Replace($taskAnchor, "$taskAnchor`n    alicia_diagnostics::start();")
+    if (!$taskText.Contains('mod alicia_diagnostics;')) {
+        $taskText = $taskText.Replace('mod il2cpp;', "mod il2cpp;`nmod alicia_diagnostics;")
+        $taskText = $taskText.Replace($taskAnchor, "$taskAnchor`n    alicia_diagnostics::start();")
+    } elseif (!$taskText.Contains('alicia_diagnostics::start();')) {
+        throw 'Integrated collector has no startup call; refusing an ambiguous loader build.'
+    }
     [IO.File]::WriteAllText($taskLib, $taskText, [Text.UTF8Encoding]::new($false))
     & cargo build --release --manifest-path (Join-Path $taskStage 'Cargo.toml') --target-dir (Join-Path $taskStore 'target')
     if ($LASTEXITCODE -ne 0) { throw 'Diagnostic loader compilation failed.' }
@@ -56,7 +64,7 @@ if ($Action -eq 'Build') {
     exit 0
 }
 
-if (Get-Process -Name Endfield_TAlpha -ErrorAction SilentlyContinue) {
+if (Get-CimInstance Win32_Process -Filter "Name = 'Endfield_TAlpha.exe'") {
     throw 'Close the game before replacing its loader DLL. Alicia can remain open.'
 }
 

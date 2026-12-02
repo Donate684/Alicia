@@ -21,6 +21,7 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, EquipTierDef> EquipTiers { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, ItemDef> Items { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ItemUseDef> ItemUses { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, List<(string ItemId, long Count)>> SubmitItems { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, long> CharExpItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, RewardDef> Rewards { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, DoodadDef> Doodads { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -256,6 +257,22 @@ public sealed partial class TableAssetsLoader
                 foreach (var (k, v) in w.ExpItemDataMap) CharExpItems[k] = v.ExpGain;
             if (w.UseItem != null)
                 foreach (var (k, v) in w.UseItem) ItemUses[k] = v;
+            if (w.SubmitItem != null)
+            {
+                foreach (var (k, v) in w.SubmitItem)
+                {
+                    var reqs = new List<(string ItemId, long Count)>();
+                    foreach (var term in v.ParamData)
+                    {
+                        if (term.Type != 1 || term.ParamList.Count < 2) continue;
+                        string? itemId = term.ParamList[0].ValueStringList?.FirstOrDefault();
+                        int count = term.ParamList[1].ValueIntList?.FirstOrDefault() ?? 0;
+                        if (!string.IsNullOrEmpty(itemId) && count > 0)
+                            reqs.Add((itemId, count));
+                    }
+                    SubmitItems[k] = reqs;
+                }
+            }
         }
         catch (Exception ex)
         {

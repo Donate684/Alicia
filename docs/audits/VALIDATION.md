@@ -4,6 +4,144 @@
 > Записи ниже идут от новых к старым. Последняя коррекция заменяет прежние координаты
 > и выводы; старые результаты тестов не являются текущим статусом.
 
+## Observation-post upper console exit doors — 1 December 2026
+
+Final532/532 tests pass (2m33s), including8ObservationPostDoorTests. They cover
+exact captured94/event421, originalUpSeq28first,
+three typed door28deltas and linked narrative property, durable world+controller,
+pending q18/no camera replay or owner activation, idempotence and saved-press
+movement recovery. Unpressed/source-changed/Disabled/Active-camera cases reject.
+world.json and level_scripts.json stage failures leave runtime opening unapplied;
+valid retry works. Existing TrySaveBatch is used before runtime49/28 publication.
+
+Server/Inspect builds0warnings/errors. Both required smoke projects and all3
+pinned synthetic scenarios pass. Real2740b32c/228inputs observation-door-source/
+doors.scenario.json passes with strict assets, original ZIP/hash unchanged:
+three is_openedTrue, narrative is_collectableTrue, controller doorOpenedTrue,
+unchanged whole Missions, deaths and position, plus28/49. Audit250/92 and
+index15599/16806/698 regenerated.
+
+The input→controller link is explicitly reviewed reconstruction from exact real
+console+q17 condition/user observation/original pure-resume branch; the original
+console-template event emitter was not recovered. No general event broker,
+camera sequence, forced progression, unrelated door opening or native patch
+change is claimed. UserHotReload+movement/reconnect for real collider confirmation.
+Details: OBSERVATION_POST_DOORS.md; evidence under observation-door-source/.
+
+## User-confirmed core scenario and current ClientPatch diagnostics - 1 December 2026
+
+User confirms pre-core wave damage/checkpoint return and then explicitly states
+all works, task complete, keep debug build. No new gameplay changes or duplicate
+server cinematic/event bridge were added after the reviewed core startup fix.
+No new final-death recording supplied; prior server524/524 result remains valid.
+
+Current Alicia.ClientPatch now contains unchanged passive diagnostic collector
+and starts it after IL2CPP ready. cargo test --workspace:7passed; workspace
+release build passed. Manager Build now stages current package (not retired
+Patch Client); guarded Install after user closed game and CIM confirmed absence.
+Client/dist/release ext hashE49DBA4A verified; normal3F3DD9AD backup verified.
+version.dll/localization hooks/data/live saves unchanged. Fresh native capture
+sees map01_lv006; old process-name lookup had missed the running game. Full
+hashes/rollback: anchor-core-source/clientpatch-diagnostics.json. Debug stays
+installed by explicit user decision; source/README/operating rules updated.
+
+## Anchor core30462 owner initialization — 1 December 2026
+
+Final524/524 tests pass (2m10s), including8AnchorCoreStartupTests: actual movement near captured target makes
+only pinned owner30001Active with37, live visible core, UsedFalse and
+TimeLineFinishedFalse; unchanged Missions, no24/46/111/131, script save and no
+repeat37. Earlier/dead/off/hidden/Disabled/Used/changed-graph cases do not start.
+This bounded entry deliberately supplies actual getEntityBool to the runtime
+activation API; the old omitted provider would incorrectly choose UsedTrue.
+
+Server/Inspect builds0warnings/errors. Both external smoke projects and all3
+pinned synthetic scenarios pass. Real85c61512/226inputs core-startup.scenario.json
+passes with strict asset matching and original ZIP/hash: Active3/flagsFalse,
+whole Missions, hidden/dead state and final coordinates unchanged. No baseline
+regeneration. Script audit250/92, index15599/16806/698 regenerated.
+
+This is one reviewed SHA-bound missing startup producer, not a full wave graph
+recovery or blanket actor-owner activation. Native model/hit confirmation still
+requires user Hot Reload then movement/reconnect; already streamed target is
+not proof of rendered model. No assistant gameplay/live-save/Core/App/client/
+localization changes. Evidence/scope: ANCHOR_CORE_STARTUP.md, anchor-core-source/.
+
+## Observation post switch barrier visibility — 1 December 2026
+
+Final516/516 tests pass (2m14s), including11SourceBarrierOpeningTests. Exact real
+108/20022/isDoneTrue replies49 with original UpSeq before source hide22; all six
+owned targets hidden, unrelated21419 retained, no quest/dialog/travel effects,
+no barrier deaths. Repeated update/reload is idempotent. SavedTrue movement
+recovers visibility. False switch, Disabled owner, mud deaths alone and
+callback/foreign-target/side-effect/cycle/dynamic-getter shapes reject. Ordinary
+world I/O failure leaves runtime and saved bytes unchanged; valid retry opens.
+
+Server/Inspect builds0warnings/errors. Both required external smoke projects and
+all3 pinned synthetic scenarios pass. Script audit250/92; index15599/16806/698.
+Fresh reportb50bea52 has227inputs673..899 with strict asset match. Raw replay
+shows desired first divergence at710:49then22, exactly six source targets removed.
+Original ZIP/hash unchanged. Initial scenario failure was ordered hidden-array
+assertion: event710 must add six targets BEFORE later actual722 adds21329. The
+assertion now follows original event chronology; no old stuck baseline rewritten.
+Final strict-asset227-input scenario PASS. Results/evidence: switch-barrier-source/; SWITCH_BARRIER_OPENING.md.
+
+This is a bounded source-derived visibility reconciliation, not original event
+recovery/global scheduler. No header/start/dialog replay or core-death substitution.
+Detached hidden-world commit precedes runtime22. Client collider confirmation
+requires user Hot Reload then movement/reconnect. No live-save/Core/App/client/
+localization edits or assistant gameplay/Hot Reload.
+
+## Final-map e2m5 missing mission areas — 1 December 2026
+
+Final505/505 tests pass (2m9s), including4FinalMapAreaTests. Both positive cases
+failed before restoring the original area data. Actual production movement at
+recorded689.9587/66.54141/140.93683 sends111q02Completed/q03Processing and keeps
+next e72089d9 goal incomplete; save/reload preserves progress, no24/46. All19
+ReachDestinationUIDs bind uniquely; original first box admits the captured point
+and rejects spawn/outside height. Outside/nonleader movement leaves quests intact.
+
+Server/Inspect builds0warnings/errors. Both external smoke projects and all3
+pinned synthetic scenarios pass. Local final-map-source/first-marker.scenario.json
+passes all229inputs of immutable report0d9073ef, hash unchanged. It explicitly
+allows intended asset drift (one new21-area level-data file), asserts exact next
+incomplete objective+side quest and unchanged final coordinates, requires111/116.
+Existing sparse e2m5 export is retained; imported areas come from separately
+hash-pinned gamedata/levelconfig source and all21IDs have no scene collisions.
+
+Script audit:250scripts/92files; index15599nodes/16806links/698findings. Area
+coverage is not whole-chain proof: later destruction/talk/bool/hidden goals and
+client action writers/order need independent confirmation. No new quest route,
+script/NPC wholesale import, live-save/Core/App/client/localization edits or
+assistant gameplay/Hot Reload. User Hot Reload+re-enter first marker/reconnect;
+no q02 rollback required. Details: FINAL_MAP_MISSION_AREAS.md.
+
+## Blighted Path combat before departure — 1 December 2026
+
+Final501/501 in-repo tests pass (2m14s), including all four focused cases.
+
+Four BlightedPathOrderTests cover exact real315/event222 → mandatory q45,
+three distinct87s (repeat does not count), q50 only after combat, actual103/88
+arrival, explicit e2m5 next112 and real incomplete q02/10a6ec16, no e2m7,
+no forced travel on kill, durable state and no duplicate reward across reload.
+Other early and already-late stages/maps are not migrated by reconciliation.
+Old server failed both route/order assertions; route alone exposed the wrong
+e2m7 fallback. Original episode ref1000 map acceptance backs reviewed e2m5 edge.
+
+Server/Inspect builds0warnings/errors. Both external smoke projects and all3
+pinned synthetic scenarios pass. Real d33c1d44/227inputs strict-asset local
+blighted-path-source/late-entry.scenario.json passes with immutable ZIP/hash.
+It proves no fabricated kills or progress migration, while the production test
+separately proves the corrected path from a pre-battle checkpoint. Audit/index
+regenerated250scripts/91files and15578nodes/16806links/698findings.
+
+User explicitly retains required combat and owns save rollback to q40 or earlier.
+This reviewed local route/next edge is reconstruction from authored conditions,
+original acceptance and user decision, not a recovered whole quest graph.
+Five foreign hidden aliases remain unchanged under mission_e2m4 and unresolved.
+No assistant live-save/Core/App/client/localization changes, Hot Reload or game
+launch. Client verification after user rollback+Hot Reload remains pending.
+Details: BLIGHTED_PATH_ORDER.md and blighted-path-source/.
+
 ## Research Center boss radio terminal → e2m4 — 1 December 2026
 
 Final497/497 in-repo tests pass (2m30s), including8 ResearchBossCompletionTests.

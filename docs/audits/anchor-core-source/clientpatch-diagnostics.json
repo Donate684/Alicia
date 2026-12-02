@@ -1,0 +1,25 @@
+{
+  "Reason": "User reports recent patch replacement; current ext3F3DD9AD omitted passive collector. Integrated unchanged collector into actual Alicia.ClientPatch, no i18n/hooks changes.",
+  "InstalledAfterUserClosedGame": true,
+  "VerifiedGameAbsentVia": "Win32_Process.Name == Endfield_TAlpha.exe",
+  "OriginalSha256": "3F3DD9ADBCA7DCE07BC5AB466CB3DED400D62F5B5887178A9004E6E8D966CE6F",
+  "DiagnosticSha256": "E49DBA4A7F20E912BFEFB1C71F8E2F82229436C2C18841271350E3072F7E0F79",
+  "Rollback": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\native_diagnostics\\181B2FA272A4-04D60269287D-3F3DD9ADBCA7",
+  "Hashes": {
+    "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Client\\ext.dll": "E49DBA4A7F20E912BFEFB1C71F8E2F82229436C2C18841271350E3072F7E0F79",
+    "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia.ClientPatch\\dist\\ext.dll": "E49DBA4A7F20E912BFEFB1C71F8E2F82229436C2C18841271350E3072F7E0F79",
+    "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia.ClientPatch\\target\\release\\ext.dll": "E49DBA4A7F20E912BFEFB1C71F8E2F82229436C2C18841271350E3072F7E0F79",
+    "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Client\\version.dll": "7B4DECA1566AA25BF61B2D8F7EEC3E6E514E8AEBE242B7EE995E454777A856A9",
+    "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia\\tools\\Alicia.NativeDiagnostics\\alicia_diagnostics.rs": "9A3803097B2F363104BB2A69FA53A736F3DBD3DCA6317708793DADB76DEF73AC",
+    "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\Alicia.ClientPatch\\patch\\src\\alicia_diagnostics.rs": "9A3803097B2F363104BB2A69FA53A736F3DBD3DCA6317708793DADB76DEF73AC"
+  },
+  "Checks": [
+    "cargo test --workspace: 7 passed",
+    "cargo build --workspace --release: passed",
+    "Manage-Diagnostics Build from current package: passed",
+    "Install+readback+verified original backup: passed"
+  ],
+  "VersionDllChanged": false,
+  "LiveSavesChanged": false,
+  "LocalizationHooksChanged": false
+}

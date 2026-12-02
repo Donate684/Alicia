@@ -15,7 +15,27 @@ public sealed partial class MissionManager
             AcceptMissionInternal(definition.MissionId, catalog, role, result, setTrack: false);
             TrackMissionId = tracked; // Availability never starts tracking/travel, even with no tracked mission.
         }
+        ReconcileEpisodeBranchAcceptances(catalog, role, result);
         return result;
+    }
+
+    private void ReconcileEpisodeBranchAcceptances(
+        MissionConfigLoader catalog, RoleBaseInfo? role, MissionUpdateResult result)
+    {
+        if (!_missions.TryGetValue("mission_mai_e2m9", out var e2m9) || e2m9.MissionState != 3)
+            return;
+
+        bool e2m6Done = _missions.TryGetValue("mission_mai_e2m6", out var m6) && m6.MissionState == 3;
+        bool e2m7Done = _missions.TryGetValue("mission_mai_e2m7", out var m7) && m7.MissionState == 3;
+        bool canTrackNext = string.IsNullOrEmpty(TrackMissionId) ||
+            (_missions.TryGetValue(TrackMissionId, out var trackedState) && trackedState.MissionState == 3);
+
+        if (!_missions.ContainsKey("mission_mai_e2m7") && (e2m9.SucceedId == 1 || e2m6Done))
+            AcceptMissionInternal("mission_mai_e2m7", catalog, role, result, setTrack: canTrackNext);
+        if (!_missions.ContainsKey("mission_mai_e2m6") && (e2m9.SucceedId == 0 || e2m7Done))
+            AcceptMissionInternal("mission_mai_e2m6", catalog, role, result, setTrack: canTrackNext);
+        if (!_missions.ContainsKey("mission_mai_e2m8") && e2m6Done && e2m7Done)
+            AcceptMissionInternal("mission_mai_e2m8", catalog, role, result, setTrack: canTrackNext);
     }
 
     private bool CanAcceptSourceSideMission(MissionDefinition definition, MissionConfigLoader catalog)
@@ -42,6 +62,8 @@ public sealed partial class MissionManager
                 int? actual = condition.Type switch
                 {
                     "CheckMissionState" when !string.IsNullOrEmpty(condition.TargetMissionId) => GetScriptMissionState(condition.TargetMissionId),
+                    "CheckMissionSucceedId" when !string.IsNullOrEmpty(condition.TargetMissionId) =>
+                        _missions.TryGetValue(condition.TargetMissionId, out var sm) && sm.MissionState == 3 ? sm.SucceedId : null,
                     "CheckQuestState" when !string.IsNullOrEmpty(condition.TargetQuestId) => GetScriptQuestState(condition.TargetQuestId, catalog),
                     _ => null
                 };
@@ -74,8 +96,14 @@ public sealed partial class MissionManager
         foreach (var quest in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
         {
             var definition = FindQuestDef(quest.QuestId, catalog);
-            if (definition is not { AutoSucceed: true, Hidden: false, Objectives.Count: 0 } ||
+            if (definition is not { AutoSucceed: true, Objectives.Count: 0 } ||
                 !string.IsNullOrEmpty(definition.CompletionDialogId)) continue;
+            if (definition.Hidden)
+            {
+                if (MissionPresentationStages.IsVerifiedEmptyHidden(quest.QuestId))
+                    result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
+                continue;
+            }
             bool entry = catalog.EntryEvidence.IsVerified(quest.QuestId, sceneName, catalog) &&
                 definition.TriggerReason is 1 or 3 or 4 &&
                 string.IsNullOrEmpty(definition.LevelId) && string.IsNullOrEmpty(definition.EnterMissionAreaId) &&

@@ -4,6 +4,166 @@
 > Записи ниже идут от новых к старым. Последняя коррекция заменяет прежние координаты
 > и выводы; старые результаты тестов не являются текущим статусом.
 
+## Археология контента, аудит условий (`e1m9`/`e1m10`/`e2m6..e2m9`) и жизненный цикл NPC — 2 декабря 2026
+
+1. **Инструменты археологии (`Alicia.Inspect`)**:
+   - Добавлены read-only команды `content-audit <output_dir> [--kind ...] [--filter ...]`, `discover <query> [--depth <1..4>]` (`ContentAuditBuilder` / `ContentDiscoverer` / `ContentAuditCommand.cs`) и `npc-lifecycle <scene|all> [--output dir]` (`NpcLifecycleAnalyzer` / `NpcLifecycleIndex` / `NpcLifecycleQuery.cs`).
+   - Прогон `npc-lifecycle all` по реальным ассетам (`audits/npc-lifecycle/NPC_LIFECYCLE.md`): 154 NPC, 106 с `defaultHide=true` (`DefaultVisible` 48, `ScriptControlled` 5, `QuestTrackingOrPublicDialog` 43, `ReconstructedPopulationActive` 9, `ReconstructedAmbiguousOrSkipped` 6, `UnownedNoSignal` 43).
+2. **Условия квестов и сюжетное ветвление (`audits/STORY_CONDITION_AND_GAP_AUDIT.md`)**:
+   - В `MissionManager.WorldConditions.cs` исправлен AND `CombineCondition` по предметам (`EvaluateItemConditionsOnce` / `EvaluateItemConditionValue` через `EvaluateMatchingConditions` + `CheckItemCompare` + `RecomputeComposite`, убран ранний выход на первом ненулевом листе в `mission_mai_e1m9_q#6049a2`).
+   - `Alicia.Core/Network/GameEnums.cs`: `SubmitSourceType` приведён к `proto_reference.rs` (`None = 0, Mission = 1, Interactive = 2`); в `WorldInteractionHandler.HandleSubmitItemAsync` добавлена серверная сдача по `CheckQuestSubmitItem` (`Mission = 1`, `SubmitItems` из `Item.json`, `PlayerSaveManager.TrySaveBatch` с откатом); клиентские `OnBuildingPanelOpen` и `OnFacChooseItemInUnloader` выделены в `StoryIntegrityChecks.ClientReportedConditionTypes`.
+   - Восстановлены 12 недостающих областей в `assets/config/level_data/map01_lv006_lv_data_mission_areas_e2m7.json`; в `MissionManager.Progression.cs` реализованы `ResolveNextMissionId` для `e2m9 -> e2m6/e2m7 -> e2m8` (по `SucceedId`) и завершение 3 подтверждённых пустых скрытых квестов (`IsVerifiedEmptyHidden`); в `MissionManager.Conditions.cs` / `DialogAndGuideHandler.cs` добавлена проверка `TrunkIdList` (`IsConfirmedChoiceDialog`) для развилки `dlg_e2m9q1_002`/`dlg_e2m9q2_002`.
+3. **Временная видимость квестовых NPC и устранение неоднозначностей**:
+   - В `EntityDemandAndJournalTracker` / `EntityVisibilityTracker` / `QuestSyncService.RefreshQuestDemands` эфемерные `QuestDemands` отделены от постоянного `RevealedEntities`.
+   - В `LevelDataModels.cs` добавлено `[JsonIgnore] LvEntityBase.SourceFile` (заполняется в `LevelDataLoader.cs` именем `*lv_data*.json`), используемое в `ReconstructedPopulation.TryDisambiguate` (`SourceFileMatchesMission` / ближайшие `mission-area`).
+4. **Что нужно от пользователя**: так как менялся `Alicia.Core` (`GameEnums.SubmitSourceType`), нужно закрыть `Alicia.App`, выполнить полную пересборку решения и проверить участки в игре (Hot Reload подхватывает только `Alicia.Server`).
+
+## Observation post: двери после верхней консоли — 1 декабря 2026
+
+Свежий2740b32c/200459,228inputs385..612: actual94/event421 console30471.is_onTrue,
+q17Completed→q18/выйти вниз. У двери30472 нетis_opened, source30007Enabled,
+doorOpenedFalse. SourceOpenDoor_Event включает3двери30542/30463/30472 и30620
+collectable; его resumeOnStart35→doorOpened→37..40 чистый, безcamera/waits.
+
+Добавлен standaloneConsoleDoorStateService: exactscene/acceptedmission/realconsole
+True/typedq17condition/ownerEnabled/sourceGraphSHA-EFFB1EC7/targettemplates.
+Связь console→controller — reviewed реконструкция missingeventproducer, не
+доказанный исходный eventbroker. Восстанавливает только source-resume свойства
+иdoorOpenedTrue. ExistingTrySaveBatch(world+scripts) до runtime/49/28; IO failure
+безopening иretry. Не replaycamera/header, не включаетowner, не продвигаетq18.
+Activecamera/Disabled/changedsource/unpressed не трогает; повторidempotent.
+Финальные532/532 тестов, оба smoke и3сценария прошли;8профильных случаев.
+Real228input strict-assets сценарий прошёл; результаты — VALIDATION.md.
+Source/hash/разбор: audits/OBSERVATION_POST_DOORS.md, observation-door-source/.
+UserHotReload+movement/reconnect у двери; нажимать кнопку/откатывать заново
+не нужно. Клиентская collision пока ожидает подтверждения. Live saves/Core/App/
+client/localization не меняли; debugDLL оставлена как попросил пользователь.
+
+## Завершено пользователем: сценарий ядра + актуальная debug DLL — 1 декабря 2026
+
+После просьбы восстановить полный сценарий пользователь уточнил: волна до
+уничтожения уже работает с уроном и возвратом. После установки актуального
+диагностического патча и проверки возле ядра ответил: «всё работает считаем всё
+завершённым дебаг сборка пускай будет». Это пользовательское подтверждение
+работающего текущего участка; дальнейших изменений gameplay не требуется.
+Не дублировать нативные эффекты/катсцену серверным replay, не просить ещё проверки.
+Нового отдельного финального death ZIP не получено, оригинальную полную цепочку
+по всем картам/веткам этим не сертифицировали. Предыдущий startup524tests остаётся.
+
+Выяснено, почему старая диагностика молчала: актуальный Client/ext.dll совпадал
+с Alicia.ClientPatch3F3DD9AD, а passivecollector был только в старом Patch Client.
+Игра реально работала (Win32_Process), прежний Get-Process вывод был ошибочным.
+В текущий Alicia.ClientPatch/patch интегрирован unchangedalicia_diagnostics.rs,
+послеIL2CPPready.7Rusttests+workspaceRelease прошли. По явному пользовательскому
+«закрыл» проверено отсутствиепроцесса и установлен новыйextE49DBA4A; Client/dist/
+release hashes совпадают. version.dll/i18n hooks/data/live saves не менялись.
+Manage-Diagnostics.ps1 теперь собирает currentAlicia.ClientPatch/patch и проверяет
+закрытую игру черезCIM, не возвращается к retiredPatch Client.
+
+Полные хэши/проверки: audits/anchor-core-source/clientpatch-diagnostics.json.
+Rollbackслот181B2FA272A4-04D60269287D-3F3DD9ADBCA7 содержит оригинал3F3DD9AD;
+старые108578rollbackслоты сохранены. DebugDLL оставить по явному решению юзера.
+Свежийколлектор видитmap01_lv006 и снимает nativePlayCutsceneAction/ContextSetBool/
+RaiseLevelEvent codewindows; визуальную цепочку выполняет клиент. Дополнительных
+новых серверных изменений ядра после startup в этой задаче не внесено.
+
+## ЯдроАнхора30462: reviewed startup владельца30001 — 1 декабря 2026
+
+Свежий85c61512/194311,226inputs961..1186: map01_lv006/e2m5/q14, герой
+495.34418/53.66629/420.5385. Core30462 живой/is_onTrue/серверVisible, owner30001
+Enabled2 безspatialshapes. Streamed не доказывает клиентскую модель. Source
+OnStart3→Exists→Used=!core.is_on→UsedFalse14/15; UsedTrue ветка скрывает ядро,
+играетcutscene/teleport. В ActivateScriptsWithRuntime не передавалсяgetEntityBool,
+поэтому legacygetterfalse ошибочно выбирал быUsedTrue при слепой активации.
+
+Добавлен optionalrealboolprovider для Start/Active executor и отдельный
+QuestActorStartupService с1reviewedgraphSHA-boundentry (6362FDDF). Только точные
+map/quest/condition/actor/template/owner, Enabled+eligible/noShapes, actualcore
+visible/alive/is_onTrue, ownerUsedFalse. Otherstage/hidden/dead/off/Used/Disabled/
+changedgraph не запускаются. Это локальная реконструкция missingproducer,
+НЕ общий запуск владельцев и НЕ восстановленный весь wavegraph.
+Финальные524/524 тестов, оба smoke и3сценария прошли;8профильных случаев:
+37Active, flagsFalse, corealive, noquestcredit/teleport,
+persistence/norepeat; real226input strict-assets scenario — VALIDATION.md.
+Подробности/хэши: audits/ANCHOR_CORE_STARTUP.md, anchor-core-source/.
+
+Нужны пользовательские Hot Reload и движение/reconnect у ядра. Реальная модель
+и попадания ещё не подтверждены; если нет, свежая native actor/owner диагностика,
+не повторять streamedflag как доказательство. Никаких respawn/Usedoverride/GM/
+live-save/Core/App/client/localization изменений, игру/Hot Reload не запускали.
+
+## Observation post: барьер после switch21279 — 1 декабря 2026
+
+Свежийb50bea52/192509,227inputs673..899: герой571.6945/54.23699/327.55618,
+e2m5/q085. Core20610/mud20915dead. Ближайший21599 принадлежит20026; исходный
+OnScriptActive проверяет20022.isDone, а не ядро. Реальный108/event710 уже
+поставилisDoneTrue, но20026alreadyActive и6barriers остались видимыми.
+
+Добавлен standaloneBarrierVisibilityProjection: из cachedoriginalgraph выводит
+ТОЛЬКО конечную hide-onlytrueветку OnScriptActive/IfElse/external literalbool,
+только ownedbarriers+trigger, bounded/cyclefree/no callbacks/no othereffects.
+Не запускает headers/scripts, не подменяетswitch/mud/quests/dialogs. Сохранение
+detachedhiddenworld до runtime/22; IO failure без мутации/retry. Live108 после
+ACK49→22; savedTrue сверяется при обычном movement/area sync/reconnect.
+Финальные516/516 тестов, оба smoke и3сценария прошли;11профильных случаев.
+Real227input strict-assets scenario прошёл, сохраняет всёMissions/
+DeadEntities и ожидает только6sourcehides. Полные проверки — VALIDATION.md.
+Разбор/границы/хэши: audits/SWITCH_BARRIER_OPENING.md, switch-barrier-source/.
+
+Нужны пользовательский Hot Reload и движение/reconnect. Повторно ломать ядро
+или проигрывать диалог не нужно. Клиентский collider ещё требует подтверждения.
+Live saves/Core/App/client/localization не меняли, игру/Hot Reload не запускали.
+
+## Последняя карта e2m5: восстановлена21исходная область — 1 декабря 2026
+
+Пользователь прошёл исправленный участок и достиг map01_lv006/e2m5/q02.
+Свежий0d9073ef/191305:229inputs289..517, truncated, first destination10a6ec16
+/e2m5_1 не срабатывает при689.9587/66.54141/140.93683. Fresh live21:13 тот же
+q02. Это не предыдущий lateq45 и не доказательство неверной очередности.
+
+Серверный sparse e2m5 export содержит1interactive/1script и0mission_area_uid.
+Другой retained original gamedata/levelconfig e2m5 имеет21типизированную область.
+Добавлен отдельный additive level-data ONLY21originalmission-area records без
+изменений ID/transform/geometry/defaultHide. ВсеIDs проверены на отсутствие
+конфликтов. Не импортировали старые/альтернативные scripts/NPCs/остальную карту.
+Все19ReachDestination missionUID теперь привязаны uniquely; existing geometry
+срабатывает на реальной точке отчёта и переводитq02→q03, оставляяq03 incomplete.
+Финальные505/505 тестов, оба smoke и3сценария прошли;4профильные регрессии.
+Реальный229input replay прошёл с явным allow-assets для21новой области.
+Audit250/92, index15599/16806/698; общие результаты — VALIDATION.md.
+Подробности/хэши/границы: audits/FINAL_MAP_MISSION_AREAS.md, final-map-source/.
+
+Это восстановление областей, НЕ всей цепочки:3destruction/2talk/1bool goals,
+hidden actions/переходы/клиентские callbackи далее ещё требуют подтверждения.
+Нужен пользовательский Hot Reload и снова войти в метку (или обычный reconnect
+на текущей точке); откат дляq02 не требуется. Live saves/Core/App/client/
+localization не меняли, игру/Hot Reload не запускали.
+
+## Blighted Path: три врага ДО перехода, затем e2m5 — 1 декабря 2026
+
+Свежий d33c1d44/185832 содержит227inputs65..291:315/event222 после q40
+включает q50;103/event257 и88/event268 загружают map01_lv006, после чего
+ошибочно включается старый q45/0из3. Все три исходных врага50427/28/29 живы.
+Пользователь ВЫБРАЛ сохранить бой и САМ откатить save. Не делать migration,
+GM completion, historical credit, respawn или rollback за пользователя.
+
+Reviewed route сохраняет01/05/10/20/40, затем45→50. Нужно3разных реальных
+убийства до перехода. Сохранение для пользовательского отката — q40 или раньше;
+старый q50 уже пропустил бой и не доказывает kills. Поздний текущий save
+автоматически дальше не продвигается. Original dictionary/hidden alias owners
+не менялись;5hidden aliases в mission_e2m4 остаются отдельной известной проблемой.
+
+При проверке обнаружен следующий сбой: legacy episode adjacency выбиралаe2m7.
+Оригинал episode_mai_2/ref1000 принимаетe2m5 на map01_lv006, тогда какe2m7
+требуетe2m9 succeed1 OR e2m6 completed. Reviewed next edgee2m4→e2m5, existing
+setupq01→realq02/10a6ec16. Это локально обоснованная реконструкция, не весь граф.
+Финальные501/501 тестов, оба smoke и3сценария прошли;4профильных случая.
+Реальный227-input strict-assets replay оставляет unfinished
+late fight без фиктивныхkills. Полные проверки — audits/VALIDATION.md.
+Разбор/ограничения — audits/BLIGHTED_PATH_ORDER.md. User rollback+Hot Reload,
+затем пройти3мобов до перехода; клиентский результат пока не подтверждён.
+Live saves/Core/App/client/localization не меняли, игру/Hot Reload не запускали.
+
 ## Research Center: босс засчитан, переход с радио на e2m4 — 1 декабря 2026
 
 Свежий отчёт285f2b48/153205 (233inputs801..1033, truncated) содержит реальный

@@ -1,0 +1,18 @@
+{
+  "Version": 1,
+  "Label": "Real switch isDone opens six original owned barriers without changing quests or reviving destroyed mud",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-192509-253-b50bea5297eb492ea619c8f90cc04702.zip",
+  "RecordingSha256": "8B5AAD0EB71A0ABCAFC3DACD99069AEA92FCF8163AB9E236E60395DEB890D0F7",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": false,
+  "ExpectedScene": "map01_lv006",
+  "ExpectedStatePointers": {
+    "/World/HiddenEntitiesByScene/map01_lv006": "[21288, 21292, 21593, 21598, 21599, 21600, 21601, 21329]",
+    "/Missions": "{\"TrackMissionId\": \"mission_mai_e2m5\", \"Missions\": [{\"MissionId\": \"mission_gpl_e1m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_gpl_e1m4\", \"MissionState\": 2, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e0m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m10\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m2\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m4\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m5\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m6\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m7\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m8\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m9\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m2\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m4\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m5\", \"MissionState\": 2, \"SucceedId\": 0}], \"Quests\": [{\"QuestId\": \"mission_gpl_e1m4_q#1\", \"QuestState\": 2, \"Objectives\": [{\"ConditionId\": \"11219571\", \"IsComplete\": false, \"Value\": 0}]}, {\"QuestId\": \"mission_mai_e2m5_q#0401\", \"QuestState\": 2, \"Objectives\": []}, {\"QuestId\": \"mission_mai_e2m5_q#0451\", \"QuestState\": 2, \"Objectives\": []}, {\"QuestId\": \"mission_mai_e2m5_q#085\", \"QuestState\": 2, \"Objectives\": [{\"ConditionId\": \"768374f0\", \"IsComplete\": false, \"Value\": 0}]}], \"CompletedGuideGroups\": [\"guide_group_camp\", \"guide_group_dungeon\", \"guide_group_hdwork_equip\", \"guide_group_hdwork_medic\", \"guide_group_hub_storage\", \"guide_group_make_furnance\", \"guide_group_make_grinder\", \"guide_group_miner_intro\", \"guide_group_open_furnance\", \"guide_group_open_grinder\", \"guide_group_open_miner\", \"guide_group_open_procsta\", \"guide_group_power_link\", \"guide_group_ppole_place\", \"guide_group_ppole_qkbar\", \"guide_group_repair_intro\", \"guide_group_show_cando\", \"guide_group_start_bomb1\", \"guide_group_start_techtree\", \"guide_group_team\", \"guide_group_use_item\", \"guide_group_watchmap\", \"guide_group_weapon\"], \"CompletedGuideKeySteps\": [\"guide_group_camp\", \"guide_group_dungeon\", \"guide_group_make_grinder\", \"guide_group_open_furnance\", \"guide_group_open_grinder\", \"guide_group_ppole_qkbar\", \"guide_group_team\", \"guide_group_use_item\", \"guide_group_watchmap\"]}",
+    "/World/DeadEntities": "[50009, 50025, 50003, 21329, 21288, 20586, 20790, 50027, 50011, 50042, 20595, 20795, 50005, 50012, 50006, 21279, 20610, 20915]"
+  },
+  "RequiredOutgoingCommands": [
+    22,
+    49
+  ]
+}

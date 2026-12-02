@@ -170,13 +170,15 @@ Alicia/
     │   ├── Config/
     │   │   └── ConfigServer.cs          # HTTP Remote Config server (port 21041)
     │   ├── Data/
-    │   │   ├── LevelDataLoader.cs       # Merges *lv_data*.json across scenes
+    │   │   ├── LevelDataLoader.cs       # Merges *lv_data*.json across scenes & sets LvEntityBase.SourceFile
     │   │   ├── LevelDataModels.cs       # Scene, enemy, interactive, NPC & script models
     │   │   ├── MissionConfigLoader.cs   # Loads missions_catalog.json & Quest RewardId
     │   │   ├── PlayerSaveManager.cs     # Per-UID world, inventory, mission, wallet, bitset & script saves
     │   │   ├── PlayerSaveModels.cs      # Save schemas incl. InteractivePropertiesByScene & SavedDynamicParam
+    │   │   ├── ReconstructedPopulation.cs # Reconstructed NPC population & SourceFile/area disambiguation
     │   │   ├── TableAssetModels.cs      # Typed SparkBuffer JSON table models
     │   │   └── TableAssetsLoader.cs     # Loads SparkBuffer tables (Item, Scene, Enemy, Doodad, Craft, etc.)
+    │   ├── Diagnostics/                 # RestorationIndex, StoryIntegrity*, StoryWalkthrough*, ContentAudit* & NpcLifecycle*
     │   ├── Game/
     │   │   ├── BitsetAndMailManagers.cs # 64-bit mask BitsetManager & MailManager
     │   │   ├── SessionContext.cs        # Explicit transport/session context & ISessionEventDispatcher
@@ -206,12 +208,16 @@ Alicia/
     │   │   │   ├── SquadAndEquipmentHandler.cs
     │   │   │   └── WorldInteractionHandler.cs
     │   │   ├── Services/                # Standalone cross-cutting domain services
+    │   │   │   ├── BarrierVisibilityProjection.cs
+    │   │   │   ├── ConsoleDoorStateService.cs
     │   │   │   ├── ProgressionArchiveService.cs
+    │   │   │   ├── QuestActorStartupService.cs
     │   │   │   ├── QuestSyncService.cs
     │   │   │   ├── StoryProgressionService.cs
     │   │   │   └── WorldMechanicsService.cs
     │   │   ├── State/                   # Extracted sub-states composed by SceneInterestManager
     │   │   │   ├── CharacterRosterState.cs
+    │   │   │   ├── EntityDemandAndJournalTracker.cs
     │   │   │   └── EntityVisibilityTracker.cs
     │   │   ├── PacketDebugFormatter.cs  # Compact JSON/wire payload formatter for packets_detail.log
     │   │   ├── InventoryManager*.cs     # Depots, BagGrids, QuickBar, Gear, Processor & Factory storage (4 files)
@@ -245,7 +251,7 @@ Alicia/
 │   └── Alicia.Tests/                    # In-repo xUnit suite (ProtoSchemaGuard, TCP roundtrip, E1m2 progression)
 │
 └── tools/
-    └── Alicia.Inspect/                  # Fast CLI asset/quest/scene/proto/lua query tool
+    └── Alicia.Inspect/                  # Fast CLI asset/quest/scene/proto/lua/content-audit/discover/npc-lifecycle tool
 ```
 
 ---
@@ -279,6 +285,9 @@ Alicia/
   dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- scene <scene> --near <x> <y> <z> [radius]
   dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- proto <StructOrCmdId>
   dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- lua <keyword>
+  dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- content-audit <output_dir> [--kind all|missions|scenes|scripts|dialogs|tables] [--filter <substring>]
+  dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- discover <query> [--depth <1..4>]
+  dotnet run --project Alicia\tools\Alicia.Inspect\Alicia.Inspect.csproj -c Debug --no-build -- npc-lifecycle <scene|all> [--output dir]
   ```
 * **Live State Dump & Detailed Packet Logs:**
   * GM command `dump` or UI button **Dump State** writes `%APPDATA%\Alicia\logs\state_dump.json` (also exposed live at `http://127.0.0.1:21041/debug/state`).
@@ -458,6 +467,25 @@ Installed dictionaries and diagnostic DLLs remain untouched by this extraction.
 - RestLifecycleTests checks both maps, dead/wounded/benched operators, status-before-lifecycle wire order, exact reason/correlation, repeat, HP/save/SP and unrelated state conservation. Evidence/native captures/report hash and next-boundary guidance: docs/audits/REST_LIFECYCLE.md. Native/server checks are distinct from user-confirmed healing; no client confirmation yet for this fix.
 
 ### Start here; do not repeat packet-only guessing
+
+- NPC lifecycle and ephemeral `QuestDemands`: `EntityDemandAndJournalTracker` (`EntityVisibilityTracker` / `QuestSyncService.RefreshQuestDemands`) separates temporary active-quest visibility (`QuestDemands`) from persistent `RevealedEntities`, so `defaultHide=true` quest NPCs do not stay permanently revealed in saves once their quest completes. `ReconstructedPopulation.TryDisambiguate` uses `[JsonIgnore] LvEntityBase.SourceFile` (populated by `LevelDataLoader` from `*lv_data*.json` filenames) and nearby `mission-area` matching (`SourceFileMatchesMission`). For read-only content archaeology across missions, scenes, scripts, dialogs, and NPCs, run `Alicia.Inspect` `content-audit`, `discover`, and `npc-lifecycle` (`docs/audits/npc-lifecycle/NPC_LIFECYCLE.md`); mark provenance (`[catalog]`, `[level_data]`, `[table]`, `[dialog-file]`, `[lua]`, etc.) and never treat dictionary order or ID suffixes as proven transitions.
+
+- Condition evaluation, submit items, and `e2m9 -> e2m6/e2m7 -> e2m8`:
+  - `MissionManager.WorldConditions.cs` (`EvaluateItemConditionsOnce` / `EvaluateItemConditionValue`) evaluates all leaf item predicates (`PlayerHasItem`, `PlayerHasItemInItemBag`, `DepotHasItem`) via `EvaluateMatchingConditions` / `CollectConditionValues` with `CheckItemCompare` and `RecomputeComposite` (fixes short-circuiting on the first non-zero leaf in `mission_mai_e1m9_q#6049a2`).
+  - `Alicia.Core/Network/GameEnums.cs` defines `SubmitSourceType` as `None = 0`, `Mission = 1`, `Interactive = 2` (since `Alicia.Core` changed, updating requires closing `Alicia.App` and rebuilding the solution). `WorldInteractionHandler.HandleSubmitItemAsync` handles `SubmitSourceType.Mission` (`CheckQuestSubmitItem` via `TableAssetsLoader` item `SubmitItems` + `PlayerSaveManager.TrySaveBatch` rollback + `EvaluateQuestSubmitItemConditions`). Client UI conditions (`OnBuildingPanelOpen`, `OnFacChooseItemInUnloader`) are reported via `CsUpdateQuestObjective` (CmdId 315) and tracked in `StoryIntegrityChecks.ClientReportedConditionTypes` without a server evaluator.
+  - `assets/config/level_data/map01_lv006_lv_data_mission_areas_e2m7.json` restores the 12 missing `e2m7` mission-area interactives; `MissionManager.Progression.cs` implements `ResolveNextMissionId` (`e2m9` `SucceedId == 1 ? e2m7 : e2m6`, and `e2m6`/`e2m7` pairing into `e2m8`) and completes `IsVerifiedEmptyHidden` (`Hidden=true`, `AutoSucceed=true`, `Objectives.Count==0`, no `clientActionMap`) stages; `MissionManager.Conditions.cs` / `DialogAndGuideHandler.cs` verify `TrunkIdList` (`IsConfirmedChoiceDialog`) for `dlg_e2m9q1_002`/`dlg_e2m9q2_002`. Evidence: `docs/audits/STORY_CONDITION_AND_GAP_AUDIT.md`.
+
+- Observation-post exit doors: actual94 console30471/is_onTrue completesq17, but missedOpenDoor_Event leaves30007Enabled. ConsoleDoorStateService is a reviewed reconstructed input-to-controller bridge, sourcegraphSHA-EFFB1EC7-bound, using ONLY pure resume37..40 for3door is_openedTrue and30620collectable +doorOpenedTrue. Require real saved press, exact typed condition/map/mission/templates andEnabled owner; Activecamera/Disabled/unpressed/unknownsource do not recover. Use TrySaveBatch world+scripts before49/28/runtime, no camera/header/event replay, ownerstart, questcredit, narrative revival or unrelated door changes. This is not a general event broker. Evidence: docs/audits/OBSERVATION_POST_DOORS.md.
+
+- Current native patch/diagnostics source is Alicia.ClientPatch/patch, not retired Patch Client. Passive collector integrated after IL2CPP ready; user explicitly says keep debug build installed and considers current core scenario completed (2026-12-01). Verified Client/dist/release extE49DBA4A, normal baseline3F3DD9AD, rollback181B2FA272A4-04D60269287D-3F3DD9ADBCA7; full hashes in docs/audits/anchor-core-source/clientpatch-diagnostics.json. New manager stages current source, uses Win32_Process CIM process guard; old Get-Process lookup missed the running game. Never overwrite loaded DLL; user owns closing/launch. Do not remove debug automatically or duplicate working native waves/cutscene on server. This is user confirmation of this section, not all-map certification.
+
+- Reviewed Anchor-core startup: exact e2m5/q14 condition1c33252a→live visible30462/int_attacked_WaveCore/is_onTrue, owner30001Enabled/noShapes, graphSHA6362FDDF. OnStart selectsUsed=!is_on; missing getEntityBool wrongly meansfalse and enters used-core cutscene. ActivateScriptsWithRuntime now optionally accepts the real provider; QuestActorStartupService uses it only for the pinned eligible unused entry. Do not generically activate complex actor owners, resetUsed/dead/hidden/Disabled states or claim streamed/37 flags prove a model. Other callers retain legacy provider behavior. Actual client visualization still needs confirmation; if absent take bounded actor/owner native capture. Evidence: docs/audits/ANCHOR_CORE_STARTUP.md.
+
+- BarrierVisibilityProjection reconciles ONLY a source-proven terminal hide-only true branch of one OnScriptActive→IfElse with external literal typed-bool getter, already Active owner, and only same-owner barriers/trigger volumes. Reject dynamic/foreign/callback/cyclic/other-effect paths; do not replay headers, infer core-death credit, start/reset scripts or auto quests. Observation-post20026 depends on20022.isDone, not mud20610; real108 already setTrue but active consumer stayed stale. Detached hidden-world commit precedes runtime22; IO failure leaves state unchanged; repeat/reload idempotent. This bounded visibility reconciliation is not a global dependency scheduler. Evidence: docs/audits/SWITCH_BARRIER_OPENING.md.
+
+- Final-map e2m5 area restoration: sparse gameplay/scenes export lacks all21 mission-area UIDs; retained gamedata/levelconfig has original typed interactives. Additive map01_lv006_lv_data_mission_areas_e2m5 imports ONLY21unchanged UID records, after all-kind identity collision check. All19destination bindings are unique; existing geometry at captured point completesq02→q03, next incomplete. Never replace whole scene/scripts/NPCs or claim full mission chain restored from area coverage. Later destruction/talk/bool/hidden/client action semantics remain unconfirmed. No q02 save rollback/migration needed; normal real geometry sync only. Evidence: docs/audits/FINAL_MAP_MISSION_AREAS.md.
+
+- Blighted Path reviewed route preserves main01/05/10/20/40 then45 actual3-enemy fight before50 actual map01_lv006. User explicitly chooses preserving combat and owns earlier-save rollback (q40 or earlier); never migrate lateq45 or credit oldq50/missing kills. Reviewed NextMissionId=e2m5 is backed by original episode ref1000 map acceptance; e2m7's actual gate needs e2m9 succeed1 OR e2m6 completed, so dictionary adjacency is invalid here. Generic reviewed-edge validation requires a different existing same-episode target. Original dictionary and separate mission_e2m4 hidden alias ownership remain unchanged/unresolved. Do not claim whole-route recovery. Evidence: docs/audits/BLIGHTED_PATH_ORDER.md.
 
 - Reviewed nonblocking post-boss terminal: original e2m3 q26 has ONLY OnStart40→PlayRadio(ref1011,radio_e2m3q25)→-1, after real40281 kill q25. Catalog-hash-bound terminal metadata ends at q26 per user next-HUD observation and original e2m4 link; this boundary is reconstruction, not recovered full route. Preserve q26Processing before Completed on actual kill; exact sole-main q26 reconciles only on original map after normal sync, without fake kill/dialogue/start. Do not recover appended/earlier/parallel/wrong-map stages or globally complete empty/radio quests. Next q#01 area goal stays real. Evidence: docs/audits/RESEARCH_BOSS_COMPLETION.md.
 

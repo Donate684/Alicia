@@ -99,7 +99,8 @@ public sealed partial class TcpProtocolIntegrationTests
         var npcs = self.Detail!.NpcList.Concat(frames.Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
             .SelectMany(f => Deserialize<ScObjectEnterView>(f.Body).Detail!.NpcList));
         Assert.Contains(npcs, n => n.CommonInfo?.Id == (ulong)actorId);
-        Assert.True(interest.IsEntityRevealed((ulong)actorId));
+        Assert.True(interest.IsEntityVisible((ulong)actorId));
+        Assert.False(interest.IsEntityRevealed((ulong)actorId));
         Assert.True(interest.Missions.IsQuestProcessing(questId));
         Assert.DoesNotContain(frames.Where(f => f.Head.MsgId == (int)CmdId.ScQuestStateUpdate)
             .Select(f => Deserialize<ScQuestStateUpdate>(f.Body)), q => q.QuestId == questId && q.QuestState == 3);

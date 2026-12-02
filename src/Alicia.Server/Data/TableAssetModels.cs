@@ -192,6 +192,27 @@ public sealed class ItemTableWrapper
 
     [JsonPropertyName("useItem")]
     public Dictionary<string, ItemUseDef>? UseItem { get; set; }
+
+    [JsonPropertyName("submitItem")]
+    public Dictionary<string, SubmitItemTableDef>? SubmitItem { get; set; }
+}
+
+public sealed class SubmitItemTableDef
+{
+    [JsonPropertyName("submitId")] public string SubmitId { get; set; } = string.Empty;
+    [JsonPropertyName("paramData")] public List<SubmitItemTermDef> ParamData { get; set; } = [];
+}
+
+public sealed class SubmitItemTermDef
+{
+    [JsonPropertyName("type")] public int Type { get; set; }
+    [JsonPropertyName("paramList")] public List<SubmitItemParamDef> ParamList { get; set; } = [];
+}
+
+public sealed class SubmitItemParamDef
+{
+    [JsonPropertyName("valueStringList")] public List<string>? ValueStringList { get; set; }
+    [JsonPropertyName("valueIntList")] public List<int>? ValueIntList { get; set; }
 }
 
 public sealed class ItemUseBlackboardDef

@@ -40,6 +40,11 @@ public sealed class LevelDataLoader
                     _scenes[file.SceneId] = scene;
                 }
 
+                string sourceFile = Path.GetFileName(filePath);
+                foreach (var enemy in file.Enemies) enemy.SourceFile = sourceFile;
+                foreach (var interactive in file.Interactives) interactive.SourceFile = sourceFile;
+                foreach (var npc in file.Npcs) npc.SourceFile = sourceFile;
+
                 // Retain defaultHide entities so LevelScript actions (ShowEntity/ShowEntityList) can reveal them dynamically
                 scene.Enemies.AddRange(file.Enemies);
                 scene.Interactives.AddRange(file.Interactives);

@@ -10,6 +10,7 @@ public sealed class MissionRouteDefinition
 {
     public string MissionId { get; init; } = "";
     public string Provenance { get; init; } = "";
+    public string? NextMissionId { get; init; }
     public List<string> MainQuestIds { get; init; } = [];
     public List<Branch> Branches { get; init; } = [];
 
@@ -80,6 +81,8 @@ public sealed class MissionRouteDefinition
             {
                 var route = group.First(); var mission = catalog.Get(route.MissionId);
                 if (group.Count() != 1 || mission == null || !route.IsValidFor(mission) ||
+                    route.NextMissionId is { } nextId && (nextId == mission.MissionId ||
+                        catalog.Get(nextId) is not { } next || next.EpisodeId != mission.EpisodeId) ||
                     mission.Quests.Any(q => catalog.GetQuestOwner(q.QuestId) != mission))
                 {
                     log?.Invoke("WARN", "Mission", $"Invalid reviewed route '{route.MissionId}'; original definitions retained.");

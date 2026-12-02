@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Alicia.Core.Network.Packets;
 using Alicia.Server.Game;
 
 namespace Alicia.Server.Data;
@@ -49,28 +50,159 @@ public sealed class ReconstructedPopulation
             foreach (var quest in definition.Quests)
             {
                 if (!string.IsNullOrEmpty(quest.CompletionDialogId)) dialogs.Add(quest.CompletionDialogId);
-                foreach (var objective in quest.Objectives) Collect(objective.Condition);
+                foreach (var objective in quest.Objectives) CollectDialogs(objective.Condition, dialogs);
             }
             foreach (var replacement in Replacements.Where(r => dialogs.Contains(r.DialogId)))
             {
                 if (OriginalPublicActorDemands.Contains(replacement.ActorId)) continue;
                 var matches = entities.Where(e => e.BelongLevelScriptId == 0 && e.EntityDataIdKey == replacement.ActorId &&
                     e.EntityType == replacement.EntityType).ToList();
-                // Ambiguous placements need original ownership; never pick one
-                // arbitrarily or duplicate a character at several positions.
                 if (matches.Count == 1)
+                {
                     demands.Add(new(matches[0].LevelLogicId,
                         $"reconstructed:mission={active.MissionId};dialog={replacement.DialogId};replacement={replacement.ActorId}"));
+                }
+                else if (matches.Count > 1 && TryDisambiguate(matches, scene, active.MissionId, definition, replacement.DialogId, missions, out var unique, out string method))
+                {
+                    demands.Add(new(unique.LevelLogicId,
+                        $"reconstructed:mission={active.MissionId};dialog={replacement.DialogId};replacement={replacement.ActorId};disambiguated={method}"));
+                }
                 else if (issues != null && issues.Count < 128)
+                {
                     issues.Add($"mission={active.MissionId};dialog={replacement.DialogId};actor={replacement.ActorId};matches={matches.Count}: missing or ambiguous unowned placement; no inferred spawn.");
-            }
-            void Collect(ConditionDefinition? condition)
-            {
-                if (condition == null) return;
-                if (!string.IsNullOrEmpty(condition.DialogId)) dialogs.Add(condition.DialogId);
-                foreach (var child in condition.SubConditions) Collect(child);
+                }
             }
         }
         return demands;
+    }
+
+    internal static bool TryDisambiguate(
+        IReadOnlyList<LvEntityBase> matches,
+        SceneData scene,
+        string missionId,
+        MissionDefinition definition,
+        string dialogId,
+        MissionManager missions,
+        out LvEntityBase resolved,
+        out string method)
+    {
+        var bySource = matches.Where(e => SourceFileMatchesMission(e.SourceFile, missionId)).ToList();
+        if (bySource.Count == 1)
+        {
+            resolved = bySource[0];
+            method = $"source-file:{resolved.SourceFile}";
+            return true;
+        }
+
+        var pool = bySource.Count > 1 ? bySource : matches;
+        var areas = CollectMissionAreaInteractives(scene, definition, dialogId, missions);
+        if (areas.Count > 0)
+        {
+            var byArea = pool.Where(e => areas.Any(area =>
+                SceneTriggerGeometry.Contains(area, new Vector(e.Position.X, e.Position.Y, e.Position.Z)))).ToList();
+            if (byArea.Count == 1)
+            {
+                resolved = byArea[0];
+                method = "mission-area";
+                return true;
+            }
+        }
+
+        resolved = null!;
+        method = string.Empty;
+        return false;
+    }
+
+    internal static bool SourceFileMatchesMission(string? sourceFile, string missionId)
+    {
+        if (string.IsNullOrWhiteSpace(sourceFile) || string.IsNullOrWhiteSpace(missionId))
+            return false;
+        string stem = Path.GetFileNameWithoutExtension(sourceFile).ToLowerInvariant();
+        string mId = missionId.ToLowerInvariant();
+
+        if (mId.StartsWith("mission_mai_", StringComparison.Ordinal))
+        {
+            string code = mId["mission_mai_".Length..];
+            if (ContainsToken(stem, "_side_" + code) || ContainsToken(stem, "_sid_" + code))
+                return false;
+            return ContainsToken(stem, "_submission_" + code) ||
+                   ContainsToken(stem, "_sub_mission_" + code) ||
+                   ContainsToken(stem, "_sub_" + code);
+        }
+
+        if (mId.StartsWith("mission_sid_", StringComparison.Ordinal))
+        {
+            string code = mId["mission_sid_".Length..];
+            return ContainsToken(stem, "_sub_mission_sid_" + code) ||
+                   ContainsToken(stem, "_sub_side_" + code) ||
+                   ContainsToken(stem, "_sub_sid_" + code) ||
+                   ContainsToken(stem, "_side_" + code) ||
+                   ContainsToken(stem, "_sid_" + code);
+        }
+
+        string shortId = mId.StartsWith("mission_", StringComparison.Ordinal) ? mId["mission_".Length..] : mId;
+        return ContainsToken(stem, "_" + mId) || ContainsToken(stem, "_" + shortId);
+    }
+
+    private static bool ContainsToken(string haystack, string token)
+    {
+        int idx = 0;
+        while ((idx = haystack.IndexOf(token, idx, StringComparison.Ordinal)) >= 0)
+        {
+            int end = idx + token.Length;
+            if (end == haystack.Length || !char.IsLetterOrDigit(haystack[end]))
+                return true;
+            idx = end;
+        }
+        return false;
+    }
+
+    private static List<LvInteractive> CollectMissionAreaInteractives(
+        SceneData scene, MissionDefinition definition, string dialogId, MissionManager missions)
+    {
+        var focused = new List<LvInteractive>();
+        var allMission = new List<LvInteractive>();
+        foreach (var quest in definition.Quests)
+        {
+            bool isFocused = missions.IsQuestProcessing(quest.QuestId) || QuestReferencesDialog(quest, dialogId);
+            var areaIds = new HashSet<string>(StringComparer.Ordinal);
+            if (!string.IsNullOrEmpty(quest.EnterMissionAreaId) &&
+                (string.IsNullOrEmpty(quest.MissionAreaLevelId) || string.Equals(quest.MissionAreaLevelId, scene.SceneId, StringComparison.OrdinalIgnoreCase)))
+                areaIds.Add(quest.EnterMissionAreaId);
+            foreach (var obj in quest.Objectives) CollectAreas(obj.Condition, scene.SceneId, areaIds);
+            foreach (string areaId in areaIds)
+            {
+                if (scene.FindInteractiveByMissionArea(areaId) is { } area)
+                {
+                    if (isFocused && !focused.Contains(area)) focused.Add(area);
+                    if (!allMission.Contains(area)) allMission.Add(area);
+                }
+            }
+        }
+        return focused.Count > 0 ? focused : allMission;
+    }
+
+    private static bool QuestReferencesDialog(QuestDefinition quest, string dialogId)
+    {
+        if (string.Equals(quest.CompletionDialogId, dialogId, StringComparison.Ordinal)) return true;
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var obj in quest.Objectives) CollectDialogs(obj.Condition, set);
+        return set.Contains(dialogId);
+    }
+
+    private static void CollectDialogs(ConditionDefinition? condition, HashSet<string> dialogs)
+    {
+        if (condition == null) return;
+        if (!string.IsNullOrEmpty(condition.DialogId)) dialogs.Add(condition.DialogId);
+        foreach (var child in condition.SubConditions) CollectDialogs(child, dialogs);
+    }
+
+    private static void CollectAreas(ConditionDefinition? condition, string sceneId, HashSet<string> areaIds)
+    {
+        if (condition == null) return;
+        if (!string.IsNullOrEmpty(condition.AreaId) &&
+            (string.IsNullOrEmpty(condition.SceneId) || string.Equals(condition.SceneId, sceneId, StringComparison.OrdinalIgnoreCase)))
+            areaIds.Add(condition.AreaId);
+        foreach (var child in condition.SubConditions) CollectAreas(child, sceneId, areaIds);
     }
 }

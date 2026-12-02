@@ -127,6 +127,11 @@ public sealed partial class MissionConfigLoader
         if (!_missions.TryGetValue(completedMissionId, out var def))
             return null;
 
+        // Reviewed edges precede legacy dictionary adjacency. IDs and export
+        // insertion order do not establish the original mission sequence.
+        if (def.Route?.NextMissionId is { Length: > 0 } reviewedNext)
+            return reviewedNext;
+
         foreach (string candidate in def.NextMissions)
         {
             if (_missions.ContainsKey(candidate))

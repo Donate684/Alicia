@@ -3,6 +3,21 @@
   "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
   "Routes": [
     {
+      "MissionId": "mission_mai_e2m4",
+      "NextMissionId": "mission_mai_e2m5",
+      "Provenance": "USER-REVIEWED RECONSTRUCTION: fresh d33c1d44 event268 completes actual map01_lv006 arrival q50 then wrongly starts old-map three-enemy q45. User explicitly chooses preserving mandatory combat and will roll back their own save. Preserve main01/05/10/20/40, place authored q45 (50427/50428/50429, view5) after the final approach and before q50 actual next-map arrival. This is a reviewed local sequence, not numeric sorting or a recovered original server graph. All seven catalog-owned stages retained; separately catalog-owned mission_e2m4 hidden aliases unchanged/unresolved. Original episode_mai_2 ref1000 accepts e2m5 on actual map01_lv006; reviewed next edge e2m4-to-e2m5 avoids dictionary fallback into e2m7, whose original gate instead requires e2m9 succeed1 or e2m6 completed. No late-save migration, auto completion or historical kills. Evidence: docs/audits/BLIGHTED_PATH_ORDER.md.",
+      "MainQuestIds": [
+        "mission_mai_e2m4_q#01",
+        "mission_mai_e2m4_q#05",
+        "mission_mai_e2m4_q#10",
+        "mission_mai_e2m4_q#20",
+        "mission_mai_e2m4_q#40",
+        "mission_mai_e2m4_q#45",
+        "mission_mai_e2m4_q#50"
+      ],
+      "Branches": []
+    },
+    {
       "MissionId": "mission_mai_e1m7",
       "Provenance": "User confirmed alpha walkthrough: after boss, look for survivors, retrieve parts, exit to Valley Pass, then e1m8. User explicitly requested logically restoring the five-enemy objective absent from that video. Main/branch placement is reconstruction, not a recovered original server graph. Source and decisions: docs/audits/mission-sequence/e1m7-observations.json.",
       "MainQuestIds": [

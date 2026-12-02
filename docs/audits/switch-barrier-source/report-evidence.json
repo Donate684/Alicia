@@ -1,0 +1,465 @@
+{
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-192509-253-b50bea5297eb492ea619c8f90cc04702.zip",
+  "RecordingSha256": "8B5AAD0EB71A0ABCAFC3DACD99069AEA92FCF8163AB9E236E60395DEB890D0F7",
+  "SessionId": "b50bea5297eb492ea619c8f90cc04702",
+  "Truncated": true,
+  "FirstEvent": 673,
+  "LastEvent": 899,
+  "Inputs": 227,
+  "SourceFile": "assets\\config\\level_data\\map01_lv006_lv_data_sub01.json",
+  "SourceSha256": "AA40B1C7B3D12030FAE34437DC7A894ED6174A870DC8E97716EED0037243D98E",
+  "Events": [
+    {
+      "Sequence": 709,
+      "UtcTime": "2026-12-01T19:24:17.9174255+00:00",
+      "RandomSeed": 1555394208,
+      "Kind": "packet",
+      "CommandId": 94,
+      "HeaderBase64": "CF4QkQQ=",
+      "BodyBase64": "CgttYXAwMV9sdjAwNhCfpgEaEAoFaXNfb24SBwgBEAEaAQE=",
+      "GmCommand": "",
+      "NotifySequenceBefore": 5253,
+      "GmCounterBefore": 900000,
+      "OutgoingFramesBase64": [
+        "BSQACBwQkQQKC21hcDAxX2x2MDA2EJ+mARoPCgVpc19vbhIGCAEQARgBIAE="
+      ],
+      "StateSha256": "919577426DC52FA086EAE8AC500C91DE5D4D7B943DD6882BA2546FB46A25C4DB",
+      "StateChanges": [
+        {
+          "Path": "/World/InteractivePropertiesByScene/map01_lv006/21279/is_on",
+          "BeforeJson": null,
+          "AfterJson": "{\r\n            \"ValueType\": 1,\r\n            \"RealType\": 1,\r\n            \"ValueBoolList\": [\r\n              true\r\n            ],\r\n            \"ValueIntList\": [],\r\n            \"ValueFloatList\": [],\r\n            \"ValueStringList\": []\r\n          }"
+        }
+      ],
+      "StateChangesTruncated": false,
+      "HandlerError": null,
+      "Result": null
+    },
+    {
+      "Sequence": 710,
+      "UtcTime": "2026-12-01T19:24:18.0329624+00:00",
+      "RandomSeed": 66126619,
+      "Kind": "packet",
+      "CommandId": 108,
+      "HeaderBase64": "CGwQkgQ=",
+      "BodyBase64": "CgttYXAwMV9sdjAwNhC2nAEaEQoGaXNEb25lEgcIARABGgEB",
+      "GmCommand": "",
+      "NotifySequenceBefore": 5253,
+      "GmCounterBefore": 900000,
+      "OutgoingFramesBase64": [
+        "BSUACDEQkgQKC21hcDAxX2x2MDA2ELacARoQCgZpc0RvbmUSBggBEAEYASAB"
+      ],
+      "StateSha256": "50740EF7199BF386C0B0B01375E2D2794C25B98F7604BA9AA2FBD9DB876C18B3",
+      "StateChanges": [
+        {
+          "Path": "/ScriptRuntime/map01_lv006/20022/Properties/isDone/ValueBoolList/0",
+          "BeforeJson": "false",
+          "AfterJson": "true"
+        },
+        {
+          "Path": "/Scripts/PropertiesByScene/map01_lv006/20022/isDone/ValueBoolList/0",
+          "BeforeJson": "false",
+          "AfterJson": "true"
+        }
+      ],
+      "StateChangesTruncated": false,
+      "HandlerError": null,
+      "Result": null
+    },
+    {
+      "Sequence": 722,
+      "UtcTime": "2026-12-01T19:24:21.3873208+00:00",
+      "RandomSeed": 840653532,
+      "Kind": "packet",
+      "CommandId": 93,
+      "HeaderBase64": "CF0QmwQ=",
+      "BodyBase64": "CgttYXAwMV9sdjAwNhIDn6YB",
+      "GmCommand": "",
+      "NotifySequenceBefore": 5255,
+      "GmCounterBefore": 900000,
+      "OutgoingFramesBase64": [
+        "BRMACCAQiCkKC21hcDAxX2x2MDA2EJ+mARgB",
+        "BXsACBUQiSkKC21hcDAxX2x2MDA2ECMaahpoCi8I7IYDECAaFGludF9taXNzaW9uX2FyZWFfYm94Ig8NKWwSRBWY7nxCHQpXs0MqABDshgMiDgoEbW9kZRIGCAMQAyACIiEKEG1pc3Npb25fYXJlYV91aWQSDQgHEAcyB2UybTVfMjA=",
+        "BUoACG8QiikKFm1pc3Npb25fbWFpX2UybTVfcSMwODEQA1IuCAESDw1ffQtEFdwBUkIdIKewQxoFFU/dqUMiC21hcDAxX2x2MDA2WIvgwpijNA==",
+        "BRMACCUQiykKC21hcDAxX2x2MDA2ENCGAxgD",
+        "BRIACCUQjCkKC21hcDAxX2x2MDA2EJBOGAM=",
+        "BUoACG8QjSkKFm1pc3Npb25fbWFpX2UybTVfcSMwODUQAlIuCAESDw1ffQtEFdwBUkIdIKewQxoFFU/dqUMiC21hcDAxX2x2MDA2WIvgwpijNA==",
+        "BTQACHQQjikKFm1pc3Npb25fbWFpX2UybTVfcSMwODEiGgoIMDU1MTc5M2YYASIMCggwNTUxNzkzZhAB",
+        "BTAACHQQjykKFm1pc3Npb25fbWFpX2UybTVfcSMwODUiFgoINzY4Mzc0ZjAiCgoINzY4Mzc0ZjA="
+      ],
+      "StateSha256": "72C8BE72B3D8904243DA2C3ED240CBF54973C052A1CB174B32CAEB6DF9C46ACA",
+      "StateChanges": [
+        {
+          "Path": "/LastSweep/X",
+          "BeforeJson": "557.9025",
+          "AfterJson": "557.9589"
+        },
+        {
+          "Path": "/LastSweep/Z",
+          "BeforeJson": "353.28482",
+          "AfterJson": "353.30566"
+        },
+        {
+          "Path": "/Missions/Quests/3/Objectives/0/ConditionId",
+          "BeforeJson": "\"0551793f\"",
+          "AfterJson": "\"768374f0\""
+        },
+        {
+          "Path": "/Missions/Quests/3/QuestId",
+          "BeforeJson": "\"mission_mai_e2m5_q#081\"",
+          "AfterJson": "\"mission_mai_e2m5_q#085\""
+        },
+        {
+          "Path": "/QuestRuntime/mission_mai_e2m5_q#081",
+          "BeforeJson": "{\r\n      \"QuestId\": \"mission_mai_e2m5_q#081\",\r\n      \"QuestState\": 2,\r\n      \"Objectives\": {\r\n        \"0551793f\": {\r\n          \"ConditionId\": \"0551793f\",\r\n          \"IsComplete\": false,\r\n          \"Values\": {\r\n            \"0551793f\": 0\r\n          }\r\n        }\r\n      }\r\n    }",
+          "AfterJson": null
+        },
+        {
+          "Path": "/QuestRuntime/mission_mai_e2m5_q#085",
+          "BeforeJson": null,
+          "AfterJson": "{\r\n      \"QuestId\": \"mission_mai_e2m5_q#085\",\r\n      \"QuestState\": 2,\r\n      \"Objectives\": {\r\n        \"768374f0\": {\r\n          \"ConditionId\": \"768374f0\",\r\n          \"IsComplete\": false,\r\n          \"Values\": {\r\n            \"768374f0\": 0\r\n          }\r\n        }\r\n      }\r\n    }"
+        },
+        {
+          "Path": "/ScriptRuntime/map01_lv006/10000/InitialStartExecuted",
+          "BeforeJson": "false",
+          "AfterJson": "true"
+        },
+        {
+          "Path": "/ScriptRuntime/map01_lv006/10000/State",
+          "BeforeJson": "2",
+          "AfterJson": "3"
+        },
+        {
+          "Path": "/ScriptRuntime/map01_lv006/50000/InitialStartExecuted",
+          "BeforeJson": "false",
+          "AfterJson": "true"
+        },
+        {
+          "Path": "/ScriptRuntime/map01_lv006/50000/State",
+          "BeforeJson": "2",
+          "AfterJson": "3"
+        },
+        {
+          "Path": "/Scripts/StatesByScene/map01_lv006/10000",
+          "BeforeJson": "2",
+          "AfterJson": "3"
+        },
+        {
+          "Path": "/Scripts/StatesByScene/map01_lv006/50000",
+          "BeforeJson": "2",
+          "AfterJson": "3"
+        },
+        {
+          "Path": "/Visible/21279",
+          "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 557.68506,\r\n        \"y\": 52.571903,\r\n        \"z\": 353.88828\r\n      }\r\n    }",
+          "AfterJson": null
+        },
+        {
+          "Path": "/Visible/50028",
+          "BeforeJson": null,
+          "AfterJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 585.69,\r\n        \"y\": 63.233,\r\n        \"z\": 358.68\r\n      }\r\n    }"
+        },
+        {
+          "Path": "/World/DeadEntities",
+          "BeforeJson": "[\r\n      50009,\r\n      50025,\r\n      50003,\r\n      21329,\r\n      21288,\r\n      20586,\r\n      20790,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      20595,\r\n      20795,\r\n      50005,\r\n      50012,\r\n      50006\r\n    ]",
+          "AfterJson": "[\r\n      50009,\r\n      50025,\r\n      50003,\r\n      21329,\r\n      21288,\r\n      20586,\r\n      20790,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      20595,\r\n      20795,\r\n      50005,\r\n      50012,\r\n      50006,\r\n      21279\r\n    ]"
+        },
+        {
+          "Path": "/World/RevealedEntities",
+          "BeforeJson": "[\r\n      21329,\r\n      21288,\r\n      20939,\r\n      20581,\r\n      50009,\r\n      50025,\r\n      50003,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      50005,\r\n      21292,\r\n      21593,\r\n      21599,\r\n      21600,\r\n      21601,\r\n      50012,\r\n      50006,\r\n      21279\r\n    ]",
+          "AfterJson": "[\r\n      21329,\r\n      21288,\r\n      20939,\r\n      20581,\r\n      50009,\r\n      50025,\r\n      50003,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      50005,\r\n      21292,\r\n      21593,\r\n      21599,\r\n      21600,\r\n      21601,\r\n      50012,\r\n      50006,\r\n      21279,\r\n      50028\r\n    ]"
+        }
+      ],
+      "StateChangesTruncated": false,
+      "HandlerError": null,
+      "Result": null
+    },
+    {
+      "Sequence": 807,
+      "UtcTime": "2026-12-01T19:24:42.1827076+00:00",
+      "RandomSeed": 2084494089,
+      "Kind": "packet",
+      "CommandId": 93,
+      "HeaderBase64": "CF0Q3AQ=",
+      "BodyBase64": "CgttYXAwMV9sdjAwNhIDgqEBGAE=",
+      "GmCommand": "",
+      "NotifySequenceBefore": 5273,
+      "GmCounterBefore": 900000,
+      "OutgoingFramesBase64": [
+        "BRMACCAQmikKC21hcDAxX2x2MDA2EIKhARgB"
+      ],
+      "StateSha256": "C9EE8B90BBA8917DF1E4AC58C377B09E2CE90CD964A1CB528F7ABDE68C6BF358",
+      "StateChanges": [
+        {
+          "Path": "/Visible/20610",
+          "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 576.988,\r\n        \"y\": 53.010265,\r\n        \"z\": 329.99\r\n      }\r\n    }",
+          "AfterJson": null
+        },
+        {
+          "Path": "/World/DeadEntities",
+          "BeforeJson": "[\r\n      50009,\r\n      50025,\r\n      50003,\r\n      21329,\r\n      21288,\r\n      20586,\r\n      20790,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      20595,\r\n      20795,\r\n      50005,\r\n      50012,\r\n      50006,\r\n      21279\r\n    ]",
+          "AfterJson": "[\r\n      50009,\r\n      50025,\r\n      50003,\r\n      21329,\r\n      21288,\r\n      20586,\r\n      20790,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      20595,\r\n      20795,\r\n      50005,\r\n      50012,\r\n      50006,\r\n      21279,\r\n      20610\r\n    ]"
+        }
+      ],
+      "StateChangesTruncated": false,
+      "HandlerError": null,
+      "Result": null
+    },
+    {
+      "Sequence": 808,
+      "UtcTime": "2026-12-01T19:24:42.3438408+00:00",
+      "RandomSeed": 467527349,
+      "Kind": "packet",
+      "CommandId": 93,
+      "HeaderBase64": "CF0Q3QQ=",
+      "BodyBase64": "CgttYXAwMV9sdjAwNhIDs6MBGAE=",
+      "GmCommand": "",
+      "NotifySequenceBefore": 5274,
+      "GmCounterBefore": 900000,
+      "OutgoingFramesBase64": [
+        "BRMACCAQmykKC21hcDAxX2x2MDA2ELOjARgB"
+      ],
+      "StateSha256": "CABE9CB6202FFD1A7538559FB5352D61442402FED783B0BAC3FA0F455D2FEEB5",
+      "StateChanges": [
+        {
+          "Path": "/Visible/20915",
+          "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 577.6,\r\n        \"y\": 51.09,\r\n        \"z\": 340.02\r\n      }\r\n    }",
+          "AfterJson": null
+        },
+        {
+          "Path": "/World/DeadEntities",
+          "BeforeJson": "[\r\n      50009,\r\n      50025,\r\n      50003,\r\n      21329,\r\n      21288,\r\n      20586,\r\n      20790,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      20595,\r\n      20795,\r\n      50005,\r\n      50012,\r\n      50006,\r\n      21279,\r\n      20610\r\n    ]",
+          "AfterJson": "[\r\n      50009,\r\n      50025,\r\n      50003,\r\n      21329,\r\n      21288,\r\n      20586,\r\n      20790,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      20595,\r\n      20795,\r\n      50005,\r\n      50012,\r\n      50006,\r\n      21279,\r\n      20610,\r\n      20915\r\n    ]"
+        }
+      ],
+      "StateChangesTruncated": false,
+      "HandlerError": null,
+      "Result": null
+    }
+  ],
+  "ScriptRuntime": {
+    "20022": {
+      "State": 3,
+      "Properties": {
+        "isDone": {
+          "ValueType": 1,
+          "RealType": 1,
+          "ValueBoolList": [
+            true
+          ],
+          "ValueIntList": [],
+          "ValueFloatList": [],
+          "ValueStringList": []
+        }
+      },
+      "Blackboard": {},
+      "EntityLists": {},
+      "SpawnedEntityIds": [],
+      "BlackboardInitialized": true,
+      "InitialStartExecuted": true,
+      "CommittedCacheSteps": 0,
+      "ConsumedProgressionFlags": [],
+      "ConsumedServerEvents": []
+    },
+    "20026": {
+      "State": 3,
+      "Properties": {
+        "cooldown": {
+          "ValueType": 1,
+          "RealType": 1,
+          "ValueBoolList": [
+            true
+          ],
+          "ValueIntList": [],
+          "ValueFloatList": [],
+          "ValueStringList": []
+        }
+      },
+      "Blackboard": {},
+      "EntityLists": {},
+      "SpawnedEntityIds": [],
+      "BlackboardInitialized": true,
+      "InitialStartExecuted": true,
+      "CommittedCacheSteps": 0,
+      "ConsumedProgressionFlags": [],
+      "ConsumedServerEvents": []
+    }
+  },
+  "BarrierVisibility": {
+    "21292": true,
+    "21593": true,
+    "21598": true,
+    "21599": true,
+    "21600": true,
+    "21601": true
+  },
+  "CoreDeaths": {
+    "20610": true,
+    "20915": true
+  },
+  "OriginalMissions": {
+    "TrackMissionId": "mission_mai_e2m5",
+    "Missions": [
+      {
+        "MissionId": "mission_gpl_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_gpl_e1m4",
+        "MissionState": 2,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e0m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m10",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m2",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m4",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m5",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m6",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m7",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m8",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m9",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m2",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m4",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m5",
+        "MissionState": 2,
+        "SucceedId": 0
+      }
+    ],
+    "Quests": [
+      {
+        "QuestId": "mission_gpl_e1m4_q#1",
+        "QuestState": 2,
+        "Objectives": [
+          {
+            "ConditionId": "11219571",
+            "IsComplete": false,
+            "Value": 0
+          }
+        ]
+      },
+      {
+        "QuestId": "mission_mai_e2m5_q#0401",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m5_q#0451",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m5_q#085",
+        "QuestState": 2,
+        "Objectives": [
+          {
+            "ConditionId": "768374f0",
+            "IsComplete": false,
+            "Value": 0
+          }
+        ]
+      }
+    ],
+    "CompletedGuideGroups": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_hdwork_equip",
+      "guide_group_hdwork_medic",
+      "guide_group_hub_storage",
+      "guide_group_make_furnance",
+      "guide_group_make_grinder",
+      "guide_group_miner_intro",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_open_miner",
+      "guide_group_open_procsta",
+      "guide_group_power_link",
+      "guide_group_ppole_place",
+      "guide_group_ppole_qkbar",
+      "guide_group_repair_intro",
+      "guide_group_show_cando",
+      "guide_group_start_bomb1",
+      "guide_group_start_techtree",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap",
+      "guide_group_weapon"
+    ],
+    "CompletedGuideKeySteps": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_make_grinder",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_ppole_qkbar",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap"
+    ]
+  }
+}

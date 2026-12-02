@@ -8,7 +8,8 @@ public sealed partial class LevelScriptManager
     public ScriptStateContext? StateContext { get; set; }
 
     public (List<int> Activated, ScriptExecutionOutput Effects) ActivateScriptsWithRuntime(
-        string sceneName, IEnumerable<int> scriptIds, SceneData? sceneData)
+        string sceneName, IEnumerable<int> scriptIds, SceneData? sceneData,
+        Func<ulong, string, bool?>? getEntityBool = null)
     {
         var effects = new ScriptExecutionOutput();
         if (sceneData == null) return ([], effects);
@@ -27,8 +28,8 @@ public sealed partial class LevelScriptManager
             if (SetState(sceneName, id, LevelScriptState.Active))
             {
                 activated.Add(id);
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, sceneName: sceneName));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", getEntityBool: getEntityBool, stateContext: StateContext, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", getEntityBool: getEntityBool, stateContext: StateContext, sceneName: sceneName));
             }
         }
 

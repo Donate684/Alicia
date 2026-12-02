@@ -1,0 +1,259 @@
+{
+  "SourceFile": "C:\\Users\\ASUS\\Desktop\\Endfield Alpha\\extracted\\gamedata\\levelconfig\\map01_lv006\\map01_lv006_lv_data_sub_e2m5.json",
+  "SourceSha256": "119280CCA36A6923F514D6908DE78AE87BBD17CB54F9596939B4B867CE385557",
+  "ImportedFile": "assets\\config\\level_data\\map01_lv006_lv_data_mission_areas_e2m5.json",
+  "ImportedSha256": "62768BBFB2518AB313B20EBC7A5C7DB9EA77425AFD3EC744C821240203279115",
+  "ImportedAreas": [
+    {
+      "Id": 50003,
+      "Uid": "e2m5_2"
+    },
+    {
+      "Id": 50005,
+      "Uid": "e2m5_4"
+    },
+    {
+      "Id": 50006,
+      "Uid": "e2m5_6"
+    },
+    {
+      "Id": 50009,
+      "Uid": "e2m5_1"
+    },
+    {
+      "Id": 50011,
+      "Uid": "e2m5_3"
+    },
+    {
+      "Id": 50012,
+      "Uid": "e2m5_5"
+    },
+    {
+      "Id": 50013,
+      "Uid": "e2m5_7"
+    },
+    {
+      "Id": 50014,
+      "Uid": "e2m5_8"
+    },
+    {
+      "Id": 50015,
+      "Uid": "e2m5_9"
+    },
+    {
+      "Id": 50016,
+      "Uid": "e2m5_10"
+    },
+    {
+      "Id": 50017,
+      "Uid": "e2m5_11"
+    },
+    {
+      "Id": 50018,
+      "Uid": "e2m5_12"
+    },
+    {
+      "Id": 50019,
+      "Uid": "e2m5_13"
+    },
+    {
+      "Id": 50020,
+      "Uid": "e2m5_14"
+    },
+    {
+      "Id": 50021,
+      "Uid": "e2m5_15"
+    },
+    {
+      "Id": 50022,
+      "Uid": "e2m5_16"
+    },
+    {
+      "Id": 50023,
+      "Uid": "e2m5_17"
+    },
+    {
+      "Id": 50025,
+      "Uid": "e2m5_18"
+    },
+    {
+      "Id": 50027,
+      "Uid": "e2m5_19"
+    },
+    {
+      "Id": 50028,
+      "Uid": "e2m5_20"
+    },
+    {
+      "Id": 50042,
+      "Uid": "e2m5_21"
+    }
+  ],
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-191305-851-0d9073efd5624fd48a99af3d16e8b1d6.zip",
+  "RecordingSha256": "E6B55726B1251A151DACED65167E16E7175756AE5FAEABE9DDE68A6A10B0EDB9",
+  "SessionId": "0d9073efd5624fd48a99af3d16e8b1d6",
+  "Truncated": true,
+  "Inputs": 229,
+  "FirstEvent": 289,
+  "LastEvent": 517,
+  "OriginalMissions": {
+    "TrackMissionId": "mission_mai_e2m5",
+    "Missions": [
+      {
+        "MissionId": "mission_gpl_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_gpl_e1m4",
+        "MissionState": 2,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e0m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m10",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m2",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m4",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m5",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m6",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m7",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m8",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m9",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m2",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m4",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m5",
+        "MissionState": 2,
+        "SucceedId": 0
+      }
+    ],
+    "Quests": [
+      {
+        "QuestId": "mission_gpl_e1m4_q#1",
+        "QuestState": 2,
+        "Objectives": [
+          {
+            "ConditionId": "11219571",
+            "IsComplete": false,
+            "Value": 0
+          }
+        ]
+      },
+      {
+        "QuestId": "mission_mai_e2m5_q#02",
+        "QuestState": 2,
+        "Objectives": [
+          {
+            "ConditionId": "10a6ec16",
+            "IsComplete": false,
+            "Value": 0
+          }
+        ]
+      }
+    ],
+    "CompletedGuideGroups": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_hdwork_equip",
+      "guide_group_hdwork_medic",
+      "guide_group_hub_storage",
+      "guide_group_make_furnance",
+      "guide_group_make_grinder",
+      "guide_group_miner_intro",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_open_miner",
+      "guide_group_open_procsta",
+      "guide_group_power_link",
+      "guide_group_ppole_place",
+      "guide_group_ppole_qkbar",
+      "guide_group_repair_intro",
+      "guide_group_show_cando",
+      "guide_group_start_bomb1",
+      "guide_group_start_techtree",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap",
+      "guide_group_weapon"
+    ],
+    "CompletedGuideKeySteps": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_make_grinder",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_ppole_qkbar",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap"
+    ]
+  },
+  "RecordedPosition": {
+    "PosX": 689.9587,
+    "PosY": 66.54141,
+    "PosZ": 140.93683
+  }
+}

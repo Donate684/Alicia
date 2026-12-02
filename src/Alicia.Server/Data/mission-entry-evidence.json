@@ -115,6 +115,24 @@
       "SourceJsonSha256": "486b484c2088ca497cd28b092acf90333755d75fddd48c428a793131243f81f8",
       "SourceTailSha256": "10fed3121b41a551ae998a98eaf5d3ddb6083faae55076ea0b3c19c910525768",
       "Reasons": []
+    },
+    {
+      "ReviewedLinkedHidden": true,
+      "Provenance": "REVIEWED RECONSTRUCTION: original actionless q#634bd2 has nextHiddenQuestNum=3 and no clientActionMap; keep hidden dlg_e2m9q2 (q#d11590) and area-gated chenTalk/pelicaTalk triggers (q#1b7afe, q#1c1c03) active alongside main dlg_e2m9q1 (q#473cbd). Original server graph unavailable; do not auto-complete dialogs.",
+      "MissionId": "mission_mai_e2m9",
+      "QuestId": "mission_mai_e2m9_q#634bd2",
+      "SceneId": "map01_lv006",
+      "TriggerReason": 4,
+      "LinkedHiddenQuestIds": [
+        "mission_mai_e2m9_q#d11590",
+        "mission_mai_e2m9_q#1b7afe",
+        "mission_mai_e2m9_q#1c1c03"
+      ],
+      "SuccessorQuestId": "mission_mai_e2m9_q#473cbd",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "d52667b042e1232309a65413ddef09c3a64bdf291e90bb4d3e21e845377dff35",
+      "SourceTailSha256": "ba042193a5a8462bb0d00df8012dc67226ece9f852f9429b942b1a6cd92072e9",
+      "Reasons": []
     }
   ]
 }

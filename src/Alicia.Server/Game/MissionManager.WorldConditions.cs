@@ -33,57 +33,11 @@ public sealed partial class MissionManager
     private MissionUpdateResult EvaluateItemConditionsOnce(
         InventoryManager inventory,
         MissionConfigLoader catalog,
-        RoleBaseInfo? roleInfo)
+        RoleBaseInfo? roleInfo) =>
+        EvaluateMatchingConditions(catalog, roleInfo, cond => EvaluateItemConditionValue(cond, inventory));
+
+    private static int? EvaluateItemConditionValue(ConditionDefinition cond, InventoryManager inventory)
     {
-        var aggregate = new MissionUpdateResult();
-        foreach (var qp in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
-        {
-            var qDef = FindQuestDef(qp.QuestId, catalog);
-            if (qDef == null) continue;
-
-            var ops = new List<ObjectiveValueOp>();
-            foreach (var obj in qDef.Objectives)
-            {
-                if (obj.Condition == null) continue;
-                string condId = obj.Condition.ConditionId;
-                qp.Objectives.TryGetValue(condId, out var existing);
-                if (existing is { IsComplete: true }) continue;
-
-                int? nextVal = EvaluateItemConditionValue(obj.Condition, inventory, qDef, condId);
-                if (nextVal is not int v) continue;
-
-                int prevVal = existing?.Values.GetValueOrDefault(condId) ?? 0;
-                int required = GetRequiredObjectiveTargetCount(qDef, condId);
-                bool prevComplete = existing?.IsComplete ?? false;
-                bool nextComplete = v >= required;
-                if (v == prevVal && nextComplete == prevComplete) continue;
-
-                ops.Add(new ObjectiveValueOp { ConditionId = condId, Value = v, IsAdd = false });
-            }
-
-            if (ops.Count == 0) continue;
-            var res = ApplyObjectiveOps(qp.QuestId, ops, catalog, roleInfo);
-            aggregate.AbsorbChild(res);
-        }
-        return aggregate;
-    }
-
-    private static int? EvaluateItemConditionValue(
-        ConditionDefinition cond,
-        InventoryManager inventory,
-        QuestDefinition qDef,
-        string rootCondId)
-    {
-        if (cond.Type == "CombineCondition" && cond.SubConditions.Count > 0)
-        {
-            foreach (var sub in cond.SubConditions)
-            {
-                int? subVal = EvaluateItemConditionValue(sub, inventory, qDef, rootCondId);
-                if (subVal != null) return subVal;
-            }
-            return null;
-        }
-
         if (string.IsNullOrEmpty(cond.ItemId))
             return null;
 
@@ -98,11 +52,9 @@ public sealed partial class MissionManager
 
         int target = cond.TargetInt ?? 1;
         bool met = CheckItemCompare(count, target, cond.CompareOp ?? 0);
+        int required = RequiredConditionCount(cond);
         int capped = (int)Math.Min(count, int.MaxValue);
-        if (!met) return capped;
-
-        int required = GetRequiredObjectiveTargetCount(qDef, rootCondId);
-        return Math.Max(capped, required);
+        return met ? Math.Max(capped, required) : Math.Min(capped, Math.Max(0, required - 1));
     }
 
     private static bool CheckItemCompare(long actual, int target, int compareOp) => compareOp switch
@@ -171,6 +123,45 @@ public sealed partial class MissionManager
     public MissionUpdateResult EvaluateRepairConditions(InventoryManager inventory, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>
         EvaluateMatchingConditions(catalog, roleInfo, condition => condition.Type == "CheckRepairBuilding" &&
             condition.RepairId is { Length: > 0 } id && inventory.FactoryRepairedBuildings.ContainsKey(id) ? 1 : null);
+
+    public bool HasPendingQuestSubmitItem(string questId, string submitId, MissionConfigLoader catalog)
+    {
+        if (string.IsNullOrEmpty(questId) || string.IsNullOrEmpty(submitId) || !IsQuestProcessing(questId))
+            return false;
+        var qDef = FindQuestDef(questId, catalog);
+        return qDef != null && qDef.Objectives.Any(o => HasSubmitItemCondition(o.Condition, submitId));
+    }
+
+    public MissionUpdateResult EvaluateQuestSubmitItemConditions(
+        string questId, string submitId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        if (!HasPendingQuestSubmitItem(questId, submitId, catalog) || !_curQuests.TryGetValue(questId, out var qp))
+            return new();
+        var qDef = FindQuestDef(questId, catalog);
+        if (qDef == null) return new();
+
+        var ops = new List<ObjectiveValueOp>();
+        foreach (var obj in qDef.Objectives)
+        {
+            if (obj.Condition == null) continue;
+            var matches = new Dictionary<string, int>(StringComparer.Ordinal);
+            CollectConditionValues(obj.Condition, cond =>
+                cond.Type == "CheckQuestSubmitItem" &&
+                string.Equals(cond.SubmitId, submitId, StringComparison.Ordinal) ? 1 : null, matches);
+            foreach (var (id, value) in matches)
+            {
+                if (!qp.Objectives.TryGetValue(obj.Condition.ConditionId, out var existing) ||
+                    (!existing.IsComplete && existing.Values.GetValueOrDefault(id) != value))
+                    ops.Add(new ObjectiveValueOp { ConditionId = id, Value = value, IsAdd = false });
+            }
+        }
+        return ops.Count == 0 ? new() : ApplyObjectiveOps(questId, ops, catalog, roleInfo);
+    }
+
+    private static bool HasSubmitItemCondition(ConditionDefinition? cond, string submitId) =>
+        cond != null &&
+        ((cond.Type == "CheckQuestSubmitItem" && string.Equals(cond.SubmitId, submitId, StringComparison.Ordinal)) ||
+         cond.SubConditions.Any(sub => HasSubmitItemCondition(sub, submitId)));
 
     public MissionUpdateResult EvaluateSceneAreaConditions(IEnumerable<AreaUnlockInfo> areas,
         MissionConfigLoader catalog, RoleBaseInfo? roleInfo)

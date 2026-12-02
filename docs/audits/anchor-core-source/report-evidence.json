@@ -1,0 +1,473 @@
+{
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-194311-301-85c615120d9e4b44a08eb0caae6e2738.zip",
+  "RecordingSha256": "87D79E83B62AEB94E6E7C0B9B9F52CD97954948DE9CB6EC1469C81E77883BD18",
+  "Truncated": true,
+  "Inputs": 226,
+  "FirstEvent": 961,
+  "LastEvent": 1186,
+  "SessionId": "85c615120d9e4b44a08eb0caae6e2738",
+  "SourceFile": "assets\\config\\level_data\\map01_lv006_lv_data_sub03.json",
+  "SourceSha256": "272B9832B62618C34AA2011F769E2CAEE0B4B3C68DA7EDBDF49A520D090A872E",
+  "OwnerGraphSha256": "6362FDDF09ADE98C22E2DC4A71FCE153EC8BBCB097FB9C43B2243FBFB0557CD9",
+  "Actor": {
+    "levelLogicId": 30462,
+    "belongLevelScriptId": 30001,
+    "entityType": 32,
+    "entityDataIdKey": "int_attacked_WaveCore",
+    "defaultHide": false,
+    "position": {
+      "x": 494.4,
+      "y": 53.096,
+      "z": 425.76
+    },
+    "rotation": {
+      "x": 0.0,
+      "y": 172.13,
+      "z": 0.0
+    },
+    "scale": {
+      "x": 1.00000012,
+      "y": 1.0,
+      "z": 1.00000012
+    },
+    "properties": [
+      {
+        "key": "key",
+        "value": {
+          "type": 7,
+          "valueArray": [
+            {
+              "valueBit64": 0,
+              "valueString": "stop_1"
+            }
+          ]
+        }
+      },
+      {
+        "key": "is_on",
+        "value": {
+          "type": 1,
+          "valueArray": [
+            {
+              "valueBit64": 1
+            }
+          ]
+        }
+      }
+    ],
+    "componentProperties": {}
+  },
+  "RecordedVisible": {
+    "EntityType": 32,
+    "Position": {
+      "x": 494.4,
+      "y": 53.096,
+      "z": 425.76
+    }
+  },
+  "RecordedDead": false,
+  "OwnerRuntime": {
+    "State": 2,
+    "Properties": {
+      "Used": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "TimeLineFinished": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      }
+    },
+    "Blackboard": {
+      "IsSafe": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "waveDetection": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "stop": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "triggerFields": {
+        "ValueType": 3,
+        "RealType": 7,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "isClosed": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          true
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "saveGroupId": {
+        "ValueType": 3,
+        "RealType": 13,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          30194
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "once": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "waveRuntimeID": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "audioStart": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "triggerOnce": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "effect0": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "effect1": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "effect2": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "effect3": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "waveRuntimeId2": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "waveRuntimeId3": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "randomInt": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "stop2": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "effect4": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          0
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "stopOption": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      }
+    },
+    "EntityLists": {},
+    "SpawnedEntityIds": [],
+    "BlackboardInitialized": true,
+    "InitialStartExecuted": false,
+    "CommittedCacheSteps": 0,
+    "ConsumedProgressionFlags": [],
+    "ConsumedServerEvents": []
+  },
+  "RecordedMissions": {
+    "TrackMissionId": "mission_mai_e2m5",
+    "Missions": [
+      {
+        "MissionId": "mission_gpl_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_gpl_e1m4",
+        "MissionState": 2,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e0m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m10",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m2",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m4",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m5",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m6",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m7",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m8",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e1m9",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m1",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m2",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m3",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m4",
+        "MissionState": 3,
+        "SucceedId": 0
+      },
+      {
+        "MissionId": "mission_mai_e2m5",
+        "MissionState": 2,
+        "SucceedId": 0
+      }
+    ],
+    "Quests": [
+      {
+        "QuestId": "mission_gpl_e1m4_q#1",
+        "QuestState": 2,
+        "Objectives": [
+          {
+            "ConditionId": "11219571",
+            "IsComplete": false,
+            "Value": 0
+          }
+        ]
+      },
+      {
+        "QuestId": "mission_mai_e2m5_q#0401",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m5_q#0451",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m5_q#0901",
+        "QuestState": 2,
+        "Objectives": []
+      },
+      {
+        "QuestId": "mission_mai_e2m5_q#14",
+        "QuestState": 2,
+        "Objectives": [
+          {
+            "ConditionId": "1c33252a",
+            "IsComplete": false,
+            "Value": 0
+          }
+        ]
+      }
+    ],
+    "CompletedGuideGroups": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_hdwork_equip",
+      "guide_group_hdwork_medic",
+      "guide_group_hub_storage",
+      "guide_group_make_furnance",
+      "guide_group_make_grinder",
+      "guide_group_miner_intro",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_open_miner",
+      "guide_group_open_procsta",
+      "guide_group_power_link",
+      "guide_group_ppole_place",
+      "guide_group_ppole_qkbar",
+      "guide_group_repair_intro",
+      "guide_group_show_cando",
+      "guide_group_start_bomb1",
+      "guide_group_start_techtree",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap",
+      "guide_group_weapon"
+    ],
+    "CompletedGuideKeySteps": [
+      "guide_group_camp",
+      "guide_group_dungeon",
+      "guide_group_make_grinder",
+      "guide_group_open_furnance",
+      "guide_group_open_grinder",
+      "guide_group_ppole_qkbar",
+      "guide_group_team",
+      "guide_group_use_item",
+      "guide_group_watchmap"
+    ]
+  }
+}

@@ -6,13 +6,22 @@ internal static class Program
 {
     private static async Task<int> Main(string[] args)
     {
-        if (args.Length < 2)
+        if (args.Length == 0)
         {
             PrintUsage();
             return 1;
         }
 
         string cmd = args[0].ToLowerInvariant();
+        if (cmd == "story-verify")
+            return StoryAuditAndVerifyCommand.RunVerify(args);
+
+        if (args.Length < 2)
+        {
+            PrintUsage();
+            return 1;
+        }
+
         string target = args[1];
         if (new[] { "replay", "recording", "index", "explain", "reference", "scenario", "resources" }.Contains(cmd, StringComparer.Ordinal))
             return await DiagnosticQueries.RunAsync(args);
@@ -20,7 +29,11 @@ internal static class Program
         return cmd switch
         {
             "npc-audit" => NpcVisibilityQuery.Run(args),
+            "npc-lifecycle" => NpcLifecycleQuery.Run(args),
             "script-audit" => ScriptAuditQuery.Run(target),
+            "content-audit" => ContentAuditCommand.RunAudit(args),
+            "story-audit" => StoryAuditAndVerifyCommand.RunAudit(args),
+            "discover" => ContentAuditCommand.RunDiscover(args),
             "quest" => InspectQueries.QueryQuest(target),
             "scene" => RunSceneQuery(target, args.Skip(2).ToArray()),
             "proto" => InspectQueries.QueryProto(target),
@@ -74,6 +87,7 @@ internal static class Program
         Console.WriteLine("Alicia.Inspect — Fast CLI query tool for Endfield Alpha assets & protocol");
         Console.WriteLine("Usage:");
         Console.WriteLine("  npc-audit <scene|all> [--recording zip] [--output dir]  NPC script paths and recorded wire transitions");
+        Console.WriteLine("  npc-lifecycle <scene|all> [--output dir]                  Full NPC visibility & lifecycle dossier across scenes");
         Console.WriteLine("  replay <bundle.zip> [--output dir]          Isolated deterministic replay");
         Console.WriteLine("  recording inspect|report <bundle.zip>      Validate/export an episode report");
         Console.WriteLine("  index <output_dir>                         Resource links and capability registry");
@@ -81,6 +95,10 @@ internal static class Program
         Console.WriteLine("  reference import|compare|from-recording    Reference traces with provenance");
         Console.WriteLine("  scenario create|run|suite                  Replay regression scenarios");
         Console.WriteLine("  script-audit <output_directory>             Audit all level graphs and write English Markdown + JSON");
+        Console.WriteLine("  content-audit <output_dir> [--kind ...] [--filter ...]  Audit cut/side/orphaned content & trigger graphs");
+        Console.WriteLine("  story-audit <output_dir> [--from <missionId>]            Audit main story integrity, skip & softlock risks");
+        Console.WriteLine("  story-verify [--from <missionId>] [--json <p>] [--strict] Headless in-memory walkthrough verification");
+        Console.WriteLine("  discover <query> [--depth <1..4>]           Trace incoming/outgoing triggers & server support for any ID");
         Console.WriteLine("  quest <mission_or_quest_id>                 Inspect mission/quest chain & conditions");
         Console.WriteLine("  scene <scene> --id <objId>                  Inspect interactive/enemy/NPC entity");
         Console.WriteLine("  scene <scene> --script <scriptId>           Inspect LevelScript triggers & actions");

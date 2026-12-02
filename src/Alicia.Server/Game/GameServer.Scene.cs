@@ -276,7 +276,11 @@ public sealed partial class GameServer
     private void PrepareSceneForActiveQuests(string sceneName, Data.SceneData? sceneData, SceneInterestManager interest)
     {
         interest.ConfigureDungeonVariant(sceneData, _tables);
-        if (sceneData != null) interest.RefreshPopulation(sceneData, _tables.Population, _tables.Missions, stream: false);
+        if (sceneData != null)
+        {
+            interest.RefreshPopulation(sceneData, _tables.Population, _tables.Missions, stream: false);
+            interest.RefreshQuestDemands(sceneData, _questSync.CollectQuestNpcDemands(sceneName, sceneData, interest), stream: false);
+        }
         if (sceneData == null) return;
 
         // If player is past q#13 in prologue, ensure barrier/arena scripts 19 & 10000 stay disabled so exit trigger 189 does not loop teleport
@@ -333,9 +337,11 @@ public sealed partial class GameServer
         }
         _story.SyncCompletedStoryBarriers(sceneName, sceneData, interest);
 
+        var npcDemands = _questSync.CollectQuestNpcDemands(sceneName, sceneData, interest);
         var revealIds = new List<ulong>(initEffects.ShowEntityIds);
-        revealIds.AddRange(_questSync.CollectMissionRequiredEntityIds(sceneName, sceneData, interest));
-        var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData, revealIds, interest.Missions.IsQuestProcessing);
+        revealIds.AddRange(_questSync.CollectMissionRequiredNonNpcEntityIds(sceneName, sceneData, interest));
+        var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData,
+            revealIds.Concat(npcDemands.Keys).Distinct().ToList(), interest.Missions.IsQuestProcessing);
         interest.LevelScripts.RecordExecutionTrace(sceneName, placement);
         interest.ApplyNpcTransforms(sceneData, placement.NpcTransforms);
 

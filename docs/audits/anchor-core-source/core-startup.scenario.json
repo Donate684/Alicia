@@ -1,0 +1,24 @@
+{
+  "Version": 1,
+  "Label": "Real live Anchor core: initialize reviewed unused owner, preserve live target and quests; no used-core cutscene",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-194311-301-85c615120d9e4b44a08eb0caae6e2738.zip",
+  "RecordingSha256": "87D79E83B62AEB94E6E7C0B9B9F52CD97954948DE9CB6EC1469C81E77883BD18",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": false,
+  "ExpectedScene": "map01_lv006",
+  "ExpectedStatePointers": {
+    "/ScriptRuntime/map01_lv006/30001/State": "3",
+    "/ScriptRuntime/map01_lv006/30001/Properties/Used/ValueBoolList": "[false]",
+    "/ScriptRuntime/map01_lv006/30001/Properties/TimeLineFinished/ValueBoolList": "[false]",
+    "/Scripts/StatesByScene/map01_lv006/30001": "3",
+    "/Missions": "{\"TrackMissionId\": \"mission_mai_e2m5\", \"Missions\": [{\"MissionId\": \"mission_gpl_e1m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_gpl_e1m4\", \"MissionState\": 2, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e0m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m10\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m2\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m4\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m5\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m6\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m7\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m8\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m9\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m2\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m4\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m5\", \"MissionState\": 2, \"SucceedId\": 0}], \"Quests\": [{\"QuestId\": \"mission_gpl_e1m4_q#1\", \"QuestState\": 2, \"Objectives\": [{\"ConditionId\": \"11219571\", \"IsComplete\": false, \"Value\": 0}]}, {\"QuestId\": \"mission_mai_e2m5_q#0401\", \"QuestState\": 2, \"Objectives\": []}, {\"QuestId\": \"mission_mai_e2m5_q#0451\", \"QuestState\": 2, \"Objectives\": []}, {\"QuestId\": \"mission_mai_e2m5_q#0901\", \"QuestState\": 2, \"Objectives\": []}, {\"QuestId\": \"mission_mai_e2m5_q#14\", \"QuestState\": 2, \"Objectives\": [{\"ConditionId\": \"1c33252a\", \"IsComplete\": false, \"Value\": 0}]}], \"CompletedGuideGroups\": [\"guide_group_camp\", \"guide_group_dungeon\", \"guide_group_hdwork_equip\", \"guide_group_hdwork_medic\", \"guide_group_hub_storage\", \"guide_group_make_furnance\", \"guide_group_make_grinder\", \"guide_group_miner_intro\", \"guide_group_open_furnance\", \"guide_group_open_grinder\", \"guide_group_open_miner\", \"guide_group_open_procsta\", \"guide_group_power_link\", \"guide_group_ppole_place\", \"guide_group_ppole_qkbar\", \"guide_group_repair_intro\", \"guide_group_show_cando\", \"guide_group_start_bomb1\", \"guide_group_start_techtree\", \"guide_group_team\", \"guide_group_use_item\", \"guide_group_watchmap\", \"guide_group_weapon\"], \"CompletedGuideKeySteps\": [\"guide_group_camp\", \"guide_group_dungeon\", \"guide_group_make_grinder\", \"guide_group_open_furnance\", \"guide_group_open_grinder\", \"guide_group_ppole_qkbar\", \"guide_group_team\", \"guide_group_use_item\", \"guide_group_watchmap\"]}",
+    "/World/DeadEntities": "[50009, 50025, 50003, 21329, 21288, 20586, 20790, 50027, 50011, 50042, 20595, 20795, 50005, 50012, 50006, 21279, 20610, 20915, 50028, 50013, 50014, 50015, 50016, 50023]",
+    "/World/HiddenEntitiesByScene": "{\"map01_lv002\": [80004, 80013, 80014], \"map01_lv001\": [70793, 70463, 20098, 70706, 1000016, 1000023], \"map01_lv003\": [50000, 50001, 50002, 50003, 50004, 50005, 50006], \"map01_lv005\": [70001, 70003, 70004], \"map01_lv006\": [21288, 21329, 21279, 21292, 21593, 21598, 21599, 21600, 21601]}",
+    "/World/PosX": "495.34418",
+    "/World/PosY": "53.66629",
+    "/World/PosZ": "420.5385"
+  },
+  "RequiredOutgoingCommands": [
+    37
+  ]
+}

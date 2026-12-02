@@ -107,6 +107,9 @@ public sealed partial class MissionManager
                 result.StateUpdates.Add(new ScQuestStateUpdate { QuestId = hQuest.QuestId, QuestState = 2, RoleBaseInfo = roleBaseInfo });
                 if (hQuest.Objectives.Count > 0)
                     result.NotifyObjectiveUpdates.Add(new ScQuestObjectivesUpdate { QuestId = hQuest.QuestId, QuestObjectives = BuildClientObjectives(hQuest, catalog) });
+                else if (MissionPresentationStages.IsVerifiedEmptyHidden(hId) &&
+                         FindQuestDef(hId, catalog) is { Hidden: true, AutoSucceed: true, Objectives.Count: 0 })
+                    result.AbsorbChild(CompleteZeroObjectiveQuest(hId, catalog, roleBaseInfo));
             }
         }
 
@@ -125,10 +128,32 @@ public sealed partial class MissionManager
 
         if (missionCompleted)
         {
-            string? nextMissionId = catalog.GetNextMissionId(missionId);
+            string? nextMissionId = ResolveNextMissionId(missionId, catalog);
             if (!string.IsNullOrEmpty(nextMissionId))
                 AcceptMissionInternal(nextMissionId, catalog, roleBaseInfo, result, setTrack: TrackMissionId == missionId);
         }
+    }
+
+    private string? ResolveNextMissionId(string completedMissionId, MissionConfigLoader catalog)
+    {
+        if (string.Equals(completedMissionId, "mission_mai_e2m9", StringComparison.OrdinalIgnoreCase) &&
+            _missions.TryGetValue(completedMissionId, out var e2m9))
+        {
+            return e2m9.SucceedId == 1 ? "mission_mai_e2m7" : "mission_mai_e2m6";
+        }
+        if (string.Equals(completedMissionId, "mission_mai_e2m6", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!_missions.ContainsKey("mission_mai_e2m7"))
+                return "mission_mai_e2m7";
+            return _missions.TryGetValue("mission_mai_e2m7", out var m7) && m7.MissionState == 3 ? "mission_mai_e2m8" : null;
+        }
+        if (string.Equals(completedMissionId, "mission_mai_e2m7", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!_missions.ContainsKey("mission_mai_e2m6"))
+                return "mission_mai_e2m6";
+            return _missions.TryGetValue("mission_mai_e2m6", out var m6) && m6.MissionState == 3 ? "mission_mai_e2m8" : null;
+        }
+        return catalog.GetNextMissionId(completedMissionId);
     }
 
     public MissionUpdateResult AdvanceTrackedQuestStep(MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
@@ -204,6 +229,17 @@ public sealed partial class MissionManager
 
         bool wasHidden = def.Quests[idx].Hidden;
         _curQuests.Remove(questId);
+        if (string.Equals(missionId, "mission_mai_e2m9", StringComparison.OrdinalIgnoreCase) &&
+            questId is "mission_mai_e2m9_q#473cbd" or "mission_mai_e2m9_q#1b7afe" or "mission_mai_e2m9_q#d11590" or "mission_mai_e2m9_q#1c1c03" &&
+            _missions.TryGetValue(missionId, out var e2m9))
+        {
+            e2m9.SucceedId = questId is "mission_mai_e2m9_q#473cbd" or "mission_mai_e2m9_q#1b7afe" ? 1 : 0;
+            e2m9.MissionState = 3; // MsCompleted
+            missionCompleted = true;
+            foreach (string leftover in _curQuests.Keys.Where(k => ResolveQuestOwner(k, catalog) == def).ToList())
+                _curQuests.Remove(leftover);
+            return true;
+        }
         if (wasHidden)
             return true;
 

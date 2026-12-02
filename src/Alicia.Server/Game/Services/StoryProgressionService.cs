@@ -197,6 +197,8 @@ public sealed class StoryProgressionService(
         if (effects.UpdatedScriptProperties.Count > 0)
             PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
 
+        await BarrierVisibilityProjection.SyncAsync(ctx, sceneData);
+
         foreach (var (sid, evName) in effects.TriggeredServerEvents)
         {
             if (sceneName == StoryScenePhases.StealthScene && sid == 5 && evName == "MoveSneak")

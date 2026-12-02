@@ -1,0 +1,19 @@
+{
+  "mission": "mission_mai_e2m4",
+  "jsonSha256": "c3be2acb8ae15a28f7901c2b03134e0bdf699d80b8fc9eab60127949a6baf016",
+  "tailSha256": "3545e304a1ab44d3ea519092432179b0e1002ce0c24c333ee5a39e8ed44dc1a3",
+  "results": [
+    {
+      "questId": "mission_mai_e2m4_q#45",
+      "noClientActions": true,
+      "triggerFlags": 1,
+      "autoSucceed": 1,
+      "hidden": 0,
+      "objectives": 1,
+      "requireLevel": 0,
+      "requireArea": 0,
+      "firstVisible": false,
+      "chain": []
+    }
+  ]
+}

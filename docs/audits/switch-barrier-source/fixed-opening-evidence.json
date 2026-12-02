@@ -1,0 +1,86 @@
+{
+  "Reason": "Desired event710 now hides authored group before later real event722 hides21329; array-order assertion follows input chronology, not old final list then appended new IDs.",
+  "Event710": {
+    "Sequence": 710,
+    "UtcTime": "2026-12-01T19:24:18.0329624+00:00",
+    "RandomSeed": 66126619,
+    "Kind": "packet",
+    "CommandId": 108,
+    "HeaderBase64": "CGwQkgQ=",
+    "BodyBase64": "CgttYXAwMV9sdjAwNhC2nAEaEQoGaXNEb25lEgcIARABGgEB",
+    "GmCommand": "",
+    "NotifySequenceBefore": 5253,
+    "GmCounterBefore": 900000,
+    "OutgoingFramesBase64": [
+      "BSUACDEQkgQKC21hcDAxX2x2MDA2ELacARoQCgZpc0RvbmUSBggBEAEYASAB",
+      "BT8ACBYQhikKC21hcDAxX2x2MDA2ECMaBgggEKymARoGCCAQ2agBGgYIIBDeqAEaBgggEN+oARoGCCAQ4KgBGgYIIBDhqAE="
+    ],
+    "StateSha256": "087DECA2F2E599873FFD29341EE0C1A0231DB52B124A6D6784E3242ACC71DECF",
+    "StateChanges": [
+      {
+        "Path": "/ScriptRuntime/map01_lv006/20022/Properties/isDone/ValueBoolList/0",
+        "BeforeJson": "false",
+        "AfterJson": "true"
+      },
+      {
+        "Path": "/Scripts/PropertiesByScene/map01_lv006/20022/isDone/ValueBoolList/0",
+        "BeforeJson": "false",
+        "AfterJson": "true"
+      },
+      {
+        "Path": "/Visible/21292",
+        "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 586.3589,\r\n        \"y\": 59.94927,\r\n        \"z\": 349.88\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/Visible/21593",
+        "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 577.9789,\r\n        \"y\": 55.422672,\r\n        \"z\": 327.62003\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/Visible/21598",
+        "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 571.58887,\r\n        \"y\": 52.589268,\r\n        \"z\": 346.43002\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/Visible/21599",
+        "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 572.5679,\r\n        \"y\": 55.422672,\r\n        \"z\": 325.711\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/Visible/21600",
+        "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 580.20886,\r\n        \"y\": 55.422672,\r\n        \"z\": 323.68002\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/Visible/21601",
+        "BeforeJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 583.5589,\r\n        \"y\": 55.422672,\r\n        \"z\": 329.28\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/World/HiddenEntitiesByScene/map01_lv006",
+        "BeforeJson": "[\r\n        21281\r\n      ]",
+        "AfterJson": "[\r\n        21281,\r\n        21292,\r\n        21593,\r\n        21598,\r\n        21599,\r\n        21600,\r\n        21601\r\n      ]"
+      },
+      {
+        "Path": "/World/RevealedEntities",
+        "BeforeJson": "[\r\n      21329,\r\n      21288,\r\n      20939,\r\n      20581,\r\n      50009,\r\n      50025,\r\n      50003,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      50005,\r\n      21292,\r\n      21593,\r\n      21599,\r\n      21600,\r\n      21601,\r\n      50012,\r\n      50006,\r\n      21279\r\n    ]",
+        "AfterJson": "[\r\n      21329,\r\n      21288,\r\n      20939,\r\n      20581,\r\n      50009,\r\n      50025,\r\n      50003,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      50005,\r\n      50012,\r\n      50006,\r\n      21279\r\n    ]"
+      }
+    ],
+    "StateChangesTruncated": false,
+    "Trace": [],
+    "HandlerError": null,
+    "Result": null
+  },
+  "FinalHidden": [
+    21288,
+    21292,
+    21593,
+    21598,
+    21599,
+    21600,
+    21601,
+    21329
+  ]
+}

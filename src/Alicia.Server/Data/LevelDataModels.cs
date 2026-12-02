@@ -116,6 +116,9 @@ public sealed class LvVector3
 
 public class LvEntityBase
 {
+    [JsonIgnore]
+    public string SourceFile { get; internal set; } = string.Empty;
+
     [JsonPropertyName("levelLogicId")]
     public ulong LevelLogicId { get; set; }
 

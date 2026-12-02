@@ -38,7 +38,7 @@ public sealed class DialogAndGuideHandler(IServerTransport transport, ISessionEv
         await _events.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, activated, effects);
 
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
-        var dlgUpdate = interest.Missions.EvaluateDialogConditions(req.DialogId, tables.Missions, roleInfo);
+        var dlgUpdate = interest.Missions.EvaluateDialogConditions(req.DialogId, tables.Missions, roleInfo, req.TrunkIdList);
         if (string.Equals(req.DialogId, "dlg_e1m1q1", StringComparison.OrdinalIgnoreCase) &&
             interest.Missions.IsQuestProcessing("mission_mai_e1m1_q#1"))
         {

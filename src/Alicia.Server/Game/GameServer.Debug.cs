@@ -85,6 +85,7 @@ public sealed partial class GameServer
             dungeons = interest.Dungeons,
             dungeonVariant = interest.DungeonVariant,
             reconstructedEntityDemands = interest.ReconstructedEntityDemands,
+            questEntityDemands = interest.QuestEntityDemands,
             reconstructionIssues = interest.PopulationIssues,
             inventory = new
             {

@@ -1,0 +1,205 @@
+{
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-200459-799-2740b32c2e4d47609f824cd8ceeb3762.zip",
+  "RecordingSha256": "7FFE8530B0321D7FA45A8CE705A2DDD2B51C750EB8E69160C6347A5B696B323D",
+  "Inputs": 228,
+  "Truncated": true,
+  "FirstEvent": 385,
+  "LastEvent": 612,
+  "SourceSha256": "272B9832B62618C34AA2011F769E2CAEE0B4B3C68DA7EDBDF49A520D090A872E",
+  "GraphSha256": "EFFB1EC73FB44832F486EBF6B09CFB80E2F117E90FF33D9FFDA79FA0C22C9A8A",
+  "Event421": {
+    "Sequence": 421,
+    "UtcTime": "2026-12-01T20:04:06.5420955+00:00",
+    "RandomSeed": 198397373,
+    "Kind": "packet",
+    "CommandId": 94,
+    "HeaderBase64": "CF4QgQI=",
+    "BodyBase64": "CgttYXAwMV9sdjAwNhCH7gEaEAoFaXNfb24SBwgBEAEaAQE=",
+    "GmCommand": "",
+    "NotifySequenceBefore": 5075,
+    "GmCounterBefore": 900000,
+    "OutgoingFramesBase64": [
+      "BSQACBwQgQIKC21hcDAxX2x2MDA2EIfuARoPCgVpc19vbhIGCAEQARgBIAE=",
+      "BYAACBUQ1CcKC21hcDAxX2x2MDA2ECMabxptCjQI44YDECAaFGludF9taXNzaW9uX2FyZWFfYm94Ig8NKRzuQxV5QFpCHeHa30MqBRUFwFNCEOOGAyIOCgRtb2RlEgYIAxADIAAiIQoQbWlzc2lvbl9hcmVhX3VpZBINCAcQBzIHZTJtNV8xMw==",
+      "BUkACG8Q1ScKFW1pc3Npb25fbWFpX2UybTVfcSMxNxADUi4IARIPDUZr8kMV0QCIQh1eKthDGgUV0ZytQSILbWFwMDFfbHYwMDZYjqrUmaM0",
+      "BRMACCUQ1icKC21hcDAxX2x2MDA2ENCGAxgD",
+      "BRIACCUQ1ycKC21hcDAxX2x2MDA2EJBOGAM=",
+      "BUkACG8Q2CcKFW1pc3Npb25fbWFpX2UybTVfcSMxOBACUi4IARIPDUZr8kMV0QCIQh1eKthDGgUV0ZytQSILbWFwMDFfbHYwMDZYjqrUmaM0",
+      "BTMACHQQ2ScKFW1pc3Npb25fbWFpX2UybTVfcSMxNyIaCghkOWFhNjBiORgBIgwKCGQ5YWE2MGI5EAE=",
+      "BS8ACHQQ2icKFW1pc3Npb25fbWFpX2UybTVfcSMxOCIWCgg3ZGI5ZGIyMyIKCgg3ZGI5ZGIyMw=="
+    ],
+    "StateSha256": "7473C0AC0FF9F85C536480D4A91B99610554458EE5DA62F17B1EE3C54693E9AB",
+    "StateChanges": [
+      {
+        "Path": "/LastSweep/X",
+        "BeforeJson": "484.83725",
+        "AfterJson": "484.83807"
+      },
+      {
+        "Path": "/LastSweep/Z",
+        "BeforeJson": "432.32898",
+        "AfterJson": "432.331"
+      },
+      {
+        "Path": "/Missions/Quests/4/Objectives/0/ConditionId",
+        "BeforeJson": "\"d9aa60b9\"",
+        "AfterJson": "\"7db9db23\""
+      },
+      {
+        "Path": "/Missions/Quests/4/QuestId",
+        "BeforeJson": "\"mission_mai_e2m5_q#17\"",
+        "AfterJson": "\"mission_mai_e2m5_q#18\""
+      },
+      {
+        "Path": "/QuestRuntime/mission_mai_e2m5_q#17",
+        "BeforeJson": "{\r\n      \"QuestId\": \"mission_mai_e2m5_q#17\",\r\n      \"QuestState\": 2,\r\n      \"Objectives\": {\r\n        \"d9aa60b9\": {\r\n          \"ConditionId\": \"d9aa60b9\",\r\n          \"IsComplete\": false,\r\n          \"Values\": {\r\n            \"d9aa60b9\": 0\r\n          }\r\n        }\r\n      }\r\n    }",
+        "AfterJson": null
+      },
+      {
+        "Path": "/QuestRuntime/mission_mai_e2m5_q#18",
+        "BeforeJson": null,
+        "AfterJson": "{\r\n      \"QuestId\": \"mission_mai_e2m5_q#18\",\r\n      \"QuestState\": 2,\r\n      \"Objectives\": {\r\n        \"7db9db23\": {\r\n          \"ConditionId\": \"7db9db23\",\r\n          \"IsComplete\": false,\r\n          \"Values\": {\r\n            \"7db9db23\": 0\r\n          }\r\n        }\r\n      }\r\n    }"
+      },
+      {
+        "Path": "/ScriptRuntime/map01_lv006/10000/InitialStartExecuted",
+        "BeforeJson": "false",
+        "AfterJson": "true"
+      },
+      {
+        "Path": "/ScriptRuntime/map01_lv006/10000/State",
+        "BeforeJson": "2",
+        "AfterJson": "3"
+      },
+      {
+        "Path": "/ScriptRuntime/map01_lv006/50000/InitialStartExecuted",
+        "BeforeJson": "false",
+        "AfterJson": "true"
+      },
+      {
+        "Path": "/ScriptRuntime/map01_lv006/50000/State",
+        "BeforeJson": "2",
+        "AfterJson": "3"
+      },
+      {
+        "Path": "/Scripts/StatesByScene/map01_lv006/10000",
+        "BeforeJson": "2",
+        "AfterJson": "3"
+      },
+      {
+        "Path": "/Scripts/StatesByScene/map01_lv006/50000",
+        "BeforeJson": "2",
+        "AfterJson": "3"
+      },
+      {
+        "Path": "/Visible/50019",
+        "BeforeJson": null,
+        "AfterJson": "{\r\n      \"EntityType\": 32,\r\n      \"Position\": {\r\n        \"x\": 476.22,\r\n        \"y\": 54.56296,\r\n        \"z\": 447.71\r\n      }\r\n    }"
+      },
+      {
+        "Path": "/World/InteractivePropertiesByScene/map01_lv006/30471/is_on",
+        "BeforeJson": null,
+        "AfterJson": "{\r\n            \"ValueType\": 1,\r\n            \"RealType\": 1,\r\n            \"ValueBoolList\": [\r\n              true\r\n            ],\r\n            \"ValueIntList\": [],\r\n            \"ValueFloatList\": [],\r\n            \"ValueStringList\": []\r\n          }"
+      },
+      {
+        "Path": "/World/RevealedEntities",
+        "BeforeJson": "[\r\n      20939,\r\n      20581,\r\n      50009,\r\n      50025,\r\n      50003,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      50005,\r\n      50023,\r\n      50016,\r\n      50015,\r\n      50014,\r\n      50013,\r\n      50012,\r\n      50006,\r\n      30462,\r\n      50028,\r\n      21281,\r\n      50017,\r\n      50018,\r\n      30471\r\n    ]",
+        "AfterJson": "[\r\n      20939,\r\n      20581,\r\n      50009,\r\n      50025,\r\n      50003,\r\n      50027,\r\n      50011,\r\n      50042,\r\n      50005,\r\n      50023,\r\n      50016,\r\n      50015,\r\n      50014,\r\n      50013,\r\n      50012,\r\n      50006,\r\n      30462,\r\n      50028,\r\n      21281,\r\n      50017,\r\n      50018,\r\n      30471,\r\n      50019\r\n    ]"
+      }
+    ],
+    "StateChangesTruncated": false,
+    "HandlerError": null,
+    "Result": null
+  },
+  "RecordedScript": {
+    "State": 2,
+    "Properties": {
+      "doorOpened": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      }
+    },
+    "Blackboard": {},
+    "EntityLists": {},
+    "SpawnedEntityIds": [],
+    "BlackboardInitialized": true,
+    "InitialStartExecuted": false,
+    "CommittedCacheSteps": 0,
+    "ConsumedProgressionFlags": [],
+    "ConsumedServerEvents": []
+  },
+  "RecordedDoorProperties": {
+    "30471": {
+      "option_general": {
+        "ValueType": 7,
+        "RealType": 7,
+        "ValueBoolList": [],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": [
+          "lang_int_lv006_opendoor_option"
+        ]
+      },
+      "is_on": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          true
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      }
+    },
+    "30472": null,
+    "30542": null,
+    "30463": null,
+    "30620": {
+      "is_collectable": {
+        "ValueType": 1,
+        "RealType": 1,
+        "ValueBoolList": [
+          false
+        ],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "option_general": {
+        "ValueType": 7,
+        "RealType": 28,
+        "ValueBoolList": [],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": [
+          "lang_int_lv006_headdress_option"
+        ]
+      },
+      "max_count": {
+        "ValueType": 3,
+        "RealType": 3,
+        "ValueBoolList": [],
+        "ValueIntList": [
+          1
+        ],
+        "ValueFloatList": [],
+        "ValueStringList": []
+      },
+      "key": {
+        "ValueType": 7,
+        "RealType": 7,
+        "ValueBoolList": [],
+        "ValueIntList": [],
+        "ValueFloatList": [],
+        "ValueStringList": [
+          "reward_item_quest_e2m5_headdress"
+        ]
+      }
+    }
+  }
+}

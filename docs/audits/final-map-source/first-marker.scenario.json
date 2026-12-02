@@ -1,0 +1,20 @@
+{
+  "Version": 1,
+  "Label": "Real first final-map marker enters recovered original e2m5_1, exposes next real area goal without skipping",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261201-191305-851-0d9073efd5624fd48a99af3d16e8b1d6.zip",
+  "RecordingSha256": "E6B55726B1251A151DACED65167E16E7175756AE5FAEABE9DDE68A6A10B0EDB9",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": true,
+  "ExpectedScene": "map01_lv006",
+  "ExpectedStatePointers": {
+    "/Missions/TrackMissionId": "\"mission_mai_e2m5\"",
+    "/Missions/Quests": "[{\"QuestId\": \"mission_gpl_e1m4_q#1\", \"QuestState\": 2, \"Objectives\": [{\"ConditionId\": \"11219571\", \"IsComplete\": false, \"Value\": 0}]}, {\"QuestId\": \"mission_mai_e2m5_q#03\", \"QuestState\": 2, \"Objectives\": [{\"ConditionId\": \"e72089d9\", \"IsComplete\": false, \"Value\": 0}]}]",
+    "/World/PosX": "689.9587",
+    "/World/PosY": "66.54141",
+    "/World/PosZ": "140.93683"
+  },
+  "RequiredOutgoingCommands": [
+    111,
+    116
+  ]
+}

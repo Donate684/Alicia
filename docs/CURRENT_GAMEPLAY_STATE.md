@@ -1,6 +1,6 @@
 # Актуальная карта восстановления Alicia
 
-Обновлено 1 декабря 2026. Это навигатор по текущей реализации и ограничениям.
+Обновлено 2 декабря 2026. Это навигатор по текущей реализации и ограничениям.
 Правила работы определяет [AGENTS.md](../AGENTS.md), последнюю задачу и проверки —
 [CONTINUE_STORY.md](CONTINUE_STORY.md). Старые разделы передачи — история изменений:
 их координаты, статусы и числа тестов могут быть заменены более новыми записями.
@@ -16,7 +16,59 @@
 
 ## Текущая точка передачи
 
-Текущая задача — переход после босса Research Center: реальная смерть40281
+Новейшие изменения от 2 декабря 2026 — **археология контента, аудит условий/разрывов и жизненный цикл NPC**:
+- В `Alicia.Inspect` добавлены команды `content-audit`, `discover` и `npc-lifecycle` (154 NPC, из них 106 `defaultHide=true`: `DefaultVisible` 48, `ScriptControlled` 5, `QuestTrackingOrPublicDialog` 43, `ReconstructedPopulationActive` 9, `ReconstructedAmbiguousOrSkipped` 6, `UnownedNoSignal` 43). Отчёт: [NPC_LIFECYCLE.md](audits/npc-lifecycle/NPC_LIFECYCLE.md).
+- В `EntityDemandAndJournalTracker` (`EntityVisibilityTracker` / `QuestSyncService.RefreshQuestDemands`) разделены временная квестовая видимость (`QuestDemands`) и постоянный `RevealedEntities`, чтобы квестовые NPC с `defaultHide=true` скрывались по завершении квеста. `ReconstructedPopulation.TryDisambiguate` разрешает дубликаты по `[JsonIgnore] LvEntityBase.SourceFile` и ближайшим `mission-area`.
+- Исправлен AND `CombineCondition` для предметов (`MissionManager.WorldConditions.cs`, `mission_mai_e1m9_q#6049a2`); `GameEnums.SubmitSourceType` приведён к `proto_reference.rs` (`None=0, Mission=1, Interactive=2`), добавлена сдача `CheckQuestSubmitItem` в `WorldInteractionHandler.HandleSubmitItemAsync`; клиентские `OnBuildingPanelOpen` / `OnFacChooseItemInUnloader` выделены в `StoryIntegrityChecks.ClientReportedConditionTypes`.
+- Восстановлены 12 областей `map01_lv006_lv_data_mission_areas_e2m7.json`, переходы `e2m9 -> e2m6/e2m7 -> e2m8` (`ResolveNextMissionId`), проверка `TrunkIdList` (`IsConfirmedChoiceDialog` для `dlg_e2m9q1_002`/`dlg_e2m9q2_002`) и закрытие `IsVerifiedEmptyHidden` для 3 подтверждённых пустых скрытых квестов. [Разбор](audits/STORY_CONDITION_AND_GAP_AUDIT.md).
+- Требуются закрытие `Alicia.App`, полная пересборка решения (так как менялся `Alicia.Core/Network/GameEnums.cs`) и пользовательская проверка в игре.
+
+Предыдущая задача — двери выхода30472 после верхнейconsole30471. Свежий2740b32c
+подтверждаетactual94/is_onTrue иq18, ноowner30007Enabled/doorOpenedFalse.
+Reviewed pure-resume projection source37..40 восстанавливает3двери иterminal,
+сbatchsaveдо49/28, безcamera/ownerstart/questcredit. Сохранённого нажатия хватает.
+UserHotReload+movement/reconnect, actualdoorcollision пока не подтверждена.
+[Разбор](audits/OBSERVATION_POST_DOORS.md).
+
+Предыдущий участок завершён пользователем: «всё работает считаем всё завершённым
+дебаг сборка пускай будет». Волны с уроном/возвратом и сценарий у ядра работают
+в текущем клиенте; не дублировать их серверным replay и не требовать новых тестов.
+Актуальная диагностическая DLL E49DBA4A встроена в Alicia.ClientPatch и оставлена
+установленной по явной просьбе.7Rusttests/release/install readback прошли;
+version.dll/i18n/saves не менялись. Hash/rollback:
+[manifest](audits/anchor-core-source/clientpatch-diagnostics.json).
+Это подтверждение текущего участка, не всех веток/карт. Более ранние ограничения
+и source-only находки сохраняются отдельно.
+
+Предыдущая задача — невидимое ядро30462/e2m5/q14. СерверVisible/alive/is_onTrue,
+ноowner30001Enabled/noShapes. ReviewedSHA-bound startup допускает только actual
+unusedcore и передаёт реальныйboolprovider, чтобы не выбрать UsedTruecutscene.
+37Active безquestcredit/teleport; не общий force-start владельцев/respawn.
+UserHotReload+movement/reconnect, клиентская модель ещё требует подтверждения.
+[Разбор](audits/ANCHOR_CORE_STARTUP.md).
+
+Предыдущая задача — стена21599 у observation post. Source20026 проверяетswitch
+20022.isDone (ужеTrue в свежемb50bea52), не смертьядра. Bounded source-derived
+hide-only projection снимает6ownedбарьеров при flagTrue/ownerActive без replay
+header/dialog/quest. Сохранение до22, idempotent, IOrollback. Нужны userHotReload
+и движение/reconnect; фактический collider клиентом пока не подтверждён.
+[Разбор](audits/SWITCH_BARRIER_OPENING.md).
+
+Предыдущая задача — первая меткаe2m5/q02 наmap01_lv006. В sparse-серверном экспорте
+отсутствовала21исходная область; добавлены ONLYoriginalmission-area records из
+retained gamedata/levelconfig, без scripts/NPCs/замены карты. Все19destinationUID
+теперь uniquely связаны. Реальное движение у первой метки завершаетq02 и
+открываетq03 incomplete. Вся дальнейшая цепочка не сертифицирована.
+Нужны пользовательские Hot Reload и вход в метку/reconnect; откат не требуется.
+[Разбор](audits/FINAL_MAP_MISSION_AREAS.md).
+
+Предыдущая задача — очередность Blighted Path: reviewed main01/05/10/20/40/45/50,
+с обязательным боем3врагов ДО actualmap01_lv006 и next=e2m5 по исходному
+map acceptance. Пользователь сам откатывает save наq40 или раньше; lateq45
+и старыйq50 автоматически не мигрируют/не получают kills. Hot Reload и
+повторная проверка в игре — пользователю. [Разбор](audits/BLIGHTED_PATH_ORDER.md).
+
+Предыдущая задача — переход после босса Research Center: реальная смерть40281
 завершает q25, но сервер застревал на nonblocking radio q26. Reviewed terminal
 q26 теперь завершает e2m3 и открывает e2m4 / Keep going down the road, сохраняя
 настоящее условие следующей области. Exact sole-main q26 восстанавливается при
@@ -91,17 +143,14 @@ BombTutor. Добавлен приём исходного guide_group_start_bomb
 - Предыдущая коррекция башни выхода из Quarry: `501.84677 / 138.65918 / 326.0889`,
   grid502/326, actor950007. Старые координаты на скале больше не использовать.
 
-Последняя завершённая проверка кода: **422/422 тестов**, оба внешних smoke-теста,
-три TCP-сценария, сборки Server/Inspect без предупреждений/ошибок и `diff --check`.
-Это серверная проверка, а не подтверждение всех карт и клиентских анимаций.
-Индекс восстановления:15578 узлов,16806 связей,698 находок; находка не равна багу.
+Актуальный статус проверок и сценариев фиксируется в [VALIDATION](audits/VALIDATION.md) (отдельно по каждому этапу; клиентское подтверждение остаётся за пользователем).
 
 ## Подсистемы и важные границы
 
 | Подсистема | Как работает и что нельзя потерять | Подробности |
 |---|---|---|
-| Сюжет и переходы | Порядок словаря и числовой суффикс ID не являются исходным графом. Реальные условия/диалоги/прибытие; reviewed routes и terminal evidence отдельно от исходного каталога. Не переносить игрока при каждом CheckPlayerInMap. | [Research arrival](audits/RESEARCH_ARRIVAL.md), [acceptance/travel](audits/MISSION_ACCEPTANCE_TRAVEL.md), [ownership](audits/MISSION_ENTRY_OWNERSHIP.md) |
-| Видимость сущностей | AOI, Hide, смерть, владение скриптом и реконструированный спрос — разные состояния. Один серверный streamed-флаг не доказывает созданную клиентскую модель. | [Lifecycle](audits/SHARED_ENTITY_LIFECYCLE.md), [visibility](audits/ENTITY_VISIBILITY_LIFECYCLE.md), [population](audits/RECONSTRUCTED_POPULATION.md) |
+| Сюжет и переходы | Порядок словаря и числовой суффикс ID не являются исходным графом. Реальные условия/диалоги/прибытие (`CheckQuestSubmitItem`, AND `CombineCondition`, `TrunkIdList`, `IsVerifiedEmptyHidden`, ветка `e2m9 -> e2m6/e2m7 -> e2m8`); reviewed routes и terminal evidence отдельно от исходного каталога. Не переносить игрока при каждом CheckPlayerInMap. | [Research arrival](audits/RESEARCH_ARRIVAL.md), [acceptance/travel](audits/MISSION_ACCEPTANCE_TRAVEL.md), [ownership](audits/MISSION_ENTRY_OWNERSHIP.md), [story gaps](audits/STORY_CONDITION_AND_GAP_AUDIT.md) |
+| Видимость сущностей | AOI, Hide, смерть, владение скриптом, временный квестовый спрос (`QuestDemands` в `EntityDemandAndJournalTracker`) и постоянный `RevealedEntities` — разные состояния; `ReconstructedPopulation.TryDisambiguate` использует `LvEntityBase.SourceFile` и `mission-area`. Один серверный streamed-флаг не доказывает созданную клиентскую модель. | [Lifecycle](audits/SHARED_ENTITY_LIFECYCLE.md), [visibility](audits/ENTITY_VISIBILITY_LIFECYCLE.md), [population](audits/RECONSTRUCTED_POPULATION.md), [NPC lifecycle](audits/npc-lifecycle/NPC_LIFECYCLE.md) |
 | Починенная база / старый stealth | Retire ограничен старым владельцем сцены после завершения e1m3. Не удалять всех ранних врагов/неписей и не запускать заново старый stealth при произвольном событии. | [Stealth phase](audits/STEALTH_SCENE_PHASE.md) |
 | Барьеры | Сначала искать владельца и исходные writers. Исключение orphan barriers — отдельная согласованная реконструкция, не глобальное удаление стен. | [Ownership](audits/BARRIER_OWNERSHIP.md), [battle boundary](audits/QUARRY_BATTLE_START.md) |
 | Смерть / отдых / revive | Восстанавливать клиентскую презентацию и PackedLevelScripts, сохраняя смерть/Hide/квесты/свойства. Глобальный restart скриптов и wipe истории убийств не реализованы как решение. | [Revival](audits/REVIVAL_SCENE_RECOVERY.md), [rest](audits/REST_LIFECYCLE.md) |
@@ -142,7 +191,7 @@ Server можно собирать при открытой Alicia. Для Core �
 пересборка решения; не спрашивать повторно, если пользователь уже закрыл его для
 данной операции. Последний встроенный Core GUI/сервера совпадал:
 `8A6F2545EF9210F848544AB6CF1B23EE333AE037863E2FC723B34A189EFA6FC9`.
-Последние tower/arrival правки Core не меняли. Клиентский diagnostic loader оставлен
+Изменение `GameEnums.SubmitSourceType` (`None = 0, Mission = 1, Interactive = 2`) затронуло `Alicia.Core`, поэтому требуется закрытие `Alicia.App` и полная пересборка решения перед запуском. Клиентский diagnostic loader оставлен
 по просьбе пользователя: сохранять rollback, не заменять DLL при открытой игре.
 Standing request — read-only `@enemy-state|TAlpha|summary`.
 
