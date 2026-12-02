@@ -278,6 +278,8 @@ public sealed class EntityVisibilityTracker
     public bool ResetSceneEntity(SceneData? scene, ulong id)
     {
         if (FindSceneEntity(scene, id) is not { } entity || _host.IsRetiredStoryEntity(entity)) return false;
+        // A collected rare gathering node stays depleted when its scene scripts restart during a session.
+        if (_deadEntities.Contains(id) && entity is LvInteractive item && RareGatherables.GetDoodadId(item) != null) return false;
         _deadEntities.Remove(id);
         ClearExplicitHide(id);
         _revealedHiddenEntities.Add(id);

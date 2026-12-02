@@ -93,6 +93,14 @@ public sealed class WorldInteractionHandler(
             return;
         }
 
+        if (RareGatherables.GetDoodadId(inter) is { } rareGatherable)
+        {
+            if (req.EventName is "gain_pickable" or "pick")
+                await CollectDoodadNodeAsync(ctx, scene, req.Id, rareGatherable, isBreak: false, rareGatherable: true);
+            await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+            return;
+        }
+
         string? doodadId = ResolveDoodadId(inter, req.Properties);
         if (!string.IsNullOrEmpty(doodadId) &&
             (tplLower.Contains("doodad") || string.Equals(req.EventName, "pick", StringComparison.OrdinalIgnoreCase) || string.Equals(req.EventName, "break", StringComparison.OrdinalIgnoreCase)))
@@ -374,6 +382,13 @@ public sealed class WorldInteractionHandler(
         sceneData?.InteractivesById.TryGetValue(req.ObjId, out inter);
         string? doodadId = ResolveDoodadId(inter, null);
 
+        if (RareGatherables.GetDoodadId(inter) is { } rareGatherable)
+        {
+            if (req.OpType == (int)SpInteractiveOpType.DoodadCommonPick)
+                await CollectDoodadNodeAsync(ctx, scene, req.ObjId, rareGatherable, isBreak: false, rareGatherable: true);
+            return;
+        }
+
         ctx.Log("INFO", "Interactive",
             $"SpInteractive objId={req.ObjId}, opType={req.OpType}, doodad='{doodadId ?? "<none>"}' in '{scene}'.");
 
@@ -567,10 +582,23 @@ public sealed class WorldInteractionHandler(
         string scene,
         ulong objId,
         string doodadId,
-        bool isBreak)
+        bool isBreak,
+        bool rareGatherable = false)
     {
-        var bundles = _transport.Tables.ResolveDoodadBundles(doodadId);
         var interest = ctx.Interest;
+        if (RareGatherables.IsDoodad(doodadId) && (!rareGatherable || interest.PendingTeleportOnSceneLoad ||
+            interest.IsEntityDead(objId) || !interest.IsEntityVisible(objId))) return;
+
+        var bundles = _transport.Tables.ResolveDoodadBundles(doodadId);
+        if (rareGatherable)
+        {
+            if (bundles.Count == 0) return;
+            bundles = bundles.Select(bundle => new RewardBundle
+            {
+                Id = bundle.Id,
+                Count = checked(bundle.Count * RareGatherables.HarvestMultiplier)
+            }).ToList();
+        }
         var before = interest.CaptureDiagnosticCheckpoint();
         long? prevFactoryFrame = interest.FactoryFrame;
 

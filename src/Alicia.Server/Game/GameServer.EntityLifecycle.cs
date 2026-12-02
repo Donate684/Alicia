@@ -81,7 +81,7 @@ public sealed partial class GameServer
         if (scene.SceneId == "map01_lv006" && id == Triangel)
             await ClearTriangelSummonsAsync(stream, interest, ct);
         bool wasVisible = interest.IsEntityVisible(id);
-        interest.ResetSceneEntity(scene, id);
+        if (!interest.ResetSceneEntity(scene, id)) return;
         // Native reset50 destroys an existing actor, then respawns only enemies
         // and interactives. An absent actor, or NPC, needs a normal enter packet.
         await SendPacketAsync(stream, CmdId.ScSceneResetEntity, sequence,
