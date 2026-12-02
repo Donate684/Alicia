@@ -245,7 +245,9 @@ public static partial class LevelScriptGraphExecutor
             case "BlackboardSetIntIncrease":
             case "BlackboardSetIntInc":
             {
-                if (a.TryGetProperty("_key", out var kEl) && a.TryGetProperty("_value", out var vEl))
+                if (a.TryGetProperty("_key", out var kEl) &&
+                    (a.TryGetProperty("_value", out var vEl) ||
+                     (type == "BlackboardSetIntInc" && a.TryGetProperty("_incValue", out vEl))))
                 {
                     long delta = EvalIntParam(vEl, rt, getters, ctx);
                     bool isInc = type.Contains("Inc", StringComparison.Ordinal);

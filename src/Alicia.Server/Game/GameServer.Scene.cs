@@ -387,6 +387,12 @@ public sealed partial class GameServer
         var list = new List<SceneMapMark>();
         foreach (var m in _tables.MapMarks.Values)
         {
+            if (_worldMechanics.TryGetRiftEntrance(m, out var rift))
+            {
+                if (WorldMechanicsService.IsMapEntranceEnabled(interest, m.LevelId, rift!))
+                    list.Add(WorldMechanicsService.BuildRiftEntranceMark(m, enabled: true));
+                continue;
+            }
             if (_worldMechanics.TryGetTeleportPoint(m, out _) && _worldMechanics.IsTeleportPointOpen(interest, m))
             {
                 list.Add(_worldMechanics.BuildTeleportPointMark(interest, m));
@@ -412,7 +418,8 @@ public sealed partial class GameServer
 
         foreach (var dyn in interest.DynamicMapMarks.Values)
         {
-            if (_tables.MapMarks.TryGetValue(dyn.MarkInstId, out var point) && _worldMechanics.TryGetTeleportPoint(point, out _))
+            if (_tables.MapMarks.TryGetValue(dyn.MarkInstId, out var point) &&
+                (_worldMechanics.TryGetTeleportPoint(point, out _) || _worldMechanics.TryGetRiftEntrance(point, out _)))
                 continue; // TP state is derived from persisted activation, not transient client mark updates.
             int idx = list.FindIndex(x => string.Equals(x.MarkInstId, dyn.MarkInstId, StringComparison.Ordinal));
             if (idx >= 0) list[idx] = dyn; else list.Add(dyn);
@@ -436,6 +443,16 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneMapMarkUpdateState>(ms);
+
+        if (_tables.MapMarks.TryGetValue(req.MarkInstId, out var entrance) && _worldMechanics.TryGetRiftEntrance(entrance, out var rift))
+        {
+            await SendPacketAsync(stream, CmdId.ScSceneMapMarkModify, head.UpSeqId, new ScSceneMapMarkModify
+            {
+                ChangedList = [WorldMechanicsService.BuildRiftEntranceMark(entrance,
+                    WorldMechanicsService.IsMapEntranceEnabled(interest, entrance.LevelId, rift!))]
+            }, ct);
+            return;
+        }
 
         if (_tables.MapMarks.TryGetValue(req.MarkInstId, out var point) && _worldMechanics.TryGetTeleportPoint(point, out _))
         {

@@ -6,7 +6,7 @@ This report is intended for an AI engineer planning batch repairs. It inventorie
 
 Run from Alicia: dotnet run --project tools/Alicia.Inspect -c Debug -- script-audit docs/audits
 The companion JSON contains every source/scene/script, graph SHA256, runtime source SHA256 fingerprints, node kind/type/ID/path/support and structural issue. Negative action targets are normal terminators. Unresolved getter references need inspection of paramSource; they are findings, not automatically corrupt data.
-Companion JSON SHA256: 8162DFD5239FB77AFEF796C4C6C61E490DAF113BDC5ABFB3B31F37C820A977E4
+Companion JSON SHA256: 87A01EFF674E8D48957A1462A482CC050B0A5EBD044501DE88A2AEACED4CF663
 
 ## Inventory
 

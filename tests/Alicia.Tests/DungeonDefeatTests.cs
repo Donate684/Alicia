@@ -57,6 +57,86 @@ public sealed class DungeonDefeatTests
         Assert.Null(DungeonCombatVariant.Resolve(definition, scene, tables));
     }
 
+    [Theory]
+    [InlineData("map01_dg009", 10, "charbreak", 10000, 20000, 30000, 40000)]
+    [InlineData("map01_dg009", 10, "gold", 50000, 60000, 70000, 80000)]
+    [InlineData("map01_dg009", 10, "challenge", 100000, 110000)]
+    [InlineData("map01_dg010", 8, "exp", 2, 3, 4, 5)]
+    [InlineData("map01_dg010", 8, "skill", 10, 11, 12, 13)]
+    [InlineData("map01_dg011", 7, "wpbreak", 9, 10, 11, 12)]
+    [InlineData("map01_dg011", 7, "wpexp", 4, 6, 7, 8)]
+    public void CombatFamilies_SelectExpectedOwners(string sceneId, int excluded, string family, params int[] owners)
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene(sceneId)!;
+        for (int i = 0; i < owners.Length; i++)
+        {
+            var definition = tables.Dungeons[$"dung01_{family}{i + 1:D2}"];
+            var variant = Assert.IsType<DungeonCombatVariant>(DungeonCombatVariant.Resolve(definition, scene, tables));
+            Assert.Equal(owners[i], variant.SelectedScript);
+            Assert.Equal(excluded, variant.ExcludedScripts.Count);
+        }
+        if (sceneId == "map01_dg009")
+            Assert.Equal(90000, DungeonCombatVariant.Resolve(tables.Dungeons["dung01_embedding"], scene, tables)!.SelectedScript);
+    }
+
+    [Fact]
+    public void WeaponVariant_RejectsChangedPreviewOrDuplicateOwner()
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_dg011")!;
+        var definition = tables.Dungeons["dung01_wpbreak01"];
+        int level = definition.EnemyLevels[0];
+        definition.EnemyLevels[0] = level + 1;
+        Assert.Null(DungeonCombatVariant.Resolve(definition, scene, tables));
+        definition.EnemyLevels[0] = level;
+        var duplicate = scene.Enemies.Where(e => e.BelongLevelScriptId == 9).Select(e => new LvEnemy
+        {
+            BelongLevelScriptId = 999, EntityDataIdKey = e.EntityDataIdKey, Level = e.Level
+        }).ToList();
+        scene.Enemies.AddRange(duplicate);
+        Assert.Null(DungeonCombatVariant.Resolve(definition, scene, tables));
+    }
+
+    [Fact]
+    public async Task WeaponAscension_AuthoredDeathsRevealReinforcements()
+    {
+        using var server = new GameServer();
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(server)!;
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(server)!;
+        tables.LoadFromAssets();
+        levels.LoadFromAssets();
+        var definition = tables.Dungeons["dung01_wpbreak01"];
+        var interest = new SceneInterestManager { Uid = "rift-weapon-waves" };
+        interest.EnsureCharProfilesAndTeams(tables);
+        interest.TransitionToScene("map01_lv001", 21, new(), new());
+        interest.PendingTeleportOnSceneLoad = false;
+        string root = Path.Combine(Path.GetTempPath(), "alicia-rift-wave-" + Guid.NewGuid().ToString("N"));
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        try
+        {
+            await CallDungeon(server, server.Dungeons.HandleEnterDungeonAsync, interest, new CsEnterDungeon { DungeonId = definition.DungeonId });
+            await Call(server, "HandleSceneLoadFinishAsync", interest, new CsSceneLoadFinish { SceneName = definition.SceneId });
+            Assert.False(interest.IsEntityRevealed(656));
+            var early = await Call(server, "HandleKillMonsterAsync", interest, new CsSceneKillMonster { Id = 656 }, false);
+            Assert.Empty(early);
+            Assert.False(interest.IsEntityDead(656));
+            await Call(server, "HandleSetLevelScriptActiveAsync", interest,
+                new CsSceneSetLevelScriptActive { SceneName = definition.SceneId, ScriptId = 9, IsActive = true }, false);
+            Assert.True(interest.IsEntityVisible(525));
+            Assert.True(interest.IsEntityVisible(526));
+            await Call(server, "HandleKillMonsterAsync", interest, new CsSceneKillMonster { Id = 525 }, false);
+            Assert.False(interest.IsEntityRevealed(656));
+            var wave = await Call(server, "HandleKillMonsterAsync", interest, new CsSceneKillMonster { Id = 526 }, false);
+            var actors = wave.Where(f => f.Head.MsgId == 21)
+                .SelectMany(f => Read<ScObjectEnterView>(f.Body).Detail!.MonsterList).Select(m => m.CommonInfo!.Id);
+            Assert.Contains(656UL, actors);
+            Assert.Contains(657UL, actors);
+            Assert.DoesNotContain(wave, f => f.Head.MsgId is 305 or 309);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
     [Fact]
     public async Task LastSquadDeath_SendsFailureOnce_ReconnectRestoresFailure_LeaveRecoversOnlyRunTeam()
     {

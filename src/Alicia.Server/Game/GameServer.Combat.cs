@@ -28,6 +28,10 @@ public sealed partial class GameServer
         }
 
         var sceneData = _levelData.GetScene(interest.CurrentScene);
+        if (interest.Dungeons.ActiveRun?.SceneName == interest.CurrentScene &&
+            (sceneData == null || !sceneData.EnemiesById.TryGetValue(req.Id, out var riftEnemy) ||
+             !interest.IsDungeonEntityAllowed(riftEnemy) || !interest.IsEntityVisible(req.Id) || interest.IsEntityDead(req.Id)))
+            return;
         if (interest.Visibility.IsAllocatedEncounterMonsterId(req.Id) &&
             (sceneData == null || interest.FindSceneEntity(sceneData, req.Id) == null)) return;
         if (sceneData != null && !sceneData.EnemiesById.ContainsKey(req.Id) &&
@@ -337,6 +341,27 @@ public sealed partial class GameServer
         var targetPos = req.Position ?? interest.Position;
         var targetRot = req.Rotation ?? interest.Rotation;
         bool sceneChanged = !string.Equals(targetScene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase);
+        if (req.TeleportReason == 0 && req.Position != null &&
+            _worldMechanics.FindRiftTeleportTargets(targetScene, targetPos) is { Count: > 0 } riftTargets)
+        {
+            var entrance = riftTargets[0];
+            if (riftTargets.Count != 1 || interest.PendingTeleportOnSceneLoad ||
+                interest.Dungeons.ActiveRun?.SceneName == interest.CurrentScene ||
+                !WorldMechanicsService.IsMapEntranceEnabled(interest, targetScene, entrance))
+            {
+                await SendErrorCodeAsync(stream, ErrCode.ErrCommonParamInvalid, "Rift entrance is not available for map travel", ct);
+                await SendPacketAsync(stream, CmdId.ScSceneTeleport, head.UpSeqId, new ScSceneTeleport
+                {
+                    ObjIdList = [.. Enumerable.Range(1, interest.OwnedChars.Count).Select(i => (ulong)i)],
+                    SceneName = interest.CurrentScene, Position = interest.Position, Rotation = interest.Rotation,
+                    ServerTime = (uint)(Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF),
+                    TeleportReason = req.TeleportReason
+                }, ct);
+                return;
+            }
+            targetPos = new(entrance.Position.X, entrance.Position.Y, entrance.Position.Z);
+            targetRot = new(entrance.Rotation.X, entrance.Rotation.Y, entrance.Rotation.Z);
+        }
         if (!sceneChanged && req.TeleportReason == 1 && req.Position is { X: 0, Y: 0, Z: 0 } &&
             _levelData.GetScene(targetScene) is { } returnScene &&
             ScriptReturnPointResolver.GetReferences(returnScene, interest.LevelScripts).Count > 0)

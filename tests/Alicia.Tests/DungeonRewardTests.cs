@@ -12,6 +12,85 @@ public sealed class DungeonRewardTests
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
     private static readonly int[] RewardOrder = [260, 101, 261, 308];
+
+    [Theory]
+    [InlineData("dung01_puzzle01", 513UL)]
+    [InlineData("dung01_puzzle02", 105UL)]
+    [InlineData("dung01_puzzle03", 511UL)]
+    public async Task PuzzleReward_RequiresAnExplicitClaimAtItsAuthoredExit(string id, ulong exitId)
+    {
+        using var server = new GameServer();
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(server)!;
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(server)!;
+        tables.LoadFromAssets();
+        levels.LoadFromAssets();
+        var scene = levels.GetScene(tables.Dungeons[id].SceneId)!;
+        var exit = scene.InteractivesById[exitId];
+        var position = new Vector(exit.Position.X, exit.Position.Y, exit.Position.Z);
+        var tooHigh = new Vector(position.X, position.Y + 3, position.Z);
+        var interest = new SceneInterestManager { Uid = id };
+        interest.TransitionToScene(scene.SceneId, tables.GetSceneId(scene.SceneId), tooHigh, new());
+        interest.PendingTeleportOnSceneLoad = false;
+        interest.Dungeons.ActiveRun = new() { DungeonId = id, SceneName = scene.SceneId };
+        string root = Path.Combine(Path.GetTempPath(), "alicia-rift-puzzle-" + Guid.NewGuid());
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        try
+        {
+            interest.RevealEntities(scene, [exitId]);
+            Assert.True(interest.IsEntityVisible(exitId));
+            Assert.DoesNotContain(await Claim(server, interest, id), f => f.Head.MsgId == 308);
+            Assert.False(interest.Dungeons.ActiveRun.Completed);
+            interest.UpdatePosition(scene, position, null);
+            Assert.False(interest.Dungeons.ActiveRun.Completed);
+            var claimed = await Claim(server, interest, id);
+            Assert.Contains(claimed, f => f.Head.MsgId == 305);
+            Assert.Contains(claimed, f => f.Head.MsgId == 308);
+            Assert.True(PlayerSaveManager.LoadDungeons(id).ActiveRun!.Completed);
+            Assert.Contains($"once:{id}", interest.Inventory.DungeonRewardClaims);
+            Assert.DoesNotContain(await Claim(server, interest, id), f => f.Head.MsgId == 101);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public async Task StaticRosterDeaths_OnlyCompleteFiniteRifts()
+    {
+        using var server = new GameServer();
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(server)!;
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(server)!;
+        tables.LoadFromAssets();
+        levels.LoadFromAssets();
+        string root = Path.Combine(Path.GetTempPath(), "alicia-rift-completion-" + Guid.NewGuid());
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        try
+        {
+            foreach (var (id, finite) in new[] { ("dung01_wpbreak01", true), ("dung01_charbreak01", true),
+                ("dung01_challenge01", false), ("dung01_challenge02", false), ("dung01_puzzle01", false) })
+            {
+                var definition = tables.Dungeons[id];
+                var scene = levels.GetScene(definition.SceneId)!;
+                var interest = new SceneInterestManager { Uid = id };
+                interest.TransitionToScene(scene.SceneId, tables.GetSceneId(scene.SceneId), new(), new());
+                interest.PendingTeleportOnSceneLoad = false;
+                interest.Dungeons.ActiveRun = new() { DungeonId = id, SceneName = scene.SceneId };
+                interest.ConfigureDungeonVariant(scene, tables);
+                foreach (var enemy in scene.Enemies.Where(e => e.BelongLevelScriptId == interest.DungeonVariant?.SelectedScript))
+                    interest.MarkEntityKilled(enemy.LevelLogicId);
+                using var output = new MemoryStream();
+                await server.Dungeons.ReconcileDungeonSuccessAsync(server.CreateContext(output, interest, CancellationToken.None));
+                Assert.Equal(finite, interest.Dungeons.ActiveRun.Completed);
+                Assert.Equal(finite, interest.Dungeons.PassedDungeonIds.Contains(id));
+                if (id == "dung01_wpbreak01")
+                {
+                    Assert.Contains(await Claim(server, interest, id), f => f.Head.MsgId == 308);
+                    Assert.Equal(210, interest.Inventory.GetTotalCount("item_weapon_breakthrough_a1"));
+                    Assert.Equal(210, interest.Inventory.GetTotalCount("item_weapon_breakthrough_b1"));
+                }
+            }
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
     [Fact]
     public async Task RewardRequiresAllSelectedDeaths_GrantsTenfoldBundlesOnce_ReceiptsSurviveReconnect()
     {

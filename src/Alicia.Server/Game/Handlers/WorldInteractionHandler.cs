@@ -44,6 +44,7 @@ public sealed class WorldInteractionHandler(
             || tplLower.Contains("focus_chest")
             || tplLower.Contains("collection_essential");
         bool isCampfire = tpl == "int_campfire";
+        var riftMark = inter == null ? null : _mechanics.FindRiftEntranceMark(scene, inter);
 
         ctx.Log("INFO", "Interactive", $"Triggered id={req.Id} ({tpl}), event='{req.EventName}' in '{scene}'.");
 
@@ -60,6 +61,13 @@ public sealed class WorldInteractionHandler(
         }
 
         if (isCampfire && (req.EventName != "activate" || interest.IsEntityDead(req.Id) || !interest.IsEntityVisible(req.Id)))
+        {
+            await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+            return;
+        }
+
+        bool activateRift = riftMark != null && req.EventName == "activate";
+        if (activateRift && (interest.PendingTeleportOnSceneLoad || interest.IsEntityDead(req.Id) || !interest.IsEntityVisible(req.Id)))
         {
             await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
             return;
@@ -95,9 +103,10 @@ public sealed class WorldInteractionHandler(
         }
 
         // The original mark_id comes from the authored actor, never a request override.
-        var mergedProps = isCampfire ? new Dictionary<string, DynamicParameter>() : new Dictionary<string, DynamicParameter>(req.Properties);
+        var mergedProps = isCampfire || activateRift ? new Dictionary<string, DynamicParameter>() : new Dictionary<string, DynamicParameter>(req.Properties);
+        if (riftMark != null) mergedProps.Remove("is_enabled");
         bool narrativeCollected = WorldMechanicsService.TryCollectNarrative(ctx, inter, req.EventName, mergedProps);
-        if (isCampfire || string.Equals(req.EventName, "activate", StringComparison.OrdinalIgnoreCase))
+        if (isCampfire || activateRift || (riftMark == null && string.Equals(req.EventName, "activate", StringComparison.OrdinalIgnoreCase)))
         {
             mergedProps["is_enabled"] = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] };
         }
@@ -121,7 +130,7 @@ public sealed class WorldInteractionHandler(
                 interest.RevivalMode = 2; // CheckPoint
             }
 
-            if ((narrativeCollected || (isCampfire && inter != null)) &&
+            if ((narrativeCollected || activateRift || (isCampfire && inter != null)) &&
                 !PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
             {
                 interest.RestoreInteractiveProperties(req.Id, beforeProps);
@@ -141,12 +150,17 @@ public sealed class WorldInteractionHandler(
                 SceneName = scene,
                 Id = req.Id,
                 Properties = mergedProps,
-                ClientOperate = !isCampfire && !narrativeCollected
+                ClientOperate = !isCampfire && !activateRift && !narrativeCollected
             });
         }
 
         if (isCampfire && inter != null)
             await _mechanics.SyncActivatedTeleportPointAsync(ctx, inter);
+        if (activateRift)
+            await ctx.NotifyAsync(CmdId.ScSceneMapMarkModify, new ScSceneMapMarkModify
+            {
+                ChangedList = [WorldMechanicsService.BuildRiftEntranceMark(riftMark!, enabled: true)]
+            });
 
         await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
 
@@ -264,6 +278,10 @@ public sealed class WorldInteractionHandler(
                 new ScSceneUpdateInteractiveProperty { SceneName = scene, Id = req.Id, ClientOperate = true });
             return;
         }
+
+        if (_transport.LevelData.GetScene(scene)?.InteractivesById.GetValueOrDefault(req.Id) is { } actor &&
+            _mechanics.FindRiftEntranceMark(scene, actor) != null)
+            req.Properties.Remove("is_enabled");
 
         var changed = req.Properties.Where(p => !DynamicParameterValues.Same(
             interest.GetInteractiveProperties(req.Id)?.GetValueOrDefault(p.Key), p.Value))

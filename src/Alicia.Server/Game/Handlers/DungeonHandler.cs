@@ -57,7 +57,7 @@ public sealed class DungeonHandler(IServerTransport transport, ISessionEventDisp
             return;
         }
         var combatScene = levelData.GetScene(definition.SceneId)!;
-        if (combatScene.Enemies.Where(e => e.BelongLevelScriptId > 0).Select(e => e.BelongLevelScriptId).Distinct().Count() > 1 &&
+        if ((definition.EnemyIds.Count > 0 || combatScene.Enemies.Count > 0) &&
             DungeonCombatVariant.Resolve(definition, combatScene, tables) == null)
         {
             await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "rift combat variant has no unique source match");
@@ -234,16 +234,55 @@ public sealed class DungeonHandler(IServerTransport transport, ISessionEventDisp
             !tables.Dungeons.TryGetValue(run.DungeonId, out var definition)) return;
         var scene = _transport.LevelData.GetScene(run.SceneName);
         var variant = scene == null ? null : DungeonCombatVariant.Resolve(definition, scene, tables);
-        if (variant == null) return; // Puzzle/dynamic/special completion contracts are not inferred.
-        var targets = scene!.Enemies.Where(e => e.BelongLevelScriptId == variant.SelectedScript).ToList();
+        if (variant == null) return;
+        var graph = scene!.LevelScripts.FirstOrDefault(s => s.ScriptId == variant.SelectedScript)?.GetParsedGraph();
+        // Temporary enemies are absent from the level's authored roster.
+        if (graph is not { HasDataMap: true } || graph.Actions.Any(a => a.Type == "SpawnTempEnemy")) return;
+        var targets = scene.Enemies.Where(e => e.BelongLevelScriptId == variant.SelectedScript).ToList();
         if (targets.Count == 0 || targets.Any(e => !interest.IsEntityDead(e.LevelLogicId))) return;
         // Reconstructed finite-combat completion: every authored enemy of the
         // unique selected variant must have a real persisted death.
+        await CompleteDungeonAsync(ctx, run);
+    }
+
+    private static async Task CompleteDungeonAsync(SessionContext ctx, DungeonRunState run)
+    {
+        var interest = ctx.Interest;
         run.Completed = true;
-        interest.Dungeons.PassedDungeonIds.Add(run.DungeonId);
-        PlayerSaveManager.SaveDungeons(interest.Uid, interest.Dungeons);
+        bool added = interest.Dungeons.PassedDungeonIds.Add(run.DungeonId);
+        if (!PlayerSaveManager.TrySaveDungeons(interest.Uid, interest.Dungeons))
+        {
+            run.Completed = false;
+            if (added) interest.Dungeons.PassedDungeonIds.Remove(run.DungeonId);
+            return;
+        }
         await ctx.NotifyAsync(CmdId.ScSyncDungeonPassStatus, new ScSyncDungeonPassStatus { DungeonId = run.DungeonId, IsPass = true });
         await ctx.NotifyAsync(CmdId.ScSyncDungeonChallengeStatus, new ScSyncDungeonChallengeStatus { DungeonId = run.DungeonId, IsPass = true });
+    }
+
+    private static bool IsAtPuzzleExit(DungeonDefinition definition, SceneData? scene, SceneInterestManager interest)
+    {
+        if (scene == null || scene.SceneId != definition.SceneId || scene.Enemies.Count != 0 || definition.EnemyIds.Count != 0)
+            return false;
+        ulong exitId = (definition.DungeonId, definition.SceneId) switch
+        {
+            ("dung01_puzzle01", "map01_dg005") => 513,
+            ("dung01_puzzle02", "map01_dg004") => 105,
+            ("dung01_puzzle03", "map01_dg006") => 511,
+            _ => 0
+        };
+        if (exitId == 0 || !scene.InteractivesById.TryGetValue(exitId, out var exit) || exit.EntityDataIdKey != "int_dungeon_exit" ||
+            !interest.IsEntityVisible(exitId) || interest.IsEntityDead(exitId)) return false;
+
+        // In the original exit template, GainDungeonReward is an interaction
+        // offered inside a radius-two TriggerObserver sphere around the actor.
+        if (exit.ComponentProperties.ContainsKey("TriggerObserver"))
+            return SceneTriggerGeometry.Contains(exit, interest.Position);
+        float radius = 2 * Math.Max(Math.Abs(exit.Scale.X), Math.Max(Math.Abs(exit.Scale.Y), Math.Abs(exit.Scale.Z)));
+        double x = (double)interest.Position.X - exit.Position.X;
+        double y = (double)interest.Position.Y - exit.Position.Y;
+        double z = (double)interest.Position.Z - exit.Position.Z;
+        return float.IsFinite(radius) && radius > 0 && x * x + y * y + z * z <= (double)radius * radius;
     }
 
     public async Task HandleDungeonRewardAsync(SessionContext ctx, byte[] body, CsHead head)
@@ -262,9 +301,11 @@ public sealed class DungeonHandler(IServerTransport transport, ISessionEventDisp
             return;
         }
         await ReconcileDungeonSuccessAsync(ctx);
+        if (!run.Completed && IsAtPuzzleExit(definition, _transport.LevelData.GetScene(run.SceneName), interest))
+            await CompleteDungeonAsync(ctx, run);
         if (!run.Completed)
         {
-            await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "rift combat is not completed");
+            await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "rift is not completed");
             return;
         }
         if (run.RewardClaimKey == null)

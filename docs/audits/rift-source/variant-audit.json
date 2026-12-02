@@ -1,9 +1,21 @@
 {
-  "version": 1,
+  "version": 2,
   "sources": {
     "tables/DungeonTable.json": "674705b668b1ebd7f3c6350afec290da2b85c4348772638cc1e3c241bad0a8e6",
     "tables/Enemy.json": "673da87fd50051bafbee70d9f31238d313cfcd77bb8bea07d6f957b9bd4552c3",
     "config/level_data/map01_dg009_lv_data.json": "b52b0fb479d7728939ab02a9373a2a13304ad17c3433a69dde1e043af271a549",
+    "config/level_data/map01_dg009_lv_data_sub_.json": "dab380a0cbf0973c2d56e065e0ead2ae995a516faea4cdca18695b3d4a4fa497",
+    "config/level_data/map01_dg009_lv_data_sub_01.json": "83e95123dc6de14ebc31a8818639a5e4102f0990623536803dba7054672441aa",
+    "config/level_data/map01_dg009_lv_data_sub_02.json": "f2761d6d8fc38a1b3e551273512dd868693c0659cb9c7b197148d612d87beb29",
+    "config/level_data/map01_dg009_lv_data_sub_03.json": "d6280f28863509e190b9e7980b75089a4526f8a492df7a5debfbc18b6439a75f",
+    "config/level_data/map01_dg009_lv_data_sub_04.json": "cb9cb153fd4da9ac35dc9511956a76eebf2c73e7ee7ff11bb64d2ce77a92e686",
+    "config/level_data/map01_dg009_lv_data_sub_05.json": "46a890cb022e669270a1ecf152139e077e5907d17e057eb59696c5d156473f7a",
+    "config/level_data/map01_dg009_lv_data_sub_06.json": "f8ad29090ed2b48a7da3e423ca18fe839418fe71964c94db84336c208003f11f",
+    "config/level_data/map01_dg009_lv_data_sub_07.json": "869ffcd4d364e8faa67c9b63dc2ed3ee7823b13999fb76fbfa5820213a2aff3b",
+    "config/level_data/map01_dg009_lv_data_sub_08.json": "4d9d89fefe096a04944dbc45a8a47ce74c64e843ba30b39c0a2204d8a2fb04c8",
+    "config/level_data/map01_dg009_lv_data_sub_09.json": "7d66bf34fe65305703a9f2fa95925907657fdf4728b2dc66f7fac7d5cd2e6b6c",
+    "config/level_data/map01_dg009_lv_data_sub_10.json": "466b7810494845cd7bbba07df05aed2840608f80103368b4ce8a1cac72ac5b90",
+    "config/level_data/map01_dg009_lv_data_sub_11.json": "43206b08b46900df4c9e2fe8760e3430d8c3dd9b188454dec12f2efcf71fa66f",
     "config/level_data/map01_dg010_lv_data.json": "65c66c8c392ffada08ef0f570a39337fc64a88a3a0e2f188e1e8f51e26073f4d",
     "config/level_data/map01_dg005_lv_data.json": "af4db837dfe290b84b511f60c9d8ffd6b6503e07994986bcccadc562d4d4ae4f",
     "config/level_data/map01_dg004_lv_data.json": "6716736dd0032b4155bc3bcbb71ef59d05a4f01311eb3c393f4dbe59c54686b6",
@@ -15,19 +27,43 @@
       "dungeonId": "dung01_challenge01",
       "scene": "map01_dg009",
       "expected": "eny_0007_mimicw:60|eny_0021_agmelee:53|eny_0024_aghornb2:55",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 100000,
+      "hasTemporaryEnemies": true,
+      "excludedScripts": [
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000,
+        80000,
+        90000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_challenge02",
       "scene": "map01_dg009",
       "expected": "eny_0021_agmelee:53|eny_0022_agmelee2:53|eny_0025_agrange:53",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 110000,
+      "hasTemporaryEnemies": true,
+      "excludedScripts": [
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000,
+        80000,
+        90000,
+        100000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_challenge03",
@@ -35,6 +71,7 @@
       "expected": "eny_0040_ergori:65|eny_0042_erhedge:57",
       "ownerGroups": 9,
       "selectedScript": 16,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [
         2,
         10,
@@ -51,46 +88,106 @@
       "dungeonId": "dung01_charbreak01",
       "scene": "map01_dg009",
       "expected": "eny_0021_agmelee:20|eny_0022_agmelee2:20|eny_0023_aghornb:20|eny_0025_agrange:20|eny_0026_agrange2:20",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 10000,
+      "hasTemporaryEnemies": false,
+      "excludedScripts": [
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000,
+        80000,
+        90000,
+        100000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_charbreak02",
       "scene": "map01_dg009",
       "expected": "eny_0021_agmelee:30|eny_0022_agmelee2:30|eny_0023_aghornb:30|eny_0025_agrange:30|eny_0026_agrange2:30",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 20000,
+      "hasTemporaryEnemies": false,
+      "excludedScripts": [
+        10000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000,
+        80000,
+        90000,
+        100000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_charbreak03",
       "scene": "map01_dg009",
       "expected": "eny_0021_agmelee:40|eny_0022_agmelee2:40|eny_0023_aghornb:40|eny_0025_agrange:40|eny_0026_agrange2:40",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 30000,
+      "hasTemporaryEnemies": false,
+      "excludedScripts": [
+        10000,
+        20000,
+        40000,
+        50000,
+        60000,
+        70000,
+        80000,
+        90000,
+        100000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_charbreak04",
       "scene": "map01_dg009",
       "expected": "eny_0021_agmelee:50|eny_0022_agmelee2:50|eny_0023_aghornb:50|eny_0025_agrange:50|eny_0026_agrange2:50",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 40000,
+      "hasTemporaryEnemies": false,
+      "excludedScripts": [
+        10000,
+        20000,
+        30000,
+        50000,
+        60000,
+        70000,
+        80000,
+        90000,
+        100000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_embedding",
       "scene": "map01_dg009",
       "expected": "eny_0019_lbtough2:50",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 90000,
+      "hasTemporaryEnemies": false,
+      "excludedScripts": [
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000,
+        80000,
+        100000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_exp01",
@@ -98,6 +195,7 @@
       "expected": "eny_0030_lbmob2:15|eny_0034_lbhunt2:15",
       "ownerGroups": 9,
       "selectedScript": 2,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [
         10,
         3,
@@ -116,6 +214,7 @@
       "expected": "eny_0030_lbmob2:25|eny_0034_lbhunt2:25",
       "ownerGroups": 9,
       "selectedScript": 3,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [
         2,
         10,
@@ -134,6 +233,7 @@
       "expected": "eny_0030_lbmob2:35|eny_0034_lbhunt2:35",
       "ownerGroups": 9,
       "selectedScript": 4,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [
         2,
         10,
@@ -152,6 +252,7 @@
       "expected": "eny_0030_lbmob2:45|eny_0034_lbhunt2:45",
       "ownerGroups": 9,
       "selectedScript": 5,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [
         2,
         10,
@@ -168,37 +269,85 @@
       "dungeonId": "dung01_gold01",
       "scene": "map01_dg009",
       "expected": "eny_0029_lbmob:15|eny_0030_lbmob2:15|eny_0033_lbhunt:15|eny_0034_lbhunt2:15",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 50000,
+      "hasTemporaryEnemies": false,
+      "excludedScripts": [
+        10000,
+        20000,
+        30000,
+        40000,
+        60000,
+        70000,
+        80000,
+        90000,
+        100000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_gold02",
       "scene": "map01_dg009",
       "expected": "eny_0029_lbmob:25|eny_0030_lbmob2:25|eny_0033_lbhunt:25|eny_0034_lbhunt2:25",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 60000,
+      "hasTemporaryEnemies": false,
+      "excludedScripts": [
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        70000,
+        80000,
+        90000,
+        100000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_gold03",
       "scene": "map01_dg009",
       "expected": "eny_0029_lbmob:35|eny_0030_lbmob2:35|eny_0033_lbhunt:35|eny_0034_lbhunt2:35",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 70000,
+      "hasTemporaryEnemies": false,
+      "excludedScripts": [
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        80000,
+        90000,
+        100000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_gold04",
       "scene": "map01_dg009",
       "expected": "eny_0029_lbmob:45|eny_0030_lbmob2:45|eny_0033_lbhunt:45|eny_0034_lbhunt2:45",
-      "ownerGroups": 0,
-      "selectedScript": null,
-      "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "ownerGroups": 11,
+      "selectedScript": 80000,
+      "hasTemporaryEnemies": false,
+      "excludedScripts": [
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000,
+        90000,
+        100000,
+        110000
+      ],
+      "status": "unique-exact-source-set-reconstruction"
     },
     {
       "dungeonId": "dung01_puzzle01",
@@ -206,8 +355,9 @@
       "expected": "",
       "ownerGroups": 0,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "status": "puzzle-no-combat-owner"
     },
     {
       "dungeonId": "dung01_puzzle02",
@@ -215,8 +365,9 @@
       "expected": "",
       "ownerGroups": 0,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "status": "puzzle-no-combat-owner"
     },
     {
       "dungeonId": "dung01_puzzle03",
@@ -224,8 +375,9 @@
       "expected": "",
       "ownerGroups": 0,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "no-competing-authored-owner-groups"
+      "status": "puzzle-no-combat-owner"
     },
     {
       "dungeonId": "dung01_skill01",
@@ -233,6 +385,7 @@
       "expected": "eny_0029_lbmob:15|eny_0030_lbmob2:15|eny_0034_lbhunt2:15",
       "ownerGroups": 9,
       "selectedScript": 10,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [
         2,
         3,
@@ -251,6 +404,7 @@
       "expected": "eny_0029_lbmob:25|eny_0030_lbmob2:25|eny_0034_lbhunt2:25",
       "ownerGroups": 9,
       "selectedScript": 11,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [
         2,
         10,
@@ -269,6 +423,7 @@
       "expected": "eny_0029_lbmob:35|eny_0030_lbmob2:35|eny_0034_lbhunt2:35",
       "ownerGroups": 9,
       "selectedScript": 12,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [
         2,
         10,
@@ -287,6 +442,7 @@
       "expected": "eny_0029_lbmob:45|eny_0030_lbmob2:45|eny_0034_lbhunt2:45",
       "ownerGroups": 9,
       "selectedScript": 13,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [
         2,
         10,
@@ -305,8 +461,9 @@
       "expected": "eny_0021_agmelee:20|eny_0022_agmelee2:20|eny_0023_aghornb:20|eny_0025_agrange:20|eny_0026_agrange2:20",
       "ownerGroups": 8,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "unknown-no-unique-exact-match"
+      "status": "no-unique-exact-match"
     },
     {
       "dungeonId": "dung01_wpbreak02",
@@ -314,8 +471,9 @@
       "expected": "eny_0021_agmelee:30|eny_0022_agmelee2:30|eny_0023_aghornb:30|eny_0025_agrange:30|eny_0026_agrange2:30",
       "ownerGroups": 8,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "unknown-no-unique-exact-match"
+      "status": "no-unique-exact-match"
     },
     {
       "dungeonId": "dung01_wpbreak03",
@@ -323,8 +481,9 @@
       "expected": "eny_0021_agmelee:40|eny_0022_agmelee2:40|eny_0023_aghornb:40|eny_0025_agrange:40|eny_0026_agrange2:40",
       "ownerGroups": 8,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "unknown-no-unique-exact-match"
+      "status": "no-unique-exact-match"
     },
     {
       "dungeonId": "dung01_wpbreak04",
@@ -332,8 +491,9 @@
       "expected": "eny_0021_agmelee:50|eny_0022_agmelee2:50|eny_0023_aghornb:50|eny_0025_agrange:50|eny_0026_agrange2:50",
       "ownerGroups": 8,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "unknown-no-unique-exact-match"
+      "status": "no-unique-exact-match"
     },
     {
       "dungeonId": "dung01_wpexp01",
@@ -341,8 +501,9 @@
       "expected": "eny_0021_agmelee:20|eny_0022_agmelee2:20|eny_0023_aghornb:20|eny_0025_agrange:20|eny_0026_agrange2:20|eny_0027_agscorp:20|eny_0039_agcanno:20",
       "ownerGroups": 8,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "unknown-no-unique-exact-match"
+      "status": "no-unique-exact-match"
     },
     {
       "dungeonId": "dung01_wpexp02",
@@ -350,8 +511,9 @@
       "expected": "eny_0021_agmelee:30|eny_0022_agmelee2:30|eny_0023_aghornb:30|eny_0025_agrange:30|eny_0026_agrange2:30|eny_0027_agscorp:30|eny_0039_agcanno:30",
       "ownerGroups": 8,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "unknown-no-unique-exact-match"
+      "status": "no-unique-exact-match"
     },
     {
       "dungeonId": "dung01_wpexp03",
@@ -359,8 +521,9 @@
       "expected": "eny_0021_agmelee:40|eny_0022_agmelee2:40|eny_0023_aghornb:40|eny_0025_agrange:40|eny_0026_agrange2:40|eny_0027_agscorp:40|eny_0039_agcanno:40",
       "ownerGroups": 8,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "unknown-no-unique-exact-match"
+      "status": "no-unique-exact-match"
     },
     {
       "dungeonId": "dung01_wpexp04",
@@ -368,8 +531,9 @@
       "expected": "eny_0021_agmelee:50|eny_0022_agmelee2:50|eny_0023_aghornb:50|eny_0025_agrange:50|eny_0026_agrange2:50|eny_0027_agscorp:50|eny_0039_agcanno:50",
       "ownerGroups": 8,
       "selectedScript": null,
+      "hasTemporaryEnemies": false,
       "excludedScripts": [],
-      "status": "unknown-no-unique-exact-match"
+      "status": "no-unique-exact-match"
     }
   ]
 }

@@ -75,6 +75,28 @@ public sealed class DungeonTravelTests
     }
 
     [Fact]
+    public async Task WeaponAscensionD1_EmptySquadRequest_EntersWeaponScene()
+    {
+        using var server = new GameServer(); var (_, interest) = Prepare(server);
+        string root = Path.Combine(Path.GetTempPath(), "alicia-rift-weapon-" + Guid.NewGuid());
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        try
+        {
+            var entered = await CallDungeon(server, server.Dungeons.HandleEnterDungeonAsync,
+                Bytes(new CsEnterDungeon { DungeonId = "dung01_wpbreak01" }), 430, interest);
+            var reply = Assert.Single(entered, f => f.Head.MsgId == 301);
+            Assert.Equal(430UL, reply.Head.UpSeqId);
+            Assert.Equal("map01_dg011", Read<ScEnterDungeon>(reply.Body).SceneId);
+            var arrival = await Call(server, "HandleSceneLoadFinishAsync",
+                Bytes(new CsSceneLoadFinish { SceneName = "map01_dg011" }), 431, interest);
+            Assert.Equal("dung01_wpbreak01", Read<ScSelfSceneInfo>(Assert.Single(arrival, f => f.Head.MsgId == 25).Body).Dungeon!.DungeonId);
+            Assert.Equal(9, interest.DungeonVariant!.SelectedScript);
+            Assert.DoesNotContain(entered.Concat(arrival), f => f.Head.MsgId == 3);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public async Task UnknownLockedWrongSquadAndWrongRun_RejectWithoutMutation()
     {
         using var server = new GameServer(); var (tables, interest) = Prepare(server);

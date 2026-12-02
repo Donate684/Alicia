@@ -108,6 +108,50 @@ public sealed class TeleportPointTests
         if (crossMap) Assert.DoesNotContain(frames, f => f.Head.MsgId == 21);
     }
 
+    [Theory]
+    [InlineData("dgpoint_lv001_3")]
+    [InlineData("dgpoint_lv006_6")]
+    public async Task RiftQuickTravel_RequiresDiscovery_AndUsesEntranceWithoutStartingCombat(string id)
+    {
+        using var context = new Context();
+        var point = context.Tables.MapMarks[id];
+        var actor = context.Levels.GetScene(point.LevelId)!.InteractivesById[point.LogicId];
+        var interest = context.At(point);
+        var request = Bytes(new CsSceneTeleport { SceneName = point.LevelId,
+            Position = new(actor.Position.X, actor.Position.Y, actor.Position.Z), Rotation = new(0, 321, 0) });
+        var published = await Call(context.Server, "HandleMapMarkUpdateStateAsync", interest,
+            Bytes(new CsSceneMapMarkUpdateState { MarkInstId = id, MarkState = 2 }));
+        Assert.Equal(0, Assert.Single(Read<ScSceneMapMarkModify>(Assert.Single(published).Body).ChangedList).MarkState);
+        Assert.DoesNotContain(Sync(context.Server, interest).SceneMapMarkList, m => m.MarkInstId == id);
+        var denied = await Call(context.Server, "HandleSceneTeleportAsync", interest, request);
+        Assert.Contains(denied, f => f.Head.MsgId == 3);
+
+        var activated = await CallTrigger(context.Server, interest, Bytes(new CsSceneInteractiveEventTrigger
+        {
+            SceneName = point.LevelId, Id = point.LogicId, EventName = "activate",
+            Properties = new() { ["mark_id"] = new() { ValueType = 7, RealType = 7, ValueStringList = ["fake"] } }
+        }));
+        var mark = Assert.Single(Read<ScSceneMapMarkModify>(Assert.Single(activated, f => f.Head.MsgId == 45).Body).ChangedList);
+        Assert.Equal(id, mark.MarkInstId);
+        Assert.Equal(2, mark.MarkState);
+        Assert.Equal(0, interest.LastCampId);
+
+        var reloaded = new SceneInterestManager();
+        reloaded.LoadSaves(interest.Uid, PlayerSaveManager.LoadWorld(interest.Uid, out _), new(), new(), new(), context.Tables);
+        reloaded.TransitionToScene("map01_lv003", context.Tables.GetSceneId("map01_lv003"), new(300, 110, 250), new());
+        reloaded.PendingTeleportOnSceneLoad = false;
+        Assert.Equal(2, Mark(context.Server, reloaded, id).MarkState);
+        var arrived = await Call(context.Server, "HandleSceneTeleportAsync", reloaded, request);
+        var reply = Read<ScSceneTeleport>(Assert.Single(arrived, f => f.Head.MsgId == 46).Body);
+        Assert.Equal(point.LevelId, reply.SceneName);
+        Assert.Equal(actor.Position.Y, reply.Position!.Y);
+        Assert.Equal(actor.Rotation.Y, reply.Rotation!.Y);
+        Assert.Equal(point.LevelId, reloaded.CurrentScene);
+        Assert.Null(reloaded.Dungeons.ActiveRun);
+        Assert.Contains(arrived, f => f.Head.MsgId == 24);
+        Assert.DoesNotContain(arrived, f => f.Head.MsgId is 3 or 21 or 301);
+    }
+
     private static SceneMapMark Mark(GameServer server, SceneInterestManager interest, string id) =>
         Assert.Single(Sync(server, interest).SceneMapMarkList, m => m.MarkInstId == id);
     private static ScSceneMapMarkSync Sync(GameServer server, SceneInterestManager interest) =>

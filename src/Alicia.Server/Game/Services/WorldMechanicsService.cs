@@ -207,11 +207,52 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
     public bool IsTeleportPointOpen(SceneInterestManager interest, MapMarkInsDef mark)
     {
         if (!TryGetTeleportPoint(mark, out var actor)) return false;
-        var properties = interest.GetInteractiveProperties(mark.LevelId, mark.LogicId);
+        return IsMapEntranceEnabled(interest, mark.LevelId, actor!);
+    }
+
+    public bool TryGetRiftEntrance(MapMarkInsDef mark, out LvInteractive? actor)
+    {
+        actor = null;
+        var scene = _transport.LevelData.GetScene(mark.LevelId);
+        if (scene == null || !scene.InteractivesById.TryGetValue(mark.LogicId, out var entry) ||
+            entry.EntityDataIdKey is not ("int_dungeon_entry" or "int_dungeon_entry_hard") ||
+            !string.Equals(ReadStringProperty(entry, "mark_id"), mark.MarkInsId, StringComparison.Ordinal)) return false;
+        actor = entry;
+        return true;
+    }
+
+    public MapMarkInsDef? FindRiftEntranceMark(string scene, LvInteractive actor) =>
+        _transport.Tables.MapMarks.TryGetValue(ReadStringProperty(actor, "mark_id") ?? "", out var mark) &&
+        mark.LevelId == scene && TryGetRiftEntrance(mark, out var entry) && ReferenceEquals(entry, actor) ? mark : null;
+
+    public IReadOnlyList<LvInteractive> FindRiftTeleportTargets(string scene, Vector position)
+    {
+        // Native map teleport sends the entrance transform, without the marker ID.
+        const float tolerance = 0.02f;
+        if (_transport.LevelData.GetScene(scene) is not { } level) return [];
+        return level.Interactives.Where(actor => actor.EntityDataIdKey is "int_dungeon_entry" or "int_dungeon_entry_hard")
+            .Where(actor => Math.Abs(actor.Position.X - position.X) <= tolerance &&
+                Math.Abs(actor.Position.Y - position.Y) <= tolerance && Math.Abs(actor.Position.Z - position.Z) <= tolerance &&
+                FindRiftEntranceMark(scene, actor) != null).ToList();
+    }
+
+    private static string? ReadStringProperty(LvInteractive actor, string key) =>
+        actor.Properties.FirstOrDefault(p => p.Key == key)?.Value?.ValueArray.FirstOrDefault()?.ValueString;
+
+    public static bool IsMapEntranceEnabled(SceneInterestManager interest, string scene, LvInteractive actor)
+    {
+        var properties = interest.GetInteractiveProperties(scene, actor.LevelLogicId);
         if (properties?.TryGetValue("is_enabled", out var enabled) == true)
             return enabled.ValueBoolList.FirstOrDefault();
-        return LevelScriptManager.ConvertProperties(actor!.Properties).GetValueOrDefault("is_enabled")?.ValueBoolList.FirstOrDefault() == true;
+        return LevelScriptManager.ConvertProperties(actor.Properties).GetValueOrDefault("is_enabled")?.ValueBoolList.FirstOrDefault() == true;
     }
+
+    public static SceneMapMark BuildRiftEntranceMark(MapMarkInsDef mark, bool enabled) => new()
+    {
+        MarkInstId = mark.MarkInsId, IsStatic = true, MarkInfoId = mark.MarkInfoId,
+        MarkState = enabled ? 2 : mark.DefaultState, SceneName = mark.LevelId,
+        Position = mark.Pos == null ? new() : new(mark.Pos.X, mark.Pos.Y, mark.Pos.Z)
+    };
 
     public SceneMapMark BuildTeleportPointMark(SceneInterestManager interest, MapMarkInsDef mark) => new()
     {
