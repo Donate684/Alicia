@@ -710,6 +710,93 @@ public sealed class SideMissionScriptAcceptanceTests
         Assert.False(ChipTreasureMission.IsCollected(session.Player, 50631));
     }
 
+    [Fact]
+    public async Task ReadingStartsAtTassiaCountsEarlierPagesAcrossMapsAndPaysAfterTheReport()
+    {
+        const string map = ReadingSideMission.Map;
+        const string mission = ReadingSideMission.Mission;
+        var start = new Vector(509.66f, 105.81f, 221.55f);
+        using var session = new Session(position: start, sceneName: map, readingUnlocked: true);
+        var world = session.Player.ExportWorldSave();
+        foreach (var (scene, id) in new (string, ulong)[]
+            { ("map01_lv002", 50047), ("map01_lv003", 30025), ("map01_lv005", 120025), ("map01_lv006", 80032) })
+            world.InteractivePropertiesByScene[scene] = new()
+                { [id] = new() { ["is_collected"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } } };
+        session.LoadWorld(world);
+        var load = new CsSceneLoadFinish { SceneName = map };
+        await session.Dispatch(CmdId.CsSceneLoadFinish, load);
+        Assert.True(session.Player.IsEntityVisible(ReadingSideMission.Tassia));
+        Assert.False(session.Player.IsEntityVisible(20056));
+        Assert.False(session.Player.IsEntityVisible(20089));
+        Assert.Equal(1, session.ClientMissionSnapshot().Missions[mission].MissionState);
+        Assert.Empty(await session.Dispatch(CmdId.CsAcceptMission, new CsAcceptMission { MissionId = mission }));
+        await Dialog(ReadingSideMission.Intro, "dlg_lv001_dn4_1_1");
+        Assert.False(session.Player.Missions.HasMission(mission));
+        await Dialog(ReadingSideMission.Intro, "dlg_lv001_dn4_1_7");
+        Assert.True(session.Player.Missions.IsQuestProcessing(ReadingSideMission.Collect));
+        Assert.Equal(1, session.Player.Missions.ActiveQuests[ReadingSideMission.Collect].Objectives["6de90aae"].Values["92f27de1"]);
+
+        await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId,
+                MotionInfo = new() { Position = new(571.96f, 123.61f, 274.79f) } }]
+        });
+        await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, new CsSceneInteractiveEventTrigger
+            { SceneName = map, Id = 80016, EventName = "default_empty" });
+        Assert.True(session.Player.Missions.IsQuestProcessing(ReadingSideMission.Report));
+        Assert.True(session.Player.IsEntityVisible(ReadingSideMission.Tassia));
+        await Dialog(ReadingSideMission.Outro, "dlg_lv001_dn4_2_6");
+        Assert.True(session.Player.Missions.IsQuestProcessing(ReadingSideMission.Report));
+        long gold = session.Player.Inventory.GetTotalCount("item_gold");
+        await Dialog(ReadingSideMission.Outro, "dlg_lv001_dn4_2_4");
+        Assert.Equal(3, session.ClientMissionSnapshot().Missions[mission].MissionState);
+        long reward = session.Player.Inventory.GetTotalCount("item_gold");
+        Assert.True(reward > gold);
+        await Dialog(ReadingSideMission.Outro, "dlg_lv001_dn4_2_4");
+        Assert.Equal(reward, session.Player.Inventory.GetTotalCount("item_gold"));
+
+        Task Dialog(string id, string trunk) => session.Dispatch(CmdId.CsFinishDialog,
+            new CsFinishDialog { DialogId = id, TrunkIdList = [trunk] });
+    }
+
+    [Fact]
+    public async Task HubRebuildRetiresTheAuthoredBarrierListAndOldTassiaOnExistingSaves()
+    {
+        const string map = ReadingSideMission.Map;
+        var position = new Vector(509.66f, 105.81f, 221.55f);
+        using var session = new Session(position: position, sceneName: map);
+        var load = new CsSceneLoadFinish { SceneName = map };
+        await session.Dispatch(CmdId.CsSceneLoadFinish, load);
+        Assert.True(session.Player.IsEntityVisible(20056));
+        Assert.True(session.Player.IsEntityVisible(20089));
+        Assert.False(session.Player.IsEntityVisible(ReadingSideMission.Tassia));
+
+        var save = session.Player.Missions.ExportSave();
+        save.Missions.Add(new() { MissionId = HubStoryPlacements.RebuildMission, MissionState = 3 });
+        session.LoadMissionState(save);
+        var move = await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = position } }]
+        });
+        var removed = move.Where(frame => frame.Head.MsgId == (int)CmdId.ScObjectLeaveView)
+            .SelectMany(frame => Read<ScObjectLeaveView>(frame.Body).ObjList).Select(obj => obj.ObjId).ToHashSet();
+        Assert.Contains(20056UL, removed);
+        Assert.Contains(20089UL, removed);
+        Assert.False(session.Player.IsEntityDead(20056));
+        Assert.False(session.Player.IsEntityDead(20089));
+
+        await session.Dispatch(CmdId.CsSceneLoadFinish, load);
+        Assert.True(session.Player.IsEntityVisible(ReadingSideMission.Tassia));
+        Assert.True(session.Player.IsEntityVisible(20075));
+        Assert.Equal(12, session.Scene.Interactives.Count(actor => actor.RetireAfterHubRebuild));
+        Assert.Equal("retired-story-phase", session.Player.GetEntityVisibilityReason(session.Scene.NpcsById[20056]));
+        Assert.DoesNotContain(20056UL, session.Player.ExportWorldSave().HiddenEntitiesByScene?.GetValueOrDefault(map) ?? []);
+        var recreate = await session.Dispatch(CmdId.CsSceneCreateEntity, new CsSceneCreateEntity
+            { SceneName = map, EntityInfos = [new() { Id = 20056, EntityOpType = 2 }] });
+        Assert.DoesNotContain(recreate, frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView);
+        Assert.False(session.Player.IsEntityVisible(20056));
+    }
+
     private sealed class Session : IDisposable
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -722,6 +809,9 @@ public sealed class SideMissionScriptAcceptanceTests
 
         public ScSyncAllMission ClientMissionSnapshot() =>
             Player.Missions.BuildSyncMissionPacket(((IServerTransport)_server).Tables.Missions);
+
+        public void LoadMissionState(MissionsSaveState save) =>
+            Player.Missions.LoadFromSave(save, ((IServerTransport)_server).Tables.Missions);
 
         public void MarkBoxCollected(ulong id) => Player.UpdateInteractiveProperties(id, new Dictionary<string, DynamicParameter>
         {
@@ -737,7 +827,12 @@ public sealed class SideMissionScriptAcceptanceTests
                 bitsets: PlayerSaveManager.LoadBitsets(Player.Uid));
         }
 
-        public Session(string? sideQuest = null, Vector? position = null, string sceneName = Map, bool fieldReportCompleted = false)
+        public void LoadWorld(WorldSaveState world) =>
+            Player.LoadSaves(Player.Uid, world, Player.ExportInventorySave(), Player.Missions.ExportSave(),
+                Player.LevelScripts.ExportSave(), ((IServerTransport)_server).Tables);
+
+        public Session(string? sideQuest = null, Vector? position = null, string sceneName = Map,
+            bool fieldReportCompleted = false, bool readingUnlocked = false)
         {
             _isolation = PlayerSaveManager.UseIsolatedRoot(_root.FullName);
             var transport = (IServerTransport)_server;
@@ -749,6 +844,8 @@ public sealed class SideMissionScriptAcceptanceTests
                 : StoryNpcTrackingTests.At(transport.Tables.Missions.GetQuestOwner(sideQuest)?.MissionId ?? Mission, sideQuest);
             if (fieldReportCompleted)
                 save.Missions.Add(new() { MissionId = FieldCultivationMission.Mission, MissionState = 3 });
+            if (readingUnlocked)
+                save.Missions.Add(new() { MissionId = ReadingSideMission.StoryGate, MissionState = 3 });
             var spawn = position ?? new(660.2f, 53.44f, 404.7f);
             Player.LoadSaves(Player.Uid, new() { SceneName = sceneName, PosX = spawn.X, PosY = spawn.Y, PosZ = spawn.Z },
                 new(), save, new(), transport.Tables);

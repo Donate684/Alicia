@@ -123,6 +123,8 @@ public sealed partial class MissionManager
             (cond.Type is "CheckTalkFinish" or "CheckRepeatableTalkFinish") &&
             string.Equals(cond.DialogId, dialogId, StringComparison.Ordinal) &&
             (string.IsNullOrEmpty(cond.SceneId) || string.Equals(cond.SceneId, roleInfo?.SceneName, StringComparison.OrdinalIgnoreCase)) &&
+            (cond.DialogId != ReadingSideMission.Outro || roleInfo?.SceneName == ReadingSideMission.Map &&
+                trunkIds?.Contains("dlg_lv001_dn4_2_4", StringComparer.Ordinal) == true) &&
             FungusSideMission.MatchDialog(cond, dialogId, roleInfo?.SceneName, trunkIds, this) ? 1 : null,
             rootFilter: condition => catalog.ArrivalEvidence.AllowsTerminalDialog(condition, roleInfo?.SceneName, catalog));
         foreach (string questId in actionQuests)
@@ -133,6 +135,15 @@ public sealed partial class MissionManager
     private bool SecondRuinsDialogueConfirmed(IReadOnlyList<string>? trunkIds) =>
         trunkIds?.Contains("dlg_sid_e2m3q1_60", StringComparer.Ordinal) == true &&
         RuinsQuestFinds.SecondSubmissionsComplete(this);
+
+    internal MissionUpdateResult ReconcileReadingBooks(SceneInterestManager player, MissionConfigLoader catalog, RoleBaseInfo role) =>
+        IsQuestProcessing(ReadingSideMission.Collect)
+            ? EvaluateMatchingConditions(catalog, role, condition =>
+                condition is { Type: "CheckInteractiveBool", PropertyKey: "is_collected", TargetBool: true, SceneId: { } scene, TargetId: > 0 and var id } &&
+                ReadingSideMission.MatchesBook(scene, (ulong)id) &&
+                player.TryGetInteractiveBool(scene, (ulong)id, "is_collected", out bool collected) && collected ? 1 : null,
+                rootFilter: condition => condition.ConditionId == "6de90aae")
+            : new MissionUpdateResult();
 
     private static bool IsConfirmedChoiceDialog(string dialogId, IReadOnlyList<string>? trunkIds)
     {

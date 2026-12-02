@@ -46,7 +46,7 @@ public sealed class QuestSyncService(
         var update = req.QuestId == RuinsQuestFinds.SecondTalk || RuinsQuestFinds.IsSecondSubmitQuest(req.QuestId) ||
             FungusSideMission.UsesAuthoredEvents(req.QuestId) || FieldCultivationMission.UsesAuthoredEvents(req.QuestId) ||
             PreventionSideMission.UsesWorldEvidence(req.QuestId) || TerrellMission.OwnsQuest(req.QuestId) ||
-            req.QuestId == ChipTreasureMission.Quest ||
+            req.QuestId is ChipTreasureMission.Quest or ReadingSideMission.Collect or ReadingSideMission.Report ||
             PreventionSideMission.UsesTerminalCallback(req.QuestId) && !PreventionSideMission.CanRecordTerminalCallback(
                 req.QuestId, interest, _transport.LevelData.GetScene(interest.CurrentScene), _transport.Tables.Missions, req.ObjectiveValueOps)
             ? new MissionUpdateResult()
@@ -285,6 +285,14 @@ public sealed class QuestSyncService(
         foreach (ulong id in interest.Missions.GetRequiredTrackingEntityIds(tables.Missions, sceneName, sceneData))
             AddDemand(id, "quest-tracking");
 
+        // The native invitation radio is gated by completion of e1m8 in script 80000.
+        // The exported graph shows the radio trigger, but omits who reveals its NPC.
+        if (sceneName == ReadingSideMission.Map && ReadingSideMission.HasAuthoredEntry(tables.Missions) &&
+            interest.Missions.GetScriptMissionState(ReadingSideMission.StoryGate) == 3 &&
+            interest.Missions.GetScriptMissionState(ReadingSideMission.Mission) is 0 or 2 &&
+            sceneData.NpcsById.GetValueOrDefault(ReadingSideMission.Tassia) is { EntityDataIdKey: "npc_3009_male01_g01_i002" })
+            AddDemand(ReadingSideMission.Tassia, "reading-side-mission");
+
         return demands;
     }
 
@@ -407,6 +415,7 @@ public sealed class QuestSyncService(
         roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var interactive = interest.Missions.EvaluateCurrentInteractiveState(sceneName,
             interest.GetInteractiveProperties, tables.Missions, roleInfo);
+        interactive.AbsorbChild(interest.Missions.ReconcileReadingBooks(interest, tables.Missions, roleInfo));
         if (sceneName == TerrellMission.Map && interest.Missions.IsQuestProcessing(TerrellMission.Follow))
             foreach (int scriptId in TerrellMission.DiscoveryScripts)
                 if (interest.LevelScripts.GetProperty(sceneName, scriptId, $"show_{scriptId}") is { } discovered)

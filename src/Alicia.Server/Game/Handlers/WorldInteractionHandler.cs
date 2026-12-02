@@ -130,6 +130,7 @@ public sealed class WorldInteractionHandler(
         // The original mark_id comes from the authored actor, never a request override.
         var mergedProps = isCampfire || activateRift ? new Dictionary<string, DynamicParameter>() : new Dictionary<string, DynamicParameter>(req.Properties);
         if (riftMark != null) mergedProps.Remove("is_enabled");
+        if (ReadingSideMission.IsBook(scene, inter)) mergedProps.Clear();
         bool narrativeCollected = WorldMechanicsService.TryCollectNarrative(ctx, inter, req.EventName, mergedProps);
         if (isCampfire || activateRift || (riftMark == null && string.Equals(req.EventName, "activate", StringComparison.OrdinalIgnoreCase)))
         {
@@ -348,6 +349,7 @@ public sealed class WorldInteractionHandler(
         {
             if (_mechanics.FindRiftEntranceMark(scene, actor) != null) req.Properties.Remove("is_enabled");
             if (FieldCultivationMission.IsPlotPlant(scene, actor)) req.Properties.Remove("is_collected");
+            if (ReadingSideMission.IsBook(scene, actor)) req.Properties.Remove("is_collected");
             if (ChipTreasureMission.ChipForChest(scene, actor) != 0 ||
                 chip && req.Properties.TryGetValue("is_collected", out var value) &&
                 !ChipTreasureMission.MayReportChip(interest, req.Id, value)) req.Properties.Remove("is_collected");

@@ -119,6 +119,9 @@ public class LvEntityBase
     [JsonIgnore]
     public string SourceFile { get; internal set; } = string.Empty;
 
+    [JsonIgnore]
+    internal bool RetireAfterHubRebuild { get; set; }
+
     [JsonPropertyName("levelLogicId")]
     public ulong LevelLogicId { get; set; }
 

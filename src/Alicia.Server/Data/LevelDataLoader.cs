@@ -63,6 +63,7 @@ public sealed class LevelDataLoader
         // Ownership may live in a later sub-level file: classify only after merge.
         foreach (var scene in _scenes.Values)
         {
+            HubStoryPlacements.MarkRetiredPlacements(scene);
             var excluded = ReconstructedBarriers.Apply(scene);
             if (excluded.Count > 0)
                 log?.Invoke("INFO", "EntityLifecycle", $"{ReconstructedBarriers.Reason}: scene={scene.SceneId}, ids=[{string.Join(',', excluded)}]; derived policy, original Show/Reset wins.");

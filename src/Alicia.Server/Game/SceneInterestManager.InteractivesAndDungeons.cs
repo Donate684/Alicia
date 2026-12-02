@@ -87,8 +87,11 @@ public sealed partial class SceneInterestManager
         return false;
     }
 
-    public bool IsRetiredStoryEntity(LvEntityBase entity) => StoryScenePhases.IsRetiredStealth(
-        CurrentScene, entity.BelongLevelScriptId, Missions.GetScriptMissionState(StoryScenePhases.StealthMission));
+    public bool IsRetiredStoryEntity(LvEntityBase entity) =>
+        entity.RetireAfterHubRebuild && CurrentScene == "map01_lv001" &&
+        Missions.GetScriptMissionState(HubStoryPlacements.RebuildMission) == 3 ||
+        StoryScenePhases.IsRetiredStealth(CurrentScene, entity.BelongLevelScriptId,
+            Missions.GetScriptMissionState(StoryScenePhases.StealthMission));
 
     public void ConfigureDungeonVariant(SceneData? scene, TableAssetsLoader tables)
     {

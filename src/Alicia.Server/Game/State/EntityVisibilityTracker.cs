@@ -206,6 +206,7 @@ public sealed class EntityVisibilityTracker
 
     public string GetEntityVisibilityReason(LvEntityBase entity) =>
         !_host.IsDungeonEntityAllowed(entity) ? "dungeon-variant-ineligible" :
+        _host.IsRetiredStoryEntity(entity) ? "retired-story-phase" :
         IsEntityDead(entity.LevelLogicId) ? "dead" :
         IsExplicitlyHidden(entity.LevelLogicId) ? "explicitly-hidden" :
         IsReconstructedBarrierExcluded(entity) ? ReconstructedBarriers.Reason :
