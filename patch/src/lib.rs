@@ -14,6 +14,7 @@ use windows::Win32::{
 };
 
 mod il2cpp;
+mod alicia_diagnostics;
 mod interceptor;
 mod modules;
 
@@ -64,6 +65,9 @@ unsafe fn on_attach() {
     while unsafe { il2cpp::domain_get() }.is_null() {
         std::thread::sleep(Duration::from_millis(25));
     }
+
+    // Passive collector: reads only explicit targets; never invokes gameplay.
+    alicia_diagnostics::start();
 
     println!("Initializing modules (t={}ms)...", started.elapsed().as_millis());
     load_module!(Http, I18n, ItemSources);
