@@ -1,0 +1,145 @@
+use std::ffi::c_void;
+
+use anyhow::Result;
+use ilhook::x64::Registers;
+use crate::il2cpp::{self, Il2CppString, MethodInfo};
+use super::{HgContext, HgModule};
+
+mod authority;
+
+pub struct RiftTravel;
+
+const CAMPFIRE_BUTTON: &str = r"    if markData.state == GEnums.MarkState.Active then
+        if markData.markType == GEnums.MarkInfoType.Campfire then
+            markInfo.btnTeleport.gameObject:SetActiveIfNecessary(true)
+            markInfo.btnTrack.gameObject:SetActiveIfNecessary(false)
+            markInfo.btnTeleport.onClick:AddListener(function()";
+
+const RIFT_BUTTON: &str = r"    local isRift = markData.markType == GEnums.MarkInfoType.Dungeon
+    local canTeleportToRift = _G.AliciaRiftTravelCanTeleport
+    local function riftIsOpen()
+        return canTeleportToRift and canTeleportToRift(markData.insId)
+    end
+    if (isRift and riftIsOpen()) or (not isRift and markData.state == GEnums.MarkState.Active) then
+        if markData.markType == GEnums.MarkInfoType.Campfire or isRift then
+            markInfo.btnTeleport.gameObject:SetActiveIfNecessary(true)
+            markInfo.btnTrack.gameObject:SetActiveIfNecessary(false)
+            markInfo.btnTeleport.onClick:AddListener(function()
+                if isRift and not riftIsOpen() then
+                    self:ShowMarkInfo(args)
+                    return
+                end";
+
+fn enable_rift_travel(source: &str) -> Option<String> {
+    let anchor = if source.contains("\r\n") {
+        std::borrow::Cow::Owned(CAMPFIRE_BUTTON.replace('\n', "\r\n"))
+    } else {
+        std::borrow::Cow::Borrowed(CAMPFIRE_BUTTON)
+    };
+    if !source.contains("MapCtrl.ShowMarkInfo = HL.Method(HL.Any)") ||
+        !source.contains("TeleportToEntity(GEnums.TeleportReason.Map, markData.levelId, markData.logicId)") ||
+        source.matches(anchor.as_ref()).count() != 1
+    {
+        return None;
+    }
+    Some(source.replacen(anchor.as_ref(), RIFT_BUTTON, 1))
+}
+
+impl HgModule for HgContext<RiftTravel> {
+    unsafe fn init(&mut self) -> Result<()> {
+        let domain = il2cpp::domain_get();
+        if domain.is_null() {
+            return Ok(());
+        }
+        let assembly = (*domain).assembly_open("Assembly-CSharp.dll");
+        if assembly.is_null() {
+            return Ok(());
+        }
+        let image = (*assembly).get_image();
+        if image.is_null() {
+            return Ok(());
+        }
+        let class = (*image).class_from_name("Beyond.Lua", "LuaManager");
+        if class.is_null() {
+            return Ok(());
+        }
+        let method = (*class).get_method("LoadLua", 1);
+        let mut flags = 0;
+        if method.is_null()
+            || (*method).address == 0
+            || il2cpp::method_get_param_count(method) != 1
+            || il2cpp::method_get_flags(method, &mut flags) & 0x10 != 0
+            || il2cpp::type_name_string(il2cpp::method_get_param(method, 0)) != "System.String"
+            || il2cpp::type_name_string(il2cpp::method_get_return_type(method)) != "System.String"
+        {
+            println!("[RiftTravel] Unsupported managed Lua loader.");
+            return Ok(());
+        }
+        if authority::install(&mut self.interceptor, class).is_none() {
+            println!("[RiftTravel] Map discovery synchronization unavailable.");
+            return Ok(());
+        }
+        match self.interceptor.replace((*method).address, rewrite_map_source) {
+            Ok(()) => println!("[RiftTravel] Map button patch ready."),
+            Err(error) => println!("[RiftTravel] Map button patch unavailable: {error}"),
+        }
+        Ok(())
+    }
+}
+
+unsafe extern "win64" fn rewrite_map_source(
+    regs: *mut Registers,
+    original_address: usize,
+    _: usize,
+) -> usize {
+    type LoadLua = unsafe extern "win64" fn(
+        *mut c_void,
+        *mut Il2CppString,
+        *const MethodInfo,
+    ) -> *mut Il2CppString;
+    let original: LoadLua = std::mem::transmute(original_address);
+    let name = (*regs).rdx as *mut Il2CppString;
+    let manager = (*regs).rcx as *mut c_void;
+    let source = original(manager, name, (*regs).r8 as *const MethodInfo);
+    if name.is_null()
+        || source.is_null()
+        || (*name).length > 512
+        || !(512..=64 * 1024).contains(&(*source).length)
+    {
+        return source as usize;
+    }
+    let path = (*name).to_string();
+    let file = path.rsplit(['/', '\\']).next().unwrap_or("");
+    if !file.eq_ignore_ascii_case("MapCtrl") && !file.eq_ignore_ascii_case("MapCtrl.lua") {
+        return source as usize;
+    }
+    let Some(edited) = enable_rift_travel(&(*source).to_string()) else {
+        println!("[RiftTravel] Map controller source did not match.");
+        return source as usize;
+    };
+    let replacement = il2cpp::string_from_str(&edited);
+    if replacement.is_null() {
+        return source as usize;
+    }
+    if authority::expose_to_map(manager).is_none() {
+        return source as usize;
+    }
+    println!("[RiftTravel] Map button installed.");
+    replacement as usize
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rewrites_only_the_original_map_button_branch() {
+        let source = format!("MapCtrl.ShowMarkInfo = HL.Method(HL.Any)\n{CAMPFIRE_BUTTON}\nTeleportToEntity(GEnums.TeleportReason.Map, markData.levelId, markData.logicId)");
+        for source in [source.clone(), source.replace('\n', "\r\n")] {
+            let edited = enable_rift_travel(&source).unwrap();
+            assert!(edited.contains(RIFT_BUTTON));
+            assert!(enable_rift_travel(&edited).is_none());
+        }
+        assert!(enable_rift_travel(CAMPFIRE_BUTTON).is_none());
+    }
+}

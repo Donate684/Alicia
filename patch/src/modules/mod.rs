@@ -7,11 +7,13 @@ mod http;
 mod i18n;
 mod item_sources;
 mod misc;
+mod rift_travel;
 
 pub use ccp_blocker::CcpBlocker;
 pub use http::Http;
 pub use i18n::I18n;
 pub use item_sources::ItemSources;
+pub use rift_travel::RiftTravel;
 
 pub struct Module(Box<dyn HgModule + 'static>);
 

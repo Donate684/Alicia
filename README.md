@@ -23,9 +23,19 @@ Use the current `Alicia.ClientPatch` workspace for all patch builds. The legacy
 `Manage-Diagnostics.ps1` now stages this current package and retains verified
 rollback slots. Never deploy a loaded DLL; close the game first.
 
-Verified installation, 1 December 2026: normal baseline `3F3DD9AD...`, current
-collector-enabled `E49DBA4A...`. Full hashes and rollback directory are in
+Diagnostic installation on 1 December 2026: normal baseline `3F3DD9AD...`,
+collector-enabled build `E49DBA4A...`. Full hashes and rollback directory are in
 `Alicia/docs/audits/anchor-core-source/clientpatch-diagnostics.json`.
+
+## Rift map travel
+
+The map shows tracking until the server confirms that the Rift entrance is
+open. The same panel then shows the existing teleport button. The patch reads
+the original map sync and modify messages. The game's bundled `require_ex` compiles source
+with Lua `loadstring`. The patch adjusts the matching map controller source in
+`Beyond.Lua.LuaManager.LoadLua`. The client applies the usual map travel restrictions and calls
+`TeleportToEntity` through the existing scene teleport path. Alicia validates the discovered entrance
+and loads its world position. Starting the encounter still uses the Rift menu.
 
 ## Build & Test
 

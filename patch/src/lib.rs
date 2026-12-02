@@ -18,7 +18,7 @@ mod alicia_diagnostics;
 mod interceptor;
 mod modules;
 
-use modules::{CcpBlocker, HgContext, Http, I18n, ItemSources, ModuleManager};
+use modules::{CcpBlocker, HgContext, Http, I18n, ItemSources, ModuleManager, RiftTravel};
 
 static MODULE_MANAGER: LazyLock<RwLock<ModuleManager>> =
     LazyLock::new(|| RwLock::new(ModuleManager::new()));
@@ -66,6 +66,7 @@ unsafe fn on_attach() {
         std::thread::sleep(Duration::from_millis(25));
     }
 
+    load_module!(RiftTravel);
     // Passive collector: reads only explicit targets; never invokes gameplay.
     alicia_diagnostics::start();
 
