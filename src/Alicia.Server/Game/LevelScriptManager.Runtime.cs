@@ -37,7 +37,8 @@ public sealed partial class LevelScriptManager
     }
 
     public (List<int> Activated, ScriptExecutionOutput Effects) ActivateProximateScriptsWithRuntime(
-        string sceneName, Vector playerPos, SceneData? sceneData, Func<string, bool>? isQuestProcessing = null)
+        string sceneName, Vector playerPos, SceneData? sceneData, Func<string, bool>? isQuestProcessing = null,
+        Func<ulong, string, bool?>? getEntityBool = null)
     {
         var activated = ActivateEligibleProximateScripts(sceneName, playerPos, sceneData, isQuestProcessing);
         var effects = new ScriptExecutionOutput();
@@ -49,8 +50,8 @@ public sealed partial class LevelScriptManager
             if (sceneData.ScriptsById.TryGetValue(id, out var script))
             {
                 var rt = GetOrCreateRuntime(sceneName, id);
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, playerPosition: playerPos, sceneName: sceneName));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", getEntityBool: getEntityBool, stateContext: StateContext, playerPosition: playerPos, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", getEntityBool: getEntityBool, stateContext: StateContext, sceneName: sceneName));
             }
         }
         // An already prepared Active script may only now enter its smaller StartShape.
@@ -62,7 +63,7 @@ public sealed partial class LevelScriptManager
             var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
             if (rt.InitialStartExecuted) continue;
             rt.InitialStartExecuted = true;
-            MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, playerPosition: playerPos, sceneName: sceneName));
+            MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", getEntityBool: getEntityBool, stateContext: StateContext, playerPosition: playerPos, sceneName: sceneName));
         }
         return (activated, effects);
     }
@@ -119,7 +120,8 @@ public sealed partial class LevelScriptManager
         return effects;
     }
 
-    public ScriptExecutionOutput EnsureActiveScriptGraphsInitialized(string sceneName, SceneData? sceneData)
+    public ScriptExecutionOutput EnsureActiveScriptGraphsInitialized(string sceneName, SceneData? sceneData,
+        Func<ulong, string, bool?>? getEntityBool = null)
     {
         var effects = new ScriptExecutionOutput();
         if (sceneData == null) return effects;
@@ -136,8 +138,10 @@ public sealed partial class LevelScriptManager
                 DialogQuestAllowsActivation(sceneName, script))
             {
                 rt.InitialStartExecuted = true;
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart", stateContext: StateContext, sceneName: sceneName));
-                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive", stateContext: StateContext, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart",
+                    getEntityBool: getEntityBool, stateContext: StateContext, sceneName: sceneName));
+                MergeOutput(effects, LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptActive",
+                    getEntityBool: getEntityBool, stateContext: StateContext, sceneName: sceneName));
             }
         }
         return effects;

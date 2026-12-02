@@ -78,6 +78,8 @@ public sealed partial class GameServer
     {
         var entity = interest.FindSceneEntity(scene, id);
         if (entity == null || interest.IsRetiredStoryEntity(entity)) return;
+        if (scene.SceneId == "map01_lv006" && id == Triangel)
+            await ClearTriangelSummonsAsync(stream, interest, ct);
         bool wasVisible = interest.IsEntityVisible(id);
         interest.ResetSceneEntity(scene, id);
         // Native reset50 destroys an existing actor, then respawns only enemies

@@ -11,30 +11,33 @@ namespace Alicia.Tests;
 
 public sealed class DestructibleWallTests
 {
-    [Fact]
-    public async Task ActualDefaultEvent_BreaksPersistentAnimatorPropertyAndRealQuest_WithoutKillingActorOrRepeatingEffects()
+    [Theory]
+    [InlineData("map01_lv005", 30203UL, "mission_mai_e2m2", "mission_mai_e2m2_q#4")]
+    [InlineData("map01_lv006", 30576UL, "mission_mai_e2m6", "mission_mai_e2m6_q#d4a60c")]
+    public async Task ActualDefaultEvent_BreaksPersistentAnimatorPropertyAndRealQuest_WithoutKillingActorOrRepeatingEffects(
+        string scene, ulong actorId, string missionId, string questId)
     {
-        using var c=new Context();c.Enter("map01_lv005",30203);
-        c.Player.Missions.LoadFromSave(new() { TrackMissionId="mission_mai_e2m2",Missions=[new() { MissionId="mission_mai_e2m2",MissionState=2 }],
-            Quests=[new() { QuestId="mission_mai_e2m2_q#4",QuestState=2 }] },c.Tables.Missions);
-        var request=new CsSceneInteractiveEventTrigger { SceneName=c.Player.CurrentScene,Id=30203,EventName="default",
+        using var c=new Context();c.Enter(scene,actorId);
+        c.Player.Missions.LoadFromSave(new() { TrackMissionId=missionId,Missions=[new() { MissionId=missionId,MissionState=2 }],
+            Quests=[new() { QuestId=questId,QuestState=2 }] },c.Tables.Missions);
+        var request=new CsSceneInteractiveEventTrigger { SceneName=scene,Id=actorId,EventName="default",
             Properties=new() { ["is_broken"]=new() { ValueType=1,ValueBoolList=[false] },["is_enabled"]=new() { ValueType=1,ValueBoolList=[false] } } };
         var frames=await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger,request);
-        var update=Read<ScSceneUpdateInteractiveProperty>(Assert.Single(frames,f=>f.Head.MsgId==28 && Read<ScSceneUpdateInteractiveProperty>(f.Body).Id==30203).Body);
+        var update=Read<ScSceneUpdateInteractiveProperty>(Assert.Single(frames,f=>f.Head.MsgId==28 && Read<ScSceneUpdateInteractiveProperty>(f.Body).Id==actorId).Body);
         Assert.True(update.Properties["is_broken"].ValueBoolList.Single());Assert.False(update.ClientOperate);Assert.Single(update.Properties);
         Assert.Equal(77UL,Assert.Single(frames,f=>f.Head.MsgId==56).Head.UpSeqId);
-        Assert.False(c.Player.IsEntityDead(30203));Assert.DoesNotContain(frames,f=>f.Head.MsgId==32);
-        Assert.False(c.Player.Missions.IsQuestProcessing("mission_mai_e2m2_q#4"));
-        Assert.True(PlayerSaveManager.LoadWorld(c.Player.Uid,out _).InteractivePropertiesByScene["map01_lv005"][30203]["is_broken"].ValueBoolList.Single());
+        Assert.False(c.Player.IsEntityDead(actorId));Assert.DoesNotContain(frames,f=>f.Head.MsgId==32);
+        Assert.False(c.Player.Missions.IsQuestProcessing(questId));
+        Assert.True(PlayerSaveManager.LoadWorld(c.Player.Uid,out _).InteractivePropertiesByScene[scene][actorId]["is_broken"].ValueBoolList.Single());
         string missions=JsonSerializer.Serialize(c.Player.Missions.ExportSave());
         var repeat=await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger,request);
         Assert.All(repeat,f=>Assert.True(f.Head.MsgId is 28 or 56));
         Assert.Equal(missions,JsonSerializer.Serialize(c.Player.Missions.ExportSave()));
         var world=PlayerSaveManager.LoadWorld(c.Player.Uid,out _);
         c.Player.LoadSaves(c.Player.Uid,world,new(),c.Player.Missions.ExportSave(),new(),c.Tables);
-        c.Player.InitializeScene(c.Levels.GetScene("map01_lv005"),"map01_lv005",c.Tables.GetSceneId("map01_lv005"),c.Player.Position,new(),false);
-        Assert.True(c.Player.TryGetInteractiveBool(30203,"is_broken",out bool broken)&&broken);
-        Assert.False(c.Player.IsEntityDead(30203));
+        c.Player.InitializeScene(c.Levels.GetScene(scene),scene,c.Tables.GetSceneId(scene),c.Player.Position,new(),false);
+        Assert.True(c.Player.TryGetInteractiveBool(actorId,"is_broken",out bool broken)&&broken);
+        Assert.False(c.Player.IsEntityDead(actorId));
     }
 
     [Theory]

@@ -50,10 +50,9 @@ internal static class StoryIntegrityChecks
         }
         else if (zeroObj && q.AutoSucceed && !q.Hidden)
         {
-            bool firstVisible = mission.ProgressionQuests.FirstOrDefault(x => !x.Hidden) == q;
-            bool entryEligible = entryVerified && q.TriggerReason is 1 or 3 or 4 && missingCompDlg &&
+            bool entryEligible = entryVerified && missingCompDlg &&
                 string.IsNullOrEmpty(q.LevelId) && string.IsNullOrEmpty(q.EnterMissionAreaId) &&
-                string.IsNullOrEmpty(q.RewardId) && firstVisible;
+                string.IsNullOrEmpty(q.RewardId);
 
             if (entryEligible)
             {

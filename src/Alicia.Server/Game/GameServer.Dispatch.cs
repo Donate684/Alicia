@@ -251,6 +251,10 @@ public sealed partial class GameServer
                 HandleBattleInfo(bodyBuf, interest);
                 break;
 
+            case CmdId.CsSceneSpawnMonster:
+                await HandleTriangelSpawnAsync(stream, bodyBuf, interest, ct);
+                break;
+
             case CmdId.CsSceneKillMonster:
                 await HandleKillMonsterAsync(stream, bodyBuf, interest, ct);
                 break;

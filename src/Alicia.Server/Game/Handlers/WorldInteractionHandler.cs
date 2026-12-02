@@ -47,7 +47,7 @@ public sealed class WorldInteractionHandler(
 
         ctx.Log("INFO", "Interactive", $"Triggered id={req.Id} ({tpl}), event='{req.EventName}' in '{scene}'.");
 
-        if (tpl == "int_destructible_union" && inter != null)
+        if (inter != null && tpl is "int_destructible_union" or "int_destructible_rock4")
         {
             await _mechanics.HandleDestructibleWallAsync(ctx, head, inter, req.EventName);
             return;
@@ -68,6 +68,14 @@ public sealed class WorldInteractionHandler(
         if (tpl == "int_eswitch_lock" && req.EventName == "Unlock" && inter != null)
         {
             await _mechanics.HandleItemLockUnlockAsync(ctx, head, inter);
+            return;
+        }
+
+        if (OldMinesGateRepair.Matches(scene, inter) && req.EventName == "consume_battery")
+        {
+            await OldMinesGateRepair.SyncAsync(ctx, sceneData, consumeBatteries: true);
+            await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+            await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
             return;
         }
 
@@ -396,8 +404,9 @@ public sealed class WorldInteractionHandler(
                   interest.Inventory.ValidateAcrossBagAndDepots(required);
 
         bool isRepairable = false;
+        bool oldMinesGate = false;
         ulong repairObjId = 0;
-        if (ok && req.SourceType == (int)SubmitSourceType.Interactive && req.Interactive is { ObjId: > 0 } ip)
+        if (req.SourceType == (int)SubmitSourceType.Interactive && req.Interactive is { ObjId: > 0 } ip)
         {
             var scene = _transport.LevelData.GetScene(interest.CurrentScene);
             LvInteractive? inter = null;
@@ -408,6 +417,22 @@ public sealed class WorldInteractionHandler(
                              inter.Properties.Any(p => string.Equals(p.Key, "submit_id", StringComparison.OrdinalIgnoreCase)))) ||
                            (interest.GetInteractiveProperties(ip.ObjId)?.ContainsKey("is_broken") == true);
             repairObjId = ip.ObjId;
+            oldMinesGate = OldMinesGateRepair.Matches(interest.CurrentScene, inter);
+            if (oldMinesGate)
+            {
+                ok = OldMinesGateRepair.CanSubmit(interest) && req.SubmitId == OldMinesGateRepair.SubmitId &&
+                    req.SubmitItemList.Count == 1 && required.Count == 1 &&
+                    required[0] == (OldMinesGateRepair.Board, 1u);
+                if (ok && interest.TryGetInteractiveBool(repairObjId, OldMinesGateRepair.SubmitSuccess, out bool paid) && paid)
+                {
+                    required.Clear();
+                    isRepairable = false;
+                }
+                else
+                {
+                    ok &= interest.Inventory.ValidateAcrossBagAndDepots(required);
+                }
+            }
         }
 
         InventorySaveState? beforeInv = null;
@@ -430,10 +455,9 @@ public sealed class WorldInteractionHandler(
             if (isRepairable)
             {
                 beforeProps = interest.SnapshotInteractiveProperties(repairObjId);
-                delta = new Dictionary<string, DynamicParameter>
-                {
-                    ["is_broken"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] }
-                };
+                delta = oldMinesGate
+                    ? new() { [OldMinesGateRepair.SubmitSuccess] = OldMinesGateRepair.SuccessValue() }
+                    : new() { ["is_broken"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] } };
                 merged = interest.UpdateInteractiveProperties(repairObjId, delta);
             }
             if (isMissionSubmit)
@@ -484,7 +508,7 @@ public sealed class WorldInteractionHandler(
                 {
                     SceneName = interest.CurrentScene,
                     Id = repairObjId,
-                    Properties = new Dictionary<string, DynamicParameter>(merged),
+                    Properties = oldMinesGate ? delta : new Dictionary<string, DynamicParameter>(merged),
                     ClientOperate = false
                 });
 

@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Label": "Chasm approach keeps the wave emitter and beat triggers loaded at the reported position",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261202-121347-965-09cfbe6189ae4bb2bb97c599d80517dc.zip",
+  "RecordingSha256": "DE9B12C4765AB3ACD9C7A5A66426069AB562E1E536587CE355833207087A1185",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": false,
+  "ExpectedScene": "map01_lv006",
+  "ExpectedStatePointers": {
+    "/World/PosX": "409.2282",
+    "/World/PosY": "61.254467",
+    "/World/PosZ": "521.0391",
+    "/Visible/30164/EntityType": "32",
+    "/Visible/30201/EntityType": "32",
+    "/Visible/30033/EntityType": "32",
+    "/Visible/30105/EntityType": "32",
+    "/Visible/30107/EntityType": "32",
+    "/Scripts/StatesByScene/map01_lv006/30002": "3",
+    "/Scripts/PropertiesByScene/map01_lv006/30002/Used/ValueBoolList": "[false]",
+    "/Missions": "{\"TrackMissionId\":\"mission_mai_e2m7\",\"Missions\":[{\"MissionId\":\"mission_gpl_e1m3\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_gpl_e1m4\",\"MissionState\":2,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e0m1\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m1\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m10\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m2\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m3\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m4\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m5\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m6\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m7\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m8\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e1m9\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e2m1\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e2m2\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e2m3\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e2m4\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e2m5\",\"MissionState\":3,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e2m7\",\"MissionState\":2,\"SucceedId\":0},{\"MissionId\":\"mission_mai_e2m9\",\"MissionState\":3,\"SucceedId\":1}],\"Quests\":[{\"QuestId\":\"mission_gpl_e1m4_q#1\",\"QuestState\":2,\"Objectives\":[{\"ConditionId\":\"11219571\",\"IsComplete\":false,\"Value\":0}]},{\"QuestId\":\"mission_mai_e2m7_q#03489d\",\"QuestState\":2,\"Objectives\":[{\"ConditionId\":\"d3aaabe7\",\"IsComplete\":false,\"Value\":0}]}],\"CompletedGuideGroups\":[\"guide_group_camp\",\"guide_group_dungeon\",\"guide_group_hdwork_equip\",\"guide_group_hdwork_medic\",\"guide_group_hub_storage\",\"guide_group_make_furnance\",\"guide_group_make_grinder\",\"guide_group_miner_intro\",\"guide_group_open_furnance\",\"guide_group_open_grinder\",\"guide_group_open_miner\",\"guide_group_open_procsta\",\"guide_group_power_link\",\"guide_group_ppole_place\",\"guide_group_ppole_qkbar\",\"guide_group_repair_intro\",\"guide_group_show_cando\",\"guide_group_start_bomb1\",\"guide_group_start_techtree\",\"guide_group_team\",\"guide_group_use_item\",\"guide_group_watchmap\",\"guide_group_weapon\"],\"CompletedGuideKeySteps\":[\"guide_group_camp\",\"guide_group_dungeon\",\"guide_group_make_grinder\",\"guide_group_open_furnance\",\"guide_group_open_grinder\",\"guide_group_ppole_qkbar\",\"guide_group_team\",\"guide_group_use_item\",\"guide_group_watchmap\"]}"
+  },
+  "RequiredOutgoingCommands": [
+    21
+  ]
+}

@@ -74,10 +74,13 @@ public sealed partial class SceneInterestManager
             : (catalog != null && Missions.IsQuestCompletedOrPassed(lockQuestId, catalog));
     }
 
-    public bool TryGetInteractiveBool(ulong entityId, string key, out bool value)
+    public bool TryGetInteractiveBool(ulong entityId, string key, out bool value) =>
+        TryGetInteractiveBool(CurrentScene, entityId, key, out value);
+
+    internal bool TryGetInteractiveBool(string scene, ulong entityId, string key, out bool value)
     {
         value = false;
-        if (!_interactiveProps.TryGetValue(entityId, out var dict) || !dict.TryGetValue(key, out var p))
+        if (GetInteractiveProperties(scene, entityId) is not { } properties || !properties.TryGetValue(key, out var p))
             return false;
         if (p.ValueBoolList.Count > 0) { value = p.ValueBoolList[0]; return true; }
         if (p.ValueIntList.Count > 0) { value = p.ValueIntList[0] != 0; return true; }

@@ -109,7 +109,8 @@ public sealed partial class GameServer
                 await _questSync.ProcessAreaQuestStartsAsync(ctx);
 
                 var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(
-                    interest.CurrentScene, pos, sceneData, interest.Missions.IsQuestProcessing);
+                    interest.CurrentScene, pos, sceneData, interest.Missions.IsQuestProcessing,
+                    (id, key) => interest.TryGetInteractiveBool(id, key, out bool value) ? value : null);
                 if (proxActivated.Count > 0 || proxEffects.Trace.Count > 0)
                 {
                     await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, proxActivated, proxEffects);

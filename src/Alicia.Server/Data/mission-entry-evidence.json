@@ -118,6 +118,91 @@
     },
     {
       "ReviewedLinkedHidden": true,
+      "Provenance": "REVIEWED RECONSTRUCTION: reciprocal mission-state monitor policy; both original first entries are actionless and declare one hidden successor. Preserve the unique ungated literal CheckMissionState monitor and its original comparer. Exact server linkage unavailable; never complete a real destination, dialog or monitored mission.",
+      "MonitorCondition": {
+        "QuestId": "mission_mai_e2m6_q#fae685",
+        "ConditionId": "566a7613",
+        "TargetMissionId": "mission_mai_e2m7",
+        "TargetState": 3,
+        "CompareOp": 1
+      },
+      "MissionId": "mission_mai_e2m6",
+      "QuestId": "mission_mai_e2m6_q#7dfd17",
+      "SceneId": "map01_lv006",
+      "TriggerReason": 4,
+      "LinkedHiddenQuestIds": [
+        "mission_mai_e2m6_q#fae685"
+      ],
+      "SuccessorQuestId": "mission_mai_e2m6_q#600efc",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "05e77f918eefe201e15a7f61498c1bb4842a83078cbbe4793f25c22226ee4895",
+      "SourceTailSha256": "cd7909f716da5052f81aac88130618a8b294c40cfd99a2991ccce7dcf1b1efcd",
+      "Reasons": []
+    },
+    {
+      "ReviewedLinkedHidden": true,
+      "Provenance": "REVIEWED RECONSTRUCTION: reciprocal mission-state monitor policy; both original first entries are actionless and declare one hidden successor. Preserve the unique ungated literal CheckMissionState monitor and its original comparer. Exact server linkage unavailable; never complete a real destination, dialog or monitored mission.",
+      "MonitorCondition": {
+        "QuestId": "mission_mai_e2m7_q#b2db97",
+        "ConditionId": "03a7f75a",
+        "TargetMissionId": "mission_mai_e2m6",
+        "TargetState": 3,
+        "CompareOp": 1
+      },
+      "MissionId": "mission_mai_e2m7",
+      "QuestId": "mission_mai_e2m7_q#ef95dc",
+      "SceneId": "map01_lv006",
+      "TriggerReason": 4,
+      "LinkedHiddenQuestIds": [
+        "mission_mai_e2m7_q#b2db97"
+      ],
+      "SuccessorQuestId": "mission_mai_e2m7_q#b21388",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "c5c06652b55159f00092802d4b21fa851885cda7569fe122550c0bf448601b84",
+      "SourceTailSha256": "31795b00c3f5d79d2204d0923776049d0181d7736e140fa8d3c0ed31bd63ab1e",
+      "Reasons": []
+    },
+    {
+      "ReviewedNoClientStartTrigger": true,
+      "Provenance": "Original q#000 is auto-empty with no client start bits, actions or hidden links. Its immediate successor q#001 has the original arrival area and tracking actor 100016. Reviewed server entry transition; the arrival remains pending.",
+      "MissionId": "mission_mai_e2m8",
+      "QuestId": "mission_mai_e2m8_q#000",
+      "SceneId": "map01_lv006",
+      "TriggerReason": 0,
+      "LinkedHiddenQuestIds": [],
+      "SuccessorQuestId": "mission_mai_e2m8_q#001",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "3f2f081ad26c584c16581603b3e745e053c0669f04548d72213789674c9da86f",
+      "SourceTailSha256": "ff849229aa58ba21f621754bea3cdfe453a597a98e0fd28a9003d736ab26d7a6",
+      "Reasons": []
+    },
+    {
+      "ReviewedLinkedHidden": true,
+      "Provenance": "Reviewed transition after arrival at camp. The actionless q#default declares nine hidden quests and the source has exactly nine hidden destination objectives with original areas. The separate q#002 has no objective and carries its own radio action; its link is unresolved.",
+      "PreviousQuestId": "mission_mai_e2m8_q#001",
+      "MissionId": "mission_mai_e2m8",
+      "QuestId": "mission_mai_e2m8_q#default",
+      "SceneId": "map01_lv006",
+      "TriggerReason": 3,
+      "LinkedHiddenQuestIds": [
+        "mission_mai_e2m8_q#11",
+        "mission_mai_e2m8_q#0_1",
+        "mission_mai_e2m8_q#0_2",
+        "mission_mai_e2m8_q#0_3",
+        "mission_mai_e2m8_q#0_4",
+        "mission_mai_e2m8_q#21",
+        "mission_mai_e2m8_q#22",
+        "mission_mai_e2m8_q#23",
+        "mission_mai_e2m8_q#24"
+      ],
+      "SuccessorQuestId": "mission_mai_e2m8_q#0",
+      "ClientActionPorts": [],
+      "SourceJsonSha256": "3f2f081ad26c584c16581603b3e745e053c0669f04548d72213789674c9da86f",
+      "SourceTailSha256": "ff849229aa58ba21f621754bea3cdfe453a597a98e0fd28a9003d736ab26d7a6",
+      "Reasons": []
+    },
+    {
+      "ReviewedLinkedHidden": true,
       "Provenance": "REVIEWED RECONSTRUCTION: original actionless q#634bd2 has nextHiddenQuestNum=3 and no clientActionMap; keep hidden dlg_e2m9q2 (q#d11590) and area-gated chenTalk/pelicaTalk triggers (q#1b7afe, q#1c1c03) active alongside main dlg_e2m9q1 (q#473cbd). Original server graph unavailable; do not auto-complete dialogs.",
       "MissionId": "mission_mai_e2m9",
       "QuestId": "mission_mai_e2m9_q#634bd2",

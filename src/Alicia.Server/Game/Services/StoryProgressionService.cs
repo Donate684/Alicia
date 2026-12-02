@@ -81,6 +81,14 @@ public sealed class StoryProgressionService(
     {
         var interest = ctx.Interest;
         var actList = activatedScripts as ICollection<int> ?? activatedScripts.ToList();
+        if (actList.Count > 0)
+        {
+            // Native startup can immediately dereference nonspatial return groups.
+            if (_transport.LevelData.GetScene(sceneName) is { } dependencyScene)
+                foreach (ulong id in ScriptReturnPointResolver.GetNativeDependencies(dependencyScene, interest.LevelScripts))
+                    if (interest.Visibility.StreamScriptDependency(dependencyScene, id) is { } enter)
+                        await _events.SendEntityEnterAsync(ctx, enter, ctx.NextSeqId());
+        }
         await NotifyActivatedScriptsAsync(ctx, sceneName, actList);
         if (actList.Count > 0)
             PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());

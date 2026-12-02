@@ -68,7 +68,7 @@ public sealed partial class MissionManager
                     _ => null
                 };
                 if (actual == null || condition.TargetInt == null) return null;
-                bool? matches = condition.CompareOp switch
+                bool? matches = (catalog.EntryEvidence.ResolveMonitorComparer(condition, catalog) ?? condition.CompareOp) switch
                 {
                     null or 0 => actual == condition.TargetInt,
                     1 => actual != condition.TargetInt,
@@ -105,10 +105,8 @@ public sealed partial class MissionManager
                 continue;
             }
             bool entry = catalog.EntryEvidence.IsVerified(quest.QuestId, sceneName, catalog) &&
-                definition.TriggerReason is 1 or 3 or 4 &&
                 string.IsNullOrEmpty(definition.LevelId) && string.IsNullOrEmpty(definition.EnterMissionAreaId) &&
-                string.IsNullOrEmpty(definition.RewardId) && catalog.All.Any(m =>
-                    m.ProgressionQuests.FirstOrDefault(q => !q.Hidden) == definition);
+                string.IsNullOrEmpty(definition.RewardId);
             if (!entry && !MissionPresentationStages.IsVerified(quest.QuestId, sceneName)) continue;
             result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
         }

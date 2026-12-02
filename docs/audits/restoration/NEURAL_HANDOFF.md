@@ -2,7 +2,7 @@
 
 Implemented tooling: bounded versioned recording/export with checkpoints and state changes; isolated production-handler replay with packet/state divergence reports; evidence-labelled explanations; bidirectional dependency/resource indexing; parameter/ownership capability registry; pinned scenario regressions; neutral provenance-bearing reference import/comparison. See docs/RESTORATION_TOOLS.md for commands and operational limits. These tools do not restore missing gameplay handlers.
 
-Indexed nodes: 15599; links: 16806; findings: 698; source fingerprints: 701.
+Indexed nodes: 15611; links: 16806; findings: 698; source fingerprints: 702.
 Use restoration-index.json for bidirectional dependencies and exact exported node payloads. Use capabilities.json for handler status, parameter limitations, ownership classification, source locations and regression evidence. Static references to tests are not complete execution coverage.
 
 ## Batch priorities

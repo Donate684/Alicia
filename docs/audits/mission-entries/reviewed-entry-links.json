@@ -1,0 +1,40 @@
+{
+  "mission_mai_e2m2": {
+    "QuestId": "mission_mai_e2m2_q#0",
+    "LinkedHiddenQuestIds": [
+      "mission_mai_e2m2_q#0_1"
+    ],
+    "Provenance": "REVIEWED RECONSTRUCTION: original actionless q0 has nextHiddenQuestNum1; keep original hidden q0_1 ReachDestination(ma_e2m2q0) active alongside q1. Original server successor graph is unavailable; do not complete this hidden destination or its later radio chain at entry."
+  },
+  "mission_mai_e2m8": {
+    "QuestId": "mission_mai_e2m8_q#000",
+    "LinkedHiddenQuestIds": [],
+    "ReviewedNoClientStartTrigger": true,
+    "Provenance": "Original q#000 is auto-empty with no client start bits, actions or hidden links. Its immediate successor q#001 has the original arrival area and tracking actor 100016. Reviewed server entry transition; the arrival remains pending."
+  },
+  "mission_mai_e2m8_q#default": {
+    "QuestId": "mission_mai_e2m8_q#default",
+    "PreviousQuestId": "mission_mai_e2m8_q#001",
+    "LinkedHiddenQuestIds": [
+      "mission_mai_e2m8_q#11",
+      "mission_mai_e2m8_q#0_1",
+      "mission_mai_e2m8_q#0_2",
+      "mission_mai_e2m8_q#0_3",
+      "mission_mai_e2m8_q#0_4",
+      "mission_mai_e2m8_q#21",
+      "mission_mai_e2m8_q#22",
+      "mission_mai_e2m8_q#23",
+      "mission_mai_e2m8_q#24"
+    ],
+    "Provenance": "Reviewed transition after arrival at camp. The actionless q#default declares nine hidden quests and the source has exactly nine hidden destination objectives with original areas. The separate q#002 has no objective and carries its own radio action; its link is unresolved."
+  },
+  "mission_mai_e2m9": {
+    "QuestId": "mission_mai_e2m9_q#634bd2",
+    "LinkedHiddenQuestIds": [
+      "mission_mai_e2m9_q#d11590",
+      "mission_mai_e2m9_q#1b7afe",
+      "mission_mai_e2m9_q#1c1c03"
+    ],
+    "Provenance": "REVIEWED RECONSTRUCTION: original actionless q#634bd2 has nextHiddenQuestNum=3 and no clientActionMap; keep hidden dlg_e2m9q2 (q#d11590) and area-gated chenTalk/pelicaTalk triggers (q#1b7afe, q#1c1c03) active alongside main dlg_e2m9q1 (q#473cbd). Original server graph unavailable; do not auto-complete dialogs."
+  }
+}

@@ -10,10 +10,12 @@ internal interface ISceneVisibilityHost
     ulong CurrentSceneId { get; }
     Vector Position { get; }
     MissionManager Missions { get; }
+    LevelScriptManager LevelScripts { get; }
     bool IsDungeonEntityAllowed(LvEntityBase entity);
     bool IsRetiredStoryEntity(LvEntityBase entity);
     bool IsQuestLockBarrierCleared(LvInteractive item, MissionConfigLoader? catalog = null);
     IEnumerable<LvInteractive> EnumerateSceneInteractives(SceneData scene);
+    IEnumerable<ulong> EnumerateTrackedMissionAreas(SceneData scene);
     void PrepareInteractiveProperties(LvInteractive item);
     Dictionary<string, DynamicParameter> BuildInteractiveProperties(LvInteractive item);
 }
@@ -41,9 +43,12 @@ public sealed class EntityVisibilityTracker
     // AOI membership is transient. Script visibility and actual destruction must
     // survive leaving a scene, without leaking numeric IDs into another scene.
     private readonly Dictionary<string, SavedSceneEntityState> _inactiveSceneEntities = new(StringComparer.OrdinalIgnoreCase);
+    private const ulong EncounterMonsterIdStart = 1_900_000;
     private ulong _nextDynamicEntityId = 900_000;
+    private readonly HashSet<ulong> _encounterMonsters = [];
     private Vector _lastSweepPos = new();
     private bool _hasSwept;
+    private HashSet<ulong> _streamingDependencies = [];
 
     internal EntityVisibilityTracker(ISceneVisibilityHost host) => _host = host;
 
@@ -62,12 +67,21 @@ public sealed class EntityVisibilityTracker
     public bool IsEntityDead(ulong id) => _deadEntities.Contains(id);
     public void ForgetStreamedEntity(ulong id) => _visible.Remove(id);
 
+    internal ScObjectEnterView? StreamScriptDependency(SceneData scene, ulong id)
+    {
+        if (_visible.ContainsKey(id) || !scene.InteractivesById.TryGetValue(id,out var actor) || !IsEligibleForStreaming(actor)) return null;
+        _host.PrepareInteractiveProperties(actor);
+        _visible[id]=(actor.EntityType,actor.Position);
+        return new(){SceneName=_host.CurrentScene,Detail=new(){InteractiveList=[ToSceneInteractive(actor)]}};
+    }
+
     internal bool HasPopulationDemand(ulong id) => _demands.HasPopulationDemand(_host.CurrentScene, id);
     internal bool HasQuestDemand(ulong id) => _demands.HasQuestDemand(_host.CurrentScene, id);
     private bool HasTemporaryDemand(ulong id) => HasPopulationDemand(id) || HasQuestDemand(id);
 
     internal void ClearAll(bool clearHiddenAndTransforms = true)
     {
+        RemoveEncounterMonsters();
         _deadEntities.Clear();
         _revealedHiddenEntities.Clear();
         _demands.ClearAll(clearHiddenAndTransforms);
@@ -80,6 +94,7 @@ public sealed class EntityVisibilityTracker
 
     internal void OnTransitionScene(string destination)
     {
+        RemoveEncounterMonsters();
         SwitchEntityScene(destination);
         _visible.Clear();
         _hasSwept = false;
@@ -116,6 +131,7 @@ public sealed class EntityVisibilityTracker
     internal (List<SceneMonster> Monsters, List<SceneInteractive> Interactives, List<SceneNpc> Npcs) InitializeVisibleScene(
         SceneData? scene, string sceneName, Vector spawnPos, bool resetDead)
     {
+        RemoveEncounterMonsters();
         _visible.Clear();
         if (resetDead)
         {
@@ -130,6 +146,7 @@ public sealed class EntityVisibilityTracker
         var npcs = new List<SceneNpc>();
         if (scene == null)
             return (monsters, interactives, npcs);
+        _streamingDependencies = CollectStreamingDependencies(scene);
 
         foreach (var enemy in scene.Enemies)
         {
@@ -142,7 +159,8 @@ public sealed class EntityVisibilityTracker
         foreach (var item in _host.EnumerateSceneInteractives(scene))
         {
             _host.PrepareInteractiveProperties(item);
-            if (!IsEligibleForStreaming(item) || _host.IsQuestLockBarrierCleared(item) || EntityDemandAndJournalTracker.DistanceSq(item.Position, spawnPos) > EnterRadiusSq)
+            if (!IsEligibleForStreaming(item) || _host.IsQuestLockBarrierCleared(item) ||
+                (!_streamingDependencies.Contains(item.LevelLogicId) && EntityDemandAndJournalTracker.DistanceSq(item.Position, spawnPos) > EnterRadiusSq))
                 continue;
             _visible[item.LevelLogicId] = (item.EntityType, item.Position);
             interactives.Add(ToSceneInteractive(item));
@@ -213,6 +231,36 @@ public sealed class EntityVisibilityTracker
         while (_visible.ContainsKey(_nextDynamicEntityId) || _deadEntities.Contains(_nextDynamicEntityId))
             _nextDynamicEntityId++;
         return _nextDynamicEntityId++;
+    }
+
+    internal bool TrySpawnEncounterMonster(SceneData scene, Vector position, out ulong id)
+    {
+        id = 0;
+        if (_encounterMonsters.Count >= 32) return false;
+        _nextDynamicEntityId = Math.Max(_nextDynamicEntityId, EncounterMonsterIdStart);
+        do { id = AllocateDynamicEntityId(0); }
+        while (FindSceneEntity(scene, id) != null);
+        _encounterMonsters.Add(id);
+        _visible[id] = (16, new LvVector3 { X = position.X, Y = position.Y, Z = position.Z });
+        return true;
+    }
+
+    internal bool TryRemoveEncounterMonster(ulong id)
+    {
+        if (!_encounterMonsters.Remove(id)) return false;
+        _visible.Remove(id);
+        return true;
+    }
+
+    internal bool IsAllocatedEncounterMonsterId(ulong id) =>
+        id >= EncounterMonsterIdStart && id < _nextDynamicEntityId;
+
+    internal ulong[] RemoveEncounterMonsters()
+    {
+        var ids = _encounterMonsters.ToArray();
+        foreach (ulong id in ids) _visible.Remove(id);
+        _encounterMonsters.Clear();
+        return ids;
     }
 
     public void MarkEntitiesRevealed(IEnumerable<ulong> entityIds)
@@ -318,12 +366,23 @@ public sealed class EntityVisibilityTracker
         return true;
     }
 
+    private HashSet<ulong> CollectStreamingDependencies(SceneData scene)
+    {
+        var dependencies = ScriptReturnPointResolver.GetNativeDependencies(scene, _host.LevelScripts);
+        // Entity-based navigation needs the original area transform even across the map.
+        dependencies.UnionWith(_host.EnumerateTrackedMissionAreas(scene));
+        return dependencies;
+    }
+
     public (ScObjectEnterView? EnterView, ScObjectLeaveView? LeaveView) UpdatePosition(SceneData? scene, Vector newPos)
     {
         if (scene == null)
             return (null, null);
 
-        bool staleEligibility = _visible.Keys.Any(id => FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity));
+        var dependencies = CollectStreamingDependencies(scene);
+        bool staleEligibility = !_streamingDependencies.SetEquals(dependencies) ||
+            _visible.Keys.Any(id => FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity));
+        _streamingDependencies = dependencies;
         if (_hasSwept && EntityDemandAndJournalTracker.DistanceSq(newPos, _lastSweepPos) < MinSweepMoveDeltaSq && !staleEligibility)
             return (null, null);
 
@@ -334,7 +393,8 @@ public sealed class EntityVisibilityTracker
         var toRemove = new List<ulong>();
         foreach (var (id, info) in _visible)
         {
-            if (EntityDemandAndJournalTracker.DistanceSq(info.Position, newPos) > LeaveRadiusSq ||
+            if (_encounterMonsters.Contains(id)) continue;
+            if ((!_streamingDependencies.Contains(id) && EntityDemandAndJournalTracker.DistanceSq(info.Position, newPos) > LeaveRadiusSq) ||
                 (FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity)))
             {
                 toRemove.Add(id);
@@ -359,7 +419,7 @@ public sealed class EntityVisibilityTracker
         foreach (var item in _host.EnumerateSceneInteractives(scene))
         {
             if (!IsEligibleForStreaming(item) || _visible.ContainsKey(item.LevelLogicId) || _host.IsQuestLockBarrierCleared(item)) continue;
-            if (EntityDemandAndJournalTracker.DistanceSq(item.Position, newPos) <= EnterRadiusSq)
+            if (_streamingDependencies.Contains(item.LevelLogicId) || EntityDemandAndJournalTracker.DistanceSq(item.Position, newPos) <= EnterRadiusSq)
             {
                 _visible[item.LevelLogicId] = (item.EntityType, item.Position);
                 enterInteractives.Add(ToSceneInteractive(item));
@@ -491,6 +551,7 @@ public sealed class EntityVisibilityTracker
 
     internal void LoadFromSave(WorldSaveState world)
     {
+        RemoveEncounterMonsters();
         _demands.ClearDemands();
         _deadEntities.Clear();
         _inactiveSceneEntities.Clear();
@@ -526,9 +587,13 @@ public sealed class EntityVisibilityTracker
 
     internal void RestoreFromCheckpoint(DiagnosticCheckpoint c)
     {
+        _encounterMonsters.Clear();
         _visible.Clear();
         foreach (var (id, v) in c.Visible) _visible[id] = (v.EntityType, v.Position);
         _nextDynamicEntityId = c.NextDynamicId;
+        foreach (var (id, entity) in c.Visible)
+            if (entity.EntityType == 16 && IsAllocatedEncounterMonsterId(id))
+                _encounterMonsters.Add(id);
         _lastSweepPos = c.LastSweep;
         _hasSwept = c.HasSwept;
     }

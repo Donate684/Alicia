@@ -1,0 +1,27 @@
+{
+  "Version": 1,
+  "Label": "Real selected e2m7 branch exposes original first destination without completing it",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261202-111748-785-6beb15c40d6a4145aed543553cca4887.zip",
+  "RecordingSha256": "5DD27DCCDF7375A844E18A9981F3F72D61A42918729B85B58C8D2963A34758B4",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": false,
+  "ExpectedScene": "map01_lv006",
+  "ExpectedQuestStates": {
+    "mission_mai_e2m7_q#b21388": 2,
+    "mission_gpl_e1m4_q#1": 2
+  },
+  "ExpectedStatePointers": {
+    "/Missions/TrackMissionId": "\"mission_mai_e2m7\"",
+    "/Missions/Missions": "[{\"MissionId\": \"mission_gpl_e1m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_gpl_e1m4\", \"MissionState\": 2, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e0m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m10\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m2\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m4\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m5\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m6\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m7\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m8\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e1m9\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m1\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m2\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m3\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m4\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m5\", \"MissionState\": 3, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m7\", \"MissionState\": 2, \"SucceedId\": 0}, {\"MissionId\": \"mission_mai_e2m9\", \"MissionState\": 3, \"SucceedId\": 1}]",
+    "/QuestRuntime/mission_mai_e2m7_q#b21388/Objectives/ac5fbdc7/IsComplete": "false",
+    "/Visible/60000/EntityType": "32",
+    "/World/PosX": "439.6481",
+    "/World/PosY": "61.044403",
+    "/World/PosZ": "515.87634",
+    "/World/DeadEntities": "[50009, 50025, 50003, 21329, 21288, 20586, 20790, 50027, 50011, 50042, 20595, 20795, 50005, 50012, 50006, 21279, 20610, 20915, 50028, 50013, 50014, 50015, 50016, 50023, 30462, 50017, 50018, 50019]"
+  },
+  "RequiredOutgoingCommands": [
+    111,
+    116
+  ]
+}

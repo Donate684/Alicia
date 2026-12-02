@@ -13,10 +13,12 @@ public sealed class MissionEntryEvidence
     public sealed class Entry
     {
         public bool ReviewedLinkedHidden { get; init; }
+        public bool ReviewedNoClientStartTrigger { get; init; }
         public string Provenance { get; init; } = "";
         public string MissionId { get; init; } = "";
         public string QuestId { get; init; } = "";
         public string SceneId { get; init; } = "";
+        public string PreviousQuestId { get; init; } = "";
         public string SuccessorQuestId { get; init; } = "";
         public int TriggerReason { get; init; }
         public List<string> LinkedHiddenQuestIds { get; init; } = [];
@@ -24,6 +26,29 @@ public sealed class MissionEntryEvidence
         public string SourceJsonSha256 { get; init; } = "";
         public string SourceTailSha256 { get; init; } = "";
         public List<string> Reasons { get; init; } = [];
+        public MonitorCondition? MonitorCondition { get; init; }
+    }
+
+    public sealed class MonitorCondition
+    {
+        public string QuestId { get; init; } = "";
+        public string ConditionId { get; init; } = "";
+        public string TargetMissionId { get; init; } = "";
+        public int TargetState { get; init; }
+        public int CompareOp { get; init; }
+    }
+
+    // Original monitor comparers were omitted by the old catalog importer.
+    // Keep this projection source/catalog-bound, rather than changing shared defaults.
+    public int? ResolveMonitorComparer(ConditionDefinition condition, MissionConfigLoader catalog)
+    {
+        var entry = Entries.SingleOrDefault(e => e.MonitorCondition?.ConditionId == condition.ConditionId);
+        if (entry?.MonitorCondition is not { } monitor || !IsVerified(entry.QuestId, entry.SceneId, catalog) ||
+            monitor.CompareOp is not (0 or 1) || monitor.TargetState != 3 ||
+            !entry.LinkedHiddenQuestIds.Contains(monitor.QuestId) || condition.Type != "CheckMissionState" ||
+            condition.TargetMissionId != monitor.TargetMissionId || condition.TargetInt != monitor.TargetState ||
+            catalog.GetQuestOwner(monitor.QuestId)?.MissionId != entry.MissionId) return null;
+        return monitor.CompareOp;
     }
 
     public static MissionEntryEvidence Load(string root, Action<string, string, string>? log)
@@ -54,8 +79,13 @@ public sealed class MissionEntryEvidence
             !string.Equals(entry.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)) return false;
         var owner = catalog.GetQuestOwner(questId);
         if (owner?.MissionId != entry.MissionId || !string.Equals(owner.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)) return false;
-        var visible = owner.ProgressionQuests.Where(q => !q.Hidden).Take(2).ToList();
-        if (visible.Count != 2 || visible[0].NextHiddenQuestNum != entry.LinkedHiddenQuestIds.Count) return false;
+        var visible = owner.ProgressionQuests.Where(q => !q.Hidden).ToList();
+        int index = visible.FindIndex(q => q.QuestId == questId);
+        if (index < 0 || index + 1 >= visible.Count ||
+            (index == 0 ? entry.PreviousQuestId != "" : entry.PreviousQuestId != visible[index - 1].QuestId)) return false;
+        var setup = visible[index];
+        var successor = visible[index + 1];
+        if (setup.NextHiddenQuestNum != entry.LinkedHiddenQuestIds.Count) return false;
         var linked = owner.Route?.Branches.Where(b => b.StartAfterQuestId == questId &&
             owner.Quests.Any(q => q.QuestId == b.QuestId && q.Hidden)).Select(b => b.QuestId) ??
             (entry.ReviewedLinkedHidden && !string.IsNullOrWhiteSpace(entry.Provenance) &&
@@ -63,8 +93,14 @@ public sealed class MissionEntryEvidence
              entry.LinkedHiddenQuestIds.All(id => owner.Quests.Any(q => q.QuestId == id && q.Hidden))
                 ? entry.LinkedHiddenQuestIds : []);
         if (!entry.LinkedHiddenQuestIds.ToHashSet(StringComparer.Ordinal).SetEquals(linked)) return false;
-        return visible.Count == 2 && visible[0].QuestId == questId && visible[1].QuestId == entry.SuccessorQuestId &&
-            visible[0].TriggerReason == entry.TriggerReason && entry.TriggerReason is 1 or 3 or 4 &&
+        bool supportedTrigger = entry.TriggerReason is 1 or 3 or 4 ||
+            entry.TriggerReason == 0 && entry.ReviewedNoClientStartTrigger &&
+            entry.LinkedHiddenQuestIds.Count == 0 && !string.IsNullOrWhiteSpace(entry.Provenance) &&
+            !string.IsNullOrEmpty(successor.EnterMissionAreaId) &&
+            successor.Objectives.Any(o => o.Condition is { Type: "ReachDestination" } destination &&
+                destination.SceneId == sceneName && destination.AreaId == successor.EnterMissionAreaId);
+        return successor.QuestId == entry.SuccessorQuestId &&
+            setup.TriggerReason == entry.TriggerReason && supportedTrigger &&
             owner.CompletionQuestId != questId;
     }
 

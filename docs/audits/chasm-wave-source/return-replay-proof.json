@@ -1,0 +1,23 @@
+{
+  "OriginalRecording": "episode-20261202-114718-731-68730492ac5d4109bf76ced933de8e7a.zip",
+  "OriginalSha256": "ecaa3a03075527d669cfd19b9b835b440f9ed4434c387983eeaef8f7fc94b8ae",
+  "CompatibleAssets": true,
+  "ExecutedSteps": 233,
+  "HandlerErrors": [],
+  "ZeroRequestReplies": [
+    {
+      "Sequence": 779,
+      "Position": [
+        421.8699951171875,
+        62.08000183105469,
+        520.97998046875
+      ],
+      "OutgoingCommands": [
+        21,
+        22,
+        46
+      ]
+    }
+  ],
+  "Limitation": "Later recorded client movement still contains the old fall; final position is not a live corrected-client result."
+}

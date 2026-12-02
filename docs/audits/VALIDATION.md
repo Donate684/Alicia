@@ -1,8 +1,86 @@
 # Script runtime and restoration tooling: validation and deployment
 
+## Chasm wave trigger streaming at the reported boundary
+
+Fresh 09cfbe61 replay (248 commands), wave-radius.scenario.json: same final position and missions, original emitter and beat zones streamed. ChasmWaveArrivalTests uses the recorded crossing outside the ordinary center AOI and checks objects arrive before controller activation. Full suite 574 passed, both external smokes and all three synthetic scenarios passed. Native beat and rendering after reload require a client pass.
+
+
 > Актуальный навигатор по подсистемам и ограничениям: [CURRENT_GAMEPLAY_STATE](../CURRENT_GAMEPLAY_STATE.md).
 > Записи ниже идут от новых к старым. Последняя коррекция заменяет прежние координаты
 > и выводы; старые результаты тестов не являются текущим статусом.
+
+## Chasm earlier phase, native dependency AOI and return point — 2 December 2026
+
+Full574/574 tests PASS (2m21s), including16focused Chasm cases (7new). They verify
+far approach startup, native core/group21before37, AOI retention, source vector
+property rather than actor transform, unchanged quest progress, native zero RPC
+correction, hidden/dead/ambiguous/invalid vectors and ordinary nonzero requests.
+Both required smokes and3synthetic scenarios PASS. Server/Inspect build clean.
+
+Strict243-input early approach scenario PASS: Active30002 and streamed30201,
+unchanged whole Missions/deaths/position. Strict233-input return replay produced
+0handler errors; decoded actual event779 response46 is421.87/62.08/520.98, not0.
+Later captured client movement continues the old fall, so final replay position
+is not corrected-client confirmation. Original ZIPs/hash preserved. Proof and
+scenario: chasm-wave-source/. No asset replacement or assistant live-save edits.
+
+General resolver/streaming uses source dependencies, not map-wide AOI inflation.
+Earlier e2m7 phase is separately reviewed reconstruction, source-hash guarded;
+not a global encounter autostart. Audit250scripts/93files, index15611/16806/698.
+User Hot Reload and earlier valid save/position for native wave/return confirmation.
+See CHASM_WAVE_PHASE_AND_RETURN.md.
+
+## Chasm wave-core live getter and startup-state correction — 2 December 2026
+
+Final full suite567/567 PASS (2m21s).
+
+ChasmWaveCoreTests9/9 PASS: production quest startup reads actualis_onTrue and
+keepsUsedFalse; captured live-core UsedTrue is corrected only through the original
+pure assignment, save-before49/nativefalse, no script restart/quest/death changes,
+idempotence, progressed/dead/off/hidden/source guards, failed-save retry.
+Strict real490597e7/234-input replay PASS: original assets/hash, whole Missions,
+positions/deaths unchanged; core alive/on, UsedFalse, timeline/dialogFalse,49.
+Both required smoke projects and all3 synthetic scenarios PASS. Server/Inspect
+build0warnings/errors; diff-check clean. Audit250scripts/93files; index15611/
+16806/698 regenerated. Native pulse/damage/return needs user Hot Reload + movement
+confirmation. No live saves/Core/App/client edits. See CHASM_WAVE_STARTUP.md.
+
+## Reciprocal branch setup and original comparers — 2 December 2026
+
+Final full suite:558/558 tests PASS (2m44s), including both branch orders and
+original NotEqual predicates with incomplete/completed peer state.
+
+Both real reports PASS with strict assets:6beb15c4/255inputs (e2m7 first) and
+6eb8bb39/231inputs (e2m6 first). Original ZIP hashes retained. Assertions include
+111/116, visible source area60000 or10000/type32, unfinished visible destination,
+unchanged tracked mission, mission-state list, deaths and coordinates.
+The older scenario now honors original NotEqual1 instead of the catalog's lost
+comparer; that hidden helper can finish without completing a real branch.
+
+Node generator tests4/4 PASS: reciprocal admission, both original comparers,
+source actions, dynamic/unknown/truncated predicates, ambiguity and catalog
+mismatch. Regeneration is byte-identical. Server/Inspect build0warnings/errors;
+both required smokes and3synthetic scenarios pass. Audit250scripts/93files;
+index15611nodes/16806links/698findings. See BRANCH_ENTRY_GATE.md for reconstructed
+linkage policy versus original facts. User Hot Reload/movement/reconnect pending.
+
+## Old Mines first objective — 2 December 2026
+
+Final full suite:555/555 tests pass (2m25s), including the Old Mines entry regression.
+
+Embedded entry evidence now admits original actionless e2m6/7dfd17 with an
+explicit reviewed hidden monitor binding fae685. All runtime guards unchanged.
+Real6eb8bb39 replay:231inputs, strict assets, original ZIP/hash preserved, PASS.
+Checks111/116, visible original area10000/type32, pending600efc andfae685,
+unchanged mission-state list, deaths and coordinates. No fabricated completion
+of the destination, monitored mission or unrelated stamina objective.
+
+Server/Inspect build successful. Both external smoke projects and all3 synthetic
+scenarios pass. Evidence regeneration is byte-identical. Updated script inventory:
+250scripts/93files; restoration index15611nodes/16806links/698findings (includes
+previously added e2m7 areas from the latest refactor). Rendered marker remains
+user-confirmation pending after Hot Reload + movement/reconnect.
+Details: OLD_MINES_ENTRY.md; local fixture: old-mines-entry-source/entry.scenario.json.
 
 ## Observation-post upper console exit doors — 1 December 2026
 

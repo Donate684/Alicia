@@ -59,7 +59,7 @@ prevents the same failure on map01_lv005 without another handwritten ID patch.
 Every other source entry has explicit exclusion reasons in mission-entry-audit.json.
 
 ```powershell
-node tools/Alicia.Inspect/Restore-MissionEntries.cjs docs/audits/mission-entries/source assets/config/missions_catalog.json src/Alicia.Server/Data/mission-entry-evidence.json docs/audits/mission-entries
+node tools/Alicia.Inspect/Restore-MissionEntries.cjs docs/audits/mission-entries/source assets/config/missions_catalog.json src/Alicia.Server/Data/mission-entry-evidence.json docs/audits/mission-entries docs/audits/mission-entries/reviewed-entry-links.json
 ```
 
 Deterministic regeneration verified by SHA256. The generated JSON is embedded

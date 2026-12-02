@@ -194,6 +194,11 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         Visibility.RecordNpcVisibilityDecision(scene, ids, show, source, enter, leave);
 
     IEnumerable<LvInteractive> ISceneVisibilityHost.EnumerateSceneInteractives(SceneData scene) => EnumerateSceneInteractives(scene);
+    IEnumerable<ulong> ISceneVisibilityHost.EnumerateTrackedMissionAreas(SceneData scene) =>
+        _activeMissionCatalog == null ? [] :
+        Missions.GetRequiredTrackingEntityIds(_activeMissionCatalog, CurrentScene, scene)
+            .Where(id => scene.InteractivesById.TryGetValue(id, out var actor) &&
+                actor.EntityDataIdKey is "int_mission_area_box" or "int_mission_area_sphere");
     bool ISceneVisibilityHost.IsQuestLockBarrierCleared(LvInteractive item, MissionConfigLoader? catalog) => IsQuestLockBarrierCleared(item, catalog);
     void ISceneVisibilityHost.PrepareInteractiveProperties(LvInteractive item) => MergeDefaultInteractiveProperties(item);
     Dictionary<string, DynamicParameter> ISceneVisibilityHost.BuildInteractiveProperties(LvInteractive item) =>

@@ -54,7 +54,7 @@ public sealed class QuestSyncService(
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsTrackMission>(new MemoryStream(bodyBuf));
-        if (interest.Missions.HasMission(req.MissionId))
+        if (interest.Missions.HasMission(req.MissionId) && interest.Missions.GetScriptMissionState(req.MissionId) != 3)
             interest.Missions.TrackMission(req.MissionId);
 
         await ctx.SendAsync(CmdId.ScTrackMissionChange, head.UpSeqId,
@@ -119,6 +119,12 @@ public sealed class QuestSyncService(
             var (activated, effects) = interest.LevelScripts.DispatchStateEvent(interest.CurrentScene, sceneData,
                 new("OnMissionStateChanged", ms.MissionId, ms.MissionState, SucceedId: ms.SucceedId), interest.Missions.IsQuestProcessing);
             await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, activated, effects);
+        }
+
+        if (interest.Missions.StopTrackingCompletedMission())
+        {
+            await ctx.NotifyAsync(CmdId.ScTrackMissionChange, new ScTrackMissionChange { MissionId = string.Empty });
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
 
         // Publish completion before retiring its client subscriber: the original
@@ -403,7 +409,8 @@ public sealed class QuestSyncService(
         }
         if (reqScripts.Count > 0)
         {
-            var (activated, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData);
+            var (activated, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData,
+                (id, key) => interest.TryGetInteractiveBool(id, key, out bool value) ? value : null);
             if (activated.Count > 0 || effects.ShowEntityIds.Count > 0 || effects.HideEntityIds.Count > 0 || effects.UpdatedScriptProperties.Count > 0)
             {
                 ctx.Log("INFO", "Mission", $"Activated quest-linked LevelScripts [{string.Join(',', activated)}] in '{sceneName}'.");
@@ -412,7 +419,8 @@ public sealed class QuestSyncService(
         }
 
         var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(
-            sceneName, interest.Position, sceneData, interest.Missions.IsQuestProcessing);
+            sceneName, interest.Position, sceneData, interest.Missions.IsQuestProcessing,
+            (id, key) => interest.TryGetInteractiveBool(id, key, out bool value) ? value : null);
         if (proxActivated.Count > 0 || proxEffects.ShowEntityIds.Count > 0 || proxEffects.HideEntityIds.Count > 0)
             await _story.ApplyScriptEffectsAsync(ctx, sceneName, proxActivated, proxEffects);
 
@@ -464,6 +472,9 @@ public sealed class QuestSyncService(
         await BarrierVisibilityProjection.SyncAsync(ctx, scene);
         await QuestActorStartupService.SyncAsync(ctx, scene, _story);
         await ConsoleDoorStateService.SyncAsync(ctx, scene);
+        await OldMinesGateRepair.SyncAsync(ctx, scene);
+        await WaveCoreStartupStateService.SyncAsync(ctx, scene);
+        await AnchorWavePhaseService.SyncAsync(ctx, scene, _story);
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var update = interest.Missions.EvaluateAreaQuestStarts(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo);
         update.AbsorbChild(interest.Missions.EvaluateCurrentMissionAreas(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo));

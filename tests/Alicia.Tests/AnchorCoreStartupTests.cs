@@ -59,7 +59,7 @@ public sealed class AnchorCoreStartupTests
     }
 
     private static T Read<T>(byte[] bytes) => Serializer.Deserialize<T>(new MemoryStream(bytes));
-    private sealed class Context : IDisposable
+    internal sealed class Context : IDisposable
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
         private readonly GameServer _server = new();
@@ -77,7 +77,27 @@ public sealed class AnchorCoreStartupTests
         }
         public void Enter(string quest) => Player.LoadSaves(Player.Uid,
             new() { SceneName = Map, PosX = 683.75f, PosY = 68.53f, PosZ = 120.48f },
-            new(), StoryNpcTrackingTests.At(Mission, quest), new(), Tables);
+            new(), StoryNpcTrackingTests.At(Tables.Missions.GetQuestOwner(quest)!.MissionId, quest), new(), Tables);
+        public string Root => _root;
+        public void PrepareWave(bool corrupted = false, string quest = "mission_mai_e2m7_q#6c5683")
+        {
+            Enter(quest); Player.BindMissionCatalog(Tables.Missions);
+            Player.LevelScripts.SyncScene(Map, Scene); Player.Position = new(308.05716f,59.934376f,713.9809f);
+            Player.UpdateInteractiveProperties(30164,new Dictionary<string,DynamicParameter>() { ["is_on"] = new() { ValueType=1, RealType=1, ValueBoolList=[true] } });
+            Player.RevealEntities(Scene,[30164]);
+            if (!corrupted) return;
+            Player.LevelScripts.ActivateScriptsWithRuntime(Map,[30002],Scene,(_,_)=>true);
+            Player.LevelScripts.UpdateProperties(Map,30002,new(){["Used"]=new(){ValueType=1,RealType=1,ValueBoolList=[true]}},Scene);
+        }
+        public async Task SyncWave()
+        {
+            using var stream = new MemoryStream();
+            var service = (QuestSyncService)typeof(GameServer).GetField("_questSync",Flags)!.GetValue(_server)!;
+            await service.SyncActiveQuestRequirementsAsync(new(stream,Player,(IServerTransport)_server),Map);
+        }
+        public Task<List<(CsHead Head,byte[] Body)>> MoveWave(Vector? position = null) => Dispatch(CmdId.CsMoveObjectMove,
+            new CsMoveObjectMove { MoveInfo = [new() { ObjId=Player.LeaderObjId,
+                MotionInfo=new(){Position=position ?? new(308.05716f,59.934376f,713.9809f),Rotation=new()} }] });
         public void Prepare(string quest = TargetQuest)
         {
             Enter(quest); Player.BindMissionCatalog(Tables.Missions);

@@ -21,8 +21,15 @@ public sealed partial class GameServer
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneKillMonster>(bodyMs);
+        if (interest.Visibility.TryRemoveEncounterMonster(req.Id))
+        {
+            await PublishEncounterMonsterRemovalAsync(stream, interest, req.Id, reason: 1, ct);
+            return;
+        }
 
         var sceneData = _levelData.GetScene(interest.CurrentScene);
+        if (interest.Visibility.IsAllocatedEncounterMonsterId(req.Id) &&
+            (sceneData == null || interest.FindSceneEntity(sceneData, req.Id) == null)) return;
         if (sceneData != null && !sceneData.EnemiesById.ContainsKey(req.Id) &&
             (sceneData.InteractivesById.ContainsKey(req.Id) || sceneData.NpcsById.ContainsKey(req.Id)))
         {
@@ -31,6 +38,8 @@ public sealed partial class GameServer
         }
 
         interest.MarkEntityKilled(req.Id);
+        if (interest.CurrentScene == "map01_lv006" && req.Id == Triangel)
+            await ClearTriangelSummonsAsync(stream, interest, ct);
         Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         OnLog?.Invoke("INFO", "Combat", $"Monster killed: Id={req.Id}");
 
@@ -112,7 +121,8 @@ public sealed partial class GameServer
         var sceneData = _levelData.GetScene(scene);
 
         if (!string.Equals(scene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase) || sceneData == null ||
-            req.IdList.Any(id => interest.FindSceneEntity(sceneData, id) == null))
+            req.IdList.Any(id => interest.FindSceneEntity(sceneData, id) == null &&
+                !interest.Visibility.IsAllocatedEncounterMonsterId(id)))
         {
             await SendErrorCodeAsync(stream, ErrCode.ErrCommonParamInvalid, "DestroyEntity must target known objects in the loaded scene", ct);
             return;
@@ -121,10 +131,18 @@ public sealed partial class GameServer
         var ctx = CreateContext(stream, interest, ct);
         foreach (ulong id in req.IdList)
         {
+            if (interest.Visibility.TryRemoveEncounterMonster(id))
+            {
+                await PublishEncounterMonsterRemovalAsync(stream, interest, id, reason: 0, ct);
+                continue;
+            }
+            if (interest.FindSceneEntity(sceneData, id) == null) continue;
             // Native HideEntity uses this generic removal RPC. It is not a
             // monster kill notification; combat death has CsSceneKillMonster.
             if (interest.FindSceneEntity(sceneData, id) is LvNpc or LvEnemy)
             {
+                if (scene == "map01_lv006" && id == Triangel)
+                    await ClearTriangelSummonsAsync(stream, interest, ct);
                 var leave = interest.HideEntities([id]);
                 interest.RecordNpcVisibilityDecision(sceneData, [id], false, "client-destroy-entity", leave: leave);
                 await SendPacketAsync(stream, CmdId.ScSceneDestroyEntity, Interlocked.Increment(ref _serverNotifySeqId),
@@ -319,6 +337,17 @@ public sealed partial class GameServer
         var targetPos = req.Position ?? interest.Position;
         var targetRot = req.Rotation ?? interest.Rotation;
         bool sceneChanged = !string.Equals(targetScene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase);
+        if (!sceneChanged && req.TeleportReason == 1 && req.Position is { X: 0, Y: 0, Z: 0 } &&
+            _levelData.GetScene(targetScene) is { } returnScene &&
+            ScriptReturnPointResolver.GetReferences(returnScene, interest.LevelScripts).Count > 0)
+        {
+            bool resolved = ScriptReturnPointResolver.TryResolve(returnScene, interest, out var sourceReturn);
+            targetPos = resolved ? sourceReturn : interest.Position;
+            if (!resolved) targetRot = interest.Rotation;
+            OnLog?.Invoke("WARN", "Teleport", resolved
+                ? "Resolved missing client return target from unique original active-script save-group property."
+                : "Blocked unresolved or ambiguous native save-group origin reset; retained current transform.");
+        }
 
         // A queued client reset from the retired stealth controller may arrive
         // after its disable notification. Its missing EntityPtr resolved to zero.

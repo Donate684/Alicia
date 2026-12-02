@@ -117,6 +117,7 @@ public sealed partial class MissionManager
 
         ConfigureRouteVisibility(catalog);
         EnsureBootstrap(catalog);
+        StopTrackingCompletedMission();
         ReconcileAreaEntryQuests(catalog, null);
     }
 
@@ -219,6 +220,14 @@ public sealed partial class MissionManager
     }
     public void TrackMission(string missionId) => TrackMissionId = missionId;
     public void StopTracking() => TrackMissionId = string.Empty;
+
+    internal bool StopTrackingCompletedMission()
+    {
+        if (!_missions.TryGetValue(TrackMissionId, out var mission) || mission.MissionState != 3)
+            return false;
+        StopTracking();
+        return true;
+    }
     public void MarkGuideGroupCompleted(string id) => _completedGuideGroups.Add(id);
     public bool IsGuideGroupCompleted(string id) => _completedGuideGroups.Contains(id);
     public void MarkGuideKeyStepCompleted(string id) => _completedGuideKeySteps.Add(id);

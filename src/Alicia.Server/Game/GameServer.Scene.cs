@@ -321,7 +321,8 @@ public sealed partial class GameServer
             Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         }
 
-        var initEffects = interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData);
+        var initEffects = interest.LevelScripts.EnsureActiveScriptGraphsInitialized(sceneName, sceneData,
+            (id, key) => interest.TryGetInteractiveBool(sceneName, id, key, out bool value) ? value : null);
         foreach (ulong id in initEffects.ResetEntityIds) interest.ResetSceneEntity(sceneData, id);
         interest.HideEntities(initEffects.HideEntityIds);
         interest.LevelScripts.RecordExecutionTrace(sceneName, initEffects);
@@ -367,7 +368,8 @@ public sealed partial class GameServer
         }
         if (reqScripts.Count > 0)
         {
-            var (_, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData);
+            var (_, effects) = interest.LevelScripts.ActivateScriptsWithRuntime(sceneName, reqScripts, sceneData,
+                (id, key) => interest.TryGetInteractiveBool(id, key, out bool value) ? value : null);
             foreach (var (eid, props) in effects.UpdatedInteractiveProperties)
                 interest.UpdateInteractiveProperties(eid, props);
             revealIds.AddRange(effects.ShowEntityIds);

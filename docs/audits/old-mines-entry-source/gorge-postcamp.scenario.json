@@ -1,0 +1,31 @@
+{
+  "Version": 1,
+  "Label": "Face the Gorge starts the descent and the nine original destination stages after camp",
+  "RecordingFile": "C:\\Users\\ASUS\\AppData\\Roaming\\Alicia\\diagnostics\\episode-20261202-140928-109-7caf1e437d244f218a7b28b839a2f0ef.zip",
+  "RecordingSha256": "05AB7566DE1878490FE1579D2DF03C29D6B0D1B640757F6D7DFD5DC3352366BD",
+  "RequireExactReplay": false,
+  "AllowAssetMismatch": false,
+  "ExpectedScene": "map01_lv006",
+  "ExpectedStatePointers": {
+    "/Missions/TrackMissionId": "\"mission_mai_e2m8\"",
+    "/QuestRuntime/mission_mai_e2m8_q#0/Objectives/b8f42c21/IsComplete": "false",
+    "/Visible/100007/EntityType": "32",
+    "/QuestRuntime/mission_mai_e2m8_q#11/QuestState": "2",
+    "/QuestRuntime/mission_mai_e2m8_q#0_1/QuestState": "2",
+    "/QuestRuntime/mission_mai_e2m8_q#0_2/QuestState": "2",
+    "/QuestRuntime/mission_mai_e2m8_q#0_3/QuestState": "2",
+    "/QuestRuntime/mission_mai_e2m8_q#0_4/QuestState": "2",
+    "/QuestRuntime/mission_mai_e2m8_q#21/QuestState": "2",
+    "/QuestRuntime/mission_mai_e2m8_q#22/QuestState": "2",
+    "/QuestRuntime/mission_mai_e2m8_q#23/QuestState": "2",
+    "/QuestRuntime/mission_mai_e2m8_q#24/QuestState": "2",
+    "/World/PosX": "452.8202",
+    "/World/PosY": "60.334206",
+    "/World/PosZ": "512.641"
+  },
+  "RequiredOutgoingCommands": [
+    21,
+    111,
+    116
+  ]
+}
