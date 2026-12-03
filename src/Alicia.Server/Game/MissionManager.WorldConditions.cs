@@ -304,6 +304,6 @@ public sealed partial class MissionManager
         return result;
     }
 
-    private static bool ContainsLeader(LvInteractive area, Vector position)
+    internal static bool ContainsLeader(LvInteractive area, Vector position)
         => SceneTriggerGeometry.Contains(area, position);
 }

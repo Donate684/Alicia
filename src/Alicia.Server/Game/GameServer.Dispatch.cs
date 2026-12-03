@@ -42,7 +42,7 @@ public sealed partial class GameServer
             }
         }
 
-        if (interest.IsAuthenticated && !interest.PendingTeleportOnSceneLoad &&
+        if (interest.IsAuthenticated && !interest.PendingTeleportOnSceneLoad && !interest.AwaitingInitialSceneLoad &&
             (CmdId)cmdId is not (CmdId.CsLogin or CmdId.CsMergeMsg or CmdId.CsSceneLoadFinish))
         {
             await _story.DrainDueScriptContinuationsAsync(CreateContext(stream, interest, ct, endpoint));
@@ -84,6 +84,15 @@ public sealed partial class GameServer
 
             case CmdId.CsPing:
                 await HandlePingAsync(stream, bodyBuf, head, ct);
+                if (interest.Missions.BlocBoard != null)
+                {
+                    var blocContext = CreateContext(stream, interest, ct);
+                    var pendingBlocRewards = new MissionUpdateResult();
+                    await BlocBoardService.SettleAsync(blocContext, pendingBlocRewards);
+                    if (pendingBlocRewards.HasAnyChange)
+                        await _questSync.DispatchMissionUpdateNotificationsAsync(blocContext, pendingBlocRewards, sendReplyAsNotify: true);
+                    await BlocBoardService.SyncAsync(blocContext);
+                }
                 if (!interest.PendingTeleportOnSceneLoad &&
                     interest.Visibility.ExpireEnemyDropViews(Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()) is { } expiredDrops)
                     await CreateContext(stream, interest, ct).NotifyAsync(CmdId.ScObjectLeaveView, expiredDrops);
@@ -388,6 +397,14 @@ public sealed partial class GameServer
 
             case CmdId.CsAcceptMission:
                 await _questSync.HandleAcceptMissionAsync(CreateContext(stream, interest, ct), bodyBuf);
+                break;
+
+            case CmdId.CsRollBlocMission:
+                await BlocBoardService.RollAsync(CreateContext(stream, interest, ct), bodyBuf, head);
+                break;
+
+            case CmdId.CsFailMission:
+                await BlocBoardService.CancelAsync(CreateContext(stream, interest, ct), bodyBuf);
                 break;
 
             case CmdId.CsFinishDialog:

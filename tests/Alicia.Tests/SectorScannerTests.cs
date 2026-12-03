@@ -11,6 +11,8 @@ namespace Alicia.Tests;
 
 public sealed class SectorScannerTests
 {
+    private static readonly int[] ScannerPacketOrder = [39, 215, (int)CmdId.ScFactoryModify, 56, 28, 45];
+
     [Theory]
     [InlineData("map01_lv003", 20031UL, "areaId301")]
     [InlineData("map01_lv005", 140060UL, "areaId501")]
@@ -19,7 +21,10 @@ public sealed class SectorScannerTests
     public async Task RealUnlockRpc_OpensOnlyAuthoredArea_PersistsAndReplays(string scene, ulong id, string area)
     {
         using var c = new Context(); c.Enter(scene, id);
+        string markId = c.Tables.MapMarks.Values.Single(mark => mark.LogicId == id && mark.LevelId == scene &&
+            mark.MarkInfoId == "mark_fac_unlocker").MarkInsId;
         Assert.DoesNotContain(c.Areas(), a => a.UnlockAreaId.Contains(area));
+        Assert.Equal(1, c.MapMark(markId).MarkState);
         var beforeInventory = JsonSerializer.Serialize(c.Player.ExportInventorySave());
         var request = new CsSceneInteractiveEventTrigger { SceneName = scene, Id = id, EventName = "unlock",
             Properties = new() { ["area_id"] = new() { ValueType = 3, ValueStringList = ["areaId101"] } } };
@@ -27,18 +32,89 @@ public sealed class SectorScannerTests
         var opened = Read<ScSceneUnlockArea>(Assert.Single(frames, f => f.Head.MsgId == 39).Body);
         Assert.Equal(scene, opened.SceneName); Assert.Equal(area, opened.AreaId);
         Assert.Equal(77UL, Assert.Single(frames, f => f.Head.MsgId == 56).Head.UpSeqId);
+        Assert.Equal(ScannerPacketOrder, frames.Select(f => f.Head.MsgId));
+        var capacity = Read<ScFactoryModifyRegionScene>(Assert.Single(frames, f => f.Head.MsgId == 215).Body);
+        Assert.Equal(scene, capacity.SceneName);
+        Assert.Equal("test01", capacity.Name);
+        Assert.Equal(c.Tables.SceneAreas[area].Bandwidth, capacity.Bandwidth!.Max);
+        Assert.Equal(c.Tables.SceneAreas[area].SpecialBuildingCount, capacity.Bandwidth.SpMax);
+        var scan = Read<ScSceneUpdateInteractiveProperty>(Assert.Single(frames, f => f.Head.MsgId == 28).Body);
+        Assert.Equal(id, scan.Id);
+        Assert.False(scan.ClientOperate);
+        Assert.False(Assert.Single(scan.Properties["is_available"].ValueBoolList));
+        var highlighted = Assert.Single(Read<ScSceneMapMarkModify>(frames[^1].Body).ChangedList);
+        Assert.Equal(markId, highlighted.MarkInstId);
+        Assert.Equal(2, highlighted.MarkState);
         Assert.Equal(new[] { area }, c.Player.UnlockedSceneAreas);
         Assert.Equal(beforeInventory, JsonSerializer.Serialize(c.Player.ExportInventorySave()));
         Assert.Equal(area, c.Player.GetInteractiveProperties(id)!["area_id"].ValueStringList.Single());
-        await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger, request);
+        Assert.DoesNotContain(await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger, request), f => f.Head.MsgId == 28);
         Assert.Single(c.Player.UnlockedSceneAreas);
         var world = PlayerSaveManager.LoadWorld(c.Player.Uid, out _);
         Assert.Contains(area, world.UnlockedSceneAreas!);
         c.Player.LoadSaves(c.Player.Uid, world, c.Player.ExportInventorySave(), new(), new(), c.Tables);
+        c.Enter(scene, id);
+        Assert.True(c.Player.TryGetInteractiveBool(id, "is_available", out bool available));
+        Assert.False(available);
         Assert.Contains(c.Areas(), a => a.SceneId == scene && a.UnlockAreaId.Contains(area));
         Assert.Contains(await c.SyncAreas(), f => f.Head.MsgId == 39 && Read<ScSceneUnlockArea>(f.Body).AreaId == area);
         c.Player.TransitionToScene("map01_lv001", c.Tables.GetSceneId("map01_lv001"), new(), new());
         Assert.Contains(c.Areas(), a => a.SceneId == scene && a.UnlockAreaId.Contains(area));
+        Assert.Equal(2, c.MapMark(markId).MarkState);
+        var staleRequest = await c.Dispatch(CmdId.CsSceneMapMarkUpdateState, new CsSceneMapMarkUpdateState
+        {
+            MarkInstId = markId,
+            MarkState = 1
+        });
+        Assert.Equal(2, Assert.Single(Read<ScSceneMapMarkModify>(Assert.Single(staleRequest).Body).ChangedList).MarkState);
+    }
+
+    [Fact]
+    public void FactoryContext_CountsPlacedBuildingsAndOnlyUnlockedAreasInTheirOwnScene()
+    {
+        using var c = new Context();
+        const string park = "map01_lv005";
+        const string center = "map01_lv006";
+        c.Enter(center, 70173);
+        SavedFactoryNode[] nodes =
+        [
+            new() { NodeId = 100, SceneName = park, TemplateId = "travel_pole_1" },
+            new() { NodeId = 101, SceneName = center, TemplateId = "travel_pole_2", Disabled = true },
+            new() { NodeId = 102, SceneName = center, TemplateId = "travel_pole_1" }
+        ];
+        c.Player.UnlockedSceneAreas.UnionWith(["areaId501", "areaId601"]);
+
+        var parkCapacity = c.FactoryCapacity(park, nodes);
+        var centerCapacity = c.FactoryCapacity(center, nodes);
+        Assert.Equal((3, 50, 1, 12), (parkCapacity.Current, parkCapacity.Max, parkCapacity.SpCurrent, parkCapacity.SpMax));
+        Assert.Equal((6, 50, 2, 6), (centerCapacity.Current, centerCapacity.Max, centerCapacity.SpCurrent, centerCapacity.SpMax));
+        c.Player.UnlockedSceneAreas.Add("areaId602");
+        centerCapacity = c.FactoryCapacity(center, nodes);
+        Assert.Equal((100, 12), (centerCapacity.Max, centerCapacity.SpMax));
+        c.Enter(park, 140060);
+        Assert.Equal(0, c.FactoryContext().Regions.Single().Blackboard!.Power!.PowerSaveMax);
+    }
+
+    [Fact]
+    public async Task LegacyArea_CanFinishScannerOnce_OnlyThroughItsOwnUnlockEvent()
+    {
+        using var c = new Context();
+        const ulong id = 140060;
+        const string scene = "map01_lv005";
+        c.Enter(scene, id);
+        c.Player.UnlockedSceneAreas.Add("areaId501");
+        await c.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
+        {
+            SceneName = scene,
+            Id = id,
+            Properties = new() { ["is_available"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] } }
+        });
+        Assert.False(c.Player.TryGetInteractiveBool(id, "is_available", out _));
+
+        var request = new CsSceneInteractiveEventTrigger { SceneName = scene, Id = id, EventName = "unlock" };
+        Assert.Contains(await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger, request), f => f.Head.MsgId == 28);
+        Assert.DoesNotContain(await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger, request), f => f.Head.MsgId == 28);
+        Assert.Single(PlayerSaveManager.LoadWorld(c.Player.Uid, out _).UnlockedSceneAreas!);
     }
 
     [Fact]
@@ -54,6 +130,7 @@ public sealed class SectorScannerTests
         File.WriteAllText(Path.Combine(c.Root, c.Player.Uid), "blocks save directory");
         Assert.DoesNotContain(await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger, valid), f => f.Head.MsgId == 39);
         Assert.Empty(c.Player.UnlockedSceneAreas);
+        Assert.False(c.Player.TryGetInteractiveBool(20031, "is_available", out _));
         c.Player.HideEntities([20031]);
         Assert.DoesNotContain(await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger, valid), f => f.Head.MsgId == 39);
         c.Player.MarkEntityKilled(20031);
@@ -95,6 +172,12 @@ public sealed class SectorScannerTests
             Tables.LoadFromAssets(); Levels.LoadFromAssets();
         }
         public List<AreaUnlockInfo> Areas() => _server.WorldMechanics.BuildKnownSceneAreas(Player);
+        public ScFactorySyncContext FactoryContext() => _server.FactorySync.BuildClientBootstrapContext(Player);
+        public ScdFactorySyncSceneBandwidth FactoryCapacity(string scene, IEnumerable<SavedFactoryNode> nodes) =>
+            _server.FactorySync.BuildFactoryCapacity(Player, scene, nodes.Where(node => node.SceneName == scene));
+        public SceneMapMark MapMark(string id) =>
+            ((ScSceneMapMarkSync)typeof(GameServer).GetMethod("BuildMapMarkSyncPacket", Flags)!.Invoke(_server, [Player])!)
+            .SceneMapMarkList.Single(mark => mark.MarkInstId == id);
         public async Task<List<(CsHead Head, byte[] Body)>> SyncAreas()
         {
             using var stream = new MemoryStream();

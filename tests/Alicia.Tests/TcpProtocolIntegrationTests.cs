@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
 using Alicia.Server.Game;
 using ProtoBuf;
 using Xunit;
@@ -53,12 +54,15 @@ public sealed partial class TcpProtocolIntegrationTests : IDisposable
         _stream = _client.GetStream();
 
         // 1. CsLogin -> expect ScLogin (matching UpSeqId=1) + ScEnterSceneNotify
-        await SendFrameAsync(_stream, CmdId.CsLogin, seqId: 1, new CsLogin
+        byte[] login = FrameCodec.Encode(CmdId.CsLogin, 1, new CsLogin
         {
             Uid = _testUid,
             Token = "test_token",
             ClientVersion = "0.1.4"
         });
+        await _stream.WriteAsync(login.AsMemory(0, 1));
+        await Task.Delay(50);
+        await _stream.WriteAsync(login.AsMemory(1));
 
         var loginFrames = await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
         var scLoginFrame = Assert.Single(loginFrames, f => f.Head.MsgId == (int)CmdId.ScLogin);
@@ -66,6 +70,19 @@ public sealed partial class TcpProtocolIntegrationTests : IDisposable
         Assert.Contains(loginFrames, f => f.Head.MsgId == (int)CmdId.ScSyncAllRoleScene);
         Assert.Contains(loginFrames, f => f.Head.MsgId == (int)CmdId.ScSyncAllMail);
         Assert.Contains(loginFrames, f => f.Head.MsgId == (int)CmdId.ScEnterSceneNotify);
+        var wallet = Deserialize<ScSyncWallet>(Assert.Single(loginFrames, f => f.Head.MsgId == (int)CmdId.ScSyncWallet).Body);
+        Assert.Equal(0, Assert.Single(wallet.MoneyList, m => m.Id == "item_gold").Amount);
+        Assert.Equal(0, Assert.Single(wallet.MoneyList, m => m.Id == "item_diamond").Amount);
+        var roster = Deserialize<ScSyncCharBagInfo>(Assert.Single(loginFrames, f => f.Head.MsgId == (int)CmdId.ScSyncCharBagInfo).Body);
+        var administrator = Assert.Single(roster.CharInfo);
+        var startingBag = Deserialize<ScItemBagSync>(Assert.Single(loginFrames, f => f.Head.MsgId == (int)CmdId.ScItemBagSync).Body);
+        var sword = Assert.Single(startingBag.Depot.Values.SelectMany(d => d.InstList), g => g.Inst?.InstId == administrator.WeaponId);
+        Assert.Equal("wpn_0015", sword.Id);
+        Assert.True(PlayerSaveManager.TryLoadProfile(_testUid, out var saved, out var loadError), loadError);
+        Assert.False(saved!.IsNewPlayer);
+        Assert.Equal("wpn_0015", Assert.Single(saved.Inventory.Weapons).TemplateId);
+        Assert.Equal(0, saved.Wallet.Gold);
+        Assert.Equal(0, saved.Wallet.Diamond);
         var factoryFrame = Assert.Single(loginFrames, f => f.Head.MsgId == (int)CmdId.ScFactorySyncContext);
         var factory = Deserialize<ScFactorySyncContext>(factoryFrame.Body);
         Assert.Equal("test01", factory.CurrentRegion);
@@ -86,6 +103,15 @@ public sealed partial class TcpProtocolIntegrationTests : IDisposable
             Assert.Empty(inventoryRoot.Components);
             Assert.Empty(inventoryRoot.ComponentPos);
         });
+
+        // A client can still send activation from its previous scene before preparing the full scene state.
+        await SendFrameAsync(_stream, CmdId.CsSceneSetLevelScriptActive, seqId: 100, new CsSceneSetLevelScriptActive
+        {
+            SceneName = "map01_dg003", ScriptId = 10002, IsActive = true
+        });
+        await SendFrameAsync(_stream, CmdId.CsFlushSync, seqId: 101, new CsFlushSync());
+        var earlyFrames = await ReadFramesUntilAsync(_stream, CmdId.ScFlushSync, TimeSpan.FromSeconds(5));
+        Assert.DoesNotContain(earlyFrames, f => f.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify);
 
         // 2. CsSceneLoadFinish -> expect ScObjectEnterView + ScSyncAttr + ScCharSyncStatus + ScSelfSceneInfo(UpSeqId=2)
         await SendFrameAsync(_stream, CmdId.CsSceneLoadFinish, seqId: 2, new CsSceneLoadFinish());
@@ -170,7 +196,8 @@ public sealed partial class TcpProtocolIntegrationTests : IDisposable
         var team = Deserialize<ScCharBagSetTeam>(Assert.Single(transition, f => f.Head.MsgId == (int)CmdId.ScCharBagSetTeam).Body);
         Assert.Equal(new ulong[] { 1, 2 }, team.CharTeam);
         var inventory = Deserialize<ScItemBagSyncModify>(Assert.Single(transition, f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify).Body);
-        Assert.Contains(inventory.Depot.Values.SelectMany(d => d.InstList), g => g.Inst?.InstId == added.Character.WeaponId);
+        var staff = Assert.Single(inventory.Depot.Values.SelectMany(d => d.InstList), g => g.Inst?.InstId == added.Character.WeaponId);
+        Assert.Equal("wpn_0017", staff.Id);
         Assert.True(transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify) <
             transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar));
         Assert.True(transition.FindIndex(f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar) <

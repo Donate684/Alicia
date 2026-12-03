@@ -220,6 +220,39 @@ public sealed class FactoryPowerTests
     }
 
     [Fact]
+    public void PowerGraph_SuppliesBothMachinesThatOverlapThePylonRange()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var pylon = Node(38, "power_pole_1");
+        pylon.GridX = 43;
+        pylon.GridY = -27;
+        pylon.Direction = 3;
+        var furnace = Node(14, "furnance_1");
+        furnace.GridX = 44;
+        furnace.GridY = -33;
+        furnace.Direction = 3;
+        var grinder = Node(15, "grinder_1");
+        grinder.GridX = 41;
+        grinder.GridY = -22;
+        var unwiredRelay = Node(39, "power_pole_2");
+        unwiredRelay.GridX = 43;
+        unwiredRelay.GridY = -24;
+
+        SavedFactoryNode[] nodes = [Node(1, "sp_hub_1"), pylon, furnace, grinder, unwiredRelay];
+        var link = Link(1, 1, 3801);
+        var supplied = FactoryPowerGraph.Evaluate(nodes, [link], tables);
+        Assert.True(supplied.PoweredNodes.SetEquals(new uint[] { 1, 38, 14, 15 }));
+        Assert.Equal(15, supplied.Consumption);
+
+        pylon.GridY--;
+        var moved = FactoryPowerGraph.Evaluate(nodes, [link], tables);
+        Assert.Contains(furnace.NodeId, moved.PoweredNodes);
+        Assert.DoesNotContain(grinder.NodeId, moved.PoweredNodes);
+        Assert.Equal(5, moved.Consumption);
+        Assert.Equal(0, FactoryPowerGraph.Evaluate(nodes, [], tables).Consumption);
+    }
+
+    [Fact]
     public void PowerGraph_RejectsCrossSceneAndDanglingEdges_AndUnfuelledGenerator()
     {
         var (tables, _) = WorldProgressionTests.LoadAssets();

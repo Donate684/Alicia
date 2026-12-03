@@ -107,7 +107,8 @@ public sealed partial class SceneInterestManager
             CharStates = CharStates.ToDictionary(x => x.Key, x => new ReplayCharState(x.Value.Hp, x.Value.Sp, x.Value.IsDead)),
             AcceptedGuides = [.. AcceptedGuideGroups], MapMarks = new(DynamicMapMarks), TrackPoint = TrackPointMarkInstId,
             NextDynamicId = Visibility.NextDynamicEntityId, LastSweep = Visibility.LastSweepPos, HasSwept = Visibility.HasSwept,
-            PendingTeleport = PendingTeleportOnSceneLoad, LeaderId = LeaderObjId, SceneId = CurrentSceneId,
+            PendingTeleport = PendingTeleportOnSceneLoad, AwaitingInitialSceneLoad = AwaitingInitialSceneLoad,
+            LeaderId = LeaderObjId, SceneId = CurrentSceneId,
             Authenticated = IsAuthenticated
         };
         Missions.CaptureDiagnosticRuntime(checkpoint);
@@ -132,6 +133,7 @@ public sealed partial class SceneInterestManager
         DynamicMapMarks.Clear(); foreach (var (id, mark) in c.MapMarks) DynamicMapMarks[id] = mark;
         TrackPointMarkInstId = c.TrackPoint;
         PendingTeleportOnSceneLoad = c.PendingTeleport; LeaderObjId = c.LeaderId; IsAuthenticated = c.Authenticated;
+        AwaitingInitialSceneLoad = c.AwaitingInitialSceneLoad;
         Missions.RestoreDiagnosticRuntime(c);
         LevelScripts.RestoreDiagnosticRuntime(c);
         BindMissionCatalog(tables.Missions);

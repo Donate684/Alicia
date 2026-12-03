@@ -292,8 +292,12 @@ public sealed partial class LevelScriptManager
         return rt;
     }
 
-    private bool IsRetiredStoryScript(string sceneName, int scriptId) => StoryScenePhases.IsRetiredStealth(
-        sceneName, scriptId, StateContext?.MissionState?.Invoke(StoryScenePhases.StealthMission) ?? 0);
+    private bool IsRetiredStoryScript(string sceneName, int scriptId) =>
+        StoryScenePhases.IsRetiredStealth(sceneName, scriptId,
+            StateContext?.MissionState?.Invoke(StoryScenePhases.StealthMission) ?? 0) ||
+        sceneName == RemainingSideMissions.Park && StoryScenePhases.ParkTerminalControllers.Contains(scriptId) &&
+        StoryScenePhases.IsRetiredParkTerminal(sceneName, scriptId,
+            StateContext?.MissionState?.Invoke(StoryScenePhases.ParkTerminalMission) ?? 0);
 
     private LevelScriptState GetState(string sceneName, int scriptId) =>
         !ScriptAllowed(sceneName, scriptId) || IsRetiredStoryScript(sceneName, scriptId) ? LevelScriptState.Disabled :

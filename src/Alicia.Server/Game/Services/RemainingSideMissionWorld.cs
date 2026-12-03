@@ -46,7 +46,7 @@ internal static class RemainingSideMissionWorld
                 yield return 30414;
             if (missions.IsQuestProcessing(RemainingSideMissions.Warehouse + "_q#07"))
                 yield return 30474;
-            if (missions.IsQuestProcessing(RemainingSideMissions.Trust + "_q#1"))
+            if (missions.IsQuestProcessing(RemainingSideMissions.TrustFindKenny))
                 yield return 80082;
         }
         if (scene == RemainingSideMissions.Pass)
@@ -61,16 +61,17 @@ internal static class RemainingSideMissionWorld
         {
             if (missions.GetScriptMissionState("mission_mai_e2m2") == 3 && !missions.HasMission(RemainingSideMissions.Trust))
                 yield return 100160;
-            if (missions.IsQuestProcessing(RemainingSideMissions.Box + "_q#01"))
+            // Script 100017 swaps the quest actor for the standby actor after q#05 succeeds.
+            if (missions.IsQuestProcessing(RemainingSideMissions.Box + "_q#01") ||
+                missions.IsQuestProcessing(RemainingSideMissions.Box + "_q#03") ||
+                missions.IsQuestProcessing(RemainingSideMissions.Box + "_q#04") ||
+                missions.IsQuestProcessing(RemainingSideMissions.Box + "_q#05"))
                 yield return 100056;
             if (missions.IsQuestProcessing(RemainingSideMissions.Box + "_q#02"))
             {
                 yield return 100071;
                 yield return 100159;
             }
-            if (missions.IsQuestProcessing(RemainingSideMissions.Box + "_q#03") ||
-                missions.IsQuestProcessing(RemainingSideMissions.Box + "_q#05"))
-                yield return 100146;
         }
         if (scene == RemainingSideMissions.Chasm && missions.GetScriptMissionState(RemainingSideMissions.Memento) == 2)
             yield return 50024;
@@ -97,6 +98,11 @@ internal static class RemainingSideMissionWorld
         if (scene == null || player.PendingTeleportOnSceneLoad || !player.IsAuthenticated) return update;
 
         update.AbsorbChild(missions.EvaluateSideMissionKills(player, catalog, role));
+
+        if (player.CurrentScene == RemainingSideMissions.Park &&
+            scene.FindInteractiveByMissionArea("mai_e2m2_q_2newSid") is { LevelLogicId: 100161 } area &&
+            MissionManager.ContainsLeader(area, player.Position))
+            update.AbsorbChild(missions.StartBorrellPrerequisite(catalog, role));
 
         if (player.CurrentScene == RemainingSideMissions.Hub)
         {

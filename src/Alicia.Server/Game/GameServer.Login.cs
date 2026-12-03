@@ -31,8 +31,9 @@ public sealed partial class GameServer
         interest.LoadSaves(req.Uid, loaded.World, loaded.Inventory, loaded.Missions, loaded.LevelScripts, _tables, loaded.Wallet, loaded.Bitsets, loaded.Mail);
         interest.Dungeons = loaded.Dungeons;
         interest.IsAuthenticated = true;
+        interest.AwaitingInitialSceneLoad = true;
 
-        bool invDirty = false;
+        bool invDirty = interest.Inventory.Weapons.Count != loaded.Inventory.Weapons.Count;
         bool missionsDirty = false;
         bool scriptsDirty = false;
 
@@ -56,6 +57,7 @@ public sealed partial class GameServer
             var spawn = SceneSpawnResolver.ResolveStoryEntry(nextScene, next.MissionId, _tables, _levelData);
             interest.TransitionToScene(nextScene, _tables.GetSceneId(nextScene), spawn.Position, spawn.Rotation, spawn.Team);
             interest.EnsureCharProfilesAndTeams(_tables);
+            invDirty |= interest.Inventory.Weapons.Count != loaded.Inventory.Weapons.Count;
             worldDirty = true;
             missionsDirty = true;
             scriptsDirty = true;
@@ -72,12 +74,20 @@ public sealed partial class GameServer
             if (!Data.PlayerSaveManager.TrySaveBatch(req.Uid, new Data.PlayerSaveBatch
             {
                 World = worldDirty ? interest.ExportWorldSave() : null,
-                Inventory = invDirty ? interest.ExportInventorySave() : null,
+                Inventory = invDirty || isNewPlayer ? interest.ExportInventorySave() : null,
+                Wallet = isNewPlayer ? interest.Wallet : null,
                 Missions = missionsDirty ? interest.Missions.ExportSave() : null,
                 LevelScripts = scriptsDirty ? interest.LevelScripts.ExportSave() : null
             }))
             {
                 OnLog?.Invoke("ERROR", "Save", $"Failed to persist initial login state for UID '{req.Uid}'.");
+                if (isNewPlayer)
+                {
+                    interest.IsAuthenticated = false;
+                    interest.AwaitingInitialSceneLoad = false;
+                    await SendErrorCodeAsync(stream, ErrCode.ErrUnknown, "Failed to create the player profile.", ct);
+                    return;
+                }
             }
         }
 
@@ -147,6 +157,8 @@ public sealed partial class GameServer
 
         // 7. ScSyncAllMission (CmdId: 110)
         await SendPacketAsync(stream, CmdId.ScSyncAllMission, ++serverSeqId, interest.Missions.BuildSyncMissionPacket(_tables.Missions), ct);
+        if (interest.Missions.BlocBoard is { } board)
+            await SendPacketAsync(stream, CmdId.ScSyncBlocMissionInfo, ++serverSeqId, BlocBoardService.Project(board, _tables), ct);
 
         // 8. ScSyncAttr (CmdId: 150) & ScCharSyncStatus (CmdId: 87)
         for (ulong id = 1; id <= (ulong)interest.OwnedChars.Count; id++)

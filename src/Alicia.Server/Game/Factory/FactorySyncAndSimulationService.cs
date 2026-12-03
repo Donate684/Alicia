@@ -170,7 +170,15 @@ public sealed class FactorySyncAndSimulationService(
         IEnumerable<SavedFactoryNode> nodes)
     {
         var tables = _transport.Tables;
-        var capacity = new ScdFactorySyncSceneBandwidth { Max = 0, SpMax = 0 };
+        // The Hub and Valley Pass support construction without a scanner upgrade.
+        // Their original starting quotas are unavailable. Use the Research Park's
+        // single-area allowance as Alicia's baseline for these two maps.
+        var (startingBandwidth, startingSpecialBuildings) = scene switch
+        {
+            "map01_lv001" or "map01_lv002" => (50, 12),
+            _ => (0, 0)
+        };
+        var capacity = new ScdFactorySyncSceneBandwidth { Max = startingBandwidth, SpMax = startingSpecialBuildings };
         foreach (var area in tables.SceneAreas.Values)
         {
             if (area.SceneId != scene || !interest.UnlockedSceneAreas.Contains(area.AreaId)) continue;

@@ -25,6 +25,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     public string CurrentScene { get; private set; } = "map01_dg003";
     public ulong CurrentSceneId { get; private set; } = 11;
     public bool PendingTeleportOnSceneLoad { get; set; }
+    internal bool AwaitingInitialSceneLoad { get; set; }
     public Vector Position { get; set; } = new(825.11f, 14.602f, 421.61f);
     public Vector Rotation { get; set; } = new(0.0f, -101.1418f, 0.0f);
 

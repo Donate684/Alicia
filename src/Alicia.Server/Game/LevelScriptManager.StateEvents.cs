@@ -25,7 +25,9 @@ public sealed partial class LevelScriptManager
                 effects.Trace.Add(new(script.ScriptId, ev.Kind, -1, "graph", "error", graph.ParseError));
                 continue;
             }
-            if (!graph.HasDataMap || !graph.Headers.Any(h => StateHeaderCouldMatch(h, ev))) continue;
+            // An unwired state header must not activate the client script and arm its other triggers.
+            if (!graph.HasDataMap || !graph.Headers.Any(h => h.NextId >= 0 &&
+                graph.ActionsById.ContainsKey(h.NextId) && StateHeaderCouldMatch(h, ev))) continue;
             var rt = GetOrCreateRuntime(sceneName, script.ScriptId);
             if (SetState(sceneName, script.ScriptId, LevelScriptState.Active))
             {

@@ -22,6 +22,7 @@ public sealed class ConditionDefinition
     public string? RepairId { get; set; }
     public int? TargetId { get; init; }
     public List<int> TargetIds { get; init; } = [];
+    internal HashSet<string>? EnemyTemplates { get; set; }
     public List<ConditionDefinition> SubConditions { get; init; } = [];
 }
 

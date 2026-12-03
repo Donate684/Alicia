@@ -11,6 +11,12 @@ public sealed class ExchangeHandler(CharacterProgressionHandler characters)
 {
     public static ScSyncAllBloc BuildShopSync(TableAssetsLoader tables, WalletSaveState wallet) => new()
     {
+        Blocs = tables.BlocLevels.Select(pair =>
+        {
+            int exp = wallet.BlocExperience?.GetValueOrDefault(pair.Key) ?? 0;
+            int level = pair.Value.Where(row => row.Value <= exp).Select(row => row.Key).DefaultIfEmpty(1).Max();
+            return new BlocInfo { BlocId = pair.Key, Exp = exp, Level = level };
+        }).ToList(),
         Shops = tables.ExchangeOffers.Count == 0 ? [] : [new ShopInfo
         {
             ShopId = TableAssetsLoader.TechnicalTestExchangeId,

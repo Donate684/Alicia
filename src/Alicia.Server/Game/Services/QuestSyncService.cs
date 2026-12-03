@@ -97,7 +97,11 @@ public sealed class QuestSyncService(
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsAcceptMission>(new MemoryStream(bodyBuf));
-        var update = interest.Missions.AcceptMission(req.MissionId, _transport.Tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
+        bool bloc = BlocBoardService.Owns(req.MissionId, ctx.Tables);
+        if (bloc) await BlocBoardService.SyncAsync(ctx);
+        var update = bloc ? BlocBoardService.Accept(ctx, req.MissionId) :
+            interest.Missions.AcceptMission(req.MissionId, _transport.Tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
+        if (bloc && update?.HasAnyChange != true) return;
         if (update != null)
         {
             await DispatchMissionUpdateNotificationsAsync(ctx, update, sendReplyAsNotify: true);
@@ -112,6 +116,7 @@ public sealed class QuestSyncService(
         var tables = _transport.Tables;
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         update.AbsorbChild(interest.Missions.ReconcileAutomaticSideMissions(tables.Missions, roleInfo));
+        update.AbsorbChild(interest.Missions.ReconcileTrustSetup(tables.Missions, roleInfo));
         update.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(tables.Missions, roleInfo));
         update.AbsorbChild(interest.Missions.ReconcileSceneTransition(interest.CurrentScene, tables.Missions, roleInfo));
         update.AbsorbChild(interest.Missions.ReconcileTerminalQuests(tables.Missions, roleInfo));
@@ -123,6 +128,9 @@ public sealed class QuestSyncService(
             await ctx.NotifyAsync(CmdId.ScQuestObjectivesUpdate, update.ReplyObjectiveUpdate);
 
         var sceneData = _transport.LevelData.GetScene(interest.CurrentScene);
+        if (interest.Missions.BlocBoard != null)
+            await BlocBoardService.SettleAsync(ctx, update);
+        await BlocBoardService.PrepareActorsAsync(ctx, sceneData, _events);
         if (sceneData != null)
             await PrepareQuestActorsBeforeNotificationsAsync(ctx, sceneData, update);
         bool questActivated = false;
@@ -153,6 +161,9 @@ public sealed class QuestSyncService(
         // 70004 OnMissionStateChanged branch also releases battle music blocking.
         if (update.MissionUpdates.Any(m => m.MissionId == StoryScenePhases.StealthMission && m.MissionState == 3))
             await _story.SyncRetiredStealthPhaseAsync(ctx);
+        if (interest.CurrentScene == RemainingSideMissions.Park &&
+            update.MissionUpdates.Any(m => m.MissionId == StoryScenePhases.ParkTerminalMission && m.MissionState == 3))
+            await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, interest.CurrentScene, [.. StoryScenePhases.ParkTerminalControllers]);
 
         foreach (var obj in update.NotifyObjectiveUpdates)
             await ctx.NotifyAsync(CmdId.ScQuestObjectivesUpdate, obj);
@@ -538,6 +549,8 @@ public sealed class QuestSyncService(
         var interest = ctx.Interest;
         var tables = _transport.Tables;
         var scene = _transport.LevelData.GetScene(interest.CurrentScene);
+        await BlocBoardService.SyncAsync(ctx);
+        await BlocBoardService.PrepareActorsAsync(ctx, scene, _events);
         await BarrierVisibilityProjection.SyncAsync(ctx, scene);
         await QuestActorStartupService.SyncAsync(ctx, scene, _story);
         await ConsoleDoorStateService.SyncAsync(ctx, scene);

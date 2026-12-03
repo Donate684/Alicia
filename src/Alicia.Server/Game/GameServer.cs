@@ -151,11 +151,13 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
 
     private bool HasDueGameplayTimer(SceneInterestManager interest, long nowMs) =>
         interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, nowMs) ||
+        DungeonHandler.IsCrisisTimerDue(interest, nowMs) ||
         _factorySync.IsFactoryTickDue(interest, nowMs);
 
     private async Task DrainGameplayTimersAsync(SessionContext ctx)
     {
         await _story.DrainDueScriptContinuationsAsync(ctx);
+        await _dungeons.UpdateCrisisAsync(ctx);
         if (_factorySync.IsFactoryTickDue(ctx.Interest, Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()))
             await _factorySync.AdvanceFactoryAsync(ctx);
     }
@@ -174,7 +176,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                 foreach (var (endpoint, session) in _sessions)
                 {
                     var interest = session.Interest;
-                    if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad ||
+                    if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad || interest.AwaitingInitialSceneLoad ||
                         !HasDueGameplayTimer(interest, nowMs))
                     {
                         continue;
@@ -183,7 +185,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                     await interest.CommandGate.WaitAsync(ct);
                     try
                     {
-                        if (!IsRunning || !interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad)
+                        if (!IsRunning || !interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad || interest.AwaitingInitialSceneLoad)
                             continue;
                         if (!HasDueGameplayTimer(interest, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()))
                             continue;
@@ -251,8 +253,9 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         {
             while (!ct.IsCancellationRequested && client.Connected)
             {
-                int read = await stream.ReadAsync(lenBuffer.AsMemory(0, 3), ct);
-                if (read < 3) break;
+                int read = await stream.ReadAtLeastAsync(lenBuffer, lenBuffer.Length, throwOnEndOfStream: false, ct);
+                if (read == 0) break;
+                if (read != lenBuffer.Length) throw new EndOfStreamException("Incomplete TCP frame prefix.");
 
                 int headLen = lenBuffer[0];
                 int bodyLen = lenBuffer[1] | (lenBuffer[2] << 8);

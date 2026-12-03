@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
 using System.Text;
@@ -26,6 +27,8 @@ public sealed partial class GameServer
         byte[] data = req.Msg;
         int offset = 0;
         int count = 0;
+        long started = Stopwatch.GetTimestamp();
+        var timing = new MergeDispatchTiming();
 
         while (offset + 3 <= data.Length)
         {
@@ -56,9 +59,13 @@ public sealed partial class GameServer
             string subDetail = PacketDebugFormatter.FormatIncoming(subHead.MsgId, subBodyBuf);
             SniffPacket("IN", subHead.MsgId, subCmdEnum, subHead.UpSeqId, subBodyLen, subHex, $"Unbundled from CsMergeMsg ({endpoint})", subDetail);
 
-            await DispatchCommandAsync(stream, subHead.MsgId, subBodyBuf, subHead, endpoint, interest, ct);
+            await DispatchCommandAsync(stream, subHead.MsgId, subBodyBuf, subHead, endpoint, interest, ct, timing);
         }
 
+        var elapsed = Stopwatch.GetElapsedTime(started);
+        if (elapsed.TotalMilliseconds >= 750)
+            OnLog?.Invoke("WARN", "NetworkTiming", FormattableString.Invariant(
+                $"Merged {count} commands in {elapsed.TotalMilliseconds:F0} ms for {endpoint}: queue {timing.Queue.TotalMilliseconds:F0} ms, handlers {timing.Handlers.TotalMilliseconds:F0} ms, recording {timing.Recording.TotalMilliseconds:F0} ms, slowest {CmdIdHelper.ResolveName("IN", timing.SlowestCommand)} {timing.Slowest.TotalMilliseconds:F0} ms."));
         OnLog?.Invoke("INFO", "Merge", $"Unbundled and processed {count} sub-packet(s) from CsMergeMsg.");
     }
 
@@ -73,7 +80,8 @@ public sealed partial class GameServer
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsMoveObjectMove>(bodyMs);
 
-        if (!interest.PendingTeleportOnSceneLoad)
+        bool sceneReady = !interest.PendingTeleportOnSceneLoad && !interest.AwaitingInitialSceneLoad;
+        if (sceneReady)
             foreach (var move in req.MoveInfo)
                 if (move.MotionInfo?.Position is { } position && IsFinite(position))
                     interest.Visibility.ObserveEnemyDropPosition(move.ObjId, position);
@@ -83,7 +91,7 @@ public sealed partial class GameServer
         // Movement has no scene identity. While a destination is loading, late
         // source-map frames must ACK without replacing its authored arrival or
         // evaluating target-map AOI/quests/scripts at source-map coordinates.
-        if (!interest.PendingTeleportOnSceneLoad && leaderMove?.MotionInfo is { } motion)
+        if (sceneReady && leaderMove?.MotionInfo is { } motion)
         {
             bool posValid = motion.Position is { } p && IsFinite(p);
             bool rotValid = motion.Rotation is null || IsFinite(motion.Rotation);
@@ -117,6 +125,7 @@ public sealed partial class GameServer
                 if (dx * dx + dy * dy + dz * dz >= 0.0001f && await interest.GroundLoot.PickUpNearbyAsync(ctx))
                     await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
 
+                await _dungeons.UpdateCrisisAsync(ctx, allowStart: true);
                 await _questSync.ProcessAreaQuestStartsAsync(ctx);
 
                 var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(

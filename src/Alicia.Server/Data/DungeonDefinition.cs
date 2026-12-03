@@ -35,6 +35,8 @@ public sealed class DungeonRunState
     public string? RewardClaimKey { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public long RewardLeaveTs { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CrisisRiftProgress? Crisis { get; set; }
     public bool Failed { get; set; }
     public string DungeonId { get; set; } = "";
     public string SceneName { get; set; } = "";
@@ -44,6 +46,8 @@ public sealed class DungeonRunState
     public List<ulong> CharTeam { get; set; } = [];
     public int TeamIndex { get; set; }
 }
+
+public sealed record CrisisRiftProgress(int Wave, long DueAt, Dictionary<ulong, ulong> Alive);
 
 public sealed class DungeonTypeDefinition
 {

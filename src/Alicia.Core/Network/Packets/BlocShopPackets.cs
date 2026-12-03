@@ -3,6 +3,37 @@ using ProtoBuf;
 namespace Alicia.Core.Network.Packets;
 
 [ProtoContract]
+public sealed class CsRollBlocMission
+{
+    [ProtoMember(1)] public string BlocId { get; set; } = "";
+}
+
+[ProtoContract]
+public sealed class ScRollBlocMission
+{
+    [ProtoMember(1)] public string BlocId { get; set; } = "";
+    [ProtoMember(2)] public string MissionId { get; set; } = "";
+    [ProtoMember(3)] public long RollCount { get; set; }
+    [ProtoMember(4)] public long NextRefreshTime { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScSyncBlocMissionInfo
+{
+    [ProtoMember(1)] public Dictionary<string, string> BlocMissions { get; set; } = [];
+    [ProtoMember(2)] public bool RewardGot { get; set; }
+    [ProtoMember(3)] public long RollCount { get; set; }
+    [ProtoMember(4)] public long NextRefreshTime { get; set; }
+    [ProtoMember(5)] public int CompletedNum { get; set; }
+}
+
+[ProtoContract]
+public sealed class CsFailMission
+{
+    [ProtoMember(1)] public string MissionId { get; set; } = "";
+}
+
+[ProtoContract]
 public sealed class CsBlocShopBuy
 {
     [ProtoMember(1)] public string ShopId { get; set; } = "";

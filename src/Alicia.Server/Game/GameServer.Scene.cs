@@ -23,7 +23,8 @@ public sealed partial class GameServer
         OnLog?.Invoke("SUCCESS", "Scene", $"Client scene load finish: '{req.SceneName}'");
 
         string sceneName = string.IsNullOrEmpty(req.SceneName) ? interest.CurrentScene : req.SceneName;
-        if (interest.PendingTeleportOnSceneLoad && !string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+        if ((interest.PendingTeleportOnSceneLoad || interest.AwaitingInitialSceneLoad) &&
+            !string.Equals(sceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
             return; // Late completion from the previous scene cannot undo an in-flight story transfer.
         ulong sceneId = _tables.GetSceneId(sceneName);
         if (sceneId == 0) sceneId = interest.CurrentSceneId;
@@ -102,6 +103,7 @@ public sealed partial class GameServer
                 IsReward = dungeon.RewardClaimed, LeaveDungeonTs = dungeon.RewardLeaveTs };
         }
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, selfScene, ct);
+        interest.AwaitingInitialSceneLoad = false;
         var collection = interest.Collectibles.BuildSync(_levelData, _tables.CollectionMapIds);
         if (collection.CollectionList.Count > 0)
             await SendPacketAsync(stream, CmdId.ScSceneCollectionSync, Interlocked.Increment(ref _serverNotifySeqId), collection, ct);
@@ -142,6 +144,7 @@ public sealed partial class GameServer
         await _worldMechanics.SyncCurrentSceneAreasAsync(ctx);
         await _dungeons.ReconcileDungeonDefeatAsync(ctx, notifyExisting: true);
         await _dungeons.ReconcileDungeonSuccessAsync(ctx);
+        await _dungeons.UpdateCrisisAsync(ctx, restore: true);
         await _factoryCraftAndTech.AdvanceRepairQuestsAsync(ctx);
 
         var mapUpdate = interest.Missions.EvaluateMapEnteredConditions(sceneName, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
@@ -398,12 +401,17 @@ public sealed partial class GameServer
             if (_worldMechanics.TryGetRiftEntrance(m, out var rift))
             {
                 if (WorldMechanicsService.IsMapEntranceEnabled(interest, m.LevelId, rift!))
-                    list.Add(WorldMechanicsService.BuildRiftEntranceMark(m, enabled: true));
+                    list.Add(WorldMechanicsService.BuildAuthoredActivationMark(m, enabled: true));
                 continue;
             }
             if (_worldMechanics.TryGetTeleportPoint(m, out _) && _worldMechanics.IsTeleportPointOpen(interest, m))
             {
                 list.Add(_worldMechanics.BuildTeleportPointMark(interest, m));
+                continue;
+            }
+            if (_worldMechanics.TryGetSectorScannerArea(m, out var scannerArea) && interest.UnlockedSceneAreas.Contains(scannerArea))
+            {
+                list.Add(WorldMechanicsService.BuildAuthoredActivationMark(m, enabled: true));
                 continue;
             }
             if (m.DefaultState == 0 && m.VisibleMethod != 0) continue;
@@ -427,8 +435,9 @@ public sealed partial class GameServer
         foreach (var dyn in interest.DynamicMapMarks.Values)
         {
             if (_tables.MapMarks.TryGetValue(dyn.MarkInstId, out var point) &&
-                (_worldMechanics.TryGetTeleportPoint(point, out _) || _worldMechanics.TryGetRiftEntrance(point, out _)))
-                continue; // TP state is derived from persisted activation, not transient client mark updates.
+                (_worldMechanics.TryGetTeleportPoint(point, out _) || _worldMechanics.TryGetRiftEntrance(point, out _) ||
+                 _worldMechanics.TryGetSectorScannerArea(point, out _)))
+                continue;
             int idx = list.FindIndex(x => string.Equals(x.MarkInstId, dyn.MarkInstId, StringComparison.Ordinal));
             if (idx >= 0) list[idx] = dyn; else list.Add(dyn);
         }
@@ -456,7 +465,7 @@ public sealed partial class GameServer
         {
             await SendPacketAsync(stream, CmdId.ScSceneMapMarkModify, head.UpSeqId, new ScSceneMapMarkModify
             {
-                ChangedList = [WorldMechanicsService.BuildRiftEntranceMark(entrance,
+                ChangedList = [WorldMechanicsService.BuildAuthoredActivationMark(entrance,
                     WorldMechanicsService.IsMapEntranceEnabled(interest, entrance.LevelId, rift!))]
             }, ct);
             return;
@@ -466,6 +475,15 @@ public sealed partial class GameServer
         {
             await SendPacketAsync(stream, CmdId.ScSceneMapMarkModify, head.UpSeqId,
                 new ScSceneMapMarkModify { ChangedList = [_worldMechanics.BuildTeleportPointMark(interest, point)] }, ct);
+            return;
+        }
+
+        if (_tables.MapMarks.TryGetValue(req.MarkInstId, out var scanner) &&
+            _worldMechanics.TryGetSectorScannerArea(scanner, out var area))
+        {
+            var markState = WorldMechanicsService.BuildAuthoredActivationMark(scanner, interest.UnlockedSceneAreas.Contains(area));
+            await SendPacketAsync(stream, CmdId.ScSceneMapMarkModify, head.UpSeqId,
+                new ScSceneMapMarkModify { ChangedList = [markState] }, ct);
             return;
         }
 

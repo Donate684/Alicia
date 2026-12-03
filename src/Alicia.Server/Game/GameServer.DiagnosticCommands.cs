@@ -31,7 +31,7 @@ public sealed partial class GameServer
         {
             case "start": interest.Recorder.Start(); return "Diagnostic recording started; movement and merged logical commands are retained.";
             case "stop": interest.Recorder.Stop(); return "Diagnostic recording stopped; retained events can be exported.";
-            case "status": return $"Session={interest.Recorder.SessionId} recording={interest.Recorder.ExplicitRecording} events={interest.Recorder.StepCount} stoppedEpisodeEvents={interest.Recorder.StoppedStepCount} truncated={interest.Recorder.Truncated} fault={interest.Recorder.Fault ?? "none"}";
+            case "status": return $"Session={interest.Recorder.SessionId} recording={interest.Recorder.ExplicitRecording} automaticPaused={interest.Recorder.AutomaticCapturePaused} events={interest.Recorder.StepCount} stoppedEpisodeEvents={interest.Recorder.StoppedStepCount} truncated={interest.Recorder.Truncated} fault={interest.Recorder.Fault ?? "none"}";
             case "export":
             case "export-current":
             {

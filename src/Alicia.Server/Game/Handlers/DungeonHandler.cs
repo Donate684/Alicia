@@ -10,7 +10,7 @@ namespace Alicia.Server.Game;
 /// Handles Rift (dungeon) entry, leave, restart, defeat/success reconciliation,
 /// reward claims, and unlimited sanity/stamina synchronization.
 /// </summary>
-public sealed class DungeonHandler(IServerTransport transport, ISessionEventDispatcher events)
+public sealed partial class DungeonHandler(IServerTransport transport, ISessionEventDispatcher events)
 {
     // User-selected anti-grind policy. Persist it with each inventory receipt so
     // retries of old claims retain their actual original display quantities.
@@ -180,6 +180,7 @@ public sealed class DungeonHandler(IServerTransport transport, ISessionEventDisp
         run.RewardClaimed = false;
         run.RewardClaimKey = null;
         run.RewardLeaveTs = 0;
+        run.Crisis = null;
         PlayerSaveManager.SaveDungeons(interest.Uid, interest.Dungeons);
         await TravelToDungeonAsync(ctx, scene);
     }
@@ -199,6 +200,9 @@ public sealed class DungeonHandler(IServerTransport transport, ISessionEventDisp
             interest.ConfigureDungeonVariant(_transport.LevelData.GetScene(interest.CurrentScene), _transport.Tables);
             PlayerSaveManager.SaveDungeons(interest.Uid, interest.Dungeons);
             PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+            if (run.Crisis != null)
+                foreach (ulong id in interest.Visibility.RemoveEncounterMonsters())
+                    await NotifyCrisisRemovalAsync(ctx, id, reason: 0);
         }
         if (!run.Failed || (!changed && !notifyExisting)) return;
         // Original Lua FailDungeon enables LeaveDungeon on status309. Its timer

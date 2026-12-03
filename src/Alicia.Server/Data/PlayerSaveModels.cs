@@ -303,8 +303,10 @@ public sealed class SavedEquipInstance
 
 public sealed class WalletSaveState
 {
-    public long Gold { get; set; } = 999_999;
-    public long Diamond { get; set; } = 99_999;
+    public long Gold { get; set; }
+    public long Diamond { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, int>? BlocExperience { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<int, int>? ExchangePurchases { get; set; }
 }
@@ -344,12 +346,17 @@ public sealed class SavedMailItem
 
 public sealed class MissionsSaveState
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BlocBoardSaveState? BlocBoard { get; set; }
     public string TrackMissionId { get; set; } = string.Empty;
     public List<SavedMission> Missions { get; set; } = [];
     public List<SavedQuest> Quests { get; set; } = [];
     public List<string> CompletedGuideGroups { get; set; } = [];
     public List<string> CompletedGuideKeySteps { get; set; } = [];
 }
+
+public sealed record BlocBoardSaveState(long Day, long RefreshAt, int Rolls, Dictionary<string, string> Offers,
+    HashSet<string> Paid, HashSet<string> Prepared);
 
 public sealed class SavedMission
 {

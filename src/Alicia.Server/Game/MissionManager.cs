@@ -53,11 +53,13 @@ public sealed partial class MissionManager
     private readonly HashSet<string> _serverConditionOnlyQuestIds = new(StringComparer.Ordinal);
 
     public string TrackMissionId { get; private set; } = string.Empty;
+    internal BlocBoardSaveState? BlocBoard { get; set; }
     public IReadOnlyDictionary<string, MissionProgressState> ActiveMissions => _missions;
     public IReadOnlyDictionary<string, QuestProgressState> ActiveQuests => _curQuests;
 
     public void ResetToStarter(MissionConfigLoader catalog)
     {
+        BlocBoard = null;
         TrackMissionId = string.Empty;
         _missions.Clear();
         _curQuests.Clear();
@@ -70,6 +72,7 @@ public sealed partial class MissionManager
 
     public void LoadFromSave(MissionsSaveState save, MissionConfigLoader catalog)
     {
+        BlocBoard = save.BlocBoard;
         TrackMissionId = save.TrackMissionId ?? string.Empty;
         _missions.Clear();
         _curQuests.Clear();
@@ -123,6 +126,7 @@ public sealed partial class MissionManager
 
     public MissionsSaveState ExportSave() => new()
     {
+        BlocBoard = BlocBoard,
         TrackMissionId = TrackMissionId,
         Missions = [.. _missions.Values.Select(m => new SavedMission
         {
@@ -259,6 +263,8 @@ public sealed partial class MissionManager
         if (catalog?.Get(RemainingSideMissions.Warehouse)?.Route != null &&
             GetScriptQuestState(RemainingSideMissions.WarehousePrerequisite, catalog) == 3)
             missions.TryAdd(RemainingSideMissions.Warehouse, new() { MissionId = RemainingSideMissions.Warehouse, MissionState = 1 });
+        foreach (string id in BlocBoard?.Offers.Values ?? Enumerable.Empty<string>())
+            missions.TryAdd(id, new() { MissionId = id, MissionState = 1 });
 
         return new ScSyncAllMission
         {

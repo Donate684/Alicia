@@ -100,7 +100,8 @@ public sealed partial class MissionManager
     };
 
     public MissionUpdateResult EvaluateDialogConditions(
-        string dialogId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo, IReadOnlyList<string>? trunkIds = null)
+        string dialogId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo, IReadOnlyList<string>? trunkIds = null,
+        bool allowBlocClaim = false)
     {
         if (!IsConfirmedChoiceDialog(dialogId, trunkIds))
             return new MissionUpdateResult();
@@ -130,6 +131,7 @@ public sealed partial class MissionManager
                 trunkIds?.Contains("dlg_lv003_dn2_9", StringComparer.Ordinal) == true &&
                 GetScriptQuestState(ScottSideMission.SubmitChips, catalog) == 3 &&
                 GetScriptQuestState(ScottSideMission.SubmitLetter, catalog) == 3) &&
+            (cond.ConditionId != "3c3f36ec" || allowBlocClaim) &&
             RemainingSideMissions.ConfirmDialog(cond, trunkIds) &&
             FungusSideMission.MatchDialog(cond, dialogId, roleInfo?.SceneName, trunkIds, this) ? 1 : null,
             rootFilter: condition => catalog.ArrivalEvidence.AllowsTerminalDialog(condition, roleInfo?.SceneName, catalog));
@@ -169,7 +171,8 @@ public sealed partial class MissionManager
             (string.IsNullOrEmpty(cond.SceneId) || string.Equals(cond.SceneId, roleInfo?.SceneName, StringComparison.OrdinalIgnoreCase)) &&
             string.Equals(cond.GuideGroupId, guideGroupId, StringComparison.Ordinal) ? 1 : null);
 
-    public MissionUpdateResult EvaluateEnemyKilledConditions(string sceneName, ulong entityId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    public MissionUpdateResult EvaluateEnemyKilledConditions(string sceneName, ulong entityId, MissionConfigLoader catalog,
+        RoleBaseInfo? roleInfo, string? enemyTemplate = null, bool eligibleForBloc = false)
     {
         var aggregate = new MissionUpdateResult();
         foreach (var qp in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
@@ -177,6 +180,7 @@ public sealed partial class MissionManager
             if (RemainingSideMissions.UsesPersistedKills(qp.QuestId)) continue;
             var qDef = FindQuestDef(qp.QuestId, catalog);
             if (qDef == null) continue;
+            if (!eligibleForBloc && ResolveQuestOwner(qp.QuestId, catalog)?.MissionType == 3) continue;
 
             var ops = new List<ObjectiveValueOp>();
             foreach (var obj in qDef.Objectives)
@@ -184,9 +188,11 @@ public sealed partial class MissionManager
                 if (obj.Condition == null) continue;
                 int? matched = EvaluateRecursive(obj.Condition, cond =>
                 {
-                    if (cond.Type != "KillSpecificEnemy") return null;
                     if (!string.IsNullOrEmpty(cond.SceneId) && !string.Equals(cond.SceneId, sceneName, StringComparison.OrdinalIgnoreCase))
                         return null;
+                    if (cond.Type == "CheckKillEnemySinceStartById")
+                        return enemyTemplate != null && cond.EnemyTemplates?.Contains(enemyTemplate) == true ? 1 : null;
+                    if (cond.Type != "KillSpecificEnemy") return null;
                     return cond.TargetIds.Contains((int)entityId) || cond.TargetId == (int)entityId ? 1 : null;
                 });
 
@@ -385,7 +391,8 @@ public sealed partial class MissionManager
         if (condition is { Type: "KillSpecificEnemy", TargetIds.Count: > 0 })
             return condition.TargetInt is > 0 ? condition.TargetInt.Value :
                 Math.Max(1, condition.TargetIds.Where(id => id > 0).Distinct().Count());
-        if (condition.Type is "PlayerHasItem" or "PlayerHasItemInItemBag" or "DepotHasItem" or "CheckBuildingStateInArea")
+        if (condition.Type is "PlayerHasItem" or "PlayerHasItemInItemBag" or "DepotHasItem" or "CheckBuildingStateInArea"
+            or "CheckCompletedBlocMissionNum" or "CheckKillEnemySinceStartById")
             return Math.Max(1, condition.TargetInt ?? 1);
         return 1;
     }

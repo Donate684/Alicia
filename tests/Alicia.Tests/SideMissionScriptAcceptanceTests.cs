@@ -961,6 +961,26 @@ public sealed class SideMissionScriptAcceptanceTests
     }
 
     [Fact]
+    public async Task CompletedParkTerminalMissionDoesNotReenableItsCutscenes()
+    {
+        const string scene = RemainingSideMissions.Park;
+        using var session = new Session(sceneName: scene, position: new(559.3f, 87.8f, 481.7f));
+        session.LoadMissionState(new() { Missions = [new() { MissionId = StoryScenePhases.ParkTerminalMission, MissionState = 3 }] });
+        var loaded = await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        var snapshot = Read<ScSelfSceneInfo>(Assert.Single(loaded, f => f.Head.MsgId == (int)CmdId.ScSelfSceneInfo).Body);
+        foreach (int id in StoryScenePhases.ParkTerminalControllers)
+        {
+            Assert.Contains(snapshot.LevelScripts, s => s.ScriptId == id && s.State == (int)LevelScriptState.Disabled);
+            var late = await session.Dispatch(CmdId.CsSceneSetLevelScriptActive, new CsSceneSetLevelScriptActive
+                { SceneName = scene, ScriptId = id, IsActive = true });
+            var state = Read<ScSceneLevelScriptStateNotify>(Assert.Single(late,
+                f => f.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify).Body);
+            Assert.Equal((int)LevelScriptState.Disabled, state.State);
+        }
+        Assert.Equal(3, session.Player.Missions.GetScriptMissionState(StoryScenePhases.ParkTerminalMission));
+    }
+
+    [Fact]
     public async Task BoxUsesTheAuthoredAreaAndCounterBeforeRevealingItsFirstActor()
     {
         const string scene = RemainingSideMissions.Park;
@@ -987,15 +1007,34 @@ public sealed class SideMissionScriptAcceptanceTests
             Properties = new() { ["is_interacted"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
         });
         Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#03"));
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.True(session.Player.IsEntityVisible(100056));
+        Assert.False(session.Player.IsEntityVisible(100146));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+        {
+            DialogId = "dlg_side2m202standby",
+            TrunkIdList = ["dlg_side2m202_027", "dlg_e2m2q10_02", "dlg_e2m2q10_20"]
+        });
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#03"));
         await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
             { DialogId = "dlg_side2m202q2", TrunkIdList = ["dlg_side2m202_026a"] });
         Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#04"));
-        await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
+        var terminal = await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, new CsSceneInteractiveEventTrigger
         {
-            SceneName = scene, Id = 30195,
-            Properties = new() { ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+            SceneName = scene, Id = 30195, EventName = "default",
+            Properties = new()
+            {
+                ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] },
+                ["is_enabled"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] },
+                ["is_do_once"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] },
+                ["is_locked"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] }
+            }
         });
+        Assert.DoesNotContain(terminal, p => p.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify &&
+            Read<ScSceneLevelScriptStateNotify>(p.Body).ScriptId == 100009);
         Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#05"));
+        Assert.True(session.Player.IsEntityVisible(100056));
+        Assert.False(session.Player.IsEntityVisible(100146));
         await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
             { DialogId = "dlg_side2m202q2", TrunkIdList = ["dlg_side2m202_054a"] });
         Assert.Equal(3, session.Player.Missions.GetScriptMissionState(mission));
@@ -1163,15 +1202,21 @@ public sealed class SideMissionScriptAcceptanceTests
         const string mission = RemainingSideMissions.Trust;
         using var session = new Session(sceneName: scene, position: new(461.08f, 87.1921158f, 327.17f));
         session.LoadMissionState(new() { Missions = [new() { MissionId = "mission_mai_e2m2", MissionState = 3 }] });
-        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        var load = await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
         Assert.True(session.Player.IsEntityVisible(100160));
+        Assert.Contains(load, frame => frame.Head.MsgId == (int)CmdId.ScQuestStateUpdate &&
+            Read<ScQuestStateUpdate>(frame.Body) is { QuestId: RemainingSideMissions.TrustPrerequisite, QuestState: 2 });
         Assert.False(session.Player.Missions.HasMission(mission));
         await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
             { DialogId = "dlg_e2m2q4", TrunkIdList = ["dlg_e2m2q4_001"] });
         Assert.False(session.Player.Missions.HasMission(mission));
-        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+        Assert.True(session.Player.Missions.IsQuestProcessing(RemainingSideMissions.TrustPrerequisite));
+        var finished = await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
             { DialogId = "dlg_e2m2q4", TrunkIdList = ["dlg_e2m2q4_007"] });
-        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#init"));
+        Assert.True(session.Player.Missions.IsQuestProcessing(RemainingSideMissions.TrustFindKenny));
+        Assert.Contains(finished, frame => frame.Head.MsgId == (int)CmdId.ScQuestObjectivesUpdate &&
+            Read<ScQuestObjectivesUpdate>(frame.Body).QuestId == RemainingSideMissions.TrustFindKenny);
+        Assert.Equal(3, session.Player.Missions.GetScriptQuestState(RemainingSideMissions.TrustPrerequisite, session.Catalog));
         Assert.Equal(scene, session.Player.CurrentScene);
 
         const string hubScene = RemainingSideMissions.Hub;
@@ -1190,6 +1235,73 @@ public sealed class SideMissionScriptAcceptanceTests
         await hub.Dispatch(CmdId.CsCompleteGuideGroup, new CsCompleteGuideGroup { GuideGroupId = "guide_group_bloc" });
         await hub.Dispatch(CmdId.CsCompleteGuideGroup, new CsCompleteGuideGroup { GuideGroupId = "guide_group_bloc_mission" });
         Assert.Equal(3, hub.Player.Missions.GetScriptMissionState(mission));
+    }
+
+    [Fact]
+    public async Task SectorBoardOffersRealMissionsAndPaysTheDailyTerminalRewardOnce()
+    {
+        const string map = RemainingSideMissions.Hub;
+        const string daily = "mission_blc_e1m100";
+        using var session = new Session(sceneName: map, position: new(418.28f, 106.26f, 276.1f));
+        session.LoadMissionState(new() { Missions = [new() { MissionId = RemainingSideMissions.Trust, MissionState = 3 }] });
+        var load = new CsSceneLoadFinish { SceneName = map };
+        var loaded = await session.Dispatch(CmdId.CsSceneLoadFinish, load);
+        var board = Read<ScSyncBlocMissionInfo>(Assert.Single(loaded, p => p.Head.MsgId == (int)CmdId.ScSyncBlocMissionInfo).Body);
+        Assert.Equal(2, board.BlocMissions.Count);
+        Assert.Equal(5, board.RollCount);
+        Assert.Equal(0, board.CompletedNum);
+        var first = board.BlocMissions.First();
+        var rerolled = await session.Dispatch(CmdId.CsRollBlocMission, new CsRollBlocMission { BlocId = first.Key });
+        var roll = Read<ScRollBlocMission>(Assert.Single(rerolled, p => p.Head.MsgId == (int)CmdId.ScRollBlocMission).Body);
+        Assert.NotEqual(first.Value, roll.MissionId);
+        Assert.Equal(4, roll.RollCount);
+        var duplicate = await session.Dispatch(CmdId.CsRollBlocMission, new CsRollBlocMission { BlocId = first.Key });
+        Assert.Equal(roll.MissionId, Read<ScRollBlocMission>(Assert.Single(duplicate).Body).MissionId);
+        Assert.Equal(4, session.Player.Missions.BlocBoard!.Rolls);
+        await session.Dispatch(CmdId.CsAcceptMission, new CsAcceptMission { MissionId = first.Value });
+        Assert.False(session.Player.Missions.HasMission(first.Value));
+        await session.Dispatch(CmdId.CsAcceptMission, new CsAcceptMission { MissionId = roll.MissionId });
+        Assert.Equal(2, session.Player.Missions.GetScriptMissionState(roll.MissionId));
+        Assert.True(session.Player.Missions.IsQuestProcessing(daily + "_q#1"));
+        await session.Dispatch(CmdId.CsFailMission, new CsFailMission { MissionId = roll.MissionId });
+        Assert.False(session.Player.Missions.HasMission(roll.MissionId));
+        Assert.Equal(4, PlayerSaveManager.LoadMissions(session.Player.Uid).BlocBoard!.Rolls);
+
+        const string encounter = "mission_blc_e1m3";
+        var encounterSave = session.Player.Missions.ExportSave();
+        encounterSave.BlocBoard!.Offers["tundra_bloc01_endfield"] = encounter;
+        session.LoadMissionState(encounterSave);
+        await session.Dispatch(CmdId.CsAcceptMission, new CsAcceptMission { MissionId = encounter });
+        Assert.True(session.Player.IsEntityVisible(80038));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog { DialogId = "dlg_blc_e1m3q1" });
+        var target = session.Scene.EnemiesById[30391].Position;
+        await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = new(target.X, target.Y, target.Z) } }]
+        });
+        Assert.True(session.Player.IsEntityVisible(30391));
+        foreach (ulong enemy in new ulong[] { 30391, 30404, 30405, 30406, 30407 })
+            await session.Dispatch(CmdId.CsSceneKillMonster, new CsSceneKillMonster { Id = enemy });
+        Assert.Equal(3, session.Player.Missions.GetScriptMissionState(encounter));
+        Assert.Contains(encounter, PlayerSaveManager.LoadMissions(session.Player.Uid).BlocBoard!.Paid);
+        Assert.Equal(80, session.Player.Wallet.BlocExperience!["tundra_bloc01_endfield"]);
+        Assert.Equal(1, session.Player.Missions.ActiveQuests[daily + "_q#1"].Objectives["1c5c56c9"].Values["1c5c56c9"]);
+
+        var beforeClaim = session.Player.Missions.ExportSave();
+        beforeClaim.BlocBoard!.Paid.UnionWith(["mission_blc_e1m3", "mission_blc_e1m4", "mission_blc_e1m5"]);
+        beforeClaim.Quests.RemoveAll(q => q.QuestId == daily + "_q#1");
+        beforeClaim.Quests.Add(new() { QuestId = daily + "_q#2", QuestState = 2 });
+        session.LoadMissionState(beforeClaim);
+        session.Player.Position = new(418.28f, 106.26f, 276.1f);
+        long gold = session.Player.Wallet.Gold, diamond = session.Player.Wallet.Diamond;
+        var claim = new CsFinishDialog { DialogId = "dlg_lv001_blocMission", TrunkIdList = ["dlg_lv001_blocMission_002"] };
+        await session.Dispatch(CmdId.CsFinishDialog, claim);
+        Assert.Equal(gold + 4000, session.Player.Wallet.Gold);
+        Assert.Equal(diamond + 30, session.Player.Wallet.Diamond);
+        Assert.Equal(2, session.Player.Inventory.GetTotalCount("item_ap_supply_nlt"));
+        Assert.Contains(daily, PlayerSaveManager.LoadMissions(session.Player.Uid).BlocBoard!.Paid);
+        await session.Dispatch(CmdId.CsFinishDialog, claim);
+        Assert.Equal(gold + 4000, session.Player.Wallet.Gold);
     }
 
     [Fact]

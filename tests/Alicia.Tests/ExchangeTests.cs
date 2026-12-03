@@ -9,6 +9,32 @@ namespace Alicia.Tests;
 
 public sealed class ExchangeTests
 {
+    [Fact]
+    public void LoadingExistingGearAndBalances_PreservesThem()
+    {
+        using var server = new GameServer();
+        var tables = ((IServerTransport)server).Tables;
+        tables.LoadFromAssets();
+        var world = WorldSaveState.CreateNewStarter();
+        world.OwnedChars.Add("chr_0004_pelica");
+        world.TeamChars.Add("chr_0004_pelica");
+        var inventory = new InventoryManager();
+        var sword = inventory.AddWeapon("wpn_0002", 1);
+        var staff = inventory.AddWeapon("wpn_0008", 1);
+        inventory.EquipWeapon(1, sword.InstId);
+        inventory.EquipWeapon(2, staff.InstId);
+        sword.WeaponLv = 21;
+        var player = new SceneInterestManager();
+        player.LoadSaves("existing-starter", world, inventory.ExportSave(), new(), new(), tables,
+            new WalletSaveState { Gold = 137, Diamond = 42 });
+        Assert.Equal(137, player.Wallet.Gold);
+        Assert.Equal(42, player.Wallet.Diamond);
+        Assert.Equal(2, player.Inventory.Weapons.Count);
+        Assert.Equal(sword.InstId, player.Inventory.GetEquippedWeaponId(1));
+        Assert.Equal(staff.InstId, player.Inventory.GetEquippedWeaponId(2));
+        Assert.Equal(21UL, player.Inventory.Weapons[sword.InstId].WeaponLv);
+    }
+
     [Theory]
     [InlineData(52, "wpn_0002", 100, false)]
     [InlineData(59, "chr_0009_azrila", 150, true)]

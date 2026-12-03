@@ -36,7 +36,14 @@ public static class DiagnosticStateDiff
         }
         else if (before.ValueKind == JsonValueKind.Array && after.ValueKind == JsonValueKind.Array && before.GetArrayLength() == after.GetArrayLength())
         {
-            for (int i = 0; i < before.GetArrayLength(); i++) Visit(before[i], after[i], path + "/" + i.ToString(CultureInfo.InvariantCulture), changes, limit, ref overflow);
+            var right = after.EnumerateArray();
+            int index = 0;
+            foreach (var item in before.EnumerateArray())
+            {
+                right.MoveNext();
+                Visit(item, right.Current, path + "/" + index.ToString(CultureInfo.InvariantCulture), changes, limit, ref overflow);
+                index++;
+            }
         }
         else if (before.ValueKind != after.ValueKind || before.GetRawText() != after.GetRawText())
             changes.Add(new(path, before.GetRawText(), after.GetRawText()));

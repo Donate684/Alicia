@@ -2,6 +2,7 @@ using System.Reflection;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
+using Alicia.Server.Diagnostics;
 using Alicia.Server.Game;
 using ProtoBuf;
 using Xunit;
@@ -240,12 +241,155 @@ public sealed class DungeonRewardTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
+    [Fact]
+    public async Task CrisisOne_UsesAuthoredTriggerAndWaves_ResumesAndRevealsExitAfterLastKill()
+    {
+        const string id = "dung01_challenge02";
+        using var server = new GameServer();
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(server)!;
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(server)!;
+        tables.LoadFromAssets();
+        levels.LoadFromAssets();
+        var scene = levels.GetScene(tables.Dungeons[id].SceneId)!;
+        var position = new Vector(0, 10, 0);
+
+        SceneInterestManager Enter(DungeonSaveState save)
+        {
+            var player = new SceneInterestManager { Uid = id, LeaderObjId = 1 };
+            player.TransitionToScene(scene.SceneId, tables.GetSceneId(scene.SceneId), position, new());
+            player.PendingTeleportOnSceneLoad = false;
+            player.Dungeons = save;
+            player.ConfigureDungeonVariant(scene, tables);
+            return player;
+        }
+
+        var interest = Enter(new() { ActiveRun = new() { DungeonId = id, SceneName = scene.SceneId } });
+        Assert.Equal(110000, interest.DungeonVariant?.SelectedScript);
+        string root = Path.Combine(Path.GetTempPath(), "alicia-rift-crisis-" + Guid.NewGuid());
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        using var output = new MemoryStream();
+        var dispatch = typeof(GameServer).GetMethod("DispatchCommandCoreAsync", Flags)!;
+        var drain = typeof(GameServer).GetMethod("DrainGameplayTimersAsync", Flags)!;
+        int seconds = 100;
+        DungeonRunState Run() => interest.Dungeons.ActiveRun!;
+        SessionContext Context() => server.CreateContext(output, interest, CancellationToken.None);
+
+        async Task Send<T>(CmdId cmd, T packet)
+        {
+            using var body = new MemoryStream();
+            Serializer.Serialize(body, packet);
+            using var clock = new DiagnosticExecution(new() { UtcTime = DateTimeOffset.UnixEpoch.AddSeconds(seconds) });
+            await (Task)dispatch.Invoke(server, [output, (int)cmd, body.ToArray(),
+                new CsHead { UpSeqId = 77 }, "crisis-test", interest, CancellationToken.None])!;
+        }
+
+        Task Move(Vector target) => Send(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = interest.LeaderObjId, MotionInfo = new() { Position = target } }]
+        });
+        Task Kill(ulong enemy) => Send(CmdId.CsSceneKillMonster, new CsSceneKillMonster { Id = enemy });
+
+        async Task Tick()
+        {
+            using var clock = new DiagnosticExecution(new() { UtcTime = DateTimeOffset.UnixEpoch.AddSeconds(seconds) });
+            await (Task)drain.Invoke(server, [Context()])!;
+        }
+
+        List<SceneMonster> Monsters() => ReadFrames(output)
+            .Where(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .SelectMany(frame => Read<ScObjectEnterView>(frame.Body).Detail?.MonsterList ?? [])
+            .ToList();
+
+        try
+        {
+            await Move(new(0, 10, -7));
+            Assert.Null(Run().Crisis);
+            await Move(position);
+            Assert.Equal(0, Run().Crisis!.Wave);
+            seconds = 102;
+            await Tick();
+            Assert.Empty(Monsters());
+            seconds = 103;
+            await Tick();
+            Assert.Equal(1, Run().Crisis!.Wave);
+            var first = Monsters();
+            Assert.Equal(6, first.Count);
+            foreach (var monster in first)
+            {
+                var source = scene.EnemiesById[monster.OriginId];
+                Assert.Equal(source.EntityDataIdKey, monster.CommonInfo!.TemplateId);
+                Assert.Equal(source.Position.X, monster.CommonInfo.Position!.X);
+                Assert.Equal(53, monster.Level);
+                Assert.NotEqual(source.LevelLogicId, monster.CommonInfo.Id);
+            }
+
+            var firstIds = Run().Crisis!.Alive.Keys.ToArray();
+            await Kill(first[0].OriginId);
+            await Send(CmdId.CsSceneDestroyEntity, new CsSceneDestroyEntity { IdList = [firstIds[0]] });
+            Assert.Equal(6, Run().Crisis!.Alive.Count);
+            Assert.True(interest.IsEntityVisible(firstIds[0]));
+            await Kill(firstIds[0]);
+            await Kill(firstIds[0]);
+            Assert.Equal(5, Run().Crisis!.Alive.Count);
+            foreach (ulong enemy in firstIds.Skip(1).Take(4))
+                await Kill(enemy);
+            Assert.Equal(2, Run().Crisis!.Wave);
+            Assert.Equal(7, Run().Crisis!.Alive.Count);
+
+            // A reconnect with an overdue timer restores survivors and issues one new wave.
+            interest = Enter(PlayerSaveManager.LoadDungeons(id));
+            var survivors = Run().Crisis!.Alive.Keys.ToArray();
+            output.SetLength(0);
+            seconds = 133;
+            using (new DiagnosticExecution(new() { UtcTime = DateTimeOffset.UnixEpoch.AddSeconds(seconds) }))
+                await server.Dungeons.UpdateCrisisAsync(Context(), restore: true);
+            Assert.Equal(3, Run().Crisis!.Wave);
+            Assert.Equal(13, Run().Crisis!.Alive.Count);
+            var restoredIds = Monsters().Select(m => m.CommonInfo!.Id).ToArray();
+            Assert.Equal(13, restoredIds.Distinct().Count());
+            Assert.All(survivors, enemy => Assert.Contains(enemy, restoredIds));
+
+            while (Run().Crisis!.Wave < 6)
+            {
+                var current = Run().Crisis!;
+                foreach (ulong enemy in current.Alive.Keys.Take(current.Alive.Count - current.Wave))
+                    await Kill(enemy);
+                Assert.Equal(current.Wave + 1, Run().Crisis!.Wave);
+            }
+            var last = Run().Crisis!.Alive.Keys.ToArray();
+            foreach (ulong enemy in last.SkipLast(1))
+                await Kill(enemy);
+            Assert.False(Run().Completed);
+            Assert.False(interest.IsEntityRevealed(63));
+            output.SetLength(0);
+            await Kill(last[^1]);
+            Assert.True(PlayerSaveManager.LoadDungeons(id).ActiveRun!.Completed);
+            Assert.Single(ReadFrames(output), f => f.Head.MsgId == (int)CmdId.ScSyncDungeonPassStatus);
+            var finish = Assert.IsType<DynamicParameter>(interest.LevelScripts.GetProperty(scene.SceneId, 110000, "isLevelFinish"));
+            Assert.True(LevelScriptManager.IsBoolTrue(finish));
+            seconds++;
+            await Tick();
+            Assert.False(interest.IsEntityRevealed(63));
+            seconds++;
+            await Tick();
+            Assert.True(interest.IsEntityVisible(63));
+            Assert.Single(ReadFrames(output), f => f.Head.MsgId == (int)CmdId.ScObjectEnterView &&
+                Read<ScObjectEnterView>(f.Body).Detail!.InteractiveList.Any(i => i.CommonInfo!.Id == 63));
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
     private static T Read<T>(byte[] body) => Serializer.Deserialize<T>(new MemoryStream(body));
     private static async Task<List<(CsHead Head, byte[] Body)>> Claim(GameServer server, SceneInterestManager interest, string id = "dung01_exp01")
     {
         using var body = new MemoryStream(); Serializer.Serialize(body, new CsDungeonReward { DungeonId = id }); using var output = new MemoryStream();
         await server.Dungeons.HandleDungeonRewardAsync(
             server.CreateContext(output, interest, CancellationToken.None), body.ToArray(), new CsHead { UpSeqId = 77 });
+        return ReadFrames(output);
+    }
+
+    private static List<(CsHead Head, byte[] Body)> ReadFrames(MemoryStream output)
+    {
         var bytes = output.ToArray(); var result = new List<(CsHead, byte[])>();
         for (int i = 0; i < bytes.Length;)
         { int h = bytes[i], b = bytes[i + 1] | bytes[i + 2] << 8; result.Add((Read<CsHead>(bytes[(i + 3)..(i + 3 + h)]), bytes[(i + 3 + h)..(i + 3 + h + b)])); i += 3 + h + b; }

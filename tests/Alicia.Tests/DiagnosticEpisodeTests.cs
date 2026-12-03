@@ -13,6 +13,31 @@ namespace Alicia.Tests;
 
 public sealed partial class TcpProtocolIntegrationTests
 {
+    [Fact]
+    public void SlowAutomaticCaptureRetainsReplayAndExplicitCaptureStillWorks()
+    {
+        var player = new SceneInterestManager();
+        player.UpdateInteractiveProperties(1, new Dictionary<string, DynamicParameter>
+        {
+            ["largeProperty"] = new() { ValueType = 7, RealType = 7, ValueStringList = [new string('a', 2 * 1024 * 1024)] }
+        });
+        var recorder = player.Recorder;
+        var step = new DiagnosticStep { CommandId = (int)CmdId.CsFlushSync };
+        Assert.True(recorder.Begin(player, step));
+        recorder.End(player, step);
+        Assert.False(recorder.PauseExpensiveAutomaticCapture(TimeSpan.FromMilliseconds(399)));
+        Assert.True(recorder.PauseExpensiveAutomaticCapture(TimeSpan.FromMilliseconds(400)));
+        Assert.False(recorder.Begin(player, new DiagnosticStep()));
+        var episode = recorder.Snapshot(new DiagnosticManifest());
+        Assert.Single(Assert.Single(episode.Segments).Steps);
+        Assert.NotNull(episode.Final);
+        Assert.Contains(episode.Manifest.Limitations, x => x.Contains("capture paused"));
+
+        recorder.Start();
+        Assert.True(recorder.Begin(player, new DiagnosticStep()));
+        Assert.False(recorder.PauseExpensiveAutomaticCapture(TimeSpan.FromSeconds(1)));
+    }
+
     [Theory]
     [InlineData("dialog")]
     [InlineData("scene-travel")]

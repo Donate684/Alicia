@@ -218,7 +218,7 @@ public sealed class WorldInteractionHandler(
         if (activateRift)
             await ctx.NotifyAsync(CmdId.ScSceneMapMarkModify, new ScSceneMapMarkModify
             {
-                ChangedList = [WorldMechanicsService.BuildRiftEntranceMark(riftMark!, enabled: true)]
+                ChangedList = [WorldMechanicsService.BuildAuthoredActivationMark(riftMark!, enabled: true)]
             });
 
         await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
@@ -425,6 +425,7 @@ public sealed class WorldInteractionHandler(
             if (req.Properties.ContainsKey("is_collected") && GroundLoot.GetChestReward(ctx, actor) != null)
                 req.Properties.Remove("is_collected");
             if (_mechanics.FindRiftEntranceMark(scene, actor) != null) req.Properties.Remove("is_enabled");
+            if (actor.EntityDataIdKey == "int_factory_area_unlocker") req.Properties.Remove("is_available");
             if (FieldCultivationMission.IsPlotPlant(scene, actor)) req.Properties.Remove("is_collected");
             if (ReadingSideMission.IsBook(scene, actor)) req.Properties.Remove("is_collected");
             if (ChipTreasureMission.ChipForChest(scene, actor) != 0 ||

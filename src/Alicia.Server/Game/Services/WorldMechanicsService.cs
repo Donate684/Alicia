@@ -248,22 +248,15 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
         return LevelScriptManager.ConvertProperties(actor.Properties).GetValueOrDefault("is_enabled")?.ValueBoolList.FirstOrDefault() == true;
     }
 
-    public static SceneMapMark BuildRiftEntranceMark(MapMarkInsDef mark, bool enabled) => new()
+    public static SceneMapMark BuildAuthoredActivationMark(MapMarkInsDef mark, bool enabled) => new()
     {
         MarkInstId = mark.MarkInsId, IsStatic = true, MarkInfoId = mark.MarkInfoId,
         MarkState = enabled ? 2 : mark.DefaultState, SceneName = mark.LevelId,
         Position = mark.Pos == null ? new() : new(mark.Pos.X, mark.Pos.Y, mark.Pos.Z)
     };
 
-    public SceneMapMark BuildTeleportPointMark(SceneInterestManager interest, MapMarkInsDef mark) => new()
-    {
-        MarkInstId = mark.MarkInsId,
-        IsStatic = true,
-        MarkInfoId = mark.MarkInfoId,
-        MarkState = IsTeleportPointOpen(interest, mark) ? 2 : mark.DefaultState,
-        SceneName = mark.LevelId,
-        Position = mark.Pos == null ? new() : new(mark.Pos.X, mark.Pos.Y, mark.Pos.Z)
-    };
+    public SceneMapMark BuildTeleportPointMark(SceneInterestManager interest, MapMarkInsDef mark) =>
+        BuildAuthoredActivationMark(mark, IsTeleportPointOpen(interest, mark));
 
     public async Task SyncActivatedTeleportPointAsync(SessionContext ctx, LvInteractive actor)
     {
@@ -324,11 +317,25 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
             await ctx.NotifyAsync(CmdId.ScSceneUnlockArea, new ScSceneUnlockArea { SceneName = ctx.Interest.CurrentScene, AreaId = area });
     }
 
+    public bool TryGetSectorScannerArea(MapMarkInsDef mark, out string areaId)
+    {
+        areaId = "";
+        if (mark.MarkInfoId != "mark_fac_unlocker" ||
+            _transport.LevelData.GetScene(mark.LevelId)?.InteractivesById.GetValueOrDefault(mark.LogicId) is not
+                { EntityDataIdKey: "int_factory_area_unlocker" } actor ||
+            ReadStringProperty(actor, "mark_id") != mark.MarkInsId ||
+            ReadStringProperty(actor, "area_id") is not { Length: > 0 } key ||
+            _transport.Tables.SceneAreas.GetValueOrDefault(key)?.SceneId != mark.LevelId)
+            return false;
+        areaId = key;
+        return true;
+    }
+
     public async Task HandleSectorScannerAsync(SessionContext ctx, CsHead head, LvInteractive actor, string eventName)
     {
         var interest = ctx.Interest;
         var tables = _transport.Tables;
-        string? areaId = actor.Properties.FirstOrDefault(p => p.Key == "area_id")?.Value?.ValueArray.FirstOrDefault()?.ValueString;
+        string? areaId = ReadStringProperty(actor, "area_id");
         if (eventName != "unlock" || interest.IsEntityDead(actor.LevelLogicId) || !interest.IsEntityVisible(actor.LevelLogicId) ||
             string.IsNullOrEmpty(areaId) || !tables.SceneAreas.TryGetValue(areaId, out var area) ||
             area.SceneId != interest.CurrentScene)
@@ -338,16 +345,28 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
         }
 
         bool added = interest.UnlockedSceneAreas.Add(areaId);
-        if (added && !PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+        // Old saves contain the area without the scanner transition. Let their
+        // next explicit interaction play the original scan once.
+        bool finishScan = !interest.TryGetInteractiveBool(actor.LevelLogicId, "is_available", out bool available) || available;
+        Dictionary<string, DynamicParameter> scannerState = new()
         {
-            interest.UnlockedSceneAreas.Remove(areaId);
+            ["is_available"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] }
+        };
+        var previous = finishScan ? interest.SnapshotInteractiveProperties(actor.LevelLogicId) : null;
+        if (finishScan)
+            interest.UpdateInteractiveProperties(actor.LevelLogicId, scannerState);
+
+        if ((added || finishScan) && !PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+        {
+            if (added) interest.UnlockedSceneAreas.Remove(areaId);
+            if (finishScan) interest.RestoreInteractiveProperties(actor.LevelLogicId, previous);
             ctx.Log("ERROR", "SectorScanner", $"Could not persist {areaId}; activation not published.");
             await ReplyAsync();
             return;
         }
 
-        // The area notification is the authoritative state, rather than an
-        // invented interactive boolean. Repeat requests repair missed sync only.
+        // The native is_available falling edge launches the local cutscene and
+        // unlocked-area popup. Populate the area and acknowledge the RPC first.
         await ctx.NotifyAsync(CmdId.ScSceneUnlockArea, new ScSceneUnlockArea { SceneName = area.SceneId, AreaId = areaId });
         if (added && factorySync.GetFactoryRegion(area.SceneId) is { } region)
         {
@@ -355,7 +374,20 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
             await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
         }
         await ReplyAsync();
-        ctx.Log("INFO", "SectorScanner", $"Unlocked scene={area.SceneId} area={areaId} actor={actor.LevelLogicId}, new={added}.");
+        if (finishScan)
+            await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
+            {
+                SceneName = area.SceneId,
+                Id = actor.LevelLogicId,
+                Properties = scannerState,
+                ClientOperate = false
+            });
+        if (_transport.Tables.MapMarks.TryGetValue(ReadStringProperty(actor, "mark_id") ?? "", out var mark) &&
+            mark.LevelId == area.SceneId && mark.LogicId == actor.LevelLogicId && TryGetSectorScannerArea(mark, out var markArea) &&
+            markArea == areaId)
+            await ctx.NotifyAsync(CmdId.ScSceneMapMarkModify,
+                new ScSceneMapMarkModify { ChangedList = [BuildAuthoredActivationMark(mark, enabled: true)] });
+        ctx.Log("INFO", "SectorScanner", $"Unlocked scene={area.SceneId} area={areaId} actor={actor.LevelLogicId}, new={added}, scannerTransition={finishScan}.");
 
         var update = interest.Missions.EvaluateSceneAreaConditions(
             BuildKnownSceneAreas(interest), tables.Missions, SessionContext.BuildRoleBaseInfo(interest));

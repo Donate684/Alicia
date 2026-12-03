@@ -107,7 +107,7 @@ public sealed partial class MissionManager
     public MissionUpdateResult ReconcilePresentationStages(string sceneName,
         MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
     {
-        var result = new MissionUpdateResult();
+        var result = ReconcileTrustSetup(catalog, roleInfo);
         foreach (var quest in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
         {
             var definition = FindQuestDef(quest.QuestId, catalog);
@@ -143,6 +143,39 @@ public sealed partial class MissionManager
             if (!entry && !ruinsSetup && !ruinsEnding && !fungusPresentation && !MissionPresentationStages.IsVerified(quest.QuestId, sceneName)) continue;
             result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
         }
+        return result;
+    }
+
+    internal MissionUpdateResult ReconcileTrustSetup(MissionConfigLoader catalog, RoleBaseInfo? roleInfo)
+    {
+        // The original setup has no action on any port and has no map or area requirement.
+        if (GetScriptMissionState(RemainingSideMissions.Trust) != 2 ||
+            catalog.Get(RemainingSideMissions.Trust)?.Route?.MainQuestIds.Take(2).SequenceEqual(
+                [RemainingSideMissions.TrustSetup, RemainingSideMissions.TrustFindKenny]) != true ||
+            catalog.GetQuest(RemainingSideMissions.TrustSetup) is not
+                { TriggerReason: 0, AutoSucceed: true, Hidden: false, Objectives.Count: 0 } setup ||
+            !string.IsNullOrEmpty(setup.EnterMissionAreaId) || !string.IsNullOrEmpty(setup.LevelId) ||
+            !string.IsNullOrEmpty(setup.CompletionDialogId))
+            return new MissionUpdateResult();
+
+        return CompleteZeroObjectiveQuest(RemainingSideMissions.TrustSetup, catalog, roleInfo);
+    }
+
+    internal MissionUpdateResult StartBorrellPrerequisite(MissionConfigLoader catalog, RoleBaseInfo roleInfo)
+    {
+        var result = new MissionUpdateResult();
+        const string questId = RemainingSideMissions.TrustPrerequisite;
+        if (roleInfo.SceneName != RemainingSideMissions.Park || GetScriptMissionState("mission_mai_e2m2") != 3 ||
+            HasMission(RemainingSideMissions.Trust) || _curQuests.ContainsKey(questId) ||
+            GetScriptQuestState(questId, catalog) == 3 ||
+            catalog.GetQuest(questId) is not { EnterMissionAreaId: "mai_e2m2_q_2newSid", Objectives.Count: 1 } definition ||
+            definition.Objectives[0].Condition is not { Type: "CheckTalkFinish", DialogId: "dlg_e2m2q4", SceneId: RemainingSideMissions.Park })
+            return result;
+
+        var progress = BuildQuestProgress(definition);
+        _curQuests[questId] = progress;
+        result.StateUpdates.Add(new() { QuestId = questId, QuestState = 2, RoleBaseInfo = roleInfo });
+        result.NotifyObjectiveUpdates.Add(new() { QuestId = questId, QuestObjectives = BuildClientObjectives(progress, catalog) });
         return result;
     }
 

@@ -38,7 +38,8 @@ public sealed class DialogAndGuideHandler(IServerTransport transport, ISessionEv
         await _events.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, activated, effects);
 
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
-        var dlgUpdate = interest.Missions.EvaluateDialogConditions(req.DialogId, tables.Missions, roleInfo, req.TrunkIdList);
+        var dlgUpdate = interest.Missions.EvaluateDialogConditions(req.DialogId, tables.Missions, roleInfo, req.TrunkIdList,
+            allowBlocClaim: BlocBoardService.CanClaim(ctx, req));
         if (interest.IsAuthenticated && !interest.PendingTeleportOnSceneLoad)
         {
             dlgUpdate.AbsorbChild(interest.Missions.AcceptSideMissionFromDialog(req.DialogId, req.TrunkIdList, tables.Missions, roleInfo));
@@ -63,6 +64,8 @@ public sealed class DialogAndGuideHandler(IServerTransport transport, ISessionEv
             await _events.DispatchMissionUpdateNotificationsAsync(ctx, dlgUpdate, sendReplyAsNotify: true);
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
+        if (req.DialogId == BlocBoardService.TerminalDialog)
+            await BlocBoardService.SyncAsync(ctx);
     }
 
     public async Task HandleCompleteGuideGroupAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)

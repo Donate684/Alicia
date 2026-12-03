@@ -52,7 +52,8 @@ public static class FactoryPowerGraph
             foreach (uint target in adjacent[source])
                 if (powered.Add(target)) pending.Enqueue(target);
 
-        // The Alpha construction preview expands the pole footprint by rangeExtend on both sides.
+        // The Alpha client expands the pole footprint by rangeExtend on both sides
+        // and lists machines whose footprints overlap that rectangle.
         // Supply only local machines, so coverage cannot extend the wired relay network.
         foreach (var pole in byId.Values.Where(n => powered.Contains(n.NodeId) && tables.FactoryPoles.ContainsKey(n.TemplateId)))
         {
@@ -62,10 +63,10 @@ public static class FactoryPowerGraph
             foreach (var machine in byId.Values.Where(n => n.SceneName == pole.SceneName && tables.GetFactoryNodeDefinition(n.TemplateId).Kind is FactoryNodeKind.Producer or FactoryNodeKind.Collector))
             {
                 var footprint = FactoryGeometry.Footprint(machine.GridX, machine.GridY, machine.Direction, tables.FactoryBuildings[machine.TemplateId].Range!);
-                if (footprint.Left >= coverage.Left - extent.RangeExtendW &&
-                    footprint.Right <= coverage.Right + extent.RangeExtendW &&
-                    footprint.Bottom >= coverage.Bottom - extent.RangeExtendH &&
-                    footprint.Top <= coverage.Top + extent.RangeExtendH) powered.Add(machine.NodeId);
+                if (footprint.Right > coverage.Left - extent.RangeExtendW &&
+                    footprint.Left < coverage.Right + extent.RangeExtendW &&
+                    footprint.Top > coverage.Bottom - extent.RangeExtendH &&
+                    footprint.Bottom < coverage.Top + extent.RangeExtendH) powered.Add(machine.NodeId);
             }
         }
         long consumption = byId.Values.Where(n => !n.Disabled && powered.Contains(n.NodeId))

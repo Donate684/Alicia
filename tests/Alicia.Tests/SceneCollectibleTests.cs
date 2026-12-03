@@ -50,6 +50,9 @@ public sealed class SceneCollectibleTests
         Assert.Equal(2, sync.CollectionList.Single(x => x.PrefabId == coin.EntityDataIdKey).Count);
         Assert.Equal(1, sync.CollectionList.Single(x => x.PrefabId == puzzle.EntityDataIdKey).Count);
         Assert.Equal(1, sync.CollectionList.Single(x => x.PrefabId == moon.EntityDataIdKey).Count);
+        var hubQuota = session.FactoryContext().Regions.SelectMany(region => region.Scenes)
+            .Single(factoryScene => factoryScene.Name == Hub).Bandwidth!;
+        Assert.Equal((60, 12), (hubQuota.Max, hubQuota.SpMax));
 
         async Task ExpectPickup(LvInteractive actor, int count)
         {
@@ -62,7 +65,7 @@ public sealed class SceneCollectibleTests
             {
                 var quotaFrame = Assert.Single(result, x => x.Id == CmdId.ScFactoryModifyRegionScene);
                 var quota = Read<ScFactoryModifyRegionScene>(quotaFrame.Body);
-                Assert.Equal((Hub, 10), (quota.SceneName, quota.Bandwidth!.Max));
+                Assert.Equal((Hub, 60, 12), (quota.SceneName, quota.Bandwidth!.Max, quota.Bandwidth.SpMax));
                 Assert.True(result.IndexOf(quotaFrame) < result.FindIndex(frame => frame.Id == CmdId.ScSceneCollectionModify));
             }
             else
@@ -73,12 +76,15 @@ public sealed class SceneCollectibleTests
     }
 
     [Theory]
-    [InlineData("map01_lv001", "", 0, 0)]
-    [InlineData("map01_lv002", "", 0, 0)]
-    [InlineData("map01_lv003", "areaId301", 70, 12)]
-    [InlineData("map01_lv005", "areaId501", 50, 12)]
-    [InlineData("map01_lv006", "areaId601,areaId602", 100, 12)]
-    public void FactoryQuota_UsesItsOwnAreaAndCollectedMoon(string sceneName, string areaIds, int bandwidth, int poles)
+    [InlineData("map01_lv001", "areaId101", 50, 12, 50, 12)]
+    [InlineData("map01_lv002", "areaId201", 50, 12, 50, 12)]
+    [InlineData("map01_lv003", "areaId301", 0, 0, 70, 12)]
+    [InlineData("map01_lv005", "areaId501", 0, 0, 50, 12)]
+    [InlineData("map01_lv006", "areaId601", 0, 0, 50, 6)]
+    [InlineData("map01_lv006", "areaId602", 0, 0, 50, 6)]
+    [InlineData("map01_lv006", "areaId601,areaId602", 0, 0, 100, 12)]
+    public void FactoryQuota_UsesStartingAllowanceOwnAreasAndCollectedMoon(string sceneName, string areaIds,
+        int startingBandwidth, int startingPoles, int bandwidth, int poles)
     {
         using var session = new Session();
         var data = session.Transport.LevelData.GetScene(sceneName)!;
@@ -90,7 +96,7 @@ public sealed class SceneCollectibleTests
         };
 
         var locked = session.FactoryCapacity(sceneName, nodes);
-        Assert.Equal((0, 0), (locked.Max, locked.SpMax));
+        Assert.Equal((startingBandwidth, startingPoles), (locked.Max, locked.SpMax));
         session.Player.UnlockedSceneAreas.UnionWith(areaIds.Split(',', StringSplitOptions.RemoveEmptyEntries));
         var opened = session.FactoryCapacity(sceneName, nodes);
         Assert.Equal((bandwidth, poles), (opened.Max, opened.SpMax));
@@ -152,6 +158,7 @@ public sealed class SceneCollectibleTests
         internal SceneInterestManager Player { get; } = new() { Uid = "collectibles-test", IsAuthenticated = true };
         internal ScdFactorySyncSceneBandwidth FactoryCapacity(string scene, IEnumerable<SavedFactoryNode> nodes) =>
             _server.FactorySync.BuildFactoryCapacity(Player, scene, nodes);
+        internal ScFactorySyncContext FactoryContext() => _server.FactorySync.BuildClientBootstrapContext(Player);
 
         internal Session()
         {

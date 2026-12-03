@@ -16,6 +16,8 @@ public sealed partial class GameServer
     private async Task HandleSetLevelScriptActiveAsync(
         Stream stream, byte[] bodyBuf, SceneInterestManager interest, CancellationToken ct)
     {
+        // A reconnect may deliver old script activations before the fresh full script snapshot.
+        if (interest.AwaitingInitialSceneLoad) return;
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneSetLevelScriptActive>(ms);
         OnLog?.Invoke("INFO", "LevelScript", $"SetActive scene={req.SceneName}, script={req.ScriptId}, active={req.IsActive}");
@@ -78,6 +80,7 @@ public sealed partial class GameServer
 
         var sceneData = _levelData.GetScene(req.SceneName);
         bool correctedAcceptance = SideMissionScriptAcceptance.NormalizeClientProperties(interest, req.SceneName, req.ScriptId, req.Properties);
+        bool correctedCrisis = DungeonHandler.NormalizeCrisisFinish(interest, req.SceneName, req.ScriptId, req.Properties);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
         var replyProps = new Dictionary<string, DynamicParameter>(req.Properties);
@@ -92,7 +95,7 @@ public sealed partial class GameServer
             SceneName = req.SceneName,
             ScriptId = req.ScriptId,
             Properties = replyProps,
-            ClientOperate = !correctedAcceptance
+            ClientOperate = !correctedAcceptance && !correctedCrisis
         }, ct);
 
         var ctx = CreateContext(stream, interest, ct);
@@ -167,6 +170,7 @@ public sealed partial class GameServer
             return;
         }
         SideMissionScriptAcceptance.NormalizeClientProperties(interest, req.SceneName, req.ScriptId, req.Properties);
+        DungeonHandler.NormalizeCrisisFinish(interest, req.SceneName, req.ScriptId, req.Properties);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
         if (req.SceneName == StoryScenePhases.StealthScene && req.ScriptId == 5 && req.EventName == "MoveSneak")

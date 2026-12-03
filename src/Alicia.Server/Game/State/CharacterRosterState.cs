@@ -186,8 +186,7 @@ public sealed class CharacterRosterState
         if (inventory.GetEquippedWeaponId(objId) == 0 && tables.Weapons.Count > 0)
         {
             int weaponType = tables.Characters.TryGetValue(tpl, out var cDef) ? cDef.WeaponType : 1;
-            var wDef = tables.GetBestWeaponForChar(weaponType)
-                ?? (tables.Weapons.TryGetValue("wpn_0002", out var defW) ? defW : tables.Weapons.Values.FirstOrDefault());
+            var wDef = tables.GetStarterWeaponForChar(weaponType);
             if (wDef != null)
             {
                 var inst = inventory.AddWeapon(wDef.WeaponId, now);

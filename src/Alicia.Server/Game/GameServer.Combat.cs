@@ -21,6 +21,11 @@ public sealed partial class GameServer
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneKillMonster>(bodyMs);
+        if (DungeonHandler.IsCrisisMonster(interest, req.Id))
+        {
+            await _dungeons.HandleCrisisKillAsync(CreateContext(stream, interest, ct), req.Id);
+            return;
+        }
         if (interest.Visibility.TryRemoveEncounterMonster(req.Id))
         {
             await PublishEncounterMonsterRemovalAsync(stream, interest, req.Id, reason: 1, ct);
@@ -44,6 +49,8 @@ public sealed partial class GameServer
 
         var ctx = CreateContext(stream, interest, ct);
         var enemy = sceneData?.EnemiesById.GetValueOrDefault(req.Id);
+        bool blocKill = !inRift && !interest.PendingTeleportOnSceneLoad && enemy != null &&
+            interest.IsEntityVisible(req.Id) && !interest.IsEntityDead(req.Id);
         IReadOnlyList<string> dropItems = !inRift && !interest.PendingTeleportOnSceneLoad &&
             enemy != null && interest.IsEntityVisible(req.Id) && !interest.IsEntityDead(req.Id)
                 ? _tables.GetEnemyDropItems(enemy.EntityDataIdKey, enemy.Level)
@@ -79,7 +86,7 @@ public sealed partial class GameServer
 
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var killUpdate = interest.Missions.EvaluateEnemyKilledConditions(
-            interest.CurrentScene, req.Id, _tables.Missions, roleInfo);
+            interest.CurrentScene, req.Id, _tables.Missions, roleInfo, blocKill ? enemy!.EntityDataIdKey : null, blocKill);
         killUpdate.AbsorbChild(interest.Missions.EvaluateSideMissionKills(interest, _tables.Missions, roleInfo));
         if (killUpdate.HasAnyChange)
         {
@@ -152,6 +159,7 @@ public sealed partial class GameServer
         var ctx = CreateContext(stream, interest, ct);
         foreach (ulong id in req.IdList)
         {
+            if (DungeonHandler.IsCrisisMonster(interest, id)) continue;
             if (interest.Visibility.TryRemoveEncounterMonster(id))
             {
                 await PublishEncounterMonsterRemovalAsync(stream, interest, id, reason: 0, ct);

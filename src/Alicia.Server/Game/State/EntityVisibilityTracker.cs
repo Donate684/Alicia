@@ -283,10 +283,23 @@ public sealed class EntityVisibilityTracker
     {
         id = 0;
         if (_encounterMonsters.Count >= 32) return false;
+        id = ReserveEncounterMonsterId(scene);
+        return TrackEncounterMonster(id, position);
+    }
+
+    internal ulong ReserveEncounterMonsterId(SceneData scene)
+    {
         _nextDynamicEntityId = Math.Max(_nextDynamicEntityId, EncounterMonsterIdStart);
+        ulong id;
         do { id = AllocateDynamicEntityId(0); }
         while (FindSceneEntity(scene, id) != null);
-        _encounterMonsters.Add(id);
+        return id;
+    }
+
+    internal bool TrackEncounterMonster(ulong id, Vector position)
+    {
+        if (_visible.ContainsKey(id) || !_encounterMonsters.Add(id)) return false;
+        _nextDynamicEntityId = Math.Max(_nextDynamicEntityId, id + 1);
         _visible[id] = (16, new LvVector3 { X = position.X, Y = position.Y, Z = position.Z });
         return true;
     }

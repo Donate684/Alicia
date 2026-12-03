@@ -11,7 +11,7 @@ public sealed partial class MissionManager
         if (_missions.ContainsKey(missionId) || missionId is PreventionSideMission.Mission or FieldCultivationMission.Mission
             or TerrellMission.Mission or TerrellMission.PlantMission or ChipTreasureMission.Mission or ReadingSideMission.Mission or ScottSideMission.Mission ||
             RemainingSideMissions.OwnsMission(missionId) || SideMissionScriptAcceptance.RequiresScriptAcceptance(missionId)) return null;
-        if (catalog.Get(missionId) == null) return null;
+        if (catalog.Get(missionId) is not { MissionType: not 3 }) return null;
         if (catalog.Get(missionId) is { } definition && catalog.AcceptanceEvidence.Resolve(definition) != null &&
             !CanAcceptSourceSideMission(definition, catalog)) return null;
 
@@ -25,6 +25,35 @@ public sealed partial class MissionManager
         var result = new MissionUpdateResult();
         AcceptMissionInternal(missionId, catalog, roleBaseInfo, result, setTrack: false);
         return result;
+    }
+
+    internal MissionUpdateResult StartBlocMission(string id, MissionConfigLoader catalog, RoleBaseInfo role)
+    {
+        var result = new MissionUpdateResult();
+        AcceptMissionInternal(id, catalog, role, result, setTrack: false);
+        return result;
+    }
+
+    internal void RemoveBlocMission(string id, MissionConfigLoader catalog)
+    {
+        if (catalog.Get(id) is not { MissionType: 3 } definition) return;
+        _missions.Remove(id);
+        foreach (var quest in definition.Quests)
+        {
+            _curQuests.Remove(quest.QuestId);
+            _countedEnemyKills.RemoveWhere(k => k.QuestId == quest.QuestId);
+        }
+        if (TrackMissionId == id) StopTracking();
+    }
+
+    internal MissionUpdateResult UpdateBlocProgress(string id, int completed, int required, MissionConfigLoader catalog, RoleBaseInfo role)
+    {
+        string quest = id + "_q#1";
+        if (!IsQuestProcessing(quest) || catalog.GetQuest(quest)?.Objectives.SingleOrDefault()?.Condition is not
+            { Type: "CheckCompletedBlocMissionNum" } condition) return new();
+        int previous = _curQuests[quest].Objectives.GetValueOrDefault(condition.ConditionId)?.Values.GetValueOrDefault(condition.ConditionId) ?? 0;
+        return completed == previous ? new() :
+            ApplyObjectiveOps(quest, [new() { ConditionId = condition.ConditionId, Value = Math.Min(completed, required) }], catalog, role);
     }
 
     internal MissionUpdateResult AcceptSideMissionFromDialog(string dialog, IReadOnlyList<string> trunks,
@@ -272,6 +301,10 @@ public sealed partial class MissionManager
         var def = ResolveQuestOwner(questId, catalog);
         if (def == null) return false;
         missionId = def.MissionId;
+
+        // The standalone side objective unlocks Trust through its own completion.
+        if (questId == RemainingSideMissions.TrustPrerequisite && missionId == "mai_e2m2")
+            return true;
 
         var sequence = def.ProgressionQuests;
         int idx = sequence.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));

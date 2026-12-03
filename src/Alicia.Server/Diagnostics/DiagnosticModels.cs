@@ -17,14 +17,17 @@ public static class DiagnosticJson
     public static T Clone<T>(T value) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, Options), Options)!;
     public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);
     public static string Hash(ReadOnlySpan<byte> bytes) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
-    public static string Canonical(JsonElement element)
+    public static string Canonical(JsonElement element) => Canonical(element, null);
+
+    internal static string Canonical(JsonElement element, Dictionary<string, (string Raw, string Canonical)>? previousFields)
     {
         var builder = new StringBuilder();
-        AppendCanonical(element, builder, new(StringComparer.Ordinal));
+        AppendCanonical(element, builder, new(StringComparer.Ordinal), previousFields);
         return builder.ToString();
     }
 
-    private static void AppendCanonical(JsonElement element, StringBuilder builder, Dictionary<string, string> escapedNames)
+    private static void AppendCanonical(JsonElement element, StringBuilder builder, Dictionary<string, string> escapedNames,
+        Dictionary<string, (string Raw, string Canonical)>? previousFields = null)
     {
         switch (element.ValueKind)
         {
@@ -42,16 +45,31 @@ public static class DiagnosticJson
                         escapedNames[name] = escaped;
                     }
                     builder.Append(escaped).Append(':');
-                    AppendCanonical(property.Value, builder, escapedNames);
+                    if (previousFields == null)
+                        AppendCanonical(property.Value, builder, escapedNames);
+                    else
+                    {
+                        string raw = property.Value.GetRawText();
+                        if (!previousFields.TryGetValue(name, out var field) || field.Raw != raw)
+                        {
+                            var fragment = new StringBuilder();
+                            AppendCanonical(property.Value, fragment, escapedNames);
+                            field = (raw, fragment.ToString());
+                            previousFields[name] = field;
+                        }
+                        builder.Append(field.Canonical);
+                    }
                 }
                 builder.Append('}');
                 break;
             case JsonValueKind.Array:
                 builder.Append('[');
-                for (int i = 0; i < element.GetArrayLength(); i++)
+                bool firstItem = true;
+                foreach (var item in element.EnumerateArray())
                 {
-                    if (i != 0) builder.Append(',');
-                    AppendCanonical(element[i], builder, escapedNames);
+                    if (!firstItem) builder.Append(',');
+                    firstItem = false;
+                    AppendCanonical(item, builder, escapedNames);
                 }
                 builder.Append(']');
                 break;
@@ -115,6 +133,8 @@ public sealed class DiagnosticCheckpoint
     public Vector LastSweep { get; set; } = new();
     public bool HasSwept { get; set; }
     public bool PendingTeleport { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AwaitingInitialSceneLoad { get; set; }
     public ulong LeaderId { get; set; }
     public ulong SceneId { get; set; }
     public bool Authenticated { get; set; }

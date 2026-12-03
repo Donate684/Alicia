@@ -12,10 +12,15 @@ public static class SceneTriggerGeometry
                 area.Scale.X, area.Scale.Y, area.Scale.Z, area.Rotation.Y) ||
             !area.ComponentProperties.TryGetValue("TriggerObserver", out var props)) return false;
         var shapeValue = props.FirstOrDefault(p => p.Key == "shape")?.Value?.ValueArray;
+        var radiusValue = props.FirstOrDefault(p => p.Key == "radius")?.Value?.ValueArray;
+        var size = props.FirstOrDefault(p => p.Key == "size")?.Value?.ValueArray;
         // Original template data_int_mission_area_sphere (main/567bc7f274.ab) defaults to2.
         // Instance shape always overrides its template (including a sphere template used as a box).
+        // A radius-only trigger volume, such as Crisis No. 1 actor 60, defines a sphere.
+        bool hasSphereGeometry = area.EntityDataIdKey == "int_mission_area_sphere" ||
+            (area.EntityDataIdKey == "int_trigger_volume" && radiusValue?.Count == 1 && size == null);
         long shape = shapeValue?.FirstOrDefault()?.ValueBit64 ??
-            (area.EntityDataIdKey == "int_mission_area_sphere" ? 2 : 1);
+            (hasSphereGeometry ? 2 : 1);
         var center = props.FirstOrDefault(p => p.Key == "center")?.Value?.ValueArray;
         float cx = 0, cy = 0, cz = 0;
         if (center != null)
@@ -33,13 +38,11 @@ public static class SceneTriggerGeometry
         double z = dx * Math.Sin(angle) + dz * Math.Cos(angle) - cz;
         if (shape == 2)
         {
-            var radiusValue = props.FirstOrDefault(p => p.Key == "radius")?.Value?.ValueArray;
             if (radiusValue?.Count != 1) return false;
             float radius = Float(radiusValue[0]) * Math.Max(Math.Abs(area.Scale.X), Math.Max(Math.Abs(area.Scale.Y), Math.Abs(area.Scale.Z)));
             return float.IsFinite(radius) && radius > 0 && x * x + y * y + z * z <= (double)radius * radius;
         }
         if (shape != 1) return false;
-        var size = props.FirstOrDefault(p => p.Key == "size")?.Value?.ValueArray;
         if (size?.Count != 3) return false;
         float sx = Float(size[0]) * Math.Abs(area.Scale.X) / 2;
         float sy = Float(size[1]) * Math.Abs(area.Scale.Y) / 2;

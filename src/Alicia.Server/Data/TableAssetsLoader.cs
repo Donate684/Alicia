@@ -90,9 +90,30 @@ public sealed partial class TableAssetsLoader
         FacSkillConst = LoadSingleton<FacSkillConstDef>(Path.Combine(tablesDir, "FacSkillConst.json"), options, log) ?? new FacSkillConstDef();
         LoadWorldTables(root, options, log);
         Missions.LoadFromAssetsRoot(root, log);
+        var blocKills = LoadSingleton<Dictionary<string, BlocKillCondition>>(Path.Combine(root, "config", "bloc_kill_conditions.json"), options, log) ?? [];
+        if (Missions.GetQuest(BlocRules.LivenessMissionId + "_q#1")?.Objectives.SingleOrDefault()?.Condition
+            is { Type: "CheckCompletedBlocMissionNum" } stability)
+            stability.TargetInt = BlocRules.MaxBlocMissionCompletedNum;
+        foreach (string id in BlocMissionIds)
+            if (Missions.Get(id) is { SceneId: { Length: > 0 } scene } mission)
+                foreach (var objective in mission.Quests.SelectMany(q => q.Objectives))
+                    SetBlocConditionScene(objective.Condition, scene);
         Guides = GuideConfigLoader.Load(root, log);
 
         log?.Invoke("SUCCESS", "Assets", $"Loaded tables: {Characters.Count} chars, {SkillPatches.Count} skills, {Weapons.Count} weapons, {Equips.Count} equips, {Items.Count} items, {Rewards.Count} rewards, {SceneIds.Count} scenes, {Missions.Count} missions.");
+
+        void SetBlocConditionScene(ConditionDefinition? condition, string scene)
+        {
+            if (condition == null) return;
+            if (string.IsNullOrEmpty(condition.SceneId)) condition.SceneId = scene;
+            if (condition.Type == "CheckKillEnemySinceStartById" &&
+                blocKills.GetValueOrDefault(condition.ConditionId) is { Count: > 0, Templates.Count: > 0 } kill)
+            {
+                condition.TargetInt = kill.Count;
+                condition.EnemyTemplates = kill.Templates;
+            }
+            foreach (var child in condition.SubConditions) SetBlocConditionScene(child, scene);
+        }
     }
 
     public CharAttributesDef? GetCharStats(string charId, int level, int breakStage)
@@ -135,16 +156,11 @@ public sealed partial class TableAssetsLoader
         return $"{charId}_normal_skill";
     }
 
-    public WeaponDef? GetBestWeaponForChar(int weaponType)
-    {
-        WeaponDef? best = null;
-        foreach (var w in Weapons.Values)
-        {
-            if (w.WeaponType == weaponType && (best == null || w.Rarity > best.Rarity))
-                best = w;
-        }
-        return best;
-    }
+    public WeaponDef? GetStarterWeaponForChar(int weaponType) => Weapons.Values
+        .Where(weapon => weapon.WeaponType == weaponType)
+        .OrderBy(weapon => weapon.Rarity)
+        .ThenBy(weapon => weapon.WeaponId, StringComparer.Ordinal)
+        .FirstOrDefault();
 
     public ulong GetWeaponEffectiveMaxLv(string weaponId, ulong breakthroughCount)
     {

@@ -16,6 +16,8 @@ internal static class RemainingSideMissions
     internal const string WarehouseInspection = Warehouse + "_q#03";
     internal const string Memento = "mission_sid_e2m9";
     internal const string Trust = "mission_sid_e2m10";
+    internal const string TrustSetup = Trust + "_q#init";
+    internal const string TrustFindKenny = Trust + "_q#1";
     internal const string Box = "mission_sid_e2m202";
     internal const string TraderBattle = Trader + "#q0";
     internal const string TraderFind = Trader + "#q1";
@@ -32,6 +34,7 @@ internal static class RemainingSideMissions
         ["b6b06ea7"] = "dlg_side1m9q1a_004",
         ["42def17b"] = "dlg_side1m9q1b_003",
         ["535a715e"] = "dlg_side1m9q10_006",
+        ["51ee03bb"] = "dlg_e2m2q4_007",
         ["f5cdd7ca"] = "dlg_e2m5q22_010",
         ["3afe5e30"] = "dlg_side2m202_026a",
         ["e23b0ea9"] = "dlg_side2m202_054a",
@@ -69,7 +72,7 @@ internal static class RemainingSideMissions
     internal static bool IsPresentation(string scene, string quest) => (scene, quest) switch
     {
         (Hub, Duty + "_q#945c67" or Duty + "_q#115d40" or Duty + "_q#a58266" or
-            Duty + "_q#f5325a" or Duty + "_q#2d6542" or Trust + "_q#init" or
+            Duty + "_q#f5325a" or Duty + "_q#2d6542" or
             Warehouse + "_q#04.1" or Warehouse + "_q#06.1") => true,
         (Chasm, Memento + "_q#0") => true,
         (Park, Box + "_q#default") => true,
@@ -80,6 +83,10 @@ internal static class RemainingSideMissions
 
     internal static void ApplyRoutes(MissionConfigLoader catalog)
     {
+        if (catalog.GetQuest(TrustPrerequisite)?.Objectives.SingleOrDefault()?.Condition is
+            { Type: "CheckTalkFinish", ConditionId: "51ee03bb", DialogId: "dlg_e2m2q4" } borrell)
+            borrell.SceneId = Park;
+
         Apply(Duty, Hub, "_q#", ["945c67", "04b98f", "20c10c"],
             [("692061", "945c67"), ("245467", "945c67"), ("d646f3", "945c67"), ("a42ad6", "945c67"),
              ("7dc232", "945c67"), ("2fb929", "945c67"), ("115d40", "d646f3"),
