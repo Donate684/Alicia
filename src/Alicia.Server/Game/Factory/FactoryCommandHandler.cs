@@ -258,6 +258,7 @@ public sealed class FactoryCommandHandler(
             Name = _sync.ToFactoryWireRegion(region),
             Nodes = [FactoryNodeBuilder.Build(node, tables, powered.Contains(node.NodeId))]
         });
+        await _sync.SyncFactoryCapacityAsync(ctx, region);
         await _sync.SyncFactoryPowerAsync(ctx, region);
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { OpType = req.OpType, Index = req.Index, MoveNode = new() });

@@ -26,6 +26,7 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, RewardDef> Rewards { get; } = new(StringComparer.OrdinalIgnoreCase);
     internal EtherTable Ether { get; private set; } = new();
     internal HashSet<string> CollectionMapIds { get; } = new(StringComparer.OrdinalIgnoreCase);
+    internal Dictionary<string, SceneCollectionTableEntry> SceneCollectionItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, DoodadDef> Doodads { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ManualCraftFormulaDef> ManualCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, WorkshopCraftFormulaDef> WorkshopCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -72,9 +73,9 @@ public sealed partial class TableAssetsLoader
         LoadDirect(Path.Combine(tablesDir, "RewardTable.json"), Rewards, options, log);
         Ether = LoadSingleton<EtherTable>(Path.Combine(tablesDir, "Ether.json"), options, log) ?? new();
         CollectionMapIds.Clear();
-        if (LoadSingleton<Dictionary<string, JsonElement>>(Path.Combine(tablesDir, "SceneCollectableItemTable.json"), options, log)
-            is { } collectionMaps)
-            CollectionMapIds.UnionWith(collectionMaps.Keys);
+        SceneCollectionItems.Clear();
+        LoadDirect(Path.Combine(tablesDir, "SceneCollectableItemTable.json"), SceneCollectionItems, options, log);
+        CollectionMapIds.UnionWith(SceneCollectionItems.Keys);
         LoadEnemyDrops(tablesDir, options, log);
         LoadDoodads(Path.Combine(tablesDir, "Doodad.json"), options, log);
         LoadFactoryTable(Path.Combine(tablesDir, "FactoryTable.json"), options, log);

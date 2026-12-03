@@ -315,6 +315,19 @@ public sealed class FactoryMapRegionDef
     [JsonPropertyName("list")] public List<FactoryMapEntryDef> List { get; set; } = [];
 }
 
+internal sealed class SceneCollectionTableEntry
+{
+    [JsonPropertyName("itemList")] public List<SceneCollectionItemDef> Items { get; set; } = [];
+}
+
+internal sealed class SceneCollectionItemDef
+{
+    [JsonPropertyName("itemId")] public string ItemId { get; set; } = "";
+    [JsonPropertyName("maxCount")] public int MaxCount { get; set; }
+    [JsonPropertyName("extraBandwidthCapacity")] public int ExtraBandwidth { get; set; }
+    [JsonPropertyName("extraBuildingNumLimit")] public int ExtraSpecialBuildings { get; set; }
+}
+
 public sealed class FactoryMapEntryDef
 {
     [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;

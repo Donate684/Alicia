@@ -43,6 +43,9 @@ internal sealed class SceneCollectibles
     internal int CountPrefab(SceneData scene, string prefab) => _state.Pickups.GetValueOrDefault(scene.SceneId)?
         .Count(id => scene.InteractivesById.GetValueOrDefault(id)?.EntityDataIdKey == prefab) ?? 0;
 
+    internal int CountItem(SceneData scene, string itemId) => _state.Pickups.GetValueOrDefault(scene.SceneId)?
+        .Count(id => ItemFor(scene.InteractivesById.GetValueOrDefault(id)?.EntityDataIdKey) == itemId) ?? 0;
+
     internal ScSceneCollectionSync BuildSync(LevelDataLoader levels, IReadOnlySet<string> collectionMaps)
     {
         var packet = new ScSceneCollectionSync();

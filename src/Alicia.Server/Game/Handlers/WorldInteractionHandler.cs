@@ -50,7 +50,7 @@ public sealed class WorldInteractionHandler(
 
         if (sceneData != null && inter != null && SceneCollectibles.ItemFor(tpl) is { } collectible)
         {
-            if (await SceneCollectibleHandler.PickUpAsync(ctx, head, sceneData, inter, collectible, req.EventName))
+            if (await SceneCollectibleHandler.PickUpAsync(ctx, head, sceneData, inter, collectible, req.EventName, _mechanics))
                 await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
             return;
         }

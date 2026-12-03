@@ -7,7 +7,7 @@ namespace Alicia.Server.Game;
 internal static class SceneCollectibleHandler
 {
     internal static async Task<bool> PickUpAsync(SessionContext ctx, CsHead head, SceneData scene,
-        LvInteractive actor, string itemId, string eventName)
+        LvInteractive actor, string itemId, string eventName, WorldMechanicsService mechanics)
     {
         var player = ctx.Interest;
         var id = actor.LevelLogicId;
@@ -30,6 +30,8 @@ internal static class SceneCollectibleHandler
 
         await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, bag!);
+        // The native collection toast reads the current quota from the scene.
+        await mechanics.SyncCollectionCapacityAsync(ctx, scene.SceneId, itemId);
         if (ctx.Tables.CollectionMapIds.Contains(scene.SceneId))
             await ctx.NotifyAsync(CmdId.ScSceneCollectionModify, new ScSceneCollectionModify
             {

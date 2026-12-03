@@ -277,6 +277,17 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
 
     // ── Scene Areas & Sector Scanners ────────────────────────────────────────
 
+    internal async Task SyncCollectionCapacityAsync(SessionContext ctx, string scene, string itemId)
+    {
+        if (factorySync.GetFactoryRegion(scene) is not { } region ||
+            _transport.Tables.SceneCollectionItems.GetValueOrDefault(scene)?.Items.Any(item =>
+                item.ItemId == itemId && (item.ExtraBandwidth > 0 || item.ExtraSpecialBuildings > 0)) != true)
+            return;
+
+        await factorySync.SyncFactoryCapacityAsync(ctx, region);
+        await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
+    }
+
     // Introductory single-area scenes have no authored area-unlock UI node.
     // UI-gated regions are deliberately excluded; entering a later map must not
     // silently scan every factory division on that map.

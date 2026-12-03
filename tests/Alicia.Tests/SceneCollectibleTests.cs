@@ -58,7 +58,48 @@ public sealed class SceneCollectibleTests
             Assert.Equal((Hub, actor.EntityDataIdKey, count), (change.SceneName, change.PrefabId, change.Count));
             Assert.Contains(result, x => x.Id == CmdId.ScItemBagSyncModify);
             Assert.Contains(result, x => x.Id == CmdId.ScObjectLeaveView);
+            if (actor == moon)
+            {
+                var quotaFrame = Assert.Single(result, x => x.Id == CmdId.ScFactoryModifyRegionScene);
+                var quota = Read<ScFactoryModifyRegionScene>(quotaFrame.Body);
+                Assert.Equal((Hub, 10), (quota.SceneName, quota.Bandwidth!.Max));
+                Assert.True(result.IndexOf(quotaFrame) < result.FindIndex(frame => frame.Id == CmdId.ScSceneCollectionModify));
+            }
+            else
+            {
+                Assert.DoesNotContain(result, x => x.Id == CmdId.ScFactoryModifyRegionScene);
+            }
         }
+    }
+
+    [Theory]
+    [InlineData("map01_lv001", "", 0, 0)]
+    [InlineData("map01_lv002", "", 0, 0)]
+    [InlineData("map01_lv003", "areaId301", 70, 12)]
+    [InlineData("map01_lv005", "areaId501", 50, 12)]
+    [InlineData("map01_lv006", "areaId601,areaId602", 100, 12)]
+    public void FactoryQuota_UsesItsOwnAreaAndCollectedMoon(string sceneName, string areaIds, int bandwidth, int poles)
+    {
+        using var session = new Session();
+        var data = session.Transport.LevelData.GetScene(sceneName)!;
+        var moon = data.Interactives.First(x => x.EntityDataIdKey == "int_collection_moon");
+        var nodes = new[]
+        {
+            new SavedFactoryNode { NodeId = 50, SceneName = sceneName, TemplateId = "power_pole_2", GridX = 19, GridY = -34, Direction = 3 },
+            new SavedFactoryNode { NodeId = 51, SceneName = sceneName, TemplateId = "power_pole_2", GridX = -75, GridY = 100, Direction = 3 }
+        };
+
+        var locked = session.FactoryCapacity(sceneName, nodes);
+        Assert.Equal((0, 0), (locked.Max, locked.SpMax));
+        session.Player.UnlockedSceneAreas.UnionWith(areaIds.Split(',', StringSplitOptions.RemoveEmptyEntries));
+        var opened = session.FactoryCapacity(sceneName, nodes);
+        Assert.Equal((bandwidth, poles), (opened.Max, opened.SpMax));
+        Assert.Equal(sceneName == Hub ? 1 : 2, opened.Current);
+
+        var pickups = session.Player.Collectibles.WithPickup(sceneName, moon.LevelLogicId);
+        session.Player.Collectibles.Load(pickups);
+        var bonus = session.FactoryCapacity(sceneName, nodes);
+        Assert.Equal((bandwidth + 10, poles), (bonus.Max, bonus.SpMax));
     }
 
     [Fact]
@@ -109,6 +150,8 @@ public sealed class SceneCollectibleTests
         private readonly IDisposable _isolation;
         internal IServerTransport Transport => _server;
         internal SceneInterestManager Player { get; } = new() { Uid = "collectibles-test", IsAuthenticated = true };
+        internal ScdFactorySyncSceneBandwidth FactoryCapacity(string scene, IEnumerable<SavedFactoryNode> nodes) =>
+            _server.FactorySync.BuildFactoryCapacity(Player, scene, nodes);
 
         internal Session()
         {

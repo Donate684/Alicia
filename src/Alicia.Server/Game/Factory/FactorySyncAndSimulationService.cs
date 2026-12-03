@@ -85,8 +85,7 @@ public sealed class FactorySyncAndSimulationService(
                 // MainMesh is protected main-base land: original enemy AI uses
                 // it to force return/heal. External construction bounds belong
                 // to the scene's authored terrain and must not become main land.
-                MainMesh = authored.BuildableRange.Where(r => authored.IsMainRegion && r.Level <= 1).Select(r => new ScdFactoryRectInt
-                    { X = r.X, Y = r.Y, W = r.Width, H = r.Height }).ToList(),
+                MainMesh = BuildMainMesh(source.LevelId),
                 Connections = interest.Inventory.FactoryConnections.Where(c => c.SceneName == source.LevelId).Select(BuildSyncConnection).ToList(),
                 Bandwidth = BuildFactoryCapacity(interest, source.LevelId, nodes)
             });
@@ -151,7 +150,7 @@ public sealed class FactorySyncAndSimulationService(
                         {
                             Name = "map01_lv001",
                             Level = 1,
-                            MainMesh = [new ScdFactoryRectInt { X = 17, Y = -36, W = 36, H = 36 }],
+                            MainMesh = BuildMainMesh("map01_lv001"),
                             Connections =
                             [
                                 .. interest.Inventory.FactoryConnections
@@ -179,14 +178,45 @@ public sealed class FactorySyncAndSimulationService(
             capacity.SpMax += area.SpecialBuildingCount;
         }
 
+        if (tables.SceneCollectionItems.TryGetValue(scene, out var collection) &&
+            _transport.LevelData.GetScene(scene) is { } data)
+        {
+            foreach (var item in collection.Items.Where(item => item.ExtraBandwidth > 0 || item.ExtraSpecialBuildings > 0))
+            {
+                int count = Math.Min(item.MaxCount, interest.Collectibles.CountItem(data, item.ItemId));
+                capacity.Max += count * item.ExtraBandwidth;
+                capacity.SpMax += count * item.ExtraSpecialBuildings;
+            }
+        }
+
+        var mainMesh = BuildMainMesh(scene);
         foreach (var node in nodes)
         {
             if (!tables.FactoryBuildings.TryGetValue(node.TemplateId, out var building)) continue;
+            if (building.Range is { } range && mainMesh.Count > 0)
+            {
+                var footprint = FactoryGeometry.Footprint(node.GridX, node.GridY, node.Direction, range);
+                if (mainMesh.Any(core => footprint.Left >= core.X && footprint.Bottom >= core.Y &&
+                    footprint.Right <= (long)core.X + core.W && footprint.Top <= (long)core.Y + core.H))
+                    continue;
+            }
             capacity.Current += building.Bandwidth;
             // FacMiniPowerContent uses the special quota for FacBuildingType.TravelPole (16).
             if (building.Type == 16) capacity.SpCurrent++;
         }
         return capacity;
+    }
+
+    private List<ScdFactoryRectInt> BuildMainMesh(string scene)
+    {
+        if (_transport.Tables.FactoryMapRegions.TryGetValue(scene, out var map))
+            return map.List.Where(area => area.Level == 1).Select(area =>
+                new ScdFactoryRectInt { X = area.PosX, Y = area.PosY, W = area.RangeW, H = area.RangeH }).ToList();
+        return _transport.LevelData.GetScene(scene)?.FactoryRegions
+            .Where(region => region.IsMainRegion)
+            .SelectMany(region => region.BuildableRange).Where(area => area.Level <= 1)
+            .Select(area => new ScdFactoryRectInt { X = area.X, Y = area.Y, W = area.Width, H = area.Height })
+            .ToList() ?? [];
     }
 
     internal Task SyncFactoryCapacityAsync(SessionContext ctx, string region)

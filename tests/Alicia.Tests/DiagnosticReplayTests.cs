@@ -60,6 +60,12 @@ public sealed partial class TcpProtocolIntegrationTests
             Assert.Contains(recording.Segments.SelectMany(s => s.Steps), s => s.CommandId == (int)CmdId.CsMoveObjectMove);
             Assert.DoesNotContain(recording.Segments.SelectMany(s => s.Steps), s => s.CommandId == (int)CmdId.CsMergeMsg);
             Assert.DoesNotContain(recording.Segments.SelectMany(s => s.Steps), s => s.CommandId == (int)CmdId.CsLogin);
+            // The live factory timer is a legitimate save writer. Wait for
+            // disconnect persistence before attributing file changes to replay.
+            _client.Close();
+            using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8)))
+                while (!sessions.IsEmpty)
+                    await Task.Delay(20, timeout.Token);
             string saveDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Alicia", "saves", _testUid);
             var before = Directory.GetFiles(saveDirectory).ToDictionary(p => Path.GetFileName(p)!, p => DiagnosticJson.Hash(File.ReadAllBytes(p)));
             using var replay = new GameServer();
