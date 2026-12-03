@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using System;
 using Alicia.App.Helpers;
 using Alicia.App.Services;
 using Alicia.App.ViewModels;
@@ -39,6 +41,45 @@ public partial class MainWindow : Window
                 vm.SelectedTabIndex = index;
             }
         }
+    }
+
+    private static readonly FilePickerFileType AliciaSaveFile = new("Alicia save") { Patterns = ["*.alice"] };
+
+    private async void OnImportSaveClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        string uid = vm.SaveManager.SelectedUid;
+        try
+        {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Import Alicia backup", AllowMultiple = false, FileTypeFilter = [AliciaSaveFile]
+            });
+            if (files.Count == 0) return;
+            var path = files[0].TryGetLocalPath();
+            if (path == null) vm.SaveManager.ReportPickerError("Choose a local .alice file.");
+            else await vm.SaveManager.ImportSlotAsync(uid, path);
+        }
+        catch (Exception ex) { vm.SaveManager.ReportPickerError(ex.Message); }
+    }
+
+    private async void OnExportSaveClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || vm.SaveManager.SelectedSlot is not { } slot) return;
+        string uid = vm.SaveManager.SelectedUid;
+        try
+        {
+            var output = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Export Alicia backup", SuggestedFileName = $"{slot.SlotName}.alice",
+                DefaultExtension = "alice", FileTypeChoices = [AliciaSaveFile], ShowOverwritePrompt = true
+            });
+            if (output == null) return;
+            var path = output.TryGetLocalPath();
+            if (path == null) vm.SaveManager.ReportPickerError("Choose a local export destination.");
+            else await vm.SaveManager.ExportSlotAsync(uid, slot.SlotName, path);
+        }
+        catch (Exception ex) { vm.SaveManager.ReportPickerError(ex.Message); }
     }
 
     private async void OnCopyLogLineClicked(object? sender, RoutedEventArgs e)

@@ -105,6 +105,8 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
             CharTeam = [.. requestedTeam],
             TeamIndex = index
         };
+        if (_transport is GameServer game)
+            game.QueueAutomaticCheckpoint(ctx.Stream, interest, $"Before entering {run.DungeonId}");
         interest.Dungeons.ActiveRun = run;
         interest.CurrTeamIndex = index;
         interest.TeamChars.Clear();
@@ -155,6 +157,8 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
             return;
         }
         await ctx.SendAsync(CmdId.ScLeaveDungeon, head.UpSeqId, new ScLeaveDungeon { DungeonId = run.DungeonId });
+        if (_transport is GameServer game)
+            game.QueueAutomaticCheckpoint(ctx.Stream, interest, $"Before leaving {run.DungeonId}");
         ReviveFailedDungeonTeam(interest, run);
         interest.Dungeons.ActiveRun = null;
         PlayerSaveManager.SaveDungeons(interest.Uid, interest.Dungeons);

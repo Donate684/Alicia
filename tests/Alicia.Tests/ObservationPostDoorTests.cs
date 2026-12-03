@@ -65,18 +65,16 @@ public sealed class ObservationPostDoorTests
         Assert.All(Doors,id=>Assert.False(c.Player.TryGetInteractiveBool(id,"is_opened",out bool value)&&value));
     }
 
-    [Theory]
-    [InlineData("world.json")]
-    [InlineData("level_scripts.json")]
-    public async Task SaveFailure_DoesNotPublishOrMutateOpening_ThenValidRetryWorks(string file)
+    [Fact]
+    public async Task SaveFailure_DoesNotPublishOrMutateOpening_ThenValidRetryWorks()
     {
         using var c=new Context();c.Prepare(on:true);
         PlayerSaveManager.SaveBatch(c.Player.Uid,new(){World=c.Player.ExportWorldSave(),LevelScripts=c.Player.LevelScripts.ExportSave()});
-        string blocker=Path.Combine(c.Root,c.Player.Uid,file+".tmp");Directory.CreateDirectory(blocker);
-        await c.Move();
+        string archive = Path.Combine(c.Root, c.Player.Uid, Alicia.Core.Server.SaveArchive.FileName);
+        using (File.Open(archive, FileMode.Open, FileAccess.Read, FileShare.Read)) await c.Move();
         Assert.All(Doors,id=>Assert.False(c.Player.TryGetInteractiveBool(id,"is_opened",out bool value)&&value));
         Assert.False(LevelScriptManager.IsBoolTrue(c.Player.LevelScripts.GetProperty(Map,30007,"doorOpened")!));
-        Directory.Delete(blocker);await c.Move();
+        await c.Move();
         Assert.All(Doors,id=>Assert.True(c.Player.TryGetInteractiveBool(id,"is_opened",out bool value)&&value));
     }
 

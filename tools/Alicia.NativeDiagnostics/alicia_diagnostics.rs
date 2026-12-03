@@ -74,7 +74,7 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         if parts[0] == "@enemy-state" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
-                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false) {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, false) {
                     writeln!(log, " ENEMY STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID ENEMY STATE TARGET {line}")?; }
@@ -82,10 +82,18 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         if parts[0] == "@power-links" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
-                if let Err(error) = world_entity_state(module.0 as usize, &mut log, true) {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, true, false) {
                     writeln!(log, " POWER LINK STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID POWER LINK TARGET {line}")?; }
+            continue;
+        }
+        if parts[0] == "@warehouse-state" {
+            if parts[1] == "TAlpha" && parts[2] == "summary" {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, true) {
+                    writeln!(log, " WAREHOUSE STATE UNAVAILABLE: {error}")?;
+                }
+            } else { writeln!(log, "INVALID WAREHOUSE STATE TARGET {line}")?; }
             continue;
         }
         if parts[0] == "@factory-state" {
@@ -229,7 +237,7 @@ unsafe fn read_string_slot(slot: usize) -> Option<String> {
 
 // TAlpha entity snapshot: fixed GameInstance chain, bounded ObjectContainer
 // dictionaries and component lists. Reads only; no managed/gameplay invocation.
-unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: bool) -> Result<(), Box<dyn std::error::Error>> {
+unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: bool, warehouse: bool) -> Result<(), Box<dyn std::error::Error>> {
     let module = GetModuleHandleA(s!("GameAssembly.dll"))?;
     macro_rules! api {
         ($name:literal, $ty:ty) => {{
@@ -305,6 +313,8 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
                 }
             }
         }
+    } else if warehouse {
+        writeln!(log, " WAREHOUSE SNAPSHOT non-atomic/read-only; target logic IDs 70692, 70693, 70737")?;
     } else {
         writeln!(log, " ENEMY SNAPSHOT non-atomic/read-only; max4096 entries/dictionary,64 enemies,128 components/entity")?;
     }
@@ -315,6 +325,7 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
         writeln!(log, " squadInFight={:?} fightBosses={:?}", integer(battle + 0x28,1), integer(battle + 0x54,4))?;
     }
     let mut seen = std::collections::HashSet::new(); let mut it = std::ptr::null_mut();
+    let mut found_warehouse = std::collections::BTreeSet::new();
     let klass = ptr(container).ok_or("Container class unavailable")?;
     for _ in 0..64 {
         let f = fields(klass as *const c_void, &mut it); if f.is_null() { break; }
@@ -336,17 +347,57 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
         let vf = get_field(ek, s!("value").as_ptr().cast()); if vf.is_null() { continue; }
         let vk = from_type(field_type(vf)); if vk.is_null() { continue; }
         let object_offset = offset(vk as usize,"obj");
-        if !power_links {
+        if !power_links && !warehouse {
             writeln!(log, " containerField={name} dictType={:?} usedBound={n} stride={stride} valueOffset={vo} objectPtrOffset={object_offset:?}", label(dict))?;
         }
         for index in 0..n {
-            if seen.len() >= if power_links { 4096 } else { 64 } { break; }
+            if seen.len() >= if power_links || warehouse { 4096 } else { 64 } { break; }
             let entry = entries + 0x20 + index * stride as usize;
             if !readable(entry,stride as usize) || integer(entry + ho - 16,4).unwrap_or(u32::MAX as u64) == u32::MAX as u64 { continue; }
             let value = entry + vo - 16;
             let object_slot = match object_offset { Some(o) if o >= 16 && o < 128 => value + o - 16, Some(_) => continue, None => value };
             let Some(entity) = ptr(object_slot) else { continue; };
-            if label(entity).as_deref() != Some("Entity") || (!power_links && integer(entity + 0x3c,4) != Some(16)) || !seen.insert(entity) { continue; }
+            if label(entity).as_deref() != Some("Entity") { continue; }
+            let id = integer(entity + 0x30, 8);
+            let logic_id = integer(entity + 0x88, 4);
+            if warehouse {
+                let target = match (id, logic_id) {
+                    (Some(n @ (70692 | 70693 | 70737)), _) | (_, Some(n @ (70692 | 70693 | 70737))) => n,
+                    _ => continue
+                };
+                if !seen.insert(entity) { continue; }
+                found_warehouse.insert(target);
+                let root = ptr(entity + 0x78);
+                let level_data = ptr(entity + 0x68);
+                writeln!(log, " actor target={target} serverId={id:?} logicId={logic_id:?} type={:?} entity={entity:X} levelData={:?} root={:?} position={:?} finished={:?}",
+                    integer(entity + 0x3c, 4), level_data.and_then(&label), root.and_then(&label),
+                    root.and_then(|p| vector(p + 0x60)), integer(entity + 0x48, 1))?;
+                let Some(list) = ptr(entity + 0x58).and_then(|p| ptr(p + 0x20)) else { continue; };
+                let Some(array) = ptr(list + 0x10) else { continue; };
+                let count = integer(list + 0x18, 4).unwrap_or(0).min(integer(array + 0x18, 8).unwrap_or(0)).min(128);
+                for i in 0..count as usize {
+                    let Some(component) = ptr(array + 0x20 + i * 8) else { continue; };
+                    let kind = label(component).unwrap_or_default();
+                    writeln!(log, "  component={kind} state={:?} enabled={:?}", integer(component + 0x18, 4), integer(component + 0x50, 1))?;
+                    if kind == "InteractiveRootComponent" {
+                        writeln!(log, "   template={:?} config={:?}", ptr(component + 0x120).and_then(&label),
+                            ptr(component + 0x128).and_then(&label))?;
+                    }
+                    if kind.contains("Model") {
+                        let Some(ck) = ptr(component) else { continue; };
+                        for key in ["m_modelPath", "_modelPath", "m_model", "_model", "m_gameObject",
+                            "m_modelObject", "m_loadRequest", "m_asyncHandle"] {
+                            if let Some(off) = offset(ck, key).filter(|off| (16..1024).contains(off)) {
+                                let field = component + off;
+                                writeln!(log, "   field={key} ref={:?} path={:?}", ptr(field).and_then(&label),
+                                    if key.ends_with("Path") { read_string_slot(field) } else { None })?;
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+            if (!power_links && integer(entity + 0x3c, 4) != Some(16)) || !seen.insert(entity) { continue; }
             if power_links {
                 let root = ptr(entity + 0x78);
                 let position = root.and_then(|p| vector(p + 0x60));
@@ -403,7 +454,9 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
             }
         }
     }
-    if !power_links {
+    if warehouse {
+        writeln!(log, " warehouseIds={found_warehouse:?} (bounded/non-atomic)")?;
+    } else if !power_links {
         writeln!(log," enemyCount={} (bounded/non-atomic; zero is not proof that no enemies exist)",seen.len())?;
     }
     Ok(())

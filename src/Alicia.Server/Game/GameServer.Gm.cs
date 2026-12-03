@@ -278,14 +278,16 @@ public sealed partial class GameServer
 
     private async Task<string> GmBackupCommandAsync(SceneInterestManager interest, string[] parts)
     {
-        // backup save [name] | backup load [name] | backup delete [name] | backup list
+        const string usage = "Usage: backup save <name> | backup load <name> | backup delete <name> | backup list";
         if (parts.Length < 2)
-            return "Usage: backup save [name] | backup load [name] | backup delete [name] | backup list";
+            return usage;
 
         string sub = parts[1].ToLowerInvariant();
-        string slotName = parts.Length >= 3
-            ? string.Join("_", parts[2..])
-            : Alicia.Core.Server.SaveBackupManager.MasterSlotName;
+        if (sub == "list")
+            return FormatBackupList(interest.Uid);
+        if (parts.Length < 3)
+            return usage;
+        string slotName = string.Join("_", parts[2..]);
 
         switch (sub)
         {
@@ -300,9 +302,6 @@ public sealed partial class GameServer
 
             case "delete":
                 return Alicia.Core.Server.SaveBackupManager.DeleteBackup(interest.Uid, slotName);
-
-            case "list":
-                return FormatBackupList(interest.Uid);
 
             default:
                 return $"Unknown backup sub-command '{sub}'. Use: save | load | delete | list";

@@ -533,9 +533,18 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsItemBagSetQuickBarPos>(ms);
-        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
-        interest.Inventory.SetQuickBarPos(req.Pos);
-        TryCommitInventory(interest, before);
+        if (stream is NetworkStream && interest.IsAuthenticated)
+        {
+            interest.Inventory.SetQuickBarPos(req.Pos);
+            PlayerSaveManager.ScheduleQuickBarPosition(interest.Uid, interest.Inventory.QuickBarPos,
+                message => OnLog?.Invoke("WARN", "Save", message));
+        }
+        else
+        {
+            var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
+            interest.Inventory.SetQuickBarPos(req.Pos);
+            TryCommitInventory(interest, before);
+        }
         await SendPacketAsync(stream, CmdId.ScItemBagSetQuickBarPos, head.UpSeqId,
             new ScItemBagSetQuickBarPos { Pos = interest.Inventory.QuickBarPos }, ct);
     }

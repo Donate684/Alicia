@@ -81,7 +81,7 @@ public sealed class QuestSyncService(
 
         await ctx.SendAsync(CmdId.ScTrackMissionChange, head.UpSeqId,
             new ScTrackMissionChange { MissionId = interest.Missions.TrackMissionId });
-        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        SaveTrackedMission(ctx);
     }
 
     public static async Task HandleStopTrackingMissionAsync(SessionContext ctx, CsHead head)
@@ -90,7 +90,20 @@ public sealed class QuestSyncService(
         interest.Missions.StopTracking();
         await ctx.SendAsync(CmdId.ScTrackMissionChange, head.UpSeqId,
             new ScTrackMissionChange { MissionId = string.Empty });
-        PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
+        SaveTrackedMission(ctx);
+    }
+
+    private static void SaveTrackedMission(SessionContext ctx)
+    {
+        var interest = ctx.Interest;
+        if (ctx.Stream is System.Net.Sockets.NetworkStream && interest.IsAuthenticated)
+        {
+            var transport = ctx.Transport;
+            PlayerSaveManager.ScheduleTrackedMission(interest.Uid, interest.Missions.TrackMissionId,
+                message => transport.Log("WARN", "Save", message));
+        }
+        else
+            PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
     }
 
     public async Task HandleAcceptMissionAsync(SessionContext ctx, byte[] bodyBuf)
@@ -121,6 +134,11 @@ public sealed class QuestSyncService(
         update.AbsorbChild(interest.Missions.ReconcileSceneTransition(interest.CurrentScene, tables.Missions, roleInfo));
         update.AbsorbChild(interest.Missions.ReconcileTerminalQuests(tables.Missions, roleInfo));
         interest.BindMissionCatalog(tables.Missions);
+        var milestone = update.MissionUpdates.FirstOrDefault(state =>
+            state.MissionId.StartsWith("mission_mai_", StringComparison.Ordinal) && state.MissionState is 2 or 3);
+        if (milestone != null && _transport is GameServer game)
+            game.QueueAutomaticCheckpoint(ctx.Stream, interest,
+                $"Before {(milestone.MissionState == 3 ? "completing" : "starting")} {milestone.MissionId}");
         // Recruit before the next quest/guide tells the player to add that operator to a team.
         await _story.SyncStoryCharacterRewardsAsync(ctx);
 
@@ -181,6 +199,9 @@ public sealed class QuestSyncService(
         if (interest.CurrentScene == RemainingSideMissions.Hub && update.StateUpdates.Any(state =>
                 state.QuestId == RemainingSideMissions.Warehouse + "_q#06" && state.QuestState == 3))
             await DoorStateSync.SyncAsync(ctx, sceneData, _events, DoorStateSync.WarehouseGate);
+
+        if (update.StateUpdates.Any(state => state.QuestId == WarehouseTutorialCircuit.ConnectQuest && state.QuestState == 2))
+            await WarehouseTutorialCircuit.SyncAsync(ctx, sceneData, _events);
 
         await _story.ClearBarriersForCompletedQuestsAsync(ctx, update, sceneData);
 
@@ -553,6 +574,7 @@ public sealed class QuestSyncService(
         await BlocBoardService.PrepareActorsAsync(ctx, scene, _events);
         await BarrierVisibilityProjection.SyncAsync(ctx, scene);
         await QuestActorStartupService.SyncAsync(ctx, scene, _story);
+        await WarehouseTutorialCircuit.StartOwnerAsync(ctx, scene, _story);
         await ConsoleDoorStateService.SyncAsync(ctx, scene);
         if (interest.CurrentScene == RemainingSideMissions.Hub)
             await DoorStateSync.SyncAsync(ctx, scene, _events, DoorStateSync.WarehouseGate);

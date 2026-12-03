@@ -37,9 +37,6 @@ public partial class MainWindowViewModel : ObservableObject
     private string _uptimeText = "00:00:00";
 
     [ObservableProperty]
-    private int _onlinePlayersCount = 0;
-
-    [ObservableProperty]
     private bool _isHotReloadEnabled = true;
 
     [ObservableProperty]
@@ -62,7 +59,6 @@ public partial class MainWindowViewModel : ObservableObject
     public ObservableCollection<PacketSniffViewModel> Packets { get; } = [];
 
     // Connected players collection
-    public ObservableCollection<PlayerItemViewModel> Players { get; } = [];
 
     // Dynamic Hot Reload modules
     public ObservableCollection<HotReloadModuleViewModel> Modules { get; } = [];
@@ -85,22 +81,7 @@ public partial class MainWindowViewModel : ObservableObject
         SaveManager = new SaveManagerViewModel(_serverManager, AddLog);
         _serverManager.OnLog += (level, src, msg) => AddLog(level, src, msg);
         
-        _serverManager.OnPlayerCountChanged += count =>
-        {
-            Dispatcher.UIThread.Post(() =>
-            {
-                OnlinePlayersCount = count;
-                if (count > 0 && Players.Count == 0)
-                {
-                    Players.Add(new PlayerItemViewModel("1", "inkursion", 1, "map01_lv001", "469.0, 107.1, 217.8", "<1ms"));
-                }
-                else if (count == 0)
-                {
-                    Players.Clear();
-                }
-                SaveManager.RefreshList();
-            });
-        };
+        _serverManager.OnPlayerCountChanged += _ => SaveManager.RefreshList();
 
         _serverManager.OnPacketSniffed += item =>
         {
@@ -126,7 +107,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnSelectedTabIndexChanged(int value)
     {
-        if (value == 6)
+        if (value == 5)
             SaveManager.RefreshList();
     }
 
@@ -491,7 +472,6 @@ public partial class MainWindowViewModel : ObservableObject
 
 public record LogItemViewModel(string Time, string Level, string Source, string Message);
 
-public record PlayerItemViewModel(string Uid, string Nickname, int Level, string Scene, string Position, string Ping);
 
 public record HotReloadModuleViewModel(string Name, string Description, string State, string ReloadTime);
 

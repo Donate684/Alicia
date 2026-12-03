@@ -432,6 +432,7 @@ public sealed partial class GameServer
             }
             // Cross-map travel must run the scene-load handshake. Do not stream target
             // entities into the old Unity scene or retain its numeric scene ID.
+            QueueAutomaticCheckpoint(stream, interest, $"Before traveling from {interest.CurrentScene} to {targetScene}");
             interest.TransitionToScene(targetScene, targetSceneId, targetPos, targetRot);
         }
         else

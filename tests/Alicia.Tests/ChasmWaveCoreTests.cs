@@ -66,7 +66,7 @@ public sealed class ChasmWaveCoreTests
     public async Task FailedPropertySave_DoesNotPublishOrMutate_AndRetriesNormally()
     {
         using var c=new AnchorCoreStartupTests.Context(); c.PrepareWave(corrupted:true);
-        string blocker=Path.Combine(c.Root,c.Player.Uid,"level_scripts.json.tmp");Directory.CreateDirectory(blocker);
+        string blocker=Path.Combine(c.Root,c.Player.Uid,Alicia.Core.Server.SaveArchive.FileName);Directory.CreateDirectory(blocker);
         var frames=await c.MoveWave(); Assert.True(Used(c)); Assert.DoesNotContain(frames,f=>f.Head.MsgId==49);
         Directory.Delete(blocker);
         await c.MoveWave(); Assert.False(Used(c));

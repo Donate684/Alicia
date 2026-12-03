@@ -19,6 +19,9 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     private CancellationTokenSource? _cts;
     private Task? _listenTask;
     private Task? _timerTask;
+    private readonly HashSet<Task> _clientTasks = [];
+    private readonly AutomaticSaveCheckpoints _checkpoints = new();
+    private readonly ConcurrentDictionary<string, SceneInterestManager> _profileOwners = new(StringComparer.OrdinalIgnoreCase);
     private readonly LevelDataLoader _levelData = new();
     private readonly TableAssetsLoader _tables = new();
     private readonly ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)> _sessions = new();
@@ -129,8 +132,10 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         {
             _listener.Start();
             OnLog?.Invoke("SUCCESS", "GameServer", $"TCP Server listening on 0.0.0.0:{port} (Protobuf Framing)");
-            _listenTask = Task.Run(() => AcceptLoopAsync(_listener, _cts.Token));
-            _timerTask = Task.Run(() => TimerDrainLoopAsync(_cts.Token));
+            var listener = _listener;
+            var token = _cts.Token;
+            _listenTask = Task.Run(() => AcceptLoopAsync(listener, token));
+            _timerTask = Task.Run(() => TimerDrainLoopAsync(token));
         }
         catch (Exception ex)
         {
@@ -144,9 +149,24 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         _cts?.Cancel();
         _listener?.Stop();
         _listener = null;
-        _timerTask = null;
+        _listenTask?.GetAwaiter().GetResult();
+        _timerTask?.GetAwaiter().GetResult();
+        Task[] clients;
+        lock (_clientTasks)
+            clients = [.. _clientTasks];
+        Task.WhenAll(clients).GetAwaiter().GetResult();
+        _checkpoints.Drain();
+        _listenTask = _timerTask = null;
+        _cts?.Dispose();
+        _cts = null;
         _activePlayers = 0;
         OnPlayerCountChanged?.Invoke(0);
+    }
+
+    internal void QueueAutomaticCheckpoint(Stream stream, SceneInterestManager interest, string note)
+    {
+        if (stream is NetworkStream && interest.IsAuthenticated)
+            _checkpoints.Queue(interest.Uid, note, message => OnLog?.Invoke("WARN", "Save", message));
     }
 
     private bool HasDueGameplayTimer(SceneInterestManager interest, long nowMs) =>
@@ -154,12 +174,12 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         DungeonHandler.IsCrisisTimerDue(interest, nowMs) ||
         _factorySync.IsFactoryTickDue(interest, nowMs);
 
-    private async Task DrainGameplayTimersAsync(SessionContext ctx)
+    private async Task DrainGameplayTimersAsync(SessionContext ctx, bool deferPassiveReserve = false)
     {
         await _story.DrainDueScriptContinuationsAsync(ctx);
         await _dungeons.UpdateCrisisAsync(ctx);
         if (_factorySync.IsFactoryTickDue(ctx.Interest, Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()))
-            await _factorySync.AdvanceFactoryAsync(ctx);
+            await _factorySync.AdvanceFactoryAsync(ctx, deferPassiveReserve);
     }
 
     private async Task TimerDrainLoopAsync(CancellationToken ct)
@@ -193,7 +213,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                         var step = NewDiagnosticStep("timer");
                         await ExecuteCapturedAsync(interest, step, async () =>
                         {
-                            await DrainGameplayTimersAsync(CreateContext(session.Stream, interest, ct, endpoint));
+                            await DrainGameplayTimersAsync(CreateContext(session.Stream, interest, ct, endpoint), deferPassiveReserve: true);
                             return null;
                         });
                     }
@@ -223,7 +243,18 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
             try
             {
                 var client = await listener.AcceptTcpClientAsync(ct);
-                _ = Task.Run(() => HandleClientAsync(client, ct));
+                var task = Task.Run(async () =>
+                {
+                    try { await HandleClientAsync(client, ct); }
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+                });
+                lock (_clientTasks)
+                    _clientTasks.Add(task);
+                _ = task.ContinueWith(completed =>
+                {
+                    lock (_clientTasks)
+                        _clientTasks.Remove(completed);
+                }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
             }
             catch when (ct.IsCancellationRequested)
             {
@@ -307,6 +338,8 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
             {
                 OnLog?.Invoke("INFO", "Session", $"Session closed (unauthenticated): {endpoint}");
             }
+            _profileOwners.TryRemove(new KeyValuePair<string, SceneInterestManager>(
+                Alicia.Core.Server.SaveBackupManager.SanitizeUid(interest.Uid), interest));
             _sessions.TryRemove(endpoint, out _);
             Interlocked.Decrement(ref _activePlayers);
             OnPlayerCountChanged?.Invoke(_activePlayers);
@@ -347,29 +380,32 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     }
 
     /// <summary>Flushes all state for connected players to disk (used before backup).</summary>
-    public void FlushPlayerState(string? targetUid = null)
+    public bool FlushPlayerState(string? targetUid = null)
     {
         string? safeTarget = string.IsNullOrWhiteSpace(targetUid)
             ? null
             : Alicia.Core.Server.SaveBackupManager.SanitizeUid(targetUid);
+        bool saved = true;
 
         foreach (var (_, session) in _sessions)
         {
-            if (safeTarget == null ||
-                string.Equals(
-                    Alicia.Core.Server.SaveBackupManager.SanitizeUid(session.Interest.Uid),
-                    safeTarget,
-                    StringComparison.OrdinalIgnoreCase))
+            var interest = session.Interest;
+            if (safeTarget != null && !string.Equals(
+                Alicia.Core.Server.SaveBackupManager.SanitizeUid(interest.Uid), safeTarget, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            interest.CommandGate.Wait();
+            try
             {
-                session.Interest.CommandGate.Wait();
-                try
+                if (interest.IsAuthenticated && !SaveAllPlayerState(interest))
                 {
-                    if (!SaveAllPlayerState(session.Interest))
-                        OnLog?.Invoke("ERROR", "Save", $"Failed to flush player state for UID '{session.Interest.Uid}'.");
+                    saved = false;
+                    OnLog?.Invoke("ERROR", "Save", $"Failed to flush player state for UID '{interest.Uid}'.");
                 }
-                finally { session.Interest.CommandGate.Release(); }
             }
+            finally { interest.CommandGate.Release(); }
         }
+        return saved;
     }
 
     /// <summary>
@@ -394,7 +430,13 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
 
     private async Task<string> RestoreBackupCoreAsync(string uid, string slotName)
     {
-        string result = Alicia.Core.Server.SaveBackupManager.RestoreBackup(uid, slotName);
+        string result;
+        lock (Alicia.Core.Server.SaveArchive.Gate(Alicia.Core.Server.SaveBackupManager.GetSaveDir(uid)))
+        {
+            result = Alicia.Core.Server.SaveBackupManager.RestoreBackup(uid, slotName, domains => PlayerSaveManager.ReadProfile(domains));
+            if (!result.StartsWith("ERROR:", StringComparison.Ordinal))
+                PlayerSaveManager.CancelPassiveSave(uid);
+        }
         if (result.StartsWith("ERROR:", StringComparison.Ordinal))
             return result;
 
@@ -421,6 +463,10 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
 
             interest.LoadSaves(interest.Uid, loaded!.World, loaded.Inventory, loaded.Missions, loaded.LevelScripts, _tables, loaded.Wallet, loaded.Bitsets, loaded.Mail);
             interest.Dungeons = loaded.Dungeons;
+            interest.FactoryFrame = null;
+            interest.PendingTeleportOnSceneLoad = true;
+            interest.AwaitingInitialSceneLoad = true;
+            _factorySync.GetReceiptCache(interest).Clear();
             interest.Recorder.Discontinue("External save restore; a new replay checkpoint starts after this boundary.");
             reloadedSessions++;
 
@@ -432,7 +478,27 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                     interest.Inventory.BuildFullBagSync(_tables), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
                     _charProgression.BuildCharBagSyncPacket(interest, now), ct);
-                await GmHealSquadAsync(stream, interest, ct);
+                await SendPacketAsync(stream, CmdId.ScSyncWallet, Interlocked.Increment(ref _serverNotifySeqId),
+                    new ScSyncWallet
+                    {
+                        MoneyList =
+                        [
+                            new MoneyInfo { Id = "item_gold", Amount = interest.Wallet.Gold },
+                            new MoneyInfo { Id = "item_diamond", Amount = interest.Wallet.Diamond }
+                        ]
+                    }, ct);
+                await SendPacketAsync(stream, CmdId.ScSyncAllBitset, Interlocked.Increment(ref _serverNotifySeqId),
+                    interest.Bitsets.BuildSyncPacket(), ct);
+                await SendPacketAsync(stream, CmdId.ScSyncAllMail, Interlocked.Increment(ref _serverNotifySeqId),
+                    interest.Mail.BuildSyncPacket(), ct);
+                await SendPacketAsync(stream, CmdId.ScSyncAllRoleScene, Interlocked.Increment(ref _serverNotifySeqId),
+                    BuildRoleSceneSync(interest), ct);
+                await SendPacketAsync(stream, CmdId.ScSceneMapMarkSync, Interlocked.Increment(ref _serverNotifySeqId),
+                    BuildMapMarkSyncPacket(interest), ct);
+                await SendPacketAsync(stream, CmdId.ScSyncFullDungeonStatus, Interlocked.Increment(ref _serverNotifySeqId),
+                    _dungeons.BuildDungeonStatus(interest), ct);
+                await SendPacketAsync(stream, CmdId.ScFactorySyncContext, Interlocked.Increment(ref _serverNotifySeqId),
+                    _factorySync.BuildClientBootstrapContext(interest), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllGuide, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Missions.BuildSyncGuidePacket(), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllMission, Interlocked.Increment(ref _serverNotifySeqId),

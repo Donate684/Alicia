@@ -77,12 +77,12 @@ public sealed class SourceBarrierOpeningTests
         using var c = new Context(); c.Prepare(done: true);
         PlayerSaveManager.SaveWorld(c.Player.Uid,c.Player.ExportWorldSave());
         string before = JsonSerializer.Serialize(c.Player.ExportWorldSave());
-        string file = Path.Combine(c.Root,c.Player.Uid,"world.json");
-        byte[] saved = File.ReadAllBytes(file); Directory.CreateDirectory(file+".tmp");
-        await c.Sync();
+        string file = Path.Combine(c.Root,c.Player.Uid,Alicia.Core.Server.SaveArchive.FileName);
+        byte[] saved = File.ReadAllBytes(file);
+        using (File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read)) await c.Sync();
         Assert.Equal(before,JsonSerializer.Serialize(c.Player.ExportWorldSave()));
         Assert.Equal(saved,File.ReadAllBytes(file));
-        Directory.Delete(file+".tmp"); await c.Sync(); AssertOpened(c);
+        await c.Sync(); AssertOpened(c);
     }
 
     private static void AssertOpened(Context c) => Assert.True(Targets.All(id =>

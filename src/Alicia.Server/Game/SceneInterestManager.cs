@@ -14,6 +14,12 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     private readonly Dictionary<ulong, Dictionary<string, DynamicParameter>> _interactiveProps = [];
     private readonly Dictionary<string, Dictionary<ulong, Dictionary<string, DynamicParameter>>> _savedInteractivePropsByScene =
         new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Dictionary<ulong, Dictionary<string, DynamicParameter>>> _interactiveDefaultsByScene =
+        new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Dictionary<ulong, HashSet<string>>> _persistentInteractiveKeys =
+        new(StringComparer.OrdinalIgnoreCase);
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Dictionary<string, DynamicParameter>, HashSet<string>>
+        _propertySnapshotKeys = new();
     private MissionConfigLoader? _activeMissionCatalog;
 
     public CharacterRosterState Roster { get; } = new();
@@ -26,6 +32,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     public ulong CurrentSceneId { get; private set; } = 11;
     public bool PendingTeleportOnSceneLoad { get; set; }
     internal bool AwaitingInitialSceneLoad { get; set; }
+    internal long NextPositionCheckpointAt { get; set; }
     public Vector Position { get; set; } = new(825.11f, 14.602f, 421.61f);
     public Vector Rotation { get; set; } = new(0.0f, -101.1418f, 0.0f);
 
@@ -84,6 +91,8 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         GroundLoot.Load(null);
         _interactiveProps.Clear();
         _savedInteractivePropsByScene.Clear();
+        _interactiveDefaultsByScene.Clear();
+        _persistentInteractiveKeys.Clear();
         AcceptedGuideGroups.Clear();
         LevelScripts.ResetAll();
         Missions.ResetToStarter(tables.Missions);
@@ -102,6 +111,8 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         GroundLoot.Load(null);
         _interactiveProps.Clear();
         _savedInteractivePropsByScene.Clear();
+        _interactiveDefaultsByScene.Clear();
+        _persistentInteractiveKeys.Clear();
     }
 
     public void TransitionToScene(string sceneName, ulong sceneId, Vector position, Vector rotation,
@@ -115,6 +126,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         CurrentSceneId = sceneId != 0 ? sceneId : CurrentSceneId;
         Position = position;
         Rotation = rotation;
+        NextPositionCheckpointAt = 0;
         PendingTeleportOnSceneLoad = true;
         _interactiveProps.Clear();
         RestoreInteractivePropsForScene(sceneName);
@@ -145,6 +157,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         SceneData? scene, string sceneName, ulong sceneId, Vector spawnPos, Vector spawnRot, bool resetDead = true)
     {
         GroundLoot.ClearViews();
+        if (resetDead) SyncCurrentInteractivePropsToSaved();
         Visibility.SwitchEntityScene(sceneName);
         CurrentScene = sceneName;
         CurrentSceneId = sceneId;
@@ -152,7 +165,6 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         Rotation = spawnRot;
         if (resetDead)
         {
-            SyncCurrentInteractivePropsToSaved();
             _interactiveProps.Clear();
             RestoreInteractivePropsForScene(sceneName);
         }

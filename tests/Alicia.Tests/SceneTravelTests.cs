@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
+using Alicia.Core.Server;
 using Alicia.Server.Data;
 using Xunit;
 
@@ -72,5 +73,12 @@ public sealed partial class TcpProtocolIntegrationTests
         Assert.Equal(tables.GetSceneId("map01_lv001"), Deserialize<ScEnterSceneNotify>(back.Last().Body).SceneId);
         Assert.False(PlayerSaveManager.LoadWorld(_testUid, out _)
             .InteractivePropertiesByScene["map01_lv001"][70793]["is_enabled"].ValueBoolList[0]);
+
+        _server.Stop(); // Drains the automatic checkpoint writer.
+        var slots = SaveBackupManager.ListBackups(_testUid);
+        Assert.Contains(slots, slot => slot.Kind == BackupSlotKind.Auto && slot.SceneHint == "map01_lv001" &&
+            slot.Note.Contains("map01_lv002", StringComparison.Ordinal));
+        Assert.Contains(slots, slot => slot.Kind == BackupSlotKind.Auto && slot.SceneHint == "map01_lv002" &&
+            slot.Note.Contains("map01_lv001", StringComparison.Ordinal));
     }
 }

@@ -35,12 +35,13 @@ public sealed class SaveProtectionAndBatchTests
             var worldEx = Assert.Throws<InvalidDataException>(() => PlayerSaveManager.LoadWorld(uid, out _));
             Assert.Contains("world.json", worldEx.Message);
 
-            var missionsEx = Assert.Throws<InvalidDataException>(() => PlayerSaveManager.LoadMissions(uid));
-            Assert.Contains("missions.json", missionsEx.Message);
-
             Assert.False(PlayerSaveManager.TryLoadProfile(uid, out var failedProfile, out string? loadError));
             Assert.Null(failedProfile);
             Assert.Contains("world.json", loadError);
+
+            File.WriteAllText(Path.Combine(playerDir, "world.json"), "{}");
+            var missionsEx = Assert.Throws<InvalidDataException>(() => PlayerSaveManager.LoadMissions(uid));
+            Assert.Contains("missions.json", missionsEx.Message);
         }
         finally
         {
@@ -50,9 +51,9 @@ public sealed class SaveProtectionAndBatchTests
     }
 
     [Theory]
-    [InlineData("world.json")]
-    [InlineData("missions.json")]
-    public async Task CorruptSaveOnLogin_ReturnsError_DoesNotAuthenticate_AndPreservesDiskFile(string corruptFile)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CorruptArchiveOnLogin_ReturnsError_DoesNotAuthenticate_AndPreservesDiskFile(bool truncate)
     {
         string root = Path.Combine(Path.GetTempPath(), "alicia-login-corrupt-" + Guid.NewGuid().ToString("N"));
         using var saves = PlayerSaveManager.UseIsolatedRoot(root);
@@ -66,11 +67,11 @@ public sealed class SaveProtectionAndBatchTests
             Missions = new MissionsSaveState { TrackMissionId = "mission_mai_e1m2" }
         }));
 
-        const string corruptPayload = "{broken-json-do-not-wipe";
-        string targetPath = Path.Combine(playerDir, corruptFile);
-        File.WriteAllText(targetPath, corruptPayload, Encoding.UTF8);
-        string worldBefore = File.ReadAllText(Path.Combine(playerDir, "world.json"), Encoding.UTF8);
-        string missionsBefore = File.ReadAllText(Path.Combine(playerDir, "missions.json"), Encoding.UTF8);
+        string targetPath = Path.Combine(playerDir, SaveArchive.FileName);
+        byte[] corruptPayload = File.ReadAllBytes(targetPath);
+        if (truncate) corruptPayload = corruptPayload[..^1];
+        else corruptPayload[^1] ^= 0x80;
+        File.WriteAllBytes(targetPath, corruptPayload);
 
         var logs = new ConcurrentQueue<(string Level, string Source, string Message)>();
         using var server = new GameServer();
@@ -96,7 +97,7 @@ public sealed class SaveProtectionAndBatchTests
             Assert.Equal((int)CmdId.ScNtfErrorCode, errorFrame.Head.MsgId);
             var err = Deserialize<ScNtfErrorCode>(errorFrame.Body);
             Assert.Equal((int)ErrCode.ErrUnknown, err.ErrorCode);
-            Assert.Contains(corruptFile, err.Details);
+            Assert.Contains("checksum", err.Details);
 
             var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
                 typeof(GameServer).GetField("_sessions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
@@ -106,10 +107,8 @@ public sealed class SaveProtectionAndBatchTests
             client.Close();
             Assert.True(SpinWait.SpinUntil(() => sessions.IsEmpty, TimeSpan.FromSeconds(5)));
 
-            Assert.Equal(worldBefore, File.ReadAllText(Path.Combine(playerDir, "world.json"), Encoding.UTF8));
-            Assert.Equal(missionsBefore, File.ReadAllText(Path.Combine(playerDir, "missions.json"), Encoding.UTF8));
-            Assert.Equal(corruptPayload, File.ReadAllText(targetPath, Encoding.UTF8));
-            Assert.Contains(logs, l => l.Level == "ERROR" && l.Source == "Save" && l.Message.Contains(corruptFile, StringComparison.Ordinal));
+            Assert.Equal(corruptPayload, File.ReadAllBytes(targetPath));
+            Assert.Contains(logs, l => l.Level == "ERROR" && l.Source == "Save" && l.Message.Contains("checksum", StringComparison.Ordinal));
         }
         finally
         {
@@ -120,7 +119,7 @@ public sealed class SaveProtectionAndBatchTests
     }
 
     [Fact]
-    public void TrySaveBatch_RollsBackPriorFilesAndRemovesTemps_OnMidBatchFailure()
+    public void TrySaveBatch_PreservesAllDomainsAndRemovesTemp_OnReplacementFailure()
     {
         string root = Path.Combine(Path.GetTempPath(), "alicia-batch-rollback-" + Guid.NewGuid().ToString("N"));
         using var saves = PlayerSaveManager.UseIsolatedRoot(root);
@@ -134,64 +133,26 @@ public sealed class SaveProtectionAndBatchTests
             }));
 
             string playerDir = Path.Combine(root, uid);
-            string missionsPath = Path.Combine(playerDir, "missions.json");
-            string inventoryPath = Path.Combine(playerDir, "inventory.json");
-            Assert.False(File.Exists(inventoryPath));
-
-            // Keep missions.json readable (so Phase 2 snapshot succeeds) but prevent replacement during File.Move.
-            using (var lockStream = new FileStream(missionsPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            string archive = Path.Combine(playerDir, SaveArchive.FileName);
+            byte[] original = File.ReadAllBytes(archive);
+            using (var lockStream = new FileStream(archive, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                bool ok = PlayerSaveManager.TrySaveBatch(uid, new PlayerSaveBatch
+                Assert.False(PlayerSaveManager.TrySaveBatch(uid, new()
                 {
-                    World = new WorldSaveState { SceneName = "map01_lv002", RoleLevel = 99 },
-                    Inventory = new InventorySaveState { QuickBarPos = 7 },
-                    Missions = new MissionsSaveState { TrackMissionId = "mission_new" }
-                });
-                Assert.False(ok);
+                    World = new() { SceneName = "map01_lv002", RoleLevel = 99 },
+                    Inventory = new() { QuickBarPos = 7 },
+                    Missions = new() { TrackMissionId = "mission_new" }
+                }));
             }
+            Assert.Equal(original, File.ReadAllBytes(archive));
 
             var worldAfter = PlayerSaveManager.LoadWorld(uid, out bool isNew);
             Assert.False(isNew);
             Assert.Equal("map01_lv001", worldAfter.SceneName);
             Assert.Equal(5, worldAfter.RoleLevel);
-            Assert.False(File.Exists(inventoryPath));
+            Assert.DoesNotContain("inventory.json", SaveArchive.ReadDirectory(playerDir)!.Domains.Keys);
             Assert.Equal("mission_old", PlayerSaveManager.LoadMissions(uid).TrackMissionId);
             Assert.Empty(Directory.GetFiles(playerDir, "*.tmp"));
-        }
-        finally
-        {
-            if (Directory.Exists(root))
-                Directory.Delete(root, true);
-        }
-    }
-
-    [Fact]
-    public void TrySaveBatch_CleansUpStageTemps_WhenTempFileWriteFails()
-    {
-        string root = Path.Combine(Path.GetTempPath(), "alicia-batch-stage-" + Guid.NewGuid().ToString("N"));
-        using var saves = PlayerSaveManager.UseIsolatedRoot(root);
-        try
-        {
-            const string uid = "stage-fail";
-            Assert.True(PlayerSaveManager.TrySaveWorld(uid, new WorldSaveState { SceneName = "map01_lv001", RoleLevel = 3 }));
-
-            string playerDir = Path.Combine(root, uid);
-            string missionsTmpPath = Path.Combine(playerDir, "missions.json.tmp");
-            using (var lockTmp = new FileStream(missionsTmpPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
-            {
-                bool ok = PlayerSaveManager.TrySaveBatch(uid, new PlayerSaveBatch
-                {
-                    World = new WorldSaveState { SceneName = "map01_lv005", RoleLevel = 50 },
-                    Missions = new MissionsSaveState { TrackMissionId = "mission_new" }
-                });
-                Assert.False(ok);
-            }
-
-            var worldAfter = PlayerSaveManager.LoadWorld(uid, out _);
-            Assert.Equal("map01_lv001", worldAfter.SceneName);
-            Assert.Equal(3, worldAfter.RoleLevel);
-            Assert.False(File.Exists(Path.Combine(playerDir, "world.json.tmp")));
-            Assert.False(File.Exists(Path.Combine(playerDir, "missions.json")));
         }
         finally
         {
@@ -220,9 +181,11 @@ public sealed class SaveProtectionAndBatchTests
             string createResult = SaveBackupManager.CreateBackup(uid, "slot1");
             Assert.DoesNotContain("ERROR:", createResult);
 
-            // Corrupt missions.json inside the backup slot.
-            string backupMissions = Path.Combine(appDataRoot, "backups", uid, "slot1", "missions.json");
-            File.WriteAllText(backupMissions, "{corrupt-backup", Encoding.UTF8);
+            string backupFile = Path.Combine(appDataRoot, "backups", uid, "slot1", SaveArchive.FileName);
+            byte[] archive = File.ReadAllBytes(backupFile);
+            File.WriteAllBytes(backupFile, archive[..^1]);
+            string liveFile = Path.Combine(savesRoot, uid, SaveArchive.FileName);
+            byte[] liveBefore = File.ReadAllBytes(liveFile);
 
             var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
                 typeof(GameServer).GetField("_sessions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
@@ -244,7 +207,8 @@ public sealed class SaveProtectionAndBatchTests
 
             string restoreResult = await server.RestoreBackupAndReloadAsync(uid, "slot1");
             Assert.StartsWith("ERROR:", restoreResult);
-            Assert.Contains("missions.json", restoreResult);
+            Assert.Contains("checksum", restoreResult);
+            Assert.Equal(liveBefore, File.ReadAllBytes(liveFile));
             // Live session must remain untouched (not half-loaded with world from backup).
             Assert.Equal("map01_lv002", interest.CurrentScene);
             Assert.Equal(22, interest.RoleLevel);
@@ -254,6 +218,117 @@ public sealed class SaveProtectionAndBatchTests
         {
             if (Directory.Exists(appDataRoot))
                 Directory.Delete(appDataRoot, true);
+        }
+    }
+
+    [Fact]
+    public async Task StopWaitsForAuthenticatedSessionFlush_AndRejectsDuplicateOwner()
+    {
+        string root = Directory.CreateTempSubdirectory("alicia-stop-save-").FullName;
+        using var saves = PlayerSaveManager.UseIsolatedRoot(root);
+        using var server = new GameServer();
+        using var client = new TcpClient();
+        using var duplicate = new TcpClient();
+        const string uid = "stop-test";
+        try
+        {
+            int port = GetFreeTcpPort();
+            server.Start(port);
+            await client.ConnectAsync(IPAddress.Loopback, port);
+            var stream = client.GetStream();
+            var login = new CsLogin { Uid = uid, Token = "local", ClientVersion = "0.1.4" };
+            await SendFrameAsync(stream, CmdId.CsLogin, 1, login);
+            while ((await ReadSingleFrameAsync(stream, TimeSpan.FromSeconds(5))).Head.MsgId != (int)CmdId.ScEnterSceneNotify) { }
+
+            await duplicate.ConnectAsync(IPAddress.Loopback, port);
+            await SendFrameAsync(duplicate.GetStream(), CmdId.CsLogin, 2, login);
+            var rejected = await ReadSingleFrameAsync(duplicate.GetStream(), TimeSpan.FromSeconds(5));
+            Assert.Equal((int)CmdId.ScNtfErrorCode, rejected.Head.MsgId);
+
+            var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
+                typeof(GameServer).GetField("_sessions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
+            var active = Assert.Single(sessions.Values, s => s.Interest.IsAuthenticated).Interest;
+            await active.CommandGate.WaitAsync();
+            try
+            {
+                active.Position = new(111, 222, 333);
+                active.Wallet.Gold = 71;
+            }
+            finally { active.CommandGate.Release(); }
+
+            server.Stop();
+            Assert.Empty(sessions);
+            Assert.True(PlayerSaveManager.TryLoadProfile(uid, out var saved, out var error), error);
+            Assert.Equal(111, saved!.World.PosX);
+            Assert.Equal(222, saved.World.PosY);
+            Assert.Equal(333, saved.World.PosZ);
+            Assert.Equal(71, saved.Wallet.Gold);
+        }
+        finally
+        {
+            server.Stop();
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task LiveRestoreReplacesWalletAndClearsFactoryReceiptsBeforeSceneReload()
+    {
+        string root = Directory.CreateTempSubdirectory("alicia-live-restore-").FullName;
+        using var saves = SaveBackupManager.UseIsolatedRoot(root);
+        using var server = new GameServer();
+        using var client = new TcpClient();
+        const string uid = "restore-live-test";
+        try
+        {
+            int port = GetFreeTcpPort();
+            server.Start(port);
+            await client.ConnectAsync(IPAddress.Loopback, port);
+            var stream = client.GetStream();
+            await SendFrameAsync(stream, CmdId.CsLogin, 1, new CsLogin
+            {
+                Uid = uid, Token = "local", ClientVersion = "0.1.4"
+            });
+            while ((await ReadSingleFrameAsync(stream, TimeSpan.FromSeconds(5))).Head.MsgId != (int)CmdId.ScEnterSceneNotify) { }
+            Assert.DoesNotContain("ERROR:", SaveBackupManager.CreateBackup(uid, "start"));
+
+            var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
+                typeof(GameServer).GetField("_sessions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
+            var player = Assert.Single(sessions.Values).Interest;
+            await player.CommandGate.WaitAsync();
+            try
+            {
+                player.Wallet.Gold = 71;
+                Assert.True(PlayerSaveManager.TrySaveWallet(uid, player.Wallet));
+                server.FactorySync.GetReceiptCache(player)[9] = ("old", new("old", 13, 0));
+            }
+            finally { player.CommandGate.Release(); }
+
+            Assert.DoesNotContain("ERROR:", await server.RestoreBackupAndReloadAsync(uid, "start"));
+            ScSyncWallet? wallet = null;
+            var notifications = new List<int>();
+            do
+            {
+                var frame = await ReadSingleFrameAsync(stream, TimeSpan.FromSeconds(5));
+                notifications.Add(frame.Head.MsgId);
+                if (frame.Head.MsgId == (int)CmdId.ScSyncWallet)
+                    wallet = Deserialize<ScSyncWallet>(frame.Body);
+            } while (notifications[^1] != (int)CmdId.ScEnterSceneNotify);
+
+            Assert.NotNull(wallet);
+            Assert.Equal(0, Assert.Single(wallet.MoneyList, entry => entry.Id == "item_gold").Amount);
+            Assert.Contains((int)CmdId.ScSyncAllBitset, notifications);
+            Assert.Contains((int)CmdId.ScFactorySyncContext, notifications);
+            Assert.Contains((int)CmdId.ScSyncAllRoleScene, notifications);
+            Assert.Contains((int)CmdId.ScSyncAllMail, notifications);
+            Assert.Contains((int)CmdId.ScSceneMapMarkSync, notifications);
+            Assert.Empty(server.FactorySync.GetReceiptCache(player));
+            Assert.Equal(0, PlayerSaveManager.LoadWallet(uid).Gold);
+        }
+        finally
+        {
+            server.Stop();
+            Directory.Delete(root, recursive: true);
         }
     }
 

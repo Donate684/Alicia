@@ -14,7 +14,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Alicia.App.ViewModels;
 
 /// <summary>
-/// ViewModel for the Save Manager tab (tab index 6).
+/// ViewModel for the Save Manager tab.
 /// Works both offline (directly via SaveBackupManager in Alicia.Core) and online
 /// (flushing live memory &amp; reloading active sessions via IServerHost).
 /// </summary>
@@ -40,12 +40,6 @@ public partial class SaveManagerViewModel : ObservableObject
     private string _liveSaveSummary = "No live save detected yet.";
 
     [ObservableProperty]
-    private string _masterSlotSummary = "Master backup: not created yet";
-
-    [ObservableProperty]
-    private bool _hasMasterBackup;
-
-    [ObservableProperty]
     private string _statusMessage = "Ready.";
 
     [ObservableProperty]
@@ -65,28 +59,6 @@ public partial class SaveManagerViewModel : ObservableObject
         if (_suppressUidRefresh || string.IsNullOrWhiteSpace(value))
             return;
         RefreshSlotsForCurrentUid();
-    }
-
-    // ── Master Backup (1-click) ──────────────────────────────────────────────
-
-    [RelayCommand]
-    private async Task MasterBackupAsync()
-    {
-        string uid = ResolveTargetUid();
-        await RunBackupOpAsync($"Saving master backup for '{uid}'…", () =>
-        {
-            if (_serverManager.CurrentHost is { IsRunning: true } host)
-                return Task.FromResult(host.CreateBackup(uid, SaveBackupManager.MasterSlotName));
-
-            return Task.FromResult(SaveBackupManager.CreateBackup(uid, SaveBackupManager.MasterSlotName));
-        });
-    }
-
-    [RelayCommand]
-    private async Task RestoreMasterAsync()
-    {
-        string uid = ResolveTargetUid();
-        await RestoreInternalAsync(uid, SaveBackupManager.MasterSlotName);
     }
 
     // ── Named / Quick Snapshots ──────────────────────────────────────────────
@@ -146,6 +118,11 @@ public partial class SaveManagerViewModel : ObservableObject
             return;
         }
 
+        if (target.IsPinned || target.IsAutomatic)
+        {
+            SetStatus("This slot is protected from manual overwrite.", true);
+            return;
+        }
         string uid = ResolveTargetUid();
         string slotName = target.SlotName;
         await RunBackupOpAsync($"Overwriting '{slotName}'…", () =>
@@ -167,6 +144,11 @@ public partial class SaveManagerViewModel : ObservableObject
             return;
         }
 
+        if (target.IsPinned)
+        {
+            SetStatus("This slot is protected.", true);
+            return;
+        }
         string uid = ResolveTargetUid();
         string slotName = target.SlotName;
         await RunBackupOpAsync($"Deleting '{slotName}'…", () =>
@@ -259,13 +241,6 @@ public partial class SaveManagerViewModel : ObservableObject
         foreach (var info in list)
             Slots.Add(new BackupSlotViewModel(info));
 
-        var master = Slots.FirstOrDefault(s =>
-            string.Equals(s.SlotName, SaveBackupManager.MasterSlotName, StringComparison.OrdinalIgnoreCase));
-        HasMasterBackup = master != null;
-        MasterSlotSummary = master != null
-            ? $"Master: {master.SceneDisplay} | {master.MissionDisplay} ({master.Age})"
-            : "Master backup: not created yet — click 'Save Master' to capture a checkpoint.";
-
         if (!string.IsNullOrEmpty(prevSlotName))
         {
             SelectedSlot = Slots.FirstOrDefault(s =>
@@ -334,6 +309,10 @@ public sealed class BackupSlotViewModel
     public string MissionHint  { get; }
     public string CreatedAt    { get; }
     public string Age          { get; }
+    public string Note         { get; }
+    public bool IsPinned       { get; }
+    public bool IsAutomatic    { get; }
+    public string KindDisplay  { get; }
 
     public string SceneDisplay   => string.IsNullOrWhiteSpace(SceneHint) ? "-" : SceneHint;
     public string MissionDisplay => string.IsNullOrWhiteSpace(MissionHint) ? "-" : MissionHint;
@@ -348,5 +327,9 @@ public sealed class BackupSlotViewModel
         MissionHint  = info.MissionHint;
         CreatedAt    = info.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
         Age          = info.AgeText;
+        Note         = info.Note ?? string.Empty;
+        IsPinned     = info.IsPinned;
+        IsAutomatic  = info.Kind == BackupSlotKind.Auto;
+        KindDisplay  = info.IsPinned ? $"{info.Kind} • Pinned" : info.Kind.ToString();
     }
 }

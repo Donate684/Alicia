@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Alicia.Core.Server;
 
 namespace Alicia.Server.Data;
 
@@ -26,16 +28,11 @@ public sealed class PlayerSaveBatch
 }
 
 /// <summary>
-/// Atomic "One State = One File" persistence manager for player state
+/// Atomic per-profile archive persistence manager for player state
 /// stored under %APPDATA%\Alicia\saves\{uid}\.
 /// </summary>
 public static class PlayerSaveManager
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true
-    };
-
     private static readonly AsyncLocal<string?> OverrideRoot = new();
     public static IDisposable UseIsolatedRoot(string path)
     {
@@ -50,12 +47,8 @@ public static class PlayerSaveManager
 
     private static string GetPlayerDir(string uid)
     {
-        string safeUid = string.Concat(uid.Where(c => char.IsLetterOrDigit(c) || c is '_' or '-'));
-        if (string.IsNullOrWhiteSpace(safeUid))
-            safeUid = "default";
-
-        string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(OverrideRoot.Value ?? Path.Combine(appData, "Alicia", "saves"), safeUid);
+        string root = OverrideRoot.Value ?? SaveBackupManager.GetSavesBaseDir();
+        return Path.Combine(root, SaveBackupManager.SanitizeUid(uid));
     }
 
     public static WorldSaveState LoadWorld(string uid, out bool isNewPlayer)
@@ -128,207 +121,163 @@ public static class PlayerSaveManager
     public static bool TrySaveMail(string uid, MailSaveState state) =>
         SaveFile(uid, "mail.json", state);
 
-    public static bool TryLoadFile<T>(string uid, string fileName, out T? state, out string? error) where T : class
+    private static readonly string[] DomainFiles =
+    [
+        "world.json", "inventory.json", "missions.json", "level_scripts.json",
+        "wallet.json", "bitsets.json", "mail.json", "dungeons.json"
+    ];
+
+    private static Dictionary<string, JsonElement> ReadDomains(string directory)
     {
-        state = null;
-        error = null;
+        if (SaveArchive.ReadDirectory(directory) is { } archive)
+            return archive.Domains;
+
+        // Read old profiles once on promotion. Their original files stay on disk.
+        var domains = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (string name in DomainFiles)
+        {
+            string path = Path.Combine(directory, name);
+            if (!File.Exists(path))
+                continue;
+            try
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(path));
+                if (document.RootElement.ValueKind != JsonValueKind.Object)
+                    throw new InvalidDataException("Expected a JSON object.");
+                domains.Add(name, document.RootElement.Clone());
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidDataException($"Failed to read '{name}': {ex.Message}", ex);
+            }
+        }
+        return domains;
+    }
+
+    private static T? ReadDomain<T>(Dictionary<string, JsonElement> domains, string name) where T : class
+    {
+        if (!domains.TryGetValue(name, out var json))
+            return null;
         try
         {
-            string path = Path.Combine(GetPlayerDir(uid), fileName);
-            if (!File.Exists(path))
-                return true;
-
-            string json = File.ReadAllText(path);
-            state = JsonSerializer.Deserialize<T>(json, JsonOptions);
-            if (state == null)
-            {
-                error = $"Save file '{fileName}' ({path}) deserialized to null.";
-                return false;
-            }
-            return true;
+            return (T?)json.Deserialize(typeof(T), SaveJsonContext.Default)
+                ?? throw new InvalidDataException("Expected a save object.");
         }
         catch (Exception ex)
         {
-            error = $"Failed to load save file '{fileName}': {ex.Message}";
-            return false;
+            throw new InvalidDataException($"Failed to read '{name}': {ex.Message}", ex);
         }
     }
 
     public static bool TryLoadProfile(string uid, out LoadedPlayerProfile? profile, out string? error)
     {
-        profile = null;
-        if (!TryLoadFile<WorldSaveState>(uid, "world.json", out var world, out error) ||
-            !TryLoadFile<InventorySaveState>(uid, "inventory.json", out var inv, out error) ||
-            !TryLoadFile<MissionsSaveState>(uid, "missions.json", out var missions, out error) ||
-            !TryLoadFile<LevelScriptSaveState>(uid, "level_scripts.json", out var scripts, out error) ||
-            !TryLoadFile<WalletSaveState>(uid, "wallet.json", out var wallet, out error) ||
-            !TryLoadFile<BitsetSaveState>(uid, "bitsets.json", out var bitsets, out error) ||
-            !TryLoadFile<MailSaveState>(uid, "mail.json", out var mail, out error) ||
-            !TryLoadFile<DungeonSaveState>(uid, "dungeons.json", out var dungeons, out error))
+        try
         {
+            profile = ReadProfile(ReadDomains(GetPlayerDir(uid)));
+            error = null;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            profile = null;
+            error = $"Failed to load player save: {ex.Message}";
             return false;
         }
+    }
 
-        profile = new LoadedPlayerProfile(
+    internal static LoadedPlayerProfile ReadProfile(Dictionary<string, JsonElement> domains)
+    {
+        var world = ReadDomain<WorldSaveState>(domains, "world.json");
+        return new LoadedPlayerProfile(
             World: world ?? WorldSaveState.CreateNewStarter(),
             IsNewPlayer: world == null,
-            Inventory: inv ?? new InventorySaveState(),
-            Missions: missions ?? new MissionsSaveState(),
-            LevelScripts: scripts ?? new LevelScriptSaveState(),
-            Wallet: wallet ?? new WalletSaveState(),
-            Bitsets: bitsets ?? new BitsetSaveState(),
-            Mail: mail ?? new MailSaveState(),
-            Dungeons: dungeons ?? new DungeonSaveState());
-        return true;
+            Inventory: ReadDomain<InventorySaveState>(domains, "inventory.json") ?? new(),
+            Missions: ReadDomain<MissionsSaveState>(domains, "missions.json") ?? new(),
+            LevelScripts: ReadDomain<LevelScriptSaveState>(domains, "level_scripts.json") ?? new(),
+            Wallet: ReadDomain<WalletSaveState>(domains, "wallet.json") ?? new(),
+            Bitsets: ReadDomain<BitsetSaveState>(domains, "bitsets.json") ?? new(),
+            Mail: ReadDomain<MailSaveState>(domains, "mail.json") ?? new(),
+            Dungeons: ReadDomain<DungeonSaveState>(domains, "dungeons.json") ?? new());
     }
 
     public static void SaveBatch(string uid, PlayerSaveBatch batch) => TrySaveBatch(uid, batch);
 
     public static bool TrySaveBatch(string uid, PlayerSaveBatch batch)
     {
-        var entries = CollectBatchEntries(batch);
-        if (entries.Count == 0)
-            return true;
+        var entries = new Dictionary<string, object>();
+        if (batch.World != null) entries.Add("world.json", batch.World);
+        if (batch.Inventory != null) entries.Add("inventory.json", batch.Inventory);
+        if (batch.Missions != null) entries.Add("missions.json", batch.Missions);
+        if (batch.LevelScripts != null) entries.Add("level_scripts.json", batch.LevelScripts);
+        if (batch.Wallet != null) entries.Add("wallet.json", batch.Wallet);
+        if (batch.Bitsets != null) entries.Add("bitsets.json", batch.Bitsets);
+        if (batch.Mail != null) entries.Add("mail.json", batch.Mail);
+        if (batch.Dungeons != null) entries.Add("dungeons.json", batch.Dungeons);
+        return entries.Count == 0 || WriteDomains(uid, entries);
+    }
 
-        string dir;
+    private static T? LoadFile<T>(string uid, string name) where T : class =>
+        ReadDomain<T>(ReadDomains(GetPlayerDir(uid)), name);
+
+    private static bool SaveFile<T>(string uid, string name, T state) where T : class =>
+        WriteDomains(uid, new() { [name] = state });
+
+    private static readonly PlayerSaveCoordinator PassiveSaves =
+        new(ReadDomains, SaveJsonContext.Default);
+
+    internal static byte[]? CaptureCommittedCheckpoint(string uid)
+    {
+        // An independent diagnostic/save sandbox must not create backups in the app's root.
+        if (OverrideRoot.Value is { } alternateRoot &&
+            !string.Equals(Path.TrimEndingDirectorySeparator(alternateRoot),
+                Path.TrimEndingDirectorySeparator(SaveBackupManager.GetSavesBaseDir()), StringComparison.OrdinalIgnoreCase))
+            return null;
+        return SaveArchive.CaptureDirectorySnapshot(GetPlayerDir(uid));
+    }
+
+    internal static void SchedulePosition(string uid, PositionSaveSample sample, Action<string> onError) =>
+        PassiveSaves.Schedule(GetPlayerDir(uid), new(Position: sample), onError);
+
+    internal static void ScheduleQuickBarPosition(string uid, int position, Action<string> onError) =>
+        PassiveSaves.Schedule(GetPlayerDir(uid), new(QuickBar: position), onError);
+
+    internal static void ScheduleTrackedMission(string uid, string mission, Action<string> onError) =>
+        PassiveSaves.Schedule(GetPlayerDir(uid), new(TrackedMission: mission), onError);
+
+    internal static void ScheduleFactoryReserve(string uid, Dictionary<string, long> reserve, Action<string> onError) =>
+        PassiveSaves.Schedule(GetPlayerDir(uid), new(Reserve: new(reserve, StringComparer.Ordinal)), onError);
+
+    internal static void CancelPassiveSave(string uid) => PassiveSaves.Supersede(GetPlayerDir(uid));
+
+    private static bool WriteDomains(string uid, Dictionary<string, object> entries)
+    {
         try
         {
-            dir = GetPlayerDir(uid);
-            Directory.CreateDirectory(dir);
-        }
-        catch
-        {
-            return false;
-        }
-
-        var staged = new List<(string TargetPath, string TempPath, byte[]? OriginalBytes, bool Existed)>(entries.Count);
-
-        // Phase 1 (Stage): serialize and write all .tmp files without touching target files.
-        try
-        {
-            foreach (var (fileName, state) in entries)
+            string directory = GetPlayerDir(uid);
+            lock (SaveArchive.Gate(directory))
             {
-                string targetPath = Path.Combine(dir, fileName);
-                string tempPath = Path.Combine(dir, $"{fileName}.tmp");
-                byte[] utf8 = JsonSerializer.SerializeToUtf8Bytes(state, state.GetType(), JsonOptions);
-                File.WriteAllBytes(tempPath, utf8);
-                staged.Add((targetPath, tempPath, null, false));
+                var domains = ReadDomains(directory);
+                foreach (var (name, state) in entries)
+                    domains[name] = JsonSerializer.SerializeToElement(state, state.GetType(), SaveJsonContext.Default);
+                new SaveArchive { Domains = domains }.WriteDirectory(directory);
+                PassiveSaves.Supersede(directory, entries.ContainsKey("world.json"), entries.ContainsKey("inventory.json"),
+                    entries.ContainsKey("missions.json"));
             }
-        }
-        catch
-        {
-            CleanupTemps(staged);
-            return false;
-        }
-
-        // Snapshot existing targets before replacing any file so Phase 2 can roll back cleanly.
-        try
-        {
-            for (int i = 0; i < staged.Count; i++)
-            {
-                var item = staged[i];
-                bool existed = File.Exists(item.TargetPath);
-                byte[]? original = existed ? File.ReadAllBytes(item.TargetPath) : null;
-                staged[i] = (item.TargetPath, item.TempPath, original, existed);
-            }
-        }
-        catch
-        {
-            CleanupTemps(staged);
-            return false;
-        }
-
-        // Phase 2 (Commit + Rollback): move .tmp over targets; roll back prior targets on mid-batch failure.
-        int committed = 0;
-        try
-        {
-            for (; committed < staged.Count; committed++)
-                File.Move(staged[committed].TempPath, staged[committed].TargetPath, overwrite: true);
-            return true;
-        }
-        catch
-        {
-            for (int i = committed - 1; i >= 0; i--)
-            {
-                var item = staged[i];
-                try
-                {
-                    if (item.Existed && item.OriginalBytes != null)
-                    {
-                        string rollbackTmp = $"{item.TargetPath}.rollback.tmp";
-                        File.WriteAllBytes(rollbackTmp, item.OriginalBytes);
-                        File.Move(rollbackTmp, item.TargetPath, overwrite: true);
-                    }
-                    else if (!item.Existed && File.Exists(item.TargetPath))
-                    {
-                        File.Delete(item.TargetPath);
-                    }
-                }
-                catch
-                {
-                    // Best-effort rollback of prior files in the batch
-                }
-            }
-
-            CleanupTemps(staged);
-            return false;
-        }
-    }
-
-    private static List<(string FileName, object State)> CollectBatchEntries(PlayerSaveBatch batch)
-    {
-        var entries = new List<(string FileName, object State)>(8);
-        if (batch.World != null) entries.Add(("world.json", batch.World));
-        if (batch.Inventory != null) entries.Add(("inventory.json", batch.Inventory));
-        if (batch.Missions != null) entries.Add(("missions.json", batch.Missions));
-        if (batch.LevelScripts != null) entries.Add(("level_scripts.json", batch.LevelScripts));
-        if (batch.Wallet != null) entries.Add(("wallet.json", batch.Wallet));
-        if (batch.Bitsets != null) entries.Add(("bitsets.json", batch.Bitsets));
-        if (batch.Mail != null) entries.Add(("mail.json", batch.Mail));
-        if (batch.Dungeons != null) entries.Add(("dungeons.json", batch.Dungeons));
-        return entries;
-    }
-
-    private static void CleanupTemps(List<(string TargetPath, string TempPath, byte[]? OriginalBytes, bool Existed)> staged)
-    {
-        foreach (var item in staged)
-        {
-            try { if (File.Exists(item.TempPath)) File.Delete(item.TempPath); }
-            catch { }
-        }
-    }
-
-    private static T? LoadFile<T>(string uid, string fileName) where T : class
-    {
-        if (!TryLoadFile<T>(uid, fileName, out var state, out var error))
-            throw new InvalidDataException(error);
-        return state;
-    }
-
-    private static bool SaveFile<T>(string uid, string fileName, T state)
-    {
-        string? tempPath = null;
-        try
-        {
-            string dir = GetPlayerDir(uid);
-            Directory.CreateDirectory(dir);
-            string targetPath = Path.Combine(dir, fileName);
-            tempPath = Path.Combine(dir, $"{fileName}.tmp");
-
-            byte[] utf8 = JsonSerializer.SerializeToUtf8Bytes(state, JsonOptions);
-            File.WriteAllBytes(tempPath, utf8);
-            File.Move(tempPath, targetPath, overwrite: true);
             return true;
         }
-        catch
+        catch (Exception)
         {
-            if (tempPath != null)
-            {
-                try { if (File.Exists(tempPath)) File.Delete(tempPath); }
-                catch { }
-            }
-            // Keep server resilient if disk is locked or read-only
             return false;
         }
     }
 }
+
+[JsonSerializable(typeof(WorldSaveState))]
+[JsonSerializable(typeof(InventorySaveState))]
+[JsonSerializable(typeof(MissionsSaveState))]
+[JsonSerializable(typeof(LevelScriptSaveState))]
+[JsonSerializable(typeof(WalletSaveState))]
+[JsonSerializable(typeof(BitsetSaveState))]
+[JsonSerializable(typeof(MailSaveState))]
+[JsonSerializable(typeof(DungeonSaveState))]
+internal sealed partial class SaveJsonContext : JsonSerializerContext;

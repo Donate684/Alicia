@@ -546,5 +546,6 @@ public sealed class FactoryLogisticsHandler(
             OpType = req.OpType,
             DelConnection = new ScdFactoryOpRetDelConnection()
         });
+        await _sync.SyncWarehouseCircuitAsync(ctx);
     }
 }

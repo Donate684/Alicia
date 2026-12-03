@@ -45,7 +45,8 @@ public class ServerHost : IServerHost
     public string CreateBackup(string uid, string slotName)
     {
         string targetUid = string.IsNullOrWhiteSpace(uid) ? _game.GetActiveUid() : uid;
-        _game.FlushPlayerState(targetUid);
+        if (!_game.FlushPlayerState(targetUid))
+            return $"ERROR: Could not flush the active profile '{targetUid}'.";
         return SaveBackupManager.CreateBackup(targetUid, slotName);
     }
 

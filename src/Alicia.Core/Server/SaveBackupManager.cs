@@ -9,13 +9,12 @@ namespace Alicia.Core.Server;
 
 /// <summary>
 /// Manages named snapshots (backups) of a player's save directory.
-/// Layout: %APPDATA%\Alicia\backups\{uid}\{slotName}\{*.json}
+/// Layout: %APPDATA%\Alicia\backups\{uid}\{slotName}\profile.alice
 /// Lives in Alicia.Core so both Alicia.Server (runtime flush/reload) and
 /// Alicia.App (offline GUI management) can access it directly.
 /// </summary>
-public static class SaveBackupManager
+public static partial class SaveBackupManager
 {
-    public const string MasterSlotName = "master";
     private static readonly System.Threading.AsyncLocal<string?> OverrideRoot = new();
 
     public static IDisposable UseIsolatedRoot(string path)
@@ -118,8 +117,11 @@ public static class SaveBackupManager
         if (!Directory.Exists(saveDir))
             return $"UID '{SanitizeUid(uid)}': no live save files on disk yet.";
 
-        var (sceneHint, posHint) = ReadWorldHints(saveDir);
-        string missionHint = ReadMissionHint(saveDir);
+        SaveArchive? archive;
+        try { archive = SaveArchive.ReadDirectory(saveDir); }
+        catch (Exception ex) { return $"UID '{SanitizeUid(uid)}': {ex.Message}"; }
+        var (sceneHint, posHint) = ReadWorldHints(saveDir, archive);
+        string missionHint = ReadMissionHint(saveDir, archive);
 
         if (string.IsNullOrEmpty(sceneHint) && string.IsNullOrEmpty(missionHint))
             return $"UID '{SanitizeUid(uid)}': save folder exists (no scene/mission metadata yet).";
@@ -135,73 +137,35 @@ public static class SaveBackupManager
     /// <summary>Creates (or overwrites) a named snapshot of all live save files for a player.</summary>
     public static string CreateBackup(string uid, string slotName)
     {
-        try
+        return RunSlotOperation("Backup", () =>
         {
             string safeUid = SanitizeUid(uid);
             string slot = SanitizeSlot(slotName);
-            string srcDir = GetSaveDir(safeUid);
-            string dstDir = Path.Combine(GetBackupRootDir(safeUid), slot);
-
-            if (!Directory.Exists(srcDir) || Directory.GetFiles(srcDir, "*.json").Length == 0)
-                return $"No save data found for UID '{safeUid}'. Log into the game first to generate a save.";
-
-            Directory.CreateDirectory(dstDir);
-
-            var (sceneHint, posHint) = ReadWorldHints(srcDir);
-            string missionHint = ReadMissionHint(srcDir);
-
-            var meta = new BackupSlotInfo
+            if (IsAutoSlotName(slot))
+                return "ERROR: Names starting with auto_ are reserved for checkpoints.";
+            string root = GetBackupRootDir(safeUid);
+            lock (SaveArchive.Gate(root))
             {
-                Uid = safeUid,
-                SlotName = slot,
-                Label = string.IsNullOrWhiteSpace(slotName) ? slot : slotName.Trim(),
-                SceneHint = sceneHint,
-                PositionHint = posHint,
-                MissionHint = missionHint,
-                CreatedAt = DateTimeOffset.Now
-            };
-
-            int copied = 0;
-            foreach (string file in SaveFiles)
-            {
-                string src = Path.Combine(srcDir, file);
-                string dst = Path.Combine(dstDir, file);
-                if (File.Exists(src))
-                {
-                    File.Copy(src, dst, overwrite: true);
-                    copied++;
-                }
-                else if (File.Exists(dst)) File.Delete(dst); // Overwritten slot must retain current absence too.
+                string target = Path.Combine(root, slot);
+                var old = ReadSlot(target, safeUid);
+                if (old?.IsPinned == true)
+                    return $"ERROR: Backup '{slot}' is protected.";
+                string source = GetSaveDir(safeUid);
+                var archive = SaveArchive.ReadDirectory(source);
+                if (archive == null && !SaveFiles.Any(name => File.Exists(Path.Combine(source, name))))
+                    return $"No save data found for UID '{safeUid}'. Log into the game first to generate a save.";
+                var snapshot = archive ?? new SaveArchive { Domains = ReadLegacyDomains(source) };
+                var meta = BuildSlotInfo(snapshot, safeUid, slot, slotName, old?.Note);
+                new SaveArchive { Domains = snapshot.Domains, Slot = meta }.WriteDirectory(target, overwrite: old != null);
+                return $"Backup '{slot}' saved (scene='{meta.SceneHint}').";
             }
-
-            // Copy any extra json files (except metadata) for future-proofing
-            foreach (string src in Directory.GetFiles(srcDir, "*.json"))
-            {
-                string fileName = Path.GetFileName(src);
-                if (SaveFiles.Contains(fileName, StringComparer.OrdinalIgnoreCase))
-                    continue;
-                File.Copy(src, Path.Combine(dstDir, fileName), overwrite: true);
-                copied++;
-            }
-
-            string metaPath = Path.Combine(dstDir, "backup_meta.json");
-            string metaTmp = metaPath + ".tmp";
-            File.WriteAllBytes(metaTmp, JsonSerializer.SerializeToUtf8Bytes(meta, JsonOptions));
-            File.Move(metaTmp, metaPath, overwrite: true);
-
-            string details = string.IsNullOrEmpty(missionHint)
-                ? $"scene='{sceneHint}'"
-                : $"scene='{sceneHint}', mission='{missionHint}'";
-            return $"Backup '{slot}' saved ({copied} file(s), {details}).";
-        }
-        catch (Exception ex)
-        {
-            return $"ERROR: Backup failed: {ex.Message}";
-        }
+        });
     }
 
     /// <summary>Restores a named snapshot over the player's live save files.</summary>
-    public static string RestoreBackup(string uid, string slotName)
+    public static string RestoreBackup(string uid, string slotName) => RestoreBackup(uid, slotName, null);
+
+    public static string RestoreBackup(string uid, string slotName, Action<Dictionary<string, JsonElement>>? validate)
     {
         try
         {
@@ -213,37 +177,41 @@ public static class SaveBackupManager
                 return $"ERROR: Backup slot '{slot}' not found for UID '{safeUid}'.";
 
             string dstDir = GetSaveDir(safeUid);
-            Directory.CreateDirectory(dstDir);
-
-            // Clear files that did not exist in the snapshot so stale level_scripts/missions don't leak
-            foreach (string file in SaveFiles)
-            {
-                string src = Path.Combine(srcDir, file);
-                string dst = Path.Combine(dstDir, file);
-                if (!File.Exists(src) && File.Exists(dst))
-                    File.Delete(dst);
-            }
-
-            int restored = 0;
-            foreach (string src in Directory.GetFiles(srcDir, "*.json"))
-            {
-                string fileName = Path.GetFileName(src);
-                if (string.Equals(fileName, "backup_meta.json", StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                string dst = Path.Combine(dstDir, fileName);
-                string tmp = dst + ".restore.tmp";
-                File.Copy(src, tmp, overwrite: true);
-                File.Move(tmp, dst, overwrite: true);
-                restored++;
-            }
-
-            return $"Backup '{slot}' restored ({restored} file(s) for UID '{safeUid}').";
+            var archive = SaveArchive.ReadDirectory(srcDir);
+            var domains = archive?.Domains ?? ReadLegacyDomains(srcDir);
+            validate?.Invoke(domains);
+            lock (SaveArchive.Gate(dstDir))
+                new SaveArchive { Domains = domains }.WriteDirectory(dstDir);
+            return $"Backup '{slot}' restored (1 file for UID '{safeUid}').";
         }
         catch (Exception ex)
         {
             return $"ERROR: Restore failed: {ex.Message}";
         }
+    }
+
+    private static Dictionary<string, JsonElement> ReadLegacyDomains(string directory)
+    {
+        var domains = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (string name in SaveFiles)
+        {
+            string path = Path.Combine(directory, name);
+            if (!File.Exists(path)) continue;
+            try
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(path));
+                if (document.RootElement.ValueKind != JsonValueKind.Object)
+                    throw new InvalidDataException("Expected a JSON object.");
+                domains.Add(name, document.RootElement.Clone());
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidDataException($"Failed to read '{name}': {ex.Message}", ex);
+            }
+        }
+        if (domains.Count == 0)
+            throw new InvalidDataException("The backup contains no saved domains.");
+        return domains;
     }
 
     /// <summary>Deletes a named snapshot.</summary>
@@ -253,13 +221,22 @@ public static class SaveBackupManager
         {
             string safeUid = SanitizeUid(uid);
             string slot = SanitizeSlot(slotName);
-            string dir = Path.Combine(GetBackupRootDir(safeUid), slot);
-
-            if (!Directory.Exists(dir))
-                return $"ERROR: Backup slot '{slot}' not found.";
-
-            Directory.Delete(dir, recursive: true);
-            return $"Backup '{slot}' deleted.";
+            string root = GetBackupRootDir(safeUid);
+            string dir = Path.GetFullPath(Path.Combine(root, slot));
+            if (!string.Equals(Path.GetDirectoryName(dir), Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
+                return "ERROR: Invalid backup path.";
+            lock (SaveArchive.Gate(root))
+            {
+                var metadata = ReadSlot(dir, safeUid);
+                if (metadata == null)
+                    return $"ERROR: Backup slot '{slot}' not found.";
+                if (metadata.IsPinned)
+                    return $"ERROR: Backup '{slot}' is protected.";
+                if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0)
+                    return "ERROR: Backup links cannot be deleted through the save manager.";
+                Directory.Delete(dir, recursive: true);
+                return $"Backup '{slot}' deleted.";
+            }
         }
         catch (Exception ex)
         {
@@ -267,7 +244,7 @@ public static class SaveBackupManager
         }
     }
 
-    /// <summary>Returns metadata for all backup slots of a player (master pinned first, then newest first).</summary>
+    /// <summary>Lists pinned backups first, then sorts by newest within each group.</summary>
     public static List<BackupSlotInfo> ListBackups(string uid)
     {
         var result = new List<BackupSlotInfo>();
@@ -279,38 +256,8 @@ public static class SaveBackupManager
 
             foreach (string slotDir in Directory.GetDirectories(root))
             {
-                string slotName = Path.GetFileName(slotDir);
-                string metaPath = Path.Combine(slotDir, "backup_meta.json");
-                BackupSlotInfo? meta = null;
-
-                if (File.Exists(metaPath))
-                {
-                    try
-                    {
-                        meta = JsonSerializer.Deserialize<BackupSlotInfo>(File.ReadAllText(metaPath), JsonOptions);
-                    }
-                    catch
-                    {
-                        // Fall back to reconstructing from folder
-                    }
-                }
-
-                if (meta == null)
-                {
-                    var (sceneHint, posHint) = ReadWorldHints(slotDir);
-                    string missionHint = ReadMissionHint(slotDir);
-                    meta = new BackupSlotInfo
-                    {
-                        Uid = SanitizeUid(uid),
-                        SlotName = slotName,
-                        Label = slotName,
-                        SceneHint = sceneHint,
-                        PositionHint = posHint,
-                        MissionHint = missionHint,
-                        CreatedAt = Directory.GetLastWriteTime(slotDir)
-                    };
-                }
-
+                if (ReadSlot(slotDir, SanitizeUid(uid)) is not { } meta)
+                    continue;
                 meta.AgeText = FormatAge(meta.CreatedAt);
                 result.Add(meta);
             }
@@ -322,9 +269,7 @@ public static class SaveBackupManager
 
         result.Sort((a, b) =>
         {
-            bool aMaster = string.Equals(a.SlotName, MasterSlotName, StringComparison.OrdinalIgnoreCase);
-            bool bMaster = string.Equals(b.SlotName, MasterSlotName, StringComparison.OrdinalIgnoreCase);
-            if (aMaster != bMaster) return aMaster ? -1 : 1;
+            if (a.IsPinned != b.IsPinned) return a.IsPinned ? -1 : 1;
             return b.CreatedAt.CompareTo(a.CreatedAt);
         });
         return result;
@@ -332,16 +277,13 @@ public static class SaveBackupManager
 
     // ── Metadata Extraction Helpers ───────────────────────────────────────────
 
-    private static (string Scene, string Pos) ReadWorldHints(string dir)
+    private static (string Scene, string Pos) ReadWorldHints(string dir, SaveArchive? archive)
     {
-        string worldPath = Path.Combine(dir, "world.json");
-        if (!File.Exists(worldPath))
-            return (string.Empty, string.Empty);
-
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(worldPath));
-            var root = doc.RootElement;
+            using var doc = archive == null ? JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "world.json"))) : null;
+            var root = doc?.RootElement ?? archive!.Domains.GetValueOrDefault("world.json");
+            if (root.ValueKind != JsonValueKind.Object) return (string.Empty, string.Empty);
             string scene = root.TryGetProperty("SceneName", out var sEl) ? sEl.GetString() ?? string.Empty : string.Empty;
 
             string pos = string.Empty;
@@ -363,16 +305,13 @@ public static class SaveBackupManager
         }
     }
 
-    private static string ReadMissionHint(string dir)
+    private static string ReadMissionHint(string dir, SaveArchive? archive)
     {
-        string missionsPath = Path.Combine(dir, "missions.json");
-        if (!File.Exists(missionsPath))
-            return string.Empty;
-
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(missionsPath));
-            var root = doc.RootElement;
+            using var doc = archive == null ? JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "missions.json"))) : null;
+            var root = doc?.RootElement ?? archive!.Domains.GetValueOrDefault("missions.json");
+            if (root.ValueKind != JsonValueKind.Object) return string.Empty;
             string trackId = root.TryGetProperty("TrackMissionId", out var tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
 
             if (root.TryGetProperty("Quests", out var questsEl) && questsEl.ValueKind == JsonValueKind.Array)

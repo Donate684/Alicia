@@ -157,6 +157,7 @@ public sealed partial class GameServer
         // Include required triggers outside the initial AOI (warehouse longshot is
         // beyond the gate). Do this after ScSelfSceneInfo so client scene state exists.
         await _factorySync.SyncMiningFeedbackAsync(ctx);
+        await WarehouseTutorialCircuit.SyncAsync(ctx, sceneData, this);
         await DoorStateSync.SyncAsync(ctx, sceneData, this);
         await ChipTreasureMission.TryAcceptAsync(ctx, sceneData, this);
         await _questSync.SyncActiveQuestRequirementsAsync(ctx, sceneName);
@@ -207,6 +208,9 @@ public sealed partial class GameServer
         var before = interest.CaptureDiagnosticCheckpoint();
         long? prevFactoryFrame = interest.FactoryFrame;
 
+        if (!string.Equals(interest.CurrentScene, targetScene, StringComparison.OrdinalIgnoreCase) &&
+            !_tables.Dungeons.Values.Any(d => d.SceneId == targetScene || d.SceneId == interest.CurrentScene))
+            QueueAutomaticCheckpoint(stream, interest, $"Before traveling from {interest.CurrentScene} to {targetScene}");
         interest.TransitionToScene(targetScene, resolvedSceneId, spawnPos, spawnRot, teamOverride);
         // Reviewed arrivals preserve the live team and combat state. Reinitializing
         // unchanged owners here can replace live HP/SP with older profile values.

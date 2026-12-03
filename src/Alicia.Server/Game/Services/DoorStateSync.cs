@@ -9,7 +9,7 @@ internal static class DoorStateSync
     private const string SwitchTemplate = "int_eswitch_experbase_wpower";
     private const string DoorTemplate = "int_edoor_experbase_v1";
     internal const ulong WarehouseGate = 70692;
-    private const ulong WarehouseSwitch = 70693;
+    private const ulong WarehouseSwitch = WarehouseTutorialCircuit.SwitchId;
 
     internal static async Task SyncAsync(SessionContext ctx, SceneData? scene, ISessionEventDispatcher events,
         ulong? changedEntity = null, bool correctClient = false)
@@ -18,7 +18,8 @@ internal static class DoorStateSync
         if (scene == null || scene.SceneId != player.CurrentScene || player.PendingTeleportOnSceneLoad) return;
 
         IEnumerable<ulong> targets = changedEntity is { } changed
-            ? scene.InteractivesById.TryGetValue(changed, out var actor) && actor.EntityDataIdKey == SwitchTemplate
+            ? changed == WarehouseSwitch ? [WarehouseGate] :
+                scene.InteractivesById.TryGetValue(changed, out var actor) && actor.EntityDataIdKey == SwitchTemplate
                 ? Connections(actor) : [changed]
             : scene.Interactives.Where(i => i.EntityDataIdKey == DoorTemplate).Select(i => i.LevelLogicId);
         var expected = Resolve(ctx, scene, targets);
@@ -49,6 +50,9 @@ internal static class DoorStateSync
         if (scene?.SceneId != player.CurrentScene ||
             scene.InteractivesById.GetValueOrDefault(id) is not { EntityDataIdKey: DoorTemplate } door ||
             player.IsEntityDead(id) || player.IsRetiredStoryEntity(door)) return null;
+
+        if (id == WarehouseGate && WarehouseTutorialCircuit.GateOpen(ctx, scene) is bool tutorialOpen)
+            return tutorialOpen;
 
         if (scene.SceneId == RemainingSideMissions.Hub && id == WarehouseGate &&
             door.BelongLevelScriptId == 70008 &&
@@ -85,8 +89,11 @@ internal static class DoorStateSync
     private static bool Persist(SceneInterestManager player, Dictionary<ulong, bool> expected,
         out Dictionary<ulong, Dictionary<string, DynamicParameter>> changes)
     {
-        changes = expected.Where(p => (player.TryGetInteractiveBool(p.Key, "is_opened", out bool open) && open) != p.Value)
-            .ToDictionary(p => p.Key, p => DoorProperties(p.Value));
+        changes = expected.Where(p =>
+        {
+            bool known = player.TryGetInteractiveBool(p.Key, "is_opened", out bool open);
+            return (known && open) != p.Value || (!known && p.Key == WarehouseGate);
+        }).ToDictionary(p => p.Key, p => DoorProperties(p.Value));
         if (changes.Count == 0) return true;
         var before = changes.Keys.ToDictionary(id => id, player.SnapshotInteractiveProperties);
         foreach (var (id, delta) in changes)

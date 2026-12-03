@@ -385,7 +385,7 @@ public sealed class FactorySyncAndSimulationService(
     private static long GetSimulationFrame(long timestampMs) =>
         timestampMs * FactoryPowerReserve.FramesPerSecond / 1000;
 
-    public async Task<bool> AdvanceFactoryAsync(SessionContext ctx)
+    public async Task<bool> AdvanceFactoryAsync(SessionContext ctx, bool deferPassiveReserve = false)
     {
         var interest = ctx.Interest;
         var tables = _transport.Tables;
@@ -433,6 +433,7 @@ public sealed class FactorySyncAndSimulationService(
         string? activeRegion = GetFactoryRegion(interest.CurrentScene);
         (string Region, List<SavedFactoryNode> Nodes, FactoryPowerState Power, bool AvailabilityChanged)? powerUpdate = null;
         var changes = new Dictionary<string, List<ScdFactorySyncComponent>>();
+        bool powerAvailabilityChanged = false;
         foreach (var (region, nodes, power, routes, capacity) in activeGroups)
         {
             long previousReserve = reserve.GetValueOrDefault(region);
@@ -443,6 +444,7 @@ public sealed class FactorySyncAndSimulationService(
                 if (stored > 0) reserve[region] = stored; else reserve.Remove(region);
                 bool availabilityChanged = FactoryPowerReserve.CanRun(FactoryPowerReserve.Clamp(previousReserve, capacity), power) !=
                     FactoryPowerReserve.CanRun(stored, power);
+                powerAvailabilityChanged |= availabilityChanged;
                 if (region == activeRegion && (availabilityChanged ||
                     FactoryPowerReserve.Percent(previousReserve, capacity) != FactoryPowerReserve.Percent(stored, capacity)))
                     powerUpdate = (region, nodes, power, availabilityChanged);
@@ -548,7 +550,14 @@ public sealed class FactorySyncAndSimulationService(
                     FactoryNodeBuilder.Build(n, tables, power.PoweredNodes.Contains(n.NodeId)).Components).ToList();
         }
         if (changes.Count == 0 && previousReserves.Count == 0) return true;
-        if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
+        // A passive tick may change charge without moving items, changing machine state
+        // or switching power availability. Only that cache can be coalesced.
+        bool passive = deferPassiveReserve && changes.Count == 0 && previousDepotCounts.Count == 0 &&
+            !powerAvailabilityChanged && previousStates.All(state => state.Machine != null || state.Node.Machine == null);
+        if (passive)
+            PlayerSaveManager.ScheduleFactoryReserve(interest.Uid, reserve,
+                message => _transport.Log("WARN", "Save", message));
+        else if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
         {
             foreach (var (node, machine, belt) in previousStates) (node.Machine, node.Belt) = (machine, belt);
             foreach (var (region, stored) in previousReserves)
@@ -701,10 +710,14 @@ public sealed class FactorySyncAndSimulationService(
         return false;
     }
 
+    internal Task SyncWarehouseCircuitAsync(SessionContext ctx) =>
+        WarehouseTutorialCircuit.SyncAsync(ctx, _transport.LevelData.GetScene(ctx.Interest.CurrentScene), _events);
+
     public async Task AdvanceQuestsAfterFactoryOpAsync(SessionContext ctx)
     {
         var interest = ctx.Interest;
         var tables = _transport.Tables;
+        await SyncWarehouseCircuitAsync(ctx);
         await FactoryCraftAndTechHandler.SyncFactoryTechnologyAsync(ctx);
         await _progression.SyncOwnedItemDiscoveryAsync(ctx);
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);

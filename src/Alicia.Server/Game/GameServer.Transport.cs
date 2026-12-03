@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Alicia.Core.Network;
+using Alicia.Server.Data;
 using Alicia.Core.Network.Packets;
 using ProtoBuf;
 
@@ -105,8 +106,19 @@ public sealed partial class GameServer
             {
                 var rot = motion.Rotation;
                 var previous = interest.Position;
+                var previousRotation = interest.Rotation;
                 var sceneData = ctx.LevelData.GetScene(interest.CurrentScene);
                 var (enterView, leaveView) = interest.UpdatePosition(sceneData, pos, rot);
+                bool transformChanged = pos.X != previous.X || pos.Y != previous.Y || pos.Z != previous.Z ||
+                    (rot != null && (rot.X != previousRotation.X || rot.Y != previousRotation.Y || rot.Z != previousRotation.Z));
+                if (transformChanged && stream is NetworkStream && interest.IsAuthenticated &&
+                    Environment.TickCount64 >= interest.NextPositionCheckpointAt)
+                {
+                    interest.NextPositionCheckpointAt = Environment.TickCount64 + 4_000;
+                    PlayerSaveManager.SchedulePosition(interest.Uid,
+                        new(interest.CurrentScene, pos.X, pos.Y, pos.Z, interest.Rotation.X, interest.Rotation.Y, interest.Rotation.Z),
+                        message => OnLog?.Invoke("WARN", "Save", message));
+                }
 
                 if (enterView != null)
                 {

@@ -170,7 +170,7 @@ public sealed class DungeonRewardTests
         using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
         try
         {
-            string blocked = Path.Combine(root, interest.Uid, "inventory.json"); Directory.CreateDirectory(blocked);
+            string blocked = Path.Combine(root, interest.Uid, Alicia.Core.Server.SaveArchive.FileName); Directory.CreateDirectory(blocked);
             var failed = await Claim(server, interest);
             Assert.DoesNotContain(failed, f => f.Head.MsgId is 308 or 101 or 260);
             Assert.Empty(interest.Inventory.DungeonRewardClaims); Assert.Empty(interest.Inventory.DungeonRewardMultipliers);
@@ -292,7 +292,7 @@ public sealed class DungeonRewardTests
         async Task Tick()
         {
             using var clock = new DiagnosticExecution(new() { UtcTime = DateTimeOffset.UnixEpoch.AddSeconds(seconds) });
-            await (Task)drain.Invoke(server, [Context()])!;
+            await (Task)drain.Invoke(server, [Context(), false])!;
         }
 
         List<SceneMonster> Monsters() => ReadFrames(output)

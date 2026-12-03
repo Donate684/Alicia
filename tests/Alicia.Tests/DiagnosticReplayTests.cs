@@ -66,7 +66,7 @@ public sealed partial class TcpProtocolIntegrationTests
             using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8)))
                 while (!sessions.IsEmpty)
                     await Task.Delay(20, timeout.Token);
-            string saveDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Alicia", "saves", _testUid);
+            string saveDirectory = Alicia.Core.Server.SaveBackupManager.GetSaveDir(_testUid);
             var before = Directory.GetFiles(saveDirectory).ToDictionary(p => Path.GetFileName(p)!, p => DiagnosticJson.Hash(File.ReadAllBytes(p)));
             using var replay = new GameServer();
             var first = await replay.ReplayAsync(recording);

@@ -414,6 +414,15 @@ public sealed class WorldInteractionHandler(
 
         var sceneData = _transport.LevelData.GetScene(scene);
         var actor = sceneData?.InteractivesById.GetValueOrDefault(req.Id);
+        bool staleWarehousePower = false;
+        if (req.Id == WarehouseTutorialCircuit.SwitchId &&
+            WarehouseTutorialCircuit.SwitchPower(ctx, sceneData) is bool supplied)
+        {
+            // The switch can be operated by the client, but its supply comes from the factory circuit.
+            staleWarehousePower = req.Properties.Remove("is_enabled");
+            if (!supplied) req.Properties.Remove("is_on");
+        }
+
         bool staleDoorState = req.Properties.TryGetValue("is_opened", out var reportedDoor) &&
             DoorStateSync.DesiredState(ctx, sceneData, req.Id) is bool open &&
             (reportedDoor.ValueType != 1 || reportedDoor.ValueBoolList.Count != 1 || reportedDoor.ValueBoolList[0] != open);
@@ -462,6 +471,8 @@ public sealed class WorldInteractionHandler(
             ClientOperate = true
         });
 
+        if (staleWarehousePower)
+            await WarehouseTutorialCircuit.SyncAsync(ctx, sceneData, _events, correctClient: true);
         if (staleDoorState)
             await DoorStateSync.SyncAsync(ctx, sceneData, _events, req.Id, correctClient: true);
         await _events.ProcessInteractivePropertyChangedAsync(ctx, scene, req.Id, changed);

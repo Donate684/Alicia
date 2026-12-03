@@ -5,6 +5,8 @@ using Alicia.Core.Network;
 
 namespace Alicia.Core.Server;
 
+public enum BackupSlotKind { Manual, Auto }
+
 /// <summary>Serializable DTO for a backup slot shared between Server, Core, and App.</summary>
 public sealed class BackupSlotInfo
 {
@@ -15,6 +17,9 @@ public sealed class BackupSlotInfo
     public string PositionHint { get; set; } = string.Empty;
     public string MissionHint  { get; set; } = string.Empty;
     public DateTimeOffset CreatedAt { get; set; }
+    public BackupSlotKind Kind { get; set; }
+    public bool IsPinned { get; set; }
+    public string Note { get; set; } = string.Empty;
     public string AgeText      { get; set; } = string.Empty;
 }
 

@@ -35,9 +35,9 @@ public sealed class FactoryClockTests
             using var output = new MemoryStream();
             var ctx = server.CreateContext(output, interest, CancellationToken.None);
 
-            await (Task)drain.Invoke(server, [ctx])!;
+            await (Task)drain.Invoke(server, [ctx, false])!;
             step.UtcTime = step.UtcTime.AddSeconds(12);
-            await (Task)drain.Invoke(server, [ctx])!;
+            await (Task)drain.Invoke(server, [ctx, false])!;
 
             byte[] bytes = output.ToArray();
             int headerLength = bytes[0], payloadLength = bytes[1] | bytes[2] << 8;
@@ -53,7 +53,7 @@ public sealed class FactoryClockTests
             reconnected.TransitionToScene(scene, tables.GetSceneId(scene), new(), new());
             reconnected.Inventory.LoadFromSave(PlayerSaveManager.LoadInventory(interest.Uid), tables);
             step.UtcTime = step.UtcTime.AddHours(1);
-            await (Task)drain.Invoke(server, [server.CreateContext(Stream.Null, reconnected, CancellationToken.None)])!;
+            await (Task)drain.Invoke(server, [server.CreateContext(Stream.Null, reconnected, CancellationToken.None), false])!;
             var full = server.FactorySync.BuildClientBootstrapContext(reconnected);
             Assert.Equal(1200, Assert.Single(full.Regions).Blackboard!.Power!.PowerSaveCurrent);
         }

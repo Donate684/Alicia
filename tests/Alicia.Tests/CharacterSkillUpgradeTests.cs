@@ -16,7 +16,6 @@ public sealed class CharacterSkillUpgradeTests
     private const string Ultimate = "chr_0004_pelica_ultimate_skill";
     private const string Flower = "item_plant_orgplant_2";
     private const string Book = "item_mtl_skillup_normal_02";
-    private static readonly string[] SaveFiles = ["inventory.json", "wallet.json", "world.json"];
 
     [Fact]
     public async Task CapturedTwoSkillUpgrades_SpendBagThenDepotFlowers_BooksAndGold_AndPersistBeforeReply()
@@ -102,23 +101,21 @@ public sealed class CharacterSkillUpgradeTests
         Assert.Contains(2, delta.Bag!.DelList);
     }
 
-    [Theory]
-    [InlineData("inventory.json")]
-    [InlineData("wallet.json")]
-    [InlineData("world.json")]
-    public async Task FailedSave_RollsBackPreviouslyWrittenFiles_AndValidRetrySpendsOnce(string file)
+    [Fact]
+    public async Task FailedSave_PreservesArchive_AndValidRetrySpendsOnce()
     {
         using var c = new Context();
         string before = c.State();
-        var files = SaveFiles.ToDictionary(name => name,
-            name => File.ReadAllBytes(Path.Combine(c.Root, c.Player.Uid, name)));
-        string blocker = Path.Combine(c.Root, c.Player.Uid, file + ".tmp"); Directory.CreateDirectory(blocker);
-        var failed = await c.Upgrade(Skill, 1);
-        Assert.Equal(before, c.State());
-        Assert.DoesNotContain(failed, f => f.Head.MsgId is 101 or 70);
-        Assert.DoesNotContain(failed, f => f.Head.MsgId == 84 && Read<ScCharSkillLevelUp>(f.Body).LevelInfo != null);
-        foreach (var (name, bytes) in files) Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(c.Root, c.Player.Uid, name)));
-        Directory.Delete(blocker);
+        string archive = Path.Combine(c.Root, c.Player.Uid, Alicia.Core.Server.SaveArchive.FileName);
+        byte[] original = File.ReadAllBytes(archive);
+        using (var blocker = File.Open(archive, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var failed = await c.Upgrade(Skill, 1);
+            Assert.Equal(before, c.State());
+            Assert.DoesNotContain(failed, f => f.Head.MsgId is 101 or 70);
+            Assert.DoesNotContain(failed, f => f.Head.MsgId == 84 && Read<ScCharSkillLevelUp>(f.Body).LevelInfo != null);
+            Assert.Equal(original, File.ReadAllBytes(archive));
+        }
         await c.Upgrade(Skill, 1);
         Assert.Equal(4, c.Profile.SkillLevels[Skill]); Assert.Equal(693, c.Player.Wallet.Gold);
         Assert.Equal(1, c.Player.Inventory.GetTotalCount(Flower)); Assert.Equal(62, c.Player.Inventory.GetTotalCount(Book));

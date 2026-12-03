@@ -18,22 +18,53 @@ public sealed partial class SceneInterestManager
             dict = [];
             _interactiveProps[entityId] = dict;
         }
-        foreach (var (k, v) in delta)
-            dict[k] = v;
+        var keys = GetPersistentKeys(CurrentScene, entityId);
+        foreach (var (key, value) in delta)
+        {
+            dict[key] = value;
+            keys.Add(key);
+        }
         return dict;
     }
 
-    public Dictionary<string, DynamicParameter>? SnapshotInteractiveProperties(ulong entityId) =>
-        _interactiveProps.TryGetValue(entityId, out var dict)
-            ? dict.ToDictionary(kv => kv.Key, kv => SavedDynamicParam.FromDynamic(kv.Value).ToDynamic(), StringComparer.Ordinal)
-            : null;
+    private HashSet<string> GetPersistentKeys(string scene, ulong entityId)
+    {
+        if (!_persistentInteractiveKeys.TryGetValue(scene, out var entities))
+        {
+            entities = [];
+            _persistentInteractiveKeys.Add(scene, entities);
+        }
+        if (!entities.TryGetValue(entityId, out var keys))
+        {
+            keys = new(StringComparer.Ordinal);
+            entities.Add(entityId, keys);
+        }
+        return keys;
+    }
+
+    public Dictionary<string, DynamicParameter>? SnapshotInteractiveProperties(ulong entityId)
+    {
+        if (!_interactiveProps.TryGetValue(entityId, out var properties))
+            return null;
+        var snapshot = properties.ToDictionary(kv => kv.Key,
+            kv => SavedDynamicParam.FromDynamic(kv.Value).ToDynamic(), StringComparer.Ordinal);
+        var keys = _persistentInteractiveKeys.GetValueOrDefault(CurrentScene)?.GetValueOrDefault(entityId);
+        _propertySnapshotKeys.Add(snapshot, keys == null ? new(StringComparer.Ordinal) : new(keys, StringComparer.Ordinal));
+        return snapshot;
+    }
 
     public void RestoreInteractiveProperties(ulong entityId, Dictionary<string, DynamicParameter>? snapshot)
     {
+        _persistentInteractiveKeys.GetValueOrDefault(CurrentScene)?.Remove(entityId);
         if (snapshot == null)
+        {
             _interactiveProps.Remove(entityId);
-        else
-            _interactiveProps[entityId] = snapshot;
+            return;
+        }
+
+        _interactiveProps[entityId] = snapshot;
+        GetPersistentKeys(CurrentScene, entityId).UnionWith(_propertySnapshotKeys.TryGetValue(snapshot, out var keys)
+            ? keys : (IEnumerable<string>)snapshot.Keys);
     }
 
     public IReadOnlyDictionary<string, DynamicParameter>? GetInteractiveProperties(ulong entityId) =>
@@ -114,6 +145,7 @@ public sealed partial class SceneInterestManager
     {
         Visibility.ResetDungeonScene(scene);
         _savedInteractivePropsByScene.Remove(scene);
+        _persistentInteractiveKeys.Remove(scene);
         if (CurrentScene == scene)
             _interactiveProps.Clear();
         LevelScripts.ResetScene(scene, data);

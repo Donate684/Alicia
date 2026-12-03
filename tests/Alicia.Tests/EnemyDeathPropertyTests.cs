@@ -106,8 +106,11 @@ public sealed class EnemyDeathPropertyTests
         if (variant == "loading") c.Player.PendingTeleportOnSceneLoad = true;
         if (variant == "respawnable") scene.EnemiesById[30038].Respawnable = true;
         if (variant == "malformed-graph") scene.ScriptsById[30003].EmbeddedActionMap = "[]";
-        // A directory at the temporary file path forces the atomic script save to fail.
-        if (variant == "save-failure") Directory.CreateDirectory(Path.Combine(c.Root, c.Player.Uid, "level_scripts.json.tmp"));
+        string archive = Path.Combine(c.Root, c.Player.Uid, Alicia.Core.Server.SaveArchive.FileName);
+        // Allow the writer to read the old snapshot and fail when it tries to replace it.
+        using var blocker = variant == "save-failure"
+            ? File.Open(archive, FileMode.Open, FileAccess.Read, FileShare.Read)
+            : null;
         string properties = JsonSerializer.Serialize(c.Player.LevelScripts.ExportSave());
         string missions = JsonSerializer.Serialize(c.Player.Missions.ExportSave());
         var frames = await c.SyncDeathProperties();

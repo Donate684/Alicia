@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
+using Alicia.Core.Server;
 using Alicia.Server.Data;
 using Alicia.Server.Game;
 using ProtoBuf;
@@ -17,6 +18,10 @@ public sealed partial class TcpProtocolIntegrationTests : IDisposable
     private readonly GameServer _server = new();
     private TcpClient? _client;
     private NetworkStream? _stream;
+    private readonly DirectoryInfo _saveRoot = Directory.CreateTempSubdirectory("alicia-tcp-");
+    private readonly IDisposable _saveScope;
+
+    public TcpProtocolIntegrationTests() => _saveScope = SaveBackupManager.UseIsolatedRoot(_saveRoot.FullName);
 
     public void Dispose()
     {
@@ -25,22 +30,8 @@ public sealed partial class TcpProtocolIntegrationTests : IDisposable
         _server.Stop();
         _server.Dispose();
 
-        // Session shutdown persists state asynchronously. Delete test data only after that save finishes,
-        // otherwise it reappears in the user's Save Manager after fixture disposal.
-        var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
-            typeof(GameServer).GetField("_sessions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(_server)!;
-        if (!SpinWait.SpinUntil(() => sessions.IsEmpty, TimeSpan.FromSeconds(5)))
-            throw new TimeoutException("Test session did not finish saving before cleanup.");
-
-        string saveDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "Alicia", "saves", _testUid);
-        try
-        {
-            if (Directory.Exists(saveDir))
-                Directory.Delete(saveDir, recursive: true);
-        }
-        catch { }
+        _saveScope.Dispose();
+        _saveRoot.Delete(recursive: true);
     }
 
     [Fact]

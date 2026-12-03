@@ -20,9 +20,9 @@ public sealed class DungeonBackupTests
             File.WriteAllText(dungeon, content);
             Assert.DoesNotContain("ERROR", SaveBackupManager.CreateBackup("test", "inside"));
             Assert.DoesNotContain("ERROR", SaveBackupManager.RestoreBackup("test", "before"));
-            Assert.False(File.Exists(dungeon));
+            Assert.DoesNotContain("dungeons.json", SaveArchive.ReadDirectory(save)!.Domains.Keys);
             Assert.DoesNotContain("ERROR", SaveBackupManager.RestoreBackup("test", "inside"));
-            Assert.Equal(content, File.ReadAllText(dungeon));
+            Assert.Equal("dung01_exp01", SaveArchive.ReadDirectory(save)!.Domains["dungeons.json"].GetProperty("ActiveRun").GetProperty("DungeonId").GetString());
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
@@ -41,7 +41,7 @@ public sealed class DungeonBackupTests
             File.Delete(dungeon); SaveBackupManager.CreateBackup("test", "same");
             File.WriteAllText(dungeon, "{\"ActiveRun\":{}}");
             SaveBackupManager.RestoreBackup("test", "same");
-            Assert.False(File.Exists(dungeon));
+            Assert.DoesNotContain("dungeons.json", SaveArchive.ReadDirectory(save)!.Domains.Keys);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }

@@ -16,6 +16,39 @@ public sealed partial class GameServer
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsLogin>(bodyMs);
+        string uid = Alicia.Core.Server.SaveBackupManager.SanitizeUid(req.Uid);
+        bool tracksLiveOwner = stream is NetworkStream;
+        if (tracksLiveOwner)
+        {
+            bool changingProfile = interest.IsAuthenticated &&
+                !string.Equals(Alicia.Core.Server.SaveBackupManager.SanitizeUid(interest.Uid), uid, StringComparison.OrdinalIgnoreCase);
+            if (changingProfile ||
+                _profileOwners.GetOrAdd(uid, interest) != interest)
+            {
+                await SendErrorCodeAsync(stream, ErrCode.ErrUnknown, "This connection or profile is already in use.", ct);
+                return;
+            }
+        }
+
+        try
+        {
+            if (tracksLiveOwner && interest.IsAuthenticated && !SaveAllPlayerState(interest))
+            {
+                await SendErrorCodeAsync(stream, ErrCode.ErrUnknown, "Failed to save the active player profile before re-login.", ct);
+                return;
+            }
+            await LoadAndSendLoginAsync(stream, req, head, interest, ct);
+        }
+        finally
+        {
+            if (tracksLiveOwner && !interest.IsAuthenticated)
+                _profileOwners.TryRemove(new KeyValuePair<string, SceneInterestManager>(uid, interest));
+        }
+    }
+
+    private async Task LoadAndSendLoginAsync(Stream stream, CsLogin req, CsHead head, SceneInterestManager interest,
+        CancellationToken ct)
+    {
         interest.FactoryFrame = null;
         OnLog?.Invoke("SUCCESS", "Login", $"Player login request: UID='{req.Uid}', Ver='{req.ClientVersion}'");
 
@@ -199,12 +232,7 @@ public sealed partial class GameServer
         await SendPacketAsync(stream, CmdId.ScSyncAllMail, ++serverSeqId, interest.Mail.BuildSyncPacket(), ct);
 
         // 12. ScSyncAllRoleScene (CmdId: 20) & ScSceneMapMarkSync (CmdId: 44)
-        await SendPacketAsync(stream, CmdId.ScSyncAllRoleScene, ++serverSeqId, new ScSyncAllRoleScene
-        {
-            SubmitEtherLevel = interest.Collectibles.EtherLevel,
-            SubmitEtherCount = interest.Collectibles.EtherCount,
-            UnlockAreaInfo = _worldMechanics.BuildKnownSceneAreas(interest)
-        }, ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllRoleScene, ++serverSeqId, BuildRoleSceneSync(interest), ct);
         await SendPacketAsync(stream, CmdId.ScSceneMapMarkSync, ++serverSeqId, BuildMapMarkSyncPacket(interest), ct);
 
         // 13. ScEnterSceneNotify (CmdId: 24)
@@ -218,4 +246,11 @@ public sealed partial class GameServer
 
         OnLog?.Invoke("SUCCESS", "LoginSequence", $"Login sequence dispatched successfully! Sent ScEnterSceneNotify for '{interest.CurrentScene}' (SceneId={interest.CurrentSceneId}).");
     }
+    private ScSyncAllRoleScene BuildRoleSceneSync(SceneInterestManager interest) => new()
+    {
+        SubmitEtherLevel = interest.Collectibles.EtherLevel,
+        SubmitEtherCount = interest.Collectibles.EtherCount,
+        UnlockAreaInfo = _worldMechanics.BuildKnownSceneAreas(interest)
+    };
+
 }

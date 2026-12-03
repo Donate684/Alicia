@@ -26,10 +26,10 @@ public sealed partial class GameServer
                   dump — export current state
                   diag start / stop / status / export — manage diagnostics
                   save — save player state
-                  backup save [name] — create a backup
-                  backup load [name] — restore a backup
+                  backup save <name> — create a backup
+                  backup load <name> — restore a backup
                   backup list — list backups
-                  backup delete [name] — delete a backup
+                  backup delete <name> — delete a backup
                   unlock — unlock systems
                   prologue — reset to prologue
                   freeroam — switch to free roam
