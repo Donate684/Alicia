@@ -12,6 +12,7 @@ mod text;
 mod runtime;
 mod mode;
 mod translation_store;
+pub(super) use mode::configured_translation_mode;
 use helpers::*;
 use login::init_mock_login_skip;
 use font_api::init_font_api;

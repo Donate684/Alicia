@@ -42,6 +42,13 @@ and loads its world position. Starting the encounter still uses the Rift menu.
 The client patch keeps the dedicated Alpha HUD panel closed. This hides the
 technical-test notice and on-screen UID without changing the account ID.
 
+## Warehouse entry hint
+
+The mission HUD displays “Enter the warehouse” or “Пройдите в складскую зону”
+on the empty introductory stage of “Warehouse Rescue”, using Alicia’s EN/RU
+selection. The regular objectives take over when the player reaches the
+authored warehouse trigger. The patch only supplies text to the HUD.
+
 ## Build & Test
 
 ```powershell

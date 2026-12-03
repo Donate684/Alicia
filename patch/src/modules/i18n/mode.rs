@@ -19,13 +19,17 @@ fn parse(bytes: &[u8]) -> Result<bool, String> {
     }
 }
 
-pub(super) fn translation_enabled() -> bool {
-    let directory = super::translation_store::client_directory();
-    let result = match std::fs::read(directory.join("alicia_language.json")) {
+pub(in crate::modules) fn configured_translation_mode() -> Result<bool, String> {
+    match std::fs::read(super::translation_store::client_directory().join("alicia_language.json")) {
         Ok(bytes) => parse(&bytes),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(true),
         Err(error) => Err(error.to_string()),
-    };
+    }
+}
+
+pub(super) fn translation_enabled() -> bool {
+    let directory = super::translation_store::client_directory();
+    let result = configured_translation_mode();
     let enabled = result.as_ref().copied().unwrap_or(false);
     let status = serde_json::json!({"ProcessId": std::process::id(), "Mode": if enabled { "ru" } else { "en" },
         "EngineLanguage": "Unchanged", "SourceOverride": false,

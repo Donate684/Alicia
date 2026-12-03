@@ -11,6 +11,30 @@ pub struct RiftTravel;
 
 static RIFT_AUTHORITY_READY: AtomicBool = AtomicBool::new(false);
 
+fn add_warehouse_entry_hint(source: &str, russian: bool) -> Option<String> {
+    const DESCRIPTION: &str = "    local descriptionOverride = Language[trackQuestInfo.descriptionOverride]";
+    const CONTROLLER: &str = "MissionHudCtrl._RefreshObjectives = HL.Method(HL.String) << function(self, missionId)";
+    const RENDERER: &str = "cell.target.text = UIUtils.resolveTextStyle(descriptionOverride)";
+    const ENTRY: &str = "mission_mai_e1m3_q#default";
+    if !source.contains(CONTROLLER)
+        || !source.contains(RENDERER)
+        || source.contains(ENTRY)
+        || source.matches(DESCRIPTION).count() != 1
+    {
+        return None;
+    }
+    let hint = if russian { "Пройдите в складскую зону" } else { "Enter the warehouse" };
+    let newline = if source.contains("\r\n") { "\r\n" } else { "\n" };
+    let replacement = [
+        DESCRIPTION,
+        r#"    if missionId == "mission_mai_e1m3" and questId == "mission_mai_e1m3_q#default""#,
+        "        and trackQuestInfo.objectiveList.Count == 0 and string.isEmpty(descriptionOverride) then",
+        &format!("        descriptionOverride = \"{hint}\""),
+        "    end",
+    ].join(newline);
+    Some(source.replacen(DESCRIPTION, &replacement, 1))
+}
+
 fn hide_test_banner(source: &str) -> Option<String> {
     let newline = if source.contains("\r\n") { "\r\n" } else { "\n" };
     let handler = "UIDPanelCtrl.OnEnterMainGame = HL.StaticMethod() << function()";
@@ -154,6 +178,17 @@ unsafe extern "win64" fn rewrite_ui_source(
     }
     let path = (*name).to_string();
     let file = path.rsplit(['/', '\\']).next().unwrap_or("");
+    if file.eq_ignore_ascii_case("MissionHudCtrl") || file.eq_ignore_ascii_case("MissionHudCtrl.lua") {
+        let russian = super::i18n::configured_translation_mode().unwrap_or(false);
+        if let Some(edited) = add_warehouse_entry_hint(&(*source).to_string(), russian) {
+            let replacement = il2cpp::string_from_str(&edited);
+            if !replacement.is_null() {
+                println!("[MissionHUD] Warehouse entry hint installed.");
+                return replacement as usize;
+            }
+        }
+        return source as usize;
+    }
     if file.eq_ignore_ascii_case("ShopCtrl") || file.eq_ignore_ascii_case("ShopCtrl.lua") {
         if let Some(edited) = add_exchange_offers(&(*source).to_string()) {
             let replacement = il2cpp::string_from_str(&edited);
@@ -197,6 +232,28 @@ unsafe extern "win64" fn rewrite_ui_source(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn warehouse_hint_fills_only_the_empty_entry_description_in_each_language() {
+        let source = r#"MissionHudCtrl._RefreshObjectives = HL.Method(HL.String) << function(self, missionId)
+    local descriptionOverride = Language[trackQuestInfo.descriptionOverride]
+    if not string.isEmpty(descriptionOverride) then
+        cell.target.text = UIUtils.resolveTextStyle(descriptionOverride)
+    end
+end"#;
+        assert!(add_warehouse_entry_hint(source.replace("MissionHudCtrl", "OtherCtrl").as_str(), true).is_none());
+        for (source, russian, label) in [
+            (source.to_owned(), false, "Enter the warehouse"),
+            (source.replace('\n', "\r\n"), true, "Пройдите в складскую зону"),
+        ] {
+            let edited = add_warehouse_entry_hint(&source, russian).unwrap();
+            assert!(edited.contains(r#"missionId == "mission_mai_e1m3" and questId == "mission_mai_e1m3_q#default""#));
+            assert!(edited.contains("trackQuestInfo.objectiveList.Count == 0 and string.isEmpty(descriptionOverride)"));
+            assert!(edited.contains(&format!("descriptionOverride = \"{label}\"")));
+            assert!(edited.find(label).unwrap() < edited.find("UIUtils.resolveTextStyle").unwrap());
+            assert!(add_warehouse_entry_hint(&edited, russian).is_none());
+        }
+    }
 
     #[test]
     fn adds_operator_offers_once_before_the_exchange_sort() {
