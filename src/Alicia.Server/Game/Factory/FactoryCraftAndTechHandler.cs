@@ -126,6 +126,8 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
         await ctx.SendAsync(CmdId.ScFactoryModifyStt, head.UpSeqId,
             new ScFactoryModifyStt { Nodes = FactoryTechnology.Project(interest.Inventory, tables).Nodes.Where(n => n.Id == id).ToList() });
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
+        if (id == FactoryTechnology.ConveyorResearch && before.UnlockedTechnologies?.Contains(id) != true)
+            await ctx.NotifyAsync(CmdId.ScSyncAllUnlock, ProgressionArchiveService.BuildClientUnlocks(interest.Inventory));
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 

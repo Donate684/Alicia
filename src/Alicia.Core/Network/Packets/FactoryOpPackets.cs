@@ -109,6 +109,7 @@ public class CsFactoryOp
     [ProtoMember(12)] public CsdFactoryOpPlaceBoxConveyor? PlaceBoxConveyor { get; set; }
     [ProtoMember(18)] public CsdFactoryOpDismantleBoxConveyor? DismantleBoxConveyor { get; set; }
     [ProtoMember(13)] public CsdFactoryOpDismantle? Dismantle { get; set; }
+    [ProtoMember(15)] public CsdFactoryOpSetSelectTarget? SetSelectTarget { get; set; }
     [ProtoMember(16)] public CsdFactoryOpEnableNode? EnableNode { get; set; }
     [ProtoMember(25)] public CsdFactoryOpMoveItemConveyorToBag? MoveItemConveyorToBag { get; set; }
     [ProtoMember(17)] public CsdFactoryOpMoveNode? MoveNode { get; set; }
@@ -155,6 +156,7 @@ public class ScFactoryOpRet
     [ProtoMember(12)] public ScdFactoryOpRetPlaceBoxConveyor? PlaceBoxConveyor { get; set; }
     [ProtoMember(18)] public ScdFactoryOpRetDismantleBoxConveyor? DismantleBoxConveyor { get; set; }
     [ProtoMember(13)] public ScdFactoryOpRetDismantle? Dismantle { get; set; }
+    [ProtoMember(15)] public ScdFactoryOpRetSetSelectTarget? SetSelectTarget { get; set; }
     [ProtoMember(16)] public ScdFactoryOpRetEnableNode? EnableNode { get; set; }
     [ProtoMember(25)] public ScdFactoryOpRetMoveItemConveyorToBag? MoveItemConveyorToBag { get; set; }
     [ProtoMember(17)] public ScdFactoryOpRetMoveNode? MoveNode { get; set; }
@@ -281,6 +283,16 @@ public class ScdFactoryOpRetPlaceBoxConveyor
 
 [ProtoContract]
 public class ScdFactoryOpRetDismantleBoxConveyor { }
+
+[ProtoContract]
+public sealed class CsdFactoryOpSetSelectTarget
+{
+    [ProtoMember(1)] public uint ComponentId { get; set; }
+    [ProtoMember(2)] public string ItemId { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public sealed class ScdFactoryOpRetSetSelectTarget { }
 
 [ProtoContract]
 public class ScdFactorySyncComponentBoxConveyor

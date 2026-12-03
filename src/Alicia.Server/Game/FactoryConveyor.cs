@@ -22,8 +22,19 @@ public static class FactoryConveyor
         }
     }
 
-    public sealed record Port(SavedFactoryNode Node, int Buffer, long TravelFrames = 0);
+    public sealed record Port(SavedFactoryNode Node, int Buffer, long TravelFrames = 0, string DepotItem = "");
     public sealed record Route(SavedFactoryNode Node, Port? From, Port? To, long Frames);
+
+    private static long TravelFrames(SavedFactoryNode node, TableAssetsLoader tables)
+    {
+        var points = node.Belt!.Points;
+        long cells = 1;
+        for (int i = 1; i < points.Count; i++)
+            cells += Math.Abs((long)points[i].X - points[i - 1].X) + Math.Abs((long)points[i].Y - points[i - 1].Y);
+
+        int speed = tables.FactoryBelts[node.TemplateId].BeltData.Speed;
+        return (tables.FactoryConstants.GridCargoMinDistance * cells + speed - 1) / speed;
+    }
 
     public static List<Route> Resolve(List<SavedFactoryNode> nodes, TableAssetsLoader tables)
     {
@@ -31,10 +42,8 @@ public static class FactoryConveyor
         foreach (var node in nodes.Where(n => n.Belt != null).OrderBy(n => n.NodeId))
         {
             var belt = node.Belt!;
-            int speed = tables.FactoryBelts[node.TemplateId].BeltData.Speed;
-            long travel = (tables.FactoryConstants.GridCargoMinDistance * belt.PaidUnits + speed - 1) / speed;
-            routes.Add(new(node, FindPort(belt.Points[0], belt.DirectionIn, false),
-                FindPort(belt.Points[^1], belt.DirectionOut, true), travel));
+            routes.Add(new(node, FindPort(belt.Points[0], (IncomingTravelDirection(belt) + 2) % 4, false),
+                FindPort(belt.Points[^1], belt.DirectionOut, true), TravelFrames(node, tables)));
 
             Port? FindPort(FactoryCell end, int direction, bool input)
             {
@@ -61,17 +70,34 @@ public static class FactoryConveyor
                         match = new(machine, pos);
                     }
                 }
-                if (!input) return match;
+                if (!input)
+                {
+                    foreach (var hub in nodes.Where(n => n.SceneName == node.SceneName && !n.Disabled && n.HubOutputItems != null))
+                    {
+                        var building = tables.FactoryBuildings[hub.TemplateId];
+                        foreach (var (index, item) in hub.HubOutputItems!)
+                        {
+                            if (index < 0 || index >= building.OutputPorts.Count) continue;
+                            var port = building.OutputPorts[index];
+                            if ((hub.Direction + port.Side + 2) % 4 != direction) continue;
+                            var range = building.Range!;
+                            var (x, y) = FactoryGeometry.Rotate((long)range.X + port.Point.X,
+                                (long)range.Y + port.Point.Y, hub.Direction);
+                            if (hub.GridX + x != (long)end.X + dx || hub.GridY + y != (long)end.Y + dy) continue;
+                            if (match != null) return null;
+                            match = new(hub, index, DepotItem: item);
+                        }
+                    }
+                    return match;
+                }
                 foreach (var adjacent in nodes.Where(n => n != node && n.SceneName == node.SceneName && n.Belt != null))
                 {
                     var next = adjacent.Belt!;
                     var entrance = next.Points[0];
-                    if ((direction + 2) % 4 != next.DirectionIn ||
+                    if (direction != IncomingTravelDirection(next) ||
                         (long)end.X + dx != entrance.X || (long)end.Y + dy != entrance.Y) continue;
                     if (match != null) return null;
-                    int nextSpeed = tables.FactoryBelts[adjacent.TemplateId].BeltData.Speed;
-                    long frames = (tables.FactoryConstants.GridCargoMinDistance * next.PaidUnits + nextSpeed - 1) / nextSpeed;
-                    match = new(adjacent, 19, frames);
+                    match = new(adjacent, 19, TravelFrames(adjacent, tables));
                 }
                 return match;
             }
@@ -79,9 +105,15 @@ public static class FactoryConveyor
         return routes;
     }
 
+    // Alpha encodes both ends in the direction of travel. Older paid Alicia
+    // layouts were simulated with an entrance pointing back to the source.
+    private static int IncomingTravelDirection(SavedFactoryBelt belt) =>
+        belt.PaidUnits > 0 ? (belt.DirectionIn + 2) % 4 : belt.DirectionIn;
+
     // At most one item per run. A blocked delivery retains ownership on the belt.
     public static bool Step(Route route, TableAssetsLoader tables, long tms, HashSet<SavedFactoryNode> changed,
-        IReadOnlySet<uint>? vacantAtStart = null)
+        IReadOnlySet<uint>? vacantAtStart = null, Dictionary<string, long>? depot = null,
+        Dictionary<string, long>? previousDepotCounts = null)
     {
         var belt = route.Node.Belt!;
         if (belt.Cargo.Length > 0)
@@ -115,20 +147,27 @@ public static class FactoryConveyor
         }
         else
         {
-            if (route.From?.Node.Machine?.Buffers.GetValueOrDefault(route.From.Buffer) is not { Count: > 0 } source ||
-                route.To == null) return false;
-            string? item = null;
-            foreach (var (key, count) in source)
+            if (route.From is not { } from || route.To == null) return false;
+            string item = from.DepotItem;
+            if (item.Length > 0)
             {
-                if (count > 0 && (item == null || StringComparer.Ordinal.Compare(key, item) < 0))
-                    item = key;
+                if (depot == null || previousDepotCounts == null || depot.GetValueOrDefault(item) is not > 0) return false;
+                long count = depot[item];
+                previousDepotCounts.TryAdd(item, count);
+                if (count == 1) depot.Remove(item); else depot[item] = count - 1;
             }
-            if (item == null) return false;
-            if (--source[item] == 0) source.Remove(item);
+            else
+            {
+                if (from.Node.Machine?.Buffers.GetValueOrDefault(from.Buffer) is not { Count: > 0 } source) return false;
+                item = source.Where(pair => pair.Value > 0).Select(pair => pair.Key)
+                    .Min(StringComparer.Ordinal) ?? string.Empty;
+                if (item.Length == 0) return false;
+                if (--source[item] == 0) source.Remove(item);
+                changed.Add(from.Node);
+            }
             belt.Cargo = item;
             belt.LoadedTms = tms;
             belt.RemainingFrames = route.Frames;
-            changed.Add(route.From.Node);
         }
         changed.Add(route.Node);
         return true;

@@ -32,7 +32,7 @@ public sealed class FactoryCommandHandler(
             return;
         }
 
-        int arms = new object?[] { req.EnableNode, req.MoveItemConveyorToBag, req.PlaceBoxConveyor, req.DismantleBoxConveyor, req.MoveItemCacheToCache, req.MoveItemBagToCache, req.MoveItemCacheToBag, req.MoveItemCacheToDepot, req.MoveNode, req.Place,
+        int arms = new object?[] { req.EnableNode, req.SetSelectTarget, req.MoveItemConveyorToBag, req.PlaceBoxConveyor, req.DismantleBoxConveyor, req.MoveItemCacheToCache, req.MoveItemBagToCache, req.MoveItemCacheToBag, req.MoveItemCacheToDepot, req.MoveNode, req.Place,
             req.Dismantle, req.AddConnection, req.DelConnection, req.MoveItemGridBoxToBag, req.MoveItemBagToGridBox }
             .Count(value => value != null);
         if (arms > 1)
@@ -62,6 +62,9 @@ public sealed class FactoryCommandHandler(
 
         switch ((FactoryOpType)req.OpType)
         {
+            case FactoryOpType.SetSelectTarget when req.SetSelectTarget != null:
+                await _logistics.HandleHubOutputSelectionAsync(ctx, head, req, regionName);
+                break;
             case FactoryOpType.EnableNode when req.EnableNode != null:
                 await _logistics.HandleFactoryEnableAsync(ctx, head, req, regionName);
                 break;
@@ -70,6 +73,8 @@ public sealed class FactoryCommandHandler(
                 break;
             case FactoryOpType.PlaceBoxConveyor when req.PlaceBoxConveyor != null:
             case FactoryOpType.DismantleBoxConveyor when req.DismantleBoxConveyor != null:
+            case FactoryOpType.Dismantle when req.Dismantle is { } dismantle &&
+                interest.Inventory.FactoryNodes.Any(node => node.NodeId == dismantle.NodeId && node.Belt != null):
                 await _logistics.HandleFactoryBeltAsync(ctx, head, req, regionName);
                 break;
             case FactoryOpType.MoveItemCacheToCache when req.MoveItemCacheToCache != null:
@@ -219,9 +224,9 @@ public sealed class FactoryCommandHandler(
         var tables = _transport.Tables;
         var move = req.MoveNode!;
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == move.NodeId && n.SceneName == interest.CurrentScene);
-        if (node == null || node.NodeId == 1 || !string.IsNullOrEmpty(node.InstKey) ||
-            !tables.FactoryNodeDefinitions.TryGetValue(node.TemplateId, out var def) || !def.Building.CanDelete ||
-            def.Kind is FactoryNodeKind.Hub or FactoryNodeKind.BoxConveyor || def.Building.Range is not { } range ||
+        if (node == null || node.NodeId == 1 ||
+            !tables.FactoryNodeDefinitions.TryGetValue(node.TemplateId, out var def) || def.Building.Range is not { } range ||
+            !CanMove(node, def) ||
             !ValidFactoryTransform(move.Position, move.Direction, move.InteractiveParam, range) ||
             !_sync.FactoryFootprintFits(interest, region, range, move.Position!, move.Direction, node) ||
             (node.InteractiveObjectId != 0 && move.InteractiveParam?.Position == null))
@@ -243,13 +248,8 @@ public sealed class FactoryCommandHandler(
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Factory move could not be saved.");
             return;
         }
-        if (node.InteractiveObjectId != 0)
-        {
-            if (interest.HideEntities([node.InteractiveObjectId]) is { } leave)
-                await ctx.NotifyAsync(CmdId.ScObjectLeaveView, leave);
-            if (interest.RevealFactoryInteractive(node) is { } enter)
-                await ctx.NotifyAsync(CmdId.ScObjectEnterView, enter);
-        }
+        if (node.InteractiveObjectId != 0 && interest.Visibility.DetachFactoryActor(node.InteractiveObjectId) is { } leave)
+            await ctx.NotifyAsync(CmdId.ScObjectLeaveView, leave);
         var local = interest.Inventory.FactoryNodes.Where(n => _sync.GetFactoryRegion(n.SceneName) == region);
         var powered = FactoryPowerGraph.Evaluate(local, interest.Inventory.FactoryConnections, tables).PoweredNodes;
         await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionNodes, new ScFactoryModifyRegionNodes
@@ -260,8 +260,26 @@ public sealed class FactoryCommandHandler(
         });
         await _sync.SyncFactoryCapacityAsync(ctx, region);
         await _sync.SyncFactoryPowerAsync(ctx, region);
+        if (interest.RevealFactoryInteractive(node) is { } enter)
+            await ctx.NotifyAsync(CmdId.ScObjectEnterView, enter);
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { OpType = req.OpType, Index = req.Index, MoveNode = new() });
+
+        bool CanMove(SavedFactoryNode candidate, FactoryNodeDefinition definition)
+        {
+            if (candidate.RepairId.Length > 0)
+            {
+                // The PAC panel permits moving the repaired hub while hiding demolition.
+                // Repair identity belongs to the node, independent of its placement.
+                return (definition.Kind == FactoryNodeKind.Hub ||
+                    definition.Kind == FactoryNodeKind.Special && definition.Building.CanDelete) &&
+                    interest.Inventory.FactoryRepairedBuildings.GetValueOrDefault(candidate.RepairId) == candidate.NodeId &&
+                    FactoryRepair.FindNode(interest.Inventory, tables, candidate.RepairId) == candidate;
+            }
+
+            return candidate.InstKey.Length == 0 && definition.Building.CanDelete &&
+                definition.Kind is not (FactoryNodeKind.Hub or FactoryNodeKind.BoxConveyor);
+        }
     }
 
     private async Task HandleFactoryDismantleAsync(SessionContext ctx, CsHead head, CsFactoryOp req, string regionName)
@@ -379,6 +397,7 @@ public sealed class FactoryCommandHandler(
         DismantleBoxConveyor = req.DismantleBoxConveyor == null ? null : new(),
         MoveNode = req.MoveNode == null ? null : new(),
         EnableNode = req.EnableNode == null ? null : new(),
+        SetSelectTarget = req.SetSelectTarget == null ? null : new(),
         MoveItemBagToCache = req.MoveItemBagToCache == null ? null : new(),
         MoveItemCacheToBag = req.MoveItemCacheToBag == null ? null : new(),
         MoveItemCacheToCache = req.MoveItemCacheToCache == null ? null : new(),

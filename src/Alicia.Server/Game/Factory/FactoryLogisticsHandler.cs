@@ -17,6 +17,53 @@ public sealed class FactoryLogisticsHandler(
     private readonly FactorySyncAndSimulationService _sync = sync;
     private readonly ISessionEventDispatcher _events = events;
 
+    public async Task HandleHubOutputSelectionAsync(SessionContext ctx, CsHead head, CsFactoryOp req, string region)
+    {
+        var interest = ctx.Interest;
+        var tables = _transport.Tables;
+        var selection = req.SetSelectTarget!;
+        var hub = interest.Inventory.FactoryNodes.FirstOrDefault(node => node.NodeId == selection.ComponentId / 100 &&
+            node.SceneName == interest.CurrentScene && node.RepairId.Length > 0 && tables.FactoryHubs.ContainsKey(node.TemplateId));
+        if (hub is null || (selection.ItemId.Length > 0 &&
+            (!tables.Items.TryGetValue(selection.ItemId, out var item) || item.DepotType != ItemDepotType.Factory)))
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Invalid PAC output or warehouse item.");
+            return;
+        }
+
+        var wire = FactoryNodeBuilder.Build(hub, tables, false);
+        int port = wire.ComponentPos.FirstOrDefault(entry => entry.Value == selection.ComponentId).Key -
+            FactoryNodeBuilder.FirstHubSelectorPosition;
+        if (port < 0 || port >= tables.FactoryBuildings[hub.TemplateId].OutputPorts.Count)
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Unknown PAC output component.");
+            return;
+        }
+
+        var previous = hub.HubOutputItems;
+        var outputs = previous is null ? new Dictionary<int, string>() : new(previous);
+        if (selection.ItemId.Length == 0) outputs.Remove(port); else outputs[port] = selection.ItemId;
+        hub.HubOutputItems = outputs.Count == 0 ? null : outputs;
+        if (!_sync.SaveFactoryRequest(interest, req, head))
+        {
+            hub.HubOutputItems = previous;
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "PAC output could not be saved.");
+            return;
+        }
+
+        var component = wire.Components.Single(component => component.ComponentId == selection.ComponentId);
+        component.Selector!.SelectedItemId = selection.ItemId;
+        await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionComponents, new ScFactoryModifyRegionComponents
+        {
+            Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
+            Name = _sync.ToFactoryWireRegion(region),
+            Components = [component]
+        });
+        await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
+        await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
+            { Index = req.Index, OpType = req.OpType, SetSelectTarget = new() });
+    }
+
     public async Task HandleFactoryBeltAsync(SessionContext ctx, CsHead head, CsFactoryOp req, string region)
     {
         var interest = ctx.Interest;
@@ -27,7 +74,6 @@ public sealed class FactoryLogisticsHandler(
         var stackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var added = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var bag = new List<ScdItemGrid>();
-        var removed = new List<int>();
         var response = new ScFactoryOpRet { Index = req.Index, OpType = req.OpType };
         var delta = new ScFactoryModifyRegionNodes
         {
@@ -37,9 +83,14 @@ public sealed class FactoryLogisticsHandler(
 
         if (req.PlaceBoxConveyor is { } place)
         {
+            if (!FactoryTechnology.CanPlaceConveyors(inventory))
+            {
+                await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Research Basic Conveyor Technology before placing conveyors.");
+                return;
+            }
             var points = place.Points.Select(p => new FactoryCell(p.X, p.Y)).ToList();
             if ((place.SceneName.Length != 0 && place.SceneName != interest.CurrentScene) ||
-                !tables.FactoryBelts.TryGetValue(place.TemplateId, out var definition) ||
+                !tables.FactoryBelts.ContainsKey(place.TemplateId) ||
                 place.DirectionIn is < 0 or > 3 || place.DirectionOut is < 0 or > 3 || points.Count == 0 ||
                 inventory.NextFactoryNodeId > (uint.MaxValue - 9) / 100)
             {
@@ -50,13 +101,11 @@ public sealed class FactoryLogisticsHandler(
             var seen = new HashSet<FactoryCell>();
             bool Fits(FactoryCell p) => _sync.FactoryFootprintFits(interest, region, tile, new(p.X, p.Y), 0, null);
             if (!points.All(Fits) || !FactoryConveyor.IsOrthogonal(points) ||
-                !FactoryConveyor.Cells(points).All(p => seen.Add(p) && Fits(p)) ||
-                !inventory.ValidateAcrossBagAndDepots([(definition.BeltData.ItemId, (uint)seen.Count)]))
+                !FactoryConveyor.Cells(points).All(p => seen.Add(p) && Fits(p)))
             {
-                await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Invalid, occupied or unaffordable conveyor path.");
+                await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Invalid or occupied conveyor path.");
                 return;
             }
-            inventory.ConsumeAcrossBagAndDepots([(definition.BeltData.ItemId, (uint)seen.Count)], stackables, bag, removed);
             node = new()
             {
                 NodeId = inventory.AllocateFactoryNodeId(),
@@ -69,8 +118,7 @@ public sealed class FactoryLogisticsHandler(
                 {
                     Points = points,
                     DirectionIn = place.DirectionIn,
-                    DirectionOut = place.DirectionOut,
-                    PaidUnits = seen.Count
+                    DirectionOut = place.DirectionOut
                 }
             };
             inventory.FactoryNodes.Add(node);
@@ -79,33 +127,84 @@ public sealed class FactoryLogisticsHandler(
         }
         else
         {
-            var cut = req.DismantleBoxConveyor!;
-            var found = inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == cut.NodeId && n.SceneName == interest.CurrentScene);
-            if (found?.Belt is not { } belt || belt.Cargo.Length > 0 || belt.PaidUnits <= 0 ||
-                (cut.SceneName.Length != 0 && cut.SceneName != interest.CurrentScene) ||
-                cut.From == null || cut.To == null ||
-                !(Matches(cut.From, belt.Points[0]) && Matches(cut.To, belt.Points[^1]) ||
-                  Matches(cut.To, belt.Points[0]) && Matches(cut.From, belt.Points[^1])))
+            var cut = req.DismantleBoxConveyor;
+            uint nodeId = cut?.NodeId ?? req.Dismantle!.NodeId;
+            string scene = cut?.SceneName ?? req.Dismantle!.SceneName;
+            var found = inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == nodeId && n.SceneName == interest.CurrentScene);
+            if (found?.Belt is not { Points.Count: > 0 } belt || (scene.Length != 0 && scene != interest.CurrentScene))
             {
-                await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Select the complete empty conveyor.");
+                await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Unknown conveyor in the current scene.");
                 return;
             }
+            var cells = FactoryConveyor.Cells(belt.Points).ToArray();
+            int start = cut == null ? 0 : Array.FindIndex(cells, cell => Matches(cut.From, cell));
+            int end = cut == null ? cells.Length - 1 : Array.FindIndex(cells, cell => Matches(cut.To, cell));
+            if (start == -1 || end == -1)
+            {
+                await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Conveyor cut must use cells on the selected conveyor.");
+                return;
+            }
+            if (start > end) (start, end) = (end, start);
+            int remainingRuns = (start > 0 ? 1 : 0) + (end < cells.Length - 1 ? 1 : 0);
+            if (remainingRuns > 0 && (ulong)inventory.NextFactoryNodeId + (uint)remainingRuns - 1 > (uint.MaxValue - 9) / 100)
+            {
+                await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "No room for remaining conveyor nodes.");
+                return;
+            }
+
             node = found;
             inventory.FactoryNodes.Remove(node);
-            inventory.GrantToBagOrDepot(tables.FactoryBelts[node.TemplateId].BeltData.ItemId, belt.PaidUnits,
-                tables, stackables, added, bag);
+            if (start > 0) AddRemainingRun(0, start - 1);
+            if (end < cells.Length - 1) AddRemainingRun(end + 1, cells.Length - 1);
+
+            int refund = PaidThrough(end + 1) - PaidThrough(start);
+            if (refund > 0)
+                inventory.GrantToBagOrDepot(tables.FactoryBelts[node.TemplateId].BeltData.ItemId, refund,
+                    tables, stackables, added, bag);
+            if (belt.Cargo.Length > 0)
+                inventory.GrantToBagOrDepot(belt.Cargo, 1, tables, stackables, added, bag);
             delta.RemoveNodes.Add(node.NodeId);
-            response.DismantleBoxConveyor = new();
+            if (cut == null) response.Dismantle = new(); else response.DismantleBoxConveyor = new();
+
+            int PaidThrough(int cellCount) => (int)((long)belt.PaidUnits * cellCount / cells.Length);
+
+            void AddRemainingRun(int first, int last)
+            {
+                var points = new List<FactoryCell> { cells[first] };
+                for (int index = first + 1; index < last; index++)
+                    if (Direction(cells[index - 1], cells[index]) != Direction(cells[index], cells[index + 1]))
+                        points.Add(cells[index]);
+                if (last > first) points.Add(cells[last]);
+                int paidUnits = PaidThrough(last + 1) - PaidThrough(first);
+                int incoming = first == 0 ? (belt.DirectionIn + (belt.PaidUnits > 0 ? 2 : 0)) % 4 :
+                    Direction(cells[first - 1], cells[first]);
+                var remaining = new SavedFactoryNode
+                {
+                    NodeId = inventory.AllocateFactoryNodeId(), SceneName = node.SceneName, TemplateId = node.TemplateId,
+                    NodeType = node.NodeType, GridX = cells[first].X, GridY = cells[first].Y,
+                    Belt = new()
+                    {
+                        Points = points, PaidUnits = paidUnits,
+                        DirectionIn = (incoming + (paidUnits > 0 ? 2 : 0)) % 4,
+                        DirectionOut = last == cells.Length - 1 ? belt.DirectionOut : Direction(cells[last], cells[last + 1])
+                    }
+                };
+                inventory.FactoryNodes.Add(remaining);
+                delta.Nodes.Add(FactoryNodeBuilder.Build(remaining, tables, false));
+            }
         }
 
         if (!await _sync.CommitFactoryOperationAsync(ctx, head, req, before, nodeId: node.NodeId)) return;
-        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            InventoryManager.BuildSyncModifyPacket(stackables: stackables, addedInsts: added, bagGrids: bag, delBagGrids: removed));
+        if (stackables.Count > 0 || added.Count > 0 || bag.Count > 0)
+            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
+                InventoryManager.BuildSyncModifyPacket(stackables: stackables, addedInsts: added, bagGrids: bag));
         await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionNodes, delta);
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, response);
 
-        static bool Matches(ScdFactoryVector2Int point, FactoryCell cell) => point.X == cell.X && point.Y == cell.Y;
+        static bool Matches(ScdFactoryVector2Int? point, FactoryCell cell) => point != null && point.X == cell.X && point.Y == cell.Y;
+        static int Direction(FactoryCell from, FactoryCell to) =>
+            to.X > from.X ? 1 : to.X < from.X ? 3 : to.Y > from.Y ? 0 : 2;
     }
 
     public async Task HandleFactoryStorageTransferAsync(SessionContext ctx, CsHead head, CsFactoryOp request, string region)

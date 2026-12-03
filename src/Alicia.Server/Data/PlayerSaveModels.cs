@@ -176,6 +176,8 @@ public sealed class SavedFactoryNode
     public long RemainingBurnProgress { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedFactoryStorageItem>? GridBoxItems { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<int, string>? HubOutputItems { get; set; }
 }
 
 public sealed record SavedFactoryRecycler(

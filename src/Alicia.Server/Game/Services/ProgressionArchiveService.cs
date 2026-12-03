@@ -17,9 +17,11 @@ public sealed class ProgressionArchiveService(IServerTransport transport)
 
     private readonly IServerTransport _transport = transport;
 
-    public static ScSyncAllUnlock BuildClientUnlocks() => new()
+    public static ScSyncAllUnlock BuildClientUnlocks(InventoryManager inventory) => new()
     {
-        UnlockSystems = [.. Enum.GetValues<UnlockSystemType>().Select(value => (int)value), LegacyFactoryQuickbarUnlock]
+        UnlockSystems = [.. Enum.GetValues<UnlockSystemType>()
+            .Where(value => value != UnlockSystemType.FacConveyor || FactoryTechnology.CanPlaceConveyors(inventory))
+            .Select(value => (int)value), LegacyFactoryQuickbarUnlock]
     };
 
     // ── PRTS Archive ─────────────────────────────────────────────────────────

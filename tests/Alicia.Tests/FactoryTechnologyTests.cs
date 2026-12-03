@@ -116,6 +116,38 @@ public sealed partial class ProcessorCraftTests
     }
 
     [Fact]
+    public async Task ConveyorResearch_KeepsLayerGateAndPublishesTheUnlockOnlyAfterSave()
+    {
+        using var fixture = new Fixture();
+        var inventory = fixture.Interest.Inventory;
+        var tables = fixture.Tables;
+        const int conveyorSystem = 107;
+        string research = FactoryTechnology.ConveyorResearch;
+        var request = new CsFactorySttUnlockNode { NodeId = research };
+        var tech = tables.FactoryTechNodes[research];
+        inventory.FactoryItems["item_glass_coil"] = 10;
+        inventory.UnlockedTechnologies.Add(BasicTech);
+        Assert.DoesNotContain(conveyorSystem, ProgressionArchiveService.BuildClientUnlocks(inventory).UnlockSystems);
+        Assert.DoesNotContain(await fixture.Send(request, 211, 840), packet => packet.Head.MsgId == 160);
+        Assert.Equal(10, inventory.GetTotalCount("item_glass_coil"));
+        var previousLayer = tables.FactoryTechPreviousLayers[tech.Layer];
+        inventory.UnlockedTechnologies.UnionWith(tables.FactoryTechNodes.Values.Where(node => node.Layer == previousLayer).Select(node => node.TechId));
+        long diamonds = inventory.GetTotalCount("item_diamond");
+
+        var frames = await fixture.Send(request, 211, 841);
+        var unlocks = Read<ScSyncAllUnlock>(Assert.Single(frames, packet => packet.Head.MsgId == 160).Body);
+        Assert.Contains(conveyorSystem, unlocks.UnlockSystems);
+        Assert.Equal(0, inventory.GetTotalCount("item_glass_coil"));
+        Assert.Equal(diamonds + 30, inventory.GetTotalCount("item_diamond"));
+        Assert.Equal(0, inventory.GetTotalCount("item_log_belt_01"));
+        var saved = PlayerSaveManager.LoadInventory(fixture.Interest.Uid);
+        var reloaded = new InventoryManager();
+        reloaded.LoadFromSave(saved, tables);
+        Assert.Contains(conveyorSystem, ProgressionArchiveService.BuildClientUnlocks(reloaded).UnlockSystems);
+        Assert.DoesNotContain(await fixture.Send(request, 211, 842), packet => packet.Head.MsgId is 101 or 160);
+    }
+
+    [Fact]
     public void TechnologyValidation_RejectsMissingRigsCostsPrerequisitesAndUnsupportedActions_WithoutMutation()
     {
         var (tables, _) = WorldProgressionTests.LoadAssets(); var inventory = new InventoryManager();

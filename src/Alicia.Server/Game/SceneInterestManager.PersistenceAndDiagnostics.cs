@@ -45,6 +45,7 @@ public sealed partial class SceneInterestManager
         LoadSavedInteractiveProperties(world);
 
         Inventory.LoadFromSave(inv, tables);
+        Visibility.RecoverFactoryActors(Inventory.FactoryNodes);
         Wallet = wallet ?? new WalletSaveState();
         Bitsets.LoadFromSave(bitsets ?? new BitsetSaveState());
         if (CurrentSceneId > 0)

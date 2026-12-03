@@ -150,7 +150,7 @@ public sealed partial class GameServer
 
         // 5. ScSyncAllUnlock (CmdId: 160)
         await SendPacketAsync(stream, CmdId.ScSyncAllBloc, ++serverSeqId, ExchangeHandler.BuildShopSync(_tables, interest.Wallet), ct);
-        await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, ProgressionArchiveService.BuildClientUnlocks(), ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, ProgressionArchiveService.BuildClientUnlocks(interest.Inventory), ct);
 
         // 6. ScSyncAllGuide (CmdId: 140)
         await SendPacketAsync(stream, CmdId.ScSyncAllGuide, ++serverSeqId, interest.Missions.BuildSyncGuidePacket(), ct);

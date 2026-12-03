@@ -426,6 +426,8 @@ public sealed class FactorySyncAndSimulationService(
         interest.FactoryFrame = targetNow;
 
         var previousStates = new List<(SavedFactoryNode Node, SavedFactoryMachine? Machine, SavedFactoryBelt? Belt)>();
+        var factoryDepot = interest.Inventory.FactoryItems;
+        var previousDepotCounts = new Dictionary<string, long>(factoryDepot.Comparer);
         var reserve = interest.Inventory.FactoryPowerReserveFrames;
         var previousReserves = new Dictionary<string, long>();
         string? activeRegion = GetFactoryRegion(interest.CurrentScene);
@@ -491,7 +493,8 @@ public sealed class FactorySyncAndSimulationService(
                 var vacant = new HashSet<uint>(routes.Count);
                 for (long frame = previous + 1; frame <= targetNow;)
                 {
-                    if (!CanBeltActNow(routes))
+                    var poweredDepot = frame <= poweredThrough ? factoryDepot : null;
+                    if (!CanBeltActNow(routes, poweredDepot))
                     {
                         if (frame > poweredThrough) break;
                         long nextOutput = ComputeMinFramesToNextOutput(machines, tables);
@@ -531,7 +534,7 @@ public sealed class FactorySyncAndSimulationService(
 
                     long tms = frame * 1000 / 60;
                     for (int i = 0; i < routes.Count; i++)
-                        active |= FactoryConveyor.Step(routes[i], tables, tms, changed, vacant);
+                        active |= FactoryConveyor.Step(routes[i], tables, tms, changed, vacant, poweredDepot, previousDepotCounts);
 
                     if (!active)
                         break;
@@ -550,9 +553,15 @@ public sealed class FactorySyncAndSimulationService(
             foreach (var (node, machine, belt) in previousStates) (node.Machine, node.Belt) = (machine, belt);
             foreach (var (region, stored) in previousReserves)
                 if (stored > 0) reserve[region] = stored; else reserve.Remove(region);
+            foreach (var (item, count) in previousDepotCounts) factoryDepot[item] = count;
             interest.FactoryFrame = previous;
             return false;
         }
+        if (previousDepotCounts.Count > 0)
+            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, InventoryManager.BuildSyncModifyPacket(stackables: new()
+            {
+                [ItemDepotType.Factory] = previousDepotCounts.Keys.ToDictionary(item => item, item => factoryDepot.GetValueOrDefault(item))
+            }));
         if (powerUpdate == null && changes.Values.All(c => c.Count == 0)) return true;
         foreach (var (region, components) in changes.Where(p => p.Value.Count > 0))
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionComponents, new ScFactoryModifyRegionComponents
@@ -579,12 +588,14 @@ public sealed class FactorySyncAndSimulationService(
             : FactoryProduction.Advance(m.Node.Machine, m.Node.TemplateId, tables, frames);
     }
 
-    private static bool CanBeltActNow(List<FactoryConveyor.Route> routes)
+    private static bool CanBeltActNow(List<FactoryConveyor.Route> routes, Dictionary<string, long>? depot)
     {
         for (int i = 0; i < routes.Count; i++)
         {
             var r = routes[i];
             if (r.Node.Belt!.Cargo.Length > 0)
+                return true;
+            if (r.To != null && r.From is { DepotItem.Length: > 0 } source && depot?.GetValueOrDefault(source.DepotItem) > 0)
                 return true;
             if (r.To != null && r.From?.Node.Machine?.Buffers.GetValueOrDefault(r.From.Buffer) is { Count: > 0 } src)
             {
@@ -727,7 +738,7 @@ public sealed class FactorySyncAndSimulationService(
         {
             if (other == moving || other.SceneName != interest.CurrentScene) continue;
             var definition = _transport.Tables.GetFactoryNodeDefinition(other.TemplateId);
-            if (definition.Kind == FactoryNodeKind.Hub || definition.Building.Range == null) continue;
+            if (definition.Kind == FactoryNodeKind.Hub && other.RepairId.Length == 0 || definition.Building.Range == null) continue;
             if (other.Belt is { } belt)
             {
                 if (FactoryConveyor.Cells(belt.Points).Any(p => p.X >= target.Left && p.X < target.Right &&

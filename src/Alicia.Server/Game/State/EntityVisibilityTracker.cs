@@ -429,6 +429,25 @@ public sealed class EntityVisibilityTracker
         return true;
     }
 
+    internal ScObjectLeaveView? DetachFactoryActor(ulong actorId) => _visible.Remove(actorId, out var actor) ? new()
+    {
+        SceneName = _host.CurrentScene,
+        SceneId = _host.CurrentSceneId,
+        ObjList = [new() { ObjId = actorId, ObjType = actor.EntityType }]
+    } : null;
+
+    internal void RecoverFactoryActors(IEnumerable<SavedFactoryNode> nodes)
+    {
+        // Old move operations used the persistent story hide path on these actors.
+        foreach (var node in nodes)
+        {
+            if (node.InteractiveObjectId != 1_000_000UL + node.NodeId || node.InteractiveTemplateId.Length == 0 ||
+                !_hiddenEntitiesByScene.TryGetValue(node.SceneName, out var hidden)) continue;
+            hidden.Remove(node.InteractiveObjectId);
+            if (hidden.Count == 0) _hiddenEntitiesByScene.Remove(node.SceneName);
+        }
+    }
+
     private HashSet<ulong> CollectStreamingDependencies(SceneData scene)
     {
         var dependencies = ScriptReturnPointResolver.GetNativeDependencies(scene, _host.LevelScripts);

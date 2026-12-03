@@ -88,7 +88,7 @@ public sealed class FactoryRepairTests
         var wire = FactoryNodeBuilder.Build(node, tables, true);
         Assert.Equal(3, wire.NodeType);
         Assert.Equal("map01_lv001", wire.Transform!.SceneName);
-        Assert.Equal(7, wire.Components.Count);
+        Assert.Equal(13, wire.Components.Count);
         Assert.Contains(inventory.BuildFactorySyncPacket(tables).Repair!.Buildings,
             b => b.RepairId == Repair && b.NodeId == node.NodeId);
         inventory.FactoryRepairedBuildings.Add(Repair, node.NodeId);
@@ -138,7 +138,13 @@ public sealed class FactoryRepairTests
         var hub = Assert.Single(world.Nodes, n => n.NodeType == 3);
         Assert.NotEqual(1u, hub.NodeId);
         Assert.Equal("map01_lv001", hub.Transform!.SceneName);
-        Assert.Equal(7, hub.Components.Count);
+        Assert.Equal(13, hub.Components.Count);
+        for (int port = 0; port < 6; port++)
+        {
+            uint id = hub.ComponentPos[61 + port];
+            var selector = Assert.Single(hub.Components, component => component.ComponentId == id).Selector;
+            Assert.Equal(port, Assert.Single(selector!.Ports).Index);
+        }
         Assert.Equal(hub.NodeId, Assert.Single(fixture.Interest.Inventory.BuildFactorySyncPacket(fixture.Tables).Repair!.Buildings,
             b => b.RepairId == Repair).NodeId);
         Assert.Equal(100, world.Blackboard!.Power!.PowerGen);
@@ -180,6 +186,79 @@ public sealed class FactoryRepairTests
     }
 
     [Fact]
+    public async Task RepairedHubAndStationCanMoveWithoutLosingBindings()
+    {
+        using var fixture = new Fixture();
+        var inventory = fixture.Interest.Inventory;
+        var hub = FactoryRepair.FindNode(inventory, fixture.Tables, Repair)!;
+        const string stationRepair = "repair_sp_proc_sta_1_1";
+        var station = FactoryRepair.FindNode(inventory, fixture.Tables, stationRepair)!;
+        Assert.NotEqual(0u, hub.NodeId);
+        Assert.NotEqual(0u, station.NodeId);
+        station.Workers = [new("chr_0011_seraph", 0, 123)];
+        station.Processor = new() { Level = 2, RefinePoints = 1 };
+        hub.HubOutputItems = new() { [5] = "item_crystal_shell" };
+        var hubWire = FactoryNodeBuilder.Build(hub, fixture.Tables, true);
+        inventory.FactoryConnections.Add(new() { Index = 99, SceneName = hub.SceneName,
+            Ports = [new() { Id = hubWire.ComponentPos[30] }, new() { Id = 9901, Type = 1 }] });
+
+        Assert.Null(await Move(hub, 44, -8, 80));
+        Assert.Null(await Move(station, 26, -21, 81));
+        inventory.FactoryRepairedBuildings.Add(Repair, hub.NodeId);
+        inventory.FactoryRepairedBuildings.Add(stationRepair, station.NodeId);
+        Assert.NotNull(await Move(station, 26, -21, 82));
+        Assert.Equal((26, -21), (station.GridX, station.GridY));
+        Assert.Null(await Move(hub, 20, -18, 83)); // overlaps the relocated station
+        Assert.NotNull(fixture.Interest.RevealFactoryInteractive(hub));
+        Assert.NotNull(await Move(hub, 44, -8, 84));
+        Assert.Equal((44, -8), (hub.GridX, hub.GridY));
+        var sceneData = ((IServerTransport)fixture.Server).LevelData.GetScene(hub.SceneName)!;
+        var sweep = fixture.Interest.UpdatePosition(sceneData, new Vector(302, 115, 370), null);
+        Assert.DoesNotContain(sweep.LeaveView?.ObjList ?? [], actor => actor.ObjId == hub.InteractiveObjectId);
+        Assert.True(fixture.Interest.IsEntityVisible(hub.InteractiveObjectId));
+
+        var savedInventory = PlayerSaveManager.LoadInventory(fixture.Interest.Uid);
+        var world = fixture.Interest.ExportWorldSave();
+        const ulong storyHidden = 98765;
+        world.HiddenEntitiesByScene = new() { [hub.SceneName] = [hub.InteractiveObjectId, storyHidden] };
+        var reconnect = new SceneInterestManager();
+        reconnect.LoadSaves(fixture.Interest.Uid, world, savedInventory, new(), new(), fixture.Tables);
+        var initialSweep = reconnect.UpdatePosition(sceneData, new Vector(302, 115, 370), null);
+        Assert.Contains(initialSweep.EnterView!.Detail!.InteractiveList, actor => actor.CommonInfo?.Id == hub.InteractiveObjectId);
+        Assert.Equal(new ulong[] { storyHidden }, reconnect.ExportWorldSave().HiddenEntitiesByScene![hub.SceneName]);
+
+        fixture.Interest.Inventory.LoadFromSave(savedInventory, fixture.Tables);
+        var reloaded = fixture.Server.FactorySync.BuildFactorySyncContext(fixture.Interest).Regions.Single();
+        var reloadedHub = Assert.Single(reloaded.Nodes, node => node.NodeId == hub.NodeId);
+        Assert.Equal((44, -8), (reloadedHub.Transform!.Position!.X, reloadedHub.Transform.Position.Y));
+        Assert.Equal(hubWire.ComponentPos[30], reloadedHub.ComponentPos[30]);
+        Assert.Contains(reloaded.Scenes.Single(scene => scene.Name == hub.SceneName).Connections,
+            link => link.Index == 99 && link.Ports[0].Id == reloadedHub.ComponentPos[30]);
+        Assert.Contains(reloadedHub.Components, component => component.ComponentId == reloadedHub.ComponentPos[66] &&
+            component.Selector?.SelectedItemId == "item_crystal_shell");
+        var reloadedStation = FactoryRepair.FindNode(inventory, fixture.Tables, stationRepair)!;
+        Assert.Equal((26, -21), (reloadedStation.GridX, reloadedStation.GridY));
+        Assert.Equal(2, reloadedStation.Processor!.Level);
+        Assert.Equal("chr_0011_seraph", Assert.Single(reloadedStation.Workers!).CharacterId);
+
+        async Task<ScdFactoryOpRetMoveNode?> Move(SavedFactoryNode node, int x, int y, ulong seq)
+        {
+            var frames = await fixture.Send(new CsFactoryOp { OpType = 7, MoveNode = new()
+            {
+                NodeId = node.NodeId, Position = new(x, y), Direction = node.Direction,
+                InteractiveParam = new() { Position = new(300, 115, 370), Rotation = new(0, 90, 0) }
+            } }, CmdId.CsFactoryOp, seq);
+            if (seq == 84)
+            {
+                int publish = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRegionNodes);
+                int reveal = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView);
+                Assert.True(publish >= 0 && reveal > publish);
+            }
+            return Read<ScFactoryOpRet>(Assert.Single(frames, frame => frame.Head.MsgId == (int)CmdId.ScFactoryOpRet).Body).MoveNode;
+        }
+    }
+
+    [Fact]
     public async Task SaveFailureRollsBackMaterialsAndRepairWithoutSuccess()
     {
         using var fixture = new Fixture();
@@ -216,13 +295,16 @@ public sealed class FactoryRepairTests
             Interest.TransitionToScene("map01_lv001", Tables.GetSceneId("map01_lv001"), new(), new());
             FactoryBootstrap.Ensure(Interest.Inventory, Tables, levels, Interest.CurrentScene);
         }
-        public async Task<List<(CsHead Head, byte[] Body)>> Execute(string repairId, ulong seq)
+        public Task<List<(CsHead Head, byte[] Body)>> Execute(string repairId, ulong seq) =>
+            Send(new CsFactoryRepairBuilding { RepairId = repairId }, CmdId.CsFactoryRepairBuilding, seq);
+
+        public async Task<List<(CsHead Head, byte[] Body)>> Send<T>(T body, CmdId command, ulong seq)
         {
             using var request = new MemoryStream();
-            Serializer.Serialize(request, new CsFactoryRepairBuilding { RepairId = repairId });
+            Serializer.Serialize(request, body);
             using var output = new MemoryStream();
             var method = typeof(GameServer).GetMethod("DispatchCommandCoreAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            await (Task)method.Invoke(_server, [output, (int)CmdId.CsFactoryRepairBuilding, request.ToArray(),
+            await (Task)method.Invoke(_server, [output, (int)command, request.ToArray(),
                 new CsHead { UpSeqId = seq }, "repair-test", Interest, CancellationToken.None])!;
             var bytes = output.ToArray();
             var frames = new List<(CsHead Head, byte[] Body)>();

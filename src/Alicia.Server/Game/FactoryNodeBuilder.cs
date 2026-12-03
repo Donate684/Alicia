@@ -5,6 +5,7 @@ namespace Alicia.Server.Game;
 
 public static class FactoryNodeBuilder
 {
+    internal const int FirstHubSelectorPosition = 61;
     internal static ScdFactoryRecyclerMachine BuildRecycler(SavedFactoryNode node, string region) => new()
     {
         Region = region, NodeId = node.NodeId, MachineId = node.TemplateId, BuildingLevel = 1,
@@ -97,6 +98,12 @@ public static class FactoryNodeBuilder
                         PowerGenPerSec = tables.FactoryHubs[saved.TemplateId].PowerGenerate } });
                     Add(15, 6, new() { Selector = new() });
                     Add(11, 4, new() { Inventory = new() });
+                    for (int port = 0; port < building.OutputPorts.Count; port++)
+                        Add(FirstHubSelectorPosition + port, 6, new() { Selector = new()
+                        {
+                            SelectedItemId = saved.HubOutputItems?.GetValueOrDefault(port) ?? string.Empty,
+                            Ports = [new() { Index = port }]
+                        } });
                     break;
                 }
                 // The Alpha inventory root is carried by the region blackboard, not standalone components.

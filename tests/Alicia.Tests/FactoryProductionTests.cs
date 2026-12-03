@@ -127,8 +127,7 @@ public sealed class FactoryProductionTests
                 new() { NodeId = 7, TemplateId = "component_mc_1", SceneName = scene },
                 new() { NodeId = 8, TemplateId = "component_mc_1", SceneName = scene, GridX = 30 }],
             FactoryConnections = [new() { Index = 1, SceneName = scene, Ports = [new() { Id = 1 }, new() { Id = 7 }] }],
-            BagGrids = [new() { GridIndex = 0, Id = glass, Count = 3 },
-                new() { GridIndex = 1, Id = "item_log_belt_01", Count = 1 }]
+            BagGrids = [new() { GridIndex = 0, Id = glass, Count = 3 }]
         }, tables);
         try
         {
@@ -166,29 +165,45 @@ public sealed class FactoryProductionTests
             Assert.Equal(3, moved.Machine!.Buffers[51][result]);
 
             await Op(new() { OpType = 7, MoveNode = new() { NodeId = 7, Position = new(20, 20) } });
-            await Op(new() { OpType = 7, MoveNode = new() { NodeId = 8, Position = new(20, 16) } });
+            await Op(new() { OpType = 7, MoveNode = new() { NodeId = 8, Position = new(20, 14) } });
             var beltPlace = new CsFactoryOp { OpType = 2, PlaceBoxConveyor = new() { TemplateId = "grid_belt_01",
-                DirectionIn = 0, DirectionOut = 2, Points = [new(20, 19)] } };
+                DirectionIn = 2, DirectionOut = 2, Points = [new(20, 19), new(20, 17)] } };
+            await Op(beltPlace, false);
+            Assert.DoesNotContain(interest.Inventory.FactoryNodes, node => node.Belt != null);
+            interest.Inventory.UnlockedTechnologies.Add(FactoryTechnology.ConveyorResearch);
             await Op(beltPlace);
             await Op(beltPlace, false);
             var beltNode = interest.Inventory.FactoryNodes.Single(n => n.Belt != null);
             var beltWire = FactoryNodeBuilder.Build(beltNode, tables, false);
             Assert.Equal(1, beltWire.Transform!.Mesh!.MeshType);
             Assert.NotNull(Assert.Single(beltWire.Components).BoxConveyor);
+            Assert.Equal(0, beltNode.Belt!.PaidUnits);
+            var route = Assert.Single(FactoryConveyor.Resolve(interest.Inventory.FactoryNodes, tables));
+            int speed = tables.FactoryBelts[beltNode.TemplateId].BeltData.Speed;
+            Assert.Equal((3 * tables.FactoryConstants.GridCargoMinDistance + speed - 1) / speed, route.Frames);
             await Tick(1);
             Assert.Equal(result, beltNode.Belt!.Cargo);
             Assert.Equal(2, Machine().Buffers[51][result]);
             var cut = new CsFactoryOp { OpType = 8, DismantleBoxConveyor = new() { NodeId = beltNode.NodeId,
-                From = new(20, 19), To = new(20, 19) } };
-            await Op(cut, false);
+                From = new(20, 19), To = new(20, 17) } };
+            var invalidCut = new CsFactoryOp { OpType = 8, DismantleBoxConveyor = new() { NodeId = beltNode.NodeId,
+                From = new(20, 19), To = new(20, 16) } };
+            await Op(invalidCut, false);
             interest = Session();
             interest.Inventory.LoadFromSave(PlayerSaveManager.LoadInventory(interest.Uid), tables);
             await Tick(3600);
-            await Tick(10);
+            await Tick(30);
             Assert.Empty(Machine().Buffers[51]);
             Assert.Equal(3, interest.Inventory.FactoryNodes.Single(n => n.NodeId == 8).Machine!.Buffers[41][result]);
             await Op(cut);
+            Assert.Equal(0, interest.Inventory.GetTotalCount("item_log_belt_01"));
+            await Op(beltPlace);
+            var legacyBelt = interest.Inventory.FactoryNodes.Single(n => n.Belt != null);
+            legacyBelt.Belt!.PaidUnits = 1;
+            legacyBelt.Belt.Cargo = glass;
+            await Op(new CsFactoryOp { OpType = 3, Dismantle = new() { NodeId = legacyBelt.NodeId } });
             Assert.Equal(1, interest.Inventory.GetTotalCount("item_log_belt_01"));
+            Assert.Equal(1, interest.Inventory.GetTotalCount(glass));
             var transfer = new CsFactoryOp { OpType = 10, MoveItemCacheToCache = new()
                 { FromComponentId = 802, ToComponentId = 702, ItemId = result } };
             interest.TransitionToScene("map01_lv002", tables.GetSceneId("map01_lv002"), new(), new());
@@ -203,6 +218,47 @@ public sealed class FactoryProductionTests
             await Op(new() { OpType = 12, MoveItemCacheToBag = new() { ComponentId = 702, ItemId = result } });
             Assert.Equal(3, interest.Inventory.GetBagCount(result));
             Assert.Empty(Machine().Buffers[51]);
+
+            var reportedRoute = new CsFactoryOp { Index = "CHANNLE_CONVEYOR", OpType = 2, PlaceBoxConveyor = new()
+            {
+                SceneName = scene, TemplateId = "grid_belt_01", DirectionIn = 2,
+                Points = [new(43, -23), new(44, -23), new(44, -19)]
+            } };
+            await Op(reportedRoute);
+            var placedBelt = Assert.Single(interest.Inventory.FactoryNodes, n => n.Belt != null);
+            Assert.Equal(6, FactoryConveyor.Cells(placedBelt.Belt!.Points).Count());
+            Assert.Equal(1, interest.Inventory.GetTotalCount("item_log_belt_01"));
+            await Op(new CsFactoryOp { OpType = 8, DismantleBoxConveyor = new() { NodeId = placedBelt.NodeId,
+                SceneName = scene, From = new(44, -22), To = new(44, -22) } });
+            var remainingRuns = interest.Inventory.FactoryNodes.Where(n => n.Belt != null).OrderBy(n => n.NodeId).ToArray();
+            Assert.Equal(2, remainingRuns.Length);
+            Assert.Equal(new FactoryCell[] { new(43, -23), new(44, -23) }, FactoryConveyor.Cells(remainingRuns[0].Belt!.Points));
+            Assert.Equal(new FactoryCell[] { new(44, -21), new(44, -20), new(44, -19) }, FactoryConveyor.Cells(remainingRuns[1].Belt!.Points));
+
+            const string shell = "item_crystal_shell";
+            var hub = new SavedFactoryNode { NodeId = 80, TemplateId = "sp_hub_1", SceneName = scene,
+                RepairId = "repair_sp_hub_1_1", GridX = 31, GridY = -21, Direction = 1 };
+            var grinder = new SavedFactoryNode { NodeId = 81, TemplateId = "grinder_1", SceneName = scene, GridX = 41, GridY = -22 };
+            interest.Inventory.FactoryNodes.AddRange([hub, grinder]);
+            interest.Inventory.FactoryItems[shell] = 2;
+            var hubWire = FactoryNodeBuilder.Build(hub, tables, true);
+            var portId = hubWire.ComponentPos[66];
+            Assert.Contains(hubWire.Components, component => component.ComponentId == portId && component.Selector != null);
+            var select = new CsFactoryOp { OpType = 5, SetSelectTarget = new() { ComponentId = portId, ItemId = shell } };
+            await Op(select);
+            Assert.Equal(shell, PlayerSaveManager.LoadInventory(interest.Uid).FactoryNodes.Single(n => n.NodeId == 80).HubOutputItems![5]);
+            Assert.Single(hub.HubOutputItems!);
+            await Op(new CsFactoryOp { OpType = 2, PlaceBoxConveyor = new()
+            {
+                SceneName = scene, TemplateId = "grid_belt_01", DirectionOut = 2,
+                Points = [new(38, -20), new(38, -19), new(41, -19)]
+            } });
+            await Tick(25);
+            Assert.Equal(0, interest.Inventory.FactoryItems.GetValueOrDefault(shell));
+            Assert.Equal(2, grinder.Machine!.Buffers[41][shell]);
+            select.SetSelectTarget.ItemId = string.Empty;
+            await Op(select);
+            Assert.Null(hub.HubOutputItems);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
 

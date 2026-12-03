@@ -6,6 +6,11 @@ namespace Alicia.Server.Game;
 
 public static class FactoryTechnology
 {
+    internal const string ConveyorResearch = "tech_tundra_2_belt_1";
+
+    internal static bool CanPlaceConveyors(InventoryManager inventory) =>
+        inventory.UnlockedTechnologies.Contains(ConveyorResearch);
+
     public static ScdFactorySyncStt Project(InventoryManager inventory, TableAssetsLoader tables) => new()
     {
         Nodes = tables.FactoryTechNodes.Values.OrderBy(n => n.TechId, StringComparer.Ordinal).Select(node =>
@@ -44,13 +49,15 @@ public static class FactoryTechnology
             (previousLayer.Length > 0 && tables.FactoryTechNodes.Values.Any(n => n.Layer == previousLayer && !inventory.UnlockedTechnologies.Contains(n.TechId)))) return false;
         if (node.PreNode.Any(pre => !string.IsNullOrEmpty(pre) && !inventory.UnlockedTechnologies.Contains(pre)) ||
             node.Conditions.Any(c => !Progress(inventory, tables, c).Met) ||
-            node.Action is not { ActionType: 501, Parameters: [var parameter] } ||
-            parameter.ValueStringList is not [var blueprint] || !tables.Items.TryGetValue(blueprint, out var item) || item.Type != 12) return false;
+            node.Action is not { Parameters: [var parameter] } || parameter.ValueStringList is not [var target]) return false;
+        bool grantsBlueprint = node.Action.ActionType == 501 && tables.Items.TryGetValue(target, out var item) && item.Type == 12;
+        bool opensConveyor = id == ConveyorResearch && node.Action.ActionType == 2004 && target == nameof(UnlockSystemType.FacConveyor);
+        if (!grantsBlueprint && !opensConveyor) return false;
         var costs = node.CostItems.GroupBy(c => c.Id, StringComparer.Ordinal)
             .Select(g => (Id: g.Key, Count: g.Sum(c => (long)c.Count))).ToList();
         var rewards = node.UnlockReward.Where(r => r.Count > 0).GroupBy(r => r.ItemId, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.Sum(r => (long)r.Count), StringComparer.Ordinal);
-        rewards[blueprint] = rewards.GetValueOrDefault(blueprint) + 1;
+        if (grantsBlueprint) rewards[target] = rewards.GetValueOrDefault(target) + 1;
         if (node.CostItems.Any(c => c.Count <= 0) || costs.Any(c => c.Count > uint.MaxValue || !tables.Items.ContainsKey(c.Id)) ||
             node.UnlockReward.Any(r => r.Count < 0) || rewards.Any(r => !tables.Items.ContainsKey(r.Key) || r.Value > long.MaxValue - inventory.GetTotalCount(r.Key)) ||
             !inventory.ValidateAcrossBagAndDepots(costs.Select(c => (c.Id, (uint)c.Count))))
