@@ -11,6 +11,34 @@ public sealed class SectorRelayTowerTests
     private const string Gate = "map01_lv001_power_gate_2";
 
     [Fact]
+    public void WesternWastelandCorrection_MovesSavedTowerToHeroPosition()
+    {
+        const string scene = "map01_lv001";
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var inventory = new InventoryManager();
+        FactoryBootstrap.Ensure(inventory, tables, levels, scene);
+        var gate = inventory.FactoryNodes.Single(n => n.InstKey == "map01_lv001_power_gate_1");
+        var peer = inventory.FactoryNodes.Single(n => n.InstKey == Gate);
+        var identity = (gate.NodeId, gate.InteractiveObjectId);
+        var peerPosition = (peer.WorldPosition!.X, peer.WorldPosition.Y, peer.WorldPosition.Z);
+        gate.WorldPosition = new() { X = 163.0724f, Y = 118.89f, Z = 393.55222f };
+        gate.GridX = 163;
+        gate.GridY = 394;
+
+        inventory.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.True(FactoryBootstrap.Ensure(inventory, tables, levels, scene).Changed);
+        gate = inventory.FactoryNodes.Single(n => n.InstKey == gate.InstKey);
+        peer = inventory.FactoryNodes.Single(n => n.InstKey == Gate);
+        Assert.Equal(identity, (gate.NodeId, gate.InteractiveObjectId));
+        Assert.Equal(peerPosition, (peer.WorldPosition!.X, peer.WorldPosition.Y, peer.WorldPosition.Z));
+        var worldPosition = FactoryNodeBuilder.Build(gate, tables, false).Transform!.WorldPosition!;
+        Assert.Equal(164.079f, worldPosition.X, 4);
+        Assert.Equal(116.46f, worldPosition.Y, 4);
+        Assert.Equal(400.312f, worldPosition.Z, 4);
+        Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels, scene).Changed);
+    }
+
+    [Fact]
     public void QuarryCorrection_MovesRecordedExistingNodeToUserPosition_WithoutReplacingIdsOrOtherNodes()
     {
         var (tables, levels) = WorldProgressionTests.LoadAssets(); var inventory = new InventoryManager();
