@@ -99,6 +99,11 @@ public sealed partial class GameServer
         }, ct);
 
         var ctx = CreateContext(stream, interest, ct);
+        if (req.SceneName == ValleyTreatment.Scene && req.ScriptId == ValleyTreatment.ScriptId &&
+            req.Properties.ContainsKey(ValleyTreatment.Finished) &&
+            ValleyTreatment.Reconcile(interest, _tables, persistScript: true) is { } treatment)
+            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, treatment);
+
         var activated = interest.LevelScripts.OnPropertyUpdated(req.SceneName, req.ScriptId, req.Properties, sceneData);
         var propEffects = interest.LevelScripts.ExecuteTriggerOnNewlyActivated(req.SceneName, sceneData, activated);
         await _story.ApplyScriptEffectsAsync(ctx, req.SceneName, activated, propEffects);

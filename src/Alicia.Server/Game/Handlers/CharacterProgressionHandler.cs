@@ -143,7 +143,7 @@ public sealed class CharacterProgressionHandler(IServerTransport transport)
             });
 
             if (consumed.Count > 0)
-                await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, InventoryManager.BuildSyncModifyPacket(stackables: consumed));
+                await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, interest.Inventory.BuildSyncModifyPacket(stackables: consumed));
 
             if (goldCost > 0)
             {

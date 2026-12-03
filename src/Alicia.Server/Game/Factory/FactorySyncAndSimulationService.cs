@@ -567,7 +567,7 @@ public sealed class FactorySyncAndSimulationService(
             return false;
         }
         if (previousDepotCounts.Count > 0)
-            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, InventoryManager.BuildSyncModifyPacket(stackables: new()
+            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, interest.Inventory.BuildSyncModifyPacket(stackables: new()
             {
                 [ItemDepotType.Factory] = previousDepotCounts.Keys.ToDictionary(item => item, item => factoryDepot.GetValueOrDefault(item))
             }));
@@ -675,7 +675,7 @@ public sealed class FactorySyncAndSimulationService(
         }
         if (grids.Count > 0)
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(bagGrids: grids, isNew: true));
+                interest.Inventory.BuildSyncModifyPacket(bagGrids: grids, isNew: true));
     }
 
     public static Task RejectFactoryOpAsync(SessionContext ctx, CsHead head, CsFactoryOp request, string message) =>

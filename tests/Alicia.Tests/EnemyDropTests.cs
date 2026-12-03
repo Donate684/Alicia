@@ -126,13 +126,45 @@ public sealed class EnemyDropTests
             Assert.DoesNotContain(await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open), f => f.Cmd is 263 or 101);
             var chestDrop = Assert.Single(PlayerSaveManager.LoadWorld(player.Uid, out _).GroundLoot!);
             Assert.Equal(GroundLoot.Chest, chestDrop.SourceType);
-            Load(PlayerSaveManager.LoadWorld(player.Uid, out _), PlayerSaveManager.LoadInventory(player.Uid));
+            Assert.Equal(chest.LevelLogicId, chestDrop.SourceEntityId);
+            var legacyOpen = PlayerSaveManager.LoadWorld(player.Uid, out _);
+            legacyOpen.GroundLoot = [chestDrop with { SourceEntityId = 0 }];
+            var legacyInventory = PlayerSaveManager.LoadInventory(player.Uid);
+            Load(legacyOpen, legacyInventory);
+            await Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = legacyOpen.SceneName });
+            Assert.True(player.IsEntityVisible(chest.LevelLogicId));
             Assert.DoesNotContain(await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open), f => f.Cmd is 263 or 101);
+            using (PlayerSaveManager.UseIsolatedRoot(blockedRoot))
+                Assert.DoesNotContain(await Move(new(position.X + 2.5f, position.Y, position.Z)),
+                    f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
+            Assert.True(player.IsEntityVisible(chest.LevelLogicId));
             var chestPickup = await Move(new(position.X + 2, position.Y, position.Z));
             Assert.Contains(chestPickup, f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
+            Assert.Contains(chestPickup.Where(f => f.Cmd == (int)CmdId.ScObjectLeaveView)
+                .SelectMany(f => Serializer.Deserialize<ScObjectLeaveView>(f.Body.AsSpan()).ObjList),
+                entry => entry.ObjId == chest.LevelLogicId);
+            Assert.False(player.IsEntityVisible(chest.LevelLogicId));
             foreach (var item in chestDrop.Items.GroupBy(item => item.ItemId))
-                Assert.Equal(item.Sum(x => x.Count), player.Inventory.GetTotalCount(item.Key));
+            {
+                long received = item.Key switch
+                {
+                    RewardWallet.Gold => player.Wallet.Gold,
+                    RewardWallet.Diamond => player.Wallet.Diamond,
+                    _ => player.Inventory.GetTotalCount(item.Key)
+                };
+                Assert.Equal(item.Sum(x => x.Count), received);
+            }
+            Assert.Contains(chestPickup, f => f.Cmd == (int)CmdId.ScSyncWallet);
             Assert.Null(PlayerSaveManager.LoadWorld(player.Uid, out _).GroundLoot);
+            var looted = PlayerSaveManager.LoadWorld(player.Uid, out _);
+            Assert.Contains(chest.LevelLogicId, looted.HiddenEntitiesByScene![looted.SceneName]);
+            Load(looted, PlayerSaveManager.LoadInventory(player.Uid));
+            Assert.False(player.IsEntityVisible(chest.LevelLogicId));
+
+            looted.HiddenEntitiesByScene = null;
+            Load(looted, legacyInventory);
+            await Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = looted.SceneName });
+            Assert.False(player.IsEntityVisible(chest.LevelLogicId));
         }
         finally
         {

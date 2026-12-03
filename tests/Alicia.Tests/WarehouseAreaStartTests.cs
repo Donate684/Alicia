@@ -92,6 +92,51 @@ public sealed class WarehouseAreaStartTests
 public sealed partial class TcpProtocolIntegrationTests
 {
     [Fact]
+    public async Task WesternWasteland_LeavesThePreviousAreaAfterTheQuestTransition()
+    {
+        const string scene = "map01_lv001";
+        const ulong previousArea = 50001;
+        const ulong legacyArea = 50020;
+        int port = GetFreeTcpPort();
+        _server.Start(port);
+        _client = new TcpClient();
+        // Use the normal login and scene-load path, including a legacy permanent reveal.
+        await _client.ConnectAsync(IPAddress.Loopback, port);
+        _stream = _client.GetStream();
+        await SendFrameAsync(_stream, CmdId.CsLogin, 1,
+            new CsLogin { Uid = _testUid, Token = "test_token", ClientVersion = "0.1.4" });
+        await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
+            typeof(GameServer).GetField("_sessions", flags)!.GetValue(_server)!;
+        var interest = Assert.Single(sessions.Values).Interest;
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", flags)!.GetValue(_server)!;
+        interest.TransitionToScene(scene, 21, new Vector(300, 115, 352), new Vector());
+        interest.Missions.LoadFromSave(StoryCharacterRewardTests.AtQuest("mission_mai_e1m4_q#2"), tables.Missions);
+        interest.MarkEntitiesRevealed([legacyArea]);
+
+        await SendFrameAsync(_stream, CmdId.CsSceneLoadFinish, 2, new CsSceneLoadFinish { SceneName = scene });
+        await SendFrameAsync(_stream, CmdId.CsPing, 3, new CsPing());
+        await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        Assert.True(interest.IsEntityVisible(previousArea));
+        Assert.DoesNotContain(previousArea, interest.ExportWorldSave().RevealedEntities);
+        Assert.DoesNotContain(legacyArea, interest.ExportWorldSave().RevealedEntities);
+
+        await SendFrameAsync(_stream, CmdId.CsMoveObjectMove, 4, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = interest.LeaderObjId, MotionInfo = new() { Position = new Vector(318.33f, 115.21f, 352.02f) } }]
+        });
+        var frames = await ReadFramesUntilAsync(_stream, CmdId.ScMoveObjectMove, TimeSpan.FromSeconds(5));
+        int completed = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScQuestStateUpdate &&
+            Deserialize<ScQuestStateUpdate>(frame.Body) is { QuestId: "mission_mai_e1m4_q#2", QuestState: 3 });
+        int leave = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScObjectLeaveView &&
+            Deserialize<ScObjectLeaveView>(frame.Body).ObjList.Any(actor => actor.ObjId == previousArea));
+        Assert.True(completed >= 0 && leave > completed);
+        Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e1m4_q#3"));
+        Assert.False(interest.IsEntityVisible(previousArea));
+    }
+
+    [Fact]
     public async Task WarehouseAreas_AreSentOnSceneLoad_AndOnlyLeaderMovementStartsLongshot()
     {
         int port = GetFreeTcpPort();

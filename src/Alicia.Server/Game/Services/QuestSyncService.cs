@@ -242,7 +242,7 @@ public sealed class QuestSyncService(
         if (sceneData != null)
         {
             await _worldMechanics.SyncReconstructedPopulationAsync(ctx, sceneData);
-            await SyncQuestNpcDemandsAsync(ctx, sceneData);
+            await SyncQuestDemandsAsync(ctx, sceneData);
         }
         if (questActivated)
             await SyncActiveQuestRequirementsAsync(ctx, interest.CurrentScene);
@@ -269,7 +269,7 @@ public sealed class QuestSyncService(
         if (modStackables.Count == 0 && addedInsts.Count == 0 && modBagGrids.Count == 0) return;
 
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
+            interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
         PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         ctx.Log("INFO", "Mission", $"Granted quest reward(s) [{string.Join(',', rewardIds)}] to UID '{interest.Uid}'.");
     }
@@ -285,20 +285,24 @@ public sealed class QuestSyncService(
                 !string.Equals(m.SceneId, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))) return;
 
         await _worldMechanics.SyncReconstructedPopulationAsync(ctx, scene);
-        var npcDemands = CollectQuestNpcDemands(interest.CurrentScene, scene, interest);
+        var questDemands = CollectQuestDemands(interest.CurrentScene, scene, interest);
         var areaIds = new List<ulong>();
         // Client quest-start actions can subscribe to these areas immediately on
         // Processing. Do not expose unrelated interactives, enemies or story gates.
         foreach (string area in interest.Missions.GetRequiredMissionAreaIds(_transport.Tables.Missions, interest.CurrentScene))
-            if (scene.FindInteractiveByMissionArea(area) is { } entity) areaIds.Add(entity.LevelLogicId);
+            if (scene.FindInteractiveByMissionArea(area) is { IsQuestDemandArea: false } entity) areaIds.Add(entity.LevelLogicId);
 
         areaIds.AddRange(RemainingSideMissionWorld.Demands(interest.CurrentScene, interest, _transport.Tables.Missions)
-            .Where(id => scene.InteractivesById.ContainsKey(id)));
-        var placementIds = npcDemands.Keys.Concat(areaIds).Distinct().ToList();
+            .Where(id => scene.InteractivesById.GetValueOrDefault(id) is { IsQuestDemandArea: false }));
+        var placementIds = questDemands.Keys.Concat(areaIds).Distinct().ToList();
         var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(scene, placementIds, interest.Missions.IsQuestProcessing);
         await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, [], placement);
 
-        var (questEnter, questLeave) = interest.RefreshQuestDemands(scene, npcDemands, stream: true);
+        // Retire the old area after quest-state callbacks have received the transition.
+        foreach (var (id, source) in interest.Visibility.QuestEntityDemands)
+            if (scene.InteractivesById.GetValueOrDefault(id) is { IsQuestDemandArea: true })
+                questDemands.TryAdd(id, source);
+        var (questEnter, questLeave) = interest.RefreshQuestDemands(scene, questDemands, stream: true);
         if (questLeave != null)
             await ctx.NotifyAsync(CmdId.ScObjectLeaveView, questLeave);
         areaIds.AddRange(RemainingSideMissionWorld.DutyReportActors(scene, interest.Missions));
@@ -311,7 +315,7 @@ public sealed class QuestSyncService(
             PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 
-    public Dictionary<ulong, string> CollectQuestNpcDemands(string sceneName, SceneData sceneData, SceneInterestManager interest)
+    public Dictionary<ulong, string> CollectQuestDemands(string sceneName, SceneData sceneData, SceneInterestManager interest)
     {
         var tables = _transport.Tables;
         var demands = new Dictionary<ulong, string>();
@@ -335,7 +339,22 @@ public sealed class QuestSyncService(
         foreach (ulong id in interest.Missions.GetRequiredTrackingEntityIds(tables.Missions, sceneName, sceneData))
             AddDemand(id, "quest-tracking");
         foreach (ulong id in RemainingSideMissionWorld.Demands(sceneName, interest, tables.Missions))
-            if (sceneData.NpcsById.ContainsKey(id)) AddDemand(id, "side-mission-placement");
+        {
+            AddDemand(id, "side-mission-placement");
+            AddAreaDemand(id);
+        }
+
+        foreach (string areaId in interest.Missions.GetRequiredMissionAreaIds(tables.Missions, sceneName, tables.Guides))
+            if (sceneData.FindInteractiveByMissionArea(areaId) is { } area)
+                AddAreaDemand(area.LevelLogicId);
+        foreach (ulong id in interest.Missions.GetRequiredTrackingEntityIds(tables.Missions, sceneName, sceneData))
+            AddAreaDemand(id);
+
+        void AddAreaDemand(ulong id)
+        {
+            if (sceneData.InteractivesById.GetValueOrDefault(id) is { IsQuestDemandArea: true })
+                demands.TryAdd(id, "quest-area");
+        }
 
         // The native invitation radio is gated by completion of e1m8 in script 80000.
         // The exported graph shows the radio trigger, but omits who reveals its NPC.
@@ -357,7 +376,8 @@ public sealed class QuestSyncService(
 
     public List<ulong> CollectMissionRequiredNonNpcEntityIds(string sceneName, SceneData sceneData, SceneInterestManager interest) =>
         CollectMissionRequiredEntityIds(sceneName, sceneData, interest)
-            .Where(id => !sceneData.NpcsById.ContainsKey(id))
+            .Where(id => !sceneData.NpcsById.ContainsKey(id) &&
+                sceneData.InteractivesById.GetValueOrDefault(id) is not { IsQuestDemandArea: true })
             .ToList();
 
     private static ScObjectEnterView? MergeEnterViews(ScObjectEnterView? primary, ScObjectEnterView? secondary)
@@ -381,9 +401,9 @@ public sealed class QuestSyncService(
         };
     }
 
-    private async Task SyncQuestNpcDemandsAsync(SessionContext ctx, SceneData sceneData, Dictionary<ulong, string>? npcDemands = null)
+    private async Task SyncQuestDemandsAsync(SessionContext ctx, SceneData sceneData)
     {
-        var demands = npcDemands ?? CollectQuestNpcDemands(sceneData.SceneId, sceneData, ctx.Interest);
+        var demands = CollectQuestDemands(sceneData.SceneId, sceneData, ctx.Interest);
         var (enter, leave) = ctx.Interest.RefreshQuestDemands(sceneData, demands, stream: true);
         if (leave != null)
             await ctx.NotifyAsync(CmdId.ScObjectLeaveView, leave);
@@ -447,14 +467,14 @@ public sealed class QuestSyncService(
             await enemyDeathProperties.SyncAsync(ctx);
 
         await _worldMechanics.SyncReconstructedPopulationAsync(ctx, sceneData);
-        var npcDemands = CollectQuestNpcDemands(sceneName, sceneData, interest);
+        var questDemands = CollectQuestDemands(sceneName, sceneData, interest);
         var revealIds = CollectMissionRequiredNonNpcEntityIds(sceneName, sceneData, interest);
         revealIds.AddRange(RemainingSideMissionWorld.Demands(sceneName, interest, tables.Missions)
-            .Where(id => sceneData.InteractivesById.ContainsKey(id)));
+            .Where(id => sceneData.InteractivesById.GetValueOrDefault(id) is { IsQuestDemandArea: false }));
         var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData,
-            npcDemands.Keys.Concat(revealIds).Distinct().ToList(), interest.Missions.IsQuestProcessing);
+            questDemands.Keys.Concat(revealIds).Distinct().ToList(), interest.Missions.IsQuestProcessing);
         await _story.ApplyScriptEffectsAsync(ctx, sceneName, [], placement);
-        var (questEnter, questLeave) = interest.RefreshQuestDemands(sceneData, npcDemands, stream: true);
+        var (questEnter, questLeave) = interest.RefreshQuestDemands(sceneData, questDemands, stream: true);
         if (questLeave != null)
             await ctx.NotifyAsync(CmdId.ScObjectLeaveView, questLeave);
         revealIds.AddRange(RemainingSideMissionWorld.DutyReportActors(sceneData, interest.Missions));

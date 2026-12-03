@@ -41,7 +41,7 @@ public sealed partial class ProcessorCraftTests
         Assert.Equal(equip.InstId, Assert.Single(full.Bag!.Grids).Inst!.InstId);
         Assert.Equal(legacy.InstId, Assert.Single(full.Depot[(int)ItemDepotType.Equip].InstList).Inst!.InstId);
         var changed = new List<ScdItemGrid>(); var removed = new List<int>();
-        inventory.MoveInBag(grid.GridIndex, 29, f.Tables, changed, removed);
+        inventory.MoveInBag(grid.GridIndex, inventory.BagGridLimit - 1, f.Tables, changed, removed);
         Assert.Equal(equip.InstId, Assert.Single(changed).Inst!.InstId);
         inventory.TidyBag(f.Tables, [], []);
         Assert.Equal(equip.InstId, Assert.Single(inventory.BuildFullBagSync(f.Tables).Bag!.Grids).Inst!.InstId);

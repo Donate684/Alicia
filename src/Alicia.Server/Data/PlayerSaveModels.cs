@@ -66,7 +66,9 @@ public sealed class WorldSaveState
 }
 
 public sealed record SavedGroundLoot(string Scene, int SourceType, string SourceTemplate,
-    float X, float Y, float Z, List<SavedGroundLootItem> Items);
+    float X, float Y, float Z, List<SavedGroundLootItem> Items,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    ulong SourceEntityId = 0);
 
 public sealed record SavedGroundLootItem(string ItemId, long Count, string Model, List<string>? GemTerms = null);
 
@@ -98,8 +100,15 @@ public sealed class SavedCharProfile
     public Dictionary<string, int> SkillLevels { get; set; } = new(StringComparer.Ordinal);
 }
 
+public sealed record SavedManualWorkItem(string Id, uint Count);
+public sealed record SavedManualWorkOrder(string FormulaId, int Count, long UnitDurationMs,
+    List<SavedManualWorkItem> Ingredients, List<SavedManualWorkItem> Outcomes);
+public sealed record SavedManualWork(List<SavedManualWorkOrder> Queue, long HeadStartTms, long PauseTms, bool InBlock);
+
 public sealed class InventorySaveState
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedManualWork? ManualWork { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? UnlockedTechnologies { get; set; }
     public List<string>? ReadProcessorFormulas { get; set; }
@@ -123,6 +132,10 @@ public sealed class InventorySaveState
     public List<SavedEquipInstance> Equips { get; set; } = [];
 
     public List<SavedBagGrid> BagGrids { get; set; } = [];
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int BagSlotLimit { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AjiTreatmentSettled { get; set; }
     public List<string> QuickBarItems { get; set; } = [];
     public int QuickBarPos { get; set; }
     public Dictionary<int, List<string>> FactoryQuickbars { get; set; } = [];

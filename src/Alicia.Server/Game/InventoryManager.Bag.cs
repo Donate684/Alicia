@@ -67,7 +67,7 @@ public sealed partial class InventoryManager
                 Unlocked = [.. _unlockedFormulas.OrderBy(x => x, StringComparer.Ordinal)],
                 Visible = visible
             },
-            ManuallyWork = new ScdFactorySyncManuallyWork(),
+            ManuallyWork = ManualWorkQueue.BuildSync(ManualWork),
             Manufacture = new ScdFactoryManufacture(),
             Trade = new ScdFactoryTrade(),
             Repair = new ScdFactoryRepair { Buildings = FactoryRepair.BrokenBuildings(this, tables) },
@@ -198,13 +198,37 @@ public sealed partial class InventoryManager
         bool changed = false;
         foreach (var (index, slot) in _bagGrids.ToList())
         {
-            if (!tables.Items.TryGetValue(slot.Id, out var item) || item.DepotType != ItemDepotType.SpecialItem) continue;
+            if (!tables.Items.ContainsKey(slot.Id) || ResolveDepotType(slot.Id, tables) != ItemDepotType.SpecialItem) continue;
             long have = SpecialItems.GetValueOrDefault(slot.Id);
             if (slot.Count <= 0 || have < 0 || have > long.MaxValue - slot.Count) continue;
             SpecialItems[slot.Id] = have + slot.Count;
             _bagGrids.Remove(index);
             changed = true;
         }
+        return changed;
+    }
+
+    internal bool ReconcileStorageRewards(TableAssetsLoader tables)
+    {
+        bool changed = RemoveStackableFromInventory(SceneCollectibles.BagSlotReward);
+        foreach (var (id, count) in FactoryItems.ToArray())
+        {
+            if (tables.Items.GetValueOrDefault(id)?.Type != 12) continue;
+            long owned = SpecialItems.GetValueOrDefault(id);
+            if (owned > long.MaxValue - count) continue;
+            SpecialItems[id] = owned + count;
+            FactoryItems.Remove(id);
+            changed = true;
+        }
+        return changed;
+    }
+
+    internal bool RemoveStackableFromInventory(string id)
+    {
+        bool changed = SpecialItems.Remove(id) | MissionItems.Remove(id) | FactoryItems.Remove(id);
+        foreach (int slot in _bagGrids.Where(entry => string.Equals(entry.Value.Id, id, StringComparison.OrdinalIgnoreCase))
+                     .Select(entry => entry.Key).ToArray())
+            changed |= _bagGrids.Remove(slot);
         return changed;
     }
 

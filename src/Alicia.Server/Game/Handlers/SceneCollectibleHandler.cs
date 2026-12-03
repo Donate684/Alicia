@@ -48,12 +48,18 @@ internal static class SceneCollectibleHandler
     {
         var player = ctx.Interest;
         var progress = player.Collectibles;
+        int previousBagLimit = player.Inventory.BagGridLimit;
         if (player.IsAuthenticated && !player.PendingTeleportOnSceneLoad &&
             PlanSubmission(ctx) is { } plan &&
             TryCommit(ctx, progress.WithSubmission(plan.Level, plan.Count), plan.Spent, plan.Rewards, out var bag))
         {
             // The success event refreshes the panel from inventory immediately.
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, bag!);
+            await RewardWallet.SettleAsync(ctx);
+            // TAlpha can display one fewer unlocked slot after a capacity-only delta.
+            // The full sync rebuilds the slots from the committed capacity.
+            if (player.Inventory.BagGridLimit != previousBagLimit)
+                await ctx.NotifyAsync(CmdId.ScItemBagSync, player.Inventory.BuildFullBagSync(ctx.Tables));
         }
 
         await ctx.SendAsync(CmdId.ScSceneSubmitEther, head.UpSeqId, new ScSceneSubmitEther
@@ -101,7 +107,7 @@ internal static class SceneCollectibleHandler
         var player = ctx.Interest;
         var staged = new InventoryManager();
         staged.LoadFromSave(player.ExportInventorySave(), ctx.Tables);
-        ApplyInventory(staged, ctx.Tables, etherSpent, rewards);
+        ApplyInventory(staged, ctx.Tables, next.EtherLevel, etherSpent, rewards);
         var world = player.ExportWorldSave();
         world.SceneCollectibles = next;
         bag = null;
@@ -109,23 +115,27 @@ internal static class SceneCollectibleHandler
             return false;
 
         player.Collectibles.Load(next);
-        bag = ApplyInventory(player.Inventory, ctx.Tables, etherSpent, rewards);
+        bag = ApplyInventory(player.Inventory, ctx.Tables, next.EtherLevel, etherSpent, rewards);
         return true;
     }
 
     private static ScItemBagSyncModify ApplyInventory(InventoryManager inventory, TableAssetsLoader tables,
-        int etherSpent, IReadOnlyList<RewardBundle> rewards)
+        int etherLevel, int etherSpent, IReadOnlyList<RewardBundle> rewards)
     {
         var stacks = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var instances = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var grids = new List<ScdItemGrid>();
         var deletedGrids = new List<int>();
+        int previousBagLimit = inventory.BagGridLimit;
         if (etherSpent > 0)
+        {
+            inventory.EnsureBagSlots(SceneCollectibles.BagCapacityForLevel(tables, etherLevel));
             inventory.ConsumeAcrossBagAndDepots([(SceneCollectibles.EtherItem, (uint)etherSpent)], stacks, grids, deletedGrids);
+        }
         foreach (var reward in rewards)
             inventory.GrantToBagOrDepot(reward.Id, reward.Count, tables, stacks, instances, grids);
-        return InventoryManager.BuildSyncModifyPacket(stackables: stacks, addedInsts: instances, bagGrids: grids, delBagGrids: deletedGrids,
-            isNew: rewards.Count > 0);
+        return inventory.BuildSyncModifyPacket(stackables: stacks, addedInsts: instances, bagGrids: grids, delBagGrids: deletedGrids,
+            isNew: rewards.Count > 0, includeBagLimit: inventory.BagGridLimit != previousBagLimit);
     }
 
     private sealed record Submission(int Level, int Count, int Spent, List<RewardBundle> Rewards);

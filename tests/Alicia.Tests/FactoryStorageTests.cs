@@ -83,7 +83,7 @@ public sealed class FactoryStorageTests
         node.GridBoxItems = Enumerable.Range(0, 6).Select(_ => new SavedFactoryStorageItem()).ToList();
         node.GridBoxItems[0] = new() { ItemId = Medicine, Count = 2 };
         var inventory = new InventoryManager(); inventory.FactoryNodes.Add(node);
-        inventory.LoadFromSave(new() { FactoryNodes = [node], BagGrids = Enumerable.Range(0, InventoryManager.BagGridLimit)
+        inventory.LoadFromSave(new() { FactoryNodes = [node], BagGrids = Enumerable.Range(0, inventory.BagGridLimit)
             .Select(i => new SavedBagGrid { GridIndex = i, Id = "item_glass_bottle", Count = 50 }).ToList() }, tables);
         Assert.False(inventory.TryMoveStorageToBag(node, 0, -1, tables, []));
         Assert.False(inventory.TryMoveStorageToBag(node, 6, 0, tables, []));

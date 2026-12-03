@@ -147,7 +147,7 @@ public sealed partial class GameServer
         OnLog?.Invoke("INFO", "Inventory", $"UseItem '{itemId}' x{count} (grid={req.GridIndex}, targets=[{string.Join(',', targetIds)}]).");
 
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
-            InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids, useBlackboard: bbPatch), ct);
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids, useBlackboard: bbPatch), ct);
 
         await SendPacketAsync(stream, CmdId.ScItemBagUseItem, head.UpSeqId, new ScItemBagUseItem
         {
@@ -184,81 +184,9 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsFactoryManuallyWorkAppend>(ms);
-        int mult = Math.Max(1, req.Count);
-
-        await _progression.SyncOwnedBlueprintFormulasAsync(CreateContext(stream, interest, ct));
-        if (!_tables.ManualCrafts.TryGetValue(req.FormulaId, out var formula) ||
-            !interest.Inventory.UnlockedFormulas.Contains(req.FormulaId))
-        {
-            OnLog?.Invoke("WARN", "Craft", $"Unavailable manual craft formula '{req.FormulaId}'.");
-            await SendPacketAsync(stream, CmdId.ScFactoryModifyManuallyWork, head.UpSeqId,
-                new ScFactoryModifyManuallyWork(), ct);
-            return;
-        }
-
-        var ingredients = formula.Ingredients.Select(i => (i.Id, (uint)(i.Count * mult))).ToList();
-        if (!interest.Inventory.ValidateAcrossBagAndDepots(ingredients))
-        {
-            OnLog?.Invoke("WARN", "Craft", $"Insufficient ingredients for manual craft '{req.FormulaId}' x{mult}.");
-            await SendPacketAsync(stream, CmdId.ScFactoryModifyManuallyWork, head.UpSeqId,
-                new ScFactoryModifyManuallyWork(), ct);
-            return;
-        }
-
-        var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
-        var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
-        var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
-        var modBagGrids = new List<ScdItemGrid>();
-        var delBagGrids = new List<int>();
-
-        interest.Inventory.ConsumeAcrossBagAndDepots(ingredients, modStackables, modBagGrids, delBagGrids);
-        foreach (var outItem in formula.Outcomes)
-            interest.Inventory.GrantToBagOrDepot(outItem.Id, (long)outItem.Count * mult, _tables, modStackables, addedInsts, modBagGrids);
-
-        if (!TryCommitInventory(interest, before))
-        {
-            await SendPacketAsync(stream, CmdId.ScFactoryModifyManuallyWork, head.UpSeqId,
-                new ScFactoryModifyManuallyWork(), ct);
-            return;
-        }
-        OnLog?.Invoke("INFO", "Craft",
-            $"ManualCraft '{req.FormulaId}' x{mult} -> [{string.Join(", ", formula.Outcomes.Select(o => $"{o.Id}x{o.Count * mult}"))}].");
-
-        await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
-            InventoryManager.BuildSyncModifyPacket(
-                stackables: modStackables,
-                addedInsts: addedInsts,
-                isNew: true,
-                bagGrids: modBagGrids,
-                delBagGrids: delBagGrids), ct);
-
-        await SendPacketAsync(stream, CmdId.ScFactoryModifyManuallyWork, head.UpSeqId,
-            new ScFactoryModifyManuallyWork(), ct);
-
-        await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
-    }
-
-    private async Task HandleFactoryManuallyWorkCancelAsync(
-        Stream stream,
-        CsHead head,
-        CancellationToken ct)
-    {
-        await SendPacketAsync(stream, CmdId.ScFactoryManuallyWorkCancel, head.UpSeqId, new ScFactoryManuallyWorkCancel(), ct);
-        await SendPacketAsync(stream, CmdId.ScFactoryModifyManuallyWork, Interlocked.Increment(ref _serverNotifySeqId),
-            new ScFactoryModifyManuallyWork(), ct);
-    }
-
-    private async Task HandleFactoryManuallyWorkPauseResumeAsync(
-        Stream stream,
-        CsHead head,
-        bool isPause,
-        CancellationToken ct)
-    {
-        await SendPacketAsync(stream, CmdId.ScFactoryModifyManuallyWork, head.UpSeqId,
-            new ScFactoryModifyManuallyWork
-            {
-                PauseTms = isPause ? Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() : 0
-            }, ct);
+        var ctx = CreateContext(stream, interest, ct);
+        await _progression.SyncOwnedBlueprintFormulasAsync(ctx);
+        await ManualWorkQueue.AppendAsync(ctx, req, head.UpSeqId, this);
     }
 
     private async Task HandleFactoryWorkshopMakeAsync(
@@ -309,7 +237,7 @@ public sealed partial class GameServer
             return;
         }
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
+            interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
 
         await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
             new ScFactoryCommonRet { Success = true, NewItems = newItems }, ct);
@@ -389,7 +317,7 @@ public sealed partial class GameServer
             delBagGrids.Clear();
         }
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
-            InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
     }
 
     private async Task HandleItemBagMoveInBagAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
@@ -406,7 +334,7 @@ public sealed partial class GameServer
             delBagGrids.Clear();
         }
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
-            InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
     }
 
     private async Task HandleItemBagSplitInBagAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
@@ -419,7 +347,7 @@ public sealed partial class GameServer
         if (!TryCommitInventory(interest, before))
             modBagGrids.Clear();
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
-            InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids), ct);
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: modBagGrids), ct);
     }
 
     private async Task HandleItemBagFactoryDepotToBagAsync(Stream stream, byte[] bodyBuf, CsHead head, SceneInterestManager interest, CancellationToken ct)
@@ -437,7 +365,7 @@ public sealed partial class GameServer
         }
         OnLog?.Invoke("INFO", "Inventory", $"FactoryDepotToBag items={req.Items.Count}, modGrids={modBagGrids.Count}");
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids), ct);
+            interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids), ct);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
@@ -456,7 +384,7 @@ public sealed partial class GameServer
         }
         OnLog?.Invoke("INFO", "Inventory", $"FactoryDepotToBagGrid '{req.Id}' x{req.Count} -> grid={req.GridIndex}, modGrids={modBagGrids.Count}");
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids), ct);
+            interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids), ct);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
@@ -480,7 +408,7 @@ public sealed partial class GameServer
         }
         OnLog?.Invoke(notAll ? "WARN" : "INFO", "Inventory", $"BagToFactoryDepot grids=[{string.Join(',', req.GridList)}], moved={delBagGrids.Count}, notAll={notAll}");
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInstances, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
+            interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInstances, bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
         await SendPacketAsync(stream, CmdId.ScItemBagBagToFactoryDepot, Interlocked.Increment(ref _serverNotifySeqId),
             new ScItemBagBagToFactoryDepot { NotAllSuccess = notAll }, ct);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
@@ -500,7 +428,7 @@ public sealed partial class GameServer
             delBagGrids.Clear();
         }
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
-            InventoryManager.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: modBagGrids, delBagGrids: delBagGrids), ct);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 
@@ -514,7 +442,7 @@ public sealed partial class GameServer
         if (!TryCommitInventory(interest, before))
             modStackables.Clear();
         await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, head.UpSeqId,
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables), ct);
+            interest.Inventory.BuildSyncModifyPacket(stackables: modStackables), ct);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
     }
 

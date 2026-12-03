@@ -197,7 +197,7 @@ public sealed class FactoryLogisticsHandler(
         if (!await _sync.CommitFactoryOperationAsync(ctx, head, req, before, nodeId: node.NodeId)) return;
         if (stackables.Count > 0 || added.Count > 0 || bag.Count > 0)
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(stackables: stackables, addedInsts: added, bagGrids: bag));
+                inventory.BuildSyncModifyPacket(stackables: stackables, addedInsts: added, bagGrids: bag));
         await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionNodes, delta);
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, response);
@@ -249,7 +249,7 @@ public sealed class FactoryLogisticsHandler(
             return;
         }
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            InventoryManager.BuildSyncModifyPacket(bagGrids: changed, delBagGrids: removed));
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: changed, delBagGrids: removed));
         await _sync.SyncFactoryPowerAsync(ctx, region);
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
         {
@@ -323,7 +323,7 @@ public sealed class FactoryLogisticsHandler(
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Belt pickup could not be saved.");
             return;
         }
-        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, InventoryManager.BuildSyncModifyPacket(bagGrids: changed));
+        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, interest.Inventory.BuildSyncModifyPacket(bagGrids: changed));
         await _sync.SyncFactoryPowerAsync(ctx, region);
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { Index = req.Index, OpType = req.OpType, MoveItemConveyorToBag = new() });
@@ -400,7 +400,7 @@ public sealed class FactoryLogisticsHandler(
             return;
         }
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            InventoryManager.BuildSyncModifyPacket(stackables: new() { [ItemDepotType.Factory] = new() { [op.ItemId] = total } }));
+            interest.Inventory.BuildSyncModifyPacket(stackables: new() { [ItemDepotType.Factory] = new() { [op.ItemId] = total } }));
         await _sync.SyncFactoryPowerAsync(ctx, region);
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { Index = request.Index, OpType = request.OpType, MoveItemCacheToDepot = new() });
@@ -439,7 +439,7 @@ public sealed class FactoryLogisticsHandler(
             return;
         }
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            InventoryManager.BuildSyncModifyPacket(bagGrids: changed, delBagGrids: removed));
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: changed, delBagGrids: removed));
         await _sync.SyncFactoryPowerAsync(ctx, region);
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
         {

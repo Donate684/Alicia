@@ -334,6 +334,29 @@ public sealed class EntityVisibilityTracker
         }
     }
 
+    internal void DiscardLegacyQuestAreaReveals(SceneData scene)
+    {
+        if (scene.SceneId != _host.CurrentScene) return;
+
+        _revealedHiddenEntities.RemoveWhere(id =>
+        {
+            if (scene.InteractivesById.GetValueOrDefault(id) is not
+                    { IsQuestDemandArea: true, BelongLevelScriptId: 0 } area ||
+                area.Properties.FirstOrDefault(p => p.Key == "mission_area_uid")
+                    ?.Value?.ValueArray.FirstOrDefault()?.ValueString is not { Length: > 0 } areaId)
+                return false;
+
+            // Archived reveals have no provenance. Preserve script-owned areas and explicit
+            // references to scriptless areas, including IDs supplied through script properties.
+            string idText = id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return !scene.LevelScripts.Any(script =>
+                script.EmbeddedActionMap?.Contains(idText, StringComparison.Ordinal) == true ||
+                script.EmbeddedActionMap?.Contains(areaId, StringComparison.Ordinal) == true ||
+                script.Properties.Any(property => property.Value?.ValueArray.Any(value =>
+                    value.ValueBit64 == (long)id || value.ValueString == areaId) == true));
+        });
+    }
+
     public bool ResetSceneEntity(SceneData? scene, ulong id)
     {
         if (FindSceneEntity(scene, id) is not { } entity || _host.IsRetiredStoryEntity(entity) ||
@@ -574,8 +597,16 @@ public sealed class EntityVisibilityTracker
 
         var leaves = CollectExpiredDemandLeaves(scene, previous.Keys.Except(nextDemands.Keys));
         var enterNpcs = new List<SceneNpc>();
+        var enterAreas = new List<SceneInteractive>();
         foreach (ulong id in nextDemands.Keys)
         {
+            if (scene.InteractivesById.TryGetValue(id, out var area) && area.IsQuestDemandArea &&
+                IsEligibleForStreaming(area) && !_visible.ContainsKey(id))
+            {
+                _host.PrepareInteractiveProperties(area);
+                _visible[id] = (area.EntityType, area.Position);
+                enterAreas.Add(ToSceneInteractive(area));
+            }
             if (scene.NpcsById.TryGetValue(id, out var npc) && IsEligibleForStreaming(npc) && !_visible.ContainsKey(id))
             {
                 _visible[id] = (npc.EntityType, _demands.GetNpcPosition(_host.CurrentScene, npc));
@@ -583,11 +614,11 @@ public sealed class EntityVisibilityTracker
             }
         }
 
-        ScObjectEnterView? enterView = enterNpcs.Count == 0 ? null : new ScObjectEnterView
+        ScObjectEnterView? enterView = enterNpcs.Count == 0 && enterAreas.Count == 0 ? null : new ScObjectEnterView
         {
             SceneName = _host.CurrentScene,
             SceneId = _host.CurrentSceneId,
-            Detail = new SceneObjectDetailContainer { NpcList = enterNpcs },
+            Detail = new SceneObjectDetailContainer { NpcList = enterNpcs, InteractiveList = enterAreas },
             HasExtraObject = false
         };
         ScObjectLeaveView? leaveView = leaves.Count == 0 ? null : new ScObjectLeaveView

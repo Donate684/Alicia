@@ -7,6 +7,41 @@ namespace Alicia.Tests;
 public sealed class ReconstructedPopulationTests
 {
     [Fact]
+    public void ValleyEncounter_WithdrawsStairActorsAfterDialog_AndKeepsThemHiddenOnReload()
+    {
+        const string mission = "mission_mai_e1m5";
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv002")!;
+        ulong[] stairActors = [10004, 10006, 10034, 10038];
+        var interest = new SceneInterestManager();
+        interest.TransitionToScene(scene.SceneId, 2, new(360.481f, 26.626f, 26.502f), new());
+        interest.Missions.LoadFromSave(StoryNpcTrackingTests.At(mission, mission + "_q#1"), tables.Missions);
+        interest.RefreshPopulation(scene, tables.Population, tables.Missions, stream: false);
+        var initial = interest.InitializeScene(scene, scene.SceneId, 2, interest.Position, interest.Rotation, resetDead: false);
+        Assert.All(stairActors, id => Assert.Contains(initial.Npcs, n => n.CommonInfo!.Id == id));
+
+        interest.Missions.EvaluateDialogConditions("dlg_e1m5q1", tables.Missions, null);
+        Assert.True(interest.Missions.IsQuestProcessing(mission + "_q#2"));
+        var (_, leave) = interest.RefreshPopulation(scene, tables.Population, tables.Missions, stream: true);
+        Assert.NotNull(leave);
+        Assert.All(stairActors, id =>
+        {
+            Assert.Contains(leave.ObjList, actor => actor.ObjId == id);
+            Assert.False(interest.IsEntityVisible(id));
+            Assert.DoesNotContain(id, interest.ReconstructedEntityDemands.Keys);
+        });
+        Assert.Contains(10010UL, interest.ReconstructedEntityDemands.Keys);
+
+        var reloaded = new SceneInterestManager();
+        reloaded.TransitionToScene(scene.SceneId, 2, interest.Position, interest.Rotation);
+        reloaded.Missions.LoadFromSave(StoryNpcTrackingTests.At(mission, mission + "_q#2"), tables.Missions);
+        reloaded.RefreshPopulation(scene, tables.Population, tables.Missions, stream: false);
+        var reentered = reloaded.InitializeScene(scene, scene.SceneId, 2, reloaded.Position, reloaded.Rotation, resetDead: false);
+        Assert.DoesNotContain(reentered.Npcs, n => stairActors.Contains(n.CommonInfo!.Id));
+        Assert.True(reloaded.Missions.IsQuestProcessing(mission + "_q#2"));
+    }
+
+    [Fact]
     public void Katia_IsDemandedDuringMission_WithoutPersistentShow_AndExplicitHideDeathWin()
     {
         var (tables, levels) = WorldProgressionTests.LoadAssets();

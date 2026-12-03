@@ -119,7 +119,7 @@ internal static class RuinsQuestFinds
 
         if (before != null)
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(stackables: stackables, addedInsts: instances, isNew: true, bagGrids: grids));
+                player.Inventory.BuildSyncModifyPacket(stackables: stackables, addedInsts: instances, isNew: true, bagGrids: grids));
         if (!missionsChanged) return;
         if (beforeMissions!.Quests.Any(q => q.QuestId == Ending && q.QuestState == 2))
         {

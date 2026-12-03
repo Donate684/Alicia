@@ -223,7 +223,7 @@ internal static class BlocBoardService
         player.Wallet.Diamond = wallet.Diamond;
         player.Wallet.BlocExperience = wallet.BlocExperience;
         update.AbsorbChild(progress);
-        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, InventoryManager.BuildSyncModifyPacket(stacks, added, bagGrids: grids));
+        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, player.Inventory.BuildSyncModifyPacket(stacks, added, bagGrids: grids));
         await ctx.NotifyAsync(CmdId.ScSyncWallet, new ScSyncWallet { MoneyList =
             [new() { Id = "item_gold", Amount = wallet.Gold }, new() { Id = "item_diamond", Amount = wallet.Diamond }] });
         await ctx.NotifyAsync(CmdId.ScSyncAllBloc, ExchangeHandler.BuildShopSync(tables, wallet));

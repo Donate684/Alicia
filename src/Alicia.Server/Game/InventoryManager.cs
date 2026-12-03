@@ -10,7 +10,11 @@ namespace Alicia.Server.Game;
 /// </summary>
 public sealed partial class InventoryManager
 {
-    public const int BagGridLimit = 30;
+    internal const int InitialBagSlots = 20;
+    internal const int MaximumBagSlots = 30;
+    public int BagGridLimit { get; private set; } = InitialBagSlots;
+    internal SavedManualWork? ManualWork { get; set; }
+    internal bool AjiTreatmentSettled { get; set; }
 
     private readonly Dictionary<ulong, SavedWeaponInstance> _weapons = [];
     private readonly Dictionary<ulong, SavedGemInstance> _gems = [];
@@ -44,6 +48,8 @@ public sealed partial class InventoryManager
 
     public void Clear()
     {
+        ManualWork = null;
+        AjiTreatmentSettled = false;
         _weapons.Clear();
         _gems.Clear();
         _equips.Clear();
@@ -53,6 +59,7 @@ public sealed partial class InventoryManager
         MissionItems.Clear();
         FactoryItems.Clear();
         _bagGrids.Clear();
+        BagGridLimit = InitialBagSlots;
         _quickBarItems.Clear();
         EnsureQuickBarSlots();
         QuickBarPos = 0;
@@ -78,15 +85,23 @@ public sealed partial class InventoryManager
     public void LoadFromSave(InventorySaveState save, TableAssetsLoader tables)
     {
         Clear();
+        ManualWork = save.ManualWork;
 
         foreach (var (k, v) in save.SpecialItems) if (v > 0) SpecialItems[k] = v;
         foreach (var (k, v) in save.MissionItems) if (v > 0) MissionItems[k] = v;
         foreach (var (k, v) in save.FactoryItems) if (v > 0) FactoryItems[k] = v;
 
+        // Preserve occupied slots from profiles created with a fixed 30-slot bag.
+        EnsureBagSlots(save.BagSlotLimit);
+        foreach (var equip in save.Equips)
+            if (equip.BagGridIndex is >= 0 and < MaximumBagSlots) EnsureBagSlots(equip.BagGridIndex.Value + 1);
         foreach (var bg in save.BagGrids)
         {
-            if (bg.GridIndex >= 0 && bg.GridIndex < BagGridLimit && !string.IsNullOrEmpty(bg.Id) && bg.Count > 0)
+            if (bg.GridIndex >= 0 && bg.GridIndex < MaximumBagSlots && !string.IsNullOrEmpty(bg.Id) && bg.Count > 0)
+            {
+                EnsureBagSlots(bg.GridIndex + 1);
                 _bagGrids[bg.GridIndex] = (bg.Id, bg.Count);
+            }
         }
         _quickBarItems.Clear();
         foreach (var qi in save.QuickBarItems) _quickBarItems.Add(qi ?? string.Empty);
@@ -116,6 +131,7 @@ public sealed partial class InventoryManager
         NextFactoryNodeId = Math.Max(2u, save.NextFactoryNodeId);
         NextFactoryConnectionIndex = Math.Max(1ul, save.NextFactoryConnectionIndex);
         foreach (string claim in save.FactorySupplyClaims ?? []) FactorySupplyClaims.Add(claim);
+        AjiTreatmentSettled = save.AjiTreatmentSettled;
         foreach (string id in save.ReadProcessorFormulas ?? []) ReadProcessorFormulas.Add(id);
         foreach (string id in save.UnlockedTechnologies ?? []) UnlockedTechnologies.Add(id);
         foreach (string claim in save.DungeonRewardClaims ?? []) DungeonRewardClaims.Add(claim);
@@ -169,6 +185,8 @@ public sealed partial class InventoryManager
 
     public InventorySaveState ExportSave() => new()
     {
+        BagSlotLimit = BagGridLimit > InitialBagSlots ? BagGridLimit : 0,
+        ManualWork = ManualWork,
         ReadProcessorFormulas = ReadProcessorFormulas.Count == 0 ? null : [.. ReadProcessorFormulas.Order(StringComparer.Ordinal)],
         UnlockedTechnologies = UnlockedTechnologies.Count == 0 ? null : [.. UnlockedTechnologies.Order(StringComparer.Ordinal)],
         SpecialItems = new Dictionary<string, long>(SpecialItems, StringComparer.OrdinalIgnoreCase),
@@ -194,6 +212,7 @@ public sealed partial class InventoryManager
         FactoryPowerReserveFrames = FactoryPowerReserveFrames.Count == 0 ? null : new(FactoryPowerReserveFrames, StringComparer.Ordinal),
         FactoryRepairedBuildings = new(FactoryRepairedBuildings, StringComparer.Ordinal),
         FactorySupplyClaims = FactorySupplyClaims.Count == 0 ? null : [.. FactorySupplyClaims.Order(StringComparer.Ordinal)],
+        AjiTreatmentSettled = AjiTreatmentSettled,
         DungeonRewardClaims = DungeonRewardClaims.Count == 0 ? null : [.. DungeonRewardClaims.Order(StringComparer.Ordinal)],
         DungeonRewardMultipliers = DungeonRewardMultipliers.Count == 0 ? null : new(DungeonRewardMultipliers, StringComparer.Ordinal)
     };
@@ -204,7 +223,7 @@ public sealed partial class InventoryManager
     public static ItemDepotType ResolveDepotType(string itemId, TableAssetsLoader tables)
     {
         if (tables.Items.TryGetValue(itemId, out var cfg) && cfg.DepotType != ItemDepotType.Invalid)
-            return cfg.DepotType;
+            return cfg.Type == 12 ? ItemDepotType.SpecialItem : cfg.DepotType;
         if (tables.Weapons.ContainsKey(itemId))
             return ItemDepotType.Weapon;
         if (tables.Equips.ContainsKey(itemId))
@@ -301,7 +320,7 @@ public sealed partial class InventoryManager
         Dictionary<ItemDepotType, Dictionary<string, long>> modifiedStackables,
         List<(ItemDepotType Depot, ScdItemGrid Grid)> addedInsts)
     {
-        if (count <= 0) return;
+        if (count <= 0 || itemId == SceneCollectibles.BagSlotReward) return;
         var depot = ResolveDepotType(itemId, tables);
         long now = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
 
@@ -371,10 +390,10 @@ public sealed partial class InventoryManager
                 [(int)ItemDepotType.Weapon] = new ScdItemDepot { InstList = [.. _weapons.Values.Select(ToGrid)] },
                 [(int)ItemDepotType.WeaponGem] = new ScdItemDepot { InstList = [.. _gems.Values.Select(ToGrid)] },
                 [(int)ItemDepotType.Equip] = new ScdItemDepot { InstList = [.. _equips.Values.Where(e => e.BagGridIndex == null).Select(ToGrid)] },
-                [(int)ItemDepotType.SpecialItem] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(SpecialItems) },
-                [(int)ItemDepotType.MissionItem] = new ScdItemDepot { StackableItems = new Dictionary<string, long>(MissionItems) }
+                [(int)ItemDepotType.SpecialItem] = new ScdItemDepot { StackableItems = VisibleStacks(SpecialItems) },
+                [(int)ItemDepotType.MissionItem] = new ScdItemDepot { StackableItems = VisibleStacks(MissionItems) }
             },
-            FactoryDepot = new ScdItemDepot { StackableItems = new Dictionary<string, long>(FactoryItems) },
+            FactoryDepot = new ScdItemDepot { StackableItems = VisibleStacks(FactoryItems) },
             Bag = new ScdItemBag
             {
                 GridLimit = BagGridLimit,
@@ -383,20 +402,27 @@ public sealed partial class InventoryManager
             CannotDestroy = cannotDestroy,
             UseBlackboard = new ScdItemUseBlackboard { LastUseTime = new Dictionary<string, long>(_useBlackboard) }
         };
+
+        static Dictionary<string, long> VisibleStacks(Dictionary<string, long> source) =>
+            source.Where(entry => !RewardWallet.IsCurrency(entry.Key)).ToDictionary();
     }
 
-    public static ScItemBagSyncModify BuildSyncModifyPacket(
+    internal void EnsureBagSlots(int slots) =>
+        BagGridLimit = Math.Clamp(slots, BagGridLimit, MaximumBagSlots);
+
+    public ScItemBagSyncModify BuildSyncModifyPacket(
         Dictionary<ItemDepotType, Dictionary<string, long>>? stackables = null,
         List<(ItemDepotType Depot, ScdItemGrid Grid)>? addedInsts = null,
         Dictionary<ItemDepotType, List<ulong>>? deletedInsts = null,
         bool isNew = false,
         List<ScdItemGrid>? bagGrids = null,
         List<int>? delBagGrids = null,
-        Dictionary<string, long>? useBlackboard = null)
+        Dictionary<string, long>? useBlackboard = null,
+        bool includeBagLimit = false)
     {
         var msg = new ScItemBagSyncModify { IsNew = isNew };
 
-        if ((bagGrids != null && bagGrids.Count > 0) || (delBagGrids != null && delBagGrids.Count > 0))
+        if (includeBagLimit || bagGrids is { Count: > 0 } || delBagGrids is { Count: > 0 })
         {
             msg.Bag = new ScdItemBagModify { GridLimit = BagGridLimit };
             if (bagGrids != null) msg.Bag.Grids.AddRange(bagGrids);
@@ -410,11 +436,12 @@ public sealed partial class InventoryManager
         {
             foreach (var (depot, items) in stackables)
             {
-                if (items.Count == 0) continue;
+                if (!items.Keys.Any(id => !RewardWallet.IsCurrency(id))) continue;
                 if (depot == ItemDepotType.Factory)
                 {
                     msg.FactoryDepot ??= new ScdItemDepotModify();
-                    foreach (var (k, v) in items) msg.FactoryDepot.Items[k] = v;
+                    foreach (var (k, v) in items)
+                        if (!RewardWallet.IsCurrency(k)) msg.FactoryDepot.Items[k] = v;
                 }
                 else
                 {
@@ -423,7 +450,8 @@ public sealed partial class InventoryManager
                         mod = new ScdItemDepotModify();
                         msg.Depot[(int)depot] = mod;
                     }
-                    foreach (var (k, v) in items) mod.Items[k] = v;
+                    foreach (var (k, v) in items)
+                        if (!RewardWallet.IsCurrency(k)) mod.Items[k] = v;
                 }
             }
         }

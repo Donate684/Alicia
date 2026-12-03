@@ -48,7 +48,7 @@ public static class CharacterSkillUpgradeHandler
         profile.SkillLevels[request.SkillId] = plan.NextLevel;
 
         var delta = depots.Count > 0 || grids.Count > 0 || deleted.Count > 0
-            ? InventoryManager.BuildSyncModifyPacket(stackables: depots, bagGrids: grids, delBagGrids: deleted) : null;
+            ? interest.Inventory.BuildSyncModifyPacket(stackables: depots, bagGrids: grids, delBagGrids: deleted) : null;
         await PublishAsync(ctx, request, head, plan, delta);
     }
 

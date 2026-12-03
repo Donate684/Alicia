@@ -185,7 +185,7 @@ public sealed class FactoryCommandHandler(
             $"Placed '{p.TemplateId}' nodeId={nodeId} scene={sceneName} grid=({saved.GridX},{saved.GridY}) pos=({worldPos.X:F2},{worldPos.Y:F2},{worldPos.Z:F2})");
 
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids, delBagGrids: delBagGrids));
+            interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids, delBagGrids: delBagGrids));
 
         var actor = interest.RevealFactoryInteractive(saved);
         if (actor != null)
@@ -333,7 +333,7 @@ public sealed class FactoryCommandHandler(
             await ctx.NotifyAsync(CmdId.ScObjectLeaveView, actorLeave);
 
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, bagGrids: modBagGrids));
+            interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, bagGrids: modBagGrids));
 
         if (removedConnIds.Count > 0)
         {

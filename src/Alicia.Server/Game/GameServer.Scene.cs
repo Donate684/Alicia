@@ -293,7 +293,8 @@ public sealed partial class GameServer
         if (sceneData != null)
         {
             interest.RefreshPopulation(sceneData, _tables.Population, _tables.Missions, stream: false);
-            interest.RefreshQuestDemands(sceneData, _questSync.CollectQuestNpcDemands(sceneName, sceneData, interest), stream: false);
+            interest.Visibility.DiscardLegacyQuestAreaReveals(sceneData);
+            interest.RefreshQuestDemands(sceneData, _questSync.CollectQuestDemands(sceneName, sceneData, interest), stream: false);
         }
         if (sceneData == null) return;
 
@@ -352,12 +353,12 @@ public sealed partial class GameServer
         }
         _story.SyncCompletedStoryBarriers(sceneName, sceneData, interest);
 
-        var npcDemands = _questSync.CollectQuestNpcDemands(sceneName, sceneData, interest);
+        var questDemands = _questSync.CollectQuestDemands(sceneName, sceneData, interest);
         var revealIds = new List<ulong>(initEffects.ShowEntityIds);
         revealIds.AddRange(_questSync.CollectMissionRequiredNonNpcEntityIds(sceneName, sceneData, interest));
         revealIds.AddRange(RemainingSideMissionWorld.DutyReportActors(sceneData, interest.Missions));
         var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData,
-            revealIds.Concat(npcDemands.Keys).Distinct().ToList(), interest.Missions.IsQuestProcessing);
+            revealIds.Concat(questDemands.Keys).Distinct().ToList(), interest.Missions.IsQuestProcessing);
         interest.LevelScripts.RecordExecutionTrace(sceneName, placement);
         interest.ApplyNpcTransforms(sceneData, placement.NpcTransforms);
 
@@ -395,6 +396,7 @@ public sealed partial class GameServer
 
         if (revealIds.Count > 0)
             interest.MarkEntitiesRevealed(revealIds);
+        interest.GroundLoot.HideEmptyChests(interest, sceneData, _tables);
     }
 
     private ScSceneMapMarkSync BuildMapMarkSyncPacket(SceneInterestManager interest)

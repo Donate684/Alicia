@@ -46,6 +46,7 @@ public sealed class ReconstructedPopulation
         {
             var definition = catalog.Get(active.MissionId);
             if (definition == null || (!string.IsNullOrEmpty(definition.SceneId) && definition.SceneId != scene.SceneId)) continue;
+            var retired = RetiredReplacementTemplates(definition, missions, catalog, entities);
             var dialogs = new HashSet<string>(StringComparer.Ordinal);
             foreach (var quest in definition.Quests)
             {
@@ -54,7 +55,8 @@ public sealed class ReconstructedPopulation
             }
             foreach (var replacement in Replacements.Where(r => dialogs.Contains(r.DialogId)))
             {
-                if (OriginalPublicActorDemands.Contains(replacement.ActorId)) continue;
+                if (OriginalPublicActorDemands.Contains(replacement.ActorId) ||
+                    retired.Contains((replacement.ActorId, replacement.EntityType))) continue;
                 var matches = entities.Where(e => e.BelongLevelScriptId == 0 && e.EntityDataIdKey == replacement.ActorId &&
                     e.EntityType == replacement.EntityType).ToList();
                 if (matches.Count == 1)
@@ -74,6 +76,27 @@ public sealed class ReconstructedPopulation
             }
         }
         return demands;
+    }
+
+    private HashSet<(string ActorId, int EntityType)> RetiredReplacementTemplates(MissionDefinition mission,
+        MissionManager missions, MissionConfigLoader catalog, IReadOnlyList<LvEntityBase> entities)
+    {
+        // The first Valley encounter has its own placements by the stairs. The camp
+        // cutscene also lists their templates in hideActors, without using those placements.
+        const string encounter = "dlg_e1m5q1";
+        if (mission.MissionId != "mission_mai_e1m5" ||
+            mission.Quests.SingleOrDefault(q => q.QuestId == "mission_mai_e1m5_q#1") is not
+                { Objectives: [{ Condition: { Type: "CheckTalkFinish", DialogId: encounter } }] } quest ||
+            !missions.IsQuestCompletedOrPassed(quest.QuestId, catalog))
+            return [];
+
+        return Replacements.Where(r => r.DialogId == encounter)
+            .Select(r => (r.ActorId, r.EntityType))
+            .Distinct()
+            .Where(template => entities.Where(e => e.BelongLevelScriptId == 0 &&
+                    e.EntityDataIdKey == template.ActorId && e.EntityType == template.EntityType)
+                .Take(2).ToArray() is [{ DefaultHide: true }])
+            .ToHashSet();
     }
 
     internal static bool TryDisambiguate(

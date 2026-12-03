@@ -548,14 +548,14 @@ public sealed class SideMissionScriptAcceptanceTests
         await Discover(140002, 140118);
         await Pick(140118);
         Assert.True(session.Player.Missions.IsQuestProcessing(TerrellMission.Follow));
-        long before = session.Player.Inventory.GetTotalCount("item_gold");
+        long before = session.Player.Wallet.Gold;
         await Pick(140121);
         Assert.Equal(3, session.ClientMissionSnapshot().Missions[TerrellMission.Mission].MissionState);
         Assert.Equal(3, session.ClientMissionSnapshot().Missions[TerrellMission.PlantMission].MissionState);
-        Assert.True(session.Player.Inventory.GetTotalCount("item_gold") > before);
-        long after = session.Player.Inventory.GetTotalCount("item_gold");
+        Assert.True(session.Player.Wallet.Gold > before);
+        long after = session.Player.Wallet.Gold;
         await Pick(140121);
-        Assert.Equal(after, session.Player.Inventory.GetTotalCount("item_gold"));
+        Assert.Equal(after, session.Player.Wallet.Gold);
 
         Task FinishDialog(string trunk) => session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
         {
@@ -666,14 +666,14 @@ public sealed class SideMissionScriptAcceptanceTests
         await Move(new(854.28f, 82.62f, 298.78f));
         await Pick(50364);
         await Reveal(50372);
-        long goldBeforeFinalCache = session.Player.Inventory.GetTotalCount("item_gold");
+        long goldBeforeFinalCache = session.Player.Wallet.Gold;
         var completed = await Open(50372);
         Assert.Contains(completed, frame => frame.Head.MsgId == (int)CmdId.ScMissionStateUpdate &&
             Read<ScMissionStateUpdate>(frame.Body) is { MissionId: mission, MissionState: 3 });
         Assert.Equal(3, session.ClientMissionSnapshot().Missions[mission].MissionState);
-        Assert.Equal(goldBeforeFinalCache + 304 + 726, session.Player.Inventory.GetTotalCount("item_gold"));
+        Assert.Equal(goldBeforeFinalCache + 304 + 726, session.Player.Wallet.Gold);
         Assert.DoesNotContain(await Open(50372), frame => frame.Head.MsgId == (int)CmdId.ScRewardToSceneBegin);
-        Assert.Equal(goldBeforeFinalCache + 304 + 726, session.Player.Inventory.GetTotalCount("item_gold"));
+        Assert.Equal(goldBeforeFinalCache + 304 + 726, session.Player.Wallet.Gold);
 
         Task<List<(CsHead Head, byte[] Body)>> Start(int owner) =>
             session.Dispatch(CmdId.CsSceneLevelScriptEventTrigger, new CsSceneLevelScriptEventTrigger
@@ -747,13 +747,13 @@ public sealed class SideMissionScriptAcceptanceTests
         Assert.True(session.Player.IsEntityVisible(ReadingSideMission.Tassia));
         await Dialog(ReadingSideMission.Outro, "dlg_lv001_dn4_2_6");
         Assert.True(session.Player.Missions.IsQuestProcessing(ReadingSideMission.Report));
-        long gold = session.Player.Inventory.GetTotalCount("item_gold");
+        long gold = session.Player.Wallet.Gold;
         await Dialog(ReadingSideMission.Outro, "dlg_lv001_dn4_2_4");
         Assert.Equal(3, session.ClientMissionSnapshot().Missions[mission].MissionState);
-        long reward = session.Player.Inventory.GetTotalCount("item_gold");
+        long reward = session.Player.Wallet.Gold;
         Assert.True(reward > gold);
         await Dialog(ReadingSideMission.Outro, "dlg_lv001_dn4_2_4");
-        Assert.Equal(reward, session.Player.Inventory.GetTotalCount("item_gold"));
+        Assert.Equal(reward, session.Player.Wallet.Gold);
 
         Task Dialog(string id, string trunk) => session.Dispatch(CmdId.CsFinishDialog,
             new CsFinishDialog { DialogId = id, TrunkIdList = [trunk] });
@@ -829,10 +829,10 @@ public sealed class SideMissionScriptAcceptanceTests
         session.ReloadRuinsState();
         Assert.Equal(3, session.Player.Missions.ActiveQuests[ScottSideMission.SubmitLetter].QuestState);
         await Submit(ScottSideMission.SubmitChips, "submit_003_chips", "item_003_chips_1", "item_003_chips_2");
-        long before = session.Player.Inventory.GetTotalCount("item_gold");
+        long before = session.Player.Wallet.Gold;
         await Dialog("dlg_lv003_dn2", "dlg_lv003_dn2_9");
         Assert.Equal(3, session.ClientMissionSnapshot().Missions[ScottSideMission.Mission].MissionState);
-        Assert.True(session.Player.Inventory.GetTotalCount("item_gold") > before);
+        Assert.True(session.Player.Wallet.Gold > before);
         for (int number = 1; number <= 3; number++)
             Assert.Equal(0, session.Player.Inventory.GetTotalCount($"item_003_chips_{number}"));
 

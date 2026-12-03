@@ -73,7 +73,7 @@ public static class FactoryTechnology
         foreach (var reward in rewards) inventory.GrantToBagOrDepot(reward.Key, reward.Value, tables, depots, added, grids);
         removed.RemoveAll(index => grids.Any(grid => grid.GridIndex == index));
         inventory.UnlockedTechnologies.Add(id);
-        delta = InventoryManager.BuildSyncModifyPacket(stackables: depots, addedInsts: added, bagGrids: grids, delBagGrids: removed, isNew: true);
+        delta = inventory.BuildSyncModifyPacket(stackables: depots, addedInsts: added, bagGrids: grids, delBagGrids: removed, isNew: true);
         error = "";
         return true;
     }

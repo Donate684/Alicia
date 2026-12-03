@@ -95,7 +95,7 @@ internal static class OldMinesGateRepair
         });
         if (spend)
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(stackables: depots, bagGrids: grids, delBagGrids: removed));
+                player.Inventory.BuildSyncModifyPacket(stackables: depots, bagGrids: grids, delBagGrids: removed));
 
         bool IsTrue(ulong actor, string key) =>
             player.TryGetInteractiveBool(actor, key, out bool value) && value;

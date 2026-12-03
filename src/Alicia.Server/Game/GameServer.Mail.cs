@@ -115,7 +115,7 @@ public sealed partial class GameServer
         if (modStackables.Count > 0 || addedInsts.Count > 0)
         {
             await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
-                InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true), ct);
+                interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true), ct);
             PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         }
     }

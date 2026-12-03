@@ -65,11 +65,14 @@ public sealed partial class GameServer
         interest.Dungeons = loaded.Dungeons;
         interest.IsAuthenticated = true;
         interest.AwaitingInitialSceneLoad = true;
+        ValleyTreatment.Reconcile(interest, _tables);
 
         bool invDirty = interest.Inventory.Weapons.Count != loaded.Inventory.Weapons.Count;
         bool missionsDirty = false;
         bool scriptsDirty = false;
 
+        invDirty |= interest.Inventory.ReconcileStorageRewards(_tables);
+        RewardWallet.Settle(interest);
         if (interest.Inventory.ReconcileEquipmentSlots(_tables))
             invDirty = true;
         if (interest.Inventory.ReconcileValuableBagItems(_tables))
@@ -157,14 +160,7 @@ public sealed partial class GameServer
         }, ct);
 
         // 2. ScSyncWallet (CmdId: 70)
-        await SendPacketAsync(stream, CmdId.ScSyncWallet, ++serverSeqId, new ScSyncWallet
-        {
-            MoneyList =
-            [
-                new MoneyInfo { Id = "item_gold", Amount = interest.Wallet.Gold },
-                new MoneyInfo { Id = "item_diamond", Amount = interest.Wallet.Diamond }
-            ]
-        }, ct);
+        await SendPacketAsync(stream, CmdId.ScSyncWallet, ++serverSeqId, RewardWallet.BuildSync(interest.Wallet), ct);
 
         await SendPacketAsync(stream, CmdId.ScSyncFullDungeonStatus, ++serverSeqId, _dungeons.BuildDungeonStatus(interest), ct);
         if (interest.Dungeons.ActiveRun is { } dungeon && dungeon.SceneName == interest.CurrentScene)

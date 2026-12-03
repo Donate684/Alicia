@@ -161,6 +161,9 @@ public sealed class LvEnemy : LvEntityBase
 
 public sealed class LvInteractive : LvEntityBase
 {
+    internal bool IsQuestDemandArea => DefaultHide &&
+        EntityDataIdKey is "int_mission_area_box" or "int_mission_area_sphere";
+
     // Derived from the complete merged scene. Never rewrite original defaultHide
     // or persist reconstruction as death, an explicit Hide, or a property value.
     [JsonIgnore]

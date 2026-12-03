@@ -243,7 +243,7 @@ internal static class FactoryRecyclerHandler
             target.ConsumeAcrossBagAndDepots(costs, depots, grids, removed);
             foreach (var (id, count) in gains)
                 target.GrantToBagOrDepot(id, count, ctx.Tables, depots, instances, grids);
-            return InventoryManager.BuildSyncModifyPacket(depots, instances, deleted, bagGrids: grids, delBagGrids: removed);
+            return target.BuildSyncModifyPacket(depots, instances, deleted, bagGrids: grids, delBagGrids: removed);
         }
     }
 

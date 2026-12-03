@@ -6,6 +6,7 @@ namespace Alicia.Server.Game;
 internal sealed class SceneCollectibles
 {
     internal const string EtherItem = "item_collection_ether";
+    internal const string BagSlotReward = "item_grid";
     private SavedSceneCollectibles _state = new(new(StringComparer.OrdinalIgnoreCase), 1, 0);
 
     internal int EtherLevel => _state.EtherLevel;
@@ -39,6 +40,21 @@ internal sealed class SceneCollectibles
 
     internal SavedSceneCollectibles WithSubmission(int level, int count) =>
         CopyOf(_state) with { EtherLevel = level, EtherCount = count };
+
+    internal static int BagCapacityForLevel(TableAssetsLoader tables, int etherLevel)
+    {
+        long slots = InventoryManager.InitialBagSlots;
+        foreach (var (level, stage) in tables.Ether.EtherSubmitTable)
+        {
+            if (level >= etherLevel || !tables.Rewards.TryGetValue(stage.RewardId, out var reward)) continue;
+            foreach (var item in reward.ItemBundles)
+            {
+                if (item.Id != BagSlotReward || item.Count <= 0) continue;
+                slots += Math.Min(item.Count, InventoryManager.MaximumBagSlots - slots);
+            }
+        }
+        return (int)slots;
+    }
 
     internal int CountPrefab(SceneData scene, string prefab) => _state.Pickups.GetValueOrDefault(scene.SceneId)?
         .Count(id => scene.InteractivesById.GetValueOrDefault(id)?.EntityDataIdKey == prefab) ?? 0;

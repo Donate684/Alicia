@@ -316,7 +316,7 @@ public sealed class WorldInteractionHandler(
             if (invChanged)
             {
                 await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                    InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
+                    ctx.Interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
             }
 
             await ctx.NotifyAsync(CmdId.ScRewardToSceneEnd, new ScRewardToSceneEnd());
@@ -354,7 +354,7 @@ public sealed class WorldInteractionHandler(
             if (PlayerSaveManager.TrySaveBatch(player.Uid, new() { World = player.ExportWorldSave(), Inventory = player.ExportInventorySave() }))
             {
                 await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                    InventoryManager.BuildSyncModifyPacket(stackables: stacks, addedInsts: instances, bagGrids: grids, isNew: true));
+                    ctx.Interest.Inventory.BuildSyncModifyPacket(stackables: stacks, addedInsts: instances, bagGrids: grids, isNew: true));
                 await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
                 {
                     SceneName = player.CurrentScene, Id = id, Properties = collected, ClientOperate = false
@@ -689,7 +689,7 @@ public sealed class WorldInteractionHandler(
         if (ok && required.Count > 0)
         {
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids, delBagGrids: delBagGrids));
+                ctx.Interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, bagGrids: modBagGrids, delBagGrids: delBagGrids));
         }
 
         await ctx.SendAsync(CmdId.ScSceneSubmitItem, head.UpSeqId, new ScSceneSubmitItem
@@ -856,7 +856,7 @@ public sealed class WorldInteractionHandler(
         if (modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0)
         {
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
+                ctx.Interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
         }
 
         await ctx.NotifyAsync(CmdId.ScRewardToSceneEnd, new ScRewardToSceneEnd());

@@ -121,6 +121,7 @@ public sealed class SceneCollectibleTests
         Assert.Equal(1, session.Player.Inventory.GetTotalCount(Ether));
         Assert.Equal((1, 1), await Submit());
         Assert.Equal((1, 1), await Submit());
+        Assert.Equal(20, session.Player.Inventory.BagGridLimit);
 
         var world = PlayerSaveManager.LoadWorld(session.Player.Uid, out _);
         var inventory = PlayerSaveManager.LoadInventory(session.Player.Uid);
@@ -128,14 +129,17 @@ public sealed class SceneCollectibleTests
         inventory.MissionItems[Manifest] = 3;
         session.Load(world, inventory);
         Assert.Equal((11, 0), await Submit());
+        Assert.Equal(30, session.Player.Inventory.BagGridLimit);
         Assert.Equal(13, session.Player.Inventory.GetTotalCount(Ether));
         Assert.Equal(3, session.Player.Inventory.GetTotalCount(Manifest));
         long rewards = session.Transport.Tables.Ether.EtherSubmitTable.Values
             .SelectMany(stage => session.Transport.Tables.Rewards[stage.RewardId].ItemBundles)
             .Where(item => item.Id == "item_diamond").Sum(item => item.Count);
-        Assert.Equal(rewards, session.Player.Inventory.GetTotalCount("item_diamond"));
+        Assert.Equal(rewards, session.Player.Wallet.Diamond);
+        Assert.Equal(0, session.Player.Inventory.GetTotalCount("item_diamond"));
+        Assert.Equal(0, session.Player.Inventory.GetTotalCount("item_grid"));
         Assert.Equal((11, 0), await Submit());
-        Assert.Equal(rewards, session.Player.Inventory.GetTotalCount("item_diamond"));
+        Assert.Equal(rewards, session.Player.Wallet.Diamond);
 
         async Task<(int Level, int Count)> Submit()
         {
@@ -145,6 +149,100 @@ public sealed class SceneCollectibleTests
             var result = Read<ScSceneSubmitEther>(response.Body);
             return (result.Level, result.Count);
         }
+    }
+
+    [Fact]
+    public async Task EtherBagReward_UnlocksAndSyncsOneSlotOnlyAfterCommittedTier()
+    {
+        using var session = new Session();
+        var tables = session.Transport.Tables;
+        session.Load(new() { SceneName = Hub }, new()
+        {
+            MissionItems = new() { [Ether] = 2 },
+            BagGrids = [new() { GridIndex = 0, Id = "item_originium_ore", Count = 1 }]
+        });
+        var bag = session.Player.Inventory;
+        Assert.Equal(20, bag.BuildFullBagSync(tables).Bag!.GridLimit);
+        bag.MoveInBag(0, 20, tables, [], []);
+        Assert.True(bag.BagGrids.ContainsKey(0));
+
+        using (session.FailWrites())
+        {
+            var rejected = await session.Dispatch(CmdId.CsSceneSubmitEther, new CsSceneSubmitEther());
+            Assert.DoesNotContain(rejected, f => f.Id == CmdId.ScItemBagSyncModify);
+            Assert.Equal(20, bag.BagGridLimit);
+            Assert.Equal(2, bag.GetTotalCount(Ether));
+        }
+
+        var accepted = await session.Dispatch(CmdId.CsSceneSubmitEther, new CsSceneSubmitEther());
+        var delta = Read<ScItemBagSyncModify>(Assert.Single(accepted, f => f.Id == CmdId.ScItemBagSyncModify).Body);
+        Assert.Equal(21, delta.Bag!.GridLimit);
+        var sync = Read<ScItemBagSync>(Assert.Single(accepted, f => f.Id == CmdId.ScItemBagSync).Body);
+        Assert.Equal(21, sync.Bag!.GridLimit);
+        Assert.DoesNotContain("item_grid", sync.FactoryDepot!.StackableItems.Keys);
+        var wallet = Read<ScSyncWallet>(Assert.Single(accepted, f => f.Id == CmdId.ScSyncWallet).Body);
+        Assert.Equal(200, Assert.Single(wallet.MoneyList, item => item.Id == "item_gold").Amount);
+        Assert.Equal(5, Assert.Single(wallet.MoneyList, item => item.Id == "item_diamond").Amount);
+        Assert.Equal(CmdId.ScSceneSubmitEther, accepted[^1].Id);
+        Assert.Equal(21, PlayerSaveManager.LoadInventory(session.Player.Uid).BagSlotLimit);
+        bag.MoveInBag(0, 20, tables, [], []);
+        Assert.True(bag.BagGrids.ContainsKey(20));
+        var repeated = await session.Dispatch(CmdId.CsSceneSubmitEther, new CsSceneSubmitEther());
+        Assert.DoesNotContain(repeated, f => f.Id is CmdId.ScItemBagSyncModify or CmdId.ScItemBagSync);
+        Assert.Equal(21, bag.BagGridLimit);
+    }
+
+    [Fact]
+    public void LegacyBag_LoadsEarnedSlotsAndPreservesPreviouslyOccupiedHighSlots()
+    {
+        using var session = new Session();
+        var tables = session.Transport.Tables;
+        var world = new WorldSaveState { SceneName = Hub, SceneCollectibles = new([], 4, 0) };
+        session.Load(world, new());
+        Assert.Equal(23, session.Player.Inventory.BuildFullBagSync(tables).Bag!.GridLimit);
+
+        session.Load(world, new() { BagGrids = [new() { GridIndex = 27, Id = "item_originium_ore", Count = 1 }] });
+        var bag = session.Player.Inventory;
+        Assert.Equal(28, bag.BagGridLimit);
+        Assert.True(bag.BagGrids.ContainsKey(27));
+        bag.MoveInBag(27, 0, tables, [], []);
+        Assert.True(bag.BagGrids.ContainsKey(0));
+        session.Load(world, bag.ExportSave());
+        Assert.Equal(28, session.Player.Inventory.BuildFullBagSync(tables).Bag!.GridLimit);
+        Assert.Equal(28, session.Player.Inventory.BuildSyncModifyPacket(delBagGrids: [27]).Bag!.GridLimit);
+    }
+
+    [Fact]
+    public void StorageRewards_MigrateToWalletOnceAndPreserveBagAndBlueprintUnlocks()
+    {
+        using var session = new Session();
+        const string blueprint = "item_bp_handwork_equip_1";
+        var tables = session.Transport.Tables;
+        session.Load(new() { SceneName = Hub, SceneCollectibles = new([], 4, 0) }, new()
+        {
+            FactoryItems = new() { [RewardWallet.Gold] = 3718, [RewardWallet.Diamond] = 20,
+                [SceneCollectibles.BagSlotReward] = 3, [blueprint] = 1 }
+        });
+        var player = session.Player;
+        player.Wallet.Gold = 100;
+        Assert.True(player.Inventory.ReconcileStorageRewards(tables));
+        using (session.FailWrites())
+            Assert.False(RewardWallet.Settle(player));
+        Assert.Equal(100, player.Wallet.Gold);
+        Assert.Equal(3718, player.Inventory.GetTotalCount(RewardWallet.Gold));
+
+        Assert.True(RewardWallet.Settle(player));
+        Assert.Equal(3818, player.Wallet.Gold);
+        Assert.Equal(20, player.Wallet.Diamond);
+        Assert.False(RewardWallet.Settle(player));
+        var saved = PlayerSaveManager.LoadInventory(player.Uid);
+        Assert.Empty(saved.FactoryItems);
+        Assert.Equal(1, saved.SpecialItems[blueprint]);
+        Assert.Equal(23, saved.BagSlotLimit);
+        Assert.True(PlayerSaveManager.TryLoadProfile(player.Uid, out var profile, out _));
+        Assert.Equal(3818, profile!.Wallet.Gold);
+        Assert.Equal(20, profile.Wallet.Diamond);
+        Assert.Contains("handwork_unit_05_2", player.Inventory.UnlockOwnedBlueprintFormulas(tables));
     }
 
     private static T Read<T>(byte[] data) => Serializer.Deserialize<T>(data.AsSpan());

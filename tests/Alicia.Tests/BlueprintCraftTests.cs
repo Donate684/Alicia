@@ -63,6 +63,8 @@ public sealed partial class TcpProtocolIntegrationTests
         await SendFrameAsync(_stream, CmdId.CsLogin, 1,
             new CsLogin { Uid = _testUid, Token = "test_token", ClientVersion = "0.1.4" });
         var login = await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
+        var inventory = Deserialize<ScItemBagSync>(Assert.Single(login, f => f.Head.MsgId == (int)CmdId.ScItemBagSync).Body);
+        Assert.False(inventory.FactoryDepot!.StackableItems.ContainsKey("item_bp_handwork_equip_1"));
         var formulas = Deserialize<ScFactorySync>(Assert.Single(login, f => f.Head.MsgId == (int)CmdId.ScFactorySync).Body)
             .FormulaMan!.Unlocked;
         if (alreadyOwned) Assert.Contains("handwork_unit_05_2", formulas);
@@ -89,13 +91,22 @@ public sealed partial class TcpProtocolIntegrationTests
         await SendFrameAsync(_stream, CmdId.CsPing, 7, new CsPing());
         var crafted = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
         Assert.Contains(crafted, f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
+        var queued = Deserialize<ScFactoryModifyManuallyWork>(
+            Assert.Single(crafted, f => f.Head.MsgId == (int)CmdId.ScFactoryModifyManuallyWork && f.Head.UpSeqId == 6).Body);
+        Assert.Equal("handwork_unit_05_2", Assert.Single(queued.Queue).Id);
+        Assert.Empty(PlayerSaveManager.LoadInventory(_testUid).Equips);
+
+        var finished = await ReadFramesUntilAsync(_stream, CmdId.ScFactoryModifyManuallyWork, TimeSpan.FromSeconds(6));
+        Assert.Empty(Deserialize<ScFactoryModifyManuallyWork>(finished.Last().Body).Queue);
+        Assert.Contains(finished, f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
         var saved = PlayerSaveManager.LoadInventory(_testUid);
         var gear = Assert.Single(saved.Equips);
         Assert.Equal("item_unit_t05_suit_01_hand_01", gear.TemplateId);
         Assert.True(gear.InstId > 0);
         Assert.Equal(0, saved.FactoryItems.GetValueOrDefault("item_plant_tundra_wood"));
         Assert.Equal(0, saved.FactoryItems.GetValueOrDefault("item_crystal_shell"));
-        Assert.Equal(1, saved.FactoryItems.GetValueOrDefault("item_bp_handwork_equip_1"));
+        Assert.Equal(1, saved.SpecialItems.GetValueOrDefault("item_bp_handwork_equip_1"));
+        Assert.DoesNotContain("item_bp_handwork_equip_1", saved.FactoryItems.Keys);
         Assert.Contains(PlayerSaveManager.LoadMissions(_testUid).Quests,
             q => q.QuestId == "mission_mai_e1m4_q#10-1" && q.QuestState == 2);
         await SendFrameAsync(_stream, CmdId.CsFactoryManuallyWorkAppend, 8,

@@ -131,7 +131,7 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
         }
 
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            InventoryManager.BuildSyncModifyPacket(stackables: stackables, bagGrids: bag, delBagGrids: deleted));
+            interest.Inventory.BuildSyncModifyPacket(stackables: stackables, bagGrids: bag, delBagGrids: deleted));
         await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
         {
             SceneName = interest.CurrentScene,

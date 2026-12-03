@@ -172,7 +172,7 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
                 return;
             }
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(stackables: depots, bagGrids: grids, delBagGrids: removed));
+                interest.Inventory.BuildSyncModifyPacket(stackables: depots, bagGrids: grids, delBagGrids: removed));
         }
         // Buildings contains new BROKEN mappings; RepairIds removes repaired
         // mappings and raises the native FAC_ON_BUILDING_REPAIRED event.

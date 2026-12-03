@@ -331,7 +331,7 @@ public sealed class SquadAndEquipmentHandler(
                 ? new Dictionary<ItemDepotType, List<ulong>> { [ItemDepotType.Weapon] = removedFodder }
                 : null;
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(stackables: consumed, deletedInsts: delMap));
+                interest.Inventory.BuildSyncModifyPacket(stackables: consumed, deletedInsts: delMap));
         }
 
         await ctx.SendAsync(CmdId.ScWeaponAddExp, head.UpSeqId,
@@ -377,7 +377,7 @@ public sealed class SquadAndEquipmentHandler(
         }
 
         if (consumed.Count > 0)
-            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, InventoryManager.BuildSyncModifyPacket(stackables: consumed));
+            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, interest.Inventory.BuildSyncModifyPacket(stackables: consumed));
 
         await ctx.SendAsync(CmdId.ScWeaponBreakthrough, head.UpSeqId,
             new ScWeaponBreakthrough { WeaponId = req.WeaponId, BreakthroughLv = newLv });

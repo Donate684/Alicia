@@ -247,15 +247,15 @@ public sealed partial class GameServer
                 break;
 
             case CmdId.CsFactoryManuallyWorkCancel:
-                await HandleFactoryManuallyWorkCancelAsync(stream, head, ct);
+                await ManualWorkQueue.CancelAsync(CreateContext(stream, interest, ct, endpoint), head.UpSeqId, this);
                 break;
 
             case CmdId.CsFactoryManuallyWorkPause:
-                await HandleFactoryManuallyWorkPauseResumeAsync(stream, head, isPause: true, ct);
+                await ManualWorkQueue.SetPausedAsync(CreateContext(stream, interest, ct, endpoint), true, head.UpSeqId, this);
                 break;
 
             case CmdId.CsFactoryManuallyWorkResume:
-                await HandleFactoryManuallyWorkPauseResumeAsync(stream, head, isPause: false, ct);
+                await ManualWorkQueue.SetPausedAsync(CreateContext(stream, interest, ct, endpoint), false, head.UpSeqId, this);
                 break;
 
             case CmdId.CsFactoryWorkshopMake:
@@ -513,5 +513,7 @@ public sealed partial class GameServer
         {
             await _story.DrainDueScriptContinuationsAsync(CreateContext(stream, interest, ct, endpoint));
         }
+        if (interest.IsAuthenticated && (CmdId)cmdId is not (CmdId.CsLogin or CmdId.CsMergeMsg))
+            await RewardWallet.SettleAsync(CreateContext(stream, interest, ct, endpoint));
     }
 }

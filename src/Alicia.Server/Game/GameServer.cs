@@ -170,6 +170,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     }
 
     private bool HasDueGameplayTimer(SceneInterestManager interest, long nowMs) =>
+        ManualWorkQueue.IsDue(interest.Inventory.ManualWork, nowMs) ||
         interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, nowMs) ||
         DungeonHandler.IsCrisisTimerDue(interest, nowMs) ||
         _factorySync.IsFactoryTickDue(interest, nowMs);
@@ -177,9 +178,11 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     private async Task DrainGameplayTimersAsync(SessionContext ctx, bool deferPassiveReserve = false)
     {
         await _story.DrainDueScriptContinuationsAsync(ctx);
+        await ManualWorkQueue.SettleAsync(ctx, this);
         await _dungeons.UpdateCrisisAsync(ctx);
         if (_factorySync.IsFactoryTickDue(ctx.Interest, Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()))
             await _factorySync.AdvanceFactoryAsync(ctx, deferPassiveReserve);
+        await RewardWallet.SettleAsync(ctx);
     }
 
     private async Task TimerDrainLoopAsync(CancellationToken ct)
@@ -462,6 +465,10 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
             }
 
             interest.LoadSaves(interest.Uid, loaded!.World, loaded.Inventory, loaded.Missions, loaded.LevelScripts, _tables, loaded.Wallet, loaded.Bitsets, loaded.Mail);
+            ValleyTreatment.Reconcile(interest, _tables);
+            bool depotChanged = interest.Inventory.ReconcileStorageRewards(_tables);
+            if (!RewardWallet.Settle(interest) && depotChanged)
+                PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
             interest.Dungeons = loaded.Dungeons;
             interest.FactoryFrame = null;
             interest.PendingTeleportOnSceneLoad = true;

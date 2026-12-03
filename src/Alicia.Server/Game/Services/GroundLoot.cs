@@ -39,7 +39,8 @@ internal sealed class GroundLoot
     internal bool HasItem(string itemId) => _pending.Any(drop => drop.Items.Any(item => item.ItemId == itemId));
 
     internal static SavedGroundLoot Create(string scene, int sourceType, string sourceTemplate, Vector position,
-        List<SavedGroundLootItem> items) => new(scene, sourceType, sourceTemplate, position.X, position.Y, position.Z, items);
+        List<SavedGroundLootItem> items, ulong sourceEntityId = 0) =>
+        new(scene, sourceType, sourceTemplate, position.X, position.Y, position.Z, items, sourceEntityId);
 
     internal static SavedGroundLootItem Item(TableAssetsLoader tables, string id, long count)
     {
@@ -55,14 +56,15 @@ internal sealed class GroundLoot
         return new(id, count, model);
     }
 
-    internal static RewardDef? GetChestReward(SessionContext ctx, LvInteractive? actor)
+    internal static RewardDef? GetChestReward(SessionContext ctx, LvInteractive? actor) =>
+        GetChestReward(ctx.Interest, ctx.Tables, actor);
+
+    private static RewardDef? GetChestReward(SceneInterestManager player, TableAssetsLoader tables, LvInteractive? actor)
     {
-        var player = ctx.Interest;
         if (actor == null || actor.EntityDataIdKey is not ("int_trchest_common_low" or "int_trchest_common_normal" or "int_trchest_common_high") ||
             player.Dungeons.ActiveRun?.SceneName == player.CurrentScene ||
             ChipTreasureMission.ChipForChest(player.CurrentScene, actor) != 0) return null;
         string? key = actor.Properties.FirstOrDefault(p => p.Key == "key")?.Value?.ValueArray.FirstOrDefault()?.ValueString;
-        var tables = ctx.Tables;
         if (key == null || !tables.Rewards.TryGetValue(key, out var reward) || reward.ItemBundles.Count == 0 ||
             reward.ItemBundles.Any(bundle => bundle.Count <= 0 || !tables.Items.ContainsKey(bundle.Id) &&
                 !tables.Weapons.ContainsKey(bundle.Id) && !tables.Equips.ContainsKey(bundle.Id) ||
@@ -80,7 +82,7 @@ internal sealed class GroundLoot
 
         var position = actor.Position;
         var drop = Create(player.CurrentScene, Chest, actor.EntityDataIdKey, new(position.X, position.Y, position.Z),
-            reward.ItemBundles.Select(item => Item(ctx.Tables, item.Id, item.Count)).ToList());
+            reward.ItemBundles.Select(item => Item(ctx.Tables, item.Id, item.Count)).ToList(), id);
         var before = player.SnapshotInteractiveProperties(id);
         var props = new Dictionary<string, DynamicParameter>
         {
@@ -99,6 +101,24 @@ internal sealed class GroundLoot
         await SyncViewsAsync(ctx);
         return props;
     }
+
+    internal void HideEmptyChests(SceneInterestManager player, SceneData scene, TableAssetsLoader tables)
+    {
+        if (scene.SceneId != player.CurrentScene) return;
+        // Legacy saves have an opened flag and may still have loot pending.
+        var empty = scene.Interactives.Where(actor => IsEmptyChest(player, tables, actor)).Select(actor => actor.LevelLogicId);
+        player.HideEntities(empty);
+    }
+
+    private bool IsEmptyChest(SceneInterestManager player, TableAssetsLoader tables, LvInteractive actor) =>
+        player.TryGetInteractiveBool(actor.LevelLogicId, "is_collected", out bool opened) && opened &&
+        GetChestReward(player, tables, actor) != null &&
+        !_pending.Any(drop => IsFromChest(drop, player.CurrentScene, actor));
+
+    private static bool IsFromChest(SavedGroundLoot drop, string scene, LvInteractive actor) =>
+        drop.SourceType == Chest && drop.Scene == scene && drop.SourceTemplate == actor.EntityDataIdKey &&
+        (drop.SourceEntityId != 0 ? drop.SourceEntityId == actor.LevelLogicId :
+            drop.X == actor.Position.X && drop.Y == actor.Position.Y && drop.Z == actor.Position.Z);
 
     internal async Task SyncViewsAsync(SessionContext ctx)
     {
@@ -161,17 +181,35 @@ internal sealed class GroundLoot
 
         int index = _pending.IndexOf(drop);
         _pending.RemoveAt(index);
+        var world = player.ExportWorldSave();
+        ulong chestId = 0;
+        if (drop.SourceType == Chest && ctx.LevelData.GetScene(drop.Scene) is { } scene)
+        {
+            var source = scene.Interactives.Where(actor => IsFromChest(drop, scene.SceneId, actor)).Take(2).ToList();
+            if (source is [var chest] && IsEmptyChest(player, tables, chest))
+            {
+                chestId = chest.LevelLogicId;
+                world.HiddenEntitiesByScene ??= new(StringComparer.OrdinalIgnoreCase);
+                if (!world.HiddenEntitiesByScene.TryGetValue(scene.SceneId, out var hidden))
+                    world.HiddenEntitiesByScene[scene.SceneId] = hidden = [];
+                hidden.Add(chestId);
+                world.RevealedEntities.Remove(chestId);
+            }
+        }
         if (!PlayerSaveManager.TrySaveBatch(player.Uid, new()
-            { World = player.ExportWorldSave(), Inventory = player.ExportInventorySave() }))
+            { World = world, Inventory = player.ExportInventorySave() }))
         {
             _pending.Insert(index, drop);
             inventory.LoadFromSave(before, tables);
             return false;
         }
 
+        var chestLeave = chestId == 0 ? null : player.HideEntities([chestId]);
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            InventoryManager.BuildSyncModifyPacket(stackables: stacks, addedInsts: instances, isNew: true, bagGrids: bag));
+            inventory.BuildSyncModifyPacket(stackables: stacks, addedInsts: instances, isNew: true, bagGrids: bag));
         await RemoveViewAsync(ctx, drop);
+        if (chestLeave != null)
+            await ctx.NotifyAsync(CmdId.ScObjectLeaveView, chestLeave);
         return true;
     }
 

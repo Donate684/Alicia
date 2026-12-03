@@ -41,7 +41,7 @@ public sealed partial class TcpProtocolIntegrationTests
         var travel = await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
         var ack = Assert.Single(travel, f => f.Head.MsgId == (int)CmdId.ScSceneTeleport);
         Assert.Equal(4UL, ack.Head.UpSeqId);
-        Assert.Equal(3, Deserialize<ScSceneTeleport>(ack.Body).ObjIdList.Count);
+        Assert.Equal(4, Deserialize<ScSceneTeleport>(ack.Body).ObjIdList.Count);
         var enter = Deserialize<ScEnterSceneNotify>(travel.Last().Body);
         Assert.Equal("map01_lv002", enter.SceneName);
         Assert.Equal(tables.GetSceneId("map01_lv002"), enter.SceneId);
@@ -56,6 +56,9 @@ public sealed partial class TcpProtocolIntegrationTests
         var self = Deserialize<ScSelfSceneInfo>(Assert.Single(loaded, f => f.Head.MsgId == (int)CmdId.ScSelfSceneInfo).Body);
         Assert.Equal(enter.SceneId, self.SceneId);
         Assert.Equal("map01_lv002", self.SceneName);
+        Assert.Equal(3, self.Detail!.CharList.Count);
+        Assert.DoesNotContain(self.Detail.CharList, character =>
+            character.CommonInfo?.TemplateId == StoryCharacterRewardTests.Wulfgard);
         Assert.Contains(loaded.Where(f => f.Head.MsgId == (int)CmdId.ScQuestStateUpdate)
             .Select(f => Deserialize<ScQuestStateUpdate>(f.Body)), q => q.QuestId == "mission_mai_e1m4_q#15" && q.QuestState == 3);
         Assert.Equal("map01_lv002", PlayerSaveManager.LoadWorld(_testUid, out _).SceneName);

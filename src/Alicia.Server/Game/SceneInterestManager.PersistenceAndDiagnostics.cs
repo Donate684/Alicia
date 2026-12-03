@@ -46,6 +46,7 @@ public sealed partial class SceneInterestManager
         LoadSavedInteractiveProperties(world);
 
         Inventory.LoadFromSave(inv, tables);
+        Inventory.EnsureBagSlots(SceneCollectibles.BagCapacityForLevel(tables, Collectibles.EtherLevel));
         Visibility.RecoverFactoryActors(Inventory.FactoryNodes);
         Wallet = wallet ?? new WalletSaveState();
         Bitsets.LoadFromSave(bitsets ?? new BitsetSaveState());

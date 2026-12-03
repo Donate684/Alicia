@@ -363,7 +363,7 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
             }
             await ctx.NotifyAsync(CmdId.ScRewardToastBegin, new ScRewardToastBegin { RewardSourceType = 6 });
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                InventoryManager.BuildSyncModifyPacket(stackables: stackables, addedInsts: instances, isNew: true, bagGrids: bag));
+                interest.Inventory.BuildSyncModifyPacket(stackables: stackables, addedInsts: instances, isNew: true, bagGrids: bag));
             await ctx.NotifyAsync(CmdId.ScRewardToastEnd, new ScRewardToastEnd());
         }
         else

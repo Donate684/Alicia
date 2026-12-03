@@ -12,6 +12,38 @@ namespace Alicia.Tests;
 
 public sealed class StoryCharacterRewardTests
 {
+    internal const string Wulfgard = "chr_0006_wolfgd";
+
+    internal static MissionsSaveState AtWulfgardQuest(string stage = "3") => new()
+    {
+        TrackMissionId = "mission_mai_e1m4",
+        Missions = [new() { MissionId = "mission_mai_e1m4", MissionState = 2 }],
+        Quests = [new() { QuestId = $"mission_mai_e1m4_q#{stage}", QuestState = 2 }]
+    };
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WulfgardRewardRecoversAfterTheConversationAndPreservesTheSquad(bool full)
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        List<string> original = ["chr_0003_endmin", "chr_0004_pelica", "chr_0005_chen"];
+        if (full) original.Add("chr_0013_aglina");
+        var interest = new SceneInterestManager();
+        interest.TransitionToScene("map01_lv001", 21, new(), new(), original);
+        interest.EnsureCharProfilesAndTeams(tables);
+        interest.Missions.LoadFromSave(AtWulfgardQuest(), tables.Missions);
+        Assert.Empty(StoryCharacterRewards.Reconcile(interest, tables));
+        interest.Missions.LoadFromSave(AtWulfgardQuest("3-2"), tables.Missions);
+        Assert.Empty(StoryCharacterRewards.Reconcile(interest, tables));
+
+        interest.Missions.LoadFromSave(AtWulfgardQuest("4"), tables.Missions);
+        Assert.Equal(Wulfgard, Assert.Single(StoryCharacterRewards.Reconcile(interest, tables)).TemplateId);
+        Assert.Equal(original, interest.TeamChars);
+        Assert.Equal(1UL, interest.LeaderObjId);
+        Assert.Empty(StoryCharacterRewards.Reconcile(interest, tables));
+    }
+
     internal static MissionsSaveState AtQuest(string questId) => new()
     {
         TrackMissionId = "mission_mai_e1m3",
@@ -65,6 +97,47 @@ public sealed class StoryCharacterRewardTests
 
 public sealed partial class TcpProtocolIntegrationTests
 {
+    [Fact]
+    public async Task WulfgardUnlocksAfterTheConversationWithoutChangingTheActiveSquad()
+    {
+        PlayerSaveManager.SaveWorld(_testUid, new WorldSaveState
+        {
+            SceneName = "map01_lv001",
+            OwnedChars = ["chr_0003_endmin", "chr_0004_pelica", "chr_0005_chen"],
+            TeamChars = ["chr_0003_endmin", "chr_0004_pelica", "chr_0005_chen"]
+        });
+        PlayerSaveManager.SaveMissions(_testUid, StoryCharacterRewardTests.AtWulfgardQuest("3-2"));
+        int port = GetFreeTcpPort();
+        _server.Start(port);
+        _client = new TcpClient();
+        await _client.ConnectAsync(IPAddress.Loopback, port);
+        _stream = _client.GetStream();
+        await SendFrameAsync(_stream, CmdId.CsLogin, 1,
+            new CsLogin { Uid = _testUid, Token = "test_token", ClientVersion = "0.1.4" });
+        var login = await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
+        var roster = Deserialize<ScSyncCharBagInfo>(Assert.Single(login, f => f.Head.MsgId == (int)CmdId.ScSyncCharBagInfo).Body);
+        Assert.DoesNotContain(roster.CharInfo, c => c.TemplateId == StoryCharacterRewardTests.Wulfgard);
+        await SendFrameAsync(_stream, CmdId.CsSceneLoadFinish, 2, new CsSceneLoadFinish { SceneName = "map01_lv001" });
+        await SendFrameAsync(_stream, CmdId.CsPing, 3, new CsPing());
+        await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+
+        await SendFrameAsync(_stream, CmdId.CsFinishDialog, 4, new CsFinishDialog { DialogId = "dlg_e1m4q15" });
+        await SendFrameAsync(_stream, CmdId.CsPing, 5, new CsPing());
+        var frames = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        var grant = Deserialize<ScCharBagAddChar>(Assert.Single(frames, f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar).Body).Character!;
+        Assert.Equal(StoryCharacterRewardTests.Wulfgard, grant.TemplateId);
+        Assert.NotEqual(0UL, grant.WeaponId);
+        Assert.DoesNotContain(frames, f => f.Head.MsgId == (int)CmdId.ScCharBagSetTeam);
+        var saved = PlayerSaveManager.LoadWorld(_testUid, out _);
+        Assert.Contains(StoryCharacterRewardTests.Wulfgard, saved.OwnedChars);
+        Assert.Equal(["chr_0003_endmin", "chr_0004_pelica", "chr_0005_chen"], saved.TeamChars);
+
+        await SendFrameAsync(_stream, CmdId.CsFinishDialog, 6, new CsFinishDialog { DialogId = "dlg_e1m4q15" });
+        await SendFrameAsync(_stream, CmdId.ScPing, 7, new CsPing());
+        Assert.DoesNotContain(await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5)),
+            f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar);
+    }
+
     [Fact]
     public async Task StoryChenGrant_IsSentBeforeTeamGuide_WithValidGearAndCharacterContracts()
     {
