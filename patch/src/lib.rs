@@ -18,7 +18,7 @@ mod alicia_diagnostics;
 mod interceptor;
 mod modules;
 
-use modules::{CcpBlocker, HgContext, Http, I18n, ItemSources, ModuleManager, RiftTravel};
+use modules::{CcpBlocker, HgContext, Http, I18n, ItemSources, ModuleManager, QuestTracking, RiftTravel};
 
 static MODULE_MANAGER: LazyLock<RwLock<ModuleManager>> =
     LazyLock::new(|| RwLock::new(ModuleManager::new()));
@@ -71,7 +71,7 @@ unsafe fn on_attach() {
     alicia_diagnostics::start();
 
     println!("Initializing modules (t={}ms)...", started.elapsed().as_millis());
-    load_module!(Http, I18n, ItemSources);
+    load_module!(Http, I18n, ItemSources, QuestTracking);
     println!("Done (t={}ms).", started.elapsed().as_millis());
 }
 

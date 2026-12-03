@@ -21,6 +21,37 @@ fn hide_test_banner(source: &str) -> Option<String> {
     Some(source.replacen(&anchor, &[handler, "end"].join(newline), 1))
 }
 
+fn add_exchange_offers(source: &str) -> Option<String> {
+    const SORT: &str = r#"    table.sort(self.m_items, Utils.genSortFunction({"sortId"}, true))"#;
+    const OFFERS: &str = r#"    if self.m_shopId == "temp_shop" then
+        local offers = {
+            { id = 63, itemId = "chr_0006_wolfgd", sortId = 12 },
+            { id = 64, itemId = "chr_0008_kholec", sortId = 13 },
+        }
+        for _, offer in ipairs(offers) do
+            local _, soldCount = shopInfo.AlreadySellCount:TryGetValue(offer.id)
+            offer.count = math.max(1 - (soldCount or 0), 0)
+            offer.isSoldOut = offer.count == 0
+            offer.isLocked = false
+            offer.itemCount = 1
+            offer.shopId = self.m_shopId
+            offer.moneyId = "item_diamond"
+            offer.price = 150
+            table.insert(self.m_items, offer)
+        end
+    end"#;
+    if !source.contains("ShopCtrl._RefreshData = HL.Method()")
+        || !source.contains("Tables.bloc.blocShopItemTable[self.m_shopId]")
+        || source.contains("chr_0006_wolfgd")
+        || source.matches(SORT).count() != 1
+    {
+        return None;
+    }
+    let newline = if source.contains("\r\n") { "\r\n" } else { "\n" };
+    let replacement = [OFFERS, SORT].join("\n").replace('\n', newline);
+    Some(source.replacen(SORT, &replacement, 1))
+}
+
 const CAMPFIRE_BUTTON: &str = r"    if markData.state == GEnums.MarkState.Active then
         if markData.markType == GEnums.MarkInfoType.Campfire then
             markInfo.btnTeleport.gameObject:SetActiveIfNecessary(true)
@@ -123,6 +154,16 @@ unsafe extern "win64" fn rewrite_ui_source(
     }
     let path = (*name).to_string();
     let file = path.rsplit(['/', '\\']).next().unwrap_or("");
+    if file.eq_ignore_ascii_case("ShopCtrl") || file.eq_ignore_ascii_case("ShopCtrl.lua") {
+        if let Some(edited) = add_exchange_offers(&(*source).to_string()) {
+            let replacement = il2cpp::string_from_str(&edited);
+            if !replacement.is_null() {
+                println!("[Exchange] Additional operator offers installed.");
+                return replacement as usize;
+            }
+        }
+        return source as usize;
+    }
     if file.eq_ignore_ascii_case("UIDPanelCtrl") || file.eq_ignore_ascii_case("UIDPanelCtrl.lua") {
         if let Some(edited) = hide_test_banner(&(*source).to_string()) {
             let replacement = il2cpp::string_from_str(&edited);
@@ -156,6 +197,24 @@ unsafe extern "win64" fn rewrite_ui_source(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn adds_operator_offers_once_before_the_exchange_sort() {
+        let source = r#"ShopCtrl._RefreshData = HL.Method() << function(self)
+    local shopItemMap = Tables.bloc.blocShopItemTable[self.m_shopId]
+    table.sort(self.m_items, Utils.genSortFunction({"sortId"}, true))
+end"#;
+        for source in [source.to_owned(), source.replace('\n', "\r\n")] {
+            let edited = add_exchange_offers(&source).unwrap();
+            assert!(edited.contains(r#"if self.m_shopId == "temp_shop" then"#));
+            let sort = edited.find("table.sort").unwrap();
+            for id in ["chr_0006_wolfgd", "chr_0008_kholec"] {
+                assert_eq!(edited.matches(id).count(), 1);
+                assert!(edited.find(id).unwrap() < sort);
+            }
+            assert!(add_exchange_offers(&edited).is_none());
+        }
+    }
 
     #[test]
     fn test_banner_open_is_removed_only_for_uid_panel() {
