@@ -13,6 +13,7 @@ internal interface ISceneVisibilityHost
     LevelScriptManager LevelScripts { get; }
     bool IsDungeonEntityAllowed(LvEntityBase entity);
     bool IsRetiredStoryEntity(LvEntityBase entity);
+    bool IsCollectedSceneObject(ulong id);
     bool IsQuestLockBarrierCleared(LvInteractive item, MissionConfigLoader? catalog = null);
     IEnumerable<LvInteractive> EnumerateSceneInteractives(SceneData scene);
     IEnumerable<ulong> EnumerateTrackedMissionAreas(SceneData scene);
@@ -198,7 +199,7 @@ public sealed class EntityVisibilityTracker
 
     internal bool IsEligibleForStreaming(LvEntityBase entity) => !_deadEntities.Contains(entity.LevelLogicId) &&
         _host.IsDungeonEntityAllowed(entity) && !_host.IsRetiredStoryEntity(entity) &&
-        !IsExplicitlyHidden(entity.LevelLogicId) && !IsReconstructedBarrierExcluded(entity) &&
+        !_host.IsCollectedSceneObject(entity.LevelLogicId) && !IsExplicitlyHidden(entity.LevelLogicId) && !IsReconstructedBarrierExcluded(entity) &&
         (!entity.DefaultHide || _revealedHiddenEntities.Contains(entity.LevelLogicId) || HasTemporaryDemand(entity.LevelLogicId));
 
     private bool IsReconstructedBarrierExcluded(LvEntityBase entity) =>
@@ -209,6 +210,7 @@ public sealed class EntityVisibilityTracker
         !_host.IsDungeonEntityAllowed(entity) ? "dungeon-variant-ineligible" :
         _host.IsRetiredStoryEntity(entity) ? "retired-story-phase" :
         IsEntityDead(entity.LevelLogicId) ? "dead" :
+        _host.IsCollectedSceneObject(entity.LevelLogicId) ? "collected" :
         IsExplicitlyHidden(entity.LevelLogicId) ? "explicitly-hidden" :
         IsReconstructedBarrierExcluded(entity) ? ReconstructedBarriers.Reason :
         entity.DefaultHide && !IsEntityRevealed(entity.LevelLogicId) && !HasTemporaryDemand(entity.LevelLogicId) ? "default-hidden-awaiting-show" :
@@ -321,7 +323,8 @@ public sealed class EntityVisibilityTracker
 
     public bool ResetSceneEntity(SceneData? scene, ulong id)
     {
-        if (FindSceneEntity(scene, id) is not { } entity || _host.IsRetiredStoryEntity(entity)) return false;
+        if (FindSceneEntity(scene, id) is not { } entity || _host.IsRetiredStoryEntity(entity) ||
+            _host.IsCollectedSceneObject(id)) return false;
         // A collected rare gathering node stays depleted when its scene scripts restart during a session.
         if (_deadEntities.Contains(id) && entity is LvInteractive item && RareGatherables.GetDoodadId(item) != null) return false;
         _deadEntities.Remove(id);
@@ -342,7 +345,8 @@ public sealed class EntityVisibilityTracker
         {
             if (id == 0) continue;
             var entity = FindSceneEntity(scene, id);
-            if (entity == null || !_host.IsDungeonEntityAllowed(entity) || _host.IsRetiredStoryEntity(entity)) continue;
+            if (entity == null || !_host.IsDungeonEntityAllowed(entity) || _host.IsRetiredStoryEntity(entity) ||
+                _host.IsCollectedSceneObject(id)) continue;
             ClearExplicitHide(id);
             _revealedHiddenEntities.Add(id);
             if (_deadEntities.Contains(id) || _visible.ContainsKey(id))

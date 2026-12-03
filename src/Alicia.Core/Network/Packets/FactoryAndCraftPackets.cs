@@ -41,6 +41,70 @@ public class SubmitItem
 }
 
 [ProtoContract]
+public class CsFactoryCharacterWorkPunchIn
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public List<string> CharIdSequence { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsFactoryCharacterWorkPunchOut
+{
+    [ProtoMember(1)] public List<string> CharIdList { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactoryCharacterWorkCharacter
+{
+    [ProtoMember(1)] public string CharId { get; set; } = string.Empty;
+    [ProtoMember(2)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(3)] public uint NodeId { get; set; }
+    [ProtoMember(4)] public long PunchInTs { get; set; }
+    [ProtoMember(5)] public int IndexInNode { get; set; }
+    [ProtoMember(11)] public List<string> ActiveSkills { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScFactoryModifyCharacterWork
+{
+    [ProtoMember(1)] public List<ScdFactoryCharacterWorkCharacter> Characters { get; set; } = [];
+    [ProtoMember(2)] public List<string> PunchOutList { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScFactorySyncCharacterWork
+{
+    [ProtoMember(1)] public List<ScdFactoryCharacterWorkCharacter> Characters { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactorySkillBoardMachine
+{
+    [ProtoMember(1)] public string MachineId { get; set; } = string.Empty;
+    [ProtoMember(11)] public double SpeedDeltaScale { get; set; }
+    [ProtoMember(12)] public double CostDeltaScale { get; set; }
+    [ProtoMember(21)] public double PowerCostDeltaScale { get; set; }
+    [ProtoMember(31)] public double MakeGemNoCostRate { get; set; }
+    [ProtoMember(32)] public double MakeEquipCostDeltaScale { get; set; }
+    [ProtoMember(33)] public double MinerOrgDeltaScale { get; set; }
+    [ProtoMember(34)] public double MinerUorgDeltaScale { get; set; }
+}
+
+[ProtoContract]
+public class ScFactorySyncSkillBoard
+{
+    [ProtoMember(1)] public List<ScdFactorySkillBoardMachine> Machines { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScFactoryModifySkillBoard
+{
+    [ProtoMember(1)] public List<ScdFactorySkillBoardMachine> Machines { get; set; } = [];
+    [ProtoMember(2)] public List<string> DelList { get; set; } = [];
+}
+
+[ProtoContract]
 public class SubmitSourceParamMission
 {
     [ProtoMember(1)] public string QuestId { get; set; } = string.Empty;
@@ -298,7 +362,67 @@ public class ScdFactoryRepair
 }
 
 [ProtoContract]
-public class ScdFactoryRecycler { }
+public class ScdFactoryRecycler
+{
+    [ProtoMember(1)] public List<ScdFactoryRecyclerMachine> Machines { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactoryRecyclerMachine
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public string MachineId { get; set; } = string.Empty;
+    [ProtoMember(4)] public int BuildingLevel { get; set; }
+    [ProtoMember(10)] public long UpdateTs { get; set; }
+    [ProtoMember(11)] public List<ScdItemGrid> Materials { get; set; } = [];
+    [ProtoMember(12)] public List<RecyclerItemBundle> Products { get; set; } = [];
+    [ProtoMember(13)] public long CurrentProgress { get; set; }
+    [ProtoMember(14)] public long PauseTs { get; set; }
+    [ProtoMember(15)] public int RemainderValue { get; set; }
+    [ProtoMember(16)] public double CurrentSpeed { get; set; }
+}
+
+[ProtoContract]
+public sealed class RecyclerItemBundle
+{
+    [ProtoMember(1)] public string Id { get; set; } = string.Empty;
+    [ProtoMember(2)] public int Count { get; set; }
+}
+
+[ProtoContract]
+public sealed class CsFactoryRecyclerCommitMaterial
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public List<SubmitItem> Materials { get; set; } = [];
+}
+
+[ProtoContract]
+public sealed class CsFactoryRecyclerFetchProduct
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScFactoryRecyclerCommitMaterial
+{
+    [ProtoMember(1)] public bool Success { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScFactoryRecyclerFetchProduct
+{
+    [ProtoMember(1)] public List<ScdItemGrid> Items { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScFactoryModifyRecycler
+{
+    [ProtoMember(1)] public List<ScdFactoryRecyclerMachine> Machines { get; set; } = [];
+    [ProtoMember(2)] public List<ScdFactoryRecyclerMachine> DelList { get; set; } = [];
+}
 
 [ProtoContract]
 public class ScdFactorySoil { }

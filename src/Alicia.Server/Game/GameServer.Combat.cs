@@ -80,6 +80,7 @@ public sealed partial class GameServer
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var killUpdate = interest.Missions.EvaluateEnemyKilledConditions(
             interest.CurrentScene, req.Id, _tables.Missions, roleInfo);
+        killUpdate.AbsorbChild(interest.Missions.EvaluateSideMissionKills(interest, _tables.Missions, roleInfo));
         if (killUpdate.HasAnyChange)
         {
             await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, killUpdate, sendReplyAsNotify: true);
@@ -429,7 +430,7 @@ public sealed partial class GameServer
         {
             var (enterView, leaveView) = interest.UpdatePosition(sceneData, targetPos, targetRot);
             if (enterView != null)
-                await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enterView, ct);
+                await SendEntityEnterAsync(stream, interest, enterView, Interlocked.Increment(ref _serverNotifySeqId), ct, syncNpcTransforms: false);
             if (leaveView != null)
                 await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), leaveView, ct);
         }

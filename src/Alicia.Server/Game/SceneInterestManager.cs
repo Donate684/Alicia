@@ -199,6 +199,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         Visibility.RecordNpcVisibilityDecision(scene, ids, show, source, enter, leave);
 
     IEnumerable<LvInteractive> ISceneVisibilityHost.EnumerateSceneInteractives(SceneData scene) => EnumerateSceneInteractives(scene);
+    bool ISceneVisibilityHost.IsCollectedSceneObject(ulong id) => Collectibles.Contains(CurrentScene, id);
     IEnumerable<ulong> ISceneVisibilityHost.EnumerateTrackedMissionAreas(SceneData scene) =>
         _activeMissionCatalog == null ? [] :
         Missions.GetRequiredTrackingEntityIds(_activeMissionCatalog, CurrentScene, scene)

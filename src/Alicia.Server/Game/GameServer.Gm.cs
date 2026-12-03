@@ -145,7 +145,7 @@ public sealed partial class GameServer
         {
             var (enterView, leaveView) = interest.UpdatePosition(sceneData, targetPos, interest.Rotation);
             if (enterView != null)
-                await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enterView, ct);
+                await SendEntityEnterAsync(stream, interest, enterView, Interlocked.Increment(ref _serverNotifySeqId), ct, syncNpcTransforms: false);
             if (leaveView != null)
                 await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), leaveView, ct);
 

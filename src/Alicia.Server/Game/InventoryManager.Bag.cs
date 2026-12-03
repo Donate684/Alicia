@@ -73,7 +73,11 @@ public sealed partial class InventoryManager
             Repair = new ScdFactoryRepair { Buildings = FactoryRepair.BrokenBuildings(this, tables) },
             Workshop = new ScdFactoryWorkshop { Machines = FactoryNodes.Where(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 7)
                 .Select(n => FactoryWorkshop.BuildMachine(n, "test01")).ToList() },
-            Recycler = new ScdFactoryRecycler(),
+            Recycler = new ScdFactoryRecycler
+            {
+                Machines = FactoryNodes.Where(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 12)
+                    .Select(n => FactoryNodeBuilder.BuildRecycler(n, "test01")).ToList()
+            },
             Processor = new ScdFactoryProcessor { Machines = FactoryNodes.Where(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 20)
                 .Select(n => FactoryProcessor.Project(n, tables.ProcessorConst)).ToList(),
                 NewUnlockedFormula = tables.ProcessorCrafts.Keys.Where(id => _unlockedFormulas.Contains(id) && !ReadProcessorFormulas.Contains(id))

@@ -170,6 +170,11 @@ public sealed partial class GameServer
         var factoryContext = _factorySync.BuildFactorySyncContext(interest);
         await SendPacketAsync(stream, CmdId.ScFactorySync, ++serverSeqId, interest.Inventory.BuildFactorySyncPacket(_tables), ct);
         await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, factoryContext, ct);
+        await SendPacketAsync(stream, CmdId.ScFactorySyncCharacterWork, ++serverSeqId, FactoryStaffHandler.BuildSync(interest, _tables), ct);
+        await SendPacketAsync(stream, CmdId.ScFactorySyncSkillBoard, ++serverSeqId, new ScFactorySyncSkillBoard
+        {
+            Machines = FactoryStaffHandler.BuildSkillBoards(interest, _tables)
+        }, ct);
 
         await _factorySync.SyncMiningFeedbackAsync(CreateContext(stream, interest, ct));
         _progression.ReconcileOwnedItemDiscovery(interest);
@@ -184,8 +189,8 @@ public sealed partial class GameServer
         // 12. ScSyncAllRoleScene (CmdId: 20) & ScSceneMapMarkSync (CmdId: 44)
         await SendPacketAsync(stream, CmdId.ScSyncAllRoleScene, ++serverSeqId, new ScSyncAllRoleScene
         {
-            SubmitEtherLevel = 1,
-            SubmitEtherCount = 0,
+            SubmitEtherLevel = interest.Collectibles.EtherLevel,
+            SubmitEtherCount = interest.Collectibles.EtherCount,
             UnlockAreaInfo = _worldMechanics.BuildKnownSceneAreas(interest)
         }, ct);
         await SendPacketAsync(stream, CmdId.ScSceneMapMarkSync, ++serverSeqId, BuildMapMarkSyncPacket(interest), ct);

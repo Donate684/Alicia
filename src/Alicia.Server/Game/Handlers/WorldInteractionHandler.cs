@@ -48,6 +48,13 @@ public sealed class WorldInteractionHandler(
 
         ctx.Log("INFO", "Interactive", $"Triggered id={req.Id} ({tpl}), event='{req.EventName}' in '{scene}'.");
 
+        if (sceneData != null && inter != null && SceneCollectibles.ItemFor(tpl) is { } collectible)
+        {
+            if (await SceneCollectibleHandler.PickUpAsync(ctx, head, sceneData, inter, collectible, req.EventName))
+                await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
+            return;
+        }
+
         if (inter != null && tpl is "int_destructible_union" or "int_destructible_rock4")
         {
             await _mechanics.HandleDestructibleWallAsync(ctx, head, inter, req.EventName);
@@ -89,6 +96,17 @@ public sealed class WorldInteractionHandler(
 
         if (isChest)
         {
+            if (IsDutyContainer(scene, inter))
+            {
+                if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad || !interest.IsEntityVisible(req.Id) ||
+                    interest.IsEntityDead(req.Id) ||
+                    interest.TryGetInteractiveBool(req.Id, "is_collected", out bool collected) && collected)
+                {
+                    await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+                    return;
+                }
+                req.Properties.Clear();
+            }
             if (ChipTreasureMission.ChipForChest(scene, inter) is > 0 and var chip)
             {
                 if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad || !interest.IsEntityVisible(req.Id) ||
@@ -108,6 +126,13 @@ public sealed class WorldInteractionHandler(
         {
             await HandleKeyedNarrativeAsync(ctx, head, inter!, req.EventName,
                 FungusSideMission.ResolveDatabaseReward(_transport.Tables, inter!));
+            return;
+        }
+
+        if (RemainingSideMissionWorld.FindReward(scene, inter) is { } remainingReward)
+        {
+            await HandleKeyedNarrativeAsync(ctx, head, inter!, req.EventName,
+                RemainingSideMissionWorld.ResolveFind(ctx, inter!, remainingReward));
             return;
         }
 
@@ -348,6 +373,32 @@ public sealed class WorldInteractionHandler(
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 
+    private static bool IsDutyContainer(string scene, LvInteractive? actor) => scene == RemainingSideMissions.Hub &&
+        actor is { EntityDataIdKey: "int_collection_essential", LevelLogicId: 30058 or 30169 or 30170 or 30278 };
+
+    public async Task HandleQueryInteractivePropertyAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
+    {
+        var request = Serializer.Deserialize<CsSceneQueryInteractiveProperty>(bodyBuf.AsSpan());
+        var player = ctx.Interest;
+        string scene = string.IsNullOrEmpty(request.SceneName) ? player.CurrentScene : request.SceneName;
+        DynamicParameter? value = null;
+        if (player.IsAuthenticated && !player.PendingTeleportOnSceneLoad &&
+            string.Equals(scene, player.CurrentScene, StringComparison.OrdinalIgnoreCase) &&
+            _transport.LevelData.GetScene(scene)?.InteractivesById.GetValueOrDefault(request.Id) is { } actor &&
+            !player.IsRetiredStoryEntity(actor))
+        {
+            value = player.GetInteractiveProperties(request.Id)?.GetValueOrDefault(request.Key);
+            value ??= LevelScriptManager.ConvertProperties(actor.Properties).GetValueOrDefault(request.Key);
+            if (value == null && actor.EntityDataIdKey == "int_collection_essential" && request.Key == "is_collected")
+                value = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] };
+        }
+
+        await ctx.SendAsync(CmdId.ScSceneQueryInteractiveProperty, head.UpSeqId, new ScSceneQueryInteractiveProperty
+        {
+            SceneName = scene, Id = request.Id, Key = request.Key, Value = value
+        });
+    }
+
     public async Task HandleUpdateInteractivePropertyAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
     {
         var interest = ctx.Interest;
@@ -363,9 +414,14 @@ public sealed class WorldInteractionHandler(
 
         var sceneData = _transport.LevelData.GetScene(scene);
         var actor = sceneData?.InteractivesById.GetValueOrDefault(req.Id);
+        bool staleDoorState = req.Properties.TryGetValue("is_opened", out var reportedDoor) &&
+            DoorStateSync.DesiredState(ctx, sceneData, req.Id) is bool open &&
+            (reportedDoor.ValueType != 1 || reportedDoor.ValueBoolList.Count != 1 || reportedDoor.ValueBoolList[0] != open);
+        if (staleDoorState) req.Properties.Remove("is_opened");
         bool chip = ChipTreasureMission.IsChip(scene, actor);
         if (actor != null)
         {
+            if (IsDutyContainer(scene, actor)) req.Properties.Remove("is_collected");
             if (req.Properties.ContainsKey("is_collected") && GroundLoot.GetChestReward(ctx, actor) != null)
                 req.Properties.Remove("is_collected");
             if (_mechanics.FindRiftEntranceMark(scene, actor) != null) req.Properties.Remove("is_enabled");
@@ -374,7 +430,8 @@ public sealed class WorldInteractionHandler(
             if (ChipTreasureMission.ChipForChest(scene, actor) != 0 ||
                 chip && req.Properties.TryGetValue("is_collected", out var value) &&
                 !ChipTreasureMission.MayReportChip(interest, req.Id, value)) req.Properties.Remove("is_collected");
-            if (FungusSideMission.IsDatabase(scene, actor) || ScottSideMission.IsFind(scene, actor))
+            if (FungusSideMission.IsDatabase(scene, actor) || ScottSideMission.IsFind(scene, actor) ||
+                RemainingSideMissionWorld.FindReward(scene, actor) != null)
             {
                 req.Properties.Remove("is_collected");
                 req.Properties.Remove("is_collectable");
@@ -404,6 +461,8 @@ public sealed class WorldInteractionHandler(
             ClientOperate = true
         });
 
+        if (staleDoorState)
+            await DoorStateSync.SyncAsync(ctx, sceneData, _events, req.Id, correctClient: true);
         await _events.ProcessInteractivePropertyChangedAsync(ctx, scene, req.Id, changed);
         // The native script can send its acceptance before packet 94 carries the pickup.
         if (chip && changed.ContainsKey("is_collected"))
@@ -662,14 +721,16 @@ public sealed class WorldInteractionHandler(
             !interest.Missions.HasPendingQuestSubmitItem(questId, submitId, _transport.Tables.Missions))
             return false;
 
+        bool scopedSubmit = ScottSideMission.IsSubmit(questId) || questId == RemainingSideMissions.Memento + "_q#1";
         if (!_transport.Tables.SubmitItems.TryGetValue(submitId, out var authored) || authored.Count == 0)
-            return !ScottSideMission.IsSubmit(questId);
+            return !scopedSubmit;
 
         var totals = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, count) in submitted)
             totals[id] = totals.GetValueOrDefault(id) + count;
-        if (ScottSideMission.IsSubmit(questId))
-            return interest.CurrentScene == ScottSideMission.Map && !interest.PendingTeleportOnSceneLoad &&
+        if (scopedSubmit)
+            return interest.CurrentScene == (ScottSideMission.IsSubmit(questId) ? ScottSideMission.Map : RemainingSideMissions.Chasm) &&
+                !interest.PendingTeleportOnSceneLoad &&
                 totals.Count == authored.Count && authored.All(req => totals.GetValueOrDefault(req.ItemId) == req.Count);
         return authored.All(req => totals.GetValueOrDefault(req.ItemId) >= req.Count);
     }

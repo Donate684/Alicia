@@ -862,6 +862,12 @@ public sealed class SideMissionScriptAcceptanceTests
             Read<ScSceneUpdateInteractiveProperty>(frame.Body) is { Id: 1239, ClientOperate: false } update &&
             update.Properties["is_opened"].ValueBoolList is [true]);
         Assert.True(session.Player.TryGetInteractiveBool(1239, "is_opened", out bool isOpen) && isOpen);
+        var staleClose = await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty,
+            new CsSceneUpdateInteractiveProperty { SceneName = map, Id = 1239, Properties = new() { ["is_opened"] = Bool(false) } });
+        Assert.Contains(staleClose, frame => IsDoorUpdate(frame) &&
+            Read<ScSceneUpdateInteractiveProperty>(frame.Body) is { ClientOperate: false } delta &&
+            delta.Properties["is_opened"].ValueBoolList is [true]);
+        Assert.True(session.Player.TryGetInteractiveBool(1239, "is_opened", out isOpen) && isOpen);
         Assert.DoesNotContain(await Toggle(true), IsDoorUpdate);
         Assert.Contains(await Toggle(false), IsDoorUpdate);
 
@@ -883,6 +889,417 @@ public sealed class SideMissionScriptAcceptanceTests
             Read<ScSceneUpdateInteractiveProperty>(frame.Body).Id == 1239;
     }
 
+    [Fact]
+    public void RemainingSideMissionsRequireTheirOwnEntryConditions()
+    {
+        var tables = new TableAssetsLoader();
+        tables.LoadFromAssets();
+        var catalog = tables.Missions;
+        var manager = new MissionManager();
+        foreach (string id in catalog.All.Where(x => RemainingSideMissions.OwnsMission(x.MissionId)).Select(x => x.MissionId))
+        {
+            Assert.NotNull(catalog.Get(id)!.Route);
+            Assert.Null(manager.AcceptMission(id, catalog, null));
+        }
+
+        var hub = new RoleBaseInfo { SceneName = RemainingSideMissions.Hub };
+        Assert.False(manager.AcceptSideMissionFromDialog("dlg_side1m1q1", ["dlg_side1m1q1_1"], catalog, hub).HasAnyChange);
+        Assert.True(manager.AcceptSideMissionFromDialog("dlg_side1m1q1", ["dlg_side1m1q1_11"], catalog, hub).HasAnyChange);
+        manager.ReconcilePresentationStages(RemainingSideMissions.Hub, catalog, hub);
+        Assert.True(manager.IsQuestProcessing(RemainingSideMissions.Duty + "_q#04b98f"));
+        Assert.False(manager.EvaluateDialogConditions("dlg_side1m1q2", catalog, hub, ["dlg_side1m1q2_7"]).HasAnyChange);
+
+        Assert.False(manager.AcceptSideMissionFromDialog("dlg_side1m9q0", ["dlg_side1m9q1a_004"], catalog, hub).HasAnyChange);
+        manager.LoadFromSave(new() { Missions = [new() { MissionId = "mission_mai_e1m9", MissionState = 3 }] }, catalog);
+        Assert.False(manager.AcceptSideMissionFromDialog("dlg_side1m9q0", ["dlg_side1m9q1a_006"], catalog, hub).HasAnyChange);
+        Assert.True(manager.AcceptSideMissionFromDialog("dlg_side1m9q0", ["dlg_side1m9q1a_004"], catalog, hub).HasAnyChange);
+        Assert.Equal(3, manager.GetScriptQuestState(RemainingSideMissions.Warehouse + "_q#01", catalog));
+
+        var pass = new RoleBaseInfo { SceneName = RemainingSideMissions.Pass };
+        Assert.True(manager.ReconcileAutomaticSideMissions(catalog, pass).HasAnyChange);
+        Assert.True(manager.IsQuestProcessing(RemainingSideMissions.Trader + "#q996"));
+        Assert.False(manager.EvaluateDialogConditions("dlg_sid_e1m4q1", catalog, pass, ["dlg_e1m41q1_14"]).HasAnyChange);
+        Assert.True(manager.EvaluateDialogConditions("dlg_sid_e1m4q1", catalog, pass, ["dlg_e1m41q1_13"]).HasAnyChange);
+        Assert.True(manager.IsQuestProcessing(RemainingSideMissions.TraderBattle));
+        Assert.False(manager.ReconcilePresentationStages(RemainingSideMissions.Pass, catalog, pass).HasAnyChange);
+    }
+
+    [Fact]
+    public async Task HeroMementoRequiresTheAuthoredFindAndRichardHandIn()
+    {
+        const string scene = RemainingSideMissions.Chasm;
+        const string mission = RemainingSideMissions.Memento;
+        const string item = RemainingSideMissions.Headpiece;
+        using var session = new Session(sceneName: scene, position: new(486.06f, 69.3f, 429.73f));
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.False(session.Player.Missions.HasMission(mission));
+        var collect = new CsSceneInteractiveEventTrigger { Id = 30620, SceneName = scene, EventName = "default_key" };
+        await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, collect);
+        Assert.Equal(0, session.Player.Inventory.GetTotalCount(item));
+
+        session.Player.UpdateInteractiveProperties(30620, new Dictionary<string, DynamicParameter>
+            { ["is_collectable"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } });
+        await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, collect);
+        await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, collect);
+        Assert.Equal(1, session.Player.Inventory.GetTotalCount(item));
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#1"));
+        await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = new(572.051f, 63.0976563f, 379.259f) } }]
+        });
+        Assert.True(session.Player.IsEntityVisible(50024));
+        await session.Dispatch(CmdId.CsSceneSubmitItem, new CsSceneSubmitItem
+        {
+            SourceType = (int)SubmitSourceType.Mission, SubmitId = "submit_006_headdress_1",
+            Mission = new() { QuestId = mission + "_q#1" }, SubmitItemList = [new() { ItemId = item, Count = 1 }]
+        });
+        Assert.Equal(0, session.Player.Inventory.GetTotalCount(item));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog { DialogId = "dlg_e2m5q20", TrunkIdList = ["dlg_e2m5q20_002"] });
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#3"));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog { DialogId = "dlg_e2m5q20", TrunkIdList = ["dlg_e2m5q22_010"] });
+        Assert.Equal(3, session.Player.Missions.GetScriptMissionState(mission));
+    }
+
+    [Fact]
+    public async Task BoxUsesTheAuthoredAreaAndCounterBeforeRevealingItsFirstActor()
+    {
+        const string scene = RemainingSideMissions.Park;
+        const string mission = RemainingSideMissions.Box;
+        using var session = new Session(sceneName: scene, position: new(645, 102.2f, 428.81f));
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.False(session.Player.Missions.HasMission(mission));
+        Assert.False(session.Player.IsEntityVisible(100056));
+        await Count(3);
+        await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = new(612.93f, 102.196304f, 428.81f) } }]
+        });
+        Assert.False(session.Player.Missions.HasMission(mission));
+        await Count(2);
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#01"));
+        Assert.True(session.Player.IsEntityVisible(100056));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_side2m202q1", TrunkIdList = ["dlg_side2m202_009a"] });
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#02"));
+        await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
+        {
+            SceneName = scene, Id = 100071,
+            Properties = new() { ["is_interacted"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+        });
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#03"));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_side2m202q2", TrunkIdList = ["dlg_side2m202_026a"] });
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#04"));
+        await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
+        {
+            SceneName = scene, Id = 30195,
+            Properties = new() { ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+        });
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#05"));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_side2m202q2", TrunkIdList = ["dlg_side2m202_054a"] });
+        Assert.Equal(3, session.Player.Missions.GetScriptMissionState(mission));
+
+        Task Count(int count) => session.Dispatch(CmdId.CsSceneUpdateLevelScriptProperty,
+            new CsSceneUpdateLevelScriptProperty { SceneName = scene, ScriptId = 100013, Properties = new()
+                { ["countEnemy"] = new() { ValueType = 3, RealType = 3, ValueIntList = [count] } } });
+    }
+
+    [Fact]
+    public async Task TraderBattleRequiresAreaAndAllFiveOriginalEnemies()
+    {
+        const string scene = RemainingSideMissions.Pass;
+        const string mission = RemainingSideMissions.Trader;
+        using var session = new Session(sceneName: scene, position: new(207.87f, 30.2280388f, 119.806f));
+        session.LoadMissionState(new() { Missions = [new() { MissionId = "mission_mai_e1m9", MissionState = 3 }] });
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.True(session.Player.IsEntityVisible(70040));
+        await session.Dispatch(CmdId.CsTrackMission, new CsTrackMission { MissionId = mission });
+        var afterIntro = await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_sid_e1m4q1", TrunkIdList = ["dlg_e1m41q1_13"] });
+        Assert.True(session.Player.Missions.IsQuestProcessing(RemainingSideMissions.TraderBattle));
+        var hud = Read<ScSyncAllMission>(Assert.Single(afterIntro,
+            frame => frame.Head.MsgId == (int)CmdId.ScSyncAllMission).Body);
+        Assert.Equal(mission, hud.TrackMissionId);
+        Assert.Single(hud.CurQuests[RemainingSideMissions.TraderBattle + "_0"].QuestObjectives);
+        var area = session.Scene.FindInteractiveByMissionArea("misision_sid_e1m4_fightarea")!;
+        await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new()
+                { Position = new(area.Position.X, area.Position.Y, area.Position.Z) } }]
+        });
+        foreach (ulong id in (ulong[])[87, 88, 93, 573])
+            await session.Dispatch(CmdId.CsSceneKillMonster, new CsSceneKillMonster { Id = id });
+        Assert.True(session.Player.Missions.IsQuestProcessing(RemainingSideMissions.TraderBattle));
+        session.ReloadRuinsState();
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.True(session.Player.Missions.IsQuestProcessing(RemainingSideMissions.TraderBattle));
+        Assert.True(session.Player.IsEntityVisible(92));
+        Assert.False(session.Player.IsEntityDead(92));
+        var restored = session.ClientMissionSnapshot().CurQuests[RemainingSideMissions.TraderBattle + "_0"];
+        Assert.Equal(2, restored.QuestState);
+        Assert.Equal(4, Assert.Single(restored.QuestObjectives).Values["42763dcb"]);
+        await session.Dispatch(CmdId.CsSceneKillMonster, new CsSceneKillMonster { Id = 92 });
+        Assert.True(session.Player.Missions.IsQuestProcessing(RemainingSideMissions.TraderFind));
+        await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, new CsSceneInteractiveEventTrigger
+            { Id = 70045, SceneName = scene, EventName = "default_key" });
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "#q2"));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_sid_e1m4q2", TrunkIdList = ["dlg_e1m41q2_12"] });
+        Assert.True(session.Player.Missions.IsQuestProcessing("mission_fac_e2m5#1"));
+        Assert.Equal(1, session.Player.Inventory.GetTotalCount("item_port_sp_rec_sta_1"));
+
+        const string hubScene = RemainingSideMissions.Hub;
+        using var hub = new Session(sceneName: hubScene);
+        hub.LoadMissionState(session.Player.Missions.ExportSave());
+        LvInteractive yard = hub.Scene.Interactives.Single(actor => actor.EntityDataIdKey == "int_building_area" &&
+            actor.Properties.Any(property => property.Key == "area_id" &&
+                property.Value?.ValueArray.Any(value => value.ValueString == "side_buliding_factory") == true));
+        hub.Player.Inventory.FactoryItems["item_port_sp_rec_sta_1"] = 1;
+        await hub.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = hubScene });
+        var placed = await hub.Dispatch(CmdId.CsFactoryOp, new CsFactoryOp
+        {
+            Name = "test01", OpType = (int)FactoryOpType.Place, Index = "quest-recycler",
+            Place = new()
+            {
+                TemplateId = "sp_rec_sta_1", SceneName = hubScene, Position = new(21, -30), Direction = 2,
+                InteractiveParam = new() { Position = new(yard.Position.X, yard.Position.Y, yard.Position.Z), Rotation = new() }
+            }
+        });
+        var recycler = Read<ScFactoryModifyRecycler>(Assert.Single(placed,
+            frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRecycler).Body);
+        Assert.Equal("sp_rec_sta_1", Assert.Single(recycler.Machines).MachineId);
+        Assert.True(hub.Player.Missions.IsQuestProcessing("mission_fac_e2m5#2"));
+        await hub.Dispatch(CmdId.CsCompleteGuideGroup, new CsCompleteGuideGroup { GuideGroupId = "guide_group_open_sp_rec" });
+        await hub.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+            { MoveInfo = [new() { ObjId = hub.Player.LeaderObjId, MotionInfo = new() { Position = new(yard.Position.X, yard.Position.Y, yard.Position.Z) } }] });
+        Assert.Equal(3, hub.Player.Missions.GetScriptMissionState(mission));
+    }
+
+    [Fact]
+    public async Task DutyBoundRequiresAllFourOriginalFinds()
+    {
+        const string scene = RemainingSideMissions.Hub;
+        const string mission = RemainingSideMissions.Duty;
+        using var session = new Session(sceneName: scene, position: new(219.55f, 100.8f, 248.95f));
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        await Talk("dlg_side1m1q1", "dlg_side1m1q1_11");
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#04b98f"));
+        Assert.False(session.Player.IsEntityVisible(60019));
+        Assert.Equal(LevelScriptState.Active, session.Player.LevelScripts.GetScriptState(scene, 30009));
+        Assert.Equal(LevelScriptState.Enabled, session.Player.LevelScripts.GetScriptState(scene, 30001));
+        await SetSwitch(30412);
+        Assert.False(session.Player.TryGetInteractiveBool(30277, "is_on", out bool moved) && moved);
+        await MoveTo(30277);
+        Assert.Equal(LevelScriptState.Active, session.Player.LevelScripts.GetScriptState(scene, 30001));
+        await SetSwitch(30277);
+        Assert.Equal(3, session.Player.Missions.GetScriptQuestState(RemainingSideMissions.DutyMoveCarriage,
+            session.Catalog));
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#04b98f"));
+        Assert.False(Assert.Single((await Query(30058)).Value!.ValueBoolList));
+        Assert.False(Assert.Single((await Query(30169)).Value!.ValueBoolList));
+        Assert.Null((await Query(30169, "map01_lv006")).Value);
+        foreach (ulong id in (ulong[])[30058, 30170, 30169]) await Find(id);
+        Assert.True(Assert.Single((await Query(30058)).Value!.ValueBoolList));
+        Assert.True(Assert.Single((await Query(30169)).Value!.ValueBoolList));
+        await Talk("dlg_side1m1q2", "dlg_side1m1q2_7");
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#04b98f"));
+        await Find(30278);
+        Assert.True(session.Player.IsEntityVisible(60019));
+        session.ReloadRuinsState();
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.True(session.Player.IsEntityVisible(60019));
+        await Talk("dlg_side1m1q2", "dlg_side1m1q2_7");
+        Assert.Equal(3, session.Player.Missions.GetScriptMissionState(mission));
+        Assert.False(session.Player.IsEntityVisible(60019));
+
+        async Task SetSwitch(ulong id)
+        {
+            var frames = await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty,
+                new CsSceneUpdateInteractiveProperty
+                {
+                    SceneName = scene, Id = id,
+                    Properties = new() { ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+                });
+            var reply = Assert.Single(frames, frame => frame.Head.MsgId == (int)CmdId.ScSceneUpdateInteractiveProperty &&
+                frame.Head.UpSeqId == 19);
+            Assert.True(Read<ScSceneUpdateInteractiveProperty>(reply.Body).ClientOperate);
+        }
+
+        async Task<ScSceneQueryInteractiveProperty> Query(ulong id, string map = scene)
+        {
+            var frames = await session.Dispatch(CmdId.CsSceneQueryInteractiveProperty,
+                new CsSceneQueryInteractiveProperty { SceneName = map, Id = id, Key = "is_collected" });
+            var response = Assert.Single(frames, frame => frame.Head.MsgId == (int)CmdId.ScSceneQueryInteractiveProperty);
+            Assert.Equal(19UL, response.Head.UpSeqId);
+            var property = Read<ScSceneQueryInteractiveProperty>(response.Body);
+            Assert.Equal(id, property.Id);
+            Assert.Equal("is_collected", property.Key);
+            return property;
+        }
+
+        async Task Find(ulong id)
+        {
+            await MoveTo(id);
+            await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, new CsSceneInteractiveEventTrigger
+                { Id = id, SceneName = scene, EventName = "default" });
+        }
+
+        Task MoveTo(ulong id)
+        {
+            var pos = session.Scene.InteractivesById[id].Position;
+            return session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+                { MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = new(pos.X, pos.Y, pos.Z) } }] });
+        }
+
+        Task Talk(string dialog, string trunk) => session.Dispatch(CmdId.CsFinishDialog,
+            new CsFinishDialog { DialogId = dialog, TrunkIdList = [trunk] });
+    }
+
+    [Fact]
+    public async Task TrustCanStartFromTheOriginalBorrellConversationOnAnOldSave()
+    {
+        const string scene = RemainingSideMissions.Park;
+        const string mission = RemainingSideMissions.Trust;
+        using var session = new Session(sceneName: scene, position: new(461.08f, 87.1921158f, 327.17f));
+        session.LoadMissionState(new() { Missions = [new() { MissionId = "mission_mai_e2m2", MissionState = 3 }] });
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.True(session.Player.IsEntityVisible(100160));
+        Assert.False(session.Player.Missions.HasMission(mission));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_e2m2q4", TrunkIdList = ["dlg_e2m2q4_001"] });
+        Assert.False(session.Player.Missions.HasMission(mission));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_e2m2q4", TrunkIdList = ["dlg_e2m2q4_007"] });
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#init"));
+        Assert.Equal(scene, session.Player.CurrentScene);
+
+        const string hubScene = RemainingSideMissions.Hub;
+        using var hub = new Session(sceneName: hubScene, position: new(435.44f, 106.11f, 273.11f));
+        hub.LoadMissionState(session.Player.Missions.ExportSave());
+        await hub.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = hubScene });
+        Assert.True(hub.Player.IsEntityVisible(80082));
+        await hub.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_side2m10q1", TrunkIdList = ["dlg_side2m10q1_004"] });
+        var pos = hub.Scene.FindInteractiveByMissionArea("ma_msc_e2m10_001")!.Position;
+        await hub.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+            { MoveInfo = [new() { ObjId = hub.Player.LeaderObjId, MotionInfo = new() { Position = new(pos.X, pos.Y, pos.Z) } }] });
+        await hub.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_side2m10q2", TrunkIdList = ["dlg_side2m10q2_010"] });
+        Assert.True(hub.Player.Missions.IsQuestProcessing(mission + "_q#4"));
+        await hub.Dispatch(CmdId.CsCompleteGuideGroup, new CsCompleteGuideGroup { GuideGroupId = "guide_group_bloc" });
+        await hub.Dispatch(CmdId.CsCompleteGuideGroup, new CsCompleteGuideGroup { GuideGroupId = "guide_group_bloc_mission" });
+        Assert.Equal(3, hub.Player.Missions.GetScriptMissionState(mission));
+    }
+
+    [Fact]
+    public async Task WarehouseRebootUsesTheSwitchAndAllAuthoredEnemyGroups()
+    {
+        const string scene = RemainingSideMissions.Hub;
+        const string mission = RemainingSideMissions.Warehouse;
+        using var session = new Session(sceneName: scene, position: new(542.27f, 106.01f, 286.59f));
+        session.LoadMissionState(new() { Missions = [new() { MissionId = "mission_mai_e1m9", MissionState = 3 }] });
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.True(session.Player.IsEntityVisible(30414));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_side1m9q0", TrunkIdList = ["dlg_side1m9q1a_004"] });
+        await Area("sid_e1m9_02");
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#02"));
+        var opened = await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
+        {
+            SceneName = scene, Id = 70693,
+            Properties = new() { ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+        });
+        var snapshot = Read<ScSyncAllMission>(Assert.Single(opened, f => f.Head.MsgId == (int)CmdId.ScSyncAllMission).Body);
+        Assert.Equal(2, snapshot.CurQuests[RemainingSideMissions.WarehouseInspection].QuestState);
+        Assert.Equal("d34278ba", Assert.Single(snapshot.CurQuests[RemainingSideMissions.WarehouseInspection].QuestObjectives).ConditionId);
+        Assert.Equal(2, snapshot.CurQuests[mission + "_q#00.1"].QuestState);
+        await Area("sid_e1m9_03");
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#04"));
+        var battleClose = Convert.FromHexString("0A0B6D617030315F6C7630303110A4A8041A140A0969735F6F70656E65641207080110011A0100");
+        using var closePacket = new MemoryStream(battleClose);
+        var closeGate = Serializer.Deserialize<CsSceneUpdateInteractiveProperty>(closePacket);
+        await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, closeGate);
+        Assert.True(session.Player.TryGetInteractiveBool(70692, "is_opened", out bool gateOpen));
+        Assert.False(gateOpen);
+        await Kill(30310, 30311, 30312, 30334, 30335);
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#05"));
+        await Kill(30323, 30324, 30325, 30344, 30382);
+        await Area("sid_e1m9_05.2");
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#06"));
+        await Kill(30368, 30379);
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#06"));
+        Assert.True(session.Player.TryGetInteractiveBool(70692, "is_opened", out gateOpen) && !gateOpen);
+        await Kill(30380);
+        Assert.True(session.Player.TryGetInteractiveBool(70692, "is_opened", out gateOpen) && gateOpen);
+
+        // An older save can still have the arena's closed flag when the player returns.
+        session.Player.UpdateInteractiveProperties(70692, closeGate.Properties);
+        session.Player.Position = new(549.6997f, 106.10541f, 289.36404f);
+        var returnFrames = await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.Contains(returnFrames.Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .SelectMany(f => Read<ScObjectEnterView>(f.Body).Detail!.InteractiveList), actor =>
+                actor.CommonInfo?.Id == 70692 && actor.Properties["is_opened"].ValueBoolList is [true]);
+        Assert.True(session.Player.TryGetInteractiveBool(70692, "is_opened", out gateOpen) && gateOpen);
+        var delayedClose = await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, closeGate);
+        Assert.Contains(delayedClose, frame => frame.Head.MsgId == (int)CmdId.ScSceneUpdateInteractiveProperty &&
+            Read<ScSceneUpdateInteractiveProperty>(frame.Body) is { Id: 70692, ClientOperate: false } delta &&
+            delta.Properties["is_opened"].ValueBoolList is [true]);
+        await Area("sid_e1m9_07");
+        Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#07"));
+        await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog
+            { DialogId = "dlg_side1m9q10", TrunkIdList = ["dlg_side1m9q10_006"] });
+        Assert.Equal(3, session.Player.Missions.GetScriptMissionState(mission));
+
+        Task Area(string id)
+        {
+            var pos = session.Scene.FindInteractiveByMissionArea(id)!.Position;
+            return session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+                { MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = new(pos.X, pos.Y, pos.Z) } }] });
+        }
+
+        async Task Kill(params ulong[] ids)
+        {
+            foreach (ulong id in ids)
+                await session.Dispatch(CmdId.CsSceneKillMonster, new CsSceneKillMonster { Id = id });
+        }
+    }
+
+    [Fact]
+    public async Task SuspendedCrateTutorialTriggerStaysOffAfterResetAndReconnect()
+    {
+        const string scene = SuspendedCrateGuide.Map;
+        const int script = SuspendedCrateGuide.Script;
+        using var session = new Session(sceneName: scene, position: new(214.52f, 99.92f, 199.51f));
+        var player = session.Player;
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        await Activate();
+        Assert.Equal(LevelScriptState.Active, player.LevelScripts.GetScriptState(scene, script));
+        await Trigger("unrelated");
+        Assert.Equal(LevelScriptState.Active, player.LevelScripts.GetScriptState(scene, script));
+
+        var frames = await Trigger("default");
+        Assert.Equal((int)CmdId.ScSceneLevelScriptEventTrigger, frames[0].Head.MsgId);
+        Assert.Equal(19UL, frames[0].Head.UpSeqId);
+        var state = Read<ScSceneLevelScriptStateNotify>(Assert.Single(frames,
+            frame => frame.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify).Body);
+        Assert.Equal(script, state.ScriptId);
+        Assert.Equal((int)LevelScriptState.Disabled, state.State);
+        Assert.False(player.Missions.IsGuideGroupCompleted("guide_group_pushedbox1"));
+
+        player.LevelScripts.LoadFromSave(PlayerSaveManager.LoadLevelScripts(player.Uid));
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        await Activate();
+        await session.Dispatch(CmdId.CsSceneResetLevelScript, new CsSceneResetLevelScript { SceneName = scene, ScriptId = script });
+        await Trigger("default");
+        Assert.Equal(LevelScriptState.Disabled, player.LevelScripts.GetScriptState(scene, script));
+
+        Task Activate() => session.Dispatch(CmdId.CsSceneSetLevelScriptActive,
+            new CsSceneSetLevelScriptActive { SceneName = scene, ScriptId = script, IsActive = true });
+        Task<List<(CsHead Head, byte[] Body)>> Trigger(string name) => session.Dispatch(CmdId.CsSceneLevelScriptEventTrigger,
+            new CsSceneLevelScriptEventTrigger { SceneName = scene, ScriptId = script, EventName = name });
+    }
+
     private sealed class Session : IDisposable
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -891,6 +1308,7 @@ public sealed class SideMissionScriptAcceptanceTests
         private readonly IDisposable _isolation;
         public SceneInterestManager Player { get; } = new() { Uid = "side-script-test", IsAuthenticated = true };
         public SceneData Scene { get; }
+        public MissionConfigLoader Catalog => ((IServerTransport)_server).Tables.Missions;
         public string Root => _root.FullName;
 
         public ScSyncAllMission ClientMissionSnapshot() =>

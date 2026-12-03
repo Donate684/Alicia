@@ -202,6 +202,24 @@ public class ScSceneCollectionSync
     [ProtoMember(1)] public List<SceneCollection> CollectionList { get; set; } = [];
 }
 
+[ProtoContract]
+public class ScSceneCollectionModify
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public string PrefabId { get; set; } = string.Empty;
+    [ProtoMember(3)] public int Count { get; set; }
+}
+
+[ProtoContract]
+public class CsSceneSubmitEther { }
+
+[ProtoContract]
+public class ScSceneSubmitEther
+{
+    [ProtoMember(1)] public int Level { get; set; }
+    [ProtoMember(2)] public int Count { get; set; }
+}
+
 // ── Mail & Error Notification Packets ──
 
 [ProtoContract]

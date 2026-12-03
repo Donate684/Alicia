@@ -1,0 +1,24 @@
+{
+  "sceneId": "map01_lv006",
+  "npcs": [
+    {
+      "levelLogicId": 50024,
+      "entityType": 256,
+      "entityDataIdKey": "npc_2025_richard_g01_i001",
+      "defaultHide": true,
+      "position": { "x": 572.051, "y": 63.0976563, "z": 379.259 },
+      "rotation": { "x": 0.0, "y": 340.251648, "z": 0.0 },
+      "scale": { "x": 1.0, "y": 1.0, "z": 1.0 },
+      "npcId": "npc_2025_richard_g01_i001",
+      "doPatrol": false,
+      "patrolId": 0,
+      "playMontage": true,
+      "defaultMontage": { "subTags": [], "tagId": -2068433082 },
+      "defaultMontageMaskType": 0,
+      "disableEmotion": false,
+      "defaultEmotion": { "subTags": ["FacialMorph", "Emotion", "normal01"], "tagId": 0 },
+      "lookAt": true,
+      "hideHeadLabel": false
+    }
+  ]
+}

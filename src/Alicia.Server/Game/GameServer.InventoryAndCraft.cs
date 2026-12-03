@@ -23,6 +23,10 @@ public sealed partial class GameServer
         await _progression.SyncOwnedItemDiscoveryAsync(ctx);
         await _progression.SyncOwnedBlueprintFormulasAsync(ctx);
         var update = interest.Missions.EvaluateItemConditions(interest.Inventory, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
+        if (interest.CurrentScene == RemainingSideMissions.Chasm &&
+            interest.Inventory.GetTotalCount(RemainingSideMissions.Headpiece) > 0)
+            update.AbsorbChild(interest.Missions.AcceptRemainingSideMission(RemainingSideMissions.Memento, _tables.Missions,
+                SessionContext.BuildRoleBaseInfo(interest)));
         if (!update.HasAnyChange)
             return;
 

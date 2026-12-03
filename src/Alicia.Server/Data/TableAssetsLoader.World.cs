@@ -89,8 +89,8 @@ public sealed partial class TableAssetsLoader
         AddDefinitions("powerStationData", FactoryNodeKind.BurnPower);
         AddDefinitions("powerPoleData", FactoryNodeKind.PowerPole);
         AddDefinitions("storagerData", FactoryNodeKind.DepositBox);
-        // Workshop=7 and Processor=20 share original buildingWorkshops/SpecialDesc nodes.
-        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 7 or 20))
+        // Workshop=7, Recycler=12 and Processor=20 use SpecialDesc nodes.
+        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 7 or 12 or 20))
             FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.Special, 0);
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 17 or 18 or 19))
             FactoryNodeDefinitions[id] = new FactoryNodeDefinition(building,

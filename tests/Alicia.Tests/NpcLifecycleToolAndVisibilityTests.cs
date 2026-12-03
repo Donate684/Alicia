@@ -17,10 +17,10 @@ public sealed class NpcLifecycleToolAndVisibilityTests
         string assetsRoot = LevelDataLoader.ResolveAssetsRoot();
         var report = NpcLifecycleAnalyzer.Analyze(assetsRoot, "all");
 
-        Assert.Equal(154, report.TotalNpcs);
-        Assert.Equal(106, report.DefaultHideNpcs);
-        Assert.Equal(154, report.Npcs.Count);
-        Assert.Equal(154, report.CategoryCounts.Values.Sum());
+        Assert.Equal(155, report.TotalNpcs);
+        Assert.Equal(107, report.DefaultHideNpcs);
+        Assert.Equal(155, report.Npcs.Count);
+        Assert.Equal(155, report.CategoryCounts.Values.Sum());
         Assert.Equal(48, report.CategoryCounts[NpcLifecycleCategory.DefaultVisible]);
         Assert.All(report.Npcs, n => Assert.False(string.IsNullOrWhiteSpace(n.SourceFile)));
         Assert.Contains(report.Npcs, n => n.SceneId == "map01_lv001" && n.LevelLogicId == 20006 &&

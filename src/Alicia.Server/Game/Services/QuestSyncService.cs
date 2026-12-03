@@ -46,7 +46,7 @@ public sealed class QuestSyncService(
         var update = req.QuestId == RuinsQuestFinds.SecondTalk || RuinsQuestFinds.IsSecondSubmitQuest(req.QuestId) ||
             FungusSideMission.UsesAuthoredEvents(req.QuestId) || FieldCultivationMission.UsesAuthoredEvents(req.QuestId) ||
             PreventionSideMission.UsesWorldEvidence(req.QuestId) || TerrellMission.OwnsQuest(req.QuestId) ||
-            ScottSideMission.UsesAuthoredEvents(req.QuestId) ||
+            ScottSideMission.UsesAuthoredEvents(req.QuestId) || RemainingSideMissions.OwnsQuest(req.QuestId) ||
             req.QuestId is ChipTreasureMission.Quest or ReadingSideMission.Collect or ReadingSideMission.Report ||
             PreventionSideMission.UsesTerminalCallback(req.QuestId) && !PreventionSideMission.CanRecordTerminalCallback(
                 req.QuestId, interest, _transport.LevelData.GetScene(interest.CurrentScene), _transport.Tables.Missions, req.ObjectiveValueOps)
@@ -157,6 +157,20 @@ public sealed class QuestSyncService(
         foreach (var obj in update.NotifyObjectiveUpdates)
             await ctx.NotifyAsync(CmdId.ScQuestObjectivesUpdate, obj);
 
+        // These clients need a refresh after both the quest state and objectives arrive.
+        bool traderChanged = interest.Missions.TrackMissionId == RemainingSideMissions.Trader &&
+            update.StateUpdates.Any(state =>
+                state.QuestId is RemainingSideMissions.TraderBattle + "_0" or RemainingSideMissions.TraderBattle + "_1") &&
+            interest.Missions.IsQuestProcessing(RemainingSideMissions.TraderBattle);
+        bool warehouseOpened = interest.Missions.TrackMissionId == RemainingSideMissions.Warehouse &&
+            update.StateUpdates.Any(state => state.QuestId == RemainingSideMissions.WarehouseInspection && state.QuestState == 2) &&
+            interest.Missions.IsQuestProcessing(RemainingSideMissions.WarehouseInspection);
+        if (traderChanged || warehouseOpened)
+            await ctx.NotifyAsync(CmdId.ScSyncAllMission, interest.Missions.BuildSyncMissionPacket(tables.Missions));
+        if (interest.CurrentScene == RemainingSideMissions.Hub && update.StateUpdates.Any(state =>
+                state.QuestId == RemainingSideMissions.Warehouse + "_q#06" && state.QuestState == 3))
+            await DoorStateSync.SyncAsync(ctx, sceneData, _events, DoorStateSync.WarehouseGate);
+
         await _story.ClearBarriersForCompletedQuestsAsync(ctx, update, sceneData);
 
         string? sceneTransitionTarget = null;
@@ -246,6 +260,8 @@ public sealed class QuestSyncService(
         foreach (string area in interest.Missions.GetRequiredMissionAreaIds(_transport.Tables.Missions, interest.CurrentScene))
             if (scene.FindInteractiveByMissionArea(area) is { } entity) areaIds.Add(entity.LevelLogicId);
 
+        areaIds.AddRange(RemainingSideMissionWorld.Demands(interest.CurrentScene, interest, _transport.Tables.Missions)
+            .Where(id => scene.InteractivesById.ContainsKey(id)));
         var placementIds = npcDemands.Keys.Concat(areaIds).Distinct().ToList();
         var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(scene, placementIds, interest.Missions.IsQuestProcessing);
         await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, [], placement);
@@ -253,6 +269,7 @@ public sealed class QuestSyncService(
         var (questEnter, questLeave) = interest.RefreshQuestDemands(scene, npcDemands, stream: true);
         if (questLeave != null)
             await ctx.NotifyAsync(CmdId.ScObjectLeaveView, questLeave);
+        areaIds.AddRange(RemainingSideMissionWorld.DutyReportActors(scene, interest.Missions));
         var enter = interest.RevealEntities(scene, areaIds);
         interest.RecordNpcVisibilityDecision(scene, areaIds, true, "quest-actors-before-notifications", enter: enter);
         var combinedEnter = MergeEnterViews(questEnter, enter);
@@ -285,6 +302,8 @@ public sealed class QuestSyncService(
 
         foreach (ulong id in interest.Missions.GetRequiredTrackingEntityIds(tables.Missions, sceneName, sceneData))
             AddDemand(id, "quest-tracking");
+        foreach (ulong id in RemainingSideMissionWorld.Demands(sceneName, interest, tables.Missions))
+            if (sceneData.NpcsById.ContainsKey(id)) AddDemand(id, "side-mission-placement");
 
         // The native invitation radio is gated by completion of e1m8 in script 80000.
         // The exported graph shows the radio trigger, but omits who reveals its NPC.
@@ -398,12 +417,15 @@ public sealed class QuestSyncService(
         await _worldMechanics.SyncReconstructedPopulationAsync(ctx, sceneData);
         var npcDemands = CollectQuestNpcDemands(sceneName, sceneData, interest);
         var revealIds = CollectMissionRequiredNonNpcEntityIds(sceneName, sceneData, interest);
+        revealIds.AddRange(RemainingSideMissionWorld.Demands(sceneName, interest, tables.Missions)
+            .Where(id => sceneData.InteractivesById.ContainsKey(id)));
         var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData,
             npcDemands.Keys.Concat(revealIds).Distinct().ToList(), interest.Missions.IsQuestProcessing);
         await _story.ApplyScriptEffectsAsync(ctx, sceneName, [], placement);
         var (questEnter, questLeave) = interest.RefreshQuestDemands(sceneData, npcDemands, stream: true);
         if (questLeave != null)
             await ctx.NotifyAsync(CmdId.ScObjectLeaveView, questLeave);
+        revealIds.AddRange(RemainingSideMissionWorld.DutyReportActors(sceneData, interest.Missions));
         var enter = revealIds.Count > 0 ? interest.RevealEntities(sceneData, revealIds) : null;
         if (revealIds.Count > 0)
             interest.RecordNpcVisibilityDecision(sceneData, revealIds, true, "active-quest-requirements", enter: enter);
@@ -519,11 +541,14 @@ public sealed class QuestSyncService(
         await BarrierVisibilityProjection.SyncAsync(ctx, scene);
         await QuestActorStartupService.SyncAsync(ctx, scene, _story);
         await ConsoleDoorStateService.SyncAsync(ctx, scene);
+        if (interest.CurrentScene == RemainingSideMissions.Hub)
+            await DoorStateSync.SyncAsync(ctx, scene, _events, DoorStateSync.WarehouseGate);
         await OldMinesGateRepair.SyncAsync(ctx, scene);
         await WaveCoreStartupStateService.SyncAsync(ctx, scene);
         await AnchorWavePhaseService.SyncAsync(ctx, scene, _story);
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var update = interest.Missions.EvaluateAreaQuestStarts(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo);
+        update.AbsorbChild(RemainingSideMissionWorld.Evaluate(ctx, scene, roleInfo));
         update.AbsorbChild(interest.Missions.EvaluateCurrentMissionAreas(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo));
         update.AbsorbChild(PreventionSideMission.EvaluateTerminalRead(interest, scene, tables, roleInfo));
         if (interest.CurrentScene == FieldCultivationMission.Map && interest.Missions.IsQuestProcessing(FieldCultivationMission.InspectPlots) &&

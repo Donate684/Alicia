@@ -64,8 +64,13 @@ public sealed partial class LevelScriptManager
             // while StartShapeList still defines their original spatial gate.
             // Requiring a nonexistent OnScriptStart leaves their owned actors
             // unable to start on the native client (AllowEntityToStart).
+            // Duty Bound's carriage controller only listens to its console.
+            // Its authored start sphere still gates activation.
             if (!graph.TryGetFirstHeader("OnScriptStart", out var rootStart) &&
-                !graph.TryGetFirstHeader("OnScriptActive", out rootStart))
+                !graph.TryGetFirstHeader("OnScriptActive", out rootStart) &&
+                !(sceneName == RemainingSideMissions.Hub && script.ScriptId == 30001 &&
+                  isQuestProcessing?.Invoke(RemainingSideMissions.DutyMoveCarriage) == true &&
+                  graph.TryGetFirstHeader("OnPropertyChanged", out rootStart)))
                 continue;
 
             var rt = GetOrCreateRuntime(sceneName, script.ScriptId);

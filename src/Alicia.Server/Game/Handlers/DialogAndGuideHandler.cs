@@ -40,7 +40,11 @@ public sealed class DialogAndGuideHandler(IServerTransport transport, ISessionEv
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var dlgUpdate = interest.Missions.EvaluateDialogConditions(req.DialogId, tables.Missions, roleInfo, req.TrunkIdList);
         if (interest.IsAuthenticated && !interest.PendingTeleportOnSceneLoad)
+        {
             dlgUpdate.AbsorbChild(interest.Missions.AcceptSideMissionFromDialog(req.DialogId, req.TrunkIdList, tables.Missions, roleInfo));
+            if (RemainingSideMissionWorld.IsTrustRecoveryDialog(ctx, sceneData, req.DialogId, req.TrunkIdList))
+                dlgUpdate.AbsorbChild(interest.Missions.AcceptRemainingSideMission(RemainingSideMissions.Trust, tables.Missions, roleInfo));
+        }
         if (string.Equals(req.DialogId, "dlg_e1m1q1", StringComparison.OrdinalIgnoreCase) &&
             interest.Missions.IsQuestProcessing("mission_mai_e1m1_q#1"))
         {

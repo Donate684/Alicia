@@ -195,7 +195,10 @@ public sealed class FactoryCommandHandler(
 
         await _sync.SyncFactoryPowerAsync(ctx, regionName);
 
-        if (definition.Kind == FactoryNodeKind.Special)
+        if (definition.Building.Type == 12)
+            await ctx.NotifyAsync(CmdId.ScFactoryModifyRecycler,
+                new ScFactoryModifyRecycler { Machines = [FactoryNodeBuilder.BuildRecycler(saved, _sync.ToFactoryWireRegion(regionName))] });
+        else if (definition.Kind == FactoryNodeKind.Special)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyWorkshop,
                 new ScFactoryModifyWorkshop { Machines = [FactoryWorkshop.BuildMachine(saved, _sync.ToFactoryWireRegion(regionName))] });
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
@@ -266,6 +269,8 @@ public sealed class FactoryCommandHandler(
         uint nodeId = req.Dismantle!.NodeId;
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == nodeId);
         if (node?.GridBoxItems?.Any(i => i.Count > 0) == true || node?.Machine?.Progress > 0 ||
+            node?.Workers is { Count: > 0 } ||
+            node?.Recycler is { } recycler && (recycler.Materials.Count > 0 || recycler.Equipment.Count > 0 || recycler.Products.Count > 0) ||
             node?.Machine?.Buffers.Values.Any(b => b.Values.Any(v => v > 0)) == true)
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Empty the storage before dismantling it.");
@@ -342,6 +347,9 @@ public sealed class FactoryCommandHandler(
         if (tables.FactoryBuildings[node.TemplateId].Type == 7)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyWorkshop,
                 new ScFactoryModifyWorkshop { DelList = [FactoryWorkshop.BuildMachine(node, _sync.ToFactoryWireRegion(regionName))] });
+        if (tables.FactoryBuildings[node.TemplateId].Type == 12)
+            await ctx.NotifyAsync(CmdId.ScFactoryModifyRecycler,
+                new ScFactoryModifyRecycler { DelList = [FactoryNodeBuilder.BuildRecycler(node, _sync.ToFactoryWireRegion(regionName))] });
     }
 
     private static bool ValidFactoryTransform(ScdFactoryVector2Int? grid, int direction,

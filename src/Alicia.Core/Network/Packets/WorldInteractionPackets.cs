@@ -56,6 +56,23 @@ public class CsSceneInteractiveEventTrigger
 public class ScSceneInteractiveEventTrigger { }
 
 [ProtoContract]
+public class CsSceneQueryInteractiveProperty
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong Id { get; set; }
+    [ProtoMember(3)] public string Key { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public class ScSceneQueryInteractiveProperty
+{
+    [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong Id { get; set; }
+    [ProtoMember(3)] public string Key { get; set; } = string.Empty;
+    [ProtoMember(4)] public DynamicParameter? Value { get; set; }
+}
+
+[ProtoContract]
 public class CsSceneUpdateInteractiveProperty
 {
     [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;

@@ -127,6 +127,9 @@ public sealed partial class GameServer
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());
         }
         PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+        if (req.SceneName == RemainingSideMissions.Park && req.ScriptId == 100013 &&
+            req.Properties.ContainsKey("countEnemy") && !interest.Missions.HasMission(RemainingSideMissions.Box))
+            await _questSync.ProcessAreaQuestStartsAsync(ctx);
     }
 
     private async Task HandleLevelScriptEventTriggerAsync(
@@ -144,6 +147,12 @@ public sealed partial class GameServer
 
         var ctx = CreateContext(stream, interest, ct);
         var sceneData = _levelData.GetScene(req.SceneName);
+        if (SuspendedCrateGuide.Matches(sceneData, req.ScriptId, req.EventName))
+        {
+            await ctx.SendAsync(CmdId.ScSceneLevelScriptEventTrigger, head.UpSeqId, new ScSceneLevelScriptEventTrigger());
+            await SuspendedCrateGuide.RecordShownAsync(ctx, sceneData!);
+            return;
+        }
         if (req.EventName == ChipTreasureMission.Mission)
         {
             await ctx.SendAsync(CmdId.ScSceneLevelScriptEventTrigger, head.UpSeqId, new ScSceneLevelScriptEventTrigger());

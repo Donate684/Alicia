@@ -10,7 +10,7 @@ public sealed partial class MissionManager
     {
         if (_missions.ContainsKey(missionId) || missionId is PreventionSideMission.Mission or FieldCultivationMission.Mission
             or TerrellMission.Mission or TerrellMission.PlantMission or ChipTreasureMission.Mission or ReadingSideMission.Mission or ScottSideMission.Mission ||
-            SideMissionScriptAcceptance.RequiresScriptAcceptance(missionId)) return null;
+            RemainingSideMissions.OwnsMission(missionId) || SideMissionScriptAcceptance.RequiresScriptAcceptance(missionId)) return null;
         if (catalog.Get(missionId) == null) return null;
         if (catalog.Get(missionId) is { } definition && catalog.AcceptanceEvidence.Resolve(definition) != null &&
             !CanAcceptSourceSideMission(definition, catalog)) return null;
@@ -45,6 +45,28 @@ public sealed partial class MissionManager
             trunks.Contains("dlg_lv003_dn1_10", StringComparer.Ordinal) &&
             GetScriptMissionState(ScottSideMission.StoryGate) == 3 && ScottSideMission.IsAvailable(catalog))
             AcceptMissionInternal(ScottSideMission.Mission, catalog, role, result, setTrack: false);
+        if (RemainingSideMissions.DialogEntry(dialog, role.SceneName, trunks) is { } mission &&
+            catalog.Get(mission)?.Route != null && !HasMission(mission) &&
+            (mission != RemainingSideMissions.Warehouse ||
+                GetScriptQuestState(RemainingSideMissions.WarehousePrerequisite, catalog) == 3))
+        {
+            AcceptMissionInternal(mission, catalog, role, result, setTrack: false);
+            if (mission == RemainingSideMissions.Warehouse)
+            {
+                result.AbsorbChild(EvaluateDialogConditions(dialog, catalog, role, trunks));
+                result.AbsorbChild(EvaluateDialogConditions(dialog, catalog, role, trunks));
+            }
+        }
+        return result;
+    }
+
+    internal MissionUpdateResult AcceptRemainingSideMission(string id, MissionConfigLoader catalog, RoleBaseInfo? role)
+    {
+        var result = new MissionUpdateResult();
+        if (catalog.Get(id)?.Route == null) return result;
+        string tracked = TrackMissionId;
+        AcceptMissionInternal(id, catalog, role, result, setTrack: false);
+        TrackMissionId = tracked;
         return result;
     }
 

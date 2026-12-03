@@ -32,7 +32,8 @@ public sealed partial class GameServer
         if ((CmdId)cmdId is CmdId.CsPing or CmdId.CsFactoryOp or CmdId.CsFactoryHsFb)
         {
             var factoryCtx = CreateContext(stream, interest, ct, endpoint);
-            bool saved = await _factorySync.AdvanceFactoryAsync(factoryCtx);
+            bool saved = await _factorySync.AdvanceFactoryAsync(factoryCtx) &&
+                await FactoryRecyclerHandler.SyncAsync(factoryCtx);
             if (!saved && (CmdId)cmdId == CmdId.CsFactoryOp)
             {
                 var request = Serializer.Deserialize<CsFactoryOp>(new MemoryStream(bodyBuf));
@@ -49,6 +50,19 @@ public sealed partial class GameServer
 
         switch ((CmdId)cmdId)
         {
+            case CmdId.CsFactoryCharacterWorkPunchIn:
+            case CmdId.CsFactoryCharacterWorkPunchOut:
+                await FactoryStaffHandler.HandleAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head,
+                    cmdId == (int)CmdId.CsFactoryCharacterWorkPunchIn);
+                break;
+            case CmdId.CsFactoryRecyclerCommitMaterial:
+                await FactoryRecyclerHandler.CommitAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                break;
+            case CmdId.CsFactoryRecyclerFetchProduct:
+                var recyclerContext = CreateContext(stream, interest, ct, endpoint);
+                if (await FactoryRecyclerHandler.FetchAsync(recyclerContext, bodyBuf, head))
+                    await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
+                break;
             case CmdId.CsFactoryRepairBuilding:
                 await _factoryCraftAndTech.HandleFactoryRepairAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
@@ -305,6 +319,10 @@ public sealed partial class GameServer
                 await _worldInteraction.HandleUpdateInteractivePropertyAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
+            case CmdId.CsSceneQueryInteractiveProperty:
+                await _worldInteraction.HandleQueryInteractivePropertyAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                break;
+
             case CmdId.CsSceneInteractSpInteractive:
                 await _worldInteraction.HandleInteractSpInteractiveAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
@@ -315,6 +333,9 @@ public sealed partial class GameServer
 
             case CmdId.CsSceneSubmitItem:
                 await _worldInteraction.HandleSubmitItemAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                break;
+            case CmdId.CsSceneSubmitEther:
+                await SceneCollectibleHandler.SubmitEtherAsync(CreateContext(stream, interest, ct, endpoint), head);
                 break;
 
             case CmdId.CsSceneTeleport:

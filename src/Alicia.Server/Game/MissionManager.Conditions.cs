@@ -130,6 +130,7 @@ public sealed partial class MissionManager
                 trunkIds?.Contains("dlg_lv003_dn2_9", StringComparer.Ordinal) == true &&
                 GetScriptQuestState(ScottSideMission.SubmitChips, catalog) == 3 &&
                 GetScriptQuestState(ScottSideMission.SubmitLetter, catalog) == 3) &&
+            RemainingSideMissions.ConfirmDialog(cond, trunkIds) &&
             FungusSideMission.MatchDialog(cond, dialogId, roleInfo?.SceneName, trunkIds, this) ? 1 : null,
             rootFilter: condition => catalog.ArrivalEvidence.AllowsTerminalDialog(condition, roleInfo?.SceneName, catalog));
         foreach (string questId in actionQuests)
@@ -173,6 +174,7 @@ public sealed partial class MissionManager
         var aggregate = new MissionUpdateResult();
         foreach (var qp in _curQuests.Values.Where(q => q.QuestState == 2).ToList())
         {
+            if (RemainingSideMissions.UsesPersistedKills(qp.QuestId)) continue;
             var qDef = FindQuestDef(qp.QuestId, catalog);
             if (qDef == null) continue;
 
@@ -201,6 +203,28 @@ public sealed partial class MissionManager
             aggregate.AbsorbChild(res);
         }
         return aggregate;
+    }
+
+    internal MissionUpdateResult EvaluateSideMissionKills(SceneInterestManager player, MissionConfigLoader catalog, RoleBaseInfo role)
+    {
+        var result = new MissionUpdateResult();
+        foreach (var quest in _curQuests.Values.Where(q => q.QuestState == 2 &&
+                     RemainingSideMissions.UsesPersistedKills(q.QuestId)).ToArray())
+        {
+            if (FindQuestDef(quest.QuestId, catalog) is not { } definition) continue;
+            var operations = new List<ObjectiveValueOp>();
+            foreach (var objective in definition.Objectives)
+            {
+                if (objective.Condition is not { Type: "KillSpecificEnemy", SceneId: { } scene } condition ||
+                    scene != player.CurrentScene) continue;
+                int count = condition.TargetIds.Distinct().Count(id => id > 0 && player.IsEntityDead((ulong)id));
+                int previous = quest.Objectives.GetValueOrDefault(condition.ConditionId)?.Values.GetValueOrDefault(condition.ConditionId) ?? 0;
+                if (count > previous) operations.Add(new() { ConditionId = condition.ConditionId, Value = count });
+            }
+            if (operations.Count > 0)
+                result.AbsorbChild(ApplyObjectiveOps(quest.QuestId, operations, catalog, role));
+        }
+        return result;
     }
 
     public MissionUpdateResult EvaluateAreaEnteredConditions(string sceneName, string areaId, MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>

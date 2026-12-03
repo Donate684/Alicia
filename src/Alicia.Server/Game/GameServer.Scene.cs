@@ -102,6 +102,9 @@ public sealed partial class GameServer
                 IsReward = dungeon.RewardClaimed, LeaveDungeonTs = dungeon.RewardLeaveTs };
         }
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, selfScene, ct);
+        var collection = interest.Collectibles.BuildSync(_levelData, _tables.CollectionMapIds);
+        if (collection.CollectionList.Count > 0)
+            await SendPacketAsync(stream, CmdId.ScSceneCollectionSync, Interlocked.Increment(ref _serverNotifySeqId), collection, ct);
         // DungeonManager.OnSelfSceneInfo clears enemy/ability actors natively.
         // Materialize the initial enemies after that packet, not just before it.
         if (isDungeon && monsters.Count > 0)
@@ -151,7 +154,7 @@ public sealed partial class GameServer
         // Include required triggers outside the initial AOI (warehouse longshot is
         // beyond the gate). Do this after ScSelfSceneInfo so client scene state exists.
         await _factorySync.SyncMiningFeedbackAsync(ctx);
-        await PoweredDoorState.SyncAsync(ctx, sceneData, this);
+        await DoorStateSync.SyncAsync(ctx, sceneData, this);
         await ChipTreasureMission.TryAcceptAsync(ctx, sceneData, this);
         await _questSync.SyncActiveQuestRequirementsAsync(ctx, sceneName);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
@@ -258,7 +261,7 @@ public sealed partial class GameServer
         var sceneData = _levelData.GetScene(interest.CurrentScene);
         var (enterView, leaveView) = interest.UpdatePosition(sceneData, targetPos, targetRot);
         if (enterView != null)
-            await SendPacketAsync(stream, CmdId.ScObjectEnterView, Interlocked.Increment(ref _serverNotifySeqId), enterView, ct);
+            await SendEntityEnterAsync(stream, interest, enterView, Interlocked.Increment(ref _serverNotifySeqId), ct, syncNpcTransforms: false);
         if (leaveView != null)
             await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), leaveView, ct);
 
@@ -345,6 +348,7 @@ public sealed partial class GameServer
         var npcDemands = _questSync.CollectQuestNpcDemands(sceneName, sceneData, interest);
         var revealIds = new List<ulong>(initEffects.ShowEntityIds);
         revealIds.AddRange(_questSync.CollectMissionRequiredNonNpcEntityIds(sceneName, sceneData, interest));
+        revealIds.AddRange(RemainingSideMissionWorld.DutyReportActors(sceneData, interest.Missions));
         var placement = interest.LevelScripts.ResolveTrackedNpcPlacement(sceneData,
             revealIds.Concat(npcDemands.Keys).Distinct().ToList(), interest.Missions.IsQuestProcessing);
         interest.LevelScripts.RecordExecutionTrace(sceneName, placement);

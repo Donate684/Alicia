@@ -23,6 +23,12 @@ public sealed partial class MissionManager
             TrackMissionId = tracked;
         }
         ReconcileEpisodeBranchAcceptances(catalog, role, result);
+        if (role?.SceneName == RemainingSideMissions.Pass && GetScriptMissionState("mission_mai_e1m9") == 3)
+            result.AbsorbChild(AcceptRemainingSideMission(RemainingSideMissions.Trader, catalog, role));
+        if (role?.SceneName == RemainingSideMissions.Hub &&
+            (GetScriptQuestState(RemainingSideMissions.TrustPrerequisite, catalog) == 3 ||
+             GetScriptQuestState("mission_" + RemainingSideMissions.TrustPrerequisite, catalog) == 3))
+            result.AbsorbChild(AcceptRemainingSideMission(RemainingSideMissions.Trust, catalog, role));
         return result;
     }
 
@@ -108,7 +114,12 @@ public sealed partial class MissionManager
             if (definition is not { AutoSucceed: true, Objectives.Count: 0 } ||
                 !string.IsNullOrEmpty(definition.CompletionDialogId)) continue;
             if (sceneName == TerrellMission.Map && TerrellMission.IsAvailable(catalog) && TerrellMission.IsPresentation(quest.QuestId) ||
-                sceneName == ScottSideMission.Map && ScottSideMission.IsAvailable(catalog) && ScottSideMission.IsPresentation(quest.QuestId))
+                sceneName == ScottSideMission.Map && ScottSideMission.IsAvailable(catalog) && ScottSideMission.IsPresentation(quest.QuestId) ||
+                RemainingSideMissions.IsPresentation(sceneName, quest.QuestId) &&
+                catalog.GetQuestOwner(quest.QuestId)?.Route != null ||
+                sceneName == RemainingSideMissions.Pass && quest.QuestId == RemainingSideMissions.TraderBattle &&
+                GetScriptQuestState(RemainingSideMissions.Trader + "#q0_0", catalog) == 3 &&
+                GetScriptQuestState(RemainingSideMissions.Trader + "#q0_1", catalog) == 3)
             {
                 result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
                 continue;

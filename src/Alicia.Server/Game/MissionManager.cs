@@ -254,6 +254,11 @@ public sealed partial class MissionManager
             missions.TryAdd(ReadingSideMission.Mission, new Mission { MissionId = ReadingSideMission.Mission, MissionState = 1 });
         if (catalog != null && ScottSideMission.IsAvailable(catalog) && GetScriptMissionState(ScottSideMission.StoryGate) == 3)
             missions.TryAdd(ScottSideMission.Mission, new Mission { MissionId = ScottSideMission.Mission, MissionState = 1 });
+        if (catalog?.Get(RemainingSideMissions.Duty)?.Route != null)
+            missions.TryAdd(RemainingSideMissions.Duty, new() { MissionId = RemainingSideMissions.Duty, MissionState = 1 });
+        if (catalog?.Get(RemainingSideMissions.Warehouse)?.Route != null &&
+            GetScriptQuestState(RemainingSideMissions.WarehousePrerequisite, catalog) == 3)
+            missions.TryAdd(RemainingSideMissions.Warehouse, new() { MissionId = RemainingSideMissions.Warehouse, MissionState = 1 });
 
         return new ScSyncAllMission
         {

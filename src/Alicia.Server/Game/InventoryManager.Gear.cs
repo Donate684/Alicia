@@ -368,7 +368,18 @@ public sealed partial class InventoryManager
         }
     };
 
-    private static ScdItemGrid ToGrid(SavedEquipInstance e) => new()
+    internal void MoveRecyclerEquipment(List<SavedEquipInstance> load, List<SavedEquipInstance> unload,
+        List<(ItemDepotType Depot, ScdItemGrid Grid)> restored)
+    {
+        foreach (var equip in load) _equips.Remove(equip.InstId);
+        foreach (var equip in unload)
+        {
+            _equips.Add(equip.InstId, equip);
+            restored.Add((ItemDepotType.Equip, ToGrid(equip)));
+        }
+    }
+
+    internal static ScdItemGrid ToGrid(SavedEquipInstance e) => new()
     {
         GridIndex = 0,
         Id = e.TemplateId,

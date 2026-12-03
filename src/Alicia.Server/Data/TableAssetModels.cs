@@ -4,6 +4,13 @@ using Alicia.Core.Network;
 
 namespace Alicia.Server.Data;
 
+internal sealed class EtherTable
+{
+    public Dictionary<int, EtherStage> EtherSubmitTable { get; set; } = [];
+}
+
+internal sealed record EtherStage(int Level, int Count, string RewardId);
+
 public sealed class CharacterTableWrapper
 {
     [JsonPropertyName("characterTable")]
@@ -38,6 +45,14 @@ public sealed class CharacterDef
     [JsonPropertyName("breakData")] public List<CharBreakDataDef> BreakData { get; set; } = [];
     [JsonPropertyName("attributes")] public List<CharAttributesDef> Attributes { get; set; } = [];
     [JsonPropertyName("skillLevelUp")] public List<CharacterSkillUpgradeDef> SkillLevelUp { get; set; } = [];
+    [JsonPropertyName("facSkills")] public List<CharacterFactorySkillDef> FactorySkills { get; set; } = [];
+}
+
+public sealed class CharacterFactorySkillDef
+{
+    public string SkillId { get; set; } = string.Empty;
+    public int BreakStage { get; set; }
+    public int SkillIndex { get; set; }
 }
 
 public sealed class CharacterSkillUpgradeDef
@@ -345,6 +360,10 @@ public sealed class DoodadDef
 
 public sealed class FactoryTableWrapper
 {
+    public Dictionary<string, RecyclerMaterialDef> RecyclerMaterialData { get; set; } = [];
+    public Dictionary<string, System.Text.Json.JsonElement> RecyclerProductData { get; set; } = [];
+    public Dictionary<string, FactorySkillDef> SkillData { get; set; } = [];
+    public Dictionary<string, FactoryStaffSlotsDef> SpecialBuildingData { get; set; } = [];
     [JsonPropertyName("buildingData")]
     public Dictionary<string, FactoryBuildingDef>? BuildingData { get; set; }
 
@@ -360,6 +379,20 @@ public sealed class FactoryTableWrapper
     [JsonPropertyName("processorCraftData")]
     public Dictionary<string, ProcessorCraftFormulaDef>? ProcessorCraftData { get; set; }
 }
+
+public sealed class FactorySkillDef
+{
+    public int BuildingType { get; set; }
+    public List<string> EffectBuildingId { get; set; } = [];
+    public List<double> ParamList { get; set; } = [];
+}
+
+public sealed class FactoryStaffSlotsDef
+{
+    public Dictionary<int, int> LevelData { get; set; } = [];
+}
+
+public sealed record RecyclerMaterialDef(int NeedValue);
 
 public sealed class FactoryBuildingRangeDef
 {

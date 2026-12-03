@@ -28,6 +28,8 @@ public sealed class WorldSaveState
     public List<ulong> RevealedEntities { get; set; } = [];
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedGroundLoot>? GroundLoot { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedSceneCollectibles? SceneCollectibles { get; set; }
 
     // Checkpoints & Revival
     public int LastCampId { get; set; }
@@ -67,6 +69,8 @@ public sealed record SavedGroundLoot(string Scene, int SourceType, string Source
     float X, float Y, float Z, List<SavedGroundLootItem> Items);
 
 public sealed record SavedGroundLootItem(string ItemId, long Count, string Model, List<string>? GemTerms = null);
+
+public sealed record SavedSceneCollectibles(Dictionary<string, HashSet<ulong>> Pickups, int EtherLevel, int EtherCount);
 
 public sealed class SavedSceneEntityState
 {
@@ -139,6 +143,10 @@ public sealed record SavedFactoryReceipt(string Key, uint NodeId, ulong Connecti
 
 public sealed class SavedFactoryNode
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedFactoryRecycler? Recycler { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<SavedFactoryWorker>? Workers { get; set; }
     public SavedFactoryProcessor? Processor { get; set; }
     public string RepairId { get; set; } = string.Empty;
     public uint NodeId { get; set; }
@@ -167,6 +175,16 @@ public sealed class SavedFactoryNode
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedFactoryStorageItem>? GridBoxItems { get; set; }
 }
+
+public sealed record SavedFactoryRecycler(
+    Dictionary<string, int> Materials, Dictionary<string, int> Products, int Remainder,
+    long UpdatedAt, long Progress, bool Running)
+{
+    public Dictionary<ulong, SavedEquipInstance> Equipment { get; init; } = [];
+    public double SpeedBonus { get; init; }
+}
+
+public sealed record SavedFactoryWorker(string CharacterId, int Slot, long PunchInTs);
 
 public sealed class SavedFactoryProcessor
 {

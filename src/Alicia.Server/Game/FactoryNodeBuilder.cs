@@ -5,6 +5,21 @@ namespace Alicia.Server.Game;
 
 public static class FactoryNodeBuilder
 {
+    internal static ScdFactoryRecyclerMachine BuildRecycler(SavedFactoryNode node, string region) => new()
+    {
+        Region = region, NodeId = node.NodeId, MachineId = node.TemplateId, BuildingLevel = 1,
+        UpdateTs = node.Recycler?.UpdatedAt ?? 0,
+        PauseTs = node.Recycler is { Running: false } idle ? idle.UpdatedAt : 0,
+        CurrentProgress = node.Recycler?.Progress ?? 0,
+        CurrentSpeed = node.Recycler is { Running: true } running ? FactoryRecyclerHandler.Speed(running) : 0,
+        RemainderValue = node.Recycler?.Remainder ?? 0,
+        Materials = node.Recycler?.Materials.OrderBy(p => p.Key, StringComparer.Ordinal)
+            .Select(p => new ScdItemGrid { Id = p.Key, Count = p.Value })
+            .Concat(node.Recycler.Equipment.Values.OrderBy(e => e.InstId).Select(InventoryManager.ToGrid)).ToList() ?? [],
+        Products = node.Recycler?.Products.OrderBy(p => p.Key, StringComparer.Ordinal)
+            .Select(p => new RecyclerItemBundle { Id = p.Key, Count = p.Value }).ToList() ?? []
+    };
+
     public static ScdFactorySyncNode Build(SavedFactoryNode saved, TableAssetsLoader tables, bool inPower)
     {
         var definition = tables.GetFactoryNodeDefinition(saved.TemplateId);

@@ -11,6 +11,9 @@ public sealed partial class MissionManager
         var ids = new List<int>();
         if (sceneName == TerrellMission.Map && IsQuestProcessing(TerrellMission.Collect))
             ids.Add(TerrellMission.PatrolOwner);
+        // The inspection script listens for 30412.is_on and has no activation shape.
+        if (sceneName == RemainingSideMissions.Hub && IsQuestProcessing(RemainingSideMissions.DutyInspect))
+            ids.Add(30009);
         foreach (var q in _curQuests.Values.Where(x => x.QuestState == 2))
         {
             var qDef = FindQuestDef(q.QuestId, catalog);

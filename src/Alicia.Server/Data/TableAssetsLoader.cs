@@ -24,6 +24,8 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, List<(string ItemId, long Count)>> SubmitItems { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, long> CharExpItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, RewardDef> Rewards { get; } = new(StringComparer.OrdinalIgnoreCase);
+    internal EtherTable Ether { get; private set; } = new();
+    internal HashSet<string> CollectionMapIds { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, DoodadDef> Doodads { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ManualCraftFormulaDef> ManualCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, WorkshopCraftFormulaDef> WorkshopCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -35,6 +37,10 @@ public sealed partial class TableAssetsLoader
     public FactoryConstDef FactoryConst { get; private set; } = new();
     public Dictionary<string, FactoryMapRegionDef> FactoryMapRegions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public FacRecyclerConstDef FacRecyclerConst { get; private set; } = new();
+    internal Dictionary<string, RecyclerMaterialDef> RecyclerMaterials { get; private set; } = [];
+    internal IReadOnlyList<string> RecyclerProducts { get; private set; } = [];
+    internal Dictionary<string, FactorySkillDef> FactorySkills { get; private set; } = [];
+    internal Dictionary<string, FactoryStaffSlotsDef> FactoryStaffSlots { get; private set; } = [];
     public FacSkillConstDef FacSkillConst { get; private set; } = new();
     public MissionConfigLoader Missions { get; } = new();
     public GuideConfigLoader Guides { get; private set; } = new();
@@ -64,6 +70,11 @@ public sealed partial class TableAssetsLoader
         LoadItems(Path.Combine(tablesDir, "Item.json"), options, log);
         LoadExchange(tablesDir, options, log);
         LoadDirect(Path.Combine(tablesDir, "RewardTable.json"), Rewards, options, log);
+        Ether = LoadSingleton<EtherTable>(Path.Combine(tablesDir, "Ether.json"), options, log) ?? new();
+        CollectionMapIds.Clear();
+        if (LoadSingleton<Dictionary<string, JsonElement>>(Path.Combine(tablesDir, "SceneCollectableItemTable.json"), options, log)
+            is { } collectionMaps)
+            CollectionMapIds.UnionWith(collectionMaps.Keys);
         LoadEnemyDrops(tablesDir, options, log);
         LoadDoodads(Path.Combine(tablesDir, "Doodad.json"), options, log);
         LoadFactoryTable(Path.Combine(tablesDir, "FactoryTable.json"), options, log);
@@ -306,6 +317,10 @@ public sealed partial class TableAssetsLoader
         {
             var w = JsonSerializer.Deserialize<FactoryTableWrapper>(File.ReadAllText(path), options);
             if (w == null) return;
+            RecyclerMaterials = w.RecyclerMaterialData;
+            RecyclerProducts = w.RecyclerProductData.Keys.Where(Items.ContainsKey).Order(StringComparer.Ordinal).ToArray();
+            FactorySkills = w.SkillData;
+            FactoryStaffSlots = w.SpecialBuildingData;
             if (w.BuildingData != null)
                 foreach (var (k, v) in w.BuildingData) FactoryBuildings[k] = v;
             if (w.BuildingItemMap != null)

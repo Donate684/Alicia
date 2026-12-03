@@ -64,8 +64,8 @@ public sealed class StoryProgressionService(
         }
 
         interest.UpdateInteractiveProperties(entityId, props);
-        if (props.ContainsKey("is_on"))
-            await PoweredDoorState.SyncAsync(ctx, sceneData, _events, entityId);
+        if (props.ContainsKey("is_on") || props.ContainsKey("is_opened"))
+            await DoorStateSync.SyncAsync(ctx, sceneData, _events, entityId);
         var update = interest.Missions.EvaluateInteractiveConditions(
             sceneName, entityId, interest.GetInteractiveProperties, _transport.Tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
         if (update.HasAnyChange)
@@ -167,7 +167,7 @@ public sealed class StoryProgressionService(
             await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty,
                 new ScSceneUpdateInteractiveProperty { SceneName = sceneName, Id = eid, Properties = delta, ClientOperate = false });
             if (delta.ContainsKey("is_on"))
-                await PoweredDoorState.SyncAsync(ctx, sceneData, _events, eid);
+                await DoorStateSync.SyncAsync(ctx, sceneData, _events, eid);
 
             var iUp = interest.Missions.EvaluateInteractiveConditions(sceneName, eid, interest.GetInteractiveProperties, _transport.Tables.Missions, roleInfo);
             if (iUp.HasAnyChange)

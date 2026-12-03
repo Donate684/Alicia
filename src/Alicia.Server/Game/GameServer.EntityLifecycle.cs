@@ -97,9 +97,11 @@ public sealed partial class GameServer
     }
 
     private async Task SendEntityEnterAsync(Stream stream, SceneInterestManager interest,
-        ScObjectEnterView enter, ulong sequence, CancellationToken ct)
+        ScObjectEnterView enter, ulong sequence, CancellationToken ct, bool syncNpcTransforms = true)
     {
+        DoorStateSync.ProjectSpawn(CreateContext(stream, interest, ct), _levelData.GetScene(enter.SceneName), enter);
         await SendPacketAsync(stream, CmdId.ScObjectEnterView, sequence, enter, ct);
+        if (!syncNpcTransforms) return;
         var moves = interest.GetStreamedNpcTransformMoves(enter.Detail?.NpcList
             .Select(n => n.CommonInfo!.Id) ?? []);
         if (moves.Count > 0)

@@ -8,6 +8,7 @@ public sealed partial class SceneInterestManager
 {
     public SemaphoreSlim CommandGate { get; } = new(1, 1);
     public DiagnosticRecorder Recorder { get; } = new();
+    internal SceneCollectibles Collectibles { get; } = new();
 
     public void LoadSaves(
         string uid,
@@ -40,6 +41,7 @@ public sealed partial class SceneInterestManager
         Roster.LoadFromSave(world, CurrentScene);
         Visibility.LoadFromSave(world);
         GroundLoot.Load(world.GroundLoot);
+        Collectibles.Load(world.SceneCollectibles);
         LoadSavedInteractiveProperties(world);
 
         Inventory.LoadFromSave(inv, tables);
@@ -80,7 +82,8 @@ public sealed partial class SceneInterestManager
             Teams = [.. Teams],
             CharProfiles = new Dictionary<string, SavedCharProfile>(CharProfiles, StringComparer.OrdinalIgnoreCase),
             InteractivePropertiesByScene = ExportInteractivePropertiesByScene(),
-            GroundLoot = GroundLoot.Export()
+            GroundLoot = GroundLoot.Export(),
+            SceneCollectibles = Collectibles.Export()
         };
         Visibility.PopulateWorldSave(world);
         return world;
