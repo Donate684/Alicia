@@ -83,6 +83,8 @@ public sealed class FactoryRepairTests
         Assert.NotNull(node);
         Assert.NotEqual(1u, node.NodeId);
         Assert.Equal((31, -21, 1), (node.GridX, node.GridY, node.Direction));
+        Assert.Equal(302.12f, node.WorldPosition!.X, 2);
+        Assert.Equal(376.52f, node.WorldPosition.Z, 2);
         var wire = FactoryNodeBuilder.Build(node, tables, true);
         Assert.Equal(3, wire.NodeType);
         Assert.Equal("map01_lv001", wire.Transform!.SceneName);
@@ -90,8 +92,16 @@ public sealed class FactoryRepairTests
         Assert.Contains(inventory.BuildFactorySyncPacket(tables).Repair!.Buildings,
             b => b.RepairId == Repair && b.NodeId == node.NodeId);
         inventory.FactoryRepairedBuildings.Add(Repair, node.NodeId);
+        // Old saves kept the repair footprint corner as the wire wrapper position.
+        node.WorldPosition.X = 306.62f;
+        node.WorldPosition.Z = 373.02f;
         var restored = new InventoryManager();
         restored.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.True(FactoryBootstrap.Ensure(restored, tables, levels, "map01_lv001").Changed);
+        var corrected = FactoryRepair.FindNode(restored, tables, Repair)!;
+        Assert.Equal(302.12f, corrected.WorldPosition!.X, 2);
+        Assert.Equal(376.52f, corrected.WorldPosition.Z, 2);
+        Assert.False(FactoryBootstrap.Ensure(restored, tables, levels, "map01_lv001").Changed);
         Assert.DoesNotContain(restored.BuildFactorySyncPacket(tables).Repair!.Buildings, b => b.RepairId == Repair);
         Assert.Equal(node.NodeId, restored.FactoryRepairedBuildings[Repair]);
         restored.FactoryRepairedBuildings.Clear();

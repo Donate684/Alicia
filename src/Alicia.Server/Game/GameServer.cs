@@ -41,9 +41,9 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     public GameServer()
     {
         _progression = new ProgressionArchiveService(this);
-        _worldMechanics = new WorldMechanicsService(this, this);
-        _worldInteraction = new WorldInteractionHandler(this, _progression, _worldMechanics, this);
         _factorySync = new FactorySyncAndSimulationService(this, _progression, this);
+        _worldMechanics = new WorldMechanicsService(this, this, _factorySync);
+        _worldInteraction = new WorldInteractionHandler(this, _progression, _worldMechanics, this);
         _factoryCraftAndTech = new FactoryCraftAndTechHandler(this, this);
         _factoryLogistics = new FactoryLogisticsHandler(this, _factorySync, this);
         _factoryCommands = new FactoryCommandHandler(this, _factorySync, _factoryLogistics);
@@ -149,6 +149,17 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         OnPlayerCountChanged?.Invoke(0);
     }
 
+    private bool HasDueGameplayTimer(SceneInterestManager interest, long nowMs) =>
+        interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, nowMs) ||
+        _factorySync.IsFactoryTickDue(interest, nowMs);
+
+    private async Task DrainGameplayTimersAsync(SessionContext ctx)
+    {
+        await _story.DrainDueScriptContinuationsAsync(ctx);
+        if (_factorySync.IsFactoryTickDue(ctx.Interest, Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()))
+            await _factorySync.AdvanceFactoryAsync(ctx);
+    }
+
     private async Task TimerDrainLoopAsync(CancellationToken ct)
     {
         try
@@ -164,7 +175,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                 {
                     var interest = session.Interest;
                     if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad ||
-                        !interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, nowMs))
+                        !HasDueGameplayTimer(interest, nowMs))
                     {
                         continue;
                     }
@@ -174,13 +185,13 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                     {
                         if (!IsRunning || !interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad)
                             continue;
-                        if (!interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()))
+                        if (!HasDueGameplayTimer(interest, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()))
                             continue;
 
                         var step = NewDiagnosticStep("timer");
                         await ExecuteCapturedAsync(interest, step, async () =>
                         {
-                            await _story.DrainDueScriptContinuationsAsync(CreateContext(session.Stream, interest, ct, endpoint));
+                            await DrainGameplayTimersAsync(CreateContext(session.Stream, interest, ct, endpoint));
                             return null;
                         });
                     }

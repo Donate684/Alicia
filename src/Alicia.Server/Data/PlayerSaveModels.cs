@@ -134,6 +134,8 @@ public sealed class InventorySaveState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedFactoryReceipt>? FactoryReceipts { get; set; }
     public List<SavedFactoryConnection> FactoryConnections { get; set; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, long>? FactoryPowerReserveFrames { get; set; }
     public Dictionary<string, uint> FactoryRepairedBuildings { get; set; } = new(StringComparer.Ordinal);
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? FactorySupplyClaims { get; set; }

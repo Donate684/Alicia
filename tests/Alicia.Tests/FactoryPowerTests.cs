@@ -42,6 +42,9 @@ public sealed class FactoryPowerTests
         var source = Assert.Single(inventory.FactoryNodes, n => tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.PowerTerminal);
         Assert.Equal("map01_lv001_power_terminal_1", source.InstKey);
         Assert.Equal("int_fac_power_terminal_1", source.InteractiveTemplateId);
+        Assert.Equal((-78, 112), (source.GridX, source.GridY));
+        var receiver = Assert.Single(inventory.FactoryNodes, n => n.TemplateId == "power_port_1");
+        Assert.Equal((-200, 69), (receiver.GridX, receiver.GridY));
         Assert.False(levels.GetScene(source.SceneName)!.InteractivesById.ContainsKey(source.InteractiveObjectId));
         var sourceWire = FactoryNodeBuilder.Build(source, tables, true);
         Assert.Equal(18, sourceWire.NodeType);
@@ -78,11 +81,16 @@ public sealed class FactoryPowerTests
         source.InteractiveObjectId = 950001;
         source.WorldPosition = new() { X = 414.63f, Y = 106, Z = 239.24f };
         var relay = Node(3, "power_pole_2");
+        relay.GridX = -102;
+        relay.GridY = 97;
         relay.WorldPosition = new() { X = 439, Y = 106, Z = 256 };
         interest.Inventory.LoadFromSave(new InventorySaveState { FactoryNodes = [Node(1, "sp_hub_1"), source, relay] }, tables);
         Assert.True(FactoryBootstrap.Ensure(interest.Inventory, tables, levels).Changed);
         Assert.Equal("power_terminal_1", source.TemplateId);
         Assert.Equal(2u, source.NodeId);
+        Assert.Equal((-78, 112), (source.GridX, source.GridY));
+        Assert.Equal(414.63f, source.WorldPosition!.X);
+        Assert.Equal((-102, 97), (relay.GridX, relay.GridY));
         Assert.Equal("int_fac_powerpole_large", relay.InteractiveTemplateId);
         ulong actorId = relay.InteractiveObjectId;
         Assert.NotEqual(0UL, actorId);
@@ -225,6 +233,9 @@ public sealed class FactoryPowerTests
         Assert.Equal(0, FactoryPowerGraph.GetGeneration(nodes[2], tables));
         nodes[2].CurrentBurnItemId = "item_originium_ore";
         Assert.Equal(tables.FactoryPowerStations["power_station_1"].PowerProvide, FactoryPowerGraph.GetGeneration(nodes[2], tables));
+        nodes[2].Disabled = true;
+        Assert.Equal(0, FactoryPowerGraph.GetGeneration(nodes[2], tables));
+        nodes[2].Disabled = false;
         nodes[2].RemainingBurnProgress = 0;
         Assert.Equal(0, FactoryPowerGraph.GetGeneration(nodes[2], tables));
     }

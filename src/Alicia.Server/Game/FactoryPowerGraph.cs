@@ -58,16 +58,14 @@ public static class FactoryPowerGraph
         {
             var extent = tables.FactoryPoles[pole.TemplateId];
             if (extent.RangeExtendW <= 0 && extent.RangeExtendH <= 0) continue;
-            var r = tables.FactoryBuildings[pole.TemplateId].Range!;
-            long left = (long)pole.GridX + r.X - extent.RangeExtendW;
-            long bottom = (long)pole.GridY + r.Y - extent.RangeExtendH;
+            var coverage = FactoryGeometry.Footprint(pole.GridX, pole.GridY, pole.Direction, tables.FactoryBuildings[pole.TemplateId].Range!);
             foreach (var machine in byId.Values.Where(n => n.SceneName == pole.SceneName && tables.GetFactoryNodeDefinition(n.TemplateId).Kind is FactoryNodeKind.Producer or FactoryNodeKind.Collector))
             {
-                var m = tables.FactoryBuildings[machine.TemplateId].Range!;
-                long x = (long)machine.GridX + m.X, y = (long)machine.GridY + m.Y;
-                if (x >= left && y >= bottom && x + (machine.Direction % 2 == 0 ? m.Width : m.Height) <=
-                    left + 2L * extent.RangeExtendW + r.Width && y + (machine.Direction % 2 == 0 ? m.Height : m.Width) <=
-                    bottom + 2L * extent.RangeExtendH + r.Height) powered.Add(machine.NodeId);
+                var footprint = FactoryGeometry.Footprint(machine.GridX, machine.GridY, machine.Direction, tables.FactoryBuildings[machine.TemplateId].Range!);
+                if (footprint.Left >= coverage.Left - extent.RangeExtendW &&
+                    footprint.Right <= coverage.Right + extent.RangeExtendW &&
+                    footprint.Bottom >= coverage.Bottom - extent.RangeExtendH &&
+                    footprint.Top <= coverage.Top + extent.RangeExtendH) powered.Add(machine.NodeId);
             }
         }
         long consumption = byId.Values.Where(n => !n.Disabled && powered.Contains(n.NodeId))
@@ -77,6 +75,7 @@ public static class FactoryPowerGraph
 
     public static long GetGeneration(SavedFactoryNode node, TableAssetsLoader tables)
     {
+        if (node.Disabled) return 0;
         var definition = tables.GetFactoryNodeDefinition(node.TemplateId);
         // Existing per-region roots account for supply. Physical authored hub
         // representations must not create a second copy of that generation.

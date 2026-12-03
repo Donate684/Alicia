@@ -53,15 +53,10 @@ public static class FactoryConveyor
                         var port = ports[index];
                         int facing = (machine.Direction + port.Side + (input ? 0 : 2)) % 4;
                         if (facing != direction) continue;
-                        int x = port.Point.X, y = port.Point.Y;
                         var r = building.Range!;
-                        var (px, py) = machine.Direction switch
-                        {
-                            1 => (y, r.Width - 1 - x), 2 => (r.Width - 1 - x, r.Height - 1 - y),
-                            3 => (r.Height - 1 - y, x), _ => (x, y)
-                        };
-                        if ((long)machine.GridX + r.X + px != (long)end.X + dx ||
-                            (long)machine.GridY + r.Y + py != (long)end.Y + dy) continue;
+                        var (px, py) = FactoryGeometry.Rotate((long)r.X + port.Point.X, (long)r.Y + port.Point.Y, machine.Direction);
+                        if (machine.GridX + px != (long)end.X + dx ||
+                            machine.GridY + py != (long)end.Y + dy) continue;
                         if (match != null) return null;
                         match = new(machine, pos);
                     }

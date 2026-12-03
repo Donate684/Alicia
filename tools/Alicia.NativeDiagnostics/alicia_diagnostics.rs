@@ -74,10 +74,18 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         if parts[0] == "@enemy-state" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
-                if let Err(error) = enemy_state(module.0 as usize, &mut log) {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false) {
                     writeln!(log, " ENEMY STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID ENEMY STATE TARGET {line}")?; }
+            continue;
+        }
+        if parts[0] == "@power-links" {
+            if parts[1] == "TAlpha" && parts[2] == "summary" {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, true) {
+                    writeln!(log, " POWER LINK STATE UNAVAILABLE: {error}")?;
+                }
+            } else { writeln!(log, "INVALID POWER LINK TARGET {line}")?; }
             continue;
         }
         if parts[0] == "@factory-state" {
@@ -221,7 +229,7 @@ unsafe fn read_string_slot(slot: usize) -> Option<String> {
 
 // TAlpha entity snapshot: fixed GameInstance chain, bounded ObjectContainer
 // dictionaries and component lists. Reads only; no managed/gameplay invocation.
-unsafe fn enemy_state(base: usize, log: &mut std::fs::File) -> Result<(), Box<dyn std::error::Error>> {
+unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: bool) -> Result<(), Box<dyn std::error::Error>> {
     let module = GetModuleHandleA(s!("GameAssembly.dll"))?;
     macro_rules! api {
         ($name:literal, $ty:ty) => {{
@@ -280,11 +288,30 @@ unsafe fn enemy_state(base: usize, log: &mut std::fs::File) -> Result<(), Box<dy
     if label(world).as_deref() != Some("GameWorld") { return Err("Unexpected world type".into()); }
     let container = ptr(world + 0x180).ok_or("ObjectContainer unavailable")?;
     if label(container).as_deref() != Some("ObjectContainer") { return Err("Unexpected container type".into()); }
-    writeln!(log, " ENEMY SNAPSHOT non-atomic/read-only; max4096 entries/dictionary,64 enemies,128 components/entity")?;
+    if power_links {
+        writeln!(log, " POWER LINK SNAPSHOT non-atomic/read-only")?;
+        if let Some(manager) = ptr(instance + 0x60).filter(|p| label(*p).as_deref() == Some("RemoteFactoryManager")) {
+            if let Some(controller) = ptr(manager + 0x38).filter(|p| label(*p).as_deref() == Some("RemoteFactoryGameWorldController")) {
+                if let Some(list) = ptr(controller + 0x80) {
+                    if let Some(roots) = ptr(list + 0x10) {
+                        let n = integer(list + 0x18, 4).unwrap_or(0).min(integer(roots + 0x18, 8).unwrap_or(0)).min(512);
+                        for i in 0..n as usize {
+                            let Some(root) = ptr(roots + 0x20 + i * 8)
+                                .filter(|p| label(*p).as_deref() == Some("RemoteFactoryRootComponent")) else { continue; };
+                            writeln!(log, " factory root node={:?} position={:?} born={:?}",
+                                integer(root + 0x120, 4), vector(root + 0x60), vector(root + 0xd0))?;
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        writeln!(log, " ENEMY SNAPSHOT non-atomic/read-only; max4096 entries/dictionary,64 enemies,128 components/entity")?;
+    }
     if let Some(level) = ptr(world + 0x28) {
         writeln!(log, " scene={:?} started={:?} ready={:?}", read_string_slot(level + 0x20), integer(level + 0x58,1), integer(level + 0x59,1))?;
     }
-    if let Some(battle) = ptr(world + 0x40) {
+    if let Some(battle) = ptr(world + 0x40).filter(|_| !power_links) {
         writeln!(log, " squadInFight={:?} fightBosses={:?}", integer(battle + 0x28,1), integer(battle + 0x54,4))?;
     }
     let mut seen = std::collections::HashSet::new(); let mut it = std::ptr::null_mut();
@@ -309,15 +336,52 @@ unsafe fn enemy_state(base: usize, log: &mut std::fs::File) -> Result<(), Box<dy
         let vf = get_field(ek, s!("value").as_ptr().cast()); if vf.is_null() { continue; }
         let vk = from_type(field_type(vf)); if vk.is_null() { continue; }
         let object_offset = offset(vk as usize,"obj");
-        writeln!(log, " containerField={name} dictType={:?} usedBound={n} stride={stride} valueOffset={vo} objectPtrOffset={object_offset:?}", label(dict))?;
+        if !power_links {
+            writeln!(log, " containerField={name} dictType={:?} usedBound={n} stride={stride} valueOffset={vo} objectPtrOffset={object_offset:?}", label(dict))?;
+        }
         for index in 0..n {
-            if seen.len() >= 64 { break; }
+            if seen.len() >= if power_links { 4096 } else { 64 } { break; }
             let entry = entries + 0x20 + index * stride as usize;
             if !readable(entry,stride as usize) || integer(entry + ho - 16,4).unwrap_or(u32::MAX as u64) == u32::MAX as u64 { continue; }
             let value = entry + vo - 16;
             let object_slot = match object_offset { Some(o) if o >= 16 && o < 128 => value + o - 16, Some(_) => continue, None => value };
             let Some(entity) = ptr(object_slot) else { continue; };
-            if label(entity).as_deref() != Some("Entity") || integer(entity + 0x3c,4) != Some(16) || !seen.insert(entity) { continue; }
+            if label(entity).as_deref() != Some("Entity") || (!power_links && integer(entity + 0x3c,4) != Some(16)) || !seen.insert(entity) { continue; }
+            if power_links {
+                let root = ptr(entity + 0x78);
+                let position = root.and_then(|p| vector(p + 0x60));
+                if let Some(root) = root.filter(|p| label(*p).as_deref() == Some("RemoteFactoryRootComponent")) {
+                    writeln!(log, " building node={:?} position={position:?}", integer(root + 0x120, 4))?;
+                }
+                let Some(components) = ptr(entity + 0x58).and_then(|p| ptr(p + 0x20)) else { continue; };
+                let Some(items) = ptr(components + 0x10) else { continue; };
+                let n = integer(components + 0x18, 4).unwrap_or(0).min(integer(items + 0x18, 8).unwrap_or(0)).min(128);
+                let mut node = None;
+                let mut links = None;
+                for c in 0..n as usize {
+                    let Some(component) = ptr(items + 0x20 + c * 8) else { continue; };
+                    match label(component).as_deref() {
+                        Some("FactoryBuildingWrapperComponent") => node = integer(component + 0x70, 4),
+                        Some("LinkEffectModelComponent") => links = Some(component),
+                        _ => {}
+                    }
+                }
+                let Some(links) = links else { continue; };
+                let id = integer(entity + 0x30, 8);
+                writeln!(log, " wrapper node={node:?} serverId={id:?} entityPosition={position:?}")?;
+                let Some(model) = ptr(links + 0x78).filter(|p| label(*p).as_deref() == Some("LinkEffectModelMono")) else { continue; };
+                let Some(list) = ptr(model + 0x20) else { continue; };
+                let Some(lines) = ptr(list + 0x10) else { continue; };
+                let n = integer(list + 0x18, 4).unwrap_or(0).min(integer(lines + 0x18, 8).unwrap_or(0)).min(32);
+                for line in 0..n as usize {
+                    let Some(line) = ptr(lines + 0x20 + line * 8) else { continue; };
+                    let kind = label(line);
+                    if !matches!(kind.as_deref(), Some("StraightLineMono" | "PowerPoleLineMono" | "PowerPoleOutLineMono")) { continue; }
+                    writeln!(log, "  wire {kind:?} targetLogicId={:?} source={:?} target={:?}",
+                        integer(line + 0x20, 8), vector(line + 0x38), vector(line + 0x44))?;
+                }
+                continue;
+            }
             writeln!(log, " enemy object={entity:X} uid={:?} id={:?} logicId={:?} dead={:?} finished={:?} cinematic={:?}",
                 integer(entity+0x20,4),integer(entity+0x30,8),integer(entity+0x88,4),integer(entity+0x49,1),integer(entity+0x48,1),integer(entity+0x98,1))?;
             if let Some(root) = ptr(entity+0x78) { writeln!(log,"  rootType={:?} position={:?} born={:?}",label(root),vector(root+0x60),vector(root+0xd0))?; }
@@ -339,7 +403,9 @@ unsafe fn enemy_state(base: usize, log: &mut std::fs::File) -> Result<(), Box<dy
             }
         }
     }
-    writeln!(log," enemyCount={} (bounded/non-atomic; zero is not proof that no enemies exist)",seen.len())?;
+    if !power_links {
+        writeln!(log," enemyCount={} (bounded/non-atomic; zero is not proof that no enemies exist)",seen.len())?;
+    }
     Ok(())
 }
 

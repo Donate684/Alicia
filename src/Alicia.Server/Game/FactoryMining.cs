@@ -23,12 +23,10 @@ public static class FactoryMining
     public static string ResolveItem(SavedFactoryNode node, TableAssetsLoader tables)
     {
         if (!tables.FactoryMiners.TryGetValue(node.TemplateId, out var miner)) return "";
-        var r = tables.FactoryBuildings[node.TemplateId].Range!;
-        int width = node.Direction % 2 == 0 ? r.Width : r.Height;
-        int height = node.Direction % 2 == 0 ? r.Height : r.Width;
+        var footprint = FactoryGeometry.Footprint(node.GridX, node.GridY, node.Direction, tables.FactoryBuildings[node.TemplateId].Range!);
         var items = tables.FactoryMineAnchors.Where(m => m.Scene == node.SceneName && miner.Mineable.Contains(m.Item) &&
-            m.X >= (long)node.GridX + r.X && m.X < (long)node.GridX + r.X + width &&
-            m.Y >= (long)node.GridY + r.Y && m.Y < (long)node.GridY + r.Y + height).Select(m => m.Item).Distinct().ToList();
+            m.X >= footprint.Left && m.X < footprint.Right &&
+            m.Y >= footprint.Bottom && m.Y < footprint.Top).Select(m => m.Item).Distinct().ToList();
         return items.Count == 1 ? items[0] : "";
     }
 

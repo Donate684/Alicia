@@ -99,7 +99,7 @@ public sealed partial class SceneInterestManager
     {
         var checkpoint = new DiagnosticCheckpoint
         {
-            FactoryFrame = Inventory.FactoryNodes.Any(n => n.Machine != null || n.Belt != null) ? FactoryFrame : null,
+            FactoryFrame = Inventory.FactoryNodes.Count > 0 ? FactoryFrame : null,
             World = ExportWorldSave(), Inventory = ExportInventorySave(), Missions = Missions.ExportSave(),
             Dungeons = Dungeons.ActiveRun != null || Dungeons.PassedDungeonIds.Count > 0 ? Dungeons : null,
             Scripts = LevelScripts.ExportSave(), Wallet = Wallet, Bitsets = Bitsets.ExportSave(), Mail = Mail.ExportSave(),

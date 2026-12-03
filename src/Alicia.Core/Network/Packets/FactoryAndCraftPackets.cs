@@ -501,6 +501,7 @@ public class ScFactoryHs
 {
     [ProtoMember(1)] public long Tms { get; set; }
     [ProtoMember(3)] public List<ScdFactoryHsFb> FbList { get; set; } = [];
+    [ProtoMember(5)] public ScdFactoryHsBlackboard? Blackboard { get; set; }
 }
 
 [ProtoContract]

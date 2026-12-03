@@ -81,7 +81,7 @@ public sealed partial class GameServer
                     }
                     else if (expected.Kind == "timer")
                     {
-                        await _story.DrainDueScriptContinuationsAsync(CreateContext(sink, interest, ct, "replay"));
+                        await DrainGameplayTimersAsync(CreateContext(sink, interest, ct, "replay"));
                     }
                     else throw new InvalidDataException("Unknown event kind: " + expected.Kind);
                 }

@@ -101,9 +101,15 @@ public sealed class FactoryTopologyProtocolTests
                 Assert.Equal(success ? 0 : (int)FactoryOpRetCode.Fail, Read<ScFactoryOpRet>(payload).RetCode);
                 if (success)
                 {
-                    Assert.Equal((int)CmdId.ScFactoryModify, frames[^2].Head.MsgId);
+                    Assert.Equal((int)CmdId.ScFactoryModify, frames[^3].Head.MsgId);
+                    Assert.Equal((int)CmdId.ScFactoryHs, frames[^2].Head.MsgId);
                     var context = Read<ScFactoryModifyContext>(Assert.Single(frames, f => f.Head.MsgId == (int)CmdId.ScFactoryModifyContext).Body);
                     Assert.Equal("test01", context.CurrentRegion);
+                    var power = Assert.Single(context.Regions).Blackboard!.Power!;
+                    var livePower = Read<ScFactoryHs>(frames[^2].Body).Blackboard!.Power!;
+                    Assert.Equal(power.PowerCost, livePower.PowerCostSum);
+                    Assert.Equal(power.PowerGen, livePower.PowerGenLastSec);
+                    Assert.Equal(0, livePower.PowerSaveCurrent);
                 }
                 return frames;
             }

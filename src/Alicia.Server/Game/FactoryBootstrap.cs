@@ -80,15 +80,35 @@ public static class FactoryBootstrap
             var position = new LvVector3 { X = anchor.Position.X + preset.Offset.X,
                 Y = anchor.Position.Y + preset.Offset.Y, Z = anchor.Position.Z + preset.Offset.Z };
             var region = scene.FactoryRegions.First(r => r.RegionId == tables.GetFactoryRegion(preset.SceneId));
+            var definition = tables.GetFactoryNodeDefinition(preset.TemplateId);
             double angle = -region.Rotation.Y * Math.PI / 180;
             double dx = position.X - region.Position.X, dz = position.Z - region.Position.Z;
-            int gridX = (int)Math.Round(dx * Math.Cos(angle) + dz * Math.Sin(angle));
-            int gridY = (int)Math.Round(-dx * Math.Sin(angle) + dz * Math.Cos(angle));
+            double gridOriginX = dx * Math.Cos(angle) + dz * Math.Sin(angle);
+            double gridOriginY = -dx * Math.Sin(angle) + dz * Math.Cos(angle);
+            bool centerOnAnchor = definition.Kind is FactoryNodeKind.PowerPort or FactoryNodeKind.PowerTerminal;
+            if (centerOnAnchor && definition.Building.Range is { } footprint)
+            {
+                // The authored marker describes the centre. The client places
+                // the building at the centre of the footprint starting at GridX/Y.
+                var cells = FactoryGeometry.Footprint(0, 0, preset.Direction, footprint);
+                gridOriginX -= (cells.Left + cells.Right) / 2.0;
+                gridOriginY -= (cells.Bottom + cells.Top) / 2.0;
+            }
+            int gridX = (int)Math.Round(gridOriginX);
+            int gridY = (int)Math.Round(gridOriginY);
             var existing = inventory.FactoryNodes.FirstOrDefault(n => n.SceneName == preset.SceneId &&
                 (n.InstKey == preset.InstKey || n.InteractiveObjectId == preset.InteractiveObjectId));
             if (existing != null)
             {
                 var existingDefinition = tables.GetFactoryNodeDefinition(existing.TemplateId);
+                if (centerOnAnchor && existing.InteractiveObjectId == preset.InteractiveObjectId &&
+                    existingDefinition.Kind is FactoryNodeKind.PowerPort or FactoryNodeKind.PowerTerminal &&
+                    (existing.GridX != gridX || existing.GridY != gridY))
+                {
+                    existing.GridX = gridX;
+                    existing.GridY = gridY;
+                    changed = true;
+                }
                 if (preset.ReconcilePlacement && existing.InstKey == preset.InstKey &&
                     existing.TemplateId == preset.TemplateId && existing.InteractiveObjectId == preset.InteractiveObjectId &&
                     existingDefinition.Kind == FactoryNodeKind.PowerGate && !existingDefinition.Building.CanDelete &&
@@ -118,7 +138,6 @@ public static class FactoryBootstrap
                 }
                 continue;
             }
-            var definition = tables.GetFactoryNodeDefinition(preset.TemplateId);
             // Inverse horizontal rotation of the level's factory grid; position remains authoritative.
             inventory.FactoryNodes.Add(new SavedFactoryNode { NodeId = inventory.AllocateFactoryNodeId(),
                 NodeType = (int)definition.Kind, TemplateId = preset.TemplateId, SceneName = preset.SceneId,

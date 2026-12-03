@@ -193,6 +193,7 @@ public sealed class FactoryCommandHandler(
             Nodes = [FactoryNodeBuilder.Build(saved, tables, FactoryPowerGraph.GetGeneration(saved, tables) > 0)]
         });
 
+        await _sync.SyncFactoryCapacityAsync(ctx, regionName);
         await _sync.SyncFactoryPowerAsync(ctx, regionName);
 
         if (definition.Building.Type == 12)
@@ -335,6 +336,7 @@ public sealed class FactoryCommandHandler(
         });
 
         await FactoryCraftAndTechHandler.SyncFactoryTechnologyAsync(ctx);
+        await _sync.SyncFactoryCapacityAsync(ctx, regionName);
         await _sync.SyncFactoryPowerAsync(ctx, regionName);
 
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
@@ -357,10 +359,9 @@ public sealed class FactoryCommandHandler(
     {
         if (grid == null || direction is < 0 or > 3 || !Finite(actor?.Position) || !Finite(actor?.Rotation))
             return false;
-        long x = (long)grid.X + range.X, y = (long)grid.Y + range.Y;
-        return x >= int.MinValue && y >= int.MinValue &&
-            x + (direction % 2 == 0 ? range.Width : range.Height) - 1 <= int.MaxValue &&
-            y + (direction % 2 == 0 ? range.Height : range.Width) - 1 <= int.MaxValue;
+        var footprint = FactoryGeometry.Footprint(grid.X, grid.Y, direction, range);
+        return footprint.Left >= int.MinValue && footprint.Bottom >= int.MinValue &&
+            footprint.Right - 1 <= int.MaxValue && footprint.Top - 1 <= int.MaxValue;
 
         static bool Finite(Vector? v) => v == null || (float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z));
     }

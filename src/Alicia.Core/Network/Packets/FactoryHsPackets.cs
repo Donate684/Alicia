@@ -2,6 +2,22 @@ using ProtoBuf;
 namespace Alicia.Core.Network.Packets;
 
 [ProtoContract]
+public sealed class ScdFactoryHsBlackboard
+{
+    [ProtoMember(1)] public ScdFactoryHsBlackboardPower? Power { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactoryHsBlackboardPower
+{
+    [ProtoMember(1)] public bool IsStopByPower { get; set; }
+    [ProtoMember(2)] public long PowerCostSum { get; set; }
+    [ProtoMember(3)] public long PowerSaveMax { get; set; }
+    [ProtoMember(4)] public long PowerSaveCurrent { get; set; }
+    [ProtoMember(5)] public long PowerGenLastSec { get; set; }
+}
+
+[ProtoContract]
 public sealed class ScdFactoryHsFb
 {
     [ProtoMember(1)] public uint ComponentId { get; set; }

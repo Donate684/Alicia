@@ -213,12 +213,22 @@ public sealed class FactoryProductionTests
             return session;
         }
         SavedFactoryMachine Machine() => interest.Inventory.FactoryNodes.Single(n => n.NodeId == 7).Machine!;
-        async Task<long> Tick(int seconds)
+        async Task<int> Tick(int seconds)
         {
             step.UtcTime = step.UtcTime.AddSeconds(seconds);
             using var output = new MemoryStream();
-            await server.FactorySync.AdvanceFactoryAsync(server.CreateContext(output, interest, CancellationToken.None));
-            return output.Length;
+            Assert.True(await server.FactorySync.AdvanceFactoryAsync(server.CreateContext(output, interest, CancellationToken.None)));
+            byte[] bytes = output.ToArray();
+            int productionUpdates = 0;
+            for (int offset = 0; offset < bytes.Length;)
+            {
+                int headerLength = bytes[offset], payloadLength = bytes[offset + 1] | bytes[offset + 2] << 8;
+                var head = Serializer.Deserialize<CsHead>(new MemoryStream(bytes, offset + 3, headerLength));
+                if (head.MsgId == (int)CmdId.ScFactoryModifyRegionComponents)
+                    productionUpdates++;
+                offset += 3 + headerLength + payloadLength;
+            }
+            return productionUpdates;
         }
         async Task Op(CsFactoryOp request, bool success = true)
         {

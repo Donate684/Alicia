@@ -49,6 +49,8 @@ public sealed class FactoryVisualGeometryTests
         var reloaded = new InventoryManager(); reloaded.LoadFromSave(inventory.ExportSave(), tables);
         var node = FactoryNodeBuilder.Build(Assert.Single(reloaded.FactoryNodes), tables, false);
         var points = node.Transform!.Mesh!.Points;
+        Assert.Equal((-202, -201), (points[0].X, points[0].Y));
+        Assert.Equal((-200, -199), (points[1].X, points[1].Y));
         int samples = 0;
         // GridMath.TwoPointToRect RVA23AF540 adds1 before the exclusive height loops.
         for (int y = points[0].Y; y <= points[1].Y; y++)

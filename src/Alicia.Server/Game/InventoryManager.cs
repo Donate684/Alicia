@@ -30,6 +30,7 @@ public sealed partial class InventoryManager
     public List<SavedFactoryReceipt> FactoryReceipts { get; private set; } = [];
     public List<SavedFactoryNode> FactoryNodes { get; } = [];
     public List<SavedFactoryConnection> FactoryConnections { get; } = [];
+    internal Dictionary<string, long> FactoryPowerReserveFrames { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, uint> FactoryRepairedBuildings { get; } = new(StringComparer.Ordinal);
     public HashSet<string> FactorySupplyClaims { get; } = new(StringComparer.Ordinal);
     public HashSet<string> ReadProcessorFormulas { get; } = new(StringComparer.Ordinal);
@@ -60,6 +61,7 @@ public sealed partial class InventoryManager
         FactoryReceipts = [];
         FactoryNodes.Clear();
         FactoryConnections.Clear();
+        FactoryPowerReserveFrames.Clear();
         FactoryRepairedBuildings.Clear();
         FactorySupplyClaims.Clear();
         ReadProcessorFormulas.Clear();
@@ -120,6 +122,9 @@ public sealed partial class InventoryManager
         foreach (var (claim, multiplier) in save.DungeonRewardMultipliers ?? [])
             if (multiplier > 0 && DungeonRewardClaims.Contains(claim)) DungeonRewardMultipliers[claim] = multiplier;
         FactoryReceipts = [.. save.FactoryReceipts ?? []];
+        foreach (var (region, stored) in save.FactoryPowerReserveFrames ?? [])
+            if (stored > 0 && tables.FactoryRegions.ContainsKey(region))
+                FactoryPowerReserveFrames[region] = stored;
         foreach (var (id, node) in save.FactoryRepairedBuildings) FactoryRepairedBuildings[id] = node;
         foreach (var node in save.FactoryNodes)
         {
@@ -186,6 +191,7 @@ public sealed partial class InventoryManager
         FactoryReceipts = FactoryReceipts.Count == 0 ? null : [.. FactoryReceipts],
         FactoryNodes = [.. FactoryNodes],
         FactoryConnections = [.. FactoryConnections],
+        FactoryPowerReserveFrames = FactoryPowerReserveFrames.Count == 0 ? null : new(FactoryPowerReserveFrames, StringComparer.Ordinal),
         FactoryRepairedBuildings = new(FactoryRepairedBuildings, StringComparer.Ordinal),
         FactorySupplyClaims = FactorySupplyClaims.Count == 0 ? null : [.. FactorySupplyClaims.Order(StringComparer.Ordinal)],
         DungeonRewardClaims = DungeonRewardClaims.Count == 0 ? null : [.. DungeonRewardClaims.Order(StringComparer.Ordinal)],

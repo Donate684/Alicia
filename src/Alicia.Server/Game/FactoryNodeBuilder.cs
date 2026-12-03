@@ -25,9 +25,7 @@ public static class FactoryNodeBuilder
         var definition = tables.GetFactoryNodeDefinition(saved.TemplateId);
         var building = definition.Building;
         var range = building.Range ?? throw new InvalidDataException($"Missing footprint for '{saved.TemplateId}'.");
-        int x = saved.GridX + range.X, y = saved.GridY + range.Y;
-        int width = saved.Direction % 2 == 0 ? range.Width : range.Height;
-        int height = saved.Direction % 2 == 0 ? range.Height : range.Width;
+        var footprint = FactoryGeometry.Footprint(saved.GridX, saved.GridY, saved.Direction, range);
         var node = new ScdFactorySyncNode
         {
             IsDeactive = saved.Disabled,
@@ -40,7 +38,9 @@ public static class FactoryNodeBuilder
                 // FCMeshType.Rect is encoded by two opposite corners. Native
                 // _FillBuildingInfo reads only points[0..1], and GridMath adds1
                 // on each axis: both corner cells are inclusive.
-                Mesh = new ScdFactorySyncMesh { Points = [new(x, y), new(x + width - 1, y + height - 1)] },
+                Mesh = new ScdFactorySyncMesh { Points = [
+                    new((int)footprint.Left, (int)footprint.Bottom), new((int)(footprint.Right - 1), (int)(footprint.Top - 1))
+                ] },
                 WorldPosition = ToVector(saved.WorldPosition), WorldRotation = ToVector(saved.WorldRotation),
                 BcPortIn = ToPort(building.InputPorts.FirstOrDefault()),
                 BcPortOut = ToPort(building.OutputPorts.FirstOrDefault())

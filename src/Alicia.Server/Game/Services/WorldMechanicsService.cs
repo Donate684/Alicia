@@ -8,7 +8,8 @@ namespace Alicia.Server.Game;
 /// Authored world-state mechanics: destructible walls, item locks, narrative collection,
 /// teleport points, scene area unlocks/scanners, and reconstructed population streaming.
 /// </summary>
-public sealed class WorldMechanicsService(IServerTransport transport, ISessionEventDispatcher events)
+public sealed class WorldMechanicsService(IServerTransport transport, ISessionEventDispatcher events,
+    FactorySyncAndSimulationService factorySync)
 {
     private readonly IServerTransport _transport = transport;
     private readonly ISessionEventDispatcher _events = events;
@@ -337,6 +338,11 @@ public sealed class WorldMechanicsService(IServerTransport transport, ISessionEv
         // The area notification is the authoritative state, rather than an
         // invented interactive boolean. Repeat requests repair missed sync only.
         await ctx.NotifyAsync(CmdId.ScSceneUnlockArea, new ScSceneUnlockArea { SceneName = area.SceneId, AreaId = areaId });
+        if (added && factorySync.GetFactoryRegion(area.SceneId) is { } region)
+        {
+            await factorySync.SyncFactoryCapacityAsync(ctx, region);
+            await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
+        }
         await ReplyAsync();
         ctx.Log("INFO", "SectorScanner", $"Unlocked scene={area.SceneId} area={areaId} actor={actor.LevelLogicId}, new={added}.");
 
