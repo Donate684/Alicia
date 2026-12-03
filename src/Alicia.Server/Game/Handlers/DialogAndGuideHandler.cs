@@ -135,6 +135,7 @@ public sealed class DialogAndGuideHandler(IServerTransport transport, ISessionEv
         {
             if (binding.SceneId != interest.CurrentScene || string.IsNullOrEmpty(binding.GuideGroupId) ||
                 interest.Missions.IsGuideGroupCompleted(binding.GuideGroupId) ||
+                (binding.ProcessingQuestIds.Count > 0 && !binding.ProcessingQuestIds.Any(interest.Missions.IsQuestProcessing)) ||
                 interest.LevelScripts.GetScriptState(interest.CurrentScene, binding.ScriptId) != LevelScriptState.Active) continue;
             var owner = scene.LevelScripts.SingleOrDefault(s => s.ScriptId == binding.ScriptId);
             if (owner?.EmbeddedActionMap == null || !string.Equals(binding.SourceGraphSha256,
@@ -143,14 +144,27 @@ public sealed class DialogAndGuideHandler(IServerTransport transport, ISessionEv
             {
                 if (eventScriptId != binding.ScriptId || eventName != binding.EventName) continue;
             }
-            else if (string.IsNullOrEmpty(binding.RecoveryProperty) ||
-                interest.LevelScripts.GetProperty(binding.SceneId, binding.ScriptId, binding.RecoveryProperty)?.ValueBoolList.FirstOrDefault() != true) continue;
+            else if (!CanRecoverScriptGuide(interest, binding, owner)) continue;
 
-            // Real event or persisted source completion marker, never map presence.
+            // Require the original event, a saved marker, or a reviewed source branch on scene entry.
             // The client owns the popup and GuideGroupComplete camera/input release.
             if (!interest.AcceptedGuideGroups.Add(binding.GuideGroupId)) continue;
             await ctx.NotifyAsync(CmdId.ScAcceptGuideGroup, new ScAcceptGuideGroup { GuideGroupId = binding.GuideGroupId });
             ctx.Log("INFO", "Guide", $"Accepted {binding.GuideGroupId} from {binding.SceneId}/{binding.ScriptId}, recovery={!eventScriptId.HasValue}.");
         }
+    }
+
+    private static bool CanRecoverScriptGuide(SceneInterestManager player, GuideScriptEventTrigger binding, LvLevelScript owner)
+    {
+        if (binding.RecoveryArea is not { } area)
+            return !string.IsNullOrEmpty(binding.RecoveryProperty) &&
+                player.LevelScripts.GetProperty(binding.SceneId, binding.ScriptId, binding.RecoveryProperty)
+                    ?.ValueBoolList.FirstOrDefault() == true;
+
+        return owner.StartShapeList.Any(shape => LevelScriptManager.ShapeContains(shape, player.Position)) &&
+            player.LevelScripts.GetProperty(binding.SceneId, area.PrerequisiteScriptId, area.PrerequisiteTrueProperty)
+                ?.ValueBoolList is [true] &&
+            player.LevelScripts.GetProperty(binding.SceneId, binding.ScriptId, area.OwnerFalseProperty)
+                ?.ValueBoolList is [false];
     }
 }

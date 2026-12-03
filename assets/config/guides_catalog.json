@@ -21,6 +21,21 @@
   ],
   "ScriptEventTriggers": [
     {
+      "SceneId": "map01_lv001",
+      "ScriptId": 10004,
+      "EventName": "upgradeTutor",
+      "GuideGroupId": "guide_group_char_levelup",
+      "ProcessingQuestIds": ["mission_mai_e1m3_q#3", "mission_mai_e1m3_q#4"],
+      "RecoveryArea": {
+        "PrerequisiteScriptId": 10005,
+        "PrerequisiteTrueProperty": "isDone",
+        "OwnerFalseProperty": "isDone"
+      },
+      "SourceGraphSha256": "f577efe5c2b59e4aa3c43464ea08e933ff846645072d937e9e538927b37b4135",
+      "SourceAsset": "Assets/Beyond/DynamicAssets/Gameplay/Guide/guide_group_char_levelup",
+      "Provenance": "TAlpha main/bd1190a893.ab contains the six-step server-accepted guide. Script 10004 sends upgradeTutor and restores movement/input on completion of that guide. Recovery within its StartShape uses the original no-dialog branch after script 10005.isDone."
+    },
+    {
       "SceneId": "map01_lv005",
       "ScriptId": 100009,
       "EventName": "BombTutor",

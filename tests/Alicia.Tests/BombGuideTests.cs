@@ -12,6 +12,52 @@ namespace Alicia.Tests;
 public sealed class BombGuideTests
 {
     private const string Guide = "guide_group_start_bomb1";
+    private const string WarehouseGuide = "guide_group_char_levelup";
+    private const string WarehouseQuest = "mission_mai_e1m3_q#4";
+
+    [Fact]
+    public async Task WarehouseUpgradeEventOpensTheOriginalGuideWithoutCompletingTheQuest()
+    {
+        using var c = new Context();
+        c.SetupWarehouse();
+        var request = new CsSceneLevelScriptEventTrigger
+        {
+            SceneName = "map01_lv001", ScriptId = 10004, EventName = "upgradeTutor"
+        };
+        var frames = await c.Dispatch(CmdId.CsSceneLevelScriptEventTrigger, request);
+        int ack = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScSceneLevelScriptEventTrigger);
+        int accepted = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScAcceptGuideGroup);
+        Assert.True(ack >= 0 && accepted > ack);
+        Assert.Equal(77UL, frames[ack].Head.UpSeqId);
+        Assert.Equal(WarehouseGuide, Read<ScAcceptGuideGroup>(frames[accepted].Body).GuideGroupId);
+        Assert.False(c.Player.Missions.IsGuideGroupCompleted(WarehouseGuide));
+        Assert.DoesNotContain(await c.Dispatch(CmdId.CsSceneLevelScriptEventTrigger, request),
+            f => f.Head.MsgId == (int)CmdId.ScAcceptGuideGroup);
+
+        await c.Dispatch(CmdId.CsCompleteGuideGroup, new CsCompleteGuideGroup { GuideGroupId = WarehouseGuide });
+        Assert.True(c.Player.Missions.IsGuideGroupCompleted(WarehouseGuide));
+        Assert.True(c.Player.Missions.IsQuestProcessing(WarehouseQuest));
+        c.Player.AcceptedGuideGroups.Clear();
+        Assert.Empty(await c.SyncGuide());
+    }
+
+    [Theory]
+    [InlineData(true, true, false, true, true)]
+    [InlineData(false, true, false, true, false)]
+    [InlineData(true, false, false, true, false)]
+    [InlineData(true, true, true, true, false)]
+    [InlineData(true, true, false, false, false)]
+    public async Task WarehouseGuideRecoveryUsesTheOriginalNoDialogBranch(
+        bool inside, bool prerequisite, bool ownerDone, bool correctQuest, bool accepts)
+    {
+        using var c = new Context();
+        c.SetupWarehouse(inside, prerequisite, ownerDone, correctQuest);
+        var frames = await c.SyncGuide();
+        if (accepts)
+            Assert.Equal(WarehouseGuide, Read<ScAcceptGuideGroup>(Assert.Single(frames).Body).GuideGroupId);
+        else
+            Assert.DoesNotContain(frames, f => f.Head.MsgId == (int)CmdId.ScAcceptGuideGroup);
+    }
     [Fact]
     public async Task ActualBombTutor_AcksBeforeOpeningGuide_RepeatDoesNotReopen_ActualCompletionRetainsQuest()
     {
@@ -80,6 +126,19 @@ public sealed class BombGuideTests
             Tables.LoadFromAssets(); Levels.LoadFromAssets();
         }
         public Task<List<(CsHead Head, byte[] Body)>> SyncGuide() => InvokeAsync(s => _server.DialogAndGuide.AcceptRequiredGuideGroupsAsync(_server.CreateContext(s, Player, CancellationToken.None)));
+        public void SetupWarehouse(bool inside = true, bool prerequisite = true, bool ownerDone = false, bool correctQuest = true)
+        {
+            const string scene = "map01_lv001";
+            Player.LoadSaves(Player.Uid, new()
+            {
+                SceneName = scene, PosX = inside ? 493.61404f : 510f, PosY = 101.38919f, PosZ = 392.44656f
+            }, new(), StoryCharacterRewardTests.AtQuest(correctQuest ? WarehouseQuest : "mission_mai_e1m3_q#5"),
+                new(), Tables);
+            var data = Levels.GetScene(scene);
+            Player.LevelScripts.ForceSetState(scene, 10004, LevelScriptState.Active, data);
+            Player.LevelScripts.SetBoolProperty(scene, 10004, "isDone", ownerDone, data);
+            Player.LevelScripts.SetBoolProperty(scene, 10005, "isDone", prerequisite, data);
+        }
         public void Setup(bool seen = false)
         {
             Player.LoadSaves(Player.Uid, new() { SceneName = "map01_lv005", PosX = 614.84064f, PosY = 93.047424f, PosZ = 316.4007f }, new(), new(), new(), Tables);

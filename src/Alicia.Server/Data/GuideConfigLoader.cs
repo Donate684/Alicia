@@ -31,10 +31,19 @@ public sealed class GuideScriptEventTrigger
     public int ScriptId { get; init; }
     public string EventName { get; init; } = "";
     public string GuideGroupId { get; init; } = "";
+    public List<string> ProcessingQuestIds { get; init; } = [];
     public string RecoveryProperty { get; init; } = "";
+    public GuideScriptRecoveryArea? RecoveryArea { get; init; }
     public string SourceGraphSha256 { get; init; } = "";
     public string SourceAsset { get; init; } = "";
     public string Provenance { get; init; } = "";
+}
+
+public sealed class GuideScriptRecoveryArea
+{
+    public int PrerequisiteScriptId { get; init; }
+    public string PrerequisiteTrueProperty { get; init; } = "";
+    public string OwnerFalseProperty { get; init; } = "";
 }
 
 public sealed class QuestGuideTrigger
