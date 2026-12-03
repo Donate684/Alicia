@@ -4,7 +4,7 @@ Welcome to the **Alicia** repository. This document defines the operational cont
 
 This project strictly adheres to the modern C# / Avalonia engineering principles pioneered in the **Sonoko** framework.
 
-For gameplay work, first read the latest section of `docs/CONTINUE_STORY.md`, then `docs/CURRENT_GAMEPLAY_STATE.md` for the consolidated subsystem map and known limits. Before gameplay/client debugging, read **Gameplay diagnostics: required evidence and known client contracts** at the end of this file. It is the reusable triage checklist; current progress and live-confirmation status belong in `docs/CONTINUE_STORY.md`, and detailed evidence in `docs/audits/investigation-e1m5/`.
+For gameplay work, first read [the gameplay handoff](docs/CONTINUE_STORY.md) for the current verification status, then [the subsystem map](docs/CURRENT_GAMEPLAY_STATE.md) for known limits and source audits. Read **Gameplay diagnostics: required evidence and known client contracts** below before gameplay/client debugging. Use the [diagnostics runbook](docs/RESTORATION_TOOLS.md) to capture and replay failures. The [archive](docs/archive/README.md) preserves earlier handoffs and investigations as historical evidence.
 
 ---
 
@@ -95,7 +95,7 @@ For gameplay work, first read the latest section of `docs/CONTINUE_STORY.md`, th
 3. **Sub-Packet Framing (`CsMergeMsg` -> CmdId 500):**
    * When client merges multiple sub-commands into a single packet, unpack sub-frames using `[subHeadLen: u8][subBodyLen: u16le]` and dispatch iteratively.
 4. **Movement & AOI Isolation (`HandleMoveObjectMoveAsync`):**
-   * `CsMoveObjectMove` carries both leader and monster/NPC positions. `interest.Position`, AOI streaming, and proximity `LevelScript` triggers MUST ONLY track `m.ObjId == interest.LeaderObjId` — **STRICTLY PROHIBITED:** never fall back to `req.MoveInfo[0]`, or patrolling monsters will hijack player coordinates and corrupt `world.json`.
+   * `CsMoveObjectMove` carries both leader and monster/NPC positions. `interest.Position`, AOI streaming, and proximity `LevelScript` triggers MUST ONLY track `m.ObjId == interest.LeaderObjId` — **STRICTLY PROHIBITED:** never fall back to `req.MoveInfo[0]`, or patrolling monsters will hijack player coordinates and corrupt the saved world state.
 5. **LevelScript Gating, Cutscene & NPC Talk Invariants:**
    * All proximity script checks (`HandleMoveObjectMoveAsync`, `HandleLevelScriptEventTriggerAsync`, `SyncActiveQuestRequirementsAsync`) MUST pass `interest.Missions.IsQuestProcessing` so `CheckMissionQuestIdIsProcessing`-gated scripts (e.g. `map01_dg001` script `10002` for `q#810`) do not fire prematurely and stall in `Active`.
    * Do NOT skip client-cutscene scripts globally in `ActivateEligibleProximateScripts` (`map01_dg001` gate script `10001` relies on server `ScSceneLevelScriptStateNotify(..., Active)`).
@@ -103,18 +103,19 @@ For gameplay work, first read the latest section of `docs/CONTINUE_STORY.md`, th
    * NPC talk-gating scripts (`NpcSetCanTalk` driven by blackboard bools defaulting to `false`, such as `map01_lv001` `20004` `canQinjcTalk`, `20006` `cantTalk`, `20007` `canworktalk`) MUST be synced via `SyncMissionNpcTalkProperties` both in `PrepareSceneForActiveQuests` (before `ScSelfSceneInfo`) and on quest transition via `ScSceneUpdateLevelScriptProperty`.
 6. **Bitsets, Region Map & Persistent Interactive States:**
    * `BitsetManager.BuildSyncPacket()` MUST pack bits into 64-bit bitmask words (`List<ulong>` with `1UL << (bit % 64)`), and `BitsetType.LevelHaveBeen (12)` MUST include `CurrentSceneId` (e.g. `21` for `map01_lv001`) so `RegionMap` opens during `mission_mai_e1m2_q#53`.
-   * Per-scene interactive properties (`WorldSaveState.InteractivePropertiesByScene` in `world.json`, including `id=246 int_campfire is_enabled`, `70708/70711/70712 int_fixable_battary is_broken`, chests) MUST persist via `SavedDynamicParam`, hydrate in `LoadSaves` / `TransitionToScene` / `InitializeScene`, and merge `lv_data` defaults with `TryAdd` so saved overrides are never overwritten.
+   * Per-scene interactive properties (`WorldSaveState.InteractivePropertiesByScene` in the world save domain, including `id=246 int_campfire is_enabled`, `70708/70711/70712 int_fixable_battary is_broken`, chests) MUST persist via `SavedDynamicParam`, hydrate in `LoadSaves` / `TransitionToScene` / `InitializeScene`, and merge `lv_data` defaults with `TryAdd` so saved overrides are never overwritten.
 7. **Bag, Depot, Manual Craft, SubmitItem & Sniffer Invariants:**
    * `InventoryManager.ValidateAcrossBagAndDepots` & `ValidateMaterials` MUST include `MissionItems` (`Depot[5]`), and `QuestDefinition.RewardId` from `missions_catalog.json` auto-grants rewards on quest completion (e.g. `reward_quest_e1m2_bfix` on `mission_mai_e1m2_q#71`).
-   * `CsSceneSubmitItem` (`src=2` on `int_fixable_battary` / `submit_id`) must set `is_broken = false`, push `ScSceneUpdateInteractiveProperty`, save `world.json`, and run `ProcessInteractivePropertyChangedAsync` so multi-entity `CombineCondition` AND objectives (`0..3` in `q#74`) advance; `mission_mai_e1m2_q#75` (0 objectives) completes on `dlg_e1m2q7` / `dlg_e1m2q7_2`.
+   * `CsSceneSubmitItem` (`src=2` on `int_fixable_battary` / `submit_id`) must set `is_broken = false`, push `ScSceneUpdateInteractiveProperty`, commit the world save domain, and run `ProcessInteractivePropertyChangedAsync` so multi-entity `CombineCondition` AND objectives (`0..3` in `q#74`) advance; `mission_mai_e1m2_q#75` (0 objectives) completes on `dlg_e1m2q7` / `dlg_e1m2q7_2`.
    * Bag/Depot/ManualCraft/FactoryHS RPCs (`CsItemBagFactoryDepotToBagGrid`, `CsItemBagBagToFactoryDepot`, `CsFactoryHsFb` -> `ScFactoryHs`) MUST reply with `head.UpSeqId` and mark `IsPacked = false` where `proto_reference.rs` specifies `packed = "false"`.
    * Packet Sniffer MUST resolve command names directionally via `CmdIdHelper.ResolveName("IN"/"OUT", cmdId)` (`Cs*` vs `Sc*`) because `CmdId` enum values overlap across directions.
 
-### 2.4. Universal State Storage ("One State = One File")
-- ⚠️ **ATOMIC, CLEAN CONFIGURATION PERSISTENCE:**
-  - Window metrics, positions, and user settings are persisted in `%APPDATA%\Alicia\window_state.json` via `WindowStateManager`.
-  - Never dump disparate state into a single monolithic config blob.
-  - Safe, atomic write pattern: serialize to memory, write atomically, handle missing or corrupt files gracefully with defaults.
+### 2.4. State persistence
+
+- Store app settings separately, including window metrics in `%APPDATA%\Alicia\window_state.json` via `WindowStateManager`.
+- Commit related gameplay domains together in `profile.alice`. Validate size, schema and checksum before using a snapshot. Stage a unique temporary file on the same volume and flush it before replacement. Preserve the previous archive if the commit fails.
+- Keep authored interactive defaults in runtime. Persist explicit overrides, including values that intentionally restore an authored default. Diagnostic checkpoints retain the runtime properties needed for replay.
+- Coalesce passive reserve, player transform, selected mission and quickbar position by profile. Newer writes supersede queued values for the committed domains, and restore supersedes the full queue. Item/currency transactions and quest progression retain their existing commit semantics. A manual backup must report a failed active-profile flush. Automatic checkpoints copy the last committed archive to a bounded ring; protected slots are excluded from rotation.
 
 ### 2.5. AI & LLM Ergonomics ("Goldilocks Zone" 150 – 400 Lines per File)
 - ⚠️ **MANDATORY FILE SIZING & SINGLE RESPONSIBILITY PRINCIPLE (SRP):**
@@ -243,7 +244,7 @@ Alicia/
         │   └── WindowStateManager.cs    # Window size, position, and maximize state manager
         ├── ViewModels/
         │   ├── MainWindowViewModel.cs   # UI state, log dispatcher, filtered sniffer & CopyBugReport
-        │   └── SaveManagerViewModel.cs  # Backup/restore master & named save slots UI
+        │   └── SaveManagerViewModel.cs  # Backup and restore for manual and automatic slots
         └── Views/
             └── MainWindow.axaml         # Main dashboard, live console, packet inspector & save manager
 
@@ -313,7 +314,7 @@ Full factory contexts must carry epoch-millisecond Tms from the same DiagnosticE
 
 ## Continuation rules — updated 2026-11-28
 
-Read the story handoff before continuing gameplay debugging: `Alicia/docs/CONTINUE_STORY.md` from the workspace root, or `docs/CONTINUE_STORY.md` from the Git repository. It records evidence, current progression, known workarounds, localization migration, and uncommitted changes. Treat saved coordinates and timestamps as a snapshot; re-read current saves/logs before modifying anything.
+Treat saved coordinates and timestamps in the handoff and audits as snapshots. Re-read current saves and logs before modifying gameplay state.
 
 ### Prologue activation and progression
 

@@ -1,134 +1,6 @@
 # Restoration diagnostics and regression workflow
 
-Start with [current gameplay state](CURRENT_GAMEPLAY_STATE.md) and the latest
-[story handoff](CONTINUE_STORY.md); this document describes tooling, not live progress.
-
-## Intentional scenario asset migration
-
-Scenario JSON now supports `AllowAssetMismatch` (default false), the explicit
-equivalent of replay's `--allow-assets`. The three synthetic tests/Scenarios
-fixtures opt in after adding the reconstructed Sector Relay Tower configuration.
-Their original ZIPs, SHA256 pins, inputs and endpoint assertions remain unchanged;
-this is a regression experiment against changed assets, not an exact old replay.
-No-final-state failures include original replay issues so fingerprint rejection is
-visible. Real reports retain strict asset matching unless explicitly requested.
-
-## Strict source-empty trigger3 entries
-
-Restore-MissionEntries.cjs now admits trigger1/3/4 only with every original
-autoempty/actionless/noheaders/nogates/noreward/nofailure/firstentry/successor/
-reviewedhiddenlink guard. Current9verifiedentries, including the reviewed Research Center setup linkage.
-The optional reviewed-link file explicitly retains source hiddenq0_1 for e2m2;
-see audits/RESEARCH_ARRIVAL.md. This is separate from full mission-route proof.
-AIC nativegoal/recordedstate/localhashscenario/limits: audits/AIC_ENTRY.md.
-No per-IDpatch or sidequestcost autocompletion; manualtrackselection preserved.
-
-
-## Native reward-pack consumption
-
-Rift UI uses260/101/261 before308, not worldreward263/264. GetLatestRewardPack
-consumes/removes nativecacheentry; retries rebuild via260/261virtualitems without
-101/regrant. Evidence/nativewindows and currentclient-validation limits:
-audits/RIFT_REWARD_UI.md. Never equate inventorygrant tests with renderedpopup.
-
-
-## Fixed Rift reward claim receipts
-
-Finite unique authored combatowner requires actual all-enemy deaths; unknown
-puzzle/dynamic completion stays unsupported. Durable inventory DungeonRewardClaims
-commit with items; run claimkey persists before inventorywrite. IOfailure tests
-use isolated roots; no live-save mutation. Original report/local scenario:
-audits/rift-source/rift-reward.scenario.json. Evidence/limits/HUDinvestigation:
-audits/RIFT_REWARDS.md. No invented sidebar quest or CheckCostStamina credit.
-
-
-## Rift save rollback and stale context
-
-dungeons.json is a recognized optional backup file; absence in an older snapshot
-removes newer state. Slot overwrite also preserves absence. Core backup tests use
-SaveBackupManager.UseIsolatedRoot; never exercise restore against real users.
-New validated overworld entry can replace stale off-scene run, not nested/current
-instances. Fresh local scenario: audits/rift-source/rift-stale-entry.scenario.json.
-Evidence and limits: audits/RIFT_STALE_CONTEXT.md.
-
-
-## Shared Rift combat variants and defeat
-
-Audit-DungeonVariants.cjs assets docs/audits/rift-source/variant-audit.json records
-source hashes/exact enemy-template-level owner matches and unknowns.9matches,
-14noncompeting,8unresolved entries reject rather than spawn all variants. No ID
-suffix/ordinal/best-match inference. Real failure capture is pinned by local
-rift-source/rift-defeat.scenario.json; source/lifecycle/remaining contract limits
-and actual source-vs-replay-vs-user boundaries: audits/RIFT_DEFEAT_VARIANTS.md.
-
-
-## Rift protocol and instance transport
-
-Rift entry uses original DungeonTable and protocol371/301 plus24/88/25; table
-unlocks and owned configured squad are required. dungeons.json preserves run and
-return origin; checkpoints also capture it. Original report hash-pinned local
-scenario: audits/rift-source/rift-entry.scenario.json. Native25clears enemy actors,
-so dungeon initial enemies follow25. Scope/evidence: audits/RIFT_LIFECYCLE.md.
-Challenge timers/waves/victory/reward contracts remain open; do not treat entry
-or a374request as proof of completion. User closedGUI for Core/App rebuild.
-
-
-## Side-mission acceptance evidence
-
-Restore-MissionAcceptance.cjs extracts strict literal automatic acceptance from
-retained episode JSON/tails, bound to catalogSHA. Three verified rules,17unknown
-candidates; never infer acceptance from a story requirement. Generation command,
-current coverage and verification: audits/SIDE_MISSION_ACCEPTANCE.md.
-
-
-## Original mission setup evidence
-
-Reviewed runtime routes/travel are embedded in `src/Alicia.Server/Data/mission-routes.json`,
-catalog-SHA-bound and shown separately by Audit-MissionSequence. They are explicitly
-reconstruction, not original-server transition proof. The Hub Base return waits
-for an actual target scene-load event; its persisted map-waiting state can resume
-on reconnect. Source/video/capture limits: audits/mission-sequence/e1m8-return-evidence.json.
-There is no generic transport for arbitrary map goals or historical credit.
-Strict source-empty entry admission now supports linked hidden groups only when
-the reviewed route preserves exactly the original hidden count and target set;
-unknown groups stay blocked. Do not delete hidden branches to retire an entry.
-
-`Restore-MissionEntries.cjs` generates the embedded runtime evidence and all-mission
-entry audit from retained typed original JSON/tails, checking all client action
-ports. Regeneration command and guards: audits/MISSION_ENTRY_OWNERSHIP.md. Do not
-hand-add a quest ID or classify arbitrary empty/hidden/wait/dialog stages as safe.
-Catalog SHA mismatch disables generated entry retirement; regenerate and rebuild.
-Source unavailable remains unknown. Quest runtime ownership uses declared catalog
-membership plus unique accepted-owner disambiguation, never `_q#`/prefix guesses.
-
-## All-map entity ownership triage
-
-`node tools/Alicia.Inspect/Audit-EntityOwnership.cjs assets docs/audits/entity-ownership`
-records every enemy/NPC/interactive placement with source hashes, declared owner,
-literal graph and initial typed entity-list references. Reports orphan enabled
-advanced-wall candidates separately. Missing references are unknown, not authority
-to change visibility or evidence that a branch ran. Template/dynamic/server-only
-owners remain outside structural analysis. User approved a bounded network-scene
-orphan-wall policy; exact scope/native evidence/regressions: audits/BARRIER_OWNERSHIP.md.
-
-## NPC script-to-wire audit
-
-User-authorized general replacement reconstruction now has separate candidates in
-NPC audit, and live reconstructedEntityDemands/reconstructionIssues with provenance.
-These are fallback decisions, not original script execution. See
-audits/RECONSTRUCTED_POPULATION.md; public-dialog/script owners and explicit Hide/death
-retain priority. The shared resolver applies all loaded scenes and all3entity kinds.
-
-`npc-audit <scene|all> [--recording episode.zip] [--output directory]` writes
-NPC_VISIBILITY.md and npc-visibility.json: NPC defaults, explicit script paths,
-branch conditions/getters, bounded reachability, unsupported/dynamic references,
-dialog ownership, recorded graph visits versus actual21/22/32 packets and final
-eligibility. No live gameplay/replay/save mutation. Live debug/Copy Bug Report also
-includes bounded npcVisibilityDecisions with exact per-ID script origin and
-suppression/preparation outcome after user Hot Reload. Prepared is not delivered
-or rendered. Details/results/limitations: audits/NPC_SCRIPT_ANALYSIS.md.
-
-Implemented on 2026-11-28. These tools make failures reproducible and inspectable; they do not implement the remaining game mechanics or prove original-server correctness. See `audits/SCRIPT_GRAPH_AUDIT.md` for graph coverage and `audits/restoration/NEURAL_HANDOFF.md` for the generated English capability report.
+Use this runbook to capture a client repro, replay the server inputs, and turn verified behavior into a regression. See [validation and deployment](audits/VALIDATION.md) for the checks that apply to each change.
 
 ## Record a failure
 
@@ -156,7 +28,7 @@ For a frozen episode, final-state.json is its frozen endpoint; state-dump.json a
 
 ## Offline CLI
 
-Run from the repository root. Build `tools/Alicia.Inspect/Alicia.Inspect.csproj` first. The examples below abbreviate the command prefix as `inspect`:
+Run from the repository root. Build `tools/Alicia.Inspect/Alicia.Inspect.csproj` first with `dotnet build tools/Alicia.Inspect -c Debug`. The examples below abbreviate the command prefix as `inspect`:
 
 ```powershell
 dotnet run --project tools/Alicia.Inspect -c Debug --no-build -- <arguments>
@@ -199,6 +71,4 @@ Neutral reference format v1 requires Provenance, Scope and Packets of Direction 
 
 Resource inventory v1 requires Provenance, BuildId and Resources containing Id, ExportPath, Sha256 and Dependencies. Verification checks declared files/hashes/dependency IDs/duplicates and prevents paths outside the chosen root. From-index inventories the exports available here; it cannot prove that the original client extraction is complete. Importing a trustworthy original inventory or reference capture remains external work.
 
-## Current boundaries
-
-All eight diagnostic capabilities are implemented: identity/fingerprints, bounded capture/export, isolated replay, explanation, dependency/resource index, capability registry, scenario regression suite and neutral reference comparison. Parameter/ownership classifications explicitly remain partial where no evidence exists. Wait/callback scheduling, missing script event producers, unsupported decoration actions and durable gameplay continuation are separate implementation work. The deferred map01_lv002 spawn problem remains unresolved. User controls gameplay and Hot Reload; tools do not auto-complete quests or repair live saves.
+[Previous investigations and specialized audit commands](archive/RESTORATION_TOOLS-20261203.md)

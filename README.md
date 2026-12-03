@@ -18,4 +18,12 @@ dotnet build Alicia.slnx -c Debug
 dotnet run --project src/Alicia.App/Alicia.App.csproj
 ```
 
-See [AGENTS.md](AGENTS.md) for protocol invariants and coding standards, and [ROADMAP.md](ROADMAP.md) for upcoming milestones.
+## Project documentation
+
+- [Repository instructions](AGENTS.md) for architecture, protocol and operating rules.
+- [Gameplay handoff](docs/CONTINUE_STORY.md) for the latest client verification and the fresh-profile route.
+- [Subsystem status](docs/CURRENT_GAMEPLAY_STATE.md) for implemented behavior, boundaries and source audits.
+- [Diagnostics](docs/RESTORATION_TOOLS.md) and [validation](docs/audits/VALIDATION.md) for capturing, replaying and checking regressions.
+- [Roadmap](ROADMAP.md) for the next playthrough and the `.alice` save format.
+- [Localization](docs/LOCALIZATION_RULES.md) for the separate Alicia.RuTrans project.
+- [Historical snapshots](docs/archive/README.md) for investigation history.
