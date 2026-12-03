@@ -11,25 +11,32 @@ pub struct RiftTravel;
 
 static RIFT_AUTHORITY_READY: AtomicBool = AtomicBool::new(false);
 
-fn add_warehouse_entry_hint(source: &str, russian: bool) -> Option<String> {
+fn add_mission_entry_hints(source: &str, russian: bool) -> Option<String> {
     const DESCRIPTION: &str = "    local descriptionOverride = Language[trackQuestInfo.descriptionOverride]";
     const CONTROLLER: &str = "MissionHudCtrl._RefreshObjectives = HL.Method(HL.String) << function(self, missionId)";
     const RENDERER: &str = "cell.target.text = UIUtils.resolveTextStyle(descriptionOverride)";
-    const ENTRY: &str = "mission_mai_e1m3_q#default";
     if !source.contains(CONTROLLER)
         || !source.contains(RENDERER)
-        || source.contains(ENTRY)
+        || source.contains("mission_mai_e1m3_q#default")
+        || source.contains("mission_mai_e1m5_q#default")
         || source.matches(DESCRIPTION).count() != 1
     {
         return None;
     }
-    let hint = if russian { "Пройдите в складскую зону" } else { "Enter the warehouse" };
+    let (warehouse, valley) = if russian {
+        ("Пройдите в складскую зону", "Идите дальше по тропе")
+    } else {
+        ("Enter the warehouse", "Continue along the path")
+    };
     let newline = if source.contains("\r\n") { "\r\n" } else { "\n" };
     let replacement = [
         DESCRIPTION,
-        r#"    if missionId == "mission_mai_e1m3" and questId == "mission_mai_e1m3_q#default""#,
-        "        and trackQuestInfo.objectiveList.Count == 0 and string.isEmpty(descriptionOverride) then",
-        &format!("        descriptionOverride = \"{hint}\""),
+        "    if trackQuestInfo.objectiveList.Count == 0 and string.isEmpty(descriptionOverride) then",
+        r#"        if missionId == "mission_mai_e1m3" and questId == "mission_mai_e1m3_q#default" then"#,
+        &format!("            descriptionOverride = \"{warehouse}\""),
+        r#"        elseif missionId == "mission_mai_e1m5" and questId == "mission_mai_e1m5_q#default" then"#,
+        &format!("            descriptionOverride = \"{valley}\""),
+        "        end",
         "    end",
     ].join(newline);
     Some(source.replacen(DESCRIPTION, &replacement, 1))
@@ -45,28 +52,32 @@ fn hide_test_banner(source: &str) -> Option<String> {
     Some(source.replacen(&anchor, &[handler, "end"].join(newline), 1))
 }
 
-fn add_exchange_offers(source: &str) -> Option<String> {
+fn update_exchange_offers(source: &str) -> Option<String> {
     const SORT: &str = r#"    table.sort(self.m_items, Utils.genSortFunction({"sortId"}, true))"#;
     const OFFERS: &str = r#"    if self.m_shopId == "temp_shop" then
-        local offers = {
-            { id = 63, itemId = "chr_0006_wolfgd", sortId = 12 },
-            { id = 64, itemId = "chr_0008_kholec", sortId = 13 },
-        }
-        for _, offer in ipairs(offers) do
-            local _, soldCount = shopInfo.AlreadySellCount:TryGetValue(offer.id)
-            offer.count = math.max(1 - (soldCount or 0), 0)
-            offer.isSoldOut = offer.count == 0
-            offer.isLocked = false
-            offer.itemCount = 1
-            offer.shopId = self.m_shopId
-            offer.moneyId = "item_diamond"
-            offer.price = 150
-            table.insert(self.m_items, offer)
+        local hasKholc = false
+        for index = #self.m_items, 1, -1 do
+            local item = self.m_items[index]
+            if item.itemId == "chr_0006_wolfgd" then
+                table.remove(self.m_items, index)
+            elseif item.itemId == "chr_0008_kholec" then
+                hasKholc = true
+            end
+        end
+        if not hasKholc then
+            local _, soldCount = shopInfo.AlreadySellCount:TryGetValue(64)
+            local count = math.max(1 - (soldCount or 0), 0)
+            table.insert(self.m_items, {
+                id = 64, itemId = "chr_0008_kholec", sortId = 13,
+                count = count, soldCount = soldCount or 0, isSoldOut = count == 0,
+                isLocked = false, itemCount = 1, shopId = self.m_shopId,
+                moneyId = "item_diamond", price = 150
+            })
         end
     end"#;
     if !source.contains("ShopCtrl._RefreshData = HL.Method()")
         || !source.contains("Tables.bloc.blocShopItemTable[self.m_shopId]")
-        || source.contains("chr_0006_wolfgd")
+        || source.contains("local hasKholc = false")
         || source.matches(SORT).count() != 1
     {
         return None;
@@ -180,20 +191,20 @@ unsafe extern "win64" fn rewrite_ui_source(
     let file = path.rsplit(['/', '\\']).next().unwrap_or("");
     if file.eq_ignore_ascii_case("MissionHudCtrl") || file.eq_ignore_ascii_case("MissionHudCtrl.lua") {
         let russian = super::i18n::configured_translation_mode().unwrap_or(false);
-        if let Some(edited) = add_warehouse_entry_hint(&(*source).to_string(), russian) {
+        if let Some(edited) = add_mission_entry_hints(&(*source).to_string(), russian) {
             let replacement = il2cpp::string_from_str(&edited);
             if !replacement.is_null() {
-                println!("[MissionHUD] Warehouse entry hint installed.");
+                println!("[MissionHUD] Warehouse and valley entry hints installed.");
                 return replacement as usize;
             }
         }
         return source as usize;
     }
     if file.eq_ignore_ascii_case("ShopCtrl") || file.eq_ignore_ascii_case("ShopCtrl.lua") {
-        if let Some(edited) = add_exchange_offers(&(*source).to_string()) {
+        if let Some(edited) = update_exchange_offers(&(*source).to_string()) {
             let replacement = il2cpp::string_from_str(&edited);
             if !replacement.is_null() {
-                println!("[Exchange] Additional operator offers installed.");
+                println!("[Exchange] Operator offers updated.");
                 return replacement as usize;
             }
         }
@@ -234,42 +245,48 @@ mod tests {
     use super::*;
 
     #[test]
-    fn warehouse_hint_fills_only_the_empty_entry_description_in_each_language() {
+    fn mission_hints_fill_only_empty_entry_descriptions_in_each_language() {
         let source = r#"MissionHudCtrl._RefreshObjectives = HL.Method(HL.String) << function(self, missionId)
     local descriptionOverride = Language[trackQuestInfo.descriptionOverride]
     if not string.isEmpty(descriptionOverride) then
         cell.target.text = UIUtils.resolveTextStyle(descriptionOverride)
     end
 end"#;
-        assert!(add_warehouse_entry_hint(source.replace("MissionHudCtrl", "OtherCtrl").as_str(), true).is_none());
-        for (source, russian, label) in [
-            (source.to_owned(), false, "Enter the warehouse"),
-            (source.replace('\n', "\r\n"), true, "Пройдите в складскую зону"),
+        assert!(add_mission_entry_hints(source.replace("MissionHudCtrl", "OtherCtrl").as_str(), true).is_none());
+        for (source, russian, warehouse, valley) in [
+            (source.to_owned(), false, "Enter the warehouse", "Continue along the path"),
+            (source.replace('\n', "\r\n"), true, "Пройдите в складскую зону", "Идите дальше по тропе"),
         ] {
-            let edited = add_warehouse_entry_hint(&source, russian).unwrap();
-            assert!(edited.contains(r#"missionId == "mission_mai_e1m3" and questId == "mission_mai_e1m3_q#default""#));
-            assert!(edited.contains("trackQuestInfo.objectiveList.Count == 0 and string.isEmpty(descriptionOverride)"));
-            assert!(edited.contains(&format!("descriptionOverride = \"{label}\"")));
-            assert!(edited.find(label).unwrap() < edited.find("UIUtils.resolveTextStyle").unwrap());
-            assert!(add_warehouse_entry_hint(&edited, russian).is_none());
+            let edited = add_mission_entry_hints(&source, russian).unwrap();
+            let guard = edited.find("trackQuestInfo.objectiveList.Count == 0 and string.isEmpty(descriptionOverride)").unwrap();
+            let renderer = edited.find("UIUtils.resolveTextStyle").unwrap();
+            for (mission, label) in [("mission_mai_e1m3", warehouse), ("mission_mai_e1m5", valley)] {
+                let condition = format!(r#"missionId == "{mission}" and questId == "{mission}_q#default" then"#);
+                let assignment = format!("descriptionOverride = \"{label}\"");
+                let branch = edited.find(&condition).unwrap();
+                let text = edited.find(&assignment).unwrap();
+                assert!(guard < branch && branch < text && text < renderer);
+            }
+            assert!(add_mission_entry_hints(&edited, russian).is_none());
         }
     }
 
     #[test]
-    fn adds_operator_offers_once_before_the_exchange_sort() {
+    fn removes_wulfgard_and_keeps_kholc_available_before_the_exchange_sort() {
         let source = r#"ShopCtrl._RefreshData = HL.Method() << function(self)
     local shopItemMap = Tables.bloc.blocShopItemTable[self.m_shopId]
     table.sort(self.m_items, Utils.genSortFunction({"sortId"}, true))
 end"#;
         for source in [source.to_owned(), source.replace('\n', "\r\n")] {
-            let edited = add_exchange_offers(&source).unwrap();
+            let edited = update_exchange_offers(&source).unwrap();
             assert!(edited.contains(r#"if self.m_shopId == "temp_shop" then"#));
             let sort = edited.find("table.sort").unwrap();
-            for id in ["chr_0006_wolfgd", "chr_0008_kholec"] {
-                assert_eq!(edited.matches(id).count(), 1);
-                assert!(edited.find(id).unwrap() < sort);
-            }
-            assert!(add_exchange_offers(&edited).is_none());
+            assert!(edited.find(r#"if item.itemId == "chr_0006_wolfgd" then"#).unwrap() < sort);
+            assert!(edited.contains("table.remove(self.m_items, index)"));
+            assert!(!edited.contains("id = 63"));
+            assert!(edited.find(r#"id = 64, itemId = "chr_0008_kholec""#).unwrap() < sort);
+            assert!(edited.contains("if not hasKholc then"));
+            assert!(update_exchange_offers(&edited).is_none());
         }
     }
 

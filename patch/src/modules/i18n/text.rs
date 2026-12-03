@@ -60,7 +60,8 @@ pub(super) unsafe extern "win64" fn on_tmp_set_text_rdx(reg: *mut Registers, _: 
         let str_ptr = (*reg).rdx as *mut Il2CppString;
         if let Some(new_ptr) = process_text(str_ptr) {
             ensure_cyrillic_font(this_ptr);
-            (*reg).rdx = new_ptr as u64;
+            super::fit::configure_new_badge(this_ptr);
+            (*reg).rdx = super::fit::fit_short_label(this_ptr, new_ptr).unwrap_or(new_ptr) as u64;
         }
     }
 }
@@ -89,6 +90,7 @@ pub(super) unsafe extern "win64" fn on_tmp_enable(reg: *mut Registers, _: usize)
         if this_ptr.is_null() {
             return;
         }
+        super::fit::configure_new_badge(this_ptr);
         let (get_m, set_m) = match TEXT_API.lock() {
             Ok(g) => match g.as_ref() {
                 Some(a) => (a.tmp_get_text, a.tmp_set_text),

@@ -9,6 +9,7 @@ mod login;
 mod font_api;
 mod font;
 mod text;
+mod fit;
 mod runtime;
 mod mode;
 mod translation_store;
@@ -29,6 +30,7 @@ impl HgModule for HgContext<I18n> {
             }
 
             init_font_api(domain, self);
+            fit::initialize(domain);
             runtime::initialize(domain, self);
             init_mock_login_skip(domain, self);
 
