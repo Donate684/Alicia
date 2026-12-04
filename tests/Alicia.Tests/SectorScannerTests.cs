@@ -174,7 +174,7 @@ public sealed class SectorScannerTests
         public List<AreaUnlockInfo> Areas() => _server.WorldMechanics.BuildKnownSceneAreas(Player);
         public ScFactorySyncContext FactoryContext() => _server.FactorySync.BuildClientBootstrapContext(Player);
         public ScdFactorySyncSceneBandwidth FactoryCapacity(string scene, IEnumerable<SavedFactoryNode> nodes) =>
-            _server.FactorySync.BuildFactoryCapacity(Player, scene, nodes.Where(node => node.SceneName == scene));
+            new FactorySceneCapacity(_server).BuildCapacity(Player, scene, nodes.Where(node => node.SceneName == scene));
         public SceneMapMark MapMark(string id) =>
             ((ScSceneMapMarkSync)typeof(GameServer).GetMethod("BuildMapMarkSyncPacket", Flags)!.Invoke(_server, [Player])!)
             .SceneMapMarkList.Single(mark => mark.MarkInstId == id);

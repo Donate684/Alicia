@@ -255,7 +255,7 @@ public sealed class SceneCollectibleTests
         internal IServerTransport Transport => _server;
         internal SceneInterestManager Player { get; } = new() { Uid = "collectibles-test", IsAuthenticated = true };
         internal ScdFactorySyncSceneBandwidth FactoryCapacity(string scene, IEnumerable<SavedFactoryNode> nodes) =>
-            _server.FactorySync.BuildFactoryCapacity(Player, scene, nodes);
+            new FactorySceneCapacity(_server).BuildCapacity(Player, scene, nodes);
         internal ScFactorySyncContext FactoryContext() => _server.FactorySync.BuildClientBootstrapContext(Player);
 
         internal Session()
