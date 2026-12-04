@@ -8,6 +8,7 @@ use super::{HgContext, HgModule};
 mod authority;
 mod formula_pin;
 mod hub_panel;
+mod quick_rift;
 
 pub struct RiftTravel;
 
@@ -113,6 +114,43 @@ fn enable_rift_travel(source: &str) -> Option<String> {
     Some(source.replacen(anchor.as_ref(), RIFT_BUTTON, 1))
 }
 
+fn mark_completed_one_time_rift_rewards(source: &str) -> Option<String> {
+    const HANDLER: &str = "MapCtrl._DungeonShow = HL.Method(CS.Beyond.Gameplay.MapMarkInsData)";
+    const REWARDS: &str = "        local dungeonSRewardCount = dungeonSData.rewardIds.Count";
+    const SERIES_CELL: &str = "                rewardCell.getNode.gameObject:SetActive(false)";
+    const FIXED_BUNDLE: &str = "table.insert(rewardItemBundles,{id = v.id, count = v.count, isCompleted = false})";
+    let (_, handler) = source.split_once(HANDLER)?;
+    let (dungeon, _) = handler.split_once("MapCtrl._CheckForbidMapReason").unwrap_or((handler, ""));
+    if [REWARDS, SERIES_CELL, FIXED_BUNDLE].iter().any(|anchor| dungeon.matches(anchor).count() != 1) {
+        return None;
+    }
+    const STATUS: &str = r#"        local function oneTimeRewardsCompleted(id, dungeon)
+            local found, dungeonType = Tables.dungeonTypeTable:TryGetValue(dungeon.dungeonType)
+            return found and dungeonType.onceReward and GameInstance.dungeonManager:IsDungeonCompleted(id)
+        end
+        local function seriesRewardsCompleted()
+            local ids = dungeonSData.includeDungeonIds
+            if ids.Count == 0 then
+                return false
+            end
+            for i = 0, ids.Count - 1 do
+                local id = ids[i]
+                local found, dungeon = Tables.dungeonTable:TryGetValue(id)
+                if not found or not oneTimeRewardsCompleted(id, dungeon) then
+                    return false
+                end
+            end
+            return true
+        end"#;
+    let newline = if source.contains("\r\n") { "\r\n" } else { "\n" };
+    let edited = dungeon
+        .replacen(REWARDS, &[STATUS, REWARDS].join("\n").replace('\n', newline), 1)
+        .replacen(SERIES_CELL, "                rewardCell.getNode.gameObject:SetActive(seriesRewardsCompleted())", 1)
+        .replacen(FIXED_BUNDLE,
+            "table.insert(rewardItemBundles,{id = v.id, count = v.count, isCompleted = oneTimeRewardsCompleted(dungeonId, dungeonData)})", 1);
+    Some(source.replacen(dungeon, &edited, 1))
+}
+
 impl HgModule for HgContext<RiftTravel> {
     unsafe fn init(&mut self) -> Result<()> {
         let domain = il2cpp::domain_get();
@@ -144,6 +182,9 @@ impl HgModule for HgContext<RiftTravel> {
             return Ok(());
         }
         let rift_ready = authority::install(&mut self.interceptor, class).is_some();
+        if quick_rift::install(&mut self.interceptor, class).is_none() {
+            println!("[QuickRift] Reward response handler unavailable.");
+        }
         RIFT_AUTHORITY_READY.store(rift_ready, Ordering::Release);
         if !rift_ready {
             println!("[RiftTravel] Map discovery synchronization unavailable.");
@@ -179,6 +220,19 @@ unsafe extern "win64" fn rewrite_ui_source(
     }
     let path = (*name).to_string();
     let file = path.rsplit(['/', '\\']).next().unwrap_or("");
+    if file.eq_ignore_ascii_case("DungeonDetailsCtrl") || file.eq_ignore_ascii_case("DungeonDetailsCtrl.lua") {
+        if quick_rift::expose_to_panel(manager).is_some() {
+            let russian = super::i18n::configured_translation_mode().unwrap_or(false);
+            if let Some(edited) = quick_rift::add_button(&(*source).to_string(), russian) {
+                let replacement = il2cpp::string_from_str(&edited);
+                if !replacement.is_null() {
+                    println!("[QuickRift] Dungeon details button installed.");
+                    return replacement as usize;
+                }
+            }
+        }
+        return source as usize;
+    }
     let edit: Option<fn(&str) -> Option<String>> = if file.eq_ignore_ascii_case("FacMainCtrl")
         || file.eq_ignore_ascii_case("FacMainCtrl.lua")
     {
@@ -241,27 +295,41 @@ unsafe extern "win64" fn rewrite_ui_source(
     if !file.eq_ignore_ascii_case("MapCtrl") && !file.eq_ignore_ascii_case("MapCtrl.lua") {
         return source as usize;
     }
-    if !RIFT_AUTHORITY_READY.load(Ordering::Acquire) {
-        return source as usize;
-    }
-    let Some(edited) = enable_rift_travel(&(*source).to_string()) else {
-        println!("[RiftTravel] Map controller source did not match.");
+    let original_source = (*source).to_string();
+    let status = mark_completed_one_time_rift_rewards(&original_source);
+    let travel = if RIFT_AUTHORITY_READY.load(Ordering::Acquire) {
+        enable_rift_travel(status.as_deref().unwrap_or(&original_source))
+            .filter(|_| authority::expose_to_map(manager).is_some())
+    } else {
+        None
+    };
+    let Some(edited) = travel.or(status) else {
         return source as usize;
     };
     let replacement = il2cpp::string_from_str(&edited);
     if replacement.is_null() {
         return source as usize;
     }
-    if authority::expose_to_map(manager).is_none() {
-        return source as usize;
-    }
-    println!("[RiftTravel] Map button installed.");
+    println!("[RiftTravel] Map panel updated.");
     replacement as usize
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn map_uses_native_reward_checkmarks_for_completed_one_time_rifts() {
+        let source = "MapCtrl._DungeonShow = HL.Method(CS.Beyond.Gameplay.MapMarkInsData)\n        markInfo.dungeonDesc.text = dungeonSData.desc\n        local dungeonSRewardCount = dungeonSData.rewardIds.Count\n                rewardCell.getNode.gameObject:SetActive(false)\n                            table.insert(rewardItemBundles,{id = v.id, count = v.count, isCompleted = false})";
+        for source in [source.to_owned(), source.replace('\n', "\r\n")] {
+            let edited = mark_completed_one_time_rift_rewards(&source).unwrap();
+            assert!(edited.contains("dungeonType.onceReward and GameInstance.dungeonManager:IsDungeonCompleted(id)"));
+            assert!(edited.contains("rewardCell.getNode.gameObject:SetActive(seriesRewardsCompleted())"));
+            assert!(edited.contains("isCompleted = oneTimeRewardsCompleted(dungeonId, dungeonData)"));
+            assert_eq!(edited.matches("markInfo.dungeonDesc.text").count(), 1);
+            assert!(mark_completed_one_time_rift_rewards(&edited).is_none());
+        }
+    }
 
     #[test]
     fn mission_hints_fill_only_empty_entry_descriptions_in_each_language() {

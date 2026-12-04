@@ -34,7 +34,7 @@ struct Layout {
     raw_lua: usize,
 }
 
-unsafe fn offset(class: *mut Il2CppClass, field: &str, ty: &str) -> Option<usize> {
+pub(super) unsafe fn offset(class: *mut Il2CppClass, field: &str, ty: &str) -> Option<usize> {
     let field = class.as_ref()?.get_field(field);
     if field.is_null() || il2cpp::type_name_string(il2cpp::field_get_type(field)) != ty {
         return None;
