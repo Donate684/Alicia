@@ -14,6 +14,8 @@ The factory reads the original `factoryPredefineData.powerGates` entries and add
 
 The first powered Quarry panel showed 0/100 Wg and a 10M J capacity. Native `FacPowerGateCtrl._RefreshPowerInfo` reads the current factory blackboard and renders consumption over generation. The 100 Wg came from a virtual inventory node outside the main base. These nodes no longer contribute generation. The active blackboard reports the linked regions' combined generation, load and reserve from their authored capacities. Its stop flag still follows the current region's power balance. After the final Hot Reload the server sent 57/200 Wg and a reserve of 179,433/10,100,000 J. The player confirmed the shared load and generation in the reopened panel.
 
+The follow-up Hub Base report showed 179,433/10,100,000 J and a 19-hour recharge estimate. The linked blackboard had summed both region reserves even though the simulation only uses the local battery. It now projects the current region's charge and capacity alongside combined generation and consumption. The regression checks both ends of the same powered link with distinct stored charges.
+
 ## Original placement report
 
 The user reports an empty rock during Fiona's Sector Relay Tower introduction on

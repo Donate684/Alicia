@@ -233,15 +233,13 @@ public sealed class FactorySyncAndSimulationService(
     {
         var local = region == null ? FactoryPowerState.Empty : network.GetValueOrDefault(region) ?? FactoryPowerState.Empty;
         IReadOnlyList<string> regions = region == null ? [] : linkedRegions.GetValueOrDefault(region) ?? [region];
-        long capacity = 0, stored = 0, generation = 0, consumption = 0, localStored = 0;
+        // The reserve backs only local load. Relay links share supply, not stored energy.
+        var localNodes = inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region).ToList();
+        long capacity = GetPowerStorageCapacity(localNodes, region);
+        long stored = FactoryPowerReserve.Clamp(inventory.FactoryPowerReserveFrames.GetValueOrDefault(region ?? ""), capacity);
+        long generation = 0, consumption = 0;
         foreach (string member in regions)
         {
-            var nodes = inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == member).ToList();
-            long memberCapacity = GetPowerStorageCapacity(nodes, member);
-            long memberStored = FactoryPowerReserve.Clamp(inventory.FactoryPowerReserveFrames.GetValueOrDefault(member), memberCapacity);
-            capacity += memberCapacity;
-            stored += memberStored;
-            if (member == region) localStored = memberStored;
             var power = network.GetValueOrDefault(member) ?? FactoryPowerState.Empty;
             generation += power.Generation;
             consumption += power.Consumption;
@@ -256,7 +254,7 @@ public sealed class FactorySyncAndSimulationService(
                 PowerCost = consumption,
                 PowerSaveMax = capacity,
                 PowerSaveCurrent = stored / FactoryPowerReserve.FramesPerSecond,
-                IsStopByPower = !FactoryPowerReserve.CanRun(localStored, local)
+                IsStopByPower = !FactoryPowerReserve.CanRun(stored, local)
             }
         };
     }
@@ -540,8 +538,7 @@ public sealed class FactorySyncAndSimulationService(
                 powerUpdate = availabilityChanged || power.Generation != initialPower.Generation || changed.Overlaps(burners) ||
                     FactoryPowerReserve.Percent(previousReserve, capacity) != FactoryPowerReserve.Percent(stored, capacity);
             }
-            if (linked?.Contains(region) == true && (power.Generation != initialPower.Generation ||
-                previousReserve / FactoryPowerReserve.FramesPerSecond != stored / FactoryPowerReserve.FramesPerSecond))
+            if (linked?.Contains(region) == true && power.Generation != initialPower.Generation)
                 sharedPowerChanged = true;
             if (changed.Count > 0)
                 changes[region] = changed.Where(n => n.Belt == null ||

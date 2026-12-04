@@ -78,8 +78,14 @@ public sealed class SectorRelayTowerTests
         var panel = Assert.Single(server.FactorySync.BuildClientBootstrapContext(interest).Regions).Blackboard!.Power!;
         Assert.Equal(100, panel.PowerGen);
         Assert.Equal(2, panel.PowerCost);
-        Assert.Equal(10_100_000, panel.PowerSaveMax);
-        Assert.Equal(3_000, panel.PowerSaveCurrent);
+        Assert.Equal(10_000_000, panel.PowerSaveMax);
+        Assert.Equal(2_000, panel.PowerSaveCurrent);
+        interest.TransitionToScene(hub.SceneName, tables.GetSceneId(hub.SceneName), new(), new());
+        var homePanel = Assert.Single(server.FactorySync.BuildClientBootstrapContext(interest).Regions).Blackboard!.Power!;
+        Assert.Equal(panel.PowerGen, homePanel.PowerGen);
+        Assert.Equal(panel.PowerCost, homePanel.PowerCost);
+        Assert.Equal(100_000, homePanel.PowerSaveMax);
+        Assert.Equal(1_000, homePanel.PowerSaveCurrent);
 
         inventory.FactoryConnections.RemoveAll(link => link.SceneName == hub.SceneName);
         Assert.DoesNotContain(receiver.NodeId,
