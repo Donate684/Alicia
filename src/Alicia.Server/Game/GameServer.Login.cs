@@ -72,6 +72,7 @@ public sealed partial class GameServer
         bool scriptsDirty = false;
 
         invDirty |= interest.Inventory.ReconcileStorageRewards(_tables);
+        invDirty |= interest.Inventory.ReconcileGemItemTemplates(_tables);
         RewardWallet.Settle(interest);
         if (interest.Inventory.ReconcileEquipmentSlots(_tables))
             invDirty = true;

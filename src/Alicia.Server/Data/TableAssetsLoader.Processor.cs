@@ -4,6 +4,18 @@ namespace Alicia.Server.Data;
 
 public sealed partial class TableAssetsLoader
 {
+    internal string ResolveGemItemTemplate(string id)
+    {
+        int suffix = id.LastIndexOf("_level", StringComparison.Ordinal);
+        if (suffix < 0 || Items.ContainsKey(id) || !ProcessorGemPools.TryGetValue(id, out var drops)) return id;
+        string item = id[..suffix] + "_rarity3";
+        // Level-band entries are loot tables. Use the lowest authored display rarity
+        // for that family only when the actual item shares its original term pool.
+        return Items.GetValueOrDefault(item) is { Type: 19 } &&
+            ProcessorGemPools.TryGetValue(item, out var terms) && drops.ToHashSet(StringComparer.Ordinal).SetEquals(terms)
+            ? item : id;
+    }
+
     private void LoadProcessorGemTables(string root)
     {
         string path = Path.Combine(root, "tables", "Weapon.json");

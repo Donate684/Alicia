@@ -15,12 +15,35 @@ public sealed class EnemyDropTests
     private static readonly int[] SpawnPackets = [263, 21, 264, 32];
 
     [Fact]
+    public void LegacyDroppedGem_KeepsInstanceTermsAndWeaponLinkWithVisibleItemTemplate()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var inventory = new InventoryManager();
+        var weapon = inventory.AddWeapon("wpn_0015", 0);
+        var gem = inventory.AddGem("item_gem_0021_level11_20", 0, 0);
+        InventoryManager.SetGemTerms(gem, ["gst3", "GAT_BaseMultiplier_Def_Extra_All"], tables);
+        Assert.NotNull(inventory.AttachGem(weapon.InstId, gem.InstId));
+        var restored = new InventoryManager();
+        restored.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.True(restored.ReconcileGemItemTemplates(tables));
+        Assert.False(restored.ReconcileGemItemTemplates(tables));
+        var wire = Assert.Single(restored.BuildFullBagSync(tables).Depot[(int)ItemDepotType.WeaponGem].InstList);
+        Assert.Equal("item_gem_0021_rarity3", wire.Id);
+        Assert.Equal(wire.Id, wire.Inst!.Gem!.TemplateId);
+        Assert.Equal(gem.InstId, wire.Inst.InstId);
+        Assert.Equal(gem.Terms, wire.Inst.Gem.Terms);
+        Assert.Equal(weapon.InstId, wire.Inst.Gem.WeaponId);
+        Assert.Equal(gem.InstId, restored.DetachGem(weapon.InstId)!.DetachGemId);
+        Assert.NotNull(restored.AttachGem(weapon.InstId, gem.InstId));
+    }
+
+    [Fact]
     public async Task MonsterAndChestLootSurvivesReloadAndIsGrantedOnlyOnApproach()
     {
         const ulong id = 21455;
         const string map = "map01_lv006";
         const string material = "item_drop_ergori_1";
-        const string gem = "item_gem_0042_level41_50";
+        const string gem = "item_gem_0042_rarity3";
         const string core = "item_core_0042";
         var root = Directory.CreateTempSubdirectory("alicia-enemy-drops-");
         using var isolation = PlayerSaveManager.UseIsolatedRoot(root.FullName);
@@ -106,6 +129,11 @@ public sealed class EnemyDropTests
             Assert.DoesNotContain(await Move(new(632.2f, 51, 380)), f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
             Assert.Equal(1, player.Inventory.GetTotalCount(material));
             Assert.Equal(1, player.Inventory.GetTotalCount(gem));
+            var pickedGem = Assert.Single(pickedUp.Where(f => f.Cmd == (int)CmdId.ScItemBagSyncModify)
+                .SelectMany(f => Serializer.Deserialize<ScItemBagSyncModify>(f.Body.AsSpan()).Depot[(int)ItemDepotType.WeaponGem].InstList));
+            Assert.Equal(gem, pickedGem.Id);
+            Assert.Equal(gem, pickedGem.Inst!.Gem!.TemplateId);
+            Assert.True(transport.Tables.Items.ContainsKey(gem));
             Assert.Equal(1, player.Inventory.GetTotalCount(core));
             Assert.Null(PlayerSaveManager.LoadWorld(player.Uid, out _).GroundLoot);
             Load(PlayerSaveManager.LoadWorld(player.Uid, out _), PlayerSaveManager.LoadInventory(player.Uid));

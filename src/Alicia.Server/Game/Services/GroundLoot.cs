@@ -171,7 +171,7 @@ internal sealed class GroundLoot
         {
             if (item.GemTerms is { } terms)
             {
-                var gem = inventory.AddGem(item.ItemId, (int)CraftShowingType.WeaponGemNormal,
+                var gem = inventory.AddGem(tables.ResolveGemItemTemplate(item.ItemId), (int)CraftShowingType.WeaponGemNormal,
                     DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds());
                 instances.Add((ItemDepotType.WeaponGem, InventoryManager.SetGemTerms(gem, terms, tables)));
             }

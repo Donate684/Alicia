@@ -34,6 +34,19 @@ public sealed partial class InventoryManager
         return ToGrid(gem);
     }
 
+    internal bool ReconcileGemItemTemplates(TableAssetsLoader tables)
+    {
+        bool changed = false;
+        foreach (var gem in _gems.Values)
+        {
+            string resolved = tables.ResolveGemItemTemplate(gem.TemplateId);
+            if (resolved == gem.TemplateId) continue;
+            gem.TemplateId = resolved;
+            changed = true;
+        }
+        return changed;
+    }
+
     public SavedEquipInstance AddEquip(string templateId, int slot, List<EquipAttr> attrs, long ownTime)
     {
         ulong id = NextEquipInstId++;

@@ -467,6 +467,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
             interest.LoadSaves(interest.Uid, loaded!.World, loaded.Inventory, loaded.Missions, loaded.LevelScripts, _tables, loaded.Wallet, loaded.Bitsets, loaded.Mail);
             ValleyTreatment.Reconcile(interest, _tables);
             bool depotChanged = interest.Inventory.ReconcileStorageRewards(_tables);
+            depotChanged |= interest.Inventory.ReconcileGemItemTemplates(_tables);
             if (!RewardWallet.Settle(interest) && depotChanged)
                 PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
             interest.Dungeons = loaded.Dungeons;
