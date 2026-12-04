@@ -139,6 +139,13 @@ public class ScFactorySyncContext
 }
 
 [ProtoContract]
+public class ScFactorySyncRegionNodes
+{
+    [ProtoMember(1)] public string Name { get; set; } = string.Empty;
+    [ProtoMember(2)] public List<ScdFactorySyncNode> Nodes { get; set; } = [];
+}
+
+[ProtoContract]
 public class CsFactoryHsInout
 {
     [ProtoMember(1)] public string Name { get; set; } = string.Empty;

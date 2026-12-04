@@ -11,6 +11,48 @@ namespace Alicia.Tests;
 public sealed class FactoryCacheTransferTests
 {
     [Fact]
+    public async Task DismantlingDrillReturnsFullOutputOnceAndRollsBackFailedSave()
+    {
+        using var f = new Fixture(false);
+        const string ore = "item_originium_ore";
+        const string drill = "item_port_miner_1";
+        f.Reload(new()
+        {
+            FactoryNodes = [new() { NodeId = 19, SceneName = "map01_lv001", TemplateId = "miner_1",
+                Machine = new() { Progress = 250, Buffers = new() { [51] = new() { [ore] = 50 } } } }],
+            FactoryItems = new() { [ore] = 7 }
+        });
+        var request = Serializer.Deserialize<CsFactoryOp>(
+            new MemoryStream(Convert.FromHexString("0A104348414E4E4C455F4255494C44494E4710036A020813")));
+        Assert.Equal(19u, request.Dismantle!.NodeId);
+
+        Directory.CreateDirectory(f.Root);
+        string blocked = Path.Combine(f.Root, "blocked");
+        File.WriteAllText(blocked, "occupied");
+        using (PlayerSaveManager.UseIsolatedRoot(blocked))
+            Assert.Equal(1, Reply(Assert.Single(await f.Execute(994, request))).RetCode);
+        Assert.Equal(7, f.Interest.Inventory.FactoryItems[ore]);
+        Assert.Equal(50, Assert.Single(f.Interest.Inventory.FactoryNodes).Machine!.Buffers[51][ore]);
+        Assert.Equal(0, f.Interest.Inventory.GetTotalCount(drill));
+
+        var frames = await f.Execute(994, request);
+        var ack = Assert.Single(frames, frame => frame.Head.MsgId == 223);
+        Assert.Equal(994UL, ack.Head.UpSeqId);
+        Assert.NotNull(Reply(ack).Dismantle);
+        Assert.Equal(0, Reply(ack).RetCode);
+        var inventory = Assert.Single(frames, frame => frame.Head.MsgId == 101);
+        var delta = Serializer.Deserialize<ScItemBagSyncModify>(new MemoryStream(inventory.Body));
+        Assert.Equal(57, delta.FactoryDepot!.Items[ore]);
+        Assert.Equal(1, f.Interest.Inventory.GetTotalCount(drill));
+        var saved = PlayerSaveManager.LoadInventory(f.Interest.Uid);
+        Assert.Empty(saved.FactoryNodes);
+        Assert.Equal(57, saved.FactoryItems[ore]);
+        Assert.Equal(ack.Body, Assert.Single(await f.Execute(994, request)).Body);
+        Assert.Equal(57, f.Interest.Inventory.FactoryItems[ore]);
+        Assert.Equal(1, f.Interest.Inventory.GetTotalCount(drill));
+    }
+
+    [Fact]
     public async Task FactoryDepotFillsInputToCapacityWithAtomicSaveAndCorrelatedRetry()
     {
         using var f = new Fixture(false);

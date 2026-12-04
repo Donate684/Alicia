@@ -20,6 +20,7 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, EquipDef> Equips { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, EquipTierDef> EquipTiers { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, ItemDef> Items { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, MachineBlueprintItemDef> MachineBlueprintItems { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, ItemUseDef> ItemUses { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, List<(string ItemId, long Count)>> SubmitItems { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, long> CharExpItems { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -283,6 +284,10 @@ public sealed partial class TableAssetsLoader
             if (w == null) return;
             if (w.ItemTable != null)
                 foreach (var (k, v) in w.ItemTable) Items[k] = v;
+            MachineBlueprintItems.Clear();
+            if (w.MachineBlueprintItems != null)
+                foreach (var (id, blueprint) in w.MachineBlueprintItems)
+                    MachineBlueprintItems[id] = blueprint;
             if (w.ExpItemDataMap != null)
                 foreach (var (k, v) in w.ExpItemDataMap) CharExpItems[k] = v.ExpGain;
             if (w.UseItem != null)

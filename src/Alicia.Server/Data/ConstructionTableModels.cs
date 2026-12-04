@@ -5,6 +5,7 @@ namespace Alicia.Server.Data;
 public sealed class FactoryItemStorageDef
 {
     [JsonPropertyName("buildingBufferStackLimit")] public int BuildingBufferStackLimit { get; set; }
+    [JsonPropertyName("repoStackLimit")] public int RepoStackLimit { get; set; }
 }
 
 public sealed class FactoryStoragerDef

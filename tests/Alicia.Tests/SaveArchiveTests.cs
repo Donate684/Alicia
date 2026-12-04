@@ -91,34 +91,38 @@ public sealed class SaveArchiveTests : IDisposable
     }
 
     [Fact]
-    public async Task PassiveReserveIsCoalescedAndCannotReplaceCommittedInventoryOrRestoredSlot()
+    public async Task PassiveFactoryStateIsCoalescedAndCannotReplaceCommittedInventoryOrRestoredSlot()
     {
         const string region = "region_301";
-        var errors = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var runtime = new InventoryManager();
         Assert.True(PlayerSaveManager.TrySaveBatch(Uid, new()
         {
             World = new() { RoleLevel = 9 }, Inventory = new() { QuickBarPos = 2 }
         }));
-        PlayerSaveManager.ScheduleFactoryReserve(Uid, new() { [region] = 1 }, errors.Enqueue);
-        PlayerSaveManager.ScheduleFactoryReserve(Uid, new() { [region] = 5 }, errors.Enqueue);
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
-        while (PlayerSaveManager.LoadInventory(Uid).FactoryPowerReserveFrames?.GetValueOrDefault(region) != 5)
-            await Task.Delay(50, timeout.Token);
+        QueueReserve(1);
+        QueueReserve(5);
+        Assert.Null(PlayerSaveManager.LoadInventory(Uid).FactoryPowerReserveFrames);
+        Assert.True(PlayerSaveManager.FlushPassiveUpdates(Uid));
         Assert.Equal(2, PlayerSaveManager.LoadInventory(Uid).QuickBarPos);
         Assert.DoesNotContain("ERROR:", SaveBackupManager.CreateBackup(Uid, "initial"));
-        PlayerSaveManager.ScheduleFactoryReserve(Uid, new() { [region] = 99 }, errors.Enqueue);
+        QueueReserve(99);
         Assert.True(PlayerSaveManager.TrySaveInventory(Uid, new() { QuickBarPos = 8, FactoryPowerReserveFrames = new() { [region] = 7 } }));
-        await Task.Delay(1200);
+        Assert.True(PlayerSaveManager.FlushPassiveUpdates(Uid));
         Assert.Equal(7, PlayerSaveManager.LoadInventory(Uid).FactoryPowerReserveFrames![region]);
 
-        PlayerSaveManager.ScheduleFactoryReserve(Uid, new() { [region] = 101 }, errors.Enqueue);
+        QueueReserve(101);
         using var server = new GameServer();
         Assert.DoesNotContain("ERROR:", await server.RestoreBackupAndReloadAsync(Uid, "initial"));
-        await Task.Delay(1200);
+        Assert.True(PlayerSaveManager.FlushPassiveUpdates(Uid));
         var restored = PlayerSaveManager.LoadInventory(Uid);
         Assert.Equal(5, restored.FactoryPowerReserveFrames![region]);
         Assert.Equal(2, restored.QuickBarPos);
-        Assert.Empty(errors);
+
+        void QueueReserve(long value)
+        {
+            runtime.FactoryPowerReserveFrames[region] = value;
+            PlayerSaveManager.ScheduleFactoryState(Uid, runtime);
+        }
     }
 
     [Fact]

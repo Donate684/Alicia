@@ -145,8 +145,11 @@ public sealed partial class GameServer
         if (factoryBootstrap.Changed)
         {
             Data.PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
+            var (factoryContext, regionNodes) = _factorySync.BuildFactorySyncPackets(interest);
             await SendPacketAsync(stream, CmdId.ScFactorySyncContext, Interlocked.Increment(ref _serverNotifySeqId),
-                _factorySync.BuildFactorySyncContext(interest), ct);
+                factoryContext, ct);
+            foreach (var nodes in regionNodes)
+                await SendPacketAsync(stream, CmdId.ScFactorySyncRegionNodes, Interlocked.Increment(ref _serverNotifySeqId), nodes, ct);
         }
         else if (_factorySync.GetFactoryRegion(sceneName) is string loadedFactoryRegion)
         {

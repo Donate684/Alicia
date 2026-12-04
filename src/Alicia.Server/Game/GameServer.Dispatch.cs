@@ -32,9 +32,9 @@ public sealed partial class GameServer
         if ((CmdId)cmdId is CmdId.CsPing or CmdId.CsFactoryOp or CmdId.CsFactoryHsFb)
         {
             var factoryCtx = CreateContext(stream, interest, ct, endpoint);
-            bool saved = await _factorySync.AdvanceFactoryAsync(factoryCtx, deferPassiveReserve:
-                (CmdId)cmdId == CmdId.CsPing && stream is NetworkStream && interest.IsAuthenticated) &&
-                await FactoryRecyclerHandler.SyncAsync(factoryCtx);
+            bool deferSave = stream is NetworkStream && interest.IsAuthenticated;
+            bool saved = await _factorySync.AdvanceFactoryAsync(factoryCtx, deferSave) &&
+                await FactoryRecyclerHandler.SyncAsync(factoryCtx, deferSave);
             if (!saved && (CmdId)cmdId == CmdId.CsFactoryOp)
             {
                 var request = Serializer.Deserialize<CsFactoryOp>(new MemoryStream(bodyBuf));

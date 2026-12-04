@@ -83,7 +83,8 @@ public sealed partial class ProcessorCraftTests
         Assert.Equal(811UL, changed.Head.UpSeqId);
         Assert.Equal(1, Read<ScFactoryModifyStt>(changed.Body).Nodes.Single().State);
         Assert.True(frames.FindIndex(frame => frame.Head.MsgId == 101) < frames.IndexOf(changed));
-        // This building blueprint has no manual formula link; do not invent a 205 unlock.
+        var formulas = Read<ScFactoryModifyFormulaMan>(Assert.Single(frames, frame => frame.Head.MsgId == 205).Body);
+        Assert.Contains("power_pole_1", formulas.NewUnlocked);
         Assert.Equal(1, f.Interest.Inventory.GetTotalCount("item_crystal_powder"));
         Assert.Equal(poles + 10, f.Interest.Inventory.GetTotalCount("item_port_power_pole_1"));
         Assert.Equal(diamonds + 30, f.Interest.Inventory.GetTotalCount("item_diamond"));
@@ -96,6 +97,27 @@ public sealed partial class ProcessorCraftTests
         Assert.Equal(diamonds + 30, f.Interest.Inventory.GetTotalCount("item_diamond"));
         Assert.Equal(1, f.Interest.Inventory.GetTotalCount("item_crystal_powder"));
         Assert.Equal(1, f.Interest.Inventory.BuildFactorySyncPacket(f.Tables).Stt!.Nodes.Single(n => n.Id == BasicTech).State);
+    }
+
+    [Fact]
+    public void ExistingBuildingBlueprintsUnlockOnlyTheirWorkshopOutputs()
+    {
+        using var f = new Fixture();
+        var inventory = f.Interest.Inventory;
+        inventory.FactoryItems["item_port_cmpt_mc_1"] = 1;
+        Assert.DoesNotContain("component_mc_1", inventory.UnlockOwnedBlueprintFormulas(f.Tables));
+
+        inventory.SpecialItems["item_bp_cmpt_mc_1"] = 1;
+        inventory.SpecialItems["item_bp_miner_2"] = 1;
+        var restored = new InventoryManager();
+        restored.LoadFromSave(inventory.ExportSave(), f.Tables);
+        var unlocked = restored.UnlockOwnedBlueprintFormulas(f.Tables);
+        Assert.Contains("component_mc_1", unlocked);
+        Assert.Contains("miner_2", unlocked);
+        Assert.DoesNotContain("miner_3", unlocked);
+        Assert.Contains("component_mc_1", restored.BuildFactorySyncPacket(f.Tables).FormulaMan!.Unlocked);
+        Assert.Empty(restored.UnlockOwnedBlueprintFormulas(f.Tables));
+        Assert.Equal(1, restored.GetTotalCount("item_bp_cmpt_mc_1"));
     }
 
     [Fact]

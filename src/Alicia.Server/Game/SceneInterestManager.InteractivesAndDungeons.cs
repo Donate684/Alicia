@@ -122,7 +122,9 @@ public sealed partial class SceneInterestManager
         entity.RetireAfterHubRebuild && CurrentScene == "map01_lv001" &&
         Missions.GetScriptMissionState(HubStoryPlacements.RebuildMission) == 3 ||
         StoryScenePhases.IsRetiredStealth(CurrentScene, entity.BelongLevelScriptId,
-            Missions.GetScriptMissionState(StoryScenePhases.StealthMission));
+            Missions.GetScriptMissionState(StoryScenePhases.StealthMission)) ||
+        StoryScenePhases.IsRetiredCampBarrier(CurrentScene, entity,
+            Missions.GetScriptMissionState(StoryScenePhases.CampMission));
 
     public void ConfigureDungeonVariant(SceneData? scene, TableAssetsLoader tables)
     {

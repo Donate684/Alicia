@@ -64,6 +64,26 @@ public sealed class FactorySyncAndSimulationService(
         return BuildClientBootstrapContext(interest);
     }
 
+    internal (ScFactorySyncContext Context, List<ScFactorySyncRegionNodes> RegionNodes) BuildFactorySyncPackets(
+        SceneInterestManager interest)
+    {
+        var context = BuildFactorySyncContext(interest);
+        var physicalHubs = interest.Inventory.FactoryNodes
+            .Where(n => n.RepairId.Length > 0 && _transport.Tables.FactoryHubs.ContainsKey(n.TemplateId))
+            .Select(n => n.NodeId).ToHashSet();
+        var regionNodes = new List<ScFactorySyncRegionNodes>();
+        foreach (var region in context.Regions)
+        {
+            var hubs = region.Nodes.Where(n => physicalHubs.Contains(n.NodeId)).ToList();
+            if (hubs.Count == 0) continue;
+            // The client's 219 handler appends the nodes and registers them with
+            // FacSpMachineSystem. The 201 handler only builds the factory world.
+            region.Nodes.RemoveAll(n => physicalHubs.Contains(n.NodeId));
+            regionNodes.Add(new() { Name = region.Name, Nodes = hubs });
+        }
+        return (context, regionNodes);
+    }
+
     public ScFactorySyncContext BuildClientBootstrapContext(SceneInterestManager interest)
     {
         var tables = _transport.Tables;
@@ -95,7 +115,7 @@ public sealed class FactorySyncAndSimulationService(
                 // MainMesh is protected main-base land: original enemy AI uses
                 // it to force return/heal. External construction bounds belong
                 // to the scene's authored terrain and must not become main land.
-                MainMesh = _sceneCapacity.BuildMainMesh(source.LevelId),
+                MainMesh = _sceneCapacity.BuildMainMesh(interest.Inventory, source.LevelId),
                 Connections = interest.Inventory.FactoryConnections.Where(c => c.SceneName == source.LevelId).Select(BuildSyncConnection).ToList(),
                 Bandwidth = _sceneCapacity.BuildCapacity(interest, source.LevelId, nodes)
             });
@@ -159,8 +179,8 @@ public sealed class FactorySyncAndSimulationService(
                         new ScdFactorySyncScene
                         {
                             Name = "map01_lv001",
-                            Level = 1,
-                            MainMesh = _sceneCapacity.BuildMainMesh("map01_lv001"),
+                            Level = FactoryTechnology.RegionLevel(interest.Inventory, tables, "map01_lv001"),
+                            MainMesh = _sceneCapacity.BuildMainMesh(interest.Inventory, "map01_lv001"),
                             Connections =
                             [
                                 .. interest.Inventory.FactoryConnections
@@ -185,7 +205,8 @@ public sealed class FactorySyncAndSimulationService(
             Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
             Name = ToFactoryWireRegion(region),
             SceneName = scene,
-            Level = 1,
+            Level = FactoryTechnology.RegionLevel(ctx.Interest.Inventory, _transport.Tables, scene),
+            MainMesh = _sceneCapacity.BuildMainMesh(ctx.Interest.Inventory, scene),
             Bandwidth = _sceneCapacity.BuildCapacity(ctx.Interest, scene, nodes)
         });
     }
@@ -245,6 +266,8 @@ public sealed class FactorySyncAndSimulationService(
         });
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
         await SyncMiningFeedbackAsync(ctx, blackboard.Power);
+        if (nodes.Any(n => tables.FactoryPowerStations.ContainsKey(n.TemplateId) && n.RemainingBurnProgress > 0))
+            await FactoryCraftAndTechHandler.SyncPowerResearchAsync(ctx, tables.FactoryRegions[region].LevelId);
     }
 
     public static ScdFactorySyncSceneConnection BuildSyncConnection(SavedFactoryConnection connection) => new()
@@ -259,12 +282,12 @@ public sealed class FactorySyncAndSimulationService(
     public async Task HandleFactoryFocusAsync(SessionContext ctx, byte[] body, CsHead head)
     {
         var request = Serializer.Deserialize<CsFactoryHsFb>(new MemoryStream(body));
-        var reply = BuildMiningFeedback(ctx.Interest, request);
+        var reply = BuildMachineFeedback(ctx.Interest, request);
         await ctx.SendAsync(CmdId.ScFactoryHs, head.UpSeqId, reply);
         // UI initialization emits the real client guide event; focus alone must never complete it.
     }
 
-    private ScFactoryHs BuildMiningFeedback(SceneInterestManager interest, CsFactoryHsFb request)
+    private ScFactoryHs BuildMachineFeedback(SceneInterestManager interest, CsFactoryHsFb request)
     {
         var tables = _transport.Tables;
         var reply = new ScFactoryHs { Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() };
@@ -275,6 +298,16 @@ public sealed class FactorySyncAndSimulationService(
             var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, tables);
             long stored = FactoryPowerReserve.Clamp(interest.Inventory.FactoryPowerReserveFrames.GetValueOrDefault(region),
                 GetPowerStorageCapacity(nodes, region));
+            foreach (var node in nodes.Where(n => n.SceneName == interest.CurrentScene && request.NodeIdList.Contains(n.NodeId) &&
+                tables.FactoryPowerStations.ContainsKey(n.TemplateId)))
+            {
+                var wire = FactoryNodeBuilder.Build(node, tables, false);
+                reply.FbList.Add(new()
+                {
+                    ComponentId = wire.ComponentPos[FactoryBurnPower.BurnerComponent],
+                    BurnPower = FactoryBurnPower.Feedback(node, tables, power.PoweredNodes.Contains(node.NodeId))
+                });
+            }
             foreach (var node in nodes.Where(n => n.SceneName == interest.CurrentScene && request.NodeIdList.Contains(n.NodeId) &&
                 tables.FactoryMiners.ContainsKey(n.TemplateId)))
             {
@@ -292,7 +325,8 @@ public sealed class FactorySyncAndSimulationService(
                         CurrentProgress = FactoryMining.WireProgress(node.Machine?.Progress ?? 0, tables)
                     }
                 });
-                reply.FbList.Add(new() { ComponentId = wire.ComponentPos[26], CacheTransport = new() });
+                reply.FbList.Add(new() { ComponentId = wire.ComponentPos[26],
+                    CacheTransport = FactoryMiningTransport.BuildFeedback(node, tables, canRun) });
             }
         }
         return reply;
@@ -301,11 +335,13 @@ public sealed class FactorySyncAndSimulationService(
     public async Task SyncMiningFeedbackAsync(SessionContext ctx, ScdFactorySyncBlackboardPower? power = null,
         bool includeMining = true)
     {
-        List<uint> ids = includeMining ? ctx.Interest.Inventory.FactoryNodes.Where(n => n.SceneName == ctx.Interest.CurrentScene &&
-            _transport.Tables.FactoryMiners.ContainsKey(n.TemplateId)).Select(n => n.NodeId).ToList() : [];
+        var tables = _transport.Tables;
+        List<uint> ids = ctx.Interest.Inventory.FactoryNodes.Where(n => n.SceneName == ctx.Interest.CurrentScene &&
+            (tables.FactoryPowerStations.ContainsKey(n.TemplateId) || includeMining && tables.FactoryMiners.ContainsKey(n.TemplateId)))
+            .Select(n => n.NodeId).ToList();
         if (ids.Count == 0 && power == null) return;
         var reply = ids.Count > 0
-            ? BuildMiningFeedback(ctx.Interest, new() { NodeIdList = ids })
+            ? BuildMachineFeedback(ctx.Interest, new() { NodeIdList = ids })
             : new ScFactoryHs { Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() };
         // TAlpha's ModifyContext path handles topology and region switching. Only
         // the HS blackboard handler updates the power object held by the HUD.
@@ -335,7 +371,7 @@ public sealed class FactorySyncAndSimulationService(
     private static long GetSimulationFrame(long timestampMs) =>
         timestampMs * FactoryPowerReserve.FramesPerSecond / 1000;
 
-    public async Task<bool> AdvanceFactoryAsync(SessionContext ctx, bool deferPassiveReserve = false)
+    public async Task<bool> AdvanceFactoryAsync(SessionContext ctx, bool deferSave = false)
     {
         var interest = ctx.Interest;
         var tables = _transport.Tables;
@@ -360,7 +396,7 @@ public sealed class FactorySyncAndSimulationService(
             if (capacity == 0 && !nodes.Any(n => n.Machine != null || n.Belt?.Cargo.Length > 0 || tables.FactoryMiners.ContainsKey(n.TemplateId)))
                 continue;
             var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, tables);
-            var routes = FactoryConveyor.Resolve(nodes, tables);
+            var routes = FactoryConveyor.Resolve(nodes, tables, interest.Inventory.FactoryRepairedBuildings);
             if (routes.Count > 0) anyBelts = true;
             activeGroups.Add((group.Key, nodes, power, routes, capacity));
         }
@@ -375,9 +411,9 @@ public sealed class FactorySyncAndSimulationService(
         }
         interest.FactoryFrame = targetNow;
 
-        var previousStates = new List<(SavedFactoryNode Node, SavedFactoryMachine? Machine, SavedFactoryBelt? Belt)>();
+        var previousStates = new List<(SavedFactoryNode Node, SavedFactoryMachine? Machine, SavedFactoryBelt? Belt, string Fuel, long Progress)>();
         var factoryDepot = interest.Inventory.FactoryItems;
-        var previousDepotCounts = new Dictionary<string, long>(factoryDepot.Comparer);
+        var previousDepotCounts = new Dictionary<string, long?>(factoryDepot.Comparer);
         var reserve = interest.Inventory.FactoryPowerReserveFrames;
         var previousReserves = new Dictionary<string, long>();
         string? activeRegion = GetFactoryRegion(interest.CurrentScene);
@@ -386,140 +422,189 @@ public sealed class FactorySyncAndSimulationService(
         FactoryPowerState? statisticPower = null;
         (string Region, List<SavedFactoryNode> Nodes, FactoryPowerState Power, bool AvailabilityChanged)? powerUpdate = null;
         var changes = new Dictionary<string, List<ScdFactorySyncComponent>>();
-        bool powerAvailabilityChanged = false;
-        foreach (var (region, nodes, power, routes, capacity) in activeGroups)
+        var powerResearchScenes = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (region, nodes, initialPower, routes, capacity) in activeGroups)
         {
-            if (region == activeRegion) statisticPower = power;
-            long previousReserve = reserve.GetValueOrDefault(region);
-            var (stored, poweredFrames) = FactoryPowerReserve.Advance(previousReserve, capacity, power, targetNow - previous);
-            if (stored != previousReserve)
-            {
-                previousReserves[region] = previousReserve;
-                if (stored > 0) reserve[region] = stored; else reserve.Remove(region);
-                bool availabilityChanged = FactoryPowerReserve.CanRun(FactoryPowerReserve.Clamp(previousReserve, capacity), power) !=
-                    FactoryPowerReserve.CanRun(stored, power);
-                powerAvailabilityChanged |= availabilityChanged;
-                if (region == activeRegion && (availabilityChanged ||
-                    FactoryPowerReserve.Percent(previousReserve, capacity) != FactoryPowerReserve.Percent(stored, capacity)))
-                    powerUpdate = (region, nodes, power, availabilityChanged);
-            }
-            long poweredThrough = previous + poweredFrames;
-            var machines = new List<SimMachine>(nodes.Count);
+            var power = initialPower;
+            long previousReserve = reserve.GetValueOrDefault(region), stored = previousReserve;
+            var machines = new List<SimMachine>();
+            var burners = new HashSet<SavedFactoryNode>();
             foreach (var node in nodes)
             {
                 bool isMiner = tables.FactoryMiners.ContainsKey(node.TemplateId);
                 bool isMachine = !isMiner && tables.FactoryMachines.ContainsKey(node.TemplateId);
-                if (node.Belt != null || isMiner || isMachine)
+                bool isBurner = tables.FactoryPowerStations.ContainsKey(node.TemplateId);
+                if (node.Belt != null || isMiner || isMachine || isBurner)
                 {
-                    previousStates.Add((node, node.Machine, node.Belt));
-                    node.Machine = node.Machine?.Copy() ?? (isMiner ? new() : null);
+                    previousStates.Add((node, node.Machine, node.Belt, node.CurrentBurnItemId, node.RemainingBurnProgress));
+                    node.Machine = node.Machine?.Copy() ?? (isMiner || isBurner ? new() : null);
                     node.Belt = node.Belt?.Copy();
                 }
-
-                if ((!isMiner && !isMachine) || node.Disabled) continue;
-                long runThrough = isMiner && !FactoryMining.RequiresPower(node.TemplateId, tables)
-                    ? targetNow : power.PoweredNodes.Contains(node.NodeId) ? poweredThrough : previous;
-                if (runThrough <= previous) continue;
-
-                string minerItem = isMiner ? FactoryMining.ResolveItem(node, tables) : string.Empty;
-                if (!isMiner || minerItem.Length > 0)
-                    machines.Add(new SimMachine(node, isMiner, minerItem, runThrough));
+                if (node.Disabled) continue;
+                if (isBurner && power.PoweredNodes.Contains(node.NodeId)) burners.Add(node);
+                if (!isMiner && !isMachine) continue;
+                string mineral = isMiner ? FactoryMining.ResolveItem(node, tables) : "";
+                if (!isMiner || mineral.Length > 0 || FactoryMiningTransport.IsEnabled(node, tables))
+                    machines.Add(new SimMachine(node, isMiner, mineral, 0));
             }
 
             var changed = new HashSet<SavedFactoryNode>();
             var initialBelts = routes.Count > 0
                 ? routes.ToDictionary(r => r.Node.NodeId, r => (r.Node.Belt!.Cargo, r.Node.Belt.LoadedTms, r.Node.Belt.LastPopTms))
                 : null;
-
-            // With no transport events all complete cycles can be settled arithmetically.
-            // With belts, production precedes transport on each frame. Sorting routes by
-            // stable ID arbitrates competition independently of save dictionary ordering.
-            if (routes.Count == 0)
+            var fuelRoutes = routes.Where(r => r.To != null && burners.Contains(r.To.Node)).ToArray();
+            long baseGeneration = initialPower.Generation - burners.Sum(n => FactoryBurnPower.Generation(n, tables));
+            var vacant = new HashSet<uint>(routes.Count);
+            for (long segmentStart = previous; segmentStart < targetNow;)
             {
-                for (int i = 0; i < machines.Count; i++)
+                IgniteBurners();
+                power = power with { Generation = baseGeneration + burners.Sum(n => FactoryBurnPower.Generation(n, tables)) };
+                long frames = targetNow - segmentStart;
+                foreach (var burner in burners)
+                    frames = Math.Min(frames, FactoryBurnPower.FramesRemaining(burner, tables));
+                foreach (var route in fuelRoutes)
                 {
-                    var m = machines[i];
-                    if (AdvanceSimMachine(m, tables, m.RunThrough - previous, recordProductivity))
-                        changed.Add(m.Node);
+                    if (FactoryBurnPower.Generation(route.To!.Node, tables) > 0) continue;
+                    var belt = route.Node.Belt!;
+                    // A new load cannot arrive sooner than its travel time.
+                    frames = Math.Min(frames, Math.Max(1, belt.Cargo.Length == 0 ? route.Frames : belt.RemainingFrames));
                 }
+
+                var advance = FactoryPowerReserve.Advance(stored, capacity, power, frames);
+                stored = advance.Stored;
+                AdvanceSegment(segmentStart, segmentStart + frames, segmentStart + advance.PoweredFrames);
+                foreach (var burner in burners)
+                {
+                    if (FactoryBurnPower.Generation(burner, tables) <= 0) continue;
+                    FactoryBurnPower.Burn(burner, tables, frames);
+                    changed.Add(burner);
+                }
+                segmentStart += frames;
             }
-            else
+            IgniteBurners();
+            power = power with { Generation = baseGeneration + burners.Sum(n => FactoryBurnPower.Generation(n, tables)) };
+            if (power.Generation != initialPower.Generation)
+                powerResearchScenes.Add(tables.FactoryRegions[region].LevelId);
+
+            if (stored != previousReserve)
             {
-                var vacant = new HashSet<uint>(routes.Count);
-                for (long frame = previous + 1; frame <= targetNow;)
-                {
-                    var poweredDepot = frame <= poweredThrough ? factoryDepot : null;
-                    if (!CanBeltActNow(routes, poweredDepot))
-                    {
-                        long nextOutput = ComputeMinFramesToNextOutput(machines, tables, frame);
-                        if (nextOutput == long.MaxValue)
-                            break;
-                        if (nextOutput > 1)
-                        {
-                            long skip = nextOutput - 1;
-                            for (int i = 0; i < machines.Count; i++)
-                            {
-                                var m = machines[i];
-                                long work = Math.Min(skip, m.RunThrough - frame + 1);
-                                if (work > 0 && AdvanceSimMachine(m, tables, work, recordProductivity))
-                                    changed.Add(m.Node);
-                            }
-                            frame += skip;
-                            continue;
-                        }
-                    }
-
-                    bool active = false;
-                    for (int i = 0; i < machines.Count; i++)
-                    {
-                        var m = machines[i];
-                        if (frame > m.RunThrough || !AdvanceSimMachine(m, tables, 1, recordProductivity))
-                            continue;
-                        changed.Add(m.Node);
-                        active = true;
-                    }
-
-                    vacant.Clear();
-                    for (int i = 0; i < routes.Count; i++)
-                    {
-                        var beltNode = routes[i].Node;
-                        if (beltNode.Belt!.Cargo.Length == 0)
-                            vacant.Add(beltNode.NodeId);
-                    }
-
-                    long tms = frame * 1000 / 60;
-                    for (int i = 0; i < routes.Count; i++)
-                        active |= FactoryConveyor.Step(routes[i], tables, tms, changed, vacant, poweredDepot, previousDepotCounts);
-
-                    if (!active)
-                        break;
-                    frame++;
-                }
+                previousReserves[region] = previousReserve;
+                if (stored > 0) reserve[region] = stored; else reserve.Remove(region);
             }
-
+            if (region == activeRegion)
+            {
+                statisticPower = power;
+                bool availabilityChanged = FactoryPowerReserve.CanRun(FactoryPowerReserve.Clamp(previousReserve, capacity), initialPower) !=
+                    FactoryPowerReserve.CanRun(stored, power);
+                if (availabilityChanged || power.Generation != initialPower.Generation || changed.Overlaps(burners) ||
+                    FactoryPowerReserve.Percent(previousReserve, capacity) != FactoryPowerReserve.Percent(stored, capacity))
+                    powerUpdate = (region, nodes, power, availabilityChanged);
+            }
             if (changed.Count > 0)
                 changes[region] = changed.Where(n => n.Belt == null ||
                     initialBelts![n.NodeId] != (n.Belt.Cargo, n.Belt.LoadedTms, n.Belt.LastPopTms)).OrderBy(n => n.NodeId).SelectMany(n =>
                     FactoryNodeBuilder.Build(n, tables, power.PoweredNodes.Contains(n.NodeId)).Components).ToList();
+
+            void IgniteBurners()
+            {
+                foreach (var burner in burners)
+                    if (FactoryBurnPower.TryIgnite(burner, tables, recordProductivity))
+                        changed.Add(burner);
+            }
+
+            void AdvanceSegment(long segmentStart, long segmentEnd, long poweredThrough)
+            {
+                for (int i = 0; i < machines.Count; i++)
+                {
+                    var machine = machines[i];
+                    long runThrough = machine.IsMiner && !FactoryMining.RequiresPower(machine.Node.TemplateId, tables)
+                        ? segmentEnd : power.PoweredNodes.Contains(machine.Node.NodeId) ? poweredThrough : segmentStart;
+                    machines[i] = machine with { RunThrough = runThrough };
+                }
+
+                // With no transport events all complete cycles can be settled arithmetically.
+                // With belts, production precedes transport on each frame. Sorting routes by
+                // stable ID arbitrates competition independently of save dictionary ordering.
+                if (routes.Count == 0)
+                {
+                    for (int i = 0; i < machines.Count; i++)
+                    {
+                        var m = machines[i];
+                        if (AdvanceSimMachine(m, tables, m.RunThrough - segmentStart, recordProductivity, factoryDepot, previousDepotCounts))
+                            changed.Add(m.Node);
+                    }
+                }
+                else
+                {
+                    for (long frame = segmentStart + 1; frame <= segmentEnd;)
+                    {
+                        var poweredDepot = frame <= poweredThrough ? factoryDepot : null;
+                        if (!CanBeltActNow(routes, poweredDepot))
+                        {
+                            long nextOutput = ComputeMinFramesToNextOutput(machines, tables, frame);
+                            if (nextOutput == long.MaxValue)
+                                break;
+                            if (nextOutput > 1)
+                            {
+                                long skip = nextOutput - 1;
+                                for (int i = 0; i < machines.Count; i++)
+                                {
+                                    var m = machines[i];
+                                    long work = Math.Min(skip, m.RunThrough - frame + 1);
+                                    if (work > 0 && AdvanceSimMachine(m, tables, work, recordProductivity, factoryDepot, previousDepotCounts))
+                                        changed.Add(m.Node);
+                                }
+                                frame += skip;
+                                continue;
+                            }
+                        }
+
+                        bool active = false;
+                        for (int i = 0; i < machines.Count; i++)
+                        {
+                            var m = machines[i];
+                            if (frame > m.RunThrough || !AdvanceSimMachine(m, tables, 1, recordProductivity, factoryDepot, previousDepotCounts))
+                                continue;
+                            changed.Add(m.Node);
+                            active = true;
+                        }
+
+                        vacant.Clear();
+                        for (int i = 0; i < routes.Count; i++)
+                        {
+                            var beltNode = routes[i].Node;
+                            if (beltNode.Belt!.Cargo.Length == 0)
+                                vacant.Add(beltNode.NodeId);
+                        }
+
+                        long tms = frame * 1000 / 60;
+                        for (int i = 0; i < routes.Count; i++)
+                            active |= FactoryConveyor.Step(routes[i], tables, tms, changed, vacant, poweredDepot, previousDepotCounts);
+
+                        if (!active)
+                            break;
+                        frame++;
+                    }
+                }
+            }
         }
         if (changes.Count == 0 && previousReserves.Count == 0)
         {
             interest.FactoryStatistics.Record(targetNow / FactoryPowerReserve.FramesPerSecond, statisticChanges, activeRegion, statisticPower);
             return true;
         }
-        // A passive tick may change charge without moving items, changing machine state
-        // or switching power availability. Only that cache can be coalesced.
-        bool passive = deferPassiveReserve && changes.Count == 0 && previousDepotCounts.Count == 0 &&
-            !powerAvailabilityChanged && previousStates.All(state => state.Machine != null || state.Node.Machine == null);
-        if (passive)
-            PlayerSaveManager.ScheduleFactoryReserve(interest.Uid, reserve,
-                message => _transport.Log("WARN", "Save", message));
+        // Buffer, belt and depot changes are checkpointed together, so a crash
+        // cannot restore one side of a background transport without the other.
+        if (deferSave)
+            PlayerSaveManager.ScheduleFactoryState(interest.Uid, interest.Inventory);
         else if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
         {
-            foreach (var (node, machine, belt) in previousStates) (node.Machine, node.Belt) = (machine, belt);
+            foreach (var (node, machine, belt, fuel, progress) in previousStates)
+                (node.Machine, node.Belt, node.CurrentBurnItemId, node.RemainingBurnProgress) = (machine, belt, fuel, progress);
             foreach (var (region, stored) in previousReserves)
                 if (stored > 0) reserve[region] = stored; else reserve.Remove(region);
-            foreach (var (item, count) in previousDepotCounts) factoryDepot[item] = count;
+            foreach (var (item, count) in previousDepotCounts)
+                if (count is long storedCount) factoryDepot[item] = storedCount; else factoryDepot.Remove(item);
             interest.FactoryFrame = previous;
             return false;
         }
@@ -544,12 +629,20 @@ public sealed class FactorySyncAndSimulationService(
             var blackboard = BuildFactoryBlackboard(interest.Inventory, update.Nodes, update.Region, update.Power);
             await SyncMiningFeedbackAsync(ctx, blackboard.Power, includeMining: update.AvailabilityChanged);
         }
+        foreach (string scene in powerResearchScenes)
+            await FactoryCraftAndTechHandler.SyncPowerResearchAsync(ctx, scene);
         return true;
     }
 
-    private static bool AdvanceSimMachine(SimMachine m, TableAssetsLoader tables, long frames, Action<string, long> record)
+    private static bool AdvanceSimMachine(SimMachine m, TableAssetsLoader tables, long frames, Action<string, long> record,
+        Dictionary<string, long> depot, Dictionary<string, long?> previousDepot)
     {
-        if (m.Node.Machine == null) return false;
+        if (frames <= 0 || m.Node.Machine == null) return false;
+        if (m.IsMiner && FactoryMiningTransport.IsEnabled(m.Node, tables))
+        {
+            FactoryMiningTransport.Advance(m.Node, tables, frames, m.ResolvedMinerItem, record, depot, previousDepot);
+            return true;
+        }
         return m.IsMiner
             ? FactoryMining.Advance(m.Node, tables, frames, m.ResolvedMinerItem, record)
             : FactoryProduction.Advance(m.Node.Machine, m.Node.TemplateId, tables, frames, record);
@@ -584,7 +677,8 @@ public sealed class FactorySyncAndSimulationService(
             var m = machines[i];
             if (m.Node.Machine == null || frame > m.RunThrough) continue;
             long frames = m.IsMiner
-                ? FactoryMining.FramesToNextCycle(m.Node, tables, m.ResolvedMinerItem)
+                ? Math.Min(FactoryMining.FramesToNextCycle(m.Node, tables, m.ResolvedMinerItem),
+                    FactoryMiningTransport.FramesToTransfer(m.Node, tables))
                 : FactoryProduction.FramesToNextCycle(m.Node.Machine, m.Node.TemplateId, tables);
             if (frames != long.MaxValue)
             {
@@ -601,7 +695,8 @@ public sealed class FactorySyncAndSimulationService(
     {
         var tables = _transport.Tables;
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == component / 100 &&
-            n.SceneName == interest.CurrentScene && (tables.FactoryMachines.ContainsKey(n.TemplateId) || tables.FactoryMiners.ContainsKey(n.TemplateId)));
+            n.SceneName == interest.CurrentScene && (tables.FactoryMachines.ContainsKey(n.TemplateId) ||
+                tables.FactoryMiners.ContainsKey(n.TemplateId) || tables.FactoryPowerStations.ContainsKey(n.TemplateId)));
         if (node == null) return (null, 0);
         var wire = FactoryNodeBuilder.Build(node, tables, false);
         return (node, wire.ComponentPos.FirstOrDefault(p => p.Value == component).Key);

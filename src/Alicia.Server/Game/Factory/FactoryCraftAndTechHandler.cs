@@ -12,7 +12,8 @@ namespace Alicia.Server.Game;
 /// Handles processor item/equip/gem crafting, formula read markers,
 /// factory technology research, and preplaced factory building repairs.
 /// </summary>
-public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISessionEventDispatcher events)
+public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISessionEventDispatcher events,
+    FactorySyncAndSimulationService sync)
 {
     private readonly IServerTransport _transport = transport;
     private readonly ISessionEventDispatcher _events = events;
@@ -119,6 +120,10 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
             await ctx.NotifyAsync(CmdId.ScFactoryModifyFormulaMan, new ScFactoryModifyFormulaMan { NewUnlocked = formulas });
         await ctx.SendAsync(CmdId.ScFactoryModifyStt, head.UpSeqId,
             new ScFactoryModifyStt { Nodes = FactoryTechnology.Project(interest.Inventory, tables).Nodes.Where(n => n.Id == id).ToList() });
+        if (before.UnlockedTechnologies?.Contains(id) != true &&
+            FactoryTechnology.Expansion(tables.FactoryTechNodes[id], tables) is { } expansion &&
+            sync.GetFactoryRegion(expansion.Scene) is { } region)
+            await sync.SyncFactoryCapacityAsync(ctx, region);
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
         if (id == FactoryTechnology.ConveyorResearch && before.UnlockedTechnologies?.Contains(id) != true)
             await ctx.NotifyAsync(CmdId.ScSyncAllUnlock, ProgressionArchiveService.BuildClientUnlocks(interest.Inventory));
@@ -128,6 +133,12 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
     public static Task SyncFactoryTechnologyAsync(SessionContext ctx) =>
         ctx.NotifyAsync(CmdId.ScFactoryModifyStt,
             new ScFactoryModifyStt { Nodes = FactoryTechnology.Project(ctx.Interest.Inventory, ctx.Tables).Nodes });
+
+    internal static Task SyncPowerResearchAsync(SessionContext ctx, string scene)
+    {
+        var nodes = FactoryTechnology.ProjectPower(ctx.Interest.Inventory, ctx.Tables, scene);
+        return nodes.Count == 0 ? Task.CompletedTask : ctx.NotifyAsync(CmdId.ScFactoryModifyStt, new ScFactoryModifyStt { Nodes = nodes });
+    }
 
     public async Task HandleFactoryRepairAsync(SessionContext ctx, byte[] body, CsHead head)
     {

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Alicia.Core.Server;
+using Alicia.Server.Game;
 
 namespace Alicia.Server.Data;
 
@@ -222,8 +223,7 @@ public static class PlayerSaveManager
     private static bool SaveFile<T>(string uid, string name, T state) where T : class =>
         WriteDomains(uid, new() { [name] = state });
 
-    private static readonly PlayerSaveCoordinator PassiveSaves =
-        new(ReadDomains, SaveJsonContext.Default);
+    private static readonly PlayerSaveCoordinator PassiveSaves = new(SaveJsonContext.Default);
 
     internal static byte[]? CaptureCommittedCheckpoint(string uid)
     {
@@ -235,19 +235,28 @@ public static class PlayerSaveManager
         return SaveArchive.CaptureDirectorySnapshot(GetPlayerDir(uid));
     }
 
-    internal static void SchedulePosition(string uid, PositionSaveSample sample, Action<string> onError) =>
-        PassiveSaves.Schedule(GetPlayerDir(uid), new(Position: sample), onError);
+    internal static void SchedulePosition(string uid, PositionSaveSample sample) =>
+        PassiveSaves.Schedule(GetPlayerDir(uid), new(Position: sample));
 
-    internal static void ScheduleQuickBarPosition(string uid, int position, Action<string> onError) =>
-        PassiveSaves.Schedule(GetPlayerDir(uid), new(QuickBar: position), onError);
+    internal static void ScheduleQuickBarPosition(string uid, int position) =>
+        PassiveSaves.Schedule(GetPlayerDir(uid), new(QuickBar: position));
 
-    internal static void ScheduleTrackedMission(string uid, string mission, Action<string> onError) =>
-        PassiveSaves.Schedule(GetPlayerDir(uid), new(TrackedMission: mission), onError);
+    internal static void ScheduleTrackedMission(string uid, string mission) =>
+        PassiveSaves.Schedule(GetPlayerDir(uid), new(TrackedMission: mission));
 
-    internal static void ScheduleFactoryReserve(string uid, Dictionary<string, long> reserve, Action<string> onError) =>
-        PassiveSaves.Schedule(GetPlayerDir(uid), new(Reserve: new(reserve, StringComparer.Ordinal)), onError);
+    internal static void ScheduleFactoryState(string uid, InventoryManager inventory)
+    {
+        var nodes = inventory.FactoryNodes.Where(n => n.Machine != null || n.Belt != null || n.Recycler != null ||
+            n.RemainingBurnProgress != 0 || n.CurrentBurnItemId.Length > 0)
+            .ToDictionary(n => n.NodeId, FactorySimulationNode.Snapshot);
+        PassiveSaves.Schedule(GetPlayerDir(uid), new(Factory: new(nodes,
+            new(inventory.FactoryItems, inventory.FactoryItems.Comparer),
+            new(inventory.FactoryPowerReserveFrames, StringComparer.Ordinal))));
+    }
 
-    internal static void CancelPassiveSave(string uid) => PassiveSaves.Supersede(GetPlayerDir(uid));
+    internal static bool FlushPassiveUpdates(string uid) => WriteDomains(uid, []);
+
+    internal static void CancelPassiveSave(string uid) => PassiveSaves.Clear(GetPlayerDir(uid));
 
     private static bool WriteDomains(string uid, Dictionary<string, object> entries)
     {
@@ -256,12 +265,15 @@ public static class PlayerSaveManager
             string directory = GetPlayerDir(uid);
             lock (SaveArchive.Gate(directory))
             {
+                var pending = PassiveSaves.Get(directory);
+                if (entries.Count == 0 && pending == null) return true;
                 var domains = ReadDomains(directory);
+                bool pendingChanged = pending != null && PassiveSaves.Apply(domains, pending, entries);
                 foreach (var (name, state) in entries)
                     domains[name] = JsonSerializer.SerializeToElement(state, state.GetType(), SaveJsonContext.Default);
-                new SaveArchive { Domains = domains }.WriteDirectory(directory);
-                PassiveSaves.Supersede(directory, entries.ContainsKey("world.json"), entries.ContainsKey("inventory.json"),
-                    entries.ContainsKey("missions.json"));
+                if (entries.Count > 0 || pendingChanged)
+                    new SaveArchive { Domains = domains }.WriteDirectory(directory);
+                PassiveSaves.Clear(directory);
             }
             return true;
         }

@@ -47,7 +47,7 @@ internal static class FactoryRecyclerHandler
         return reply.Items.Count > 0;
     }
 
-    internal static async Task<bool> SyncAsync(SessionContext ctx)
+    internal static async Task<bool> SyncAsync(SessionContext ctx, bool deferSave = false)
     {
         var player = ctx.Interest;
         if (!player.IsAuthenticated || player.PendingTeleportOnSceneLoad) return true;
@@ -56,7 +56,12 @@ internal static class FactoryRecyclerHandler
         {
             var next = AtTime(node, ctx.Tables, now);
             if (ReferenceEquals(next, node.Recycler)) continue;
-            if (!TrySave(ctx, node, next, [], [], out _)) return false;
+            if (deferSave)
+            {
+                node.Recycler = next;
+                PlayerSaveManager.ScheduleFactoryState(player.Uid, player.Inventory);
+            }
+            else if (!TrySave(ctx, node, next, [], [], out _)) return false;
             await NotifyAsync(ctx, node);
         }
         return true;

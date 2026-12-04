@@ -10,11 +10,17 @@ public static class StoryScenePhases
     public const string StealthScene = "map01_lv001";
     public const string StealthMission = "mission_mai_e1m3";
     public const int StealthController = 70004;
+    internal const string CampMission = "mission_mai_e1m6";
     internal const string ParkTerminalMission = "mission_sid_e2m1";
     internal static readonly int[] ParkTerminalControllers = [50000, 50008];
 
     public static bool IsRetiredStealth(string scene, int script, int missionState) =>
         scene == StealthScene && script == StealthController && missionState == 3;
+
+    // The camp's radio controller has no exported action that retires its boundary wall.
+    internal static bool IsRetiredCampBarrier(string scene, LvEntityBase entity, int missionState) =>
+        scene == "map01_lv002" && missionState == 3 &&
+        entity is LvInteractive { LevelLogicId: 20042, BelongLevelScriptId: 20004, EntityDataIdKey: "int_barrierwall_adv" };
 
     internal static bool IsRetiredParkTerminal(string scene, int script, int missionState) =>
         scene == RemainingSideMissions.Park && ParkTerminalControllers.Contains(script) && missionState == 3;

@@ -47,7 +47,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         _factorySync = new FactorySyncAndSimulationService(this, _progression, this);
         _worldMechanics = new WorldMechanicsService(this, this, _factorySync);
         _worldInteraction = new WorldInteractionHandler(this, _progression, _worldMechanics, this);
-        _factoryCraftAndTech = new FactoryCraftAndTechHandler(this, this);
+        _factoryCraftAndTech = new FactoryCraftAndTechHandler(this, this, _factorySync);
         _factoryLogistics = new FactoryLogisticsHandler(this, _factorySync, this);
         _factoryCommands = new FactoryCommandHandler(this, _factorySync, _factoryLogistics);
         _dungeons = new DungeonHandler(this, this);
@@ -175,13 +175,13 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         DungeonHandler.IsCrisisTimerDue(interest, nowMs) ||
         _factorySync.IsFactoryTickDue(interest, nowMs);
 
-    private async Task DrainGameplayTimersAsync(SessionContext ctx, bool deferPassiveReserve = false)
+    private async Task DrainGameplayTimersAsync(SessionContext ctx, bool deferSave = false)
     {
         await _story.DrainDueScriptContinuationsAsync(ctx);
         await ManualWorkQueue.SettleAsync(ctx, this);
         await _dungeons.UpdateCrisisAsync(ctx);
         if (_factorySync.IsFactoryTickDue(ctx.Interest, Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()))
-            await _factorySync.AdvanceFactoryAsync(ctx, deferPassiveReserve);
+            await _factorySync.AdvanceFactoryAsync(ctx, deferSave);
         await RewardWallet.SettleAsync(ctx);
     }
 
@@ -196,11 +196,12 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                     continue;
 
                 long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                long monotonicNow = Environment.TickCount64;
                 foreach (var (endpoint, session) in _sessions)
                 {
                     var interest = session.Interest;
-                    if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad || interest.AwaitingInitialSceneLoad ||
-                        !HasDueGameplayTimer(interest, nowMs))
+                    if (!interest.IsAuthenticated ||
+                        (monotonicNow < interest.ProfileAutosave.NextSaveAt && !ShouldDrainGameplayTimers(interest, nowMs)))
                     {
                         continue;
                     }
@@ -208,17 +209,21 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                     await interest.CommandGate.WaitAsync(ct);
                     try
                     {
-                        if (!IsRunning || !interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad || interest.AwaitingInitialSceneLoad)
-                            continue;
-                        if (!HasDueGameplayTimer(interest, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()))
+                        if (!IsRunning || !interest.IsAuthenticated)
                             continue;
 
-                        var step = NewDiagnosticStep("timer");
-                        await ExecuteCapturedAsync(interest, step, async () =>
+                        if (ShouldDrainGameplayTimers(interest, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()))
                         {
-                            await DrainGameplayTimersAsync(CreateContext(session.Stream, interest, ct, endpoint), deferPassiveReserve: true);
-                            return null;
-                        });
+                            var step = NewDiagnosticStep("timer");
+                            await ExecuteCapturedAsync(interest, step, async () =>
+                            {
+                                await DrainGameplayTimersAsync(CreateContext(session.Stream, interest, ct, endpoint), deferSave: true);
+                                return null;
+                            });
+                        }
+                        long checkpointTime = Environment.TickCount64;
+                        if (checkpointTime >= interest.ProfileAutosave.NextSaveAt)
+                            _checkpoints.SaveIfDue(interest.Uid, interest.ProfileAutosave, checkpointTime, LogSaveWarning);
                     }
                     catch (Exception ex) when (ex is IOException or ObjectDisposedException)
                     {
@@ -238,6 +243,14 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         {
         }
     }
+
+    private bool ShouldDrainGameplayTimers(SceneInterestManager interest, long nowMs) =>
+        !interest.PendingTeleportOnSceneLoad && !interest.AwaitingInitialSceneLoad && HasDueGameplayTimer(interest, nowMs);
+
+    private void InitializeProfileAutosave(SceneInterestManager interest) =>
+        interest.ProfileAutosave = AutomaticSaveCheckpoints.StartSchedule(interest.Uid, Environment.TickCount64, LogSaveWarning);
+
+    private void LogSaveWarning(string message) => OnLog?.Invoke("WARN", "Save", message);
 
     private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)
     {
@@ -333,7 +346,11 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                 bool saved;
                 await interest.CommandGate.WaitAsync();
                 try { saved = SaveAllPlayerState(interest); }
-                finally { interest.CommandGate.Release(); }
+                finally
+                {
+                    interest.IsAuthenticated = false;
+                    interest.CommandGate.Release();
+                }
                 OnLog?.Invoke(saved ? "INFO" : "ERROR", "Session",
                     saved ? $"Session closed & saved ({interest.Uid}): {endpoint}" : $"Session closed, failed to save state ({interest.Uid}): {endpoint}");
             }
@@ -472,6 +489,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                 PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
             interest.Dungeons = loaded.Dungeons;
             interest.FactoryFrame = null;
+            InitializeProfileAutosave(interest);
             interest.PendingTeleportOnSceneLoad = true;
             interest.AwaitingInitialSceneLoad = true;
             _factorySync.ClearFactoryReceipts(interest);

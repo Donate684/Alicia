@@ -337,6 +337,7 @@ public sealed class FactoryLogisticsHandler(
         var (to, target) = _sync.FindMachineBuffer(interest, move.ToComponentId);
         if (from?.Machine == null || to == null || move.FromComponentId == move.ToComponentId ||
             target is < 41 or > 44 || !from.Machine.Buffers.TryGetValue(source, out var original) ||
+            (tables.FactoryPowerStations.ContainsKey(to.TemplateId) && !FactoryBurnPower.IsFuel(move.ItemId, tables)) ||
             !original.TryGetValue(move.ItemId, out int count))
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Invalid cache transfer.");
@@ -408,6 +409,32 @@ public sealed class FactoryLogisticsHandler(
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 
+    public async Task HandleMiningWirelessModeAsync(SessionContext ctx, CsHead head, CsFactoryOp request, string region)
+    {
+        var move = request.CacheTransportEnable!;
+        var (node, position) = _sync.FindMachineBuffer(ctx.Interest, move.ComponentId);
+        if (node == null || position != 26 || FactoryMiningTransport.Cooldown(node, ctx.Tables) == 0)
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "This component does not support miner wireless mode.");
+            return;
+        }
+
+        var previous = node.Machine;
+        var next = previous?.Copy() ?? new();
+        if (next.WirelessEnabled != move.Enable) next.WirelessFrames = 0;
+        next.WirelessEnabled = move.Enable;
+        node.Machine = next;
+        if (!_sync.SaveFactoryRequest(ctx.Interest, request, head))
+        {
+            node.Machine = previous;
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Wireless mode could not be saved.");
+            return;
+        }
+        await _sync.SyncFactoryPowerAsync(ctx, region);
+        await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
+            new ScFactoryOpRet { Index = request.Index, OpType = request.OpType, CacheTransportEnable = new() });
+    }
+
     public async Task HandleFactoryDepotToCacheAsync(SessionContext ctx, CsHead head, CsFactoryOp request, string region)
     {
         var interest = ctx.Interest;
@@ -416,6 +443,7 @@ public sealed class FactoryLogisticsHandler(
         var (node, position) = _sync.FindMachineBuffer(interest, move.ComponentId);
         long depotCount = interest.Inventory.FactoryItems.GetValueOrDefault(move.ItemId);
         if (node == null || position is < 41 or > 44 || depotCount <= 0 ||
+            (tables.FactoryPowerStations.ContainsKey(node.TemplateId) && !FactoryBurnPower.IsFuel(move.ItemId, tables)) ||
             !tables.Items.TryGetValue(move.ItemId, out var item) || item.DepotType != ItemDepotType.Factory)
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Invalid input cache or empty factory depot.");
@@ -470,7 +498,8 @@ public sealed class FactoryLogisticsHandler(
         if (!next.Buffers.TryGetValue(position, out var buffer)) next.Buffers[position] = buffer = [];
         var changed = new List<ScdItemGrid>();
         var removed = new List<int>();
-        if (!interest.Inventory.TryTransferMachineBuffer(req, buffer, tables, changed, removed))
+        if (!interest.Inventory.TryTransferMachineBuffer(req, buffer, tables, changed, removed,
+            fuelOnly: tables.FactoryPowerStations.ContainsKey(node.TemplateId)))
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Empty source or unavailable buffer space.");
             return;
@@ -555,7 +584,7 @@ public sealed class FactoryLogisticsHandler(
             Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
             Name = _sync.ToFactoryWireRegion(regionName),
             SceneName = sceneName,
-            Level = 1,
+            Level = FactoryTechnology.RegionLevel(interest.Inventory, _transport.Tables, sceneName),
             Connections = [FactorySyncAndSimulationService.BuildSyncConnection(saved)]
         });
         await _sync.SyncFactoryPowerAsync(ctx, regionName);
@@ -589,7 +618,7 @@ public sealed class FactoryLogisticsHandler(
             Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
             Name = _sync.ToFactoryWireRegion(regionName),
             SceneName = sceneName,
-            Level = 1,
+            Level = FactoryTechnology.RegionLevel(interest.Inventory, _transport.Tables, sceneName),
             RemoveConnections = [dc.Index]
         });
         await _sync.SyncFactoryPowerAsync(ctx, regionName);

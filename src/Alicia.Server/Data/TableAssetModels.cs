@@ -199,6 +199,9 @@ public sealed class EquipDef
 
 public sealed class ItemTableWrapper
 {
+    [JsonPropertyName("machineBlueprint2MachineItemTable")]
+    public Dictionary<string, MachineBlueprintItemDef>? MachineBlueprintItems { get; set; }
+
     [JsonPropertyName("itemTable")]
     public Dictionary<string, ItemDef>? ItemTable { get; set; }
 
@@ -442,6 +445,11 @@ public sealed class ManualCraftFormulaDef
     [JsonPropertyName("totalProgress")] public int TotalProgress { get; set; }
     [JsonPropertyName("ingredients")] public List<ItemCountDef> Ingredients { get; set; } = [];
     [JsonPropertyName("outcomes")] public List<ItemCountDef> Outcomes { get; set; } = [];
+}
+
+public sealed class MachineBlueprintItemDef
+{
+    [JsonPropertyName("itemId")] public string ItemId { get; set; } = string.Empty;
 }
 
 public sealed class WorkshopCraftFormulaDef

@@ -93,6 +93,17 @@ public sealed partial class TcpProtocolIntegrationTests
             f => f.Head.MsgId == (int)CmdId.ScSyncAllUnlock).Body).UnlockSystems);
         var context = Deserialize<ScFactorySyncContext>(Assert.Single(login,
             f => f.Head.MsgId == (int)CmdId.ScFactorySyncContext).Body);
+        int regionNodesIndex = login.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactorySyncRegionNodes);
+        Assert.InRange(regionNodesIndex,
+            login.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactorySyncContext) + 1,
+            login.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactorySyncCharacterWork) - 1);
+        var regionNodes = Deserialize<ScFactorySyncRegionNodes>(login[regionNodesIndex].Body);
+        var physicalHub = Assert.Single(regionNodes.Nodes);
+        Assert.Equal(context.CurrentRegion, regionNodes.Name);
+        Assert.Equal("sp_hub_1", physicalHub.TemplateId);
+        Assert.Equal(3, physicalHub.NodeType);
+        Assert.NotNull(physicalHub.InteractiveObject);
+        Assert.DoesNotContain(context.Regions.SelectMany(r => r.Nodes), n => n.NodeId == physicalHub.NodeId);
         Assert.All(context.Quickbars, bar => Assert.Equal(32, bar.List.Count));
         Assert.Equal(Enumerable.Range(0, 2), context.Quickbars.Select(b => b.Type));
         var sourcePort = Assert.Single(context.Regions.SelectMany(r => r.Nodes), n => n.TemplateId == "power_terminal_1");

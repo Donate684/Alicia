@@ -36,7 +36,7 @@ internal sealed class FactorySceneCapacity(IServerTransport _transport)
             }
         }
 
-        var mainMesh = BuildMainMesh(scene);
+        var mainMesh = BuildMainMesh(interest.Inventory, scene);
         foreach (var node in nodes)
         {
             if (!tables.FactoryBuildings.TryGetValue(node.TemplateId, out var building)) continue;
@@ -54,10 +54,10 @@ internal sealed class FactorySceneCapacity(IServerTransport _transport)
         return capacity;
     }
 
-    internal List<ScdFactoryRectInt> BuildMainMesh(string scene)
+    internal List<ScdFactoryRectInt> BuildMainMesh(InventoryManager inventory, string scene)
     {
         if (_transport.Tables.FactoryMapRegions.TryGetValue(scene, out var map))
-            return map.List.Where(area => area.Level == 1).Select(area =>
+            return map.List.Where(area => area.Level == FactoryTechnology.RegionLevel(inventory, _transport.Tables, scene)).Select(area =>
                 new ScdFactoryRectInt { X = area.PosX, Y = area.PosY, W = area.RangeW, H = area.RangeH }).ToList();
         return _transport.LevelData.GetScene(scene)?.FactoryRegions
             .Where(region => region.IsMainRegion)

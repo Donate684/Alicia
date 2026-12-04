@@ -18,6 +18,7 @@ public enum FactoryOpType
     MoveItemCacheToBag = 12,
     MoveItemDepotToCache = 13,
     MoveItemCacheToDepot = 14,
+    CacheTransportEnable = 17,
     MoveItemConveyorToBag = 15,
     AddConnection = 21,
     DelConnection = 22
@@ -119,6 +120,7 @@ public class CsFactoryOp
     [ProtoMember(22)] public CsdFactoryOpMoveItemCacheToBag? MoveItemCacheToBag { get; set; }
     [ProtoMember(23)] public CsdFactoryOpMoveItemDepotToCache? MoveItemDepotToCache { get; set; }
     [ProtoMember(24)] public CsdFactoryOpMoveItemCacheToDepot? MoveItemCacheToDepot { get; set; }
+    [ProtoMember(27)] public CsdFactoryOpCacheTransportEnable? CacheTransportEnable { get; set; }
     [ProtoMember(31)] public CsdFactoryOpAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public CsdFactoryOpDelConnection? DelConnection { get; set; }
     [ProtoMember(43)] public CsdFactoryOpMoveItemBagToGridBox? MoveItemBagToGridBox { get; set; }
@@ -167,6 +169,7 @@ public class ScFactoryOpRet
     [ProtoMember(22)] public ScdFactoryOpRetMoveItemCacheToBag? MoveItemCacheToBag { get; set; }
     [ProtoMember(23)] public ScdFactoryOpRetMoveItemDepotToCache? MoveItemDepotToCache { get; set; }
     [ProtoMember(24)] public ScdFactoryOpRetMoveItemCacheToDepot? MoveItemCacheToDepot { get; set; }
+    [ProtoMember(27)] public ScdFactoryOpRetCacheTransportEnable? CacheTransportEnable { get; set; }
     [ProtoMember(31)] public ScdFactoryOpRetAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public ScdFactoryOpRetDelConnection? DelConnection { get; set; }
     [ProtoMember(43)] public ScdFactoryOpRetMoveItemBagToGridBox? MoveItemBagToGridBox { get; set; }
@@ -344,3 +347,13 @@ public sealed class CsdFactoryOpMoveItemDepotToCache
 
 [ProtoContract]
 public sealed class ScdFactoryOpRetMoveItemDepotToCache { }
+
+[ProtoContract]
+public sealed class CsdFactoryOpCacheTransportEnable
+{
+    [ProtoMember(1)] public uint ComponentId { get; set; }
+    [ProtoMember(2)] public bool Enable { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactoryOpRetCacheTransportEnable { }

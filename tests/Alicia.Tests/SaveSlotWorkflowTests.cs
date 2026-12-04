@@ -151,31 +151,53 @@ public sealed class SaveSlotWorkflowTests : IDisposable
     }
 
     [Fact]
-    public async Task DeferredUpdatesMergeAndCannotOverrideNewerDomainCommitsOrAChangedScene()
+    public void DeferredUpdatesMergeAndCannotOverrideNewerDomainCommitsOrAChangedScene()
     {
         Assert.True(PlayerSaveManager.TrySaveBatch(Uid, new()
         {
             World = new() { SceneName = "map01_lv001" }, Inventory = new(),
             Missions = new() { Missions = [new() { MissionId = "mission_mai_e1m2", MissionState = 2 }] }
         }));
-        var errors = new System.Collections.Concurrent.ConcurrentQueue<string>();
-        PlayerSaveManager.SchedulePosition(Uid, new("map01_lv001", 8, 9, 10, 11, 12, 13), errors.Enqueue);
-        PlayerSaveManager.ScheduleQuickBarPosition(Uid, 2, errors.Enqueue);
-        PlayerSaveManager.ScheduleQuickBarPosition(Uid, 5, errors.Enqueue);
-        PlayerSaveManager.ScheduleTrackedMission(Uid, "mission_mai_e1m2", errors.Enqueue);
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        while (PlayerSaveManager.LoadWorld(Uid, out _).PosX != 8)
-            await Task.Delay(50, timeout.Token);
+        PlayerSaveManager.SchedulePosition(Uid, new("map01_lv001", 8, 9, 10, 11, 12, 13));
+        PlayerSaveManager.ScheduleQuickBarPosition(Uid, 2);
+        PlayerSaveManager.ScheduleQuickBarPosition(Uid, 5);
+        PlayerSaveManager.ScheduleTrackedMission(Uid, "mission_mai_e1m2");
+        Assert.True(PlayerSaveManager.FlushPassiveUpdates(Uid));
+        Assert.Equal(8, PlayerSaveManager.LoadWorld(Uid, out _).PosX);
         Assert.Equal(5, PlayerSaveManager.LoadInventory(Uid).QuickBarPos);
         Assert.Equal("mission_mai_e1m2", PlayerSaveManager.LoadMissions(Uid).TrackMissionId);
 
-        PlayerSaveManager.SchedulePosition(Uid, new("map01_lv001", 99, 99, 99, 0, 0, 0), errors.Enqueue);
-        PlayerSaveManager.ScheduleQuickBarPosition(Uid, 20, errors.Enqueue);
+        PlayerSaveManager.SchedulePosition(Uid, new("map01_lv001", 99, 99, 99, 0, 0, 0));
+        PlayerSaveManager.ScheduleQuickBarPosition(Uid, 20);
         Assert.True(PlayerSaveManager.TrySaveWorld(Uid, new() { SceneName = "map01_lv002", PosX = 42 }));
-        while (PlayerSaveManager.LoadInventory(Uid).QuickBarPos != 20)
-            await Task.Delay(50, timeout.Token);
+        Assert.Equal(20, PlayerSaveManager.LoadInventory(Uid).QuickBarPos);
         Assert.Equal(42, PlayerSaveManager.LoadWorld(Uid, out _).PosX);
-        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public void PeriodicCheckpointCommitsAndBacksUpOnceAtFiveMinutes()
+    {
+        var checkpoints = new AutomaticSaveCheckpoints();
+        var failures = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        Assert.True(PlayerSaveManager.TrySaveBatch(Uid, new() { World = new(), Inventory = new() }));
+        var schedule = AutomaticSaveCheckpoints.StartSchedule(Uid, 0, failures.Enqueue);
+        PlayerSaveManager.ScheduleQuickBarPosition(Uid, 4);
+        checkpoints.SaveIfDue(Uid, schedule, 299_999, failures.Enqueue);
+        Assert.Equal(0, PlayerSaveManager.LoadInventory(Uid).QuickBarPos);
+        Assert.Empty(SaveBackupManager.ListBackups(Uid));
+
+        checkpoints.SaveIfDue(Uid, schedule, 300_000, failures.Enqueue);
+        Assert.Equal(4, PlayerSaveManager.LoadInventory(Uid).QuickBarPos);
+        Assert.Equal(600_000, schedule.NextSaveAt);
+        checkpoints.Drain();
+        var slot = Assert.Single(SaveBackupManager.ListBackups(Uid));
+        Assert.Equal(4, SaveArchive.ReadFile(SlotFile(slot.SlotName)).Domains["inventory.json"]
+            .GetProperty(nameof(InventorySaveState.QuickBarPos)).GetInt32());
+
+        checkpoints.SaveIfDue(Uid, schedule, 600_000, failures.Enqueue);
+        checkpoints.Drain();
+        Assert.Single(SaveBackupManager.ListBackups(Uid));
+        Assert.Empty(failures);
     }
 
     private static string SlotFile(string slot) =>

@@ -122,7 +122,7 @@ public static class FactoryNodeBuilder
                 Add(51, 5, new() { Cache = new() { Items = saved.Machine?.Buffers.GetValueOrDefault(51)?.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => new ScdFactorySyncItem
                         { Id = p.Key, Count = p.Value }).ToList() ?? [],
                     Ports = building.OutputPorts.Select((_, i) => new ScdFactorySyncComponentSubPort { Index = i }).ToList() } });
-                Add(26, 21, new() { CacheTransport = new() { InPower = inPower } });
+                Add(26, 21, new() { CacheTransport = FactoryMiningTransport.BuildComponent(saved, tables, inPower) });
                 break;
             case FactoryNodeKind.Producer:
                 var status = FactoryProduction.Describe(saved.Machine, saved.TemplateId, tables);
@@ -141,9 +141,14 @@ public static class FactoryNodeBuilder
                 }
                 break;
             case FactoryNodeKind.BurnPower:
-                Add(21, 16, new ScdFactorySyncComponent { BurnPower = new() { InPower = inPower,
-                    CurrentLeastProgress = saved.RemainingBurnProgress, CurrentBurnItemId = saved.CurrentBurnItemId,
-                    PowerGenPerSec = FactoryPowerGraph.GetGeneration(saved, tables) } });
+                Add(FactoryBurnPower.BurnerComponent, 16, new() { BurnPower = FactoryBurnPower.Component(saved, tables, inPower) });
+                Add(FactoryBurnPower.FuelBuffer, 5, new() { Cache = new()
+                {
+                    Items = saved.Machine?.Buffers.GetValueOrDefault(FactoryBurnPower.FuelBuffer)?.OrderBy(p => p.Key, StringComparer.Ordinal)
+                        .Select(p => new ScdFactorySyncItem { Id = p.Key, Count = p.Value }).ToList() ?? [],
+                    Ports = Enumerable.Range(0, building.InputPorts.Count)
+                        .Select(index => new ScdFactorySyncComponentSubPort { Index = index }).ToList()
+                } });
                 break;
             case FactoryNodeKind.PowerPole:
                 Add(22, 17, new ScdFactorySyncComponent { PowerPole = new() { InPower = inPower } });

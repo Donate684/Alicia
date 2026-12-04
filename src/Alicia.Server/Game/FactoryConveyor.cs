@@ -1,3 +1,4 @@
+using Alicia.Core.Network;
 using Alicia.Server.Data;
 
 namespace Alicia.Server.Game;
@@ -22,7 +23,7 @@ public static class FactoryConveyor
         }
     }
 
-    public sealed record Port(SavedFactoryNode Node, int Buffer, long TravelFrames = 0, string DepotItem = "");
+    public sealed record Port(SavedFactoryNode Node, int Buffer, long TravelFrames = 0, string DepotItem = "", bool ToDepot = false);
     public sealed record Route(SavedFactoryNode Node, Port? From, Port? To, long Frames);
 
     private static long TravelFrames(SavedFactoryNode node, TableAssetsLoader tables)
@@ -36,7 +37,8 @@ public static class FactoryConveyor
         return (tables.FactoryConstants.GridCargoMinDistance * cells + speed - 1) / speed;
     }
 
-    public static List<Route> Resolve(List<SavedFactoryNode> nodes, TableAssetsLoader tables)
+    public static List<Route> Resolve(List<SavedFactoryNode> nodes, TableAssetsLoader tables,
+        IReadOnlyDictionary<string, uint>? repairedBuildings = null)
     {
         var routes = new List<Route>();
         foreach (var node in nodes.Where(n => n.Belt != null).OrderBy(n => n.NodeId))
@@ -49,23 +51,22 @@ public static class FactoryConveyor
             {
                 var (dx, dy) = direction switch { 0 => (0, 1), 1 => (1, 0), 2 => (0, -1), _ => (-1, 0) };
                 Port? match = null;
-                foreach (var machine in nodes.Where(n => n.SceneName == node.SceneName && (tables.FactoryMachines.ContainsKey(n.TemplateId) || (!input && tables.FactoryMiners.ContainsKey(n.TemplateId)))))
+                foreach (var machine in nodes.Where(n => n.SceneName == node.SceneName &&
+                    (tables.FactoryMachines.ContainsKey(n.TemplateId) || (input
+                        ? tables.FactoryPowerStations.ContainsKey(n.TemplateId) : tables.FactoryMiners.ContainsKey(n.TemplateId)))))
                 {
+                    if (!input && FactoryMiningTransport.IsEnabled(machine, tables)) continue;
                     var building = tables.FactoryBuildings[machine.TemplateId];
                     var buffers = tables.FactoryMachines.TryGetValue(machine.TemplateId, out var def) ? def.Buffers() :
-                        new[] { (Position: 51, Binding: new FactoryBufferBinding { BindingPortIndices = Enumerable.Range(0, building.OutputPorts.Count).ToList() }) };
+                        new[] { (Position: input ? FactoryBurnPower.FuelBuffer : 51,
+                            Binding: new FactoryBufferBinding { BindingPortIndices = Enumerable.Range(0,
+                                (input ? building.InputPorts : building.OutputPorts).Count).ToList() }) };
                     var ports = input ? building.InputPorts : building.OutputPorts;
                     foreach (var (pos, binding) in buffers.Where(b => (b.Position < 51) == input))
                     foreach (int index in binding.BindingPortIndices)
                     {
                         if (index < 0 || index >= ports.Count) continue;
-                        var port = ports[index];
-                        int facing = (machine.Direction + port.Side + (input ? 0 : 2)) % 4;
-                        if (facing != direction) continue;
-                        var r = building.Range!;
-                        var (px, py) = FactoryGeometry.Rotate((long)r.X + port.Point.X, (long)r.Y + port.Point.Y, machine.Direction);
-                        if (machine.GridX + px != (long)end.X + dx ||
-                            machine.GridY + py != (long)end.Y + dy) continue;
+                        if (!Connects(machine, building, ports[index])) continue;
                         if (match != null) return null;
                         match = new(machine, pos);
                     }
@@ -78,17 +79,21 @@ public static class FactoryConveyor
                         foreach (var (index, item) in hub.HubOutputItems!)
                         {
                             if (index < 0 || index >= building.OutputPorts.Count) continue;
-                            var port = building.OutputPorts[index];
-                            if ((hub.Direction + port.Side + 2) % 4 != direction) continue;
-                            var range = building.Range!;
-                            var (x, y) = FactoryGeometry.Rotate((long)range.X + port.Point.X,
-                                (long)range.Y + port.Point.Y, hub.Direction);
-                            if (hub.GridX + x != (long)end.X + dx || hub.GridY + y != (long)end.Y + dy) continue;
+                            if (!Connects(hub, building, building.OutputPorts[index])) continue;
                             if (match != null) return null;
                             match = new(hub, index, DepotItem: item);
                         }
                     }
                     return match;
+                }
+                foreach (var hub in nodes.Where(n => n.SceneName == node.SceneName && !n.Disabled &&
+                    n.RepairId.Length > 0 && repairedBuildings?.GetValueOrDefault(n.RepairId) == n.NodeId &&
+                    tables.FactoryHubs.ContainsKey(n.TemplateId)))
+                {
+                    var building = tables.FactoryBuildings[hub.TemplateId];
+                    if (!building.InputPorts.Any(port => Connects(hub, building, port))) continue;
+                    if (match != null) return null;
+                    match = new(hub, 0, ToDepot: true);
                 }
                 foreach (var adjacent in nodes.Where(n => n != node && n.SceneName == node.SceneName && n.Belt != null))
                 {
@@ -100,6 +105,15 @@ public static class FactoryConveyor
                     match = new(adjacent, 19, TravelFrames(adjacent, tables));
                 }
                 return match;
+
+                bool Connects(SavedFactoryNode buildingNode, FactoryBuildingDef building, FactoryBuildingPortDef port)
+                {
+                    if ((buildingNode.Direction + port.Side + (input ? 0 : 2)) % 4 != direction) return false;
+                    var range = building.Range!;
+                    var (x, y) = FactoryGeometry.Rotate((long)range.X + port.Point.X,
+                        (long)range.Y + port.Point.Y, buildingNode.Direction);
+                    return buildingNode.GridX + x == (long)end.X + dx && buildingNode.GridY + y == (long)end.Y + dy;
+                }
             }
         }
         return routes;
@@ -113,7 +127,7 @@ public static class FactoryConveyor
     // At most one item per run. A blocked delivery retains ownership on the belt.
     public static bool Step(Route route, TableAssetsLoader tables, long tms, HashSet<SavedFactoryNode> changed,
         IReadOnlySet<uint>? vacantAtStart = null, Dictionary<string, long>? depot = null,
-        Dictionary<string, long>? previousDepotCounts = null)
+        Dictionary<string, long?>? previousDepotCounts = null)
     {
         var belt = route.Node.Belt!;
         if (belt.Cargo.Length > 0)
@@ -126,24 +140,38 @@ public static class FactoryConveyor
                 if (belt.RemainingFrames > 0) return true;
             }
             if (route.To == null) return false;
-            if (route.To.Node.Belt is { } destinationBelt)
+            if (route.To.ToDepot)
+            {
+                string cargo = belt.Cargo;
+                if (depot == null || previousDepotCounts == null ||
+                    !tables.Items.TryGetValue(cargo, out var item) || item.DepotType != ItemDepotType.Factory ||
+                    !tables.FactoryItemStorage.TryGetValue(cargo, out var storage)) return false;
+                bool present = depot.TryGetValue(cargo, out long count);
+                if (count >= storage.RepoStackLimit) return false;
+                previousDepotCounts.TryAdd(cargo, present ? count : null);
+                depot[cargo] = count + 1;
+            }
+            else if (route.To.Node.Belt is { } destinationBelt)
             {
                 if (destinationBelt.Cargo.Length != 0 || vacantAtStart?.Contains(route.To.Node.NodeId) != true) return false;
                 destinationBelt.Cargo = belt.Cargo;
                 destinationBelt.RemainingFrames = route.To.TravelFrames;
                 destinationBelt.LoadedTms = tms;
+                changed.Add(route.To.Node);
             }
             else
             {
+                if (tables.FactoryPowerStations.ContainsKey(route.To.Node.TemplateId) && !FactoryBurnPower.IsFuel(belt.Cargo, tables))
+                    return false;
                 var sink = route.To.Node.Machine ??= new();
                 var target = sink.Buffers.GetValueOrDefault(route.To.Buffer) ?? [];
                 if (FactoryProduction.Room(target, belt.Cargo, tables) <= 0) return false;
                 target[belt.Cargo] = target.GetValueOrDefault(belt.Cargo) + 1;
                 sink.Buffers[route.To.Buffer] = target;
+                changed.Add(route.To.Node);
             }
             belt.Cargo = "";
             belt.LastPopTms = tms;
-            changed.Add(route.To.Node);
         }
         else
         {

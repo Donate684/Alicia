@@ -77,9 +77,16 @@ No live-save edits, resource grants, forced quest completion or gameplay launch.
 Common output transfers12/14 and cache-to-cache can now resolve collector output;
 input into miner output remains rejected. Belt routes may source collector51 via
 original output ports and common cargo simulation. Enable6 now supports miners.
-Drone/wireless auto-depot mode/transport timers, exact density, depletion and full
-mine footprints remain outside this restoration. Miner2/3 work in buffer/belt mode;
-their wireless toggle remains unsupported. No fake operation success added for it.
+The December 4 electric drill capture sends operation 17/tag 27 with transport
+component 2403 and enable=true. Alicia now stores the selected mode and remaining
+cycle progress for miner2/3. The reconstructed transport interprets the authored
+cooldown 600 on the existing 60 Hz factory clock (10 seconds). A completed
+transport delivers buffered ore to the factory depot. A power outage pauses
+both mining and transport. Wireless mode disables conveyor pickup from that
+drill while existing conveyor cargo continues. Inventory and machine state
+commit together; switching back restores normal buffer/belt mode. Manual
+deposit-box operation 16, exact density, depletion and full mine footprints
+remain outside this restoration.
 
 ## Verification and deployment
 

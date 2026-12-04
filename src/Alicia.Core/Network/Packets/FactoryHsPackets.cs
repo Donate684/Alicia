@@ -22,7 +22,15 @@ public sealed class ScdFactoryHsFb
 {
     [ProtoMember(1)] public uint ComponentId { get; set; }
     [ProtoMember(4)] public ScdFactoryHsFbCollector? Collector { get; set; }
+    [ProtoMember(5)] public ScdFactoryHsFbBurnPower? BurnPower { get; set; }
     [ProtoMember(6)] public ScdFactoryHsFbCacheTransport? CacheTransport { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactoryHsFbBurnPower
+{
+    [ProtoMember(1)] public long ProgressDecrPerMs { get; set; }
+    [ProtoMember(2)] public long CurrentLeastProgress { get; set; }
 }
 
 [ProtoContract]

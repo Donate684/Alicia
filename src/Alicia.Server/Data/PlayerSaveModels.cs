@@ -234,11 +234,14 @@ public sealed class SavedFactoryMachine
     public string FormulaId { get; set; } = string.Empty;
     public string LastFormulaId { get; set; } = string.Empty;
     public long Progress { get; set; }
+    public bool WirelessEnabled { get; set; }
+    public long WirelessFrames { get; set; }
 
     public SavedFactoryMachine Copy() => new()
     {
         Buffers = Buffers.ToDictionary(p => p.Key, p => new Dictionary<string, int>(p.Value)),
-        FormulaId = FormulaId, LastFormulaId = LastFormulaId, Progress = Progress
+        FormulaId = FormulaId, LastFormulaId = LastFormulaId, Progress = Progress,
+        WirelessEnabled = WirelessEnabled, WirelessFrames = WirelessFrames
     };
 }
 

@@ -116,8 +116,7 @@ public sealed partial class GameServer
                 {
                     interest.NextPositionCheckpointAt = Environment.TickCount64 + 4_000;
                     PlayerSaveManager.SchedulePosition(interest.Uid,
-                        new(interest.CurrentScene, pos.X, pos.Y, pos.Z, interest.Rotation.X, interest.Rotation.Y, interest.Rotation.Z),
-                        message => OnLog?.Invoke("WARN", "Save", message));
+                        new(interest.CurrentScene, pos.X, pos.Y, pos.Z, interest.Rotation.X, interest.Rotation.Y, interest.Rotation.Z));
                 }
 
                 if (enterView != null)

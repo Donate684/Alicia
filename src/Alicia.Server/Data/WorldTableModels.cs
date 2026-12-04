@@ -31,6 +31,12 @@ public sealed class FactoryHubDef
 public sealed class FactoryPowerStationDef
 {
     [JsonPropertyName("powerProvide")] public long PowerProvide { get; set; }
+    [JsonPropertyName("burnSpeed")] public int BurnSpeed { get; set; }
+}
+
+public sealed class FactoryFuelDef
+{
+    [JsonPropertyName("fuelEnergy")] public int FuelEnergy { get; set; }
 }
 
 /// <summary>Wire categories, distinct from FactoryTable.buildingData.type (FacBuildingType).</summary>

@@ -40,6 +40,7 @@ public sealed class MiningProductionTests
     [InlineData("miner_1", false, false)]
     [InlineData("miner_1", false, true)]
     [InlineData("miner_2", true, false)]
+    [InlineData("miner_2", true, true)]
     public async Task Mining_UsesAuthoredPowerRequirement_AndPreservesProgressPickupAndRollback(
         string template, bool requiresPower, bool withBelt)
     {
@@ -122,6 +123,55 @@ public sealed class MiningProductionTests
             Assert.Equal(0, Read<ScFactoryHs>(stopped.Single(p => p.Head.MsgId == 221).Body).FbList.Single(p => p.Collector != null).Collector!.ProgressIncrPerMs);
             var undone = await Send(new CsFactoryHsFb { Undo = true, NodeIdList = [19] }, 202, 34);
             Assert.Empty(Read<ScFactoryHs>(undone.Single(p => p.Head.MsgId == 221).Body).FbList);
+
+            var captured = Convert.FromHexString("0A154348414E4E454C5F4954454D5F5452414E5346455210111A06746573743031DA010508E3121001");
+            var wireless = Read<CsFactoryOp>(captured);
+            Assert.Equal(17, wireless.OpType);
+            Assert.Equal(2403u, wireless.CacheTransportEnable!.ComponentId);
+            wireless.CacheTransportEnable.ComponentId = 1903;
+            var switched = await Send(wireless, 203, 36);
+            var reply = Read<ScFactoryOpRet>(switched.Single(p => p.Head.MsgId == 223).Body);
+            if (!requiresPower)
+            {
+                Assert.Equal(1, reply.RetCode);
+                Assert.False(Node().Machine!.WirelessEnabled);
+                return;
+            }
+            Assert.Equal(0, reply.RetCode);
+            Assert.NotNull(reply.CacheTransportEnable);
+            Assert.True(Assert.Single(PlayerSaveManager.LoadInventory(interest.Uid).FactoryNodes, n => n.NodeId == 19).Machine!.WirelessEnabled);
+            Assert.Empty(interest.Inventory.FactoryItems);
+            await Send(new CsFactoryOp { OpType = 6, EnableNode = new() { NodeId = 19, Enable = true } }, 203, 37);
+            await Tick(9);
+            Assert.Equal(540, Node().Machine!.WirelessFrames);
+            Assert.Empty(interest.Inventory.FactoryItems);
+            var link = Assert.Single(interest.Inventory.FactoryConnections);
+            interest.Inventory.FactoryConnections.Clear();
+            await Tick(12);
+            Assert.Equal(540, Node().Machine!.WirelessFrames);
+            interest.Inventory.FactoryConnections.Add(link);
+            using (PlayerSaveManager.UseIsolatedRoot(blocked)) Assert.False(await Tick(1));
+            Assert.Equal(540, Node().Machine!.WirelessFrames);
+            Assert.Equal(3, Node().Machine!.Buffers[51]["item_originium_ore"]);
+            Assert.Empty(interest.Inventory.FactoryItems);
+            await Tick(0);
+            Assert.Equal(0, Node().Machine!.WirelessFrames);
+            Assert.Empty(Node().Machine!.Buffers[51]);
+            Assert.Equal(3, interest.Inventory.FactoryItems["item_originium_ore"]);
+            interest = Session();
+            interest.Inventory.LoadFromSave(PlayerSaveManager.LoadInventory(interest.Uid), tables);
+            await Tick(120);
+            Assert.True(Node().Machine!.WirelessEnabled);
+            Assert.Equal(0, Node().Machine!.WirelessFrames);
+            var wirelessFocus = await Send(new CsFactoryHsFb { NodeIdList = [19] }, 202, 38);
+            Assert.Equal(60, Read<ScFactoryHs>(wirelessFocus.Single(p => p.Head.MsgId == 221).Body)
+                .FbList.Single(p => p.CacheTransport != null).CacheTransport!.ProgressIncrPerMs);
+            wireless.CacheTransportEnable.Enable = false;
+            await Send(wireless, 203, 39);
+            await Tick(10);
+            Assert.False(Node().Machine!.WirelessEnabled);
+            Assert.Equal(3, interest.Inventory.FactoryItems["item_originium_ore"]);
+            Assert.Equal(3, Node().Machine!.Buffers[51]["item_originium_ore"]);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
         SceneInterestManager Session() { var s = new SceneInterestManager { Uid = "mining" }; s.TransitionToScene("map01_lv001", tables.GetSceneId("map01_lv001"), new(), new()); return s; }
@@ -149,7 +199,7 @@ public sealed class MiningProductionTests
     public void MiningOutput_RoutesThroughCommonConveyor_WithoutDuplicatingOre()
     {
         var (tables, _) = WorldProgressionTests.LoadAssets();
-        var source = Miner();
+        var source = Miner("miner_2");
         source.Machine!.Buffers[51] = new() { ["item_originium_ore"] = 1 };
         var building = tables.FactoryBuildings[source.TemplateId];
         var port = building.OutputPorts[0];
@@ -164,6 +214,9 @@ public sealed class MiningProductionTests
         var route = FactoryConveyor.Resolve([source, belt, sink], tables).Single(r => r.Node == belt);
         Assert.Equal(source, route.From!.Node);
         Assert.Equal(51, route.From.Buffer);
+        source.Machine.WirelessEnabled = true;
+        Assert.Null(FactoryConveyor.Resolve([source, belt, sink], tables).Single(r => r.Node == belt).From);
+        source.Machine.WirelessEnabled = false;
         Assert.True(FactoryConveyor.Step(route, tables, 1000, []));
         Assert.Empty(source.Machine.Buffers[51]);
         Assert.Equal("item_originium_ore", belt.Belt.Cargo);

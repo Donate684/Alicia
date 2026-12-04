@@ -52,6 +52,11 @@ public sealed partial class GameServer
         interest.FactoryFrame = null;
         OnLog?.Invoke("SUCCESS", "Login", $"Player login request: UID='{req.Uid}', Ver='{req.ClientVersion}'");
 
+        if (stream is NetworkStream && !Data.PlayerSaveManager.FlushPassiveUpdates(req.Uid))
+        {
+            await SendErrorCodeAsync(stream, ErrCode.ErrUnknown, "Failed to save pending changes from the previous session.", ct);
+            return;
+        }
         if (!Data.PlayerSaveManager.TryLoadProfile(req.Uid, out var loaded, out string? loadError))
         {
             OnLog?.Invoke("ERROR", "Save", $"Failed to load save profile for UID '{req.Uid}': {loadError}");
@@ -142,6 +147,7 @@ public sealed partial class GameServer
         OnLog?.Invoke("SUCCESS", "Login", $"[OUT] Sent ScLogin for UID '{req.Uid}'");
 
         await SendLoginSequenceAsync(stream, req.Uid, interest, ct);
+        if (stream is NetworkStream) InitializeProfileAutosave(interest);
     }
 
     private async Task SendLoginSequenceAsync(Stream stream, string uid, SceneInterestManager interest, CancellationToken ct)
@@ -210,9 +216,11 @@ public sealed partial class GameServer
         }
 
         // 9. ScFactorySync (CmdId: 200) & ScFactorySyncContext (CmdId: 201)
-        var factoryContext = _factorySync.BuildFactorySyncContext(interest);
+        var (factoryContext, regionNodes) = _factorySync.BuildFactorySyncPackets(interest);
         await SendPacketAsync(stream, CmdId.ScFactorySync, ++serverSeqId, interest.Inventory.BuildFactorySyncPacket(_tables), ct);
         await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, factoryContext, ct);
+        foreach (var nodes in regionNodes)
+            await SendPacketAsync(stream, CmdId.ScFactorySyncRegionNodes, ++serverSeqId, nodes, ct);
         await SendPacketAsync(stream, CmdId.ScFactorySyncCharacterWork, ++serverSeqId, FactoryStaffHandler.BuildSync(interest, _tables), ct);
         await SendPacketAsync(stream, CmdId.ScFactorySyncSkillBoard, ++serverSeqId, new ScFactorySyncSkillBoard
         {

@@ -90,9 +90,7 @@ public sealed class QuestSyncService(
         var interest = ctx.Interest;
         if (ctx.Stream is System.Net.Sockets.NetworkStream && interest.IsAuthenticated)
         {
-            var transport = ctx.Transport;
-            PlayerSaveManager.ScheduleTrackedMission(interest.Uid, interest.Missions.TrackMissionId,
-                message => transport.Log("WARN", "Save", message));
+            PlayerSaveManager.ScheduleTrackedMission(interest.Uid, interest.Missions.TrackMissionId);
         }
         else
             PlayerSaveManager.SaveMissions(interest.Uid, interest.Missions.ExportSave());

@@ -24,6 +24,15 @@ public sealed partial class InventoryManager
                 GetBagCount(item.Id) + GetDepotCount(item.Id) <= 0) continue;
             if (UnlockFormula(formula.Id)) unlocked.Add(formula.Id);
         }
+        var ownedBuildingBlueprints = tables.MachineBlueprintItems
+            .Where(entry => tables.Items.GetValueOrDefault(entry.Key)?.Type == 12 && GetTotalCount(entry.Key) > 0)
+            .Select(entry => entry.Value.ItemId).ToHashSet(StringComparer.Ordinal);
+        foreach (var formula in tables.WorkshopCrafts.Values)
+        {
+            if (formula.Outcomes.Any(outcome => outcome.Count > 0 && ownedBuildingBlueprints.Contains(outcome.Id)) &&
+                UnlockFormula(formula.Id))
+                unlocked.Add(formula.Id);
+        }
         if (FactoryNodes.Any(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 20))
             unlocked.AddRange(UnlockProcessorFormulas(tables));
         return unlocked;
@@ -274,11 +283,12 @@ public sealed partial class InventoryManager
         AddToBagSlots(item, 1, definition.MaxBackpackStackCount, changed) == 0;
 
     internal bool TryTransferMachineBuffer(CsFactoryOp req, Dictionary<string, int> buffer, TableAssetsLoader tables,
-        List<ScdItemGrid> changed, List<int> removed)
+        List<ScdItemGrid> changed, List<int> removed, bool fuelOnly = false)
     {
         if (req.MoveItemBagToCache is { } input)
         {
             if (EquipInBag(input.GridIndex) != null || !_bagGrids.TryGetValue(input.GridIndex, out var slot)) return false;
+            if (fuelOnly && !FactoryBurnPower.IsFuel(slot.Id, tables)) return false;
             int amount = (int)Math.Min(slot.Count, FactoryProduction.Room(buffer, slot.Id, tables));
             if (amount <= 0 || !TryConsumeBagGrid(input.GridIndex, amount, out _, out _, changed, removed)) return false;
             buffer[slot.Id] = buffer.GetValueOrDefault(slot.Id) + amount;

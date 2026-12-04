@@ -31,6 +31,7 @@ public static class FactoryPowerGraph
         long generation = 0;
         foreach (var node in byId.Values)
         {
+            if (tables.FactoryPowerStations.ContainsKey(node.TemplateId)) continue;
             long supply = GetGeneration(node, tables);
             if (supply <= 0) continue;
             generation += supply;
@@ -60,7 +61,8 @@ public static class FactoryPowerGraph
             var extent = tables.FactoryPoles[pole.TemplateId];
             if (extent.RangeExtendW <= 0 && extent.RangeExtendH <= 0) continue;
             var coverage = FactoryGeometry.Footprint(pole.GridX, pole.GridY, pole.Direction, tables.FactoryBuildings[pole.TemplateId].Range!);
-            foreach (var machine in byId.Values.Where(n => n.SceneName == pole.SceneName && tables.GetFactoryNodeDefinition(n.TemplateId).Kind is FactoryNodeKind.Producer or FactoryNodeKind.Collector))
+            foreach (var machine in byId.Values.Where(n => n.SceneName == pole.SceneName &&
+                tables.GetFactoryNodeDefinition(n.TemplateId).Kind is FactoryNodeKind.Producer or FactoryNodeKind.Collector or FactoryNodeKind.BurnPower))
             {
                 var footprint = FactoryGeometry.Footprint(machine.GridX, machine.GridY, machine.Direction, tables.FactoryBuildings[machine.TemplateId].Range!);
                 if (footprint.Right > coverage.Left - extent.RangeExtendW &&
@@ -69,6 +71,8 @@ public static class FactoryPowerGraph
                     footprint.Bottom < coverage.Top + extent.RangeExtendH) powered.Add(machine.NodeId);
             }
         }
+        generation += byId.Values.Where(n => powered.Contains(n.NodeId) && tables.FactoryPowerStations.ContainsKey(n.TemplateId))
+            .Sum(n => FactoryBurnPower.Generation(n, tables));
         long consumption = byId.Values.Where(n => !n.Disabled && powered.Contains(n.NodeId))
             .Sum(n => (long)tables.GetFactoryNodeDefinition(n.TemplateId).Building.PowerConsume);
         return new FactoryPowerState(powered, generation, consumption);
@@ -82,8 +86,7 @@ public static class FactoryPowerGraph
         // representations must not create a second copy of that generation.
         if (definition.Kind == FactoryNodeKind.Hub && node.RepairId.Length > 0) return 0;
         if (definition.Kind == FactoryNodeKind.BurnPower)
-            return node.RemainingBurnProgress <= 0 || !tables.FactoryFuelItems.Contains(node.CurrentBurnItemId) ? 0 :
-                tables.FactoryPowerStations.GetValueOrDefault(node.TemplateId)?.PowerProvide ?? 0;
+            return FactoryBurnPower.Generation(node, tables);
         return definition.PowerGeneration;
     }
 

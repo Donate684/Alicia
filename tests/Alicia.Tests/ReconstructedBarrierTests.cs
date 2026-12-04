@@ -32,6 +32,34 @@ public sealed class ReconstructedBarrierTests
     }
 
     [Fact]
+    public void CampBoundaryLeavesViewAfterCampMissionAndStaysRetiredOnReturn()
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv002")!;
+        var player = new SceneInterestManager();
+        var position = new Alicia.Core.Network.Packets.Vector(113.648f, 31.125f, 188.305f);
+        player.BindMissionCatalog(tables.Missions);
+        player.Missions.LoadFromSave(new()
+        {
+            Missions = [new() { MissionId = StoryScenePhases.CampMission, MissionState = 2 }]
+        }, tables.Missions);
+        var before = player.InitializeScene(scene, scene.SceneId, 2, position, new());
+        Assert.Contains(before.Interactives, i => i.CommonInfo!.Id == 20042);
+
+        player.Missions.LoadFromSave(new()
+        {
+            Missions = [new() { MissionId = StoryScenePhases.CampMission, MissionState = 3 }]
+        }, tables.Missions);
+        var sweep = player.UpdatePosition(scene, position, new());
+        Assert.Contains(sweep.LeaveView!.ObjList, item => item.ObjId == 20042);
+        Assert.False(player.IsRetiredStoryEntity(scene.InteractivesById[20041]));
+        Assert.False(player.IsRetiredStoryEntity(scene.InteractivesById[81]));
+        Assert.Null(player.RevealEntities(scene, [20042]));
+        var returned = player.InitializeScene(scene, scene.SceneId, 2, position, new());
+        Assert.DoesNotContain(returned.Interactives, i => i.CommonInfo!.Id == 20042);
+    }
+
+    [Fact]
     public void Policy_IsSceneIndependent_AndEveryKnownOwnerOrUnknownExternalGraphWins()
     {
         var scene = Synthetic("any-future-map", 987654);

@@ -455,8 +455,7 @@ public sealed partial class GameServer
         if (stream is NetworkStream && interest.IsAuthenticated)
         {
             interest.Inventory.SetQuickBarPos(req.Pos);
-            PlayerSaveManager.ScheduleQuickBarPosition(interest.Uid, interest.Inventory.QuickBarPos,
-                message => OnLog?.Invoke("WARN", "Save", message));
+            PlayerSaveManager.ScheduleQuickBarPosition(interest.Uid, interest.Inventory.QuickBarPos);
         }
         else
         {

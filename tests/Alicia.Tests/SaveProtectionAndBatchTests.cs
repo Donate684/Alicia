@@ -253,9 +253,15 @@ public sealed class SaveProtectionAndBatchTests
             {
                 active.Position = new(111, 222, 333);
                 active.Wallet.Gold = 71;
+                active.Inventory.SetQuickBarPos(3);
+                PlayerSaveManager.ScheduleQuickBarPosition(uid, 3);
+                active.Inventory.FactoryItems["item_originium_ore"] = 8;
+                PlayerSaveManager.ScheduleFactoryState(uid, active.Inventory);
             }
             finally { active.CommandGate.Release(); }
 
+            Assert.Equal(0, PlayerSaveManager.LoadInventory(uid).QuickBarPos);
+            Assert.Equal(0, PlayerSaveManager.LoadInventory(uid).FactoryItems.GetValueOrDefault("item_originium_ore"));
             server.Stop();
             Assert.Empty(sessions);
             Assert.True(PlayerSaveManager.TryLoadProfile(uid, out var saved, out var error), error);
@@ -263,6 +269,8 @@ public sealed class SaveProtectionAndBatchTests
             Assert.Equal(222, saved.World.PosY);
             Assert.Equal(333, saved.World.PosZ);
             Assert.Equal(71, saved.Wallet.Gold);
+            Assert.Equal(3, saved.Inventory.QuickBarPos);
+            Assert.Equal(8, saved.Inventory.FactoryItems["item_originium_ore"]);
         }
         finally
         {

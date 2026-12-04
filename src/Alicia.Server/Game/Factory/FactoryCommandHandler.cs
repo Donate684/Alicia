@@ -32,7 +32,8 @@ public sealed class FactoryCommandHandler(
         }
 
         int arms = new object?[] { req.EnableNode, req.SetSelectTarget, req.MoveItemConveyorToBag, req.PlaceBoxConveyor, req.DismantleBoxConveyor, req.MoveItemCacheToCache, req.MoveItemBagToCache, req.MoveItemCacheToBag, req.MoveItemCacheToDepot, req.MoveNode, req.Place,
-            req.Dismantle, req.AddConnection, req.DelConnection, req.MoveItemGridBoxToBag, req.MoveItemBagToGridBox, req.MoveItemDepotToCache }
+            req.Dismantle, req.AddConnection, req.DelConnection, req.MoveItemGridBoxToBag, req.MoveItemBagToGridBox, req.MoveItemDepotToCache,
+            req.CacheTransportEnable }
             .Count(value => value != null);
         if (arms > 1)
         {
@@ -80,6 +81,9 @@ public sealed class FactoryCommandHandler(
                 break;
             case FactoryOpType.MoveItemDepotToCache when req.MoveItemDepotToCache != null:
                 await _logistics.HandleFactoryDepotToCacheAsync(ctx, head, req, regionName);
+                break;
+            case FactoryOpType.CacheTransportEnable when req.CacheTransportEnable != null:
+                await _logistics.HandleMiningWirelessModeAsync(ctx, head, req, regionName);
                 break;
             case FactoryOpType.MoveItemBagToCache when req.MoveItemBagToCache != null:
             case FactoryOpType.MoveItemCacheToBag when req.MoveItemCacheToBag != null:
@@ -284,14 +288,6 @@ public sealed class FactoryCommandHandler(
         var tables = _transport.Tables;
         uint nodeId = req.Dismantle!.NodeId;
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == nodeId);
-        if (node?.GridBoxItems?.Any(i => i.Count > 0) == true || node?.Machine?.Progress > 0 ||
-            node?.Workers is { Count: > 0 } ||
-            node?.Recycler is { } recycler && (recycler.Materials.Count > 0 || recycler.Equipment.Count > 0 || recycler.Products.Count > 0) ||
-            node?.Machine?.Buffers.Values.Any(b => b.Values.Any(v => v > 0)) == true)
-        {
-            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Empty the storage before dismantling it.");
-            return;
-        }
         if (node == null || node.SceneName != interest.CurrentScene ||
             (!string.IsNullOrEmpty(req.Dismantle.SceneName) && req.Dismantle.SceneName != node.SceneName) ||
             !string.IsNullOrEmpty(node.InstKey) || _sync.GetFactoryRegion(node.SceneName) != regionName ||
@@ -308,6 +304,26 @@ public sealed class FactoryCommandHandler(
             return;
         }
 
+        bool isMiner = tables.FactoryMiners.TryGetValue(node.TemplateId, out var miner);
+        var ore = isMiner ? node.Machine?.Buffers.GetValueOrDefault(51) : null;
+        if (node.GridBoxItems?.Any(i => i.Count > 0) == true ||
+            node.Workers is { Count: > 0 } ||
+            node.Recycler is { } recycler && (recycler.Materials.Count > 0 || recycler.Equipment.Count > 0 || recycler.Products.Count > 0) ||
+            !isMiner && node.Machine?.Progress > 0 ||
+            node.Machine?.Buffers.Any(b => (!isMiner || b.Key != 51) && b.Value.Values.Any(v => v > 0)) == true)
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Empty the storage before dismantling it.");
+            return;
+        }
+        var recoveredOre = ore?.Where(p => p.Value > 0).ToList() ?? [];
+        if (recoveredOre.Any(p => !miner!.Mineable.Contains(p.Key) ||
+            tables.Items.GetValueOrDefault(p.Key)?.DepotType != ItemDepotType.Factory ||
+            interest.Inventory.FactoryItems.GetValueOrDefault(p.Key) > long.MaxValue - p.Value))
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "The drill output could not be returned to the factory depot.");
+            return;
+        }
+
         var before = interest.ExportInventorySave();
         var nodes = interest.Inventory.FactoryNodes.ToDictionary(n => n.NodeId);
         var removedConnIds = interest.Inventory.FactoryConnections
@@ -321,6 +337,13 @@ public sealed class FactoryCommandHandler(
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var modBagGrids = new List<ScdItemGrid>();
         interest.Inventory.GrantToBagOrDepot(itemId, 1, tables, modStackables, addedInsts, modBagGrids);
+        foreach (var (oreId, amount) in recoveredOre)
+        {
+            var (_, total) = interest.Inventory.AddStackable(ItemDepotType.Factory, oreId, amount);
+            if (!modStackables.TryGetValue(ItemDepotType.Factory, out var depot))
+                modStackables[ItemDepotType.Factory] = depot = new(StringComparer.OrdinalIgnoreCase);
+            depot[oreId] = total;
+        }
 
         if (!await _sync.CommitFactoryOperationAsync(ctx, head, req, before)) return;
 
@@ -338,7 +361,7 @@ public sealed class FactoryCommandHandler(
                 Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
                 Name = _sync.ToFactoryWireRegion(regionName),
                 SceneName = node.SceneName,
-                Level = 1,
+                Level = FactoryTechnology.RegionLevel(interest.Inventory, tables, node.SceneName),
                 RemoveConnections = removedConnIds
             });
         }
@@ -367,6 +390,8 @@ public sealed class FactoryCommandHandler(
         if (tables.FactoryBuildings[node.TemplateId].Type == 12)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRecycler,
                 new ScFactoryModifyRecycler { DelList = [FactoryNodeBuilder.BuildRecycler(node, _sync.ToFactoryWireRegion(regionName))] });
+        if (recoveredOre.Count > 0)
+            await _sync.AdvanceQuestsAfterFactoryOpAsync(ctx);
     }
 
     private async Task SyncBuildingCapacityAndPowerAsync(SessionContext ctx, string region)
@@ -406,6 +431,7 @@ public sealed class FactoryCommandHandler(
         MoveItemConveyorToBag = req.MoveItemConveyorToBag == null ? null : new(),
         MoveItemCacheToDepot = req.MoveItemCacheToDepot == null ? null : new(),
         MoveItemDepotToCache = req.MoveItemDepotToCache == null ? null : new(),
+        CacheTransportEnable = req.CacheTransportEnable == null ? null : new(),
         MoveItemGridBoxToBag = req.MoveItemGridBoxToBag == null ? null : new(),
         MoveItemBagToGridBox = req.MoveItemBagToGridBox == null ? null : new()
     };

@@ -27,7 +27,7 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, FactoryItemStorageDef> FactoryItemStorage { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, SceneAreaDef> SceneAreas { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryNodeDefinition> FactoryNodeDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
-    public HashSet<string> FactoryFuelItems { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, FactoryFuelDef> FactoryFuelItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<FactorySceneNodeDefinition> FactorySceneNodes { get; private set; } = [];
 
     private void LoadWorldTables(string root, JsonSerializerOptions options, Action<string, string, string>? log)
@@ -58,8 +58,7 @@ public sealed partial class TableAssetsLoader
         if (!File.Exists(tablePath)) return;
         using var doc = JsonDocument.Parse(File.ReadAllText(tablePath));
         var table = doc.RootElement;
-        if (table.TryGetProperty("fuelItemData", out var fuels))
-            foreach (var fuel in fuels.EnumerateObject()) FactoryFuelItems.Add(fuel.Name);
+        ReadSection("fuelItemData", FactoryFuelItems);
         if (table.TryGetProperty("manufactCraftData", out var manufact))
             foreach (var formula in manufact.EnumerateObject()) FactoryManufactFormulaIds.Add(formula.Name);
         ReadSection("regionData", FactoryRegions);
