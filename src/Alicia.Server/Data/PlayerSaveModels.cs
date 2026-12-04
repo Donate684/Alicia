@@ -189,6 +189,7 @@ public sealed class SavedFactoryNode
     public SavedFactoryMachine? Machine { get; set; }
     public string CurrentBurnItemId { get; set; } = string.Empty;
     public long RemainingBurnProgress { get; set; }
+    public long HealChargeFrames { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedFactoryStorageItem>? GridBoxItems { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

@@ -281,8 +281,7 @@ public sealed class FactoryLogisticsHandler(
                 await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Machine setting could not be saved.");
                 return;
             }
-            var group = interest.Inventory.FactoryNodes.Where(n => _sync.GetFactoryRegion(n.SceneName) == region);
-            var power = FactoryPowerGraph.Evaluate(group, interest.Inventory.FactoryConnections, tables);
+            var power = FactoryPowerGraph.EvaluateRegion(interest.Inventory, tables, region);
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionNodes, new ScFactoryModifyRegionNodes
             {
                 Name = _sync.ToFactoryWireRegion(region),

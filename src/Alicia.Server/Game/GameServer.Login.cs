@@ -187,7 +187,7 @@ public sealed partial class GameServer
 
         // 5. ScSyncAllUnlock (CmdId: 160)
         await SendPacketAsync(stream, CmdId.ScSyncAllBloc, ++serverSeqId, ExchangeHandler.BuildShopSync(_tables, interest.Wallet), ct);
-        await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, ProgressionArchiveService.BuildClientUnlocks(interest.Inventory), ct);
+        await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, ProgressionArchiveService.BuildClientUnlocks(interest.Inventory, _tables), ct);
 
         // 6. ScSyncAllGuide (CmdId: 140)
         await SendPacketAsync(stream, CmdId.ScSyncAllGuide, ++serverSeqId, interest.Missions.BuildSyncGuidePacket(), ct);
@@ -227,7 +227,7 @@ public sealed partial class GameServer
             Machines = FactoryStaffHandler.BuildSkillBoards(interest, _tables)
         }, ct);
 
-        await _factorySync.SyncMiningFeedbackAsync(CreateContext(stream, interest, ct));
+        await _factorySync.SyncMachineFeedbackAsync(CreateContext(stream, interest, ct));
         _progression.ReconcileOwnedItemDiscovery(interest);
         _progression.ReconcilePrts(interest);
 

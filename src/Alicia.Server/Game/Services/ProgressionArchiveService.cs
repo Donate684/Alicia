@@ -17,12 +17,17 @@ public sealed class ProgressionArchiveService(IServerTransport transport)
 
     private readonly IServerTransport _transport = transport;
 
-    public static ScSyncAllUnlock BuildClientUnlocks(InventoryManager inventory) => new()
+    public static ScSyncAllUnlock BuildClientUnlocks(InventoryManager inventory, TableAssetsLoader tables)
     {
-        UnlockSystems = [.. Enum.GetValues<UnlockSystemType>()
-            .Where(value => value != UnlockSystemType.FacConveyor || FactoryTechnology.CanPlaceConveyors(inventory))
-            .Select(value => (int)value), LegacyFactoryQuickbarUnlock]
-    };
+        var logistics = tables.FactoryTechNodes.Values.Where(node => inventory.UnlockedTechnologies.Contains(node.TechId))
+            .Select(FactoryTechnology.LogisticsUnlock).ToHashSet();
+        return new()
+        {
+            UnlockSystems = [.. Enum.GetValues<UnlockSystemType>()
+                .Where(system => !FactoryTechnology.IsLogisticsSystem(system) || logistics.Contains(system))
+                .Select(system => (int)system), LegacyFactoryQuickbarUnlock]
+        };
+    }
 
     // ── PRTS Archive ─────────────────────────────────────────────────────────
 

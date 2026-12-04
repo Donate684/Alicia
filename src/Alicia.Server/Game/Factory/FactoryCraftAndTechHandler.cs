@@ -118,6 +118,14 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, delta);
         if (formulas.Count > 0)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyFormulaMan, new ScFactoryModifyFormulaMan { NewUnlocked = formulas });
+        if (before.UnlockedTechnologies?.Contains(id) != true &&
+            FactoryTechnology.ProcessorUpgrade(tables.FactoryTechNodes[id], tables) is { } upgrade)
+        {
+            var machines = interest.Inventory.FactoryNodes.Where(n => n.TemplateId == upgrade.Template)
+                .Select(n => FactoryProcessor.Project(n, tables.ProcessorConst)).ToList();
+            if (machines.Count > 0)
+                await ctx.NotifyAsync(CmdId.ScFactoryModifyProcessor, new ScFactoryModifyProcessor { Machines = machines });
+        }
         await ctx.SendAsync(CmdId.ScFactoryModifyStt, head.UpSeqId,
             new ScFactoryModifyStt { Nodes = FactoryTechnology.Project(interest.Inventory, tables).Nodes.Where(n => n.Id == id).ToList() });
         if (before.UnlockedTechnologies?.Contains(id) != true &&
@@ -125,8 +133,8 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
             sync.GetFactoryRegion(expansion.Scene) is { } region)
             await sync.SyncFactoryCapacityAsync(ctx, region);
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
-        if (id == FactoryTechnology.ConveyorResearch && before.UnlockedTechnologies?.Contains(id) != true)
-            await ctx.NotifyAsync(CmdId.ScSyncAllUnlock, ProgressionArchiveService.BuildClientUnlocks(interest.Inventory));
+        if (before.UnlockedTechnologies?.Contains(id) != true && FactoryTechnology.LogisticsUnlock(tables.FactoryTechNodes[id]) != null)
+            await ctx.NotifyAsync(CmdId.ScSyncAllUnlock, ProgressionArchiveService.BuildClientUnlocks(interest.Inventory, tables));
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 

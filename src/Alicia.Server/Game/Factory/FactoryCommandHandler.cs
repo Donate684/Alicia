@@ -33,7 +33,7 @@ public sealed class FactoryCommandHandler(
 
         int arms = new object?[] { req.EnableNode, req.SetSelectTarget, req.MoveItemConveyorToBag, req.PlaceBoxConveyor, req.DismantleBoxConveyor, req.MoveItemCacheToCache, req.MoveItemBagToCache, req.MoveItemCacheToBag, req.MoveItemCacheToDepot, req.MoveNode, req.Place,
             req.Dismantle, req.AddConnection, req.DelConnection, req.MoveItemGridBoxToBag, req.MoveItemBagToGridBox, req.MoveItemDepotToCache,
-            req.CacheTransportEnable }
+            req.CacheTransportEnable, req.UseHealTowerPoint }
             .Count(value => value != null);
         if (arms > 1)
         {
@@ -85,6 +85,9 @@ public sealed class FactoryCommandHandler(
             case FactoryOpType.CacheTransportEnable when req.CacheTransportEnable != null:
                 await _logistics.HandleMiningWirelessModeAsync(ctx, head, req, regionName);
                 break;
+            case FactoryOpType.UseHealTowerPoint when req.UseHealTowerPoint != null:
+                await HandleMedicalTowerUseAsync(ctx, head, req, regionName);
+                break;
             case FactoryOpType.MoveItemBagToCache when req.MoveItemBagToCache != null:
             case FactoryOpType.MoveItemCacheToBag when req.MoveItemCacheToBag != null:
                 await _logistics.HandleFactoryMachineTransferAsync(ctx, head, req, regionName);
@@ -115,6 +118,49 @@ public sealed class FactoryCommandHandler(
                 });
                 break;
         }
+    }
+
+    private async Task HandleMedicalTowerUseAsync(SessionContext ctx, CsHead head, CsFactoryOp req, string region)
+    {
+        var interest = ctx.Interest;
+        var tables = _transport.Tables;
+        var use = req.UseHealTowerPoint!;
+        var nodes = interest.Inventory.FactoryNodes.Where(n => _sync.GetFactoryRegion(n.SceneName) == region).ToList();
+        var tower = nodes.Find(n => n.SceneName == interest.CurrentScene && !n.Disabled &&
+            n.NodeId * 100UL + 1 == use.ComponentId && tables.FactoryMedics.ContainsKey(n.TemplateId));
+        if (tower?.WorldPosition is not { } position || !tables.FactoryMedics.TryGetValue(tower.TemplateId, out var medic) ||
+            medic.EnergyChargeTicks <= 0 || use.UseCount == 0 ||
+            (use.UseCount != medic.HealingCost && use.UseCount != medic.ChargeNum) ||
+            !FactoryHealTower.IsInRange(interest.Position, position, tower.Width, tower.Height, medic.HealingRadius))
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Invalid or unavailable medical tower.");
+            return;
+        }
+
+        var power = FactoryPowerGraph.EvaluateRegion(interest.Inventory, tables, region);
+        long reserve = FactoryPowerReserve.Clamp(interest.Inventory.FactoryPowerReserveFrames.GetValueOrDefault(region),
+            _sync.GetPowerStorageCapacity(nodes, region));
+        long cost = use.UseCount * (long)medic.EnergyChargeTicks;
+        if (tower.HealChargeFrames < cost || !power.PoweredNodes.Contains(tower.NodeId) || !FactoryPowerReserve.CanRun(reserve, power))
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "The medical tower has insufficient power or charge.");
+            return;
+        }
+
+        tower.HealChargeFrames -= cost;
+        if (!_sync.SaveFactoryRequest(interest, req, head))
+        {
+            tower.HealChargeFrames += cost;
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Medical tower charge could not be saved.");
+            return;
+        }
+
+        // MedicFunction.Run passes a client-side effect callback to this operation.
+        await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
+        {
+            Index = req.Index, OpType = req.OpType, UseHealTowerPoint = new() { UsedCount = use.UseCount }
+        });
+        await _sync.SyncMachineFeedbackAsync(ctx, includeMining: false);
     }
 
     private async Task HandleFactoryPlaceAsync(SessionContext ctx, CsHead head, CsFactoryOp req, string regionName)
@@ -251,8 +297,7 @@ public sealed class FactoryCommandHandler(
         }
         if (node.InteractiveObjectId != 0 && interest.Visibility.DetachFactoryActor(node.InteractiveObjectId) is { } leave)
             await ctx.NotifyAsync(CmdId.ScObjectLeaveView, leave);
-        var local = interest.Inventory.FactoryNodes.Where(n => _sync.GetFactoryRegion(n.SceneName) == region);
-        var powered = FactoryPowerGraph.Evaluate(local, interest.Inventory.FactoryConnections, tables).PoweredNodes;
+        var powered = FactoryPowerGraph.EvaluateRegion(interest.Inventory, tables, region).PoweredNodes;
         await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionNodes, new ScFactoryModifyRegionNodes
         {
             Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
@@ -432,6 +477,7 @@ public sealed class FactoryCommandHandler(
         MoveItemCacheToDepot = req.MoveItemCacheToDepot == null ? null : new(),
         MoveItemDepotToCache = req.MoveItemDepotToCache == null ? null : new(),
         CacheTransportEnable = req.CacheTransportEnable == null ? null : new(),
+        UseHealTowerPoint = req.UseHealTowerPoint == null ? null : new() { UsedCount = req.UseHealTowerPoint.UseCount },
         MoveItemGridBoxToBag = req.MoveItemGridBoxToBag == null ? null : new(),
         MoveItemBagToGridBox = req.MoveItemBagToGridBox == null ? null : new()
     };

@@ -98,6 +98,61 @@ public sealed class StoryCharacterRewardTests
 public sealed partial class TcpProtocolIntegrationTests
 {
     [Fact]
+    public async Task QuarryConversationGrantsKholecAndRemovesOnlyTheMeetingActors()
+    {
+        const string scene = "map01_lv003", mission = "mission_mai_e2m1", dialog = "dlg_e2m1q1";
+        ulong[] meetingActors = [10021, 10022];
+        string[] team = ["chr_0003_endmin", "chr_0004_pelica", "chr_0005_chen", StoryCharacterRewardTests.Wulfgard];
+        PlayerSaveManager.SaveWorld(_testUid, new WorldSaveState
+        {
+            SceneName = scene, PosX = 271.197f, PosY = 132.847f, PosZ = 315.155f,
+            OwnedChars = [.. team], TeamChars = [.. team]
+        });
+        PlayerSaveManager.SaveMissions(_testUid, new MissionsSaveState
+        {
+            TrackMissionId = mission,
+            Missions = [new() { MissionId = mission, MissionState = 2 }],
+            Quests = [new() { QuestId = mission + "_q#1", QuestState = 2 }]
+        });
+        int port = GetFreeTcpPort();
+        _server.Start(port);
+        _client = new TcpClient();
+        await _client.ConnectAsync(IPAddress.Loopback, port);
+        _stream = _client.GetStream();
+        await SendFrameAsync(_stream, CmdId.CsLogin, 1,
+            new CsLogin { Uid = _testUid, Token = "test_token", ClientVersion = "0.1.4" });
+        var login = await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
+        var roster = Deserialize<ScSyncCharBagInfo>(Assert.Single(login, f => f.Head.MsgId == (int)CmdId.ScSyncCharBagInfo).Body);
+        Assert.DoesNotContain(roster.CharInfo, c => c.TemplateId == StoryCharacterRewards.Kholec);
+
+        await SendFrameAsync(_stream, CmdId.CsSceneLoadFinish, 2, new CsSceneLoadFinish { SceneName = scene });
+        await SendFrameAsync(_stream, CmdId.CsPing, 3, new CsPing());
+        var arrival = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        var entered = arrival.Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .SelectMany(f => Deserialize<ScObjectEnterView>(f.Body).Detail!.NpcList).Select(npc => npc.CommonInfo!.Id).ToList();
+        Assert.All(meetingActors, id => Assert.Contains(id, entered));
+
+        await SendFrameAsync(_stream, CmdId.CsFinishDialog, 4, new CsFinishDialog { DialogId = dialog });
+        await SendFrameAsync(_stream, CmdId.CsPing, 5, new CsPing());
+        var frames = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        var grant = Deserialize<ScCharBagAddChar>(Assert.Single(frames, f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar).Body).Character!;
+        Assert.Equal(StoryCharacterRewards.Kholec, grant.TemplateId);
+        Assert.NotEqual(0UL, grant.WeaponId);
+        var removed = frames.Where(f => f.Head.MsgId == (int)CmdId.ScObjectLeaveView)
+            .SelectMany(f => Deserialize<ScObjectLeaveView>(f.Body).ObjList).Select(actor => actor.ObjId).ToList();
+        Assert.All(meetingActors, id => Assert.Contains(id, removed));
+        Assert.DoesNotContain(10044UL, removed);
+        var saved = PlayerSaveManager.LoadWorld(_testUid, out _);
+        Assert.Single(saved.OwnedChars, id => id == StoryCharacterRewards.Kholec);
+        Assert.Equal(team, saved.TeamChars);
+
+        await SendFrameAsync(_stream, CmdId.CsFinishDialog, 6, new CsFinishDialog { DialogId = dialog });
+        await SendFrameAsync(_stream, CmdId.CsPing, 7, new CsPing());
+        Assert.DoesNotContain(await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5)),
+            f => f.Head.MsgId == (int)CmdId.ScCharBagAddChar);
+    }
+
+    [Fact]
     public async Task WulfgardUnlocksAfterTheConversationWithoutChangingTheActiveSquad()
     {
         PlayerSaveManager.SaveWorld(_testUid, new WorldSaveState

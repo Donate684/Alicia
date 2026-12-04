@@ -256,6 +256,7 @@ public sealed partial class ProcessorCraftTests
         private readonly GameServer _server = new();
         public SceneInterestManager Interest { get; } = new() { Uid = "processor" };
         public TableAssetsLoader Tables { get; }
+        public GameServer Server => _server;
         public SavedFactoryNode Node => Interest.Inventory.FactoryNodes.Single(n => n.TemplateId == "sp_proc_sta_1");
         public Fixture()
         {

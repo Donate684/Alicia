@@ -45,6 +45,10 @@ public static class FactoryBootstrap
             node.Processor = new() { LastRefinePointRecoverTs = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeSeconds() };
             changed = true;
         }
+        foreach (string id in inventory.UnlockedTechnologies)
+            if (tables.FactoryTechNodes.TryGetValue(id, out var tech) && FactoryTechnology.ProcessorUpgrade(tech, tables) is { } upgrade)
+                foreach (var node in inventory.FactoryNodes.Where(n => n.TemplateId == upgrade.Template))
+                    changed |= FactoryTechnology.RaiseProcessorLevel(node, upgrade.Level);
         foreach (var node in inventory.FactoryNodes)
         {
             if (tables.GetFactoryNodeDefinition(node.TemplateId).Kind == FactoryNodeKind.Hub && node.RepairId.Length == 0)

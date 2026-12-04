@@ -11,6 +11,15 @@ public static class FactoryTechnology
     internal static bool CanPlaceConveyors(InventoryManager inventory) =>
         inventory.UnlockedTechnologies.Contains(ConveyorResearch);
 
+    internal static bool IsLogisticsSystem(UnlockSystemType system) =>
+        system is UnlockSystemType.FacConveyor or UnlockSystemType.FacBridge or
+            UnlockSystemType.FacSplitter or UnlockSystemType.FacMerger;
+
+    internal static UnlockSystemType? LogisticsUnlock(FactoryTechNode node) =>
+        node.Action is { ActionType: 2004, Parameters: [var parameter] } &&
+        parameter.ValueStringList is [var name] && Enum.TryParse<UnlockSystemType>(name, out var system) &&
+        Enum.GetName(system) == name && IsLogisticsSystem(system) ? system : null;
+
     public static ScdFactorySyncStt Project(InventoryManager inventory, TableAssetsLoader tables) =>
         new() { Nodes = ProjectNodes(inventory, tables, tables.FactoryTechNodes.Values) };
 
@@ -44,14 +53,27 @@ public static class FactoryTechnology
             .Where(expansion => expansion?.Scene == scene).Select(expansion => expansion!.Value.Level)
             .DefaultIfEmpty(1).Max();
 
+    internal static (string Template, int Level)? ProcessorUpgrade(FactoryTechNode node, TableAssetsLoader tables) =>
+        node.Action is { ActionType: 502, Parameters: [var building, var tier] } &&
+        building.ValueStringList is [var template] && tier.ValueIntList is [var level] && level > 1 &&
+        tables.FactoryBuildings.GetValueOrDefault(template)?.Type == 20 ? (template, level) : null;
+
+    internal static bool RaiseProcessorLevel(SavedFactoryNode node, int level)
+    {
+        if ((node.Processor?.Level ?? 1) >= level) return false;
+        node.Processor ??= new();
+        node.Processor.Level = level;
+        return true;
+    }
+
     private static (int Value, bool Met) Progress(InventoryManager inventory, TableAssetsLoader tables,
         FactoryTechNode node, FactoryTechCondition condition)
     {
         if (condition is { ConditionType: 511, Parameters: [var power] } && power.ValueIntList is [var required] &&
             required > 0 && Expansion(node, tables) is { } expansion)
         {
-            var nodes = inventory.FactoryNodes.Where(n => n.SceneName == expansion.Scene);
-            long generation = FactoryPowerGraph.Evaluate(nodes, inventory.FactoryConnections, tables).Generation;
+            string? region = tables.GetFactoryRegion(expansion.Scene);
+            long generation = region == null ? 0 : FactoryPowerGraph.EvaluateRegion(inventory, tables, region).Generation;
             return ((int)Math.Min(generation, int.MaxValue), generation >= required);
         }
 
@@ -76,8 +98,9 @@ public static class FactoryTechnology
             node.Conditions.Any(c => !Progress(inventory, tables, node, c).Met)) return false;
         string? target = node.Action?.Parameters is [var parameter] && parameter.ValueStringList is [var value] ? value : null;
         bool grantsBlueprint = node.Action?.ActionType == 501 && target != null && tables.Items.TryGetValue(target, out var item) && item.Type == 12;
-        bool opensConveyor = id == ConveyorResearch && node.Action?.ActionType == 2004 && target == nameof(UnlockSystemType.FacConveyor);
-        if (!grantsBlueprint && !opensConveyor && Expansion(node, tables) == null) return false;
+        bool opensLogistics = LogisticsUnlock(node) != null;
+        var processorUpgrade = ProcessorUpgrade(node, tables);
+        if (!grantsBlueprint && !opensLogistics && Expansion(node, tables) == null && processorUpgrade == null) return false;
         var costs = node.CostItems.GroupBy(c => c.Id, StringComparer.Ordinal)
             .Select(g => (Id: g.Key, Count: g.Sum(c => (long)c.Count))).ToList();
         var rewards = node.UnlockReward.Where(r => r.Count > 0).GroupBy(r => r.ItemId, StringComparer.Ordinal)
@@ -98,6 +121,9 @@ public static class FactoryTechnology
         foreach (var reward in rewards) inventory.GrantToBagOrDepot(reward.Key, reward.Value, tables, depots, added, grids);
         removed.RemoveAll(index => grids.Any(grid => grid.GridIndex == index));
         inventory.UnlockedTechnologies.Add(id);
+        if (processorUpgrade is { } upgrade)
+            foreach (var station in inventory.FactoryNodes.Where(n => n.TemplateId == upgrade.Template))
+                RaiseProcessorLevel(station, upgrade.Level);
         delta = inventory.BuildSyncModifyPacket(stackables: depots, addedInsts: added, bagGrids: grids, delBagGrids: removed, isNew: true);
         error = "";
         return true;

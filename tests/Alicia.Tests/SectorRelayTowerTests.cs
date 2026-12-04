@@ -1,3 +1,4 @@
+using System.Reflection;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
 using Alicia.Server.Game;
@@ -9,6 +10,81 @@ namespace Alicia.Tests;
 public sealed class SectorRelayTowerTests
 {
     private const string Gate = "map01_lv001_power_gate_2";
+
+    [Fact]
+    public void QuarryEntryRelayMovesSavedNodeAndReceivesPowerThroughTheExistingHubLink()
+    {
+        const string quarry = "map01_lv003";
+        using var server = new GameServer();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", flags)!.GetValue(server)!;
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", flags)!.GetValue(server)!;
+        tables.LoadFromAssets();
+        levels.LoadFromAssets();
+        var inventory = new InventoryManager();
+        FactoryBootstrap.Ensure(inventory, tables, levels, "map01_lv001");
+        FactoryBootstrap.Ensure(inventory, tables, levels, quarry);
+        var hub = inventory.FactoryNodes.Single(node => node.NodeId == 1);
+        var sender = inventory.FactoryNodes.Single(node => node.InstKey == Gate);
+        var receiver = inventory.FactoryNodes.Single(node => node.InstKey == "map01_lv003_power_gate_1");
+        var otherGate = inventory.FactoryNodes.Single(node => node.InstKey == "map01_lv003_power_gate_2");
+        receiver.WorldPosition = new() { X = 233.11472f, Y = 138.713f, Z = 296.37946f };
+        receiver.GridX = 233;
+        receiver.GridY = 296;
+        var drill = new SavedFactoryNode { NodeId = inventory.AllocateFactoryNodeId(), SceneName = quarry, TemplateId = "miner_2" };
+        inventory.FactoryNodes.Add(drill);
+        var output = new SavedFactoryConnection
+        {
+            SceneName = quarry, Ports = [new() { Id = receiver.NodeId * 100 + 1 }, new() { Id = drill.NodeId }]
+        };
+        var input = new SavedFactoryConnection
+        {
+            SceneName = hub.SceneName, Ports = [new() { Id = hub.NodeId }, new() { Id = sender.NodeId * 100 + 1 }]
+        };
+        inventory.FactoryConnections.Add(output);
+        string homeRegion = tables.GetFactoryRegion(hub.SceneName)!;
+        string quarryRegion = tables.GetFactoryRegion(quarry)!;
+        var previous = FactoryPowerGraph.EvaluateRegions(inventory, tables);
+        Assert.DoesNotContain(receiver.NodeId, previous[quarryRegion].PoweredNodes);
+        Assert.DoesNotContain(drill.NodeId, previous[quarryRegion].PoweredNodes);
+        Assert.Equal(0, previous[quarryRegion].Generation);
+
+        inventory.FactoryConnections.Add(input);
+        Assert.True(FactoryBootstrap.Ensure(inventory, tables, levels, quarry).Changed);
+        Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels, quarry).Changed);
+        Assert.Equal((235, 290), (receiver.GridX, receiver.GridY));
+        Assert.Equal(234.533f, receiver.WorldPosition.X, 3);
+        Assert.Equal(136.015f, receiver.WorldPosition.Y, 3);
+        Assert.Equal(289.955f, receiver.WorldPosition.Z, 3);
+        Assert.Equal(950006UL, receiver.InteractiveObjectId);
+        Assert.Contains(input, inventory.FactoryConnections);
+
+        inventory.LoadFromSave(inventory.ExportSave(), tables);
+        var network = FactoryPowerGraph.EvaluateRegions(inventory, tables);
+        Assert.Contains(receiver.NodeId, network[quarryRegion].PoweredNodes);
+        Assert.Contains(drill.NodeId, network[quarryRegion].PoweredNodes);
+        Assert.DoesNotContain(otherGate.NodeId, network[quarryRegion].PoweredNodes);
+        Assert.Equal(2, network[quarryRegion].Generation);
+        Assert.Equal(previous[homeRegion].Generation + previous[quarryRegion].Generation,
+            network[homeRegion].Generation + network[quarryRegion].Generation);
+        Assert.True(FactoryNodeBuilder.Build(receiver, tables, network[quarryRegion].PoweredNodes.Contains(receiver.NodeId))
+            .Components.Single().PowerPole!.InPower);
+
+        var interest = new SceneInterestManager();
+        interest.TransitionToScene(quarry, tables.GetSceneId(quarry), new(), new());
+        interest.Inventory.LoadFromSave(inventory.ExportSave(), tables);
+        interest.Inventory.FactoryPowerReserveFrames[homeRegion] = 60_000;
+        interest.Inventory.FactoryPowerReserveFrames[quarryRegion] = 120_000;
+        var panel = Assert.Single(server.FactorySync.BuildClientBootstrapContext(interest).Regions).Blackboard!.Power!;
+        Assert.Equal(100, panel.PowerGen);
+        Assert.Equal(2, panel.PowerCost);
+        Assert.Equal(10_100_000, panel.PowerSaveMax);
+        Assert.Equal(3_000, panel.PowerSaveCurrent);
+
+        inventory.FactoryConnections.RemoveAll(link => link.SceneName == hub.SceneName);
+        Assert.DoesNotContain(receiver.NodeId,
+            FactoryPowerGraph.EvaluateRegion(inventory, tables, quarryRegion).PoweredNodes);
+    }
 
     [Fact]
     public void WesternWastelandCorrection_MovesSavedTowerToHeroPosition()
@@ -131,7 +207,7 @@ public sealed class SectorRelayTowerTests
     }
 
     [Fact]
-    public void SectorRelay_UsesRealTypeInstKeyAndInteractive_WithoutInventingPowerOrComponents()
+    public void SectorRelay_ExposesTheNativeWireEndpointWithoutGeneratingPower()
     {
         var (tables, levels) = WorldProgressionTests.LoadAssets();
         var inventory = new InventoryManager();
@@ -153,7 +229,23 @@ public sealed class SectorRelayTowerTests
         Assert.Equal(Gate, actual.DynamicProperty!.Values[2].StringValue);
         Assert.Equal(950003UL, actual.InteractiveObject!.ObjectId);
         Assert.Equal(2, actual.Transform!.Mesh!.Points.Count);
-        Assert.Empty(actual.Components); // No PowerGate component exists in the original component enum.
+        var port = Assert.Single(actual.Components);
+        Assert.Equal(17, port.ComponentType);
+        Assert.Equal(gate.NodeId * 100 + 1, actual.ComponentPos[22]);
+        Assert.Equal(port.ComponentId, actual.ComponentPos[22]);
+        Assert.False(port.PowerPole!.InPower);
+        Assert.True(FactoryPowerGraph.TryResolveNode(port.ComponentId, inventory.FactoryNodes.ToDictionary(n => n.NodeId), out var target));
+        Assert.Same(gate, target);
+        var pole = new SavedFactoryNode { NodeId = 62, TemplateId = "power_pole_2", SceneName = gate.SceneName };
+        var hub = inventory.FactoryNodes.Single(n => n.NodeId == 1);
+        var power = FactoryPowerGraph.Evaluate([hub, gate, pole],
+        [
+            new() { SceneName = gate.SceneName, Ports = [new() { Id = hub.NodeId }, new() { Id = 6201 }] },
+            new() { SceneName = gate.SceneName, Ports = [new() { Id = 6201 }, new() { Id = port.ComponentId }] }
+        ], tables);
+        Assert.Contains(gate.NodeId, power.PoweredNodes);
+        Assert.Equal(FactoryPowerGraph.GetGeneration(hub, tables), power.Generation);
+        Assert.True(FactoryNodeBuilder.Build(gate, tables, true).Components.Single().PowerPole!.InPower);
         Assert.Equal(0, FactoryPowerGraph.GetGeneration(gate, tables));
         Assert.Empty(inventory.FactoryItems);
         Assert.Empty(inventory.UnlockedTechnologies);

@@ -20,6 +20,7 @@ public enum FactoryOpType
     MoveItemCacheToDepot = 14,
     CacheTransportEnable = 17,
     MoveItemConveyorToBag = 15,
+    UseHealTowerPoint = 19,
     AddConnection = 21,
     DelConnection = 22
 }
@@ -121,6 +122,7 @@ public class CsFactoryOp
     [ProtoMember(23)] public CsdFactoryOpMoveItemDepotToCache? MoveItemDepotToCache { get; set; }
     [ProtoMember(24)] public CsdFactoryOpMoveItemCacheToDepot? MoveItemCacheToDepot { get; set; }
     [ProtoMember(27)] public CsdFactoryOpCacheTransportEnable? CacheTransportEnable { get; set; }
+    [ProtoMember(29)] public CsdFactoryOpUseHealTowerPoint? UseHealTowerPoint { get; set; }
     [ProtoMember(31)] public CsdFactoryOpAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public CsdFactoryOpDelConnection? DelConnection { get; set; }
     [ProtoMember(43)] public CsdFactoryOpMoveItemBagToGridBox? MoveItemBagToGridBox { get; set; }
@@ -170,10 +172,24 @@ public class ScFactoryOpRet
     [ProtoMember(23)] public ScdFactoryOpRetMoveItemDepotToCache? MoveItemDepotToCache { get; set; }
     [ProtoMember(24)] public ScdFactoryOpRetMoveItemCacheToDepot? MoveItemCacheToDepot { get; set; }
     [ProtoMember(27)] public ScdFactoryOpRetCacheTransportEnable? CacheTransportEnable { get; set; }
+    [ProtoMember(29)] public ScdFactoryOpRetUseHealTowerPoint? UseHealTowerPoint { get; set; }
     [ProtoMember(31)] public ScdFactoryOpRetAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public ScdFactoryOpRetDelConnection? DelConnection { get; set; }
     [ProtoMember(43)] public ScdFactoryOpRetMoveItemBagToGridBox? MoveItemBagToGridBox { get; set; }
     [ProtoMember(44)] public ScdFactoryOpRetMoveItemGridBoxToBag? MoveItemGridBoxToBag { get; set; }
+}
+
+[ProtoContract]
+public sealed class CsdFactoryOpUseHealTowerPoint
+{
+    [ProtoMember(1)] public uint ComponentId { get; set; }
+    [ProtoMember(2)] public uint UseCount { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactoryOpRetUseHealTowerPoint
+{
+    [ProtoMember(1)] public uint UsedCount { get; set; }
 }
 
 [ProtoContract]
@@ -188,10 +204,12 @@ public class ScdFactorySyncComponent
     [ProtoMember(1)] public uint ComponentId { get; set; }
     [ProtoMember(2)] public int ComponentType { get; set; }
     [ProtoMember(20)] public ScdFactorySyncComponentPowerPole? PowerPole { get; set; }
+    [ProtoMember(21)] public ScdFactorySyncComponentHealTower? HealTower { get; set; }
     [ProtoMember(10)] public ScdFactorySyncComponentInventory? Inventory { get; set; }
     [ProtoMember(12)] public ScdFactorySyncComponentSelector? Selector { get; set; }
     [ProtoMember(22)] public ScdFactorySyncComponentPowerSave? PowerSave { get; set; }
     [ProtoMember(23)] public ScdFactorySyncComponentBusLoader? BusLoader { get; set; }
+    [ProtoMember(24)] public ScdFactorySyncComponentTravelPole? TravelPole { get; set; }
     [ProtoMember(15)] public ScdFactorySyncComponentBoxConveyor? BoxConveyor { get; set; }
     [ProtoMember(11)] public ScdFactorySyncComponentCache? Cache { get; set; }
     [ProtoMember(13)] public ScdFactorySyncComponentCollector? Collector { get; set; }
@@ -200,6 +218,23 @@ public class ScdFactorySyncComponent
     [ProtoMember(19)] public ScdFactorySyncComponentStablePower? StablePower { get; set; }
     [ProtoMember(18)] public ScdFactorySyncComponentCacheTransport? CacheTransport { get; set; }
     [ProtoMember(25)] public ScdFactorySyncComponentGridBox? GridBox { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactorySyncComponentHealTower
+{
+    [ProtoMember(1)] public bool InPower { get; set; }
+    [ProtoMember(2)] public long CurrentProgress { get; set; }
+    [ProtoMember(3)] public int CurrentPoint { get; set; }
+    [ProtoMember(4)] public long PowerCost { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactorySyncComponentTravelPole
+{
+    [ProtoMember(1)] public bool InPower { get; set; }
+    [ProtoMember(2)] public long PowerCost { get; set; }
+    [ProtoMember(11)] public uint DefaultNext { get; set; }
 }
 
 [ProtoContract]

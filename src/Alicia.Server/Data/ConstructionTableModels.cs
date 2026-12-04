@@ -8,6 +8,15 @@ public sealed class FactoryItemStorageDef
     [JsonPropertyName("repoStackLimit")] public int RepoStackLimit { get; set; }
 }
 
+public sealed class FactoryMedicDef
+{
+    public int EnergyChargeTicks { get; set; }
+    public int MaxEnergy { get; set; }
+    public uint HealingCost { get; set; }
+    public uint ChargeNum { get; set; }
+    public float HealingRadius { get; set; }
+}
+
 public sealed class FactoryStoragerDef
 {
     [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;

@@ -3,5 +3,8 @@
   "power_pole_2": "int_fac_powerpole_large",
   "power_terminal_1": "int_fac_power_terminal_1",
   "power_port_1": "int_fac_power_port_1",
-  "power_gate_1": "int_fac_power_gate_1"
+  "power_gate_1": "int_fac_power_gate_1",
+  "medic_1": "int_fac_medic_1",
+  "travel_pole_1": "int_fac_travel_pole_1",
+  "travel_pole_2": "int_fac_travel_pole_2"
 }

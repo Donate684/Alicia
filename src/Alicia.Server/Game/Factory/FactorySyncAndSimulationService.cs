@@ -122,9 +122,7 @@ public sealed class FactorySyncAndSimulationService(
         }
 
         string? activeRegion = GetFactoryRegion(interest.CurrentScene) ?? HomeFactoryRegion;
-        var activeNodes = interest.Inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == activeRegion).ToList();
-        world.Blackboard = BuildFactoryBlackboard(interest.Inventory, activeNodes, activeRegion,
-            FactoryPowerGraph.Evaluate(activeNodes, interest.Inventory.FactoryConnections, tables));
+        world.Blackboard = BuildFactoryBlackboard(interest.Inventory, activeRegion);
         return context;
     }
 
@@ -211,7 +209,7 @@ public sealed class FactorySyncAndSimulationService(
         });
     }
 
-    private long GetPowerStorageCapacity(List<SavedFactoryNode> nodes, string? region)
+    internal long GetPowerStorageCapacity(List<SavedFactoryNode> nodes, string? region)
     {
         var tables = _transport.Tables;
         if (region == null) return 0;
@@ -224,22 +222,41 @@ public sealed class FactorySyncAndSimulationService(
             .FirstOrDefault(data => data.RegionId == region)?.PowerStorageCapacity ?? 0;
     }
 
-    private ScdFactorySyncBlackboard BuildFactoryBlackboard(InventoryManager inventory,
-        List<SavedFactoryNode> nodes, string? region, FactoryPowerState power)
+    private ScdFactorySyncBlackboard BuildFactoryBlackboard(InventoryManager inventory, string? region)
     {
-        long capacity = GetPowerStorageCapacity(nodes, region);
-        long stored = FactoryPowerReserve.Clamp(inventory.FactoryPowerReserveFrames.GetValueOrDefault(region ?? ""), capacity);
+        var network = FactoryPowerGraph.EvaluateRegions(inventory, _transport.Tables, out var linkedRegions);
+        return BuildFactoryBlackboard(inventory, region, network, linkedRegions);
+    }
+
+    private ScdFactorySyncBlackboard BuildFactoryBlackboard(InventoryManager inventory, string? region,
+        Dictionary<string, FactoryPowerState> network, Dictionary<string, IReadOnlyList<string>> linkedRegions)
+    {
+        var local = region == null ? FactoryPowerState.Empty : network.GetValueOrDefault(region) ?? FactoryPowerState.Empty;
+        IReadOnlyList<string> regions = region == null ? [] : linkedRegions.GetValueOrDefault(region) ?? [region];
+        long capacity = 0, stored = 0, generation = 0, consumption = 0, localStored = 0;
+        foreach (string member in regions)
+        {
+            var nodes = inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == member).ToList();
+            long memberCapacity = GetPowerStorageCapacity(nodes, member);
+            long memberStored = FactoryPowerReserve.Clamp(inventory.FactoryPowerReserveFrames.GetValueOrDefault(member), memberCapacity);
+            capacity += memberCapacity;
+            stored += memberStored;
+            if (member == region) localStored = memberStored;
+            var power = network.GetValueOrDefault(member) ?? FactoryPowerState.Empty;
+            generation += power.Generation;
+            consumption += power.Consumption;
+        }
         return new()
         {
             // The single wire world always uses the virtual inventory root.
             InventoryNodeId = 1,
             Power = new()
             {
-                PowerGen = power.Generation,
-                PowerCost = power.Consumption,
+                PowerGen = generation,
+                PowerCost = consumption,
                 PowerSaveMax = capacity,
                 PowerSaveCurrent = stored / FactoryPowerReserve.FramesPerSecond,
-                IsStopByPower = !FactoryPowerReserve.CanRun(stored, power)
+                IsStopByPower = !FactoryPowerReserve.CanRun(localStored, local)
             }
         };
     }
@@ -249,15 +266,18 @@ public sealed class FactorySyncAndSimulationService(
         var interest = ctx.Interest;
         var tables = _transport.Tables;
         var nodes = interest.Inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region).ToList();
-        var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, tables);
+        var network = FactoryPowerGraph.EvaluateRegions(interest.Inventory, tables, out var linkedRegions);
+        var powered = network.Values.SelectMany(state => state.PoweredNodes).ToHashSet();
         await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionComponents, new ScFactoryModifyRegionComponents
         {
             Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
             Name = ToFactoryWireRegion(region),
-            Components = nodes.SelectMany(n => FactoryNodeBuilder.Build(n, tables, power.PoweredNodes.Contains(n.NodeId)).Components).ToList()
+            Components = interest.Inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region ||
+                    tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.PowerGate)
+                .SelectMany(n => FactoryNodeBuilder.Build(n, tables, powered.Contains(n.NodeId)).Components).ToList()
         });
         string wireRegion = ToFactoryWireRegion(region);
-        var blackboard = BuildFactoryBlackboard(interest.Inventory, nodes, region, power);
+        var blackboard = BuildFactoryBlackboard(interest.Inventory, region, network, linkedRegions);
         await ctx.NotifyAsync(CmdId.ScFactoryModifyContext, new ScFactoryModifyContext
         {
             Tms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds(),
@@ -265,7 +285,7 @@ public sealed class FactorySyncAndSimulationService(
             Regions = [new() { Name = wireRegion, Blackboard = blackboard }]
         });
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
-        await SyncMiningFeedbackAsync(ctx, blackboard.Power);
+        await SyncMachineFeedbackAsync(ctx, blackboard.Power);
         if (nodes.Any(n => tables.FactoryPowerStations.ContainsKey(n.TemplateId) && n.RemainingBurnProgress > 0))
             await FactoryCraftAndTechHandler.SyncPowerResearchAsync(ctx, tables.FactoryRegions[region].LevelId);
     }
@@ -295,9 +315,21 @@ public sealed class FactorySyncAndSimulationService(
         if (!request.Undo && region != null && (request.Name.Length == 0 || request.Name == region || request.Name == ClientBootstrapRegionName))
         {
             var nodes = interest.Inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region).ToList();
-            var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, tables);
+            var power = FactoryPowerGraph.EvaluateRegion(interest.Inventory, tables, region);
             long stored = FactoryPowerReserve.Clamp(interest.Inventory.FactoryPowerReserveFrames.GetValueOrDefault(region),
                 GetPowerStorageCapacity(nodes, region));
+            bool gridCanRun = FactoryPowerReserve.CanRun(stored, power);
+            foreach (var node in nodes.Where(n => n.SceneName == interest.CurrentScene && request.NodeIdList.Contains(n.NodeId) &&
+                tables.FactoryMedics.ContainsKey(n.TemplateId)))
+            {
+                var wire = FactoryNodeBuilder.Build(node, tables, power.PoweredNodes.Contains(node.NodeId));
+                reply.FbList.Add(new()
+                {
+                    ComponentId = wire.ComponentPos[FactoryHealTower.ComponentPosition],
+                    HealTower = FactoryHealTower.Feedback(node, tables.FactoryMedics[node.TemplateId],
+                        gridCanRun && power.PoweredNodes.Contains(node.NodeId))
+                });
+            }
             foreach (var node in nodes.Where(n => n.SceneName == interest.CurrentScene && request.NodeIdList.Contains(n.NodeId) &&
                 tables.FactoryPowerStations.ContainsKey(n.TemplateId)))
             {
@@ -313,7 +345,7 @@ public sealed class FactorySyncAndSimulationService(
             {
                 var wire = FactoryNodeBuilder.Build(node, tables, power.PoweredNodes.Contains(node.NodeId));
                 bool canRun = !FactoryMining.RequiresPower(node.TemplateId, tables) ||
-                    (power.PoweredNodes.Contains(node.NodeId) && FactoryPowerReserve.CanRun(stored, power));
+                    (power.PoweredNodes.Contains(node.NodeId) && gridCanRun);
                 bool active = !node.Disabled && canRun && !FactoryMining.Blocked(node, tables);
                 reply.FbList.Add(new()
                 {
@@ -332,12 +364,13 @@ public sealed class FactorySyncAndSimulationService(
         return reply;
     }
 
-    public async Task SyncMiningFeedbackAsync(SessionContext ctx, ScdFactorySyncBlackboardPower? power = null,
+    public async Task SyncMachineFeedbackAsync(SessionContext ctx, ScdFactorySyncBlackboardPower? power = null,
         bool includeMining = true)
     {
         var tables = _transport.Tables;
         List<uint> ids = ctx.Interest.Inventory.FactoryNodes.Where(n => n.SceneName == ctx.Interest.CurrentScene &&
-            (tables.FactoryPowerStations.ContainsKey(n.TemplateId) || includeMining && tables.FactoryMiners.ContainsKey(n.TemplateId)))
+            (tables.FactoryPowerStations.ContainsKey(n.TemplateId) || tables.FactoryMedics.ContainsKey(n.TemplateId) ||
+                includeMining && tables.FactoryMiners.ContainsKey(n.TemplateId)))
             .Select(n => n.NodeId).ToList();
         if (ids.Count == 0 && power == null) return;
         var reply = ids.Count > 0
@@ -387,15 +420,17 @@ public sealed class FactorySyncAndSimulationService(
 
         var activeGroups = new List<(string Region, List<SavedFactoryNode> Nodes, FactoryPowerState Power,
             List<FactoryConveyor.Route> Routes, long Capacity)>();
+        var network = FactoryPowerGraph.EvaluateRegions(interest.Inventory, tables, out var linkedRegions);
         bool anyBelts = false;
         foreach (var group in interest.Inventory.FactoryNodes.GroupBy(n => GetFactoryRegion(n.SceneName)))
         {
             if (group.Key == null) continue;
             var nodes = group.ToList();
             long capacity = GetPowerStorageCapacity(nodes, group.Key);
-            if (capacity == 0 && !nodes.Any(n => n.Machine != null || n.Belt?.Cargo.Length > 0 || tables.FactoryMiners.ContainsKey(n.TemplateId)))
+            if (capacity == 0 && !nodes.Any(n => n.Machine != null || n.Belt?.Cargo.Length > 0 ||
+                tables.FactoryMiners.ContainsKey(n.TemplateId) || tables.FactoryMedics.ContainsKey(n.TemplateId)))
                 continue;
-            var power = FactoryPowerGraph.Evaluate(nodes, interest.Inventory.FactoryConnections, tables);
+            var power = network[group.Key];
             var routes = FactoryConveyor.Resolve(nodes, tables, interest.Inventory.FactoryRepairedBuildings);
             if (routes.Count > 0) anyBelts = true;
             activeGroups.Add((group.Key, nodes, power, routes, capacity));
@@ -412,6 +447,7 @@ public sealed class FactorySyncAndSimulationService(
         interest.FactoryFrame = targetNow;
 
         var previousStates = new List<(SavedFactoryNode Node, SavedFactoryMachine? Machine, SavedFactoryBelt? Belt, string Fuel, long Progress)>();
+        var previousHealCharges = new Dictionary<SavedFactoryNode, long>();
         var factoryDepot = interest.Inventory.FactoryItems;
         var previousDepotCounts = new Dictionary<string, long?>(factoryDepot.Comparer);
         var reserve = interest.Inventory.FactoryPowerReserveFrames;
@@ -420,7 +456,9 @@ public sealed class FactorySyncAndSimulationService(
         var statisticChanges = new FactoryStatistics.Changes();
         Action<string, long> recordProductivity = statisticChanges.Add;
         FactoryPowerState? statisticPower = null;
-        (string Region, List<SavedFactoryNode> Nodes, FactoryPowerState Power, bool AvailabilityChanged)? powerUpdate = null;
+        bool powerUpdate = false, availabilityChanged = false;
+        var linked = activeRegion == null ? null : linkedRegions.GetValueOrDefault(activeRegion);
+        bool sharedPowerChanged = false;
         var changes = new Dictionary<string, List<ScdFactorySyncComponent>>();
         var powerResearchScenes = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (region, nodes, initialPower, routes, capacity) in activeGroups)
@@ -428,6 +466,7 @@ public sealed class FactorySyncAndSimulationService(
             var power = initialPower;
             long previousReserve = reserve.GetValueOrDefault(region), stored = previousReserve;
             var machines = new List<SimMachine>();
+            var healTowers = new List<(SavedFactoryNode Node, FactoryMedicDef Definition)>();
             var burners = new HashSet<SavedFactoryNode>();
             foreach (var node in nodes)
             {
@@ -442,6 +481,8 @@ public sealed class FactorySyncAndSimulationService(
                 }
                 if (node.Disabled) continue;
                 if (isBurner && power.PoweredNodes.Contains(node.NodeId)) burners.Add(node);
+                if (power.PoweredNodes.Contains(node.NodeId) && tables.FactoryMedics.TryGetValue(node.TemplateId, out var medic))
+                    healTowers.Add((node, medic));
                 if (!isMiner && !isMachine) continue;
                 string mineral = isMiner ? FactoryMining.ResolveItem(node, tables) : "";
                 if (!isMiner || mineral.Length > 0 || FactoryMiningTransport.IsEnabled(node, tables))
@@ -494,12 +535,14 @@ public sealed class FactorySyncAndSimulationService(
             if (region == activeRegion)
             {
                 statisticPower = power;
-                bool availabilityChanged = FactoryPowerReserve.CanRun(FactoryPowerReserve.Clamp(previousReserve, capacity), initialPower) !=
+                availabilityChanged = FactoryPowerReserve.CanRun(FactoryPowerReserve.Clamp(previousReserve, capacity), initialPower) !=
                     FactoryPowerReserve.CanRun(stored, power);
-                if (availabilityChanged || power.Generation != initialPower.Generation || changed.Overlaps(burners) ||
-                    FactoryPowerReserve.Percent(previousReserve, capacity) != FactoryPowerReserve.Percent(stored, capacity))
-                    powerUpdate = (region, nodes, power, availabilityChanged);
+                powerUpdate = availabilityChanged || power.Generation != initialPower.Generation || changed.Overlaps(burners) ||
+                    FactoryPowerReserve.Percent(previousReserve, capacity) != FactoryPowerReserve.Percent(stored, capacity);
             }
+            if (linked?.Contains(region) == true && (power.Generation != initialPower.Generation ||
+                previousReserve / FactoryPowerReserve.FramesPerSecond != stored / FactoryPowerReserve.FramesPerSecond))
+                sharedPowerChanged = true;
             if (changed.Count > 0)
                 changes[region] = changed.Where(n => n.Belt == null ||
                     initialBelts![n.NodeId] != (n.Belt.Cargo, n.Belt.LoadedTms, n.Belt.LastPopTms)).OrderBy(n => n.NodeId).SelectMany(n =>
@@ -514,6 +557,14 @@ public sealed class FactorySyncAndSimulationService(
 
             void AdvanceSegment(long segmentStart, long segmentEnd, long poweredThrough)
             {
+                foreach (var (tower, medic) in healTowers)
+                {
+                    long previousCharge = tower.HealChargeFrames;
+                    if (!FactoryHealTower.Advance(tower, medic, poweredThrough - segmentStart)) continue;
+                    previousHealCharges.TryAdd(tower, previousCharge);
+                    changed.Add(tower);
+                }
+
                 for (int i = 0; i < machines.Count; i++)
                 {
                     var machine = machines[i];
@@ -601,6 +652,8 @@ public sealed class FactorySyncAndSimulationService(
         {
             foreach (var (node, machine, belt, fuel, progress) in previousStates)
                 (node.Machine, node.Belt, node.CurrentBurnItemId, node.RemainingBurnProgress) = (machine, belt, fuel, progress);
+            foreach (var (node, charge) in previousHealCharges)
+                node.HealChargeFrames = charge;
             foreach (var (region, stored) in previousReserves)
                 if (stored > 0) reserve[region] = stored; else reserve.Remove(region);
             foreach (var (item, count) in previousDepotCounts)
@@ -614,7 +667,7 @@ public sealed class FactorySyncAndSimulationService(
             {
                 [ItemDepotType.Factory] = previousDepotCounts.Keys.ToDictionary(item => item, item => factoryDepot.GetValueOrDefault(item))
             }));
-        if (powerUpdate == null && changes.Values.All(c => c.Count == 0)) return true;
+        if (!powerUpdate && !sharedPowerChanged && changes.Values.All(c => c.Count == 0)) return true;
         foreach (var (region, components) in changes.Where(p => p.Value.Count > 0))
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionComponents, new ScFactoryModifyRegionComponents
             {
@@ -624,11 +677,13 @@ public sealed class FactorySyncAndSimulationService(
             });
         if (changes.Values.Any(components => components.Count > 0))
             await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
-        if (powerUpdate is { } update)
+        if (powerUpdate || sharedPowerChanged)
         {
-            var blackboard = BuildFactoryBlackboard(interest.Inventory, update.Nodes, update.Region, update.Power);
-            await SyncMiningFeedbackAsync(ctx, blackboard.Power, includeMining: update.AvailabilityChanged);
+            var blackboard = BuildFactoryBlackboard(interest.Inventory, activeRegion);
+            await SyncMachineFeedbackAsync(ctx, blackboard.Power, includeMining: availabilityChanged);
         }
+        else if (previousHealCharges.Keys.Any(node => node.SceneName == interest.CurrentScene))
+            await SyncMachineFeedbackAsync(ctx, includeMining: false);
         foreach (string scene in powerResearchScenes)
             await FactoryCraftAndTechHandler.SyncPowerResearchAsync(ctx, scene);
         return true;

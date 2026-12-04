@@ -103,7 +103,7 @@ public sealed class MiningUiContractTests
         interest.Inventory.FactoryNodes.Add(new() { NodeId = 19, TemplateId = "miner_1",
             SceneName = "map01_lv001", GridX = -72, GridY = 68, Machine = new() { Progress = 30000 } });
         using var output = new MemoryStream();
-        await server.FactorySync.SyncMiningFeedbackAsync(server.CreateContext(output, interest, CancellationToken.None));
+        await server.FactorySync.SyncMachineFeedbackAsync(server.CreateContext(output, interest, CancellationToken.None));
         byte[] bytes = output.ToArray();
         var header = Serializer.Deserialize<CsHead>(new MemoryStream(bytes, 3, bytes[0]));
         Assert.Equal(221, header.MsgId);

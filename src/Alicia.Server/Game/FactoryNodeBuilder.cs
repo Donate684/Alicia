@@ -58,12 +58,6 @@ public static class FactoryNodeBuilder
         }
         switch (definition.Kind)
         {
-            case FactoryNodeKind.PowerGate:
-                // Original node kind20 has no PowerGate component/payload enum.
-                // Native BuildingUIInfo_PowerGate wraps FBUtil.PowerGate (placeholder
-                // only); its UI resolves endpoints through DP InstKey and level cfg.
-                // Do not invent StablePower generation for a cross-region relay.
-                break;
             case FactoryNodeKind.Special:
                 Add(10, 25, new()); // SpecialDesc has no protobuf component payload.
                 break;
@@ -150,8 +144,17 @@ public static class FactoryNodeBuilder
                         .Select(index => new ScdFactorySyncComponentSubPort { Index = index }).ToList()
                 } });
                 break;
+            case FactoryNodeKind.PowerGate:
             case FactoryNodeKind.PowerPole:
+                // The native wire builder reads PowerPole position 22 on non-Hub endpoints.
                 Add(22, 17, new ScdFactorySyncComponent { PowerPole = new() { InPower = inPower } });
+                break;
+            case FactoryNodeKind.TravelPole:
+                Add(28, 23, new() { TravelPole = new() { InPower = inPower, PowerCost = building.PowerConsume } });
+                break;
+            case FactoryNodeKind.HealTower:
+                Add(FactoryHealTower.ComponentPosition, 20, new()
+                    { HealTower = FactoryHealTower.Component(saved, tables, inPower, building.PowerConsume) });
                 break;
             case FactoryNodeKind.PowerPort:
             case FactoryNodeKind.PowerTerminal:

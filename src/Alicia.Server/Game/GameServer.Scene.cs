@@ -173,7 +173,7 @@ public sealed partial class GameServer
 
         // Include required triggers outside the initial AOI (warehouse longshot is
         // beyond the gate). Do this after ScSelfSceneInfo so client scene state exists.
-        await _factorySync.SyncMiningFeedbackAsync(ctx);
+        await _factorySync.SyncMachineFeedbackAsync(ctx);
         await WarehouseTutorialCircuit.SyncAsync(ctx, sceneData, this);
         await DoorStateSync.SyncAsync(ctx, sceneData, this);
         await ChipTreasureMission.TryAcceptAsync(ctx, sceneData, this);

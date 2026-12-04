@@ -1,5 +1,21 @@
 # Sector Relay Tower: source identity, reconstructed placement — 30 November 2026
 
+## Local wire endpoint
+
+The December 4 report `episode-20261204-143721-312-7b489df6891c4899865295f4ff826a30.zip` placed the player beside the eastern Hub Base relay (node 4, actor 950003). Ordinary pole links succeeded, but targeting the relay sent no factory operation. Both native `PowerPoleAddConnection` overloads (22E8280 and 22E8650) get the endpoint from the component-position map, using 30 for Hub and 22 for other node kinds. The relay projected no component at 22.
+
+The route now uses the native PowerPole component, type 17 at position 22. Its identifier uses the existing node component allocation, and it carries only local power reachability. In the live retry the client sent operation 21 with ports 6201 and 401, connection 22 was saved, and the subsequent component update set 401 to `InPower=true`. The player confirmed that the wire connected. Power transfer between maps remains outside this verification.
+
+## Quarry entry position and inter-map supply
+
+The December 4 live session stood at (234.533, 136.015, 289.955) in Quarry near the arrival relay, whose skyward world transform was (233.11472, 138.713, 296.37946). The entry preset now reconciles actor 950006 and its existing node to the requested point, grid (235, 290), preserving IDs and links. The other Quarry endpoint retains its separate preset.
+
+The factory reads the original `factoryPredefineData.powerGates` entries and adds reciprocal edges between present, enabled endpoints in the server power graph. A valid existing local wire powers the remote relay and any consumers connected on its side. Surplus continuous generation is budgeted once across linked regions. Fuel generation and storage reserves remain local. Tests cover relay power only after the input wire is present, the location correction after save/reload, disconnecting the wire and conservation of generation. No player wires are added to the save.
+
+The first powered Quarry panel showed 0/100 Wg and a 10M J capacity. Native `FacPowerGateCtrl._RefreshPowerInfo` reads the current factory blackboard and renders consumption over generation. The 100 Wg came from a virtual inventory node outside the main base. These nodes no longer contribute generation. The active blackboard reports the linked regions' combined generation, load and reserve from their authored capacities. Its stop flag still follows the current region's power balance. After the final Hot Reload the server sent 57/200 Wg and a reserve of 179,433/10,100,000 J. The player confirmed the shared load and generation in the reopened panel.
+
+## Original placement report
+
 The user reports an empty rock during Fiona's Sector Relay Tower introduction on
 the Hub Base → Quarry route. The Alpha video shows a tower there. The fresh report
 `episode-20261130-134739-627-915d8ac1943e4bf5b93544b0ce42f454.zip`

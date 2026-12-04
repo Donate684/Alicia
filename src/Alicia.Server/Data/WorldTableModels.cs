@@ -49,6 +49,8 @@ public enum FactoryNodeKind
     BurnPower = 10,
     PowerPole = 11,
     DepositBox = 13,
+    HealTower = 14,
+    TravelPole = 15,
     Special = 17,
     PowerTerminal = 18,
     PowerPort = 19,

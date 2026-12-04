@@ -24,6 +24,15 @@ public sealed class ScdFactoryHsFb
     [ProtoMember(4)] public ScdFactoryHsFbCollector? Collector { get; set; }
     [ProtoMember(5)] public ScdFactoryHsFbBurnPower? BurnPower { get; set; }
     [ProtoMember(6)] public ScdFactoryHsFbCacheTransport? CacheTransport { get; set; }
+    [ProtoMember(10)] public ScdFactoryHsFbHealTower? HealTower { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactoryHsFbHealTower
+{
+    [ProtoMember(1)] public long ProgressIncrPerMs { get; set; }
+    [ProtoMember(2)] public long CurrentProgress { get; set; }
+    [ProtoMember(3)] public int CurrentPoint { get; set; }
 }
 
 [ProtoContract]

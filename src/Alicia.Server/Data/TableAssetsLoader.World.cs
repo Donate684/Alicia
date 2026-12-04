@@ -24,11 +24,13 @@ public sealed partial class TableAssetsLoader
     // Reference-panel IDs only. Manufacture queue execution is a separate system.
     public HashSet<string> FactoryManufactFormulaIds { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, FactoryStoragerDef> FactoryStoragers { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, FactoryMedicDef> FactoryMedics { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryItemStorageDef> FactoryItemStorage { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, SceneAreaDef> SceneAreas { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryNodeDefinition> FactoryNodeDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryFuelDef> FactoryFuelItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<FactorySceneNodeDefinition> FactorySceneNodes { get; private set; } = [];
+    public Dictionary<(string Scene, string InstKey), (string Scene, string InstKey)> FactoryRelayPeers { get; } = [];
 
     private void LoadWorldTables(string root, JsonSerializerOptions options, Action<string, string, string>? log)
     {
@@ -65,6 +67,7 @@ public sealed partial class TableAssetsLoader
         ReadSection("hubData", FactoryHubs);
         ReadSection("powerStationData", FactoryPowerStations);
         ReadSection("storagerData", FactoryStoragers);
+        ReadSection("medicData", FactoryMedics);
         FactoryConstants = LoadSingleton<FactorySimulationConstants>(Path.Combine(root, "tables", "FactoryConst.json"), options, log) ?? new();
         ReadSection("powerPoleData", FactoryPoles);
         ReadSection("gridBeltData", FactoryBelts);
@@ -88,6 +91,9 @@ public sealed partial class TableAssetsLoader
         AddDefinitions("powerStationData", FactoryNodeKind.BurnPower);
         AddDefinitions("powerPoleData", FactoryNodeKind.PowerPole);
         AddDefinitions("storagerData", FactoryNodeKind.DepositBox);
+        AddDefinitions("medicData", FactoryNodeKind.HealTower);
+        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type == 16))
+            FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.TravelPole, 0);
         // Workshop=7, Recycler=12 and Processor=20 use SpecialDesc nodes.
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 7 or 12 or 20))
             FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.Special, 0);
@@ -102,6 +108,22 @@ public sealed partial class TableAssetsLoader
         string defaults = Path.Combine(root, "config", "factory_scene_nodes.json");
         if (File.Exists(defaults))
             FactorySceneNodes = JsonSerializer.Deserialize<List<FactorySceneNodeDefinition>>(File.ReadAllText(defaults), options) ?? [];
+        FactoryRelayPeers.Clear();
+        foreach (string scene in FactoryRegions.Values.Select(region => region.LevelId).Distinct(StringComparer.Ordinal))
+        {
+            string path = Path.Combine(root, "config", "level_data", scene + "_lv_data_sub_factory.json");
+            if (!File.Exists(path)) continue;
+            using var level = JsonDocument.Parse(File.ReadAllText(path));
+            if (!level.RootElement.TryGetProperty("factoryPredefineData", out var factory) ||
+                !factory.TryGetProperty("powerGates", out var gates)) continue;
+            foreach (var gate in gates.EnumerateArray())
+            {
+                if (gate.GetProperty("instKey").GetString() is { Length: > 0 } key &&
+                    gate.GetProperty("toScene").GetString() is { Length: > 0 } peerScene &&
+                    gate.GetProperty("toInstKey").GetString() is { Length: > 0 } peerKey)
+                    FactoryRelayPeers[(scene, key)] = (peerScene, peerKey);
+            }
+        }
 
         void ReadSection<T>(string name, Dictionary<string, T> target)
         {

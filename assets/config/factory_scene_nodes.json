@@ -82,12 +82,13 @@
     "InteractiveTemplateId": "int_fac_power_gate_1",
     "AnchorId": 684,
     "Offset": {
-      "x": 12,
-      "y": 0,
-      "z": -3
+      "x": 13.418284,
+      "y": -2.698,
+      "z": -9.424456
     },
     "Direction": 3,
-    "Provenance": "RECONSTRUCTION (2026-11-30, user requested all maps): source factoryPredefineData endpoint map01_lv003_power_gate_1 <-> map01_lv001/map01_lv001_power_gate_2; position reconstructed 12m inward and 3m beside original int_teleport_zone 684 using source outLinkDirection and portal floor height. Exact original server coordinates unavailable; model/ground alignment requires client verification. No power grant or cross-scene electricity simulation."
+    "ReconcilePlacement": true,
+    "Provenance": "RECONSTRUCTION (2026-12-04, user position correction): Quarry entry relay at the live player position (234.533, 136.015, 289.955). Source endpoint map01_lv003_power_gate_1 pairs with map01_lv001/map01_lv001_power_gate_2."
   },
   {
     "SceneId": "map01_lv003",

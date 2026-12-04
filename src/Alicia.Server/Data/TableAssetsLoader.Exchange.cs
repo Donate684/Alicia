@@ -37,6 +37,7 @@ public sealed partial class TableAssetsLoader
                 .GetProperty("map").EnumerateObject().SelectMany(level =>
                     level.Value.GetProperty("list").Deserialize<List<ExchangeOffer>>(options) ?? []);
             ExchangeOffers = rows.Where(row => row.ShopId == TechnicalTestExchangeId && row.MoneyId == ExchangeCurrency &&
+                row.ItemId != "chr_0008_kholec" &&
                 row.Id > 0 && row.Price > 0 && row.AvailCount > 0 && row.ItemCount > 0 && Items.ContainsKey(row.ItemId) &&
                 (Weapons.ContainsKey(row.ItemId) || (Characters.ContainsKey(row.ItemId) && row.ItemCount == 1 && row.AvailCount == 1)))
                 .ToDictionary(row => row.Id);

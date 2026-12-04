@@ -38,14 +38,14 @@ public sealed class ExchangeTests
     [Theory]
     [InlineData(52, "wpn_0002", 100, false)]
     [InlineData(59, "chr_0009_azrila", 150, true)]
-    [InlineData(64, "chr_0008_kholec", 150, true)]
     public async Task Exchange_PublishesPurchaseAndRestoresSoldOutAfterReconnect(int position, string item, int price, bool character)
     {
         using var server = new GameServer();
         var tables = ((IServerTransport)server).Tables;
         tables.LoadFromAssets();
-        Assert.Equal(12, tables.ExchangeOffers.Count);
+        Assert.Equal(11, tables.ExchangeOffers.Count);
         Assert.DoesNotContain(tables.ExchangeOffers.Values, offer => offer.ItemId == "chr_0006_wolfgd");
+        Assert.DoesNotContain(tables.ExchangeOffers.Values, offer => offer.ItemId == "chr_0008_kholec");
         var exchange = new ExchangeHandler(new CharacterProgressionHandler(server));
         const string uid = "exchange-test";
         var directory = Directory.CreateTempSubdirectory("alicia-exchange-");
@@ -59,14 +59,16 @@ public sealed class ExchangeTests
             long itemCountBefore = player.Inventory.GetTotalCount(item);
             var team = player.TeamChars.ToArray();
             Assert.Empty(Assert.Single(ExchangeHandler.BuildShopSync(tables, player.Wallet).Shops).AlreadySellCount);
-            using (var input = new MemoryStream())
-            using (var output = new MemoryStream())
+            foreach (int retiredPosition in new[] { 63, 64 })
             {
-                Serializer.Serialize(input, new CsBlocShopBuy { ShopId = "temp_shop", PosId = 63, Count = 1 });
+                using var input = new MemoryStream();
+                using var output = new MemoryStream();
+                Serializer.Serialize(input, new CsBlocShopBuy { ShopId = "temp_shop", PosId = retiredPosition, Count = 1 });
                 await exchange.BuyAsync(server.CreateContext(output, player, CancellationToken.None),
                     input.ToArray(), new CsHead { UpSeqId = 11 });
                 Assert.Equal(price, player.Wallet.Diamond);
                 Assert.DoesNotContain("chr_0006_wolfgd", player.OwnedChars);
+                Assert.DoesNotContain("chr_0008_kholec", player.OwnedChars);
             }
             var tooMany = await BuyAsync(player, 2);
             Assert.DoesNotContain(CmdId.ScBlocShopBuy, tooMany);
