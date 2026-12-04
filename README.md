@@ -20,10 +20,9 @@ dotnet run --project src/Alicia.App/Alicia.App.csproj
 
 ## Project documentation
 
-- [Repository instructions](AGENTS.md) for architecture, protocol and operating rules.
-- [Gameplay handoff](docs/CONTINUE_STORY.md) for the latest client verification and the fresh-profile route.
-- [Subsystem status](docs/CURRENT_GAMEPLAY_STATE.md) for implemented behavior, boundaries and source audits.
-- [Diagnostics](docs/RESTORATION_TOOLS.md) and [validation](docs/audits/VALIDATION.md) for capturing, replaying and checking regressions.
-- [Roadmap](ROADMAP.md) for the next playthrough and the `.alice` save format.
+- [Current gameplay handoff](docs/CONTINUE_STORY.md) for the remaining factory and story checks.
+- [Repository instructions](AGENTS.md) and [gameplay contracts](docs/CURRENT_GAMEPLAY_STATE.md).
+- [Diagnostics runbook](docs/RESTORATION_TOOLS.md) and [validation checks](docs/audits/VALIDATION.md).
+- [Roadmap and profile persistence](ROADMAP.md).
 - [Localization](docs/LOCALIZATION_RULES.md) for the separate Alicia.RuTrans project.
 - [Historical snapshots](docs/archive/README.md) for investigation history.

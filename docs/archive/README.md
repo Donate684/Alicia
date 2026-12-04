@@ -2,6 +2,12 @@
 
 These snapshots preserve previous versions of project documents. Current instructions and gameplay status are linked from the [project README](../../README.md).
 
+## December 4, 2026
+
+- [Repository instructions before consolidation](AGENTS.repository-20261204.md)
+- [Playthrough chronology and client confirmations](CONTINUE_STORY-20261204.md)
+- [Previous subsystem map](CURRENT_GAMEPLAY_STATE-20261204.md)
+
 ## December 3, 2026
 
 - [Gameplay investigation chronology](CONTINUE_STORY-20261203.md)
