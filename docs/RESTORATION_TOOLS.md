@@ -50,6 +50,18 @@ Each command uses its captured time and seeded random scope. Output frames and c
 
 The dependency index contains original payloads, source hashes and bidirectional links across quests, conditions, scripts, entities, dialog actor candidates, guides, items, rewards and formulas. Explicit cross-map teleport targets are linked. Scene-local inferred references are labelled; unresolved references are investigation candidates, not proof of corrupt extraction. Explain separates exported facts, recorded facts, approximations and unknowns. Static indexes alone do not establish live visibility or quest completion.
 
+## Partial recompilation for unresolved client behavior
+
+Start by reading the original client graph or native code. Identify the triggering event, branch conditions, state reads and writes, and awaited callback or server response. Correlate those with the live trace to establish the branch and values observed in the failing session. Stop at that evidence when it explains the failure.
+
+Use partial recompilation for a narrow question that still needs an execution test. Record the exact client build, routine, inputs, and dependencies. Translate the smallest relevant routine and compare it offline against the original instructions on the same inputs. Cover branches and boundary values relevant to the failure. Report the tested scope and any unverified runtime paths.
+
+Use the recovered behavior to fix Alicia when the server diverges from the client contract. Verify the fix with a recorded scenario or a focused regression. A client change is appropriate when evidence places the defect in the client and the server cannot correct it through the normal contract. Keep temporary client probes out of the shipped patch after the experiment.
+
+Client code can establish how the client interprets a response. Rules that only ran on the original server need separate evidence and remain unknown until it is available.
+
+The camp gates are the reference example. The original `OnElectricSignal` graph already animated the gate. Alicia was writing `is_opened` early enough to skip that animation. The fix leaves the animation to the original graph and synchronizes server state separately. The temporary live comparison hook was removed after verification. The [offline IntCompare experiment](../../Alicia.ClientPatch/experiments/intcompare/README.md) remains reproducible from the captured routine.
+
 ## Scenarios and reference traces
 
 ```text

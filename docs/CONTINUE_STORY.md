@@ -1,70 +1,79 @@
-# Передача перед новым забегом
+# New playthrough handoff
 
-Старый профиль сохранён. В нём пройден Face the Gorge и проверены отдельные сценарии фабрики и карты. В новом забеге игрок дошёл до ворот склада на Узловой базе.
+The previous profile is preserved. It cleared Face the Gorge and verified selected factory and map scenarios. The new playthrough reached the warehouse gate at the Hub Base.
 
-Серверная точка отсчёта — коммит `6facb97`. Полный прогон `Alicia.Tests` на этом коммите — 667 пройденных тестов.
+The server baseline is commit `6facb97`, with 667 passing Alicia.Tests tests.
 
-## Ворота склада в E1m2
+## E1m2 warehouse gate
 
-В баг-репорте от 3 декабря в 20:11 на этапе `q#115` последняя связь `901→301` была принята. Пакет 214 передал питание и приёмнику склада, и реле. Выключатель `70693` остался без `is_enabled`, а ворота `70692` загружались без явного состояния.
+In the December 3 report at 20:11, the final connection `901 → 301` succeeded in `q#115`. Packet 214 powered the warehouse receiver and relay. Switch `70693` still lacked `is_enabled`, and gate `70692` loaded without an explicit state.
 
-Сервер передаёт состояние выключателя по реальной сети приёмника с привязкой к кабелю `70737`. На этапе `q#120` игрок отдельно нажимает выключатель. До нажатия сервер передаёт закрытое состояние ворот.
+The server derives switch state from the actual receiver circuit, bound to cable `70737`. The player operates the switch in `q#120`. Until then, the server sends the closed gate state.
 
-Снимок клиента у ворот показал `Inited` у ворот и выключателя и `Started` у видимого кабеля. Сервер после загрузки сцены запускает их исходный скрипт `70008` на этапах `q#115` и `q#120` разрушенной Узловой базы. Граница смены версии берётся из условия карты `sceneStateConditions` по завершению `mission_mai_e1m8_q#9058d4`. Тесты проверяют отправку активации после загрузки сцены, повторный вход, закрытое состояние ворот до нажатия и отсутствие этой активации на восстановленной карте. После Hot Reload и переподключения игрок увидел закрытые ворота и выключатель. Штатное нажатие открыло ворота и сменило цель.
+A client snapshot showed `Inited` for the gate and switch and `Started` for the visible cable. After scene load, the server now starts their original script `70008` in `q#115` and `q#120` on the ruined Hub Base map. The map's `sceneStateConditions` switches variants when `mission_mai_e1m8_q#9058d4` completes. Tests cover activation after scene load, reconnect, the closed state before interaction, and the restored map. After Hot Reload and reconnect, the player saw the closed gate and switch. Operating the switch opened the gate and advanced the objective.
 
-### Переход к «Спасению в складской зоне»
+### Entering the warehouse zone
 
-Отчёт от 3 декабря в 20:41 подтверждает, что у открытых ворот отслеживается `mission_mai_e1m3_q#default`. У этого входного этапа в исходных данных нет целей и метки. Внутри прохода зона `mai_e1m3_hintMessage` запускает скрытую реплику. Дальше зона `mai_e1m3_longshot` запускает `q#1`, у которого есть описание `des_e1m3_001` и метка. Проверка `WarehouseAreaStartTests` покрывает эту последовательность и сохраняет условие фактического входа игрока в каждую зону.
+The December 3 report at 20:41 shows `mission_mai_e1m3_q#default` tracked at the open gate. Its authored entry stage has no objective or marker. Inside the passage, `mai_e1m3_hintMessage` triggers a hidden voice line. Farther in, `mai_e1m3_longshot` starts `q#1`, which has description `des_e1m3_001` and a marker. `WarehouseAreaStartTests` covers the sequence and requires entry into each area.
 
-Клиентский патч подставляет строку «Пройдите в складскую зону» (EN «Enter the warehouse») в HUD только для пустого `q#default`. После установки игрок подтвердил её появление у ворот. Штатная цепочка квестов и условия запуска зон остаются в исходных данных.
+The client patch displays “Enter the warehouse” in the HUD for the empty `q#default` only. The player confirmed the hint at the gate. The authored quest sequence and area triggers remain in the original data.
 
-### Блокировка управления в обучении прокачке
+### Level-up tutorial input lock
 
-Отчёт от 3 декабря в 21:04 показывает `q#4` и вызов `upgradeTutor` из `map01_lv001/10004`. Клиентский скрипт отключает движение и действия перед вызовом и возвращает их по завершении `guide_group_char_levelup`. В отчёте сервер подтвердил вызов, но пропустил пакет принятия обучения.
+The December 3 report at 21:04 shows `q#4` and an `upgradeTutor` event from `map01_lv001/10004`. The client script locks movement and actions before the event and restores them when `guide_group_char_levelup` completes. The server acknowledged the event but omitted the guide acceptance packet.
 
-В каталоге добавлена привязка исходного события к группе обучения на этапах `q#3` и `q#4`. При входе в сохранённую сессию восстановление ограничено активным скриптом, его исходной зоной и веткой `10005.isDone=true` при `10004.isDone=false`. Повтор отчёта с новой сборкой отправляет принятие группы. После Hot Reload и переподключения игрок прошёл обучение и подтвердил, что управление вернулось.
+The catalog binds this event to the guide in `q#3` and `q#4`. On reconnect, recovery requires the active script, its authored area, `10005.isDone=true`, and `10004.isDone=false`. The updated replay sends guide acceptance. The player completed the tutorial and regained control after Hot Reload and reconnect.
 
-### Зоны предыдущих квестовых этапов
+### Areas from previous quest stages
 
-На этапе «Встретьтесь с Вульфгардом» отчёт всё ещё содержал загруженные зоны `50001` и `50020` предыдущих этапов. Скрытые по умолчанию квестовые области теперь загружаются по текущим требованиям квестов и обучения. Сервер убирает область после смены этапа, если она больше никому не нужна. При загрузке старого сохранения удаляются постоянные открытия областей без владельца и без обнаруженной ссылки из скриптов сцены. После Hot Reload и переподключения игрок подтвердил, что старый луч исчез, а указатель на Вульфгарда остался.
+The report for “Meet Wulfgard” still showed areas `50001` and `50020` from previous stages. Hidden quest areas now load according to current quest and guide requirements and leave view when no requirement remains. Loading an older save clears persistent reveals with neither an owner nor a discovered scene-script reference. After Hot Reload and reconnect, the player confirmed that the old beam disappeared and Wulfgard's marker remained.
 
-### Вульфгард
+### Wulfgard
 
-Вульфгард пополняет список операторов после разговора вслед за сценой первой встречи в Западной пустоши (`dlg_e1m4q15`, этап `mission_mai_e1m4_q#3-2`). Состав активного отряда игрок выбирает вручную. Уже прошедший разговор профиль получает пропущенную награду при входе. Слот 63 убран из серверного обмена и клиентской витрины. Игрок подтвердил, что предложение исчезло.
+Wulfgard joins the operator roster after the follow-up conversation to the first meeting in the Western Wildlands (`dlg_e1m4q15`, `mission_mai_e1m4_q#3-2`). The player sets the active squad manually. Saves that already passed the conversation receive the missing operator on login. Slot 63 was removed from the server exchange and client storefront. The player confirmed the offer was gone.
 
-### Встречи на переходе через долину
+### Valley crossing encounter
 
-После перехода на `map01_lv002` клиент показывал заголовок задания без цели. Активный этап `mission_mai_e1m5_q#default` по исходным данным пуст. Следующая цель открывается в области `ma_e1m5_start`. Клиентский патч добавляет подсказку «Идите дальше по тропе» (EN «Continue along the path») в HUD на пустом вводном этапе. Игрок подтвердил появление строки после переподключения.
+On entry to `map01_lv002`, the HUD showed only the quest title. The authored `mission_mai_e1m5_q#default` stage is empty. The next objective starts in `ma_e1m5_start`. The client patch adds “Continue along the path” to the empty entry stage. The player confirmed the hint after reconnect.
 
-После `dlg_e1m5q1` группа у лестницы оставалась видимой из-за восстановленной видимости на всю миссию. Два её шаблона также есть в `hideActors` катсцены у стоянки. Сервер убирает временную видимость исходных акторов первой встречи на этапе «Следуйте за Сосом к стоянке скитальцев». Повтор записи от 3 декабря в 22:23 удалил из области видимости акторов `10004`, `10006`, `10034` и `10038` при получении завершения диалога. Этап `q#2` остался активным.
+After `dlg_e1m5q1`, the group by the stairs stayed visible because restored visibility lasted for the entire mission. Two of its templates also appear in the campsite cutscene's `hideActors`. The server removes temporary visibility for the first encounter's original actors during the objective to follow Sos to the wanderers' camp. Replay of the December 3 recording at 22:23 removed actors `10004`, `10006`, `10034`, and `10038` from view when the dialogue finished. `q#2` remained active.
 
-После укола Аджи в `dlg_e1m5q7` клиент устанавливает `10016.isdone` в `map01_lv002`. Сервер списывает одну дозу `item_quest_e1m5_inhibit` из рюкзака и сохраняет признак списания вместе с инвентарём. Повтор баг-репорта подтвердил списание на событии лечения. Игрок подтвердил исчезновение дозы из существующего профиля после Hot Reload и переподключения. Следующий разговор с Вульфгардом (`dlg_e1m5q7_2`) остаётся отдельной целью.
+After Ajia's injection in `dlg_e1m5q7`, the client sets `10016.isdone` in `map01_lv002`. The server consumes one `item_quest_e1m5_inhibit` from the backpack and saves the consumption marker with the inventory. Replay confirmed the deduction on the treatment event. The player confirmed the dose disappeared from the existing profile after Hot Reload and reconnect. The follow-up conversation with Wulfgard (`dlg_e1m5q7_2`) remains a separate objective.
 
-## Что подтверждено в клиенте
+### Camp gate switches
 
-- У обычных повёрнутых опор и у дальней сюжетной опоры провода попадают в крепления. Когда основания двух станков пересекают зону подключённого электропилона, оба получают питание. Процент резерва растёт при избытке мощности.
-- Узловая база показывала `10/50` вместимости и `0/12` транспортных опор. В Каменоломне наблюдались пределы 70 и 12, в Исследовательском парке — 60 и 12 с одним собранным бонусом на +10.
-- У глобального сканера Исследовательского парка проигралась активация, открылся результат и сменился значок карты.
+In the December 3 report at 23:24, switch `1025` accepted `is_on` while gate `72` stayed closed. The server derives gate state from the authored `ElectricNode` links through the wire and receiver. Opening requires a battery-unlocked switch in the on position. Replay opened gate `72` and advanced to the objective to reach the second floor. The player confirmed both after Hot Reload. Upper switch `369` powers gate `81` on a separate circuit.
 
-- Глобальный ретранслятор у западного выхода из Узловой базы (`map01_lv001_power_gate_1`, актор `950004`) перенесён к камням в точку героя `(164.079, 116.46, 400.312)`. При входе сервер обновляет координаты этой опоры в существующем профиле с сохранением её идентификаторов. Игрок подтвердил положение на земле после Hot Reload и переподключения.
-- Базовая лента остаётся после размещения, одиночный и полный демонтаж работают. В профиле с закрытыми «Основами транспортных линий» кнопка E исчезла. Построенные до исправления ленты сохраняются.
-- Выход PAC 6 принимал выбор ресурса. Подача со склада через этот порт по ленте в дробилку подтверждена серверным тестом.
-- Восстановленные Ядро протокола и Станция сборки перемещаются. После исправления у перенесённого ядра доступна прокладка линии питания. Клиент показывает меню порта при наличии обоих флагов, `FacConveyor=107` и `FacTransferPort=108`. В проверенном сохранении был только 108. Порт перенесённого ядра ещё нужно проверить после получения обеих технологий.
-- Повторная катсцена завершённой побочки в Исследовательском парке перестала появляться. Игрок отметил, что стало стабильнее. Длительного прогона под нагрузкой пока не было.
+The December 4 client snapshot confirmed `369 → 1098 → 1061 → 81` and gate input `359`. The graphs for gates `72` and `81` animate on `OnElectricSignal`. They check the previous `is_opened` value, move the gate, then write the new value. A server write to a loaded gate could precede the handler and skip animation. Forced respawn also broke both connections to gate `81` in the snapshot. The server now saves the derived state and sends it on spawn. During play, the original power signal drives the animation.
 
-## Маршрут проверки
+At 00:07 the player confirmed that the upper gate closed and opened in one session. The client sent `81.is_opened=false` and then `true`. The server acknowledged both. The powered snapshot showed phase 1 and both connections to node `81`.
 
-1. Завести отдельный профиль для нового забега и сохранить доступ к старому. На первом входе проверить нулевой стартовый баланс золота и ороберилов, меч EF.01 у Администратора и посох EF.01 при присоединении Перлики. Стартовое оружие выбирается по тренировочной серии и типу персонажа. Точный исходный комплект техальфы не найден.
-2. Идти по сюжетному маршруту. При первом расхождении сохранить отчёт из Alicia до перезахода или Hot Reload. Отметить карту, активную цель, действие и фактический результат.
-3. Дойдя до фабрики, впервые восстановить ядро и станцию, открыть технологии в штатном порядке и проверить появление E. Настроить выход PAC, пустить материал по ленте и проверить результат после переподключения.
-4. При переносе ядра после открытия обеих систем проверить меню выхода, сохранение выбранного ресурса и работу питания. Для поворота и демонтажа лент проверить состояние маршрута после переподключения.
+The temporary comparison hook was removed from the installed client patch. Gate logic runs through the original client graph, with the synchronization fix in Alicia. The [partial recompilation workflow](RESTORATION_TOOLS.md#partial-recompilation-for-unresolved-client-behavior) links to the offline experiment.
 
-## Crisis No. 1 — загрузка арены и запуск волн
+## Client verification
 
-В клиенте подтверждён первый отряд из шести врагов через три секунды после входа в триггер. Все шесть волн и появление выхода проверены серверным тестом. Полное прохождение в клиенте, туман, бонус стойкости и краткая финальная неуязвимость остаются открытыми. У Crisis No. 2 и No. 3 собственные графы. [Каталог разломов](audits/RIFT_CATALOG.md).
+- Rotated standard poles and the distant story pole attach wires at their mount points. Two machines receive power when both footprints overlap a connected electric pylon's area. Reserve charge rises when there is surplus power.
+- The Hub Base displayed `10/50` capacity and `0/12` transport poles. The Quarry showed limits of 70 and 12. The Research Park showed 60 and 12 after one +10 bonus.
+- The Research Park global scanner played its activation, displayed the result, and updated its map icon.
+- The global relay at the western Hub Base exit (`map01_lv001_power_gate_1`, actor `950004`) moved to the rocks at the player's position `(164.079, 116.46, 400.312)`. On login, the server updates the position in existing saves while preserving its identifiers. The player confirmed ground placement after Hot Reload and reconnect.
+- Basic conveyors persist after placement. Individual and bulk dismantling work. The E prompt was absent in a profile with basic conveyor technology locked. Existing belts survived the fix.
+- PAC output 6 accepted a resource selection. A server test confirmed that the port fed depot material through a conveyor into a crusher.
+- The repaired Protocol Core and Assembly Station can be moved. After the fix, the moved core can start a power line. Its port menu requires both `FacConveyor=107` and `FacTransferPort=108`. The checked save had only 108. The moved core's port still needs verification with both technologies unlocked.
+- A completed Research Park side quest stopped replaying its cutscene. The player reported better stability. Extended load testing is pending.
+
+## Playthrough checks
+
+1. Start a separate profile and retain access to the previous one. On first login, check zero starting Gold and Oroberyl, the Endministrator's EF.01 sword, and Perlica's EF.01 staff when she joins. Starting weapons follow the training series and weapon type. The exact original TAlpha starting loadout remains unknown.
+2. Follow the story. At the first discrepancy, export a report from Alicia before reconnecting or using Hot Reload. Note the map, active objective, action, and observed result.
+3. At the factory, repair the core and station, unlock the technologies in their normal order, and check the E prompt. Configure a PAC output, run material over a conveyor, and verify it again after reconnecting.
+4. After unlocking both technologies, move the core and check the output menu, saved resource selection, and power. For belt rotation and dismantling, verify the route state after reconnecting.
+
+## Crisis No. 1 - arena load and waves
+
+The player confirmed the first group of six enemies three seconds after entering the trigger. Server tests cover all six waves and the exit. Full client completion, fog, the resilience bonus, and brief final invulnerability are pending. Crisis No. 2 and No. 3 have separate graphs. [Rift catalog](audits/RIFT_CATALOG.md).
 
 ## LV007
 
-Клиент застрял в `LevelScriptManager.OnAfterLevelDataLoaded` после входа в `map01_lv007`. В проверенных манифестах есть конфиг и размещения, а файлов сцены, на которые ссылается редакторский конфиг, нет. Для следующей проверки нужен клиентский комплект с этими файлами. [Отчёт и манифесты](archive/CONTINUE_STORY-20261203.md#проверка-загрузки-lv007).
+The client stalled in `LevelScriptManager.OnAfterLevelDataLoaded` after entering `map01_lv007`. The checked manifests contain configuration and placements. The scene files referenced by the editor config are missing. Further verification needs a client package that includes those files. [Report and manifests](archive/CONTINUE_STORY-20261203.md#проверка-загрузки-lv007).
 
-[Карта подсистем](CURRENT_GAMEPLAY_STATE.md) · [Диагностика](RESTORATION_TOOLS.md) · [История исправлений](archive/CONTINUE_STORY-20261203.md)
+[Subsystem map](CURRENT_GAMEPLAY_STATE.md) · [Diagnostics](RESTORATION_TOOLS.md) · [Fix history](archive/CONTINUE_STORY-20261203.md)

@@ -61,6 +61,11 @@ Beyond.GEnums|FCQuickBarType|@enum
 An exact method name saves RVAs and up to 8 KiB of code for each matching overload, bounded by the readable memory region. `@methods` lists methods without saving their code. `@enum` reads literal values of a 32-bit enum; use it only with actual enum classes. Targets are searched across the loaded IL2CPP images, so the script is not tied to a specific assembly name.
 
 `@fields` lists field names, offsets and types without reading object instances.
+`@camp-gate-state|TAlpha|summary` reads the camp's two battery circuits in
+`map01_lv002`. Compare snapshots with the switch off and on. The output lists
+loaded actors, links between electric nodes, signal phases, and interactive
+action JSON when present. Matching the linked node addresses to the printed node
+addresses shows which authored connections the client actually instantiated.
 `@classes` treats the namespace as a prefix (or `*`) and the class column as a
 case-sensitive name fragment, listing matching loaded classes. Method captures
 also report return types. These modes query metadata without changing game state.
