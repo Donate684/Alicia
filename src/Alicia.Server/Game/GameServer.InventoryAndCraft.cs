@@ -244,27 +244,19 @@ public sealed partial class GameServer
         var req = Serializer.Deserialize<CsFactoryQuickbarSetOne>(ms);
         if (!InventoryManager.IsValidFactoryQuickbarSlot(req.Type, req.Index))
         {
-            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
-                new ScFactoryCommonRet { Success = false }, ct);
+            await SendFactoryQuickbarResultAsync(stream, head.UpSeqId, null, ct);
             return;
         }
         var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var qb = interest.Inventory.SetFactoryQuickbarOne(req.Type, req.Index, req.ItemId);
         if (!InventoryPersistence.TryCommit(interest, before, _tables))
         {
-            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
-                new ScFactoryCommonRet { Success = false }, ct);
+            await SendFactoryQuickbarResultAsync(stream, head.UpSeqId, null, ct);
             return;
         }
         OnLog?.Invoke("INFO", "Factory", $"QuickBar set type={req.Type}, index={req.Index}, item='{req.ItemId}'.");
 
-        await SendPacketAsync(stream, CmdId.ScFactoryModifyQuickbar, Interlocked.Increment(ref _serverNotifySeqId),
-            new ScFactoryModifyQuickbar { Quickbars = [qb] }, ct);
-        await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId),
-            new ScFlushSync(), ct);
-        await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
-            new ScFactoryCommonRet { Success = true }, ct);
-
+        await SendFactoryQuickbarResultAsync(stream, head.UpSeqId, qb, ct);
     }
 
     private async Task HandleFactoryQuickbarMoveOneAsync(
@@ -275,26 +267,33 @@ public sealed partial class GameServer
         if (!InventoryManager.IsValidFactoryQuickbarSlot(req.Type, req.FromIndex) ||
             !InventoryManager.IsValidFactoryQuickbarSlot(req.Type, req.ToIndex))
         {
-            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
-                new ScFactoryCommonRet { Success = false }, ct);
+            await SendFactoryQuickbarResultAsync(stream, head.UpSeqId, null, ct);
             return;
         }
         var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var qb = interest.Inventory.MoveFactoryQuickbarOne(req.Type, req.FromIndex, req.ToIndex);
         if (!InventoryPersistence.TryCommit(interest, before, _tables))
         {
-            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
-                new ScFactoryCommonRet { Success = false }, ct);
+            await SendFactoryQuickbarResultAsync(stream, head.UpSeqId, null, ct);
             return;
         }
         OnLog?.Invoke("INFO", "Factory", $"QuickBar move type={req.Type}, {req.FromIndex} -> {req.ToIndex}.");
 
-        await SendPacketAsync(stream, CmdId.ScFactoryModifyQuickbar, Interlocked.Increment(ref _serverNotifySeqId),
-            new ScFactoryModifyQuickbar { Quickbars = [qb] }, ct);
-        await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId),
-            new ScFlushSync(), ct);
-        await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
-            new ScFactoryCommonRet { Success = true }, ct);
+        await SendFactoryQuickbarResultAsync(stream, head.UpSeqId, qb, ct);
+    }
+
+    private async Task SendFactoryQuickbarResultAsync(Stream stream, ulong requestSeq, ScdFactorySyncQuickbar? committedQuickbar,
+        CancellationToken ct)
+    {
+        if (committedQuickbar != null)
+        {
+            await SendPacketAsync(stream, CmdId.ScFactoryModifyQuickbar, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScFactoryModifyQuickbar { Quickbars = [committedQuickbar] }, ct);
+            await SendPacketAsync(stream, CmdId.ScFactoryModify, Interlocked.Increment(ref _serverNotifySeqId),
+                new ScFlushSync(), ct);
+        }
+        await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, requestSeq,
+            new ScFactoryCommonRet { Success = committedQuickbar != null }, ct);
     }
 
     private async Task HandleItemBagTidyInBagAsync(Stream stream, CsHead head, SceneInterestManager interest, CancellationToken ct)

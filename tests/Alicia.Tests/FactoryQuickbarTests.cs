@@ -1,5 +1,9 @@
+using System.Reflection;
+using Alicia.Core.Network;
+using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
 using Alicia.Server.Game;
+using ProtoBuf;
 using Xunit;
 
 namespace Alicia.Tests;
@@ -55,5 +59,46 @@ public sealed class FactoryQuickbarTests
         Assert.Throws<ArgumentOutOfRangeException>(() => inventory.SetFactoryQuickbarOne(type, index, "item"));
         Assert.Throws<ArgumentOutOfRangeException>(() => inventory.MoveFactoryQuickbarOne(type, 0, index));
         Assert.Empty(inventory.ExportSave().FactoryQuickbars);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FailedQuickbarSaveRestoresSlotsAndOnlySendsTheFailureReply(bool move)
+    {
+        const string item = "item_port_power_pole_2";
+        const ulong sequence = 123;
+        using var server = new GameServer();
+        var player = new SceneInterestManager { Uid = "quickbar-rollback" };
+        player.Inventory.SetFactoryQuickbarOne(1, 0, item);
+        var command = move ? CmdId.CsFactoryQuickbarMoveOne : CmdId.CsFactoryQuickbarSetOne;
+        using var request = new MemoryStream();
+        if (move)
+            Serializer.Serialize(request, new CsFactoryQuickbarMoveOne { Type = 1, FromIndex = 0, ToIndex = 1 });
+        else
+            Serializer.Serialize(request, new CsFactoryQuickbarSetOne { Type = 1, Index = 0, ItemId = "item_port_power_pole_1" });
+
+        using var output = new MemoryStream();
+        string blocked = Path.GetTempFileName();
+        try
+        {
+            using var isolation = PlayerSaveManager.UseIsolatedRoot(blocked);
+            var dispatch = typeof(GameServer).GetMethod("DispatchCommandCoreAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            await (Task)dispatch.Invoke(server,
+                [output, (int)command, request.ToArray(), new CsHead { UpSeqId = sequence }, "quickbar-test", player, CancellationToken.None])!;
+        }
+        finally
+        {
+            File.Delete(blocked);
+        }
+
+        Assert.True(FrameCodec.TryDecode(output.ToArray(), out var head, out var body, out int consumed));
+        Assert.Equal(output.Length, consumed);
+        Assert.Equal((int)CmdId.ScFactoryCommonRet, head!.MsgId);
+        Assert.Equal(sequence, head.UpSeqId);
+        Assert.False(Serializer.Deserialize<ScFactoryCommonRet>(body.AsSpan()).Success);
+        var slots = player.ExportInventorySave().FactoryQuickbars[1];
+        Assert.Equal(item, slots[0]);
+        Assert.Empty(slots[1]);
     }
 }
