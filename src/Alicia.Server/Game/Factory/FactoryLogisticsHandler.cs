@@ -248,16 +248,15 @@ public sealed class FactoryLogisticsHandler(
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Storage transfer could not be saved.");
             return;
         }
-        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            interest.Inventory.BuildSyncModifyPacket(bagGrids: changed, delBagGrids: removed));
-        await _sync.SyncFactoryPowerAsync(ctx, region);
-        await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
-        {
-            Index = request.Index,
-            OpType = request.OpType,
-            MoveItemGridBoxToBag = request.MoveItemGridBoxToBag != null ? new() : null,
-            MoveItemBagToGridBox = request.MoveItemBagToGridBox != null ? new() : null
-        });
+        await PublishInventoryTransferAsync(ctx, region, head.UpSeqId,
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: changed, delBagGrids: removed),
+            new ScFactoryOpRet
+            {
+                Index = request.Index,
+                OpType = request.OpType,
+                MoveItemGridBoxToBag = request.MoveItemGridBoxToBag != null ? new() : null,
+                MoveItemBagToGridBox = request.MoveItemBagToGridBox != null ? new() : null
+            });
         await _sync.AdvanceQuestsAfterFactoryOpAsync(ctx);
     }
 
@@ -323,9 +322,8 @@ public sealed class FactoryLogisticsHandler(
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Belt pickup could not be saved.");
             return;
         }
-        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, interest.Inventory.BuildSyncModifyPacket(bagGrids: changed));
-        await _sync.SyncFactoryPowerAsync(ctx, region);
-        await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
+        await PublishInventoryTransferAsync(ctx, region, head.UpSeqId,
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: changed),
             new ScFactoryOpRet { Index = req.Index, OpType = req.OpType, MoveItemConveyorToBag = new() });
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
@@ -399,10 +397,8 @@ public sealed class FactoryLogisticsHandler(
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Cache to depot transfer could not be saved.");
             return;
         }
-        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            interest.Inventory.BuildSyncModifyPacket(stackables: new() { [ItemDepotType.Factory] = new() { [op.ItemId] = total } }));
-        await _sync.SyncFactoryPowerAsync(ctx, region);
-        await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
+        await PublishInventoryTransferAsync(ctx, region, head.UpSeqId,
+            interest.Inventory.BuildSyncModifyPacket(stackables: new() { [ItemDepotType.Factory] = new() { [op.ItemId] = total } }),
             new ScFactoryOpRet { Index = request.Index, OpType = request.OpType, MoveItemCacheToDepot = new() });
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
@@ -438,17 +434,24 @@ public sealed class FactoryLogisticsHandler(
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Machine transfer could not be saved.");
             return;
         }
-        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            interest.Inventory.BuildSyncModifyPacket(bagGrids: changed, delBagGrids: removed));
-        await _sync.SyncFactoryPowerAsync(ctx, region);
-        await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
-        {
-            Index = req.Index,
-            OpType = req.OpType,
-            MoveItemBagToCache = insert ? new() : null,
-            MoveItemCacheToBag = insert ? null : new()
-        });
+        await PublishInventoryTransferAsync(ctx, region, head.UpSeqId,
+            interest.Inventory.BuildSyncModifyPacket(bagGrids: changed, delBagGrids: removed),
+            new ScFactoryOpRet
+            {
+                Index = req.Index,
+                OpType = req.OpType,
+                MoveItemBagToCache = insert ? new() : null,
+                MoveItemCacheToBag = insert ? null : new()
+            });
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
+    }
+
+    private async Task PublishInventoryTransferAsync(SessionContext ctx, string region, ulong sequence,
+        ScItemBagSyncModify inventory, ScFactoryOpRet reply)
+    {
+        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, inventory);
+        await _sync.SyncFactoryPowerAsync(ctx, region);
+        await ctx.SendAsync(CmdId.ScFactoryOpRet, sequence, reply);
     }
 
     public async Task HandleFactoryAddConnectionAsync(SessionContext ctx, CsHead head, CsFactoryOp req, string regionName)

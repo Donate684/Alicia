@@ -474,7 +474,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
             interest.FactoryFrame = null;
             interest.PendingTeleportOnSceneLoad = true;
             interest.AwaitingInitialSceneLoad = true;
-            _factorySync.GetReceiptCache(interest).Clear();
+            _factorySync.ClearFactoryReceipts(interest);
             interest.Recorder.Discontinue("External save restore; a new replay checkpoint starts after this boundary.");
             reloadedSessions++;
 

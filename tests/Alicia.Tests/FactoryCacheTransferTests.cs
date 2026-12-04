@@ -23,7 +23,10 @@ public sealed class FactoryCacheTransferTests
         Assert.Empty(f.Buffer());
         f.AssertCommit(first, 517);
         f.Buffer()[Fixture.Item] = 6;
-        Assert.Single(await f.Execute(517));
+        var retry = Assert.Single(await f.Execute(517));
+        Assert.Equal((int)CmdId.ScFactoryOpRet, retry.Head.MsgId);
+        Assert.Equal(517UL, retry.Head.UpSeqId);
+        Assert.Equal(first.Last(frame => frame.Head.MsgId == (int)CmdId.ScFactoryOpRet).Body, retry.Body);
         Assert.Equal(44, f.DestinationCount());
         Assert.Equal(6, f.Buffer()[Fixture.Item]);
         f.AssertCommit(await f.Execute(529), 529);
@@ -42,7 +45,10 @@ public sealed class FactoryCacheTransferTests
             PlayerSaveManager.LoadInventory(f.Interest.Uid).BagGrids.Sum(g => g.Id == Fixture.Item ? g.Count : 0));
         // Same sequence, different body is a protocol conflict, not a second transfer.
         f.Request.Index = "other-channel";
-        Assert.Equal(1, Reply(Assert.Single(await f.Execute(517))).RetCode);
+        var conflict = Assert.Single(await f.Execute(517));
+        Assert.Equal(517UL, conflict.Head.UpSeqId);
+        Assert.Equal(1, Reply(conflict).RetCode);
+        Assert.Equal("Factory sequence reused with a different payload.", Reply(conflict).ErrMessage);
         Assert.Equal(53, f.DestinationCount());
     }
 
@@ -173,8 +179,10 @@ public sealed class FactoryCacheTransferTests
         }
         public void AssertCommit(List<(CsHead Head, byte[] Body)> frames, ulong seq)
         {
-            int ack = frames.FindIndex(f => f.Head.MsgId == 223);
-            Assert.True(ack > frames.FindIndex(f => f.Head.MsgId == 101));
+            int inventory = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
+            int commit = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryModify);
+            int ack = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet);
+            Assert.True(inventory >= 0 && commit > inventory && ack > commit);
             Assert.Equal(seq, frames[ack].Head.UpSeqId);
             Assert.Equal(0, Reply(frames[ack]).RetCode);
             if (_depot)

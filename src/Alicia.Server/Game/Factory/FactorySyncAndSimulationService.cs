@@ -28,7 +28,7 @@ public sealed class FactorySyncAndSimulationService(
     // Index is a reusable UI channel (e.g. CHANNEL_ITEM_TRANSFER), not a transaction ID.
     // Transport sequences restart on reconnect, so receipts belong to this session only.
     private readonly ConditionalWeakTable<SceneInterestManager,
-        Dictionary<ulong, (string Hash, SavedFactoryReceipt Receipt)>> _factoryReplies = new();
+        Dictionary<ulong, SavedFactoryReceipt>> _factoryReplies = new();
 
     public string? GetFactoryRegion(string sceneName) =>
         _transport.Tables.GetFactoryRegion(sceneName, _transport.LevelData.GetScene(sceneName));
@@ -40,8 +40,17 @@ public sealed class FactorySyncAndSimulationService(
     public string ToFactoryWireRegion(string region) => _transport.Tables.FactoryRegions.ContainsKey(region)
         ? ClientBootstrapRegionName : throw new InvalidDataException($"Unknown logical factory region '{region}'.");
 
-    internal Dictionary<ulong, (string Hash, SavedFactoryReceipt Receipt)> GetReceiptCache(SceneInterestManager interest) =>
-        _factoryReplies.GetOrCreateValue(interest);
+    internal SavedFactoryReceipt? GetFactoryReceipt(SceneInterestManager interest, ulong sequence) =>
+        sequence != 0 && _factoryReplies.TryGetValue(interest, out var cache) ? cache.GetValueOrDefault(sequence) : null;
+
+    internal void ClearFactoryReceipts(SceneInterestManager interest) => _factoryReplies.Remove(interest);
+
+    internal static string HashFactoryRequest(CsFactoryOp request)
+    {
+        using var canonicalRequest = new MemoryStream();
+        Serializer.Serialize(canonicalRequest, request);
+        return Convert.ToHexString(SHA256.HashData(canonicalRequest.GetBuffer().AsSpan(0, (int)canonicalRequest.Length)));
+    }
 
     // ── Context & Power Projection ───────────────────────────────────────────
 
@@ -692,12 +701,10 @@ public sealed class FactorySyncAndSimulationService(
     {
         if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave())) return false;
         if (head.UpSeqId == 0) return true;
-        using var bytes = new MemoryStream();
-        Serializer.Serialize(bytes, request);
-        string hash = Convert.ToHexString(SHA256.HashData(bytes.ToArray()));
+        string hash = HashFactoryRequest(request);
         var cache = _factoryReplies.GetOrCreateValue(interest);
         if (cache.Count >= 256) cache.Remove(cache.Keys.First());
-        cache[head.UpSeqId] = (hash, new SavedFactoryReceipt(hash, nodeId, connectionIndex));
+        cache[head.UpSeqId] = new SavedFactoryReceipt(hash, nodeId, connectionIndex);
         return true;
     }
 

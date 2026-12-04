@@ -251,8 +251,14 @@ public sealed class FactoryRepairTests
             if (seq == 84)
             {
                 int publish = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRegionNodes);
+                int capacity = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRegionScene &&
+                    Read<ScFactoryModifyRegionScene>(frame.Body).Bandwidth != null);
+                int power = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRegionComponents);
+                int flush = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModify);
                 int reveal = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView);
-                Assert.True(publish >= 0 && reveal > publish);
+                int response = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryOpRet);
+                Assert.True(publish >= 0 && capacity > publish && power > capacity && flush > power &&
+                    reveal > flush && response > reveal);
             }
             return Read<ScFactoryOpRet>(Assert.Single(frames, frame => frame.Head.MsgId == (int)CmdId.ScFactoryOpRet).Body).MoveNode;
         }

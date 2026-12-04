@@ -126,8 +126,14 @@ public sealed class ConstructionRegionTests
             var accepted = await Execute(request);
             var reply = Read<ScFactoryOpRet>(Assert.Single(accepted, f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet).Body);
             Assert.Equal(0, reply.RetCode);
-            Assert.Equal("test01", Read<ScFactoryModifyRegionNodes>(Assert.Single(accepted,
-                f => f.Head.MsgId == (int)CmdId.ScFactoryModifyRegionNodes).Body).Name);
+            int nodes = accepted.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryModifyRegionNodes);
+            int capacity = accepted.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryModifyRegionScene &&
+                Read<ScFactoryModifyRegionScene>(f.Body).Bandwidth != null);
+            int power = accepted.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryModifyRegionComponents);
+            int flush = accepted.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryModify);
+            int response = accepted.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet);
+            Assert.True(nodes >= 0 && capacity > nodes && power > capacity && flush > power && response > flush);
+            Assert.Equal("test01", Read<ScFactoryModifyRegionNodes>(accepted[nodes].Body).Name);
             Assert.Equal(73UL, Assert.Single(accepted, f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet).Head.UpSeqId);
             Assert.Equal(0, interest.Inventory.GetTotalCount("item_port_storager_1"));
             var saved = Assert.Single(PlayerSaveManager.LoadInventory(interest.Uid).FactoryNodes, n => n.TemplateId == "storager_1");

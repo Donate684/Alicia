@@ -62,6 +62,12 @@ public sealed class FactoryTopologyProtocolTests
                 Dismantle = new() { NodeId = 2, SceneName = "map01_lv001" }
             }, 45);
             AssertPower(dismantled, 3, false);
+            int removal = dismantled.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRegionNodes);
+            int capacity = dismantled.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRegionScene &&
+                Read<ScFactoryModifyRegionScene>(frame.Body).Bandwidth != null);
+            int power = dismantled.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRegionComponents);
+            Assert.True(removal >= 0 && capacity > removal && power > capacity && power < dismantled.Count - 3);
+            Assert.Equal(2u, Assert.Single(Read<ScFactoryModifyRegionNodes>(dismantled[removal].Body).RemoveNodes));
             Assert.DoesNotContain(interest.Inventory.FactoryNodes, n => n.NodeId == 2);
             Assert.DoesNotContain(interest.Inventory.FactoryConnections, c => c.Ports.Any(p => p.Id == 2));
 

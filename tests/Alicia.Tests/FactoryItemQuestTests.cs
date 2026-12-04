@@ -47,10 +47,28 @@ public sealed class FactoryItemQuestTests
             Assert.True(interest.Missions.IsQuestProcessing(quest));
             if (belt) request.MoveItemConveyorToBag!.ComponentId = 1401;
             else request.MoveItemCacheToBag!.ComponentId = 1403;
+            Directory.CreateDirectory(root);
+            string blocked = Path.Combine(root, "blocked");
+            File.WriteAllText(blocked, "not a directory");
+            using (PlayerSaveManager.UseIsolatedRoot(blocked))
+            {
+                var failed = Assert.Single(await Execute());
+                Assert.Equal((int)CmdId.ScFactoryOpRet, failed.Head.MsgId);
+                Assert.Equal(77UL, failed.Head.UpSeqId);
+                Assert.Equal(1, Serializer.Deserialize<ScFactoryOpRet>(failed.Body.AsSpan()).RetCode);
+            }
+            Assert.Equal(4, interest.Inventory.GetBagCount(item));
+            var source = Assert.Single(interest.Inventory.FactoryNodes);
+            if (belt) Assert.Equal(item, source.Belt!.Cargo);
+            else Assert.Equal(2, source.Machine!.Buffers[51][item]);
+            Assert.True(interest.Missions.IsQuestProcessing(quest));
+
             var packets = await Execute();
+            int inventory = packets.FindIndex(p => p.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
+            int commit = packets.FindIndex(p => p.Head.MsgId == (int)CmdId.ScFactoryModify);
             int reply = packets.FindIndex(p => p.Head.MsgId == (int)CmdId.ScFactoryOpRet);
             int objective = packets.FindIndex(p => p.Head.MsgId == (int)CmdId.ScQuestObjectivesUpdate);
-            Assert.True(reply >= 0 && objective > reply);
+            Assert.True(inventory >= 0 && commit > inventory && reply > commit && objective > reply);
             Assert.Equal(77UL, packets[reply].Head.UpSeqId);
             Assert.False(interest.Missions.IsQuestProcessing(quest));
             Assert.Contains(PlayerSaveManager.LoadMissions(interest.Uid).Quests, q => q.QuestId == "mission_mai_e1m9_q#d0d82g" && q.QuestState == 2);

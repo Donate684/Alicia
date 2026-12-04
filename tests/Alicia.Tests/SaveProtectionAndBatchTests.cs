@@ -300,7 +300,12 @@ public sealed class SaveProtectionAndBatchTests
             {
                 player.Wallet.Gold = 71;
                 Assert.True(PlayerSaveManager.TrySaveWallet(uid, player.Wallet));
-                server.FactorySync.GetReceiptCache(player)[9] = ("old", new("old", 13, 0));
+                Assert.True(server.FactorySync.SaveFactoryRequest(player, new CsFactoryOp
+                {
+                    OpType = (int)FactoryOpType.Place,
+                    Place = new()
+                }, new CsHead { UpSeqId = 9 }, nodeId: 13));
+                Assert.Equal(13u, server.FactorySync.GetFactoryReceipt(player, 9)!.NodeId);
             }
             finally { player.CommandGate.Release(); }
 
@@ -322,7 +327,7 @@ public sealed class SaveProtectionAndBatchTests
             Assert.Contains((int)CmdId.ScSyncAllRoleScene, notifications);
             Assert.Contains((int)CmdId.ScSyncAllMail, notifications);
             Assert.Contains((int)CmdId.ScSceneMapMarkSync, notifications);
-            Assert.Empty(server.FactorySync.GetReceiptCache(player));
+            Assert.Null(server.FactorySync.GetFactoryReceipt(player, 9));
             Assert.Equal(0, PlayerSaveManager.LoadWallet(uid).Gold);
         }
         finally

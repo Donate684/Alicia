@@ -51,10 +51,11 @@ public sealed class FactoryStorageProtocolTests
             Assert.Equal(1, node.GridBoxItems![0].Count);
             request.MoveItemGridBoxToBag.ComponentId = component;
             var frames = await Execute(request);
+            int bag = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
             int commit = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryModify);
             int reply = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet);
             int quest = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScQuestStateUpdate);
-            Assert.True(commit >= 0 && reply > commit && quest > reply);
+            Assert.True(bag >= 0 && commit > bag && reply > commit && quest > reply);
             Assert.Equal(77UL, frames[reply].Head.UpSeqId);
             Assert.NotNull(Read<ScFactoryOpRet>(frames[reply].Body).MoveItemGridBoxToBag);
             Assert.Equal(0, Read<ScFactoryOpRet>(frames[reply].Body).RetCode);

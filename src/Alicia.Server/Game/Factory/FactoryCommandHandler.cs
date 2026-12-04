@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
@@ -41,16 +40,12 @@ public sealed class FactoryCommandHandler(
             return;
         }
 
-        var receiptCache = _sync.GetReceiptCache(interest);
-        using var canonicalRequest = new MemoryStream();
-        Serializer.Serialize(canonicalRequest, req);
-        string requestHash = Convert.ToHexString(SHA256.HashData(canonicalRequest.ToArray()));
-        if (head.UpSeqId != 0 && receiptCache.TryGetValue(head.UpSeqId, out var previous))
+        if (_sync.GetFactoryReceipt(interest, head.UpSeqId) is { } previous)
         {
-            if (previous.Hash != requestHash)
+            if (previous.Key != FactorySyncAndSimulationService.HashFactoryRequest(req))
                 await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Factory sequence reused with a different payload.");
             else
-                await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, FactoryReceiptReply(req, previous.Receipt));
+                await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, FactoryReceiptReply(req, previous));
             return;
         }
 
@@ -198,8 +193,7 @@ public sealed class FactoryCommandHandler(
             Nodes = [FactoryNodeBuilder.Build(saved, tables, FactoryPowerGraph.GetGeneration(saved, tables) > 0)]
         });
 
-        await _sync.SyncFactoryCapacityAsync(ctx, regionName);
-        await _sync.SyncFactoryPowerAsync(ctx, regionName);
+        await SyncBuildingCapacityAndPowerAsync(ctx, regionName);
 
         if (definition.Building.Type == 12)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRecycler,
@@ -258,8 +252,7 @@ public sealed class FactoryCommandHandler(
             Name = _sync.ToFactoryWireRegion(region),
             Nodes = [FactoryNodeBuilder.Build(node, tables, powered.Contains(node.NodeId))]
         });
-        await _sync.SyncFactoryCapacityAsync(ctx, region);
-        await _sync.SyncFactoryPowerAsync(ctx, region);
+        await SyncBuildingCapacityAndPowerAsync(ctx, region);
         if (interest.RevealFactoryInteractive(node) is { } enter)
             await ctx.NotifyAsync(CmdId.ScObjectEnterView, enter);
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
@@ -355,8 +348,7 @@ public sealed class FactoryCommandHandler(
         });
 
         await FactoryCraftAndTechHandler.SyncFactoryTechnologyAsync(ctx);
-        await _sync.SyncFactoryCapacityAsync(ctx, regionName);
-        await _sync.SyncFactoryPowerAsync(ctx, regionName);
+        await SyncBuildingCapacityAndPowerAsync(ctx, regionName);
 
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
         {
@@ -372,6 +364,12 @@ public sealed class FactoryCommandHandler(
         if (tables.FactoryBuildings[node.TemplateId].Type == 12)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRecycler,
                 new ScFactoryModifyRecycler { DelList = [FactoryNodeBuilder.BuildRecycler(node, _sync.ToFactoryWireRegion(regionName))] });
+    }
+
+    private async Task SyncBuildingCapacityAndPowerAsync(SessionContext ctx, string region)
+    {
+        await _sync.SyncFactoryCapacityAsync(ctx, region);
+        await _sync.SyncFactoryPowerAsync(ctx, region);
     }
 
     private static bool ValidFactoryTransform(ScdFactoryVector2Int? grid, int direction,
