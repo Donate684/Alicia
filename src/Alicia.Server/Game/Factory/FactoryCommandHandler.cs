@@ -183,6 +183,12 @@ public sealed class FactoryCommandHandler(
             return;
         }
 
+        if (FactoryManufacturing.IsStation(p.TemplateId, tables) && (p.Position == null || regionName != _sync.HomeFactoryRegion))
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Manufacturing Stations need the main factory region.");
+            return;
+        }
+
         if (!interest.Inventory.ValidateAcrossBagAndDepots([(itemId, 1)]))
         {
             await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
@@ -254,6 +260,9 @@ public sealed class FactoryCommandHandler(
         if (definition.Building.Type == 12)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRecycler,
                 new ScFactoryModifyRecycler { Machines = [FactoryNodeBuilder.BuildRecycler(saved, _sync.ToFactoryWireRegion(regionName))] });
+        else if (FactoryManufacturing.IsStation(saved.TemplateId, tables))
+            await ctx.NotifyAsync(CmdId.ScFactoryModifyManufacture,
+                new ScFactoryModifyManufacture { Machines = [FactoryManufacturing.Project(saved, _sync.ToFactoryWireRegion(regionName))] });
         else if (definition.Kind == FactoryNodeKind.Special)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyWorkshop,
                 new ScFactoryModifyWorkshop { Machines = [FactoryWorkshop.BuildMachine(saved, _sync.ToFactoryWireRegion(regionName))] });
@@ -356,6 +365,7 @@ public sealed class FactoryCommandHandler(
         bool isProducer = !isMiner && tables.FactoryMachines.ContainsKey(node.TemplateId);
         var occupiedBuffers = node.Machine?.Buffers.Where(b => b.Value.Values.Any(count => count > 0)).ToList() ?? [];
         if (node.GridBoxItems?.Any(i => i.Count > 0) == true ||
+            node.Manufacture != null ||
             node.Workers is { Count: > 0 } ||
             node.Recycler is { } recycler && (recycler.Materials.Count > 0 || recycler.Equipment.Count > 0 || recycler.Products.Count > 0) ||
             !isMiner && !isProducer && node.Machine?.Progress > 0 ||
@@ -446,6 +456,9 @@ public sealed class FactoryCommandHandler(
         if (tables.FactoryBuildings[node.TemplateId].Type == 12)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRecycler,
                 new ScFactoryModifyRecycler { DelList = [FactoryNodeBuilder.BuildRecycler(node, _sync.ToFactoryWireRegion(regionName))] });
+        if (FactoryManufacturing.IsStation(node.TemplateId, tables))
+            await ctx.NotifyAsync(CmdId.ScFactoryModifyManufacture,
+                new ScFactoryModifyManufacture { DelList = [FactoryManufacturing.Project(node, _sync.ToFactoryWireRegion(regionName))] });
         if (recoveredItems.Count > 0)
             await _sync.AdvanceQuestsAfterFactoryOpAsync(ctx);
 

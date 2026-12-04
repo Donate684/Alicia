@@ -217,7 +217,7 @@ public sealed partial class GameServer
 
         // 9. ScFactorySync (CmdId: 200) & ScFactorySyncContext (CmdId: 201)
         var (factoryContext, regionNodes) = _factorySync.BuildFactorySyncPackets(interest);
-        await SendPacketAsync(stream, CmdId.ScFactorySync, ++serverSeqId, interest.Inventory.BuildFactorySyncPacket(_tables), ct);
+        await SendPacketAsync(stream, CmdId.ScFactorySync, ++serverSeqId, interest.Inventory.BuildFactorySyncPacket(_tables, interest), ct);
         await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, factoryContext, ct);
         foreach (var nodes in regionNodes)
             await SendPacketAsync(stream, CmdId.ScFactorySyncRegionNodes, ++serverSeqId, nodes, ct);
@@ -226,6 +226,8 @@ public sealed partial class GameServer
         {
             Machines = FactoryStaffHandler.BuildSkillBoards(interest, _tables)
         }, ct);
+        await SendPacketAsync(stream, CmdId.ScFactorySyncStatistic, ++serverSeqId,
+            _factorySync.BuildNetworkStatistics(interest), ct);
 
         await _factorySync.SyncMachineFeedbackAsync(CreateContext(stream, interest, ct));
         _progression.ReconcileOwnedItemDiscovery(interest);

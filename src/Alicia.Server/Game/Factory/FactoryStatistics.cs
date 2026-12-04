@@ -1,5 +1,6 @@
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
+using Alicia.Server.Data;
 using Alicia.Server.Diagnostics;
 using ProtoBuf;
 
@@ -11,6 +12,51 @@ internal sealed class FactoryStatistics
     private readonly Series[] _ranks = [new(10, 6), new(30, 20), new(120, 15), new(240, 15),
         new(7200, 12), new(43200, 14)];
     private const int MaxResponseItems = 128;
+
+    internal static ScFactoryNetworkStatistics BuildNetwork(InventoryManager inventory, TableAssetsLoader tables,
+        string? region, Dictionary<string, FactoryPowerState> network, Dictionary<string, IReadOnlyList<string>> links)
+    {
+        var snapshot = new ScFactoryNetworkStatistics();
+        if (region == null) return snapshot;
+        var regions = (links.GetValueOrDefault(region) ?? [region]).ToHashSet(StringComparer.Ordinal);
+        var powered = regions.Where(network.ContainsKey).SelectMany(r => network[r].PoweredNodes).ToHashSet();
+        var nodes = inventory.FactoryNodes.Where(n => powered.Contains(n.NodeId)).ToDictionary(n => n.NodeId);
+        snapshot.Other.InPowerBuilding = nodes.Values.Count(n => tables.GetFactoryNodeDefinition(n.TemplateId).Building.PowerConsume > 0);
+
+        var distinctWires = new HashSet<(uint, uint)>();
+        double length = 0;
+        foreach (var wire in inventory.FactoryConnections)
+        {
+            if (wire.Type != 0 || wire.Ports.Count != 2 ||
+                !FactoryPowerGraph.TryResolveNode(wire.Ports[0].Id, nodes, out var first) ||
+                !FactoryPowerGraph.TryResolveNode(wire.Ports[1].Id, nodes, out var second) ||
+                first.NodeId == second.NodeId || first.SceneName != second.SceneName ||
+                (wire.SceneName.Length > 0 && wire.SceneName != first.SceneName) ||
+                !distinctWires.Add((Math.Min(first.NodeId, second.NodeId), Math.Max(first.NodeId, second.NodeId))))
+                continue;
+            double x = (double)first.GridX - second.GridX, y = 0, z = (double)first.GridY - second.GridY;
+            if (first.WorldPosition is { } a && second.WorldPosition is { } b)
+                (x, y, z) = ((double)a.X - b.X, (double)a.Y - b.Y, (double)a.Z - b.Z);
+            length += Math.Sqrt(x * x + y * y + z * z);
+        }
+        snapshot.Other.PowerNetLengthSum = (int)Math.Min(int.MaxValue, Math.Round(length));
+
+        var deposits = tables.FactoryMineAnchors.Where(a => regions.Contains(a.Region))
+            .DistinctBy(a => (a.Scene, a.X, a.Y, a.Item)).ToLookup(a => a.Scene);
+        var covered = new HashSet<(string Scene, int X, int Y, string Item)>();
+        foreach (var node in nodes.Values.Where(n => tables.FactoryMiners.ContainsKey(n.TemplateId)))
+        {
+            string item = FactoryMining.ResolveItem(node, tables);
+            if (item.Length == 0) continue;
+            var area = FactoryGeometry.Footprint(node.GridX, node.GridY, node.Direction, tables.FactoryBuildings[node.TemplateId].Range!);
+            foreach (var deposit in deposits[node.SceneName].Where(a => a.Item == item &&
+                         a.X >= area.Left && a.X < area.Right && a.Y >= area.Bottom && a.Y < area.Top))
+                covered.Add((deposit.Scene, deposit.X, deposit.Y, deposit.Item));
+        }
+        int total = deposits.Sum(group => group.Count());
+        if (total > 0) snapshot.Other.InPowerMinerOnMine = (float)covered.Count / total;
+        return snapshot;
+    }
 
     internal sealed class Changes
     {

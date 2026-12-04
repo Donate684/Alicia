@@ -150,6 +150,8 @@ public sealed partial class GameServer
                 factoryContext, ct);
             foreach (var nodes in regionNodes)
                 await SendPacketAsync(stream, CmdId.ScFactorySyncRegionNodes, Interlocked.Increment(ref _serverNotifySeqId), nodes, ct);
+            await SendPacketAsync(stream, CmdId.ScFactoryModifyStatistic, Interlocked.Increment(ref _serverNotifySeqId),
+                _factorySync.BuildNetworkStatistics(interest), ct);
         }
         else if (_factorySync.GetFactoryRegion(sceneName) is string loadedFactoryRegion)
         {

@@ -30,6 +30,7 @@ public sealed partial class TableAssetsLoader
     internal Dictionary<string, SceneCollectionTableEntry> SceneCollectionItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, DoodadDef> Doodads { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ManualCraftFormulaDef> ManualCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, ManufactureFormulaDef> ManufactureCrafts { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, WorkshopCraftFormulaDef> WorkshopCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ProcessorCraftFormulaDef> ProcessorCrafts { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, FactoryBuildingDef> FactoryBuildings { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -353,6 +354,7 @@ public sealed partial class TableAssetsLoader
                 }
             if (w.ManualCraftData != null)
                 foreach (var (k, v) in w.ManualCraftData) ManualCrafts[k] = v;
+            foreach (var (k, v) in w.ManufactCraftData) ManufactureCrafts[k] = v;
             if (w.WorkshopCraftData != null)
                 foreach (var (k, v) in w.WorkshopCraftData) WorkshopCrafts[k] = v;
             if (w.ProcessorCraftData != null)

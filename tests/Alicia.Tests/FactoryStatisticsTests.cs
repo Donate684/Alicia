@@ -8,6 +8,56 @@ namespace Alicia.Tests;
 public sealed class FactoryStatisticsTests
 {
     [Fact]
+    public void NetworkCountsPoweredFacilitiesDistinctLinesAndCoveredDeposits()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var mine = tables.FactoryMineAnchors.First(a => a.Item == "item_originium_ore");
+        var inventory = new InventoryManager();
+        inventory.FactoryNodes.AddRange([
+            new() { NodeId = 1, TemplateId = "sp_hub_1", SceneName = mine.Scene, WorldPosition = new() },
+            new() { NodeId = 2, TemplateId = "miner_2", SceneName = mine.Scene, GridX = mine.X, GridY = mine.Y,
+                WorldPosition = new() { X = 3, Z = 4 } },
+            new() { NodeId = 3, TemplateId = "furnance_1", SceneName = mine.Scene }
+        ]);
+        SavedFactoryConnection Wire(uint from, uint to) => new()
+        {
+            SceneName = mine.Scene, Ports = [new() { Id = from }, new() { Id = to }]
+        };
+        inventory.FactoryConnections.AddRange([Wire(1, 2), Wire(2, 1), Wire(1, 3)]);
+        var network = new Dictionary<string, FactoryPowerState>
+        {
+            [mine.Region] = new(new HashSet<uint> { 1, 2 }, 100, 5)
+        };
+        var stats = FactoryStatistics.BuildNetwork(inventory, tables, mine.Region, network, []).Other;
+        Assert.Equal(1, stats.InPowerBuilding);
+        Assert.Equal(5, stats.PowerNetLengthSum);
+        Assert.InRange(stats.InPowerMinerOnMine, float.Epsilon, 1);
+    }
+
+    [Fact]
+    public void CoreStaffAffectsOnlyAuthoredFacilitiesAndMineralTypes()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var player = new SceneInterestManager();
+        const string wolf = "chr_0006_wolfgd", azrila = "chr_0009_azrila";
+        player.OwnedChars.AddRange([wolf, azrila]);
+        var hub = new SavedFactoryNode { TemplateId = "sp_hub_1", Workers = [new(wolf, 0, 1), new(azrila, 1, 1)] };
+        player.Inventory.FactoryNodes.Add(hub);
+        var staff = FactoryStaffHandler.BuildHubSkillBoards(player, tables);
+        var miner = new SavedFactoryNode { TemplateId = "miner_2", Machine = new() };
+        int unmodified = tables.FactoryMiners[miner.TemplateId].Speed;
+        int improved = FactoryMining.StaffSpeed(miner, tables, "item_originium_ore", staff[miner.TemplateId]);
+        Assert.True(improved > unmodified);
+        Assert.Equal(unmodified, FactoryMining.StaffSpeed(miner, tables, "item_quartz_sand", staff[miner.TemplateId]));
+        Assert.True(FactoryMining.Advance(miner, tables, 1, "item_originium_ore", staffSpeed: improved));
+        Assert.Equal(improved, miner.Machine.Progress);
+        var furnace = new SavedFactoryNode { TemplateId = "furnance_1" };
+        Assert.True(FactoryPowerGraph.Consumption(furnace, tables, staff) < FactoryPowerGraph.Consumption(furnace, tables, null));
+        hub.Workers = null;
+        Assert.Empty(FactoryStaffHandler.BuildHubSkillBoards(player, tables));
+    }
+
+    [Fact]
     public void CompletedMachineCyclesCountBothSidesAndAgeOutOfTheRequestedWindow()
     {
         var (tables, _) = WorldProgressionTests.LoadAssets();

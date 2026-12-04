@@ -72,3 +72,21 @@ Core gains211/204 contracts: user closed Alicia and the full Debug solution was 
 with zero warnings/errors. Source/App Core SHA256 matches:
 26B4A01204D472536A4BF5B61B568E7B8C2BFF467C7EB4816C4C821885F6E0BB.
 Actual original-client counter/button/reward/quest confirmation remains pending.
+
+### Smart Manufacturing
+
+The December 4 log showed `tech_tundra_2_mfg_1` rejected by the technology handler. The authored action 5001 references one manufacturing station item, already present in the positive reward list. The handler validates that matching count and manufacturing building binding before accepting the action. It then uses the existing research transaction to charge 50 bottled restorative items and grant one station and 30 diamonds. The zero-count UI token is excluded. Tests cover missing prerequisites, save rollback, the correlated success reply and retry with no second charge or reward.
+
+The next live request (`CsFactoryOp`, sequence 69) placed `sp_mfg_sta_1` in the Hub Base and was rejected because manufacture was missing from the supported building kinds. The station now uses a physical SpecialDesc node and a separate manufacture registry record at level 1. Placement and dismantling publish 207, and factory sync restores registered stations after reconnecting. The captured placement request is covered by a regression. The player confirmed placement and panel opening. The subsequent Player.log reports a Lua integer-formatting error in FacManufactCtrl line 307. The recipe row divided authored progress by a station speed of zero. The right panel still showed the authored recipe of 15 crystal powder per basic experience card.
+
+The server now publishes the manufacture speed and batch state, and handles start, collect and cancel. A batch reserves recipe ingredients and keeps completed rounds in the station until collection. Cancellation returns materials for unfinished rounds and delivers completed output. The station derives elapsed work from its saved timestamp without writing every tick. An active batch continues while disconnected. Switching the station off freezes progress. Alicia uses 1,000 progress units per second, giving the first card a six-minute cycle. The reference Alpha speed, higher station levels and personnel bonuses still need independent verification.
+
+The player confirmed the repaired recipe row, six-minute countdown and collection of the finished journal. The live start request 220, sequence 46, returned 232 and a station state update 207. After completion, request 221, sequence 787, returned 233 on the same sequence. A server regression exercises ingredient reservation, reconnect, failed-save rollback, collection, duplicate collection and cancellation with unspent ingredients. All 752 tests passed.
+
+The personnel report showed Administrator assigned to station 101 while the recipe still displayed 15 crystal powder. The assignment was saved, but manufacture did not read the authored `facskill_mfg_exp_cost1_1` effect. Station sync now sends the cost modifiers in fields 21 and 22. The server rounds the scale to five decimals and rounds each discounted ingredient cost up, matching `FacManufactCtrl`. After reconnecting, the player confirmed that the basic journal now shows 13 with Administrator assigned. A running batch keeps its reserved cost until it ends or is cancelled. A subsequent batch uses the current assignment once the previous batch is no longer running.
+
+### Portable Relay
+
+The December 4 checkpoint contained completed winding technology `tech_tundra_1_winder_1` and the winding machine recipe. The Workshop Relay recipe `power_pole_2` was missing. The research lists the relay blueprint and ten finished relays. The blueprint maps to the Workshop output, which costs 20 `item_glass_coil`. Formula reconciliation now updates the recipe list from completed research, both when research finishes and at login with an older save. The server rejects a craft request for this recipe while locked.
+
+After Hot Reload and reconnect, the player confirmed that the recipe appeared in Industrial Planning and produced a relay. Live workshop requests 46 and 66 each returned one `item_port_power_pole_2`.

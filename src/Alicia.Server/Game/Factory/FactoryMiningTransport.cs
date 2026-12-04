@@ -47,7 +47,7 @@ internal static class FactoryMiningTransport
         };
 
     public static void Advance(SavedFactoryNode node, TableAssetsLoader tables, long frames, string ore,
-        Action<string, long> record, Dictionary<string, long> depot, Dictionary<string, long?> previousDepot)
+        Action<string, long> record, Dictionary<string, long> depot, Dictionary<string, long?> previousDepot, int? staffSpeed = null)
     {
         long cooldown = Cooldown(node, tables);
         var state = node.Machine!;
@@ -56,7 +56,7 @@ internal static class FactoryMiningTransport
         while (frames > 0)
         {
             long work = Math.Min(frames, cooldown - state.WirelessFrames);
-            FactoryMining.Advance(node, tables, work, ore, record);
+            FactoryMining.Advance(node, tables, work, ore, record, staffSpeed);
             state.WirelessFrames += work;
             frames -= work;
             if (state.WirelessFrames != cooldown) continue;
@@ -65,11 +65,9 @@ internal static class FactoryMiningTransport
             if (!state.Buffers.TryGetValue(51, out var buffer)) continue;
             foreach (var (item, amount) in buffer.ToArray())
             {
-                if (amount <= 0 || !tables.Items.TryGetValue(item, out var def) || def.DepotType != ItemDepotType.Factory)
-                    continue;
+                if (amount <= 0) continue;
                 bool hadStack = depot.TryGetValue(item, out long stored);
-                if (stored < 0) continue;
-                int delivered = (int)Math.Min(amount, long.MaxValue - stored);
+                int delivered = (int)Math.Min(amount, InventoryManager.FactoryDepotRoom(tables, item, stored));
                 if (delivered <= 0) continue;
                 previousDepot.TryAdd(item, hadStack ? stored : null);
                 depot[item] = stored + delivered;

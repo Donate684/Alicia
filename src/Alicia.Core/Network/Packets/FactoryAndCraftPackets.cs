@@ -350,7 +350,62 @@ public class ScdFactoryProcessor
 }
 
 [ProtoContract]
-public class ScdFactoryManufacture { }
+public class ScdFactoryManufacture
+{
+    [ProtoMember(1)] public List<ScdFactoryManufactureMachine> Machines { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScFactoryModifyManufacture
+{
+    [ProtoMember(1)] public List<ScdFactoryManufactureMachine> Machines { get; set; } = [];
+    [ProtoMember(2)] public List<ScdFactoryManufactureMachine> DelList { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactoryManufactureMachine
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public string MachineId { get; set; } = string.Empty;
+    [ProtoMember(4)] public int BuildingLevel { get; set; }
+    [ProtoMember(10)] public long UpdateTs { get; set; }
+    [ProtoMember(11)] public string Formula { get; set; } = string.Empty;
+    [ProtoMember(12)] public int LeastMulti { get; set; }
+    [ProtoMember(13)] public int CurrentSaved { get; set; }
+    [ProtoMember(14)] public long CurrentProgress { get; set; }
+    [ProtoMember(15)] public long CurrentSpeed { get; set; }
+    [ProtoMember(16)] public long PauseTs { get; set; }
+    [ProtoMember(21)] public double CostDeltaScale { get; set; }
+    [ProtoMember(22)] public double CurrentRoundCostDeltaScale { get; set; }
+}
+
+[ProtoContract]
+public class CsFactoryManufactureRequest
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public string FormulaId { get; set; } = string.Empty;
+    [ProtoMember(4)] public int Count { get; set; }
+}
+
+[ProtoContract]
+public class ScFactoryManufactureBatchChange
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(11)] public string OldFormula { get; set; } = string.Empty;
+    [ProtoMember(12)] public int OldGot { get; set; }
+    [ProtoMember(13)] public int OldLeastMulti { get; set; }
+}
+
+[ProtoContract]
+public class ScFactoryManufactureSettle
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public int SettleCount { get; set; }
+}
 
 [ProtoContract]
 public class ScdFactoryTrade { }

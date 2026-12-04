@@ -8,7 +8,8 @@ namespace Alicia.Server.Game;
 
 internal static class FactoryStaffHandler
 {
-    internal static async Task HandleAsync(SessionContext ctx, byte[] body, CsHead head, bool punchIn)
+    internal static async Task HandleAsync(SessionContext ctx, byte[] body, CsHead head, bool punchIn,
+        FactorySyncAndSimulationService? factory = null)
     {
         var player = ctx.Interest;
         if (!player.IsAuthenticated || player.PendingTeleportOnSceneLoad) return;
@@ -48,6 +49,7 @@ internal static class FactoryStaffHandler
         }
 
         var before = changes.Keys.ToDictionary(n => n, n => n.Workers);
+        var oldBoards = BuildSkillBoards(player, ctx.Tables);
         double oldBonus = RecyclerSpeedBonus(player, ctx.Tables);
         foreach (var (node, workers) in changes)
             node.Workers = workers.Count == 0 ? null : workers;
@@ -82,16 +84,22 @@ internal static class FactoryStaffHandler
             PunchOutList = before.Values.SelectMany(w => w ?? []).Select(w => w.CharacterId)
                 .Where(id => !assignedIds.Contains(id)).ToList()
         });
-        if (oldBonus != newBonus)
+        foreach (var node in changes.Keys.Where(n => FactoryManufacturing.IsStation(n.TemplateId, ctx.Tables)))
+            await FactoryManufacturing.PublishAsync(ctx, node);
+        bool hubChanged = changes.Keys.Any(n => ctx.Tables.FactoryHubs.ContainsKey(n.TemplateId));
+        if (oldBonus != newBonus || hubChanged)
         {
+            var boards = BuildSkillBoards(player, ctx.Tables);
             await ctx.NotifyAsync(CmdId.ScFactoryModifySkillBoard, new ScFactoryModifySkillBoard
             {
-                Machines = BuildSkillBoards(player, ctx.Tables),
-                DelList = newBonus == 0 ? [FactoryRecyclerHandler.TemplateId] : []
+                Machines = boards,
+                DelList = oldBoards.Select(b => b.MachineId).Except(boards.Select(b => b.MachineId)).ToList()
             });
             foreach (var node in oldTimers.Keys.Where(n => n.SceneName == player.CurrentScene))
                 await FactoryRecyclerHandler.NotifyAsync(ctx, node);
         }
+        if (hubChanged && factory?.GetFactoryRegion(player.CurrentScene) is { } activeRegion)
+            await factory.SyncFactoryPowerAsync(ctx, activeRegion);
     }
 
     internal static ScFactorySyncCharacterWork BuildSync(SceneInterestManager player, TableAssetsLoader tables) =>
@@ -100,7 +108,31 @@ internal static class FactoryStaffHandler
     internal static List<ScdFactorySkillBoardMachine> BuildSkillBoards(SceneInterestManager player, TableAssetsLoader tables)
     {
         double bonus = RecyclerSpeedBonus(player, tables);
-        return bonus == 0 ? [] : [new() { MachineId = FactoryRecyclerHandler.TemplateId, SpeedDeltaScale = bonus }];
+        var boards = BuildHubSkillBoards(player, tables).Values.ToList();
+        if (bonus != 0) boards.Add(new() { MachineId = FactoryRecyclerHandler.TemplateId, SpeedDeltaScale = bonus });
+        return boards;
+    }
+
+    internal static Dictionary<string, ScdFactorySkillBoardMachine> BuildHubSkillBoards(SceneInterestManager player, TableAssetsLoader tables)
+    {
+        var boards = new Dictionary<string, ScdFactorySkillBoardMachine>(StringComparer.Ordinal);
+        var assigned = player.Inventory.FactoryNodes.Where(n => tables.FactoryHubs.ContainsKey(n.TemplateId))
+            .SelectMany(n => n.Workers ?? []).Select(w => w.CharacterId).Distinct(StringComparer.Ordinal);
+        foreach (string character in assigned.Where(id => player.OwnedChars.Contains(id, StringComparer.Ordinal)))
+        foreach (string id in Skills(player, character, 1, tables))
+        {
+            var effect = tables.FactorySkills[id];
+            double value = Math.Round(effect.ParamList.FirstOrDefault(), 5);
+            foreach (string template in effect.EffectBuildingId)
+            {
+                if (!boards.TryGetValue(template, out var board))
+                    boards[template] = board = new() { MachineId = template };
+                if (id == "facskill_all_nor_power1_1") board.PowerCostDeltaScale += value;
+                else if (id.StartsWith("facskill_miner_org_spd", StringComparison.Ordinal)) board.MinerOrgDeltaScale += value;
+                else if (id.StartsWith("facskill_miner_uorg_spd", StringComparison.Ordinal)) board.MinerUorgDeltaScale += value;
+            }
+        }
+        return boards;
     }
 
     internal static double RecyclerSpeedBonus(SceneInterestManager player, TableAssetsLoader tables) =>
@@ -109,6 +141,13 @@ internal static class FactoryStaffHandler
             .SelectMany(w => Skills(player, w.CharacterId, 12, tables))
             .Where(id => id == "facskill_rec_spd1_1")
             .Sum(id => tables.FactorySkills[id].ParamList.FirstOrDefault());
+
+    internal static double ManufactureCostDelta(SceneInterestManager player, SavedFactoryNode node, TableAssetsLoader tables) =>
+        Math.Round((node.Workers ?? [])
+            .Where(w => player.OwnedChars.Contains(w.CharacterId, StringComparer.Ordinal))
+            .SelectMany(w => Skills(player, w.CharacterId, 13, tables))
+            .Where(id => id == "facskill_mfg_exp_cost1_1")
+            .Sum(id => tables.FactorySkills[id].ParamList.FirstOrDefault()), 5);
 
     private static int Slots(FactoryStaffSlotsDef staff, SavedFactoryNode node) => staff.LevelData
         .Where(level => level.Key <= (node.Processor?.Level ?? 1)).OrderByDescending(level => level.Key)

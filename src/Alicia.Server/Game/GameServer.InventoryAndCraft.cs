@@ -198,6 +198,12 @@ public sealed partial class GameServer
                 new ScFactoryCommonRet { Success = false, ErrMessage = $"Unknown formula {req.FormulaId}" }, ct);
             return;
         }
+        if (formula.Id == FactoryWorkshop.RelayFormula && !interest.Inventory.UnlockedFormulas.Contains(formula.Id))
+        {
+            await SendPacketAsync(stream, CmdId.ScFactoryCommonRet, head.UpSeqId,
+                new ScFactoryCommonRet { Success = false, ErrMessage = "Relay formula is locked" }, ct);
+            return;
+        }
 
         var ingredients = formula.Ingredients.Select(i => (i.Id, (uint)(i.Count * mult))).ToList();
         if (!interest.Inventory.ValidateAcrossBagAndDepots(ingredients))

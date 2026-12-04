@@ -23,6 +23,14 @@ public static class FactoryMining
         return total > 0 && speed > 0 ? (long)((decimal)speed * 60 * NativeTotalProgress / total / 1000) : 0;
     }
 
+    internal static int StaffSpeed(SavedFactoryNode node, TableAssetsLoader tables, string item,
+        Alicia.Core.Network.Packets.ScdFactorySkillBoardMachine? board)
+    {
+        int speed = tables.FactoryMiners[node.TemplateId].Speed;
+        double bonus = (item == "item_originium_ore" ? board?.MinerOrgDeltaScale : board?.MinerUorgDeltaScale) ?? 0;
+        return (int)Math.Round(speed * (1 + bonus), MidpointRounding.AwayFromZero);
+    }
+
     public static string ResolveItem(SavedFactoryNode node, TableAssetsLoader tables)
     {
         if (!tables.FactoryMiners.TryGetValue(node.TemplateId, out var miner)) return "";
@@ -39,7 +47,7 @@ public static class FactoryMining
         Advance(node, tables, frames, ResolveItem(node, tables));
 
     public static bool Advance(SavedFactoryNode node, TableAssetsLoader tables, long frames, string resolvedItem,
-        Action<string, long>? record = null)
+        Action<string, long>? record = null, int? staffSpeed = null)
     {
         long total = tables.FactoryConstants.TickBasedTotalProgress;
         if (resolvedItem.Length == 0 || total <= 0 || frames <= 0 || !tables.FactoryMiners.TryGetValue(node.TemplateId, out var miner) || miner.Speed <= 0)
@@ -50,7 +58,7 @@ public static class FactoryMining
         state.Buffers.TryGetValue(51, out var existing);
         int room = FactoryProduction.Room(existing ?? EmptyBuffer, resolvedItem, tables);
         if (room <= 0) return false;
-        int speed = miner.Speed;
+        int speed = staffSpeed ?? miner.Speed;
         long work = Math.Min(Math.Min(frames, long.MaxValue / speed) * speed, (long)room * total - state.Progress);
         if (work <= 0) return false;
         long progress = state.Progress + work;
@@ -71,7 +79,7 @@ public static class FactoryMining
         return true;
     }
 
-    public static long FramesToNextCycle(SavedFactoryNode node, TableAssetsLoader tables, string resolvedItem)
+    public static long FramesToNextCycle(SavedFactoryNode node, TableAssetsLoader tables, string resolvedItem, int? staffSpeed = null)
     {
         long total = tables.FactoryConstants.TickBasedTotalProgress;
         if (resolvedItem.Length == 0 || total <= 0 || !tables.FactoryMiners.TryGetValue(node.TemplateId, out var miner) || miner.Speed <= 0)
@@ -82,7 +90,8 @@ public static class FactoryMining
         state.Buffers.TryGetValue(51, out var existing);
         if (FactoryProduction.Room(existing ?? EmptyBuffer, resolvedItem, tables) <= 0) return long.MaxValue;
         long rem = total - state.Progress;
-        return rem <= 0 ? 1 : (rem + miner.Speed - 1) / miner.Speed;
+        int speed = staffSpeed ?? miner.Speed;
+        return rem <= 0 ? 1 : (rem + speed - 1) / speed;
     }
 
     public static bool Blocked(SavedFactoryNode node, TableAssetsLoader tables)

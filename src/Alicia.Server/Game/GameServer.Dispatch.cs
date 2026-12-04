@@ -29,7 +29,8 @@ public sealed partial class GameServer
         string cmdEnum = CmdIdHelper.ResolveName("IN", cmdId);
         string hexSnippet = BitConverter.ToString(bodyBuf, 0, Math.Min(bodyBuf.Length, 16)).Replace("-", " ");
 
-        if ((CmdId)cmdId is CmdId.CsPing or CmdId.CsFactoryOp or CmdId.CsFactoryHsFb)
+        if ((CmdId)cmdId is CmdId.CsPing or CmdId.CsFactoryOp or CmdId.CsFactoryHsFb or
+            CmdId.CsFactoryCharacterWorkPunchIn or CmdId.CsFactoryCharacterWorkPunchOut)
         {
             var factoryCtx = CreateContext(stream, interest, ct, endpoint);
             bool deferSave = stream is NetworkStream && interest.IsAuthenticated;
@@ -54,7 +55,7 @@ public sealed partial class GameServer
             case CmdId.CsFactoryCharacterWorkPunchIn:
             case CmdId.CsFactoryCharacterWorkPunchOut:
                 await FactoryStaffHandler.HandleAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head,
-                    cmdId == (int)CmdId.CsFactoryCharacterWorkPunchIn);
+                    cmdId == (int)CmdId.CsFactoryCharacterWorkPunchIn, _factorySync);
                 break;
             case CmdId.CsFactoryRecyclerCommitMaterial:
                 await FactoryRecyclerHandler.CommitAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
@@ -248,6 +249,14 @@ public sealed partial class GameServer
 
             case CmdId.CsFactoryQuickbarMoveOne:
                 await HandleFactoryQuickbarMoveOneAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsFactoryManufactureStart:
+            case CmdId.CsFactoryManufactureSettle:
+            case CmdId.CsFactoryManufactureCancel:
+                await FactoryManufacturing.HandleAsync(CreateContext(stream, interest, ct, endpoint), _factorySync,
+                    (CmdId)cmdId, Serializer.Deserialize<CsFactoryManufactureRequest>(new MemoryStream(bodyBuf)),
+                    head.UpSeqId, this);
                 break;
 
             case CmdId.CsFactoryManuallyWorkCancel:

@@ -190,10 +190,9 @@ public static class FactoryConveyor
             {
                 string cargo = belt.Cargo;
                 if (depot == null || previousDepotCounts == null ||
-                    !tables.Items.TryGetValue(cargo, out var item) || item.DepotType != ItemDepotType.Factory ||
-                    !tables.FactoryItemStorage.TryGetValue(cargo, out var storage)) return false;
+                    !tables.FactoryItemStorage.ContainsKey(cargo)) return false;
                 bool present = depot.TryGetValue(cargo, out long count);
-                if (count >= storage.RepoStackLimit) return false;
+                if (InventoryManager.FactoryDepotRoom(tables, cargo, count) == 0) return false;
                 previousDepotCounts.TryAdd(cargo, present ? count : null);
                 depot[cargo] = count + 1;
             }

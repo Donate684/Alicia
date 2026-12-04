@@ -11,6 +11,48 @@ namespace Alicia.Tests;
 
 public sealed class MiningProductionTests
 {
+    [Theory]
+    [InlineData(18402, 18402, 50)]
+    [InlineData(10000, 10000, 50)]
+    [InlineData(9999, 10000, 49)]
+    public void WirelessMiningPreservesCargoWhenFactoryDepotRunsOutOfRoom(long stored, long expected, int buffered)
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        const string ore = "item_originium_ore";
+        var miner = Miner("miner_2");
+        miner.Machine!.Buffers[51] = new() { [ore] = 50 };
+        var depot = new Dictionary<string, long> { [ore] = stored };
+        var previous = new Dictionary<string, long?>();
+        FactoryMiningTransport.Advance(miner, tables, FactoryMiningTransport.Cooldown(miner, tables), ore,
+            (_, _) => { }, depot, previous);
+        Assert.Equal(expected, depot[ore]);
+        Assert.Equal(buffered, miner.Machine.Buffers[51][ore]);
+        if (stored == expected) Assert.Empty(previous);
+        else Assert.Equal(stored, previous[ore]);
+    }
+
+    [Fact]
+    public void DepositFromBackpackMovesOnlyAvailableSpace()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        const string ore = "item_originium_ore";
+        var inventory = new InventoryManager();
+        inventory.LoadFromSave(new()
+        {
+            FactoryItems = new() { [ore] = 9998 },
+            BagGrids = [new() { GridIndex = 0, Id = ore, Count = 5 }]
+        }, tables);
+        var depots = new Dictionary<ItemDepotType, Dictionary<string, long>>();
+        var grids = new List<ScdItemGrid>();
+        var removed = new List<int>();
+        Assert.True(inventory.MoveBagToFactoryDepot([0], tables, depots, grids, removed));
+        Assert.Equal(10000, depots[ItemDepotType.Factory][ore]);
+        Assert.Equal(3, Assert.Single(grids).Count);
+        Assert.Empty(removed);
+        Assert.True(inventory.MoveBagToFactoryDepot([0], tables, [], [], []));
+        Assert.Equal(3, inventory.GetBagCount(ore));
+    }
+
     [Fact]
     public void OriginalAnchors_SelectOnlyCompatibleMineralInFootprint_AndStopAtSourceBufferLimit()
     {

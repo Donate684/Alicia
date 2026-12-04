@@ -171,6 +171,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
 
     private bool HasDueGameplayTimer(SceneInterestManager interest, long nowMs) =>
         ManualWorkQueue.IsDue(interest.Inventory.ManualWork, nowMs) ||
+        FactoryManufacturing.IsDue(interest.Inventory, nowMs) ||
         interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, nowMs) ||
         DungeonHandler.IsCrisisTimerDue(interest, nowMs) ||
         _factorySync.IsFactoryTickDue(interest, nowMs);
@@ -179,6 +180,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     {
         await _story.DrainDueScriptContinuationsAsync(ctx);
         await ManualWorkQueue.SettleAsync(ctx, this);
+        await FactoryManufacturing.UpdateAsync(ctx);
         await _dungeons.UpdateCrisisAsync(ctx);
         if (_factorySync.IsFactoryTickDue(ctx.Interest, Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()))
             await _factorySync.AdvanceFactoryAsync(ctx, deferSave);

@@ -165,6 +165,8 @@ public sealed record SavedFactoryReceipt(string Key, uint NodeId, ulong Connecti
 public sealed class SavedFactoryNode
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedManufactureBatch? Manufacture { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SavedFactoryRecycler? Recycler { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedFactoryWorker>? Workers { get; set; }
@@ -208,6 +210,12 @@ public sealed record SavedFactoryRecycler(
 {
     public Dictionary<ulong, SavedEquipInstance> Equipment { get; init; } = [];
     public double SpeedBonus { get; init; }
+}
+
+public sealed record SavedManufactureBatch(string Formula, int Remaining, int Ready, long UpdatedAt, long Progress,
+    long PausedAt, long WorkPerRound, List<SavedManualWorkItem> Ingredients, SavedManualWorkItem Outcome)
+{
+    public double CostDeltaScale { get; init; }
 }
 
 public sealed record SavedFactoryWorker(string CharacterId, int Slot, long PunchInTs);

@@ -51,7 +51,7 @@ public sealed partial class InventoryManager
 
     public bool UnlockFormula(string formulaId) => _unlockedFormulas.Add(formulaId);
 
-    public ScFactorySync BuildFactorySyncPacket(TableAssetsLoader tables)
+    public ScFactorySync BuildFactorySyncPacket(TableAssetsLoader tables, SceneInterestManager? player = null)
     {
         EnsureDefaultUnlockedFormulas(tables);
         // FormulaCtrl uses IsFormulaVisible for machineCrafterData.craftList too.
@@ -68,7 +68,12 @@ public sealed partial class InventoryManager
                 Visible = visible
             },
             ManuallyWork = ManualWorkQueue.BuildSync(ManualWork),
-            Manufacture = new ScdFactoryManufacture(),
+            Manufacture = new ScdFactoryManufacture
+            {
+                Machines = FactoryNodes.Where(n => FactoryManufacturing.IsStation(n.TemplateId, tables))
+                    .Select(n => FactoryManufacturing.Project(n, FactorySyncAndSimulationService.ClientBootstrapRegionName,
+                        player == null ? 0 : FactoryStaffHandler.ManufactureCostDelta(player, n, tables))).ToList()
+            },
             Trade = new ScdFactoryTrade(),
             Repair = new ScdFactoryRepair { Buildings = FactoryRepair.BrokenBuildings(this, tables) },
             Workshop = new ScdFactoryWorkshop { Machines = FactoryNodes.Where(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 7)
@@ -444,6 +449,14 @@ public sealed partial class InventoryManager
         }
     }
 
+    internal static long FactoryDepotRoom(TableAssetsLoader tables, string itemId, long stored)
+    {
+        var item = tables.Items.GetValueOrDefault(itemId);
+        if (item?.DepotType != ItemDepotType.Factory || stored < 0) return 0;
+        int limit = tables.FactoryItemStorage.GetValueOrDefault(itemId)?.RepoStackLimit ?? item.MaxStackCount;
+        return stored < limit ? limit - stored : 0;
+    }
+
     public bool MoveBagToFactoryDepot(
         IEnumerable<int> gridIndices,
         TableAssetsLoader tables,
@@ -471,9 +484,25 @@ public sealed partial class InventoryManager
                 notAll = true;
                 continue;
             }
-            _bagGrids.Remove(idx);
-            delBagGrids.Add(idx);
-            var (_, next) = AddStackable(ItemDepotType.Factory, slot.Id, slot.Count);
+            long moved = Math.Min(slot.Count, FactoryDepotRoom(tables, slot.Id, FactoryItems.GetValueOrDefault(slot.Id)));
+            if (moved == 0)
+            {
+                notAll = true;
+                continue;
+            }
+            var (_, next) = AddStackable(ItemDepotType.Factory, slot.Id, moved);
+            slot.Count -= moved;
+            if (slot.Count == 0)
+            {
+                _bagGrids.Remove(idx);
+                delBagGrids.Add(idx);
+            }
+            else
+            {
+                notAll = true;
+                _bagGrids[idx] = slot;
+                UpsertGrid(modBagGrids, idx, slot.Id, slot.Count);
+            }
             if (!modStackables.TryGetValue(ItemDepotType.Factory, out var map))
             {
                 map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);

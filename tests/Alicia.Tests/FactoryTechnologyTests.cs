@@ -51,6 +51,202 @@ public sealed partial class ProcessorCraftTests
     }
 
     [Fact]
+    public async Task SmartManufacturingResearchChargesBottlesAndGrantsOneStation()
+    {
+        const string tech = "tech_tundra_2_mfg_1", cost = "item_bottled_rec_hp_1", station = "item_port_sp_mfg_sta_1";
+        using var f = new Fixture();
+        var inventory = f.Interest.Inventory;
+        var request = new CsFactorySttUnlockNode { NodeId = tech };
+        inventory.FactoryItems[cost] = 50;
+        Assert.Empty(Read<ScFactoryModifyStt>(Assert.Single(await f.Send(request, 211, 351)).Body).Nodes);
+        Assert.Equal(50, inventory.FactoryItems[cost]);
+
+        var definition = f.Tables.FactoryTechNodes[tech];
+        string prerequisiteLayer = f.Tables.FactoryTechPreviousLayers[definition.Layer];
+        inventory.UnlockedTechnologies.UnionWith(f.Tables.FactoryTechNodes.Values
+            .Where(node => node.Layer == prerequisiteLayer).Select(node => node.TechId).Concat(definition.PreNode));
+        var blocked = Path.Combine(f.Root, "blocked-manufacturing");
+        File.WriteAllText(blocked, "occupied");
+        using (PlayerSaveManager.UseIsolatedRoot(blocked))
+            Assert.Empty(Read<ScFactoryModifyStt>(Assert.Single(await f.Send(request, 211, 352)).Body).Nodes);
+        Assert.Equal(50, inventory.FactoryItems[cost]);
+        Assert.Equal(0, inventory.GetTotalCount(station));
+
+        var frames = await f.Send(request, 211, 353);
+        var ack = Assert.Single(frames, frame => frame.Head.MsgId == 204);
+        Assert.Equal(353UL, ack.Head.UpSeqId);
+        Assert.Equal(1, Assert.Single(Read<ScFactoryModifyStt>(ack.Body).Nodes).State);
+        var saved = PlayerSaveManager.LoadInventory(f.Interest.Uid);
+        inventory.LoadFromSave(saved, f.Tables);
+        Assert.Contains(tech, inventory.UnlockedTechnologies);
+        Assert.Equal(0, inventory.GetTotalCount(cost));
+        Assert.Equal(1, inventory.GetTotalCount(station));
+        Assert.DoesNotContain(await f.Send(request, 211, 354), frame => frame.Head.MsgId == 101);
+        Assert.Equal(1, inventory.GetTotalCount(station));
+    }
+
+    [Fact]
+    public async Task CapturedManufacturingPlacementRegistersStationForPanelAndReconnect()
+    {
+        using var f = new Fixture();
+        const string item = "item_port_sp_mfg_sta_1", template = "sp_mfg_sta_1";
+        f.Interest.Inventory.FactoryItems[item] = 1;
+        var request = Convert.FromHexString(
+            "0A104348414E4E4C455F4255494C44494E4710015A460A0C73705F6D66675F7374615F31120D083A10DAFFFFFFFFFFFFFFFF011803220B6D617030315F6C763030312A180A0F0D5C4F8C4315EF6CE6421D8F82C143120515FFFFB342");
+        var frames = await f.Send(request, 203, 69);
+        var reply = Read<ScFactoryOpRet>(Assert.Single(frames, frame => frame.Head.MsgId == 223).Body);
+        Assert.Equal("", reply.ErrMessage);
+        uint id = reply.Place!.NodeId;
+        var node = Assert.Single(Read<ScFactoryModifyRegionNodes>(Assert.Single(frames, frame => frame.Head.MsgId == 213).Body).Nodes);
+        Assert.Equal(id, node.NodeId);
+        Assert.Equal((int)FactoryNodeKind.Special, node.NodeType);
+        var live = Assert.Single(Read<ScFactoryModifyManufacture>(Assert.Single(frames, frame => frame.Head.MsgId == 207).Body).Machines);
+        Assert.Equal(id, live.NodeId);
+        Assert.Equal(template, live.MachineId);
+        Assert.Equal(1, live.BuildingLevel);
+        Assert.DoesNotContain(frames, frame => frame.Head.MsgId == 210);
+
+        var saved = PlayerSaveManager.LoadInventory(f.Interest.Uid);
+        f.Interest.Inventory.LoadFromSave(saved, f.Tables);
+        Assert.Equal(0, f.Interest.Inventory.GetTotalCount(item));
+        var restored = Assert.Single(f.Interest.Inventory.BuildFactorySyncPacket(f.Tables).Manufacture!.Machines);
+        Assert.Equal((live.Region, id, template, 1), (restored.Region, restored.NodeId, restored.MachineId, restored.BuildingLevel));
+        frames = await f.Send(new CsFactoryOp { OpType = 3, Dismantle = new() { NodeId = id } }, 203, 70);
+        var removal = Read<ScFactoryModifyManufacture>(Assert.Single(frames, frame => frame.Head.MsgId == 207).Body);
+        Assert.Equal(id, Assert.Single(removal.DelList).NodeId);
+        Assert.Equal(1, f.Interest.Inventory.GetTotalCount(item));
+    }
+
+    [Fact]
+    public async Task ManufacturingReservesAuthoredMaterialsThenCollectsAndRefundsAfterReconnect()
+    {
+        using var f = new Fixture();
+        const string formulaId = "mfg_exp_1", material = "item_crystal_powder", output = "item_expcard_1";
+        const uint stationId = 101;
+        var inventory = f.Interest.Inventory;
+        inventory.FactoryNodes.Add(new()
+        {
+            NodeId = stationId, NodeType = (int)FactoryNodeKind.Special, TemplateId = "sp_mfg_sta_1",
+            SceneName = f.Interest.CurrentScene
+        });
+        inventory.FactoryItems[material] = 60;
+        var request = new CsFactoryManufactureRequest { Region = "test01", NodeId = stationId, FormulaId = formulaId, Count = 3 };
+        var epoch = DateTimeOffset.FromUnixTimeSeconds(1_700_000_000);
+        IReadOnlyList<(CsHead Head, byte[] Body)> frames;
+        using (new DiagnosticExecution(new DiagnosticStep { UtcTime = epoch }))
+            frames = await f.Send(request, 220, 401);
+        Assert.Equal(401UL, Assert.Single(frames, f => f.Head.MsgId == 232).Head.UpSeqId);
+        var running = Assert.Single(Read<ScFactoryModifyManufacture>(Assert.Single(frames, f => f.Head.MsgId == 207).Body).Machines);
+        Assert.Equal((formulaId, 3, 0), (running.Formula, running.LeastMulti, running.CurrentSaved));
+        Assert.Equal(15, inventory.GetTotalCount(material));
+        Assert.Equal(0, inventory.GetTotalCount(output));
+        Assert.Equal(epoch.ToUnixTimeSeconds(), running.UpdateTs);
+        Assert.True(running.CurrentSpeed > 0);
+
+        inventory.LoadFromSave(PlayerSaveManager.LoadInventory(f.Interest.Uid), f.Tables);
+        long duration = f.Tables.ManufactureCrafts[formulaId].TotalProgress / running.CurrentSpeed;
+        using (new DiagnosticExecution(new DiagnosticStep { UtcTime = epoch.AddSeconds(duration) }))
+        {
+            var restored = Assert.Single(inventory.BuildFactorySyncPacket(f.Tables).Manufacture!.Machines);
+            Assert.Equal((2, 1), (restored.LeastMulti, restored.CurrentSaved));
+            var blocked = Path.Combine(f.Root, "blocked-manufacturing-settle");
+            File.WriteAllText(blocked, "occupied");
+            using (PlayerSaveManager.UseIsolatedRoot(blocked))
+                Assert.DoesNotContain(await f.Send(request, 221, 402), f => f.Head.MsgId == 233);
+            Assert.Equal(0, inventory.GetTotalCount(output));
+
+            frames = await f.Send(request, 221, 403);
+            Assert.Equal(1, Read<ScFactoryManufactureSettle>(Assert.Single(frames, f => f.Head.MsgId == 233).Body).SettleCount);
+            Assert.Equal(1, inventory.GetTotalCount(output));
+            frames = await f.Send(request, 221, 404);
+            Assert.Equal(0, Read<ScFactoryManufactureSettle>(Assert.Single(frames, f => f.Head.MsgId == 233).Body).SettleCount);
+            await f.Send(request, 226, 405);
+        }
+        inventory.LoadFromSave(PlayerSaveManager.LoadInventory(f.Interest.Uid), f.Tables);
+        Assert.Equal(45, inventory.GetTotalCount(material));
+        Assert.Equal(1, inventory.GetTotalCount(output));
+        Assert.Null(inventory.FactoryNodes.Single(n => n.NodeId == stationId).Manufacture);
+    }
+
+    [Fact]
+    public async Task AdministratorDiscountMatchesClientAndReservedCosts()
+    {
+        using var f = new Fixture();
+        f.Interest.IsAuthenticated = true;
+        f.Interest.PendingTeleportOnSceneLoad = false;
+        const string material = "item_crystal_powder";
+        const string endmin = "chr_0003_endmin";
+        var inventory = f.Interest.Inventory;
+        var station = new SavedFactoryNode
+        {
+            NodeId = 101, TemplateId = "sp_mfg_sta_1", SceneName = f.Interest.CurrentScene
+        };
+        inventory.FactoryNodes.Add(station);
+        var request = new CsFactoryManufactureRequest
+        {
+            Region = "test01", NodeId = station.NodeId, FormulaId = "mfg_exp_1", Count = 1
+        };
+        inventory.FactoryItems[material] = 13;
+        Assert.DoesNotContain(await f.Send(request, 220, 410), frame => frame.Head.MsgId == 232);
+        Assert.Equal(13, inventory.GetTotalCount(material));
+
+        var frames = await f.Send(new CsFactoryCharacterWorkPunchIn
+        {
+            Region = request.Region, NodeId = station.NodeId, CharIdSequence = [endmin]
+        }, 234, 411);
+        var update = Assert.Single(Read<ScFactoryModifyManufacture>(Assert.Single(frames, f => f.Head.MsgId == 207).Body).Machines);
+        Assert.Equal(-0.15, update.CostDeltaScale);
+        inventory.LoadFromSave(PlayerSaveManager.LoadInventory(f.Interest.Uid), f.Tables);
+        Assert.Equal(-0.15, Assert.Single(inventory.BuildFactorySyncPacket(f.Tables, f.Interest).Manufacture!.Machines).CostDeltaScale);
+        frames = await f.Send(request, 220, 412);
+        Assert.Contains(frames, f => f.Head.MsgId == 232);
+        Assert.Equal(0, inventory.GetTotalCount(material));
+
+        frames = await f.Send(new CsFactoryCharacterWorkPunchOut { CharIdList = [endmin] }, 235, 413);
+        update = Assert.Single(Read<ScFactoryModifyManufacture>(Assert.Single(frames, f => f.Head.MsgId == 207).Body).Machines);
+        Assert.Equal(-0.15, update.CurrentRoundCostDeltaScale);
+        frames = await f.Send(request, 226, 414);
+        update = Assert.Single(Read<ScFactoryModifyManufacture>(Assert.Single(frames, f => f.Head.MsgId == 207).Body).Machines);
+        Assert.Equal(0, update.CostDeltaScale);
+        Assert.Equal(13, inventory.GetTotalCount(material));
+    }
+
+    [Fact]
+    public async Task WindingResearchUnlocksRelayRecipeForNewAndExistingProfiles()
+    {
+        using var f = new Fixture();
+        const string tech = "tech_tundra_1_winder_1", relay = "item_port_power_pole_2";
+        const string coil = "item_glass_coil", formula = "power_pole_2";
+        var inventory = f.Interest.Inventory;
+        inventory.FactoryItems[coil] = 20;
+        var craft = new CsFactoryWorkshopMake { FormulaId = formula, Multi = 1 };
+        var frames = await f.Send(craft, 210, 421);
+        Assert.False(Read<ScFactoryCommonRet>(Assert.Single(frames, f => f.Head.MsgId == 230).Body).Success);
+        Assert.Equal(20, inventory.GetTotalCount(coil));
+
+        var definition = f.Tables.FactoryTechNodes[tech];
+        var previousLayer = f.Tables.FactoryTechPreviousLayers[definition.Layer];
+        inventory.UnlockedTechnologies.UnionWith(f.Tables.FactoryTechNodes.Values
+            .Where(n => n.Layer == previousLayer).Select(n => n.TechId).Concat(definition.PreNode));
+        foreach (var cost in definition.CostItems) inventory.FactoryItems[cost.Id] = cost.Count;
+        frames = await f.Send(new CsFactorySttUnlockNode { NodeId = tech }, 211, 422);
+        Assert.Contains(formula, Read<ScFactoryModifyFormulaMan>(Assert.Single(frames, f => f.Head.MsgId == 205).Body).NewUnlocked);
+        Assert.Equal(10, inventory.GetTotalCount(relay));
+
+        var older = PlayerSaveManager.LoadInventory(f.Interest.Uid);
+        older.UnlockedFormulas.Remove(formula);
+        inventory.LoadFromSave(older, f.Tables);
+        Assert.Contains(formula, inventory.UnlockOwnedBlueprintFormulas(f.Tables));
+        Assert.DoesNotContain(formula, inventory.UnlockOwnedBlueprintFormulas(f.Tables));
+        Assert.Contains(formula, inventory.BuildFactorySyncPacket(f.Tables).FormulaMan!.Unlocked);
+        Assert.Equal(10, inventory.GetTotalCount(relay));
+        frames = await f.Send(craft, 210, 423);
+        Assert.True(Read<ScFactoryCommonRet>(Assert.Single(frames, f => f.Head.MsgId == 230).Body).Success);
+        Assert.Equal(11, inventory.GetTotalCount(relay));
+        Assert.Equal(0, inventory.GetTotalCount(coil));
+    }
+
+    [Fact]
     public async Task CapturedTravelPolePlacementCommitsActorAndNativeComponent()
     {
         using var f = new Fixture();

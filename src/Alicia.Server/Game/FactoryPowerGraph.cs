@@ -21,7 +21,8 @@ public static class FactoryPowerGraph
         => EvaluateRegions(inventory, tables, out _);
 
     internal static Dictionary<string, FactoryPowerState> EvaluateRegions(InventoryManager inventory, TableAssetsLoader tables,
-        out Dictionary<string, IReadOnlyList<string>> linkedRegions)
+        out Dictionary<string, IReadOnlyList<string>> linkedRegions,
+        IReadOnlyDictionary<string, Alicia.Core.Network.Packets.ScdFactorySkillBoardMachine>? staff = null)
     {
         var nodes = inventory.FactoryNodes;
         var network = Evaluate(nodes, inventory.FactoryConnections, tables, out var relays);
@@ -35,7 +36,7 @@ public static class FactoryPowerGraph
         {
             var powered = group.Where(n => network.PoweredNodes.Contains(n.NodeId)).ToList();
             long consumption = powered.Where(n => !n.Disabled)
-                .Sum(n => (long)tables.GetFactoryNodeDefinition(n.TemplateId).Building.PowerConsume);
+                .Sum(n => Consumption(n, tables, staff));
             long stable = powered.Where(n => !tables.FactoryPowerStations.ContainsKey(n.TemplateId))
                 .Sum(n => GetGeneration(n, tables));
             long fuel = powered.Where(n => tables.FactoryPowerStations.ContainsKey(n.TemplateId))
@@ -81,6 +82,14 @@ public static class FactoryPowerGraph
             }
         }
         return states;
+    }
+
+    internal static long Consumption(SavedFactoryNode node, TableAssetsLoader tables,
+        IReadOnlyDictionary<string, Alicia.Core.Network.Packets.ScdFactorySkillBoardMachine>? staff)
+    {
+        int baseCost = tables.GetFactoryNodeDefinition(node.TemplateId).Building.PowerConsume;
+        double scale = staff?.GetValueOrDefault(node.TemplateId)?.PowerCostDeltaScale ?? 0;
+        return (long)Math.Ceiling(baseCost * Math.Max(0, 1 + scale));
     }
 
     private static FactoryPowerState Evaluate(IEnumerable<SavedFactoryNode> nodes,

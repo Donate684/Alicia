@@ -21,7 +21,7 @@ public static class FactoryNodeBuilder
             .Select(p => new RecyclerItemBundle { Id = p.Key, Count = p.Value }).ToList() ?? []
     };
 
-    public static ScdFactorySyncNode Build(SavedFactoryNode saved, TableAssetsLoader tables, bool inPower)
+    public static ScdFactorySyncNode Build(SavedFactoryNode saved, TableAssetsLoader tables, bool inPower, long? powerCost = null)
     {
         var definition = tables.GetFactoryNodeDefinition(saved.TemplateId);
         var building = definition.Building;
@@ -109,7 +109,7 @@ public static class FactoryNodeBuilder
                 // Native BuildingUIInfo_Collector.OnUpdateBuilding234C460 always requests cache51
                 // and CacheTransport26; FacMinerCtrl dereferences transport even on non-drone rigs.
                 Add(16, 7, new ScdFactorySyncComponent { Collector = new() {
-                    InPower = inPower || !FactoryMining.RequiresPower(saved.TemplateId, tables), PowerCost = building.PowerConsume,
+                    InPower = inPower || !FactoryMining.RequiresPower(saved.TemplateId, tables), PowerCost = powerCost ?? building.PowerConsume,
                     CurrentProgress = FactoryMining.WireProgress(saved.Machine?.Progress ?? 0, tables), InBlock = FactoryMining.Blocked(saved, tables),
                     ItemsRound = FactoryMining.ResolveItem(saved, tables) is { Length: > 0 } ore
                         ? [new() { Id = ore, Count = 1 }] : [] } });
@@ -120,7 +120,7 @@ public static class FactoryNodeBuilder
                 break;
             case FactoryNodeKind.Producer:
                 var status = FactoryProduction.Describe(saved.Machine, saved.TemplateId, tables);
-                Add(17, 8, new ScdFactorySyncComponent { Producer = new() { InPower = inPower, PowerCost = building.PowerConsume,
+                Add(17, 8, new ScdFactorySyncComponent { Producer = new() { InPower = inPower, PowerCost = powerCost ?? building.PowerConsume,
                     FormulaId = status.Formula, InBlock = status.Blocked, CurrentProgress = status.Progress,
                     LastFormulaId = status.Formula.Length > 0 ? status.Formula : saved.Machine?.LastFormulaId ?? "" } });
                 foreach (var (position, binding) in tables.FactoryMachines[saved.TemplateId].Buffers())

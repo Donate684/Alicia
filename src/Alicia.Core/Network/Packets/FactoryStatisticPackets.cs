@@ -3,6 +3,20 @@ using ProtoBuf;
 namespace Alicia.Core.Network.Packets;
 
 [ProtoContract]
+public sealed class ScFactoryNetworkStatistics
+{
+    [ProtoMember(2)] public ScdFactoryStatisticOther Other { get; set; } = new();
+}
+
+[ProtoContract]
+public sealed class ScdFactoryStatisticOther
+{
+    [ProtoMember(1)] public int PowerNetLengthSum { get; set; }
+    [ProtoMember(2)] public int InPowerBuilding { get; set; }
+    [ProtoMember(3)] public float InPowerMinerOnMine { get; set; }
+}
+
+[ProtoContract]
 public sealed class CsFactoryStatisticRequire
 {
     [ProtoMember(1)] public int RankPower { get; set; }

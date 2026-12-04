@@ -100,7 +100,13 @@ public static class FactoryTechnology
         bool grantsBlueprint = node.Action?.ActionType == 501 && target != null && tables.Items.TryGetValue(target, out var item) && item.Type == 12;
         bool opensLogistics = LogisticsUnlock(node) != null;
         var processorUpgrade = ProcessorUpgrade(node, tables);
-        if (!grantsBlueprint && !opensLogistics && Expansion(node, tables) == null && processorUpgrade == null) return false;
+        bool grantsManufacturingStation = node.Action is { ActionType: 5001, Parameters: [var stationParameter, var quantity] } &&
+            stationParameter.ValueStringList is [var stationItem] && quantity.ValueIntList is [var stationCount] && stationCount > 0 &&
+            tables.Items.ContainsKey(stationItem) && tables.FactoryBuildingToItem.Any(entry => entry.Value == stationItem &&
+                FactoryManufacturing.IsStation(entry.Key, tables)) &&
+            node.UnlockReward.Where(reward => reward.ItemId == stationItem).Sum(reward => (long)reward.Count) == stationCount;
+        if (!grantsBlueprint && !opensLogistics && !grantsManufacturingStation &&
+            Expansion(node, tables) == null && processorUpgrade == null) return false;
         var costs = node.CostItems.GroupBy(c => c.Id, StringComparer.Ordinal)
             .Select(g => (Id: g.Key, Count: g.Sum(c => (long)c.Count))).ToList();
         var rewards = node.UnlockReward.Where(r => r.Count > 0).GroupBy(r => r.ItemId, StringComparer.Ordinal)

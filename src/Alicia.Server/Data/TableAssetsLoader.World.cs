@@ -94,8 +94,8 @@ public sealed partial class TableAssetsLoader
         AddDefinitions("medicData", FactoryNodeKind.HealTower);
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type == 16))
             FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.TravelPole, 0);
-        // Workshop=7, Recycler=12 and Processor=20 use SpecialDesc nodes.
-        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 7 or 12 or 20))
+        // Workshop, Recycler, Manufacture and Processor use SpecialDesc nodes.
+        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 7 or 12 or 13 or 20))
             FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.Special, 0);
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 17 or 18 or 19))
             FactoryNodeDefinitions[id] = new FactoryNodeDefinition(building,

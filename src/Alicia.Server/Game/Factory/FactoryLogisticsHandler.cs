@@ -308,10 +308,9 @@ public sealed class FactoryLogisticsHandler(
         var depotChanges = new Dictionary<string, long>(depot.Comparer);
         foreach (var cell in remaining.Take(storage.Capacity))
         {
-            if (cell.Count <= 0 || tables.Items.GetValueOrDefault(cell.ItemId)?.DepotType != ItemDepotType.Factory ||
-                !tables.FactoryItemStorage.TryGetValue(cell.ItemId, out var item)) continue;
+            if (cell.Count <= 0 || !tables.FactoryItemStorage.ContainsKey(cell.ItemId)) continue;
             long total = depotChanges.GetValueOrDefault(cell.ItemId, depot.GetValueOrDefault(cell.ItemId));
-            int amount = (int)Math.Min(cell.Count, Math.Max(0, (long)item.RepoStackLimit - total));
+            int amount = (int)Math.Min(cell.Count, InventoryManager.FactoryDepotRoom(tables, cell.ItemId, total));
             if (amount <= 0) continue;
             depotChanges[cell.ItemId] = total + amount;
             cell.Count -= amount;
@@ -348,7 +347,8 @@ public sealed class FactoryLogisticsHandler(
         var tables = _transport.Tables;
         var op = req.EnableNode!;
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == op.NodeId && n.SceneName == interest.CurrentScene &&
-            (tables.FactoryMachines.ContainsKey(n.TemplateId) || tables.FactoryMiners.ContainsKey(n.TemplateId)));
+            (tables.FactoryMachines.ContainsKey(n.TemplateId) || tables.FactoryMiners.ContainsKey(n.TemplateId) ||
+                FactoryManufacturing.IsStation(n.TemplateId, tables)));
         if (node == null)
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Unknown production machine.");
@@ -356,10 +356,13 @@ public sealed class FactoryLogisticsHandler(
         }
         if (node.Disabled == op.Enable)
         {
+            var previousBatch = node.Manufacture;
             node.Disabled = !op.Enable;
+            FactoryManufacturing.SetPaused(node, node.Disabled);
             if (!_sync.SaveFactoryRequest(interest, req, head))
             {
                 node.Disabled = op.Enable;
+                node.Manufacture = previousBatch;
                 await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Machine setting could not be saved.");
                 return;
             }
@@ -371,6 +374,8 @@ public sealed class FactoryLogisticsHandler(
                 Nodes = [FactoryNodeBuilder.Build(node, tables, power.PoweredNodes.Contains(node.NodeId))]
             });
             await _sync.SyncFactoryPowerAsync(ctx, region);
+            if (FactoryManufacturing.IsStation(node.TemplateId, tables))
+                await FactoryManufacturing.PublishAsync(ctx, node);
         }
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { Index = req.Index, OpType = req.OpType, EnableNode = new() });
@@ -473,19 +478,26 @@ public sealed class FactoryLogisticsHandler(
         if (node?.Machine == null || position is < 41 or > 54 ||
             !node.Machine.Buffers.TryGetValue(position, out var buffer) ||
             !buffer.TryGetValue(op.ItemId, out int count) || count <= 0 ||
-            !tables.Items.TryGetValue(op.ItemId, out var item) || item.DepotType != ItemDepotType.Factory ||
-            interest.Inventory.FactoryItems.GetValueOrDefault(op.ItemId) > long.MaxValue - count)
+            !tables.Items.TryGetValue(op.ItemId, out var item) || item.DepotType != ItemDepotType.Factory)
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Empty cache or invalid factory depot item.");
+            return;
+        }
+        var amount = (int)Math.Min(count, InventoryManager.FactoryDepotRoom(tables, op.ItemId,
+            interest.Inventory.FactoryItems.GetValueOrDefault(op.ItemId)));
+        if (amount == 0)
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Factory depot is full for this item.");
             return;
         }
         var before = interest.ExportInventorySave();
         var old = node.Machine;
         node.Machine = old.Copy();
-        node.Machine.Buffers[position].Remove(op.ItemId);
+        if (amount == count) node.Machine.Buffers[position].Remove(op.ItemId);
+        else node.Machine.Buffers[position][op.ItemId] = count - amount;
         if (position <= 44)
             FactoryProduction.CancelCycleWithoutInputs(node.Machine, node.TemplateId, tables);
-        var (_, total) = interest.Inventory.AddStackable(ItemDepotType.Factory, op.ItemId, count);
+        var (_, total) = interest.Inventory.AddStackable(ItemDepotType.Factory, op.ItemId, amount);
         if (!_sync.SaveFactoryRequest(interest, request, head))
         {
             node.Machine = old;

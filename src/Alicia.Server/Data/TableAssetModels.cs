@@ -389,6 +389,8 @@ public sealed class FactoryTableWrapper
     [JsonPropertyName("manualCraftData")]
     public Dictionary<string, ManualCraftFormulaDef>? ManualCraftData { get; set; }
 
+    public Dictionary<string, ManufactureFormulaDef> ManufactCraftData { get; set; } = [];
+
     [JsonPropertyName("workshopCraftData")]
     public Dictionary<string, WorkshopCraftFormulaDef>? WorkshopCraftData { get; set; }
 
@@ -445,6 +447,15 @@ public sealed class ManualCraftFormulaDef
     [JsonPropertyName("totalProgress")] public int TotalProgress { get; set; }
     [JsonPropertyName("ingredients")] public List<ItemCountDef> Ingredients { get; set; } = [];
     [JsonPropertyName("outcomes")] public List<ItemCountDef> Outcomes { get; set; } = [];
+}
+
+public sealed class ManufactureFormulaDef
+{
+    public int UsableLevel { get; set; }
+    public int TotalProgress { get; set; }
+    public int RoundCount { get; set; }
+    public List<ItemCountDef> Ingredients { get; set; } = [];
+    public ItemCountDef Outcome { get; set; } = new();
 }
 
 public sealed class MachineBlueprintItemDef

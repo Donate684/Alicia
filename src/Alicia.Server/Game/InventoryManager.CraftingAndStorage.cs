@@ -33,6 +33,8 @@ public sealed partial class InventoryManager
                 UnlockFormula(formula.Id))
                 unlocked.Add(formula.Id);
         }
+        if (FactoryWorkshop.UnlockResearchedRelay(this, tables))
+            unlocked.Add(FactoryWorkshop.RelayFormula);
         if (FactoryNodes.Any(n => tables.FactoryBuildings.GetValueOrDefault(n.TemplateId)?.Type == 20))
             unlocked.AddRange(UnlockProcessorFormulas(tables));
         return unlocked;
