@@ -25,6 +25,13 @@ internal static class ScottSideMission
     internal static bool UsesAuthoredEvents(string quest) => quest.StartsWith(Mission + "_q#", StringComparison.Ordinal);
     internal static bool IsSubmit(string quest) => quest is SubmitChips or SubmitLetter;
     internal static bool IsAvailable(MissionConfigLoader catalog) => catalog.Get(Mission)?.Route is not null;
+
+    internal static bool IsAcceptance(string dialog, IReadOnlyList<string> trunks, string scene,
+        bool storyGateCompleted, MissionConfigLoader catalog) =>
+        scene == Map && string.Equals(dialog, Intro, StringComparison.OrdinalIgnoreCase) &&
+        trunks.Contains("dlg_lv003_dn1_10", StringComparer.Ordinal) &&
+        storyGateCompleted && IsAvailable(catalog);
+
     internal static bool IsPresentation(string quest) => quest is Setup or
         Collect + "_3_1" or Collect + "_4_1" or Collect + "_5_1";
 

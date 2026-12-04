@@ -122,24 +122,9 @@ public sealed class WorldInteractionHandler(
             return;
         }
 
-        if (FungusSideMission.IsDatabase(scene, inter))
+        if (inter != null && TryResolveKeyedNarrativeReward(ctx, scene, inter, out var narrativeReward))
         {
-            await HandleKeyedNarrativeAsync(ctx, head, inter!, req.EventName,
-                FungusSideMission.ResolveDatabaseReward(_transport.Tables, inter!));
-            return;
-        }
-
-        if (RemainingSideMissionWorld.FindReward(scene, inter) is { } remainingReward)
-        {
-            await HandleKeyedNarrativeAsync(ctx, head, inter!, req.EventName,
-                RemainingSideMissionWorld.ResolveFind(ctx, inter!, remainingReward));
-            return;
-        }
-
-        if (ScottSideMission.IsFind(scene, inter))
-        {
-            await HandleKeyedNarrativeAsync(ctx, head, inter!, req.EventName,
-                ScottSideMission.ResolveFindReward(_transport.Tables, inter!));
+            await HandleKeyedNarrativeAsync(ctx, head, inter, req.EventName, narrativeReward);
             return;
         }
 
@@ -335,6 +320,23 @@ public sealed class WorldInteractionHandler(
                 SceneName = scene, PrefabId = "int_trchest_common_normal", Count = (int)item.Count
             }).ToList()
         });
+
+    private bool TryResolveKeyedNarrativeReward(SessionContext ctx, string scene, LvInteractive actor, out RewardDef? reward)
+    {
+        // A recognized find belongs to this handler even when its reward is unavailable.
+        if (FungusSideMission.IsDatabase(scene, actor))
+            reward = FungusSideMission.ResolveDatabaseReward(_transport.Tables, actor);
+        else if (RemainingSideMissionWorld.FindReward(scene, actor) is { } rewardId)
+            reward = RemainingSideMissionWorld.ResolveFind(ctx, actor, rewardId);
+        else if (ScottSideMission.IsFind(scene, actor))
+            reward = ScottSideMission.ResolveFindReward(_transport.Tables, actor);
+        else
+        {
+            reward = null;
+            return false;
+        }
+        return true;
+    }
 
     private async Task HandleKeyedNarrativeAsync(SessionContext ctx, CsHead head, LvInteractive actor, string eventName, RewardDef? reward)
     {

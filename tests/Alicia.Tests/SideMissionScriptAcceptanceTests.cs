@@ -124,12 +124,16 @@ public sealed class SideMissionScriptAcceptanceTests
             string item = "item_rubbishKing_" + name;
             Assert.Equal(2, snapshot.CurQuests[quest].QuestState);
             Assert.Equal(1, session.Player.Inventory.GetTotalCount(item));
-            await session.Dispatch(CmdId.CsUpdateQuestObjective, new CsUpdateQuestObjective
+            var rejected = await session.Dispatch(CmdId.CsUpdateQuestObjective, new CsUpdateQuestObjective
             {
                 QuestId = quest,
                 ObjectiveValueOps = [new() { ConditionId = snapshot.CurQuests[quest].QuestObjectives.Single().ConditionId, Value = 1 }]
             });
+            AssertEmptyObjectiveReply(rejected, quest);
             Assert.True(session.Player.Missions.IsQuestProcessing(quest));
+            Assert.Contains(PlayerSaveManager.LoadMissions(session.Player.Uid).Quests,
+                q => q.QuestId == quest && q.QuestState == 2 && q.Objectives.All(o => !o.IsComplete));
+            Assert.Equal(1, session.Player.Inventory.GetTotalCount(item));
             var submitted = await session.Dispatch(CmdId.CsSceneSubmitItem, new CsSceneSubmitItem
             {
                 SubmitId = "submit_006_rubbishKing_" + name,
@@ -290,11 +294,23 @@ public sealed class SideMissionScriptAcceptanceTests
         var terminal = session.Scene.InteractivesById[20005].Position;
         // Native arrival may precede the next movement packet; the template
         // trigger can report while the last server position is outside 5 m.
-        await Objective(PreventionSideMission.Arrival, "676c3138", 1);
+        var arrived = await Objective(PreventionSideMission.Arrival, "676c3138", 1);
+        Assert.Equal((int)CmdId.ScQuestObjectivesUpdate, arrived[0].Head.MsgId);
+        Assert.Equal(19UL, arrived[0].Head.UpSeqId);
+        var arrivalReply = Read<ScQuestObjectivesUpdate>(arrived[0].Body);
+        Assert.Equal(PreventionSideMission.Arrival, arrivalReply.QuestId);
+        Assert.True(Assert.Single(arrivalReply.QuestObjectives).IsComplete);
+        Assert.Contains(arrived.Skip(1), f => f.Head.MsgId == (int)CmdId.ScQuestStateUpdate &&
+            Read<ScQuestStateUpdate>(f.Body) is { QuestId: PreventionSideMission.ReadTerminal, QuestState: 2 });
         Assert.True(session.Player.Missions.IsQuestProcessing(PreventionSideMission.ReadTerminal));
         await Move(ryan);
-        await Objective(PreventionSideMission.ReadTerminal, "0fbadd36", 1);
+        AssertEmptyObjectiveReply(await Objective(PreventionSideMission.ReadTerminal, "0fbadd36", 1),
+            PreventionSideMission.ReadTerminal);
         Assert.True(session.Player.Missions.IsQuestProcessing(PreventionSideMission.ReadTerminal));
+        var savedTerminal = PlayerSaveManager.LoadMissions(session.Player.Uid);
+        Assert.DoesNotContain(savedTerminal.Quests, q => q.QuestId == PreventionSideMission.Arrival);
+        Assert.Contains(savedTerminal.Quests,
+            q => q.QuestId == PreventionSideMission.ReadTerminal && q.QuestState == 2 && q.Objectives.All(o => !o.IsComplete));
         await Move(new Vector(terminal.X, terminal.Y, terminal.Z));
         var recordedRead = await ReadPage(PreventionSideMission.FirstPage);
         Assert.Contains(recordedRead, f => f.Head.MsgId == (int)CmdId.ScBitsetAdd);
@@ -342,7 +358,8 @@ public sealed class SideMissionScriptAcceptanceTests
         {
             MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = pos } }]
         });
-        Task Objective(string quest, string condition, int value) => session.Dispatch(CmdId.CsUpdateQuestObjective,
+        Task<List<(CsHead Head, byte[] Body)>> Objective(string quest, string condition, int value) =>
+            session.Dispatch(CmdId.CsUpdateQuestObjective,
             new CsUpdateQuestObjective
             {
                 QuestId = quest,
@@ -939,8 +956,33 @@ public sealed class SideMissionScriptAcceptanceTests
 
         session.Player.UpdateInteractiveProperties(30620, new Dictionary<string, DynamicParameter>
             { ["is_collectable"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } });
-        await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, collect);
-        await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, collect);
+        var key = Assert.Single(session.Scene.InteractivesById[30620].Properties.Single(p => p.Key == "key").Value!.ValueArray);
+        string? authoredKey = key.ValueString;
+        key.ValueString = "unknown_reward";
+        var rejected = await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, new CsSceneInteractiveEventTrigger
+        {
+            Id = collect.Id, SceneName = scene, EventName = collect.EventName,
+            Properties = new()
+            {
+                ["is_collected"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] }
+            }
+        });
+        key.ValueString = authoredKey;
+        AssertPickupAck(Assert.Single(rejected).Head);
+        Assert.False(session.Player.TryGetInteractiveBool(30620, "is_collected", out bool collected) && collected);
+        Assert.Equal(0, session.Player.Inventory.GetTotalCount(item));
+        Assert.False(session.Player.Missions.HasMission(mission));
+
+        var accepted = await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, collect);
+        Assert.Equal((int)CmdId.ScItemBagSyncModify, accepted[0].Head.MsgId);
+        Assert.Equal((int)CmdId.ScSceneUpdateInteractiveProperty, accepted[1].Head.MsgId);
+        var update = Read<ScSceneUpdateInteractiveProperty>(accepted[1].Body);
+        Assert.Equal(30620UL, update.Id);
+        Assert.True(Assert.Single(update.Properties["is_collected"].ValueBoolList));
+        AssertPickupAck(accepted[2].Head);
+        var persisted = PlayerSaveManager.LoadWorld(session.Player.Uid, out _);
+        Assert.True(Assert.Single(persisted.InteractivePropertiesByScene[scene][30620]["is_collected"].ValueBoolList));
+        AssertPickupAck(Assert.Single(await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, collect)).Head);
         Assert.Equal(1, session.Player.Inventory.GetTotalCount(item));
         Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#1"));
         await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
@@ -958,6 +1000,12 @@ public sealed class SideMissionScriptAcceptanceTests
         Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#3"));
         await session.Dispatch(CmdId.CsFinishDialog, new CsFinishDialog { DialogId = "dlg_e2m5q20", TrunkIdList = ["dlg_e2m5q22_010"] });
         Assert.Equal(3, session.Player.Missions.GetScriptMissionState(mission));
+
+        static void AssertPickupAck(CsHead head)
+        {
+            Assert.Equal((int)CmdId.ScSceneInteractiveEventTrigger, head.MsgId);
+            Assert.Equal(19UL, head.UpSeqId);
+        }
     }
 
     [Fact]
@@ -1305,6 +1353,74 @@ public sealed class SideMissionScriptAcceptanceTests
     }
 
     [Fact]
+    public void WarehouseOpeningDialogAdvancesOneAuthoredStagePerEvaluation()
+    {
+        const string mission = RemainingSideMissions.Warehouse;
+        const string first = mission + "_q#00";
+        const string second = mission + "_q#01";
+        const string dialog = "dlg_side1m9q0";
+        string[] trunks = ["dlg_side1m9q1a_004"];
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var catalog = tables.Missions;
+        var manager = new MissionManager();
+        var role = new RoleBaseInfo { SceneName = RemainingSideMissions.Hub };
+        manager.LoadFromSave(new() { Missions = [new() { MissionId = "mission_mai_e1m9", MissionState = 3 }] }, catalog);
+        manager.AcceptRemainingSideMission(mission, catalog, role);
+        Assert.True(manager.IsQuestProcessing(first));
+
+        var firstPass = manager.EvaluateDialogConditions(dialog, catalog, role, trunks);
+        Assert.Contains(firstPass.StateUpdates, update => update.QuestId == first && update.QuestState == 3);
+        Assert.DoesNotContain(firstPass.StateUpdates, update => update.QuestId == second && update.QuestState == 3);
+        Assert.True(manager.IsQuestProcessing(second));
+
+        var secondPass = manager.EvaluateDialogConditions(dialog, catalog, role, trunks);
+        Assert.Contains(secondPass.StateUpdates, update => update.QuestId == second && update.QuestState == 3);
+        Assert.True(manager.IsQuestProcessing(mission + "_q#02"));
+        Assert.False(manager.ActiveQuests[mission + "_q#02"].Objectives["ec2ea452"].IsComplete);
+        Assert.False(manager.EvaluateDialogConditions(dialog, catalog, role, trunks).HasAnyChange);
+    }
+
+    [Fact]
+    public async Task WarehouseOpeningDialogAcknowledgesThenPublishesBothStagesOnce()
+    {
+        const string mission = RemainingSideMissions.Warehouse;
+        const string first = mission + "_q#00";
+        const string second = mission + "_q#01";
+        const string gate = mission + "_q#02";
+        using var session = new Session(sceneName: RemainingSideMissions.Hub, position: new(542.27f, 106.01f, 286.59f));
+        session.LoadMissionState(new() { Missions = [new() { MissionId = "mission_mai_e1m9", MissionState = 3 }] });
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = RemainingSideMissions.Hub });
+        var dialog = new CsFinishDialog { DialogId = "dlg_side1m9q0", TrunkIdList = ["dlg_side1m9q1a_004"] };
+
+        var accepted = await session.Dispatch(CmdId.CsFinishDialog, dialog);
+        Assert.Equal((int)CmdId.ScFinishDialog, accepted[0].Head.MsgId);
+        Assert.Equal(19UL, accepted[0].Head.UpSeqId);
+        Assert.Equal(dialog.DialogId, Read<ScFinishDialog>(accepted[0].Body).DialogId);
+        Assert.Equal(new[] { (first, 2), (first, 3), (second, 2), (second, 3), (gate, 2) },
+            EntryStageUpdates(accepted).Select(update => (update.QuestId, update.QuestState)));
+        var save = PlayerSaveManager.LoadMissions(session.Player.Uid);
+        Assert.Contains(save.Missions,
+            saved => saved.MissionId == mission && saved.MissionState == 2);
+        Assert.Contains(save.Quests, saved => saved.QuestId == gate && saved.QuestState == 2 &&
+            saved.Objectives is [{ ConditionId: "ec2ea452", IsComplete: false }]);
+
+        var repeated = await session.Dispatch(CmdId.CsFinishDialog, dialog);
+        Assert.Equal((int)CmdId.ScFinishDialog, repeated[0].Head.MsgId);
+        Assert.Equal(19UL, repeated[0].Head.UpSeqId);
+        Assert.Empty(EntryStageUpdates(repeated));
+        Assert.DoesNotContain(repeated, frame => frame.Head.MsgId == (int)CmdId.ScMissionStateUpdate &&
+            Read<ScMissionStateUpdate>(frame.Body).MissionId == mission);
+        Assert.Equal(3, session.Player.Missions.GetScriptQuestState(second, session.Catalog));
+        Assert.True(session.Player.Missions.IsQuestProcessing(gate));
+        Assert.False(session.Player.Missions.ActiveQuests[gate].Objectives["ec2ea452"].IsComplete);
+
+        static IEnumerable<ScQuestStateUpdate> EntryStageUpdates(IEnumerable<(CsHead Head, byte[] Body)> frames) =>
+            frames.Where(frame => frame.Head.MsgId == (int)CmdId.ScQuestStateUpdate)
+                .Select(frame => Read<ScQuestStateUpdate>(frame.Body))
+                .Where(update => update.QuestId is first or second or gate);
+    }
+
+    [Fact]
     public async Task WarehouseRebootUsesTheSwitchAndAllAuthoredEnemyGroups()
     {
         const string scene = RemainingSideMissions.Hub;
@@ -1410,6 +1526,16 @@ public sealed class SideMissionScriptAcceptanceTests
             new CsSceneSetLevelScriptActive { SceneName = scene, ScriptId = script, IsActive = true });
         Task<List<(CsHead Head, byte[] Body)>> Trigger(string name) => session.Dispatch(CmdId.CsSceneLevelScriptEventTrigger,
             new CsSceneLevelScriptEventTrigger { SceneName = scene, ScriptId = script, EventName = name });
+    }
+
+    private static void AssertEmptyObjectiveReply(List<(CsHead Head, byte[] Body)> frames, string quest)
+    {
+        var reply = Assert.Single(frames);
+        Assert.Equal((int)CmdId.ScQuestObjectivesUpdate, reply.Head.MsgId);
+        Assert.Equal(19UL, reply.Head.UpSeqId);
+        var payload = Read<ScQuestObjectivesUpdate>(reply.Body);
+        Assert.Equal(quest, payload.QuestId);
+        Assert.Empty(payload.QuestObjectives);
     }
 
     private sealed class Session : IDisposable

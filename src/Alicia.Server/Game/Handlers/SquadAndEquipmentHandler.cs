@@ -285,14 +285,6 @@ public sealed class SquadAndEquipmentHandler(
 
     // ── Weapons, Equipment & Item Tags ───────────────────────────────────────
 
-    private static bool TryCommitInventory(SceneInterestManager interest, InventorySaveState before, TableAssetsLoader tables)
-    {
-        if (PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
-            return true;
-        interest.Inventory.LoadFromSave(before, tables);
-        return false;
-    }
-
     public async Task HandleWeaponPutonAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
     {
         var interest = ctx.Interest;
@@ -303,7 +295,7 @@ public sealed class SquadAndEquipmentHandler(
 
         if (rsp.WeaponId != 0)
         {
-            if (!TryCommitInventory(interest, before, _transport.Tables))
+            if (!InventoryPersistence.TryCommit(interest, before, _transport.Tables))
                 rsp = new ScWeaponPuton { CharId = req.CharId, WeaponId = 0 };
             else
                 ctx.Log("INFO", "Weapon", $"Equipped weapon inst={req.WeaponId} on char={req.CharId}.");
@@ -321,7 +313,7 @@ public sealed class SquadAndEquipmentHandler(
 
         if (rsp != null && (consumed.Count > 0 || removedFodder.Count > 0))
         {
-            if (!TryCommitInventory(interest, before, _transport.Tables))
+            if (!InventoryPersistence.TryCommit(interest, before, _transport.Tables))
             {
                 await ctx.SendAsync(CmdId.ScWeaponAddExp, head.UpSeqId,
                     new ScWeaponAddExp { WeaponId = req.WeaponId, WeaponLv = 1 });
@@ -389,7 +381,7 @@ public sealed class SquadAndEquipmentHandler(
         var req = Serializer.Deserialize<CsWeaponAttachGem>(new MemoryStream(bodyBuf));
         var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var rsp = interest.Inventory.AttachGem(req.WeaponId, req.GemId);
-        if (rsp != null && !TryCommitInventory(interest, before, _transport.Tables))
+        if (rsp != null && !InventoryPersistence.TryCommit(interest, before, _transport.Tables))
             rsp = null;
 
         await ctx.SendAsync(CmdId.ScWeaponAttachGem, head.UpSeqId,
@@ -402,7 +394,7 @@ public sealed class SquadAndEquipmentHandler(
         var req = Serializer.Deserialize<CsWeaponDetachGem>(new MemoryStream(bodyBuf));
         var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var rsp = interest.Inventory.DetachGem(req.WeaponId);
-        if (rsp != null && !TryCommitInventory(interest, before, _transport.Tables))
+        if (rsp != null && !InventoryPersistence.TryCommit(interest, before, _transport.Tables))
             rsp = null;
 
         await ctx.SendAsync(CmdId.ScWeaponDetachGem, head.UpSeqId,
@@ -425,7 +417,7 @@ public sealed class SquadAndEquipmentHandler(
             await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "invalid gear, character, slot or required level");
             rsp = new ScEquipPuton { CharId = req.CharId, SlotId = req.SlotId, EquipId = 0 };
         }
-        else if (rsp.EquipId != 0 && before != null && !TryCommitInventory(interest, before, tables))
+        else if (rsp.EquipId != 0 && before != null && !InventoryPersistence.TryCommit(interest, before, tables))
         {
             rsp = new ScEquipPuton { CharId = req.CharId, SlotId = req.SlotId, EquipId = 0 };
         }
@@ -439,7 +431,7 @@ public sealed class SquadAndEquipmentHandler(
         var req = Serializer.Deserialize<CsEquipPutoff>(new MemoryStream(bodyBuf));
         var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         var rsp = interest.Inventory.UnequipGear(req.CharId, req.SlotId, _transport.Tables);
-        if (!TryCommitInventory(interest, before, _transport.Tables))
+        if (!InventoryPersistence.TryCommit(interest, before, _transport.Tables))
             rsp = new ScEquipPutoff { CharId = req.CharId, SlotId = req.SlotId };
 
         await ctx.SendAsync(CmdId.ScEquipPutoff, head.UpSeqId, rsp);
@@ -451,7 +443,7 @@ public sealed class SquadAndEquipmentHandler(
         var req = Serializer.Deserialize<CsRemoveItemNewTags>(new MemoryStream(bodyBuf));
         var before = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
         interest.Inventory.ClearNewTags(req);
-        TryCommitInventory(interest, before, _transport.Tables);
+        InventoryPersistence.TryCommit(interest, before, _transport.Tables);
 
         await ctx.SendAsync(CmdId.ScRemoveItemNewTags, head.UpSeqId, new ScRemoveItemNewTags());
     }

@@ -21,6 +21,11 @@ public sealed class BlightedPathOrderTests
         // Exact request body from real event222, before the source-map exit.
         var entered = await c.Dispatch(CmdId.CsUpdateQuestObjective, Read<CsUpdateQuestObjective>(
             Convert.FromBase64String("ChVtaXNzaW9uX21haV9lMm00X3EjNDASDAoIMDMyODFlMzgQAQ==")));
+        Assert.Equal((int)CmdId.ScQuestObjectivesUpdate, entered[0].Head.MsgId);
+        Assert.Equal(661UL, entered[0].Head.UpSeqId);
+        var reply = Read<ScQuestObjectivesUpdate>(entered[0].Body);
+        Assert.Equal(Approach, reply.QuestId);
+        Assert.True(Assert.Single(reply.QuestObjectives).IsComplete);
         Assert.Contains(entered.Where(f => f.Head.MsgId == 111).Select(f => Read<ScQuestStateUpdate>(f.Body)),
             q => q.QuestId == Fight && q.QuestState == 2);
         Assert.True(c.Player.Missions.IsQuestProcessing(Fight));
@@ -29,6 +34,9 @@ public sealed class BlightedPathOrderTests
         Assert.False(c.Player.Missions.HasMission(Next));
         Assert.False(c.Player.Missions.ActiveQuests[Fight].Objectives["ac53434e"].IsComplete);
         Assert.Equal(0, c.Player.Missions.ActiveQuests[Fight].Objectives["ac53434e"].Values.GetValueOrDefault("ac53434e"));
+        var savedArrival = PlayerSaveManager.LoadMissions(c.Player.Uid);
+        Assert.DoesNotContain(savedArrival.Quests, q => q.QuestId == Approach);
+        Assert.Contains(savedArrival.Quests, q => q.QuestId == Fight && q.QuestState == 2);
         await c.Dispatch(CmdId.CsSceneKillMonster, new CsSceneKillMonster { Id = 50427 });
         await c.Dispatch(CmdId.CsSceneKillMonster, new CsSceneKillMonster { Id = 50427 });
         Assert.True(c.Player.Missions.IsQuestProcessing(Fight));

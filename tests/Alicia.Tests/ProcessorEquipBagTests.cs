@@ -125,5 +125,36 @@ public sealed partial class ProcessorCraftTests
         Assert.Equal(0, f.Interest.Inventory.GetBagCount(e.TemplateId));
         Assert.True(Assert.Single(PlayerSaveManager.LoadInventory(f.Interest.Uid).Equips).IsLock);
     }
+    [Fact]
+    public async Task WeaponSwapRestoresThePreviousEquipmentOnFailedSave_AndCanBeRetried()
+    {
+        using var f = new Fixture();
+        const ulong character = 1;
+        var previous = f.Interest.Inventory.AddWeapon("wpn_0024", 1);
+        var replacement = f.Interest.Inventory.AddWeapon("wpn_0024", 2);
+        f.Interest.Inventory.EquipWeapon(character, previous.InstId);
+        Assert.True(PlayerSaveManager.TrySaveInventory(f.Interest.Uid, f.Interest.ExportInventorySave()));
+        var request = new CsWeaponPuton { CharId = character, WeaponId = replacement.InstId };
 
+        string blocked = Path.Combine(f.Root, "blocked");
+        File.WriteAllText(blocked, "occupied");
+        using (PlayerSaveManager.UseIsolatedRoot(blocked))
+        {
+            var rejected = Assert.Single(await f.Send(request, (int)CmdId.CsWeaponPuton, 31));
+            Assert.Equal((int)CmdId.ScWeaponPuton, rejected.Head.MsgId);
+            Assert.Equal(31UL, rejected.Head.UpSeqId);
+            Assert.Equal(0UL, Read<ScWeaponPuton>(rejected.Body).WeaponId);
+            Assert.Equal(previous.InstId, f.Interest.Inventory.GetEquippedWeaponId(character));
+        }
+
+        Assert.Contains(PlayerSaveManager.LoadInventory(f.Interest.Uid).Weapons,
+            weapon => weapon.InstId == previous.InstId && weapon.EquipCharId == character);
+        var accepted = Assert.Single(await f.Send(request, (int)CmdId.CsWeaponPuton, 32));
+        Assert.Equal(32UL, accepted.Head.UpSeqId);
+        var reply = Read<ScWeaponPuton>(accepted.Body);
+        Assert.Equal(previous.InstId, reply.OffWeaponId);
+        Assert.Equal(replacement.InstId, reply.WeaponId);
+        Assert.Contains(PlayerSaveManager.LoadInventory(f.Interest.Uid).Weapons,
+            weapon => weapon.InstId == replacement.InstId && weapon.EquipCharId == character);
+    }
 }

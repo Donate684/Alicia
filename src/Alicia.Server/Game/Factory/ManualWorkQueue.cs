@@ -52,7 +52,7 @@ internal static class ManualWorkQueue
                 inventory.ManualWork = work == null
                     ? new SavedManualWork([order], Now, 0, false)
                     : work with { Queue = [.. work.Queue, order] };
-                if (Commit(ctx, before))
+                if (InventoryPersistence.TryCommit(ctx.Interest, before, ctx.Tables))
                     await changes.PublishAsync(ctx, rewarding: false);
             }
         }
@@ -79,7 +79,7 @@ internal static class ManualWorkQueue
             {
                 var before = DiagnosticJson.Clone(inventory.ExportSave());
                 inventory.ManualWork = next;
-                if (Commit(ctx, before) && !pause)
+                if (InventoryPersistence.TryCommit(ctx.Interest, before, ctx.Tables) && !pause)
                     await SettleAsync(ctx, events);
             }
         }
@@ -104,7 +104,7 @@ internal static class ManualWorkQueue
                 var changes = new ItemChanges();
                 changes.Grant(ctx, refund);
                 inventory.ManualWork = null;
-                if (Commit(ctx, before))
+                if (InventoryPersistence.TryCommit(ctx.Interest, before, ctx.Tables))
                 {
                     reply.BackItems = refund.ToDictionary(item => item.Id, item => checked((int)item.Count));
                     await changes.PublishAsync(ctx);
@@ -146,7 +146,7 @@ internal static class ManualWorkQueue
             else queue[0] = order with { Count = order.Count - 1 };
         }
         inventory.ManualWork = queue.Count == 0 ? null : new(queue, started, 0, blocked);
-        if (!Commit(ctx, before)) return;
+        if (!InventoryPersistence.TryCommit(ctx.Interest, before, ctx.Tables)) return;
 
         if (crafted) await changes.PublishAsync(ctx);
         await SendQueueAsync(ctx);
@@ -175,14 +175,6 @@ internal static class ManualWorkQueue
         return weapons <= ulong.MaxValue - inventory.NextWeaponInstId &&
             gems <= ulong.MaxValue - inventory.NextGemInstId &&
             equipment <= ulong.MaxValue - inventory.NextEquipInstId;
-    }
-
-    private static bool Commit(SessionContext ctx, InventorySaveState before)
-    {
-        var player = ctx.Interest;
-        if (PlayerSaveManager.TrySaveInventory(player.Uid, player.ExportInventorySave())) return true;
-        player.Inventory.LoadFromSave(before, ctx.Tables);
-        return false;
     }
 
     private static Task SendQueueAsync(SessionContext ctx, ulong? seq = null)

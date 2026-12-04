@@ -68,6 +68,45 @@ public sealed class StoryNpcTrackingTests
         Assert.True(manager.IsQuestProcessing("mission_mai_e1m4_q#3-2"));
         Assert.True(manager.EvaluateDialogConditions("dlg_e1m4q15", tables.Missions, null).HasAnyChange);
     }
+
+    [Fact]
+    public void SharedQuestNpcRemainsVisibleWhenOneDemandEnds_AndIsRestoredFromSave()
+    {
+        const string map = "map01_lv001";
+        const string mission = "mission_mai_e1m4";
+        const string first = mission + "_q#3";
+        const string second = mission + "_q#3-2";
+        const ulong wulfgard = 50037;
+        using var server = new GameServer();
+        var transport = (IServerTransport)server;
+        transport.Tables.LoadFromAssets();
+        transport.LevelData.LoadFromAssets();
+        var scene = transport.LevelData.GetScene(map)!;
+        var player = new SceneInterestManager();
+        var world = new WorldSaveState { SceneName = map, PosX = 318.33f, PosY = 115.21f, PosZ = 352.02f };
+        var both = At(mission, first);
+        both.Quests.Add(new() { QuestId = second, QuestState = 2 });
+        player.LoadSaves("quest-demands", world, new(), both, new(), transport.Tables);
+
+        var initial = server.QuestSync.CollectQuestDemands(map, scene, player);
+        Assert.Contains(wulfgard, initial.Keys);
+        player.RefreshQuestDemands(scene, initial, stream: true);
+        Assert.True(player.IsEntityVisible(wulfgard));
+
+        player.Missions.LoadFromSave(At(mission, second), transport.Tables.Missions);
+        var remaining = server.QuestSync.CollectQuestDemands(map, scene, player);
+        Assert.Contains(wulfgard, remaining.Keys);
+        var (_, leave) = player.RefreshQuestDemands(scene, remaining, stream: true);
+        Assert.DoesNotContain(leave?.ObjList ?? [], actor => actor.ObjId == wulfgard);
+        Assert.True(player.IsEntityVisible(wulfgard));
+
+        var reconnected = new SceneInterestManager();
+        reconnected.LoadSaves(player.Uid, player.ExportWorldSave(), new(), player.Missions.ExportSave(), new(), transport.Tables);
+        var recovered = server.QuestSync.CollectQuestDemands(map, scene, reconnected);
+        Assert.Equal(remaining, recovered);
+        reconnected.RefreshQuestDemands(scene, recovered, stream: true);
+        Assert.True(reconnected.IsEntityVisible(wulfgard));
+    }
 }
 
 public sealed partial class TcpProtocolIntegrationTests

@@ -66,13 +66,11 @@ public sealed partial class MissionManager
             AcceptMissionInternal(FieldCultivationMission.Mission, catalog, role, result, setTrack: false);
         if (TerrellMission.IsAcceptance(dialog, trunks, role.SceneName, catalog))
             AcceptMissionInternal(TerrellMission.Mission, catalog, role, result, setTrack: false);
-        if (role.SceneName == ReadingSideMission.Map && dialog == ReadingSideMission.Intro &&
-            trunks.Contains("dlg_lv001_dn4_1_7", StringComparer.Ordinal) &&
-            GetScriptMissionState(ReadingSideMission.StoryGate) == 3 && ReadingSideMission.HasAuthoredEntry(catalog))
+        if (ReadingSideMission.IsAcceptance(dialog, trunks, role.SceneName,
+            GetScriptMissionState(ReadingSideMission.StoryGate) == 3, catalog))
             AcceptMissionInternal(ReadingSideMission.Mission, catalog, role, result, setTrack: false);
-        if (role.SceneName == ScottSideMission.Map && string.Equals(dialog, ScottSideMission.Intro, StringComparison.OrdinalIgnoreCase) &&
-            trunks.Contains("dlg_lv003_dn1_10", StringComparer.Ordinal) &&
-            GetScriptMissionState(ScottSideMission.StoryGate) == 3 && ScottSideMission.IsAvailable(catalog))
+        if (ScottSideMission.IsAcceptance(dialog, trunks, role.SceneName,
+            GetScriptMissionState(ScottSideMission.StoryGate) == 3, catalog))
             AcceptMissionInternal(ScottSideMission.Mission, catalog, role, result, setTrack: false);
         if (RemainingSideMissions.DialogEntry(dialog, role.SceneName, trunks) is { } mission &&
             catalog.Get(mission)?.Route != null && !HasMission(mission) &&
@@ -81,12 +79,18 @@ public sealed partial class MissionManager
         {
             AcceptMissionInternal(mission, catalog, role, result, setTrack: false);
             if (mission == RemainingSideMissions.Warehouse)
-            {
-                result.AbsorbChild(EvaluateDialogConditions(dialog, catalog, role, trunks));
-                result.AbsorbChild(EvaluateDialogConditions(dialog, catalog, role, trunks));
-            }
+                AdvanceWarehouseOpeningDialog(dialog, trunks, catalog, role, result);
         }
         return result;
+    }
+
+    private void AdvanceWarehouseOpeningDialog(string dialog, IReadOnlyList<string> trunks,
+        MissionConfigLoader catalog, RoleBaseInfo role, MissionUpdateResult result)
+    {
+        // The opening dialogue completes q#00 and then q#01. Each evaluation
+        // sees the stages active at its start, so q#01 needs a second pass.
+        result.AbsorbChild(EvaluateDialogConditions(dialog, catalog, role, trunks));
+        result.AbsorbChild(EvaluateDialogConditions(dialog, catalog, role, trunks));
     }
 
     internal MissionUpdateResult AcceptRemainingSideMission(string id, MissionConfigLoader catalog, RoleBaseInfo? role)

@@ -11,6 +11,12 @@ internal static class ReadingSideMission
     internal const string Outro = "dlg_lv001_dn6";
     internal const ulong Tassia = 80066;
 
+    internal static bool IsAcceptance(string dialog, IReadOnlyList<string> trunks, string scene,
+        bool storyGateCompleted, MissionConfigLoader catalog) =>
+        scene == Map && dialog == Intro &&
+        trunks.Contains("dlg_lv001_dn4_1_7", StringComparer.Ordinal) &&
+        storyGateCompleted && HasAuthoredEntry(catalog);
+
     internal static bool HasAuthoredEntry(MissionConfigLoader catalog) =>
         catalog.Get(Mission) is { EpisodeId: "episode_sid_2", MissionType: 1, AcceptMode: 2 } mission &&
         mission.ProgressionQuests is

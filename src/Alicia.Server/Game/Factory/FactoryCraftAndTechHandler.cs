@@ -64,9 +64,8 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
             await ctx.SendAsync(CmdId.ScFactoryProcessorRet, head.UpSeqId, new ScFactoryProcessorRet());
             return;
         }
-        if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
+        if (!InventoryPersistence.TryCommit(interest, before, tables))
         {
-            interest.Inventory.LoadFromSave(before, tables);
             ctx.Log("WARN", "Processor", "Craft save failed; materials, instances and processor state rolled back.");
             await ctx.SendAsync(CmdId.ScFactoryProcessorRet, head.UpSeqId, new ScFactoryProcessorRet());
             return;
@@ -91,11 +90,7 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
         var ids = request.ReadFormulaIds.Where(id => tables.ProcessorCrafts.ContainsKey(id) &&
             interest.Inventory.UnlockedFormulas.Contains(id)).Distinct(StringComparer.Ordinal).ToList();
         foreach (string id in ids) interest.Inventory.ReadProcessorFormulas.Add(id);
-        if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
-        {
-            interest.Inventory.LoadFromSave(before, tables);
-            return;
-        }
+        if (!InventoryPersistence.TryCommit(interest, before, tables)) return;
         await ctx.NotifyAsync(CmdId.ScFactoryModifyProcessor, new ScFactoryModifyProcessor { NewUnlockedFormulaRemove = ids });
     }
 
@@ -112,9 +107,8 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
             return;
         }
         var formulas = interest.Inventory.UnlockOwnedBlueprintFormulas(tables);
-        if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
+        if (!InventoryPersistence.TryCommit(interest, before, tables))
         {
-            interest.Inventory.LoadFromSave(before, tables);
             ctx.Log("WARN", "Technology", "Research save failed; costs, rewards and unlock rolled back.");
             await ctx.SendAsync(CmdId.ScFactoryModifyStt, head.UpSeqId, new ScFactoryModifyStt());
             return;
@@ -164,9 +158,8 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
             var removed = new List<int>();
             interest.Inventory.ConsumeAcrossBagAndDepots(costs.Select(c => (c.Id, (uint)c.Count)), depots, grids, removed);
             interest.Inventory.FactoryRepairedBuildings.Add(request.RepairId, node.NodeId);
-            if (!PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
+            if (!InventoryPersistence.TryCommit(interest, before, tables))
             {
-                interest.Inventory.LoadFromSave(before, tables);
                 ctx.Log("WARN", "Factory", $"Repair '{request.RepairId}' could not be saved; rolled back.");
                 await ctx.SendAsync(CmdId.ScFactoryModifyRepair, head.UpSeqId, new ScFactoryModifyRepair());
                 return;

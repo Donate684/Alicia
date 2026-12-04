@@ -138,12 +138,23 @@ public sealed partial class ProcessorCraftTests
         Assert.Equal(2 * recipe.Outcome!.Count, f.Interest.Inventory.GetTotalCount(recipe.Outcome.Id));
         recipe = f.Tables.ProcessorCrafts["building_unit_1_1"];
         f.Fund(recipe, 1);
-        // Isolated test root only: force an atomic persistence failure.
-        Directory.Delete(f.Root, true); File.WriteAllText(f.Root, "not a directory");
-        var frames = await f.Send(f.Equip(recipe.Id), 231, 52);
-        Assert.Empty(Read<ScFactoryProcessorRet>(Assert.Single(frames).Body).NewItems);
+        string blocked = Path.Combine(f.Root, "blocked");
+        File.WriteAllText(blocked, "not a directory");
+        var craft = f.Equip(recipe.Id);
+        using (PlayerSaveManager.UseIsolatedRoot(blocked))
+        {
+            var rejected = Assert.Single(await f.Send(craft, 231, 52));
+            Assert.Equal((int)CmdId.ScFactoryProcessorRet, rejected.Head.MsgId);
+            Assert.Equal(52UL, rejected.Head.UpSeqId);
+            Assert.Empty(Read<ScFactoryProcessorRet>(rejected.Body).NewItems);
+        }
         Assert.Empty(f.Interest.Inventory.Equips);
         Assert.All(recipe.Ingredients, i => Assert.Equal(i.Count, f.Interest.Inventory.GetTotalCount(i.Id)));
+        var retried = await f.Send(craft, 231, 52);
+        Assert.Contains(retried, frame => frame.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
+        Assert.Single(Read<ScFactoryProcessorRet>(Assert.Single(retried,
+            frame => frame.Head.MsgId == (int)CmdId.ScFactoryProcessorRet).Body).NewItems);
+        Assert.Single(PlayerSaveManager.LoadInventory(f.Interest.Uid).Equips);
     }
 
     private static T Read<T>(byte[] body) => Serializer.Deserialize<T>(new MemoryStream(body));
@@ -210,7 +221,17 @@ public sealed partial class ProcessorCraftTests
         Assert.Equal(2, f.Node.Processor.RefinePoints);
         var saved = PlayerSaveManager.LoadInventory(f.Interest.Uid);
         Assert.Equal(2, Assert.Single(saved.FactoryNodes, n => n.NodeId == f.Node.NodeId).Processor!.RefinePoints);
-        await f.Send(new CsFactoryProcessorMarkUnlockFormulaRead { ReadFormulaIds = [recipe.Id, "unknown"] }, 229, 61);
+        var read = new CsFactoryProcessorMarkUnlockFormulaRead { ReadFormulaIds = [recipe.Id, "unknown"] };
+        string blocked = Path.Combine(f.Root, "blocked");
+        File.WriteAllText(blocked, "not a directory");
+        using (PlayerSaveManager.UseIsolatedRoot(blocked))
+            Assert.Empty(await f.Send(read, 229, 61));
+        Assert.DoesNotContain(recipe.Id, f.Interest.Inventory.ReadProcessorFormulas);
+        Assert.DoesNotContain(recipe.Id, PlayerSaveManager.LoadInventory(f.Interest.Uid).ReadProcessorFormulas ?? []);
+
+        var marked = Assert.Single(await f.Send(read, 229, 62));
+        Assert.Equal((int)CmdId.ScFactoryModifyProcessor, marked.Head.MsgId);
+        Assert.Equal(recipe.Id, Assert.Single(Read<ScFactoryModifyProcessor>(marked.Body).NewUnlockedFormulaRemove));
         Assert.Contains(recipe.Id, PlayerSaveManager.LoadInventory(f.Interest.Uid).ReadProcessorFormulas!);
         Assert.DoesNotContain(recipe.Id, f.Interest.Inventory.BuildFactorySyncPacket(f.Tables).Processor!.NewUnlockedFormula);
     }
