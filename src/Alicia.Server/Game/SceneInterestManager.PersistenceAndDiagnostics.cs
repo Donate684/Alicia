@@ -8,6 +8,8 @@ public sealed partial class SceneInterestManager
 {
     public SemaphoreSlim CommandGate { get; } = new(1, 1);
     public DiagnosticRecorder Recorder { get; } = new();
+    internal long ManualWorldDays { get; set; }
+    internal Guid LastWorldDayRequest { get; set; }
     internal SceneCollectibles Collectibles { get; } = new();
     internal Dictionary<int, string> WikiPins { get; set; } = [];
 
@@ -33,6 +35,8 @@ public sealed partial class SceneInterestManager
         Position = new Vector(world.PosX, world.PosY, world.PosZ);
         Rotation = new Vector(world.RotX, world.RotY, world.RotZ);
 
+        ManualWorldDays = world.ManualWorldDays;
+        LastWorldDayRequest = world.LastWorldDayRequest;
         LastCampId = world.LastCampId;
         RoleLevel = Math.Clamp(world.RoleLevel, 1, 100);
         RoleExp = Math.Max(0, world.RoleExp);
@@ -68,6 +72,8 @@ public sealed partial class SceneInterestManager
         var world = new WorldSaveState
         {
             UnlockedSceneAreas = UnlockedSceneAreas.Count == 0 ? null : new(UnlockedSceneAreas, StringComparer.Ordinal),
+            ManualWorldDays = ManualWorldDays,
+            LastWorldDayRequest = LastWorldDayRequest,
             SceneName = CurrentScene,
             RoleLevel = RoleLevel,
             RoleExp = RoleExp,

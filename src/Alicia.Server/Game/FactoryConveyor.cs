@@ -26,7 +26,7 @@ public static class FactoryConveyor
     public sealed record Port(SavedFactoryNode Node, int Buffer, long TravelFrames = 0, string DepotItem = "", bool ToDepot = false);
     public sealed record Route(SavedFactoryNode Node, Port? From, Port? To, long Frames);
 
-    private static long TravelFrames(SavedFactoryNode node, TableAssetsLoader tables)
+    internal static long TravelFrames(SavedFactoryNode node, TableAssetsLoader tables)
     {
         var points = node.Belt!.Points;
         long cells = 1;
@@ -124,21 +124,67 @@ public static class FactoryConveyor
     private static int IncomingTravelDirection(SavedFactoryBelt belt) =>
         belt.PaidUnits > 0 ? (belt.DirectionIn + 2) % 4 : belt.DirectionIn;
 
-    // At most one item per run. A blocked delivery retains ownership on the belt.
+    internal static long CargoSpacing(SavedFactoryNode node, TableAssetsLoader tables)
+    {
+        int speed = tables.FactoryBelts[node.TemplateId].BeltData.Speed;
+        return Math.Max(1, (tables.FactoryConstants.GridCargoMinDistance + speed - 1) / speed);
+    }
+
+    internal static bool CanLoad(SavedFactoryBelt belt, long travelFrames, long spacing, long tms)
+    {
+        if (belt.CargoCount == 0) return true;
+        var last = belt.CargoAt(belt.CargoCount - 1);
+        return last.LoadedTms != tms && last.RemainingFrames <= travelFrames - spacing;
+    }
+
+    private static bool AdvanceCargo(SavedFactoryBelt belt, long spacing, long tms)
+    {
+        bool moved = belt.Cargo.Length > 0 && belt.LoadedTms != tms && belt.RemainingFrames > 0;
+        if (moved) belt.RemainingFrames--;
+        if (belt.FollowingCargo is not { } following) return moved;
+
+        long leader = belt.RemainingFrames;
+        for (int i = 0; i < following.Count; i++)
+        {
+            var item = following[i];
+            if (item.LoadedTms != tms && item.RemainingFrames > leader + spacing)
+            {
+                item = item with { RemainingFrames = item.RemainingFrames - 1 };
+                following[i] = item;
+                moved = true;
+            }
+            leader = item.RemainingFrames;
+        }
+        return moved;
+    }
+
+    internal static bool VisibleCargoChanged(SavedFactoryBelt before, SavedFactoryBelt after)
+    {
+        if (before.CargoCount != after.CargoCount || before.LastPopTms != after.LastPopTms) return true;
+        for (int index = 0; index < before.CargoCount; index++)
+        {
+            var old = before.CargoAt(index);
+            var current = after.CargoAt(index);
+            if (old.Id != current.Id || old.LoadedTms != current.LoadedTms) return true;
+        }
+        return false;
+    }
+
+    // Deliver and load independently. A blocked exit leaves room to load until the queue reaches the entrance.
     public static bool Step(Route route, TableAssetsLoader tables, long tms, HashSet<SavedFactoryNode> changed,
         IReadOnlySet<uint>? vacantAtStart = null, Dictionary<string, long>? depot = null,
         Dictionary<string, long?>? previousDepotCounts = null)
     {
         var belt = route.Node.Belt!;
-        if (belt.Cargo.Length > 0)
+        long spacing = CargoSpacing(route.Node, tables);
+        bool moved = AdvanceCargo(belt, spacing, tms);
+        bool delivered = belt.Cargo.Length > 0 && belt.LoadedTms != tms && belt.RemainingFrames == 0 && Deliver();
+        bool loaded = route.To != null && route.From is { } from && CanLoad(belt, route.Frames, spacing, tms) && Load(from);
+        if (moved || delivered || loaded) changed.Add(route.Node);
+        return moved || delivered || loaded;
+
+        bool Deliver()
         {
-            if (belt.LoadedTms == tms) return false;
-            if (belt.RemainingFrames > 0)
-            {
-                belt.RemainingFrames--;
-                changed.Add(route.Node);
-                if (belt.RemainingFrames > 0) return true;
-            }
             if (route.To == null) return false;
             if (route.To.ToDepot)
             {
@@ -153,10 +199,9 @@ public static class FactoryConveyor
             }
             else if (route.To.Node.Belt is { } destinationBelt)
             {
-                if (destinationBelt.Cargo.Length != 0 || vacantAtStart?.Contains(route.To.Node.NodeId) != true) return false;
-                destinationBelt.Cargo = belt.Cargo;
-                destinationBelt.RemainingFrames = route.To.TravelFrames;
-                destinationBelt.LoadedTms = tms;
+                if (vacantAtStart?.Contains(route.To.Node.NodeId) != true ||
+                    !CanLoad(destinationBelt, route.To.TravelFrames, CargoSpacing(route.To.Node, tables), tms)) return false;
+                destinationBelt.LoadCargo(new(belt.Cargo, route.To.TravelFrames, tms));
                 changed.Add(route.To.Node);
             }
             else
@@ -170,12 +215,13 @@ public static class FactoryConveyor
                 sink.Buffers[route.To.Buffer] = target;
                 changed.Add(route.To.Node);
             }
-            belt.Cargo = "";
+            belt.RemoveCargoAt(0);
             belt.LastPopTms = tms;
+            return true;
         }
-        else
+
+        bool Load(Port from)
         {
-            if (route.From is not { } from || route.To == null) return false;
             string item = from.DepotItem;
             if (item.Length > 0)
             {
@@ -193,11 +239,8 @@ public static class FactoryConveyor
                 if (--source[item] == 0) source.Remove(item);
                 changed.Add(from.Node);
             }
-            belt.Cargo = item;
-            belt.LoadedTms = tms;
-            belt.RemainingFrames = route.Frames;
+            belt.LoadCargo(new(item, route.Frames, tms));
+            return true;
         }
-        changed.Add(route.Node);
-        return true;
     }
 }

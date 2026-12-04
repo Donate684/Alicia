@@ -762,15 +762,7 @@ public sealed class WorldInteractionHandler(
             interest.IsEntityDead(objId) || !interest.IsEntityVisible(objId))) return;
 
         var bundles = _transport.Tables.ResolveDoodadBundles(doodadId);
-        if (rareGatherable)
-        {
-            if (bundles.Count == 0) return;
-            bundles = bundles.Select(bundle => new RewardBundle
-            {
-                Id = bundle.Id,
-                Count = checked(bundle.Count * RareGatherables.HarvestMultiplier)
-            }).ToList();
-        }
+        if (rareGatherable && bundles.Count == 0) return;
         var before = interest.CaptureDiagnosticCheckpoint();
         long? prevFactoryFrame = interest.FactoryFrame;
 

@@ -65,7 +65,7 @@ public sealed partial class GameServer
         }
 
         bool isNewPlayer = loaded!.IsNewPlayer;
-        bool worldDirty = !interest.IsAuthenticated && Data.RareGatherables.RestoreAtLogin(loaded.World, _levelData);
+        bool worldDirty = false;
         interest.LoadSaves(req.Uid, loaded.World, loaded.Inventory, loaded.Missions, loaded.LevelScripts, _tables, loaded.Wallet, loaded.Bitsets, loaded.Mail);
         interest.Dungeons = loaded.Dungeons;
         interest.IsAuthenticated = true;

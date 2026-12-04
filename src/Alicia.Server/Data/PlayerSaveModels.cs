@@ -5,6 +5,10 @@ namespace Alicia.Server.Data;
 
 public sealed class WorldSaveState
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public long ManualWorldDays { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public Guid LastWorldDayRequest { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public HashSet<string>? UnlockedSceneAreas { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -190,6 +194,8 @@ public sealed class SavedFactoryNode
     public string CurrentBurnItemId { get; set; } = string.Empty;
     public long RemainingBurnProgress { get; set; }
     public long HealChargeFrames { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public long StashCooldownFrames { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<SavedFactoryStorageItem>? GridBoxItems { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -225,8 +231,47 @@ public sealed class SavedFactoryBelt
     public long RemainingFrames { get; set; }
     public long LoadedTms { get; set; }
     public long LastPopTms { get; set; }
-    public SavedFactoryBelt Copy() => (SavedFactoryBelt)MemberwiseClone();
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<SavedConveyorCargo>? FollowingCargo { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int CargoCount => (Cargo.Length > 0 ? 1 : 0) + (FollowingCargo?.Count ?? 0);
+
+    public SavedConveyorCargo CargoAt(int index) => index == 0
+        ? new(Cargo, RemainingFrames, LoadedTms)
+        : FollowingCargo![index - 1];
+
+    public void LoadCargo(SavedConveyorCargo item)
+    {
+        if (Cargo.Length == 0) (Cargo, RemainingFrames, LoadedTms) = (item.Id, item.RemainingFrames, item.LoadedTms);
+        else (FollowingCargo ??= []).Add(item);
+    }
+
+    public void RemoveCargoAt(int index)
+    {
+        if (index == 0)
+        {
+            if (FollowingCargo is not { Count: > 0 })
+            {
+                (Cargo, RemainingFrames, LoadedTms) = (string.Empty, 0, 0);
+                return;
+            }
+            var item = FollowingCargo[0];
+            (Cargo, RemainingFrames, LoadedTms) = (item.Id, item.RemainingFrames, item.LoadedTms);
+        }
+        FollowingCargo!.RemoveAt(index == 0 ? 0 : index - 1);
+        if (FollowingCargo.Count == 0) FollowingCargo = null;
+    }
+
+    public SavedFactoryBelt Copy()
+    {
+        var clone = (SavedFactoryBelt)MemberwiseClone();
+        clone.FollowingCargo = FollowingCargo is { Count: > 0 } ? [.. FollowingCargo] : null;
+        return clone;
+    }
 }
+
+public readonly record struct SavedConveyorCargo(string Id, long RemainingFrames, long LoadedTms);
 
 public sealed class SavedFactoryMachine
 {

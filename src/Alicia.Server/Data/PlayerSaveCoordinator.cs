@@ -16,14 +16,14 @@ internal sealed record PassiveSaveUpdate(
 }
 
 internal sealed record FactorySimulationNode(SavedFactoryMachine? Machine, SavedFactoryBelt? Belt,
-    SavedFactoryRecycler? Recycler, string Fuel, long BurnProgress, long HealChargeFrames)
+    SavedFactoryRecycler? Recycler, string Fuel, long BurnProgress, long HealChargeFrames, long StashCooldownFrames)
 {
     internal static FactorySimulationNode Snapshot(SavedFactoryNode node) =>
-        new(node.Machine?.Copy(), node.Belt?.Copy(), node.Recycler, node.CurrentBurnItemId, node.RemainingBurnProgress, node.HealChargeFrames);
+        new(node.Machine?.Copy(), node.Belt?.Copy(), node.Recycler, node.CurrentBurnItemId, node.RemainingBurnProgress, node.HealChargeFrames, node.StashCooldownFrames);
 
     internal void ApplyTo(SavedFactoryNode node) =>
-        (node.Machine, node.Belt, node.Recycler, node.CurrentBurnItemId, node.RemainingBurnProgress, node.HealChargeFrames) =
-        (Machine, Belt, Recycler, Fuel, BurnProgress, HealChargeFrames);
+        (node.Machine, node.Belt, node.Recycler, node.CurrentBurnItemId, node.RemainingBurnProgress, node.HealChargeFrames, node.StashCooldownFrames) =
+        (Machine, Belt, Recycler, Fuel, BurnProgress, HealChargeFrames, StashCooldownFrames);
 }
 
 internal sealed record FactorySimulationSave(

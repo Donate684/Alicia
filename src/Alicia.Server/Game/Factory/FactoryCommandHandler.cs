@@ -33,7 +33,7 @@ public sealed class FactoryCommandHandler(
 
         int arms = new object?[] { req.EnableNode, req.SetSelectTarget, req.MoveItemConveyorToBag, req.PlaceBoxConveyor, req.DismantleBoxConveyor, req.MoveItemCacheToCache, req.MoveItemBagToCache, req.MoveItemCacheToBag, req.MoveItemCacheToDepot, req.MoveNode, req.Place,
             req.Dismantle, req.AddConnection, req.DelConnection, req.MoveItemGridBoxToBag, req.MoveItemBagToGridBox, req.MoveItemDepotToCache,
-            req.CacheTransportEnable, req.UseHealTowerPoint }
+            req.CacheTransportTransfer, req.CacheTransportEnable, req.UseHealTowerPoint }
             .Count(value => value != null);
         if (arms > 1)
         {
@@ -81,6 +81,9 @@ public sealed class FactoryCommandHandler(
                 break;
             case FactoryOpType.MoveItemDepotToCache when req.MoveItemDepotToCache != null:
                 await _logistics.HandleFactoryDepotToCacheAsync(ctx, head, req, regionName);
+                break;
+            case FactoryOpType.CacheTransportTransfer when req.CacheTransportTransfer != null:
+                await _logistics.HandleStashSendAsync(ctx, head, req, regionName);
                 break;
             case FactoryOpType.CacheTransportEnable when req.CacheTransportEnable != null:
                 await _logistics.HandleMiningWirelessModeAsync(ctx, head, req, regionName);
@@ -350,22 +353,30 @@ public sealed class FactoryCommandHandler(
         }
 
         bool isMiner = tables.FactoryMiners.TryGetValue(node.TemplateId, out var miner);
-        var ore = isMiner ? node.Machine?.Buffers.GetValueOrDefault(51) : null;
+        bool isProducer = !isMiner && tables.FactoryMachines.ContainsKey(node.TemplateId);
+        var occupiedBuffers = node.Machine?.Buffers.Where(b => b.Value.Values.Any(count => count > 0)).ToList() ?? [];
         if (node.GridBoxItems?.Any(i => i.Count > 0) == true ||
             node.Workers is { Count: > 0 } ||
             node.Recycler is { } recycler && (recycler.Materials.Count > 0 || recycler.Equipment.Count > 0 || recycler.Products.Count > 0) ||
-            !isMiner && node.Machine?.Progress > 0 ||
-            node.Machine?.Buffers.Any(b => (!isMiner || b.Key != 51) && b.Value.Values.Any(v => v > 0)) == true)
+            !isMiner && !isProducer && node.Machine?.Progress > 0 ||
+            occupiedBuffers.Any(b => !CanRecoverBuffer(b.Key)))
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Empty the storage before dismantling it.");
             return;
         }
-        var recoveredOre = ore?.Where(p => p.Value > 0).ToList() ?? [];
-        if (recoveredOre.Any(p => !miner!.Mineable.Contains(p.Key) ||
-            tables.Items.GetValueOrDefault(p.Key)?.DepotType != ItemDepotType.Factory ||
-            interest.Inventory.FactoryItems.GetValueOrDefault(p.Key) > long.MaxValue - p.Value))
+
+        // Production consumes inputs only when a cycle completes. The buffers already hold every refundable item.
+        var recoveredItems = occupiedBuffers.SelectMany(b => b.Value)
+            .Where(item => item.Value > 0)
+            .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Sum(item => (long)item.Value), StringComparer.OrdinalIgnoreCase);
+        if (recoveredItems.Any(item =>
+            (isMiner && !miner!.Mineable.Contains(item.Key)) ||
+            tables.Items.GetValueOrDefault(item.Key)?.DepotType != ItemDepotType.Factory ||
+            interest.Inventory.FactoryItems.GetValueOrDefault(item.Key) > long.MaxValue - item.Value -
+                (string.Equals(item.Key, itemId, StringComparison.OrdinalIgnoreCase) ? 1 : 0)))
         {
-            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "The drill output could not be returned to the factory depot.");
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Machine contents could not be returned to the factory depot.");
             return;
         }
 
@@ -382,12 +393,12 @@ public sealed class FactoryCommandHandler(
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var modBagGrids = new List<ScdItemGrid>();
         interest.Inventory.GrantToBagOrDepot(itemId, 1, tables, modStackables, addedInsts, modBagGrids);
-        foreach (var (oreId, amount) in recoveredOre)
+        foreach (var (recoveredItemId, amount) in recoveredItems)
         {
-            var (_, total) = interest.Inventory.AddStackable(ItemDepotType.Factory, oreId, amount);
+            var (_, total) = interest.Inventory.AddStackable(ItemDepotType.Factory, recoveredItemId, amount);
             if (!modStackables.TryGetValue(ItemDepotType.Factory, out var depot))
                 modStackables[ItemDepotType.Factory] = depot = new(StringComparer.OrdinalIgnoreCase);
-            depot[oreId] = total;
+            depot[recoveredItemId] = total;
         }
 
         if (!await _sync.CommitFactoryOperationAsync(ctx, head, req, before)) return;
@@ -435,8 +446,11 @@ public sealed class FactoryCommandHandler(
         if (tables.FactoryBuildings[node.TemplateId].Type == 12)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRecycler,
                 new ScFactoryModifyRecycler { DelList = [FactoryNodeBuilder.BuildRecycler(node, _sync.ToFactoryWireRegion(regionName))] });
-        if (recoveredOre.Count > 0)
+        if (recoveredItems.Count > 0)
             await _sync.AdvanceQuestsAfterFactoryOpAsync(ctx);
+
+        bool CanRecoverBuffer(int position) => isMiner ? position == 51 :
+            isProducer && position is ((>= 41 and <= 44) or (>= 51 and <= 54));
     }
 
     private async Task SyncBuildingCapacityAndPowerAsync(SessionContext ctx, string region)
@@ -476,6 +490,7 @@ public sealed class FactoryCommandHandler(
         MoveItemConveyorToBag = req.MoveItemConveyorToBag == null ? null : new(),
         MoveItemCacheToDepot = req.MoveItemCacheToDepot == null ? null : new(),
         MoveItemDepotToCache = req.MoveItemDepotToCache == null ? null : new(),
+        CacheTransportTransfer = req.CacheTransportTransfer == null ? null : new(),
         CacheTransportEnable = req.CacheTransportEnable == null ? null : new(),
         UseHealTowerPoint = req.UseHealTowerPoint == null ? null : new() { UsedCount = req.UseHealTowerPoint.UseCount },
         MoveItemGridBoxToBag = req.MoveItemGridBoxToBag == null ? null : new(),

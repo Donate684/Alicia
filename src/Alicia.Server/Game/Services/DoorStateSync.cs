@@ -85,16 +85,8 @@ internal static class DoorStateSync
             player.Missions.IsQuestCompletedOrPassed(RemainingSideMissions.Warehouse + "_q#06", ctx.Tables.Missions))
             return true;
 
-        LvInteractive? source = null;
-        foreach (var candidate in scene.Interactives)
-        {
-            if (!Connections(candidate).Contains(id)) continue;
-            if (source != null || candidate.EntityDataIdKey != SwitchTemplate) return null;
-            source = candidate;
-        }
+        var source = DirectDoorSource(scene, id);
         return source != null && !player.IsEntityDead(source.LevelLogicId) &&
-            source.ComponentProperties.GetValueOrDefault("ElectricNode") is { } node &&
-            node.FirstOrDefault(p => p.Key == "power_generated")?.Value is { Type: 3, ValueArray: [{ ValueBit64: > 0 }] } &&
             player.TryGetInteractiveBool(source.LevelLogicId, "is_on", out bool powered) ? powered : null;
     }
 
@@ -138,7 +130,7 @@ internal static class DoorStateSync
             .Where(path => !player.IsEntityDead(path.Wire) && !player.IsEntityDead(path.Input))
             .Select(path => path.Door);
 
-    internal static IEnumerable<ulong> CampGateStreamingDependencies(SceneData scene)
+    internal static IEnumerable<ulong> ElectricDoorStreamingDependencies(SceneData scene)
     {
         var doors = new HashSet<ulong>();
         foreach (var source in scene.Interactives.Where(actor => actor.EntityDataIdKey == BatterySwitchTemplate))
@@ -154,6 +146,22 @@ internal static class DoorStateSync
         foreach (var input in scene.Interactives.Where(actor => actor.EntityDataIdKey == CampInputTemplate))
             if (Connections(input).Any(doors.Contains))
                 yield return input.LevelLogicId;
+        foreach (var door in scene.Interactives.Where(actor => actor.EntityDataIdKey == DoorTemplate))
+            if (DirectDoorSource(scene, door.LevelLogicId) is { } source)
+            {
+                yield return source.LevelLogicId;
+                yield return door.LevelLogicId;
+            }
+    }
+
+    private static LvInteractive? DirectDoorSource(SceneData scene, ulong door)
+    {
+        var sources = scene.Interactives.Where(candidate => Connections(candidate).Contains(door)).Take(2).ToArray();
+        if (sources is not [var source] || source.EntityDataIdKey != SwitchTemplate ||
+            source.ComponentProperties.GetValueOrDefault("ElectricNode")?
+                .FirstOrDefault(p => p.Key == "power_generated")?.Value is not { Type: 3, ValueArray: [{ ValueBit64: > 0 }] })
+            return null;
+        return source;
     }
 
     private static IEnumerable<(ulong Wire, ulong Input, ulong Door)> BatteryGatePaths(SceneData scene, LvInteractive source)

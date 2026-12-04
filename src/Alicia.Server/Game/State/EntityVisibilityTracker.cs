@@ -371,6 +371,16 @@ public sealed class EntityVisibilityTracker
         return true;
     }
 
+    internal void RefreshWorldDayDeaths(WorldSaveState world)
+    {
+        _deadEntities.IntersectWith(world.DeadEntities);
+        if (world.InactiveSceneEntityStates != null)
+            foreach (var (scene, state) in _inactiveSceneEntities)
+                if (world.InactiveSceneEntityStates.TryGetValue(scene, out var archived))
+                    state.Dead.IntersectWith(archived.Dead);
+        _hasSwept = false;
+    }
+
     public ScObjectEnterView? RevealEntities(SceneData? scene, IEnumerable<ulong> entityIds)
     {
         if (scene == null || !string.Equals(scene.SceneId, _host.CurrentScene, StringComparison.OrdinalIgnoreCase)) return null;
@@ -479,7 +489,7 @@ public sealed class EntityVisibilityTracker
         // Entity-based navigation needs the original area transform even across the map.
         dependencies.UnionWith(_host.EnumerateTrackedMissionAreas(scene));
         // Native electric links need their original actors even when the AOI cuts across a gate circuit.
-        dependencies.UnionWith(DoorStateSync.CampGateStreamingDependencies(scene));
+        dependencies.UnionWith(DoorStateSync.ElectricDoorStreamingDependencies(scene));
         return dependencies;
     }
 

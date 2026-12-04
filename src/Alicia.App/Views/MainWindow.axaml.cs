@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using System;
@@ -41,6 +43,43 @@ public partial class MainWindow : Window
                 vm.SelectedTabIndex = index;
             }
         }
+    }
+
+    private async void OnAdvanceWorldDayClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || !vm.IsServerRunning) return;
+        var dialog = new Window
+        {
+            Title = "Новый игровой день", Width = 420, SizeToContent = SizeToContent.Height,
+            CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        var message = new TextBlock
+        {
+            Text = "Восстановить возобновляемые руды, растения и обычных противников, а также обновить доступную доску заданий? Сюжетный прогресс, постройки и одноразовые находки сохранятся.",
+            TextWrapping = TextWrapping.Wrap
+        };
+        var cancel = new Button { Content = "Отмена", IsCancel = true };
+        var confirm = new Button { Content = "Начать новый день" };
+        confirm.Classes.Add("AccentButton");
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+            Spacing = 8, Children = { cancel, confirm }
+        };
+        dialog.Content = new StackPanel { Margin = new Thickness(20), Spacing = 16, Children = { message, buttons } };
+        cancel.Click += (_, _) => dialog.Close();
+        confirm.Click += async (_, _) =>
+        {
+            confirm.IsEnabled = false;
+            cancel.IsEnabled = false;
+            var submit = Guid.NewGuid();
+            message.Text = "Сохраняю новый игровой день…";
+            message.Text = await vm.AdvanceWorldDayAsync(submit);
+            confirm.IsVisible = false;
+            cancel.Content = "Закрыть";
+            cancel.IsEnabled = true;
+        };
+        await dialog.ShowDialog(this);
     }
 
     private static readonly FilePickerFileType AliciaSaveFile = new("Alicia save") { Patterns = ["*.alice"] };

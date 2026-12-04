@@ -57,7 +57,7 @@ public sealed partial class GameServer
         if (interest.StreamsWholeScene && sceneData != null)
         {
             // Keep the native electric actors together before bulk enter-view frames.
-            var circuitIds = DoorStateSync.CampGateStreamingDependencies(sceneData).ToHashSet();
+            var circuitIds = DoorStateSync.ElectricDoorStreamingDependencies(sceneData).ToHashSet();
             var circuit = interactives.Where(actor => circuitIds.Contains(actor.OriginId)).ToList();
             enterView.Detail!.InteractiveList = interactives.Where(actor => !circuitIds.Contains(actor.OriginId)).ToList();
             await SendEntityEnterAsync(stream, interest, new ScObjectEnterView

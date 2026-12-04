@@ -2,6 +2,7 @@ using System.Reflection;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
+using Alicia.Server.Diagnostics;
 using Alicia.Server.Game;
 using ProtoBuf;
 using Xunit;
@@ -50,6 +51,168 @@ public sealed class FactoryCacheTransferTests
         Assert.Equal(ack.Body, Assert.Single(await f.Execute(994, request)).Body);
         Assert.Equal(57, f.Interest.Inventory.FactoryItems[ore]);
         Assert.Equal(1, f.Interest.Inventory.GetTotalCount(drill));
+    }
+
+    [Fact]
+    public async Task DismantlingProducerReturnsInputAndOutputWithoutFinishingCycle()
+    {
+        using var f = new Fixture(false);
+        const string input = "item_quartz_glass", output = "item_glass_cmpt";
+        const string building = "item_port_cmpt_mc_1";
+        f.Reload(new()
+        {
+            FactoryNodes = [new() { NodeId = 23, SceneName = "map01_lv001", TemplateId = "component_mc_1",
+                Machine = new() { Progress = 10200, FormulaId = "component_glass_cmpt_1",
+                    Buffers = new() { [41] = new() { [input] = 3 }, [51] = new() { [output] = 1 } } } }],
+            FactoryItems = new() { [input] = 7, [output] = 9 }
+        });
+        var request = Serializer.Deserialize<CsFactoryOp>(
+            new MemoryStream(Convert.FromHexString("0A104348414E4E4C455F4255494C44494E4710036A020817")));
+
+        f.Interest.Inventory.FactoryItems[output] = long.MaxValue;
+        Assert.Equal(1, Reply(Assert.Single(await f.Execute(278, request))).RetCode);
+        Assert.Equal(7, f.Interest.Inventory.FactoryItems[input]);
+        f.Interest.Inventory.FactoryItems[output] = 9;
+
+        Directory.CreateDirectory(f.Root);
+        string blocked = Path.Combine(f.Root, "blocked");
+        File.WriteAllText(blocked, "occupied");
+        using (PlayerSaveManager.UseIsolatedRoot(blocked))
+            Assert.Equal(1, Reply(Assert.Single(await f.Execute(279, request))).RetCode);
+        var machine = Assert.Single(f.Interest.Inventory.FactoryNodes).Machine!;
+        Assert.Equal(10200, machine.Progress);
+        Assert.Equal(3, machine.Buffers[41][input]);
+        Assert.Equal(1, machine.Buffers[51][output]);
+        Assert.Equal(7, f.Interest.Inventory.FactoryItems[input]);
+        Assert.Equal(9, f.Interest.Inventory.FactoryItems[output]);
+        Assert.Equal(0, f.Interest.Inventory.GetTotalCount(building));
+
+        var frames = await f.Execute(279, request);
+        var ack = Assert.Single(frames, frame => frame.Head.MsgId == (int)CmdId.ScFactoryOpRet);
+        Assert.Equal(279UL, ack.Head.UpSeqId);
+        Assert.Equal(0, Reply(ack).RetCode);
+        Assert.NotNull(Reply(ack).Dismantle);
+        var inventory = Assert.Single(frames, frame => frame.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
+        var delta = Serializer.Deserialize<ScItemBagSyncModify>(new MemoryStream(inventory.Body));
+        Assert.Equal(10, delta.FactoryDepot!.Items[input]);
+        Assert.Equal(10, delta.FactoryDepot.Items[output]);
+        var saved = PlayerSaveManager.LoadInventory(f.Interest.Uid);
+        Assert.Empty(saved.FactoryNodes);
+        Assert.Equal(10, saved.FactoryItems[input]);
+        Assert.Equal(10, saved.FactoryItems[output]);
+        Assert.Equal(1, f.Interest.Inventory.GetTotalCount(building));
+        Assert.Equal(ack.Body, Assert.Single(await f.Execute(279, request)).Body);
+        Assert.Equal(1, Reply(Assert.Single(await f.Execute(280, request))).RetCode);
+        Assert.Equal(10, f.Interest.Inventory.FactoryItems[input]);
+        Assert.Equal(10, f.Interest.Inventory.FactoryItems[output]);
+        Assert.Equal(1, f.Interest.Inventory.GetTotalCount(building));
+    }
+
+    [Fact]
+    public async Task ExtendingConveyorAtItsLastCellKeepsCargoAndReplacesTheRoute()
+    {
+        using var f = new Fixture(false);
+        f.LoadConstructionAreas();
+        const string scene = "map01_lv001", template = "grid_belt_01", cargo = "item_glass_cmpt";
+        var oldBelt = new SavedFactoryBelt
+        {
+            Points = [new(34, -6), new(34, -5)], Cargo = cargo, RemainingFrames = 17, LoadedTms = 1234
+        };
+        var existing = new SavedFactoryNode
+        {
+            NodeId = 66, NodeType = (int)FactoryNodeKind.BoxConveyor, SceneName = scene, TemplateId = template,
+            GridX = 34, GridY = -6, Belt = oldBelt
+        };
+        f.Reload(new()
+        {
+            FactoryNodes = [existing], NextFactoryNodeId = 67,
+            UnlockedTechnologies = [FactoryTechnology.ConveyorResearch]
+        });
+        var request = Serializer.Deserialize<CsFactoryOp>(new MemoryStream(Convert.FromHexString(
+            "0A104348414E4E4C455F434F4E5645594F521002624C0A0C677269645F62656C745F303110011802220D082210FBFFFFFFFFFFFFFFFF01220D082510FBFFFFFFFFFFFFFFFF01220D082510FAFFFFFFFFFFFFFFFF012A0B6D617030315F6C76303031")));
+        var placement = request.PlaceBoxConveyor!;
+        var originalPoints = placement.Points;
+        placement.Points = [new(34, -5), new(34, -6), new(35, -6)];
+        Assert.Equal(1, Reply(Assert.Single(await f.Execute(270, request))).RetCode);
+        placement.Points = originalPoints;
+
+        var occupied = new SavedFactoryNode
+        {
+            NodeId = 68, NodeType = (int)FactoryNodeKind.BoxConveyor, SceneName = scene, TemplateId = template,
+            GridX = 36, GridY = -5, Belt = new() { Points = [new(36, -5)] }
+        };
+        f.Interest.Inventory.FactoryNodes.Add(occupied);
+        Assert.Equal(1, Reply(Assert.Single(await f.Execute(269, request))).RetCode);
+        f.Interest.Inventory.FactoryNodes.Remove(occupied);
+
+        Directory.CreateDirectory(f.Root);
+        string blocked = Path.Combine(f.Root, "blocked");
+        File.WriteAllText(blocked, "occupied");
+        using (PlayerSaveManager.UseIsolatedRoot(blocked))
+            Assert.Equal(1, Reply(Assert.Single(await f.Execute(271, request))).RetCode);
+        var preserved = Assert.Single(f.Interest.Inventory.FactoryNodes);
+        Assert.Equal(66u, preserved.NodeId);
+        Assert.Equal(oldBelt.Points, preserved.Belt!.Points);
+        Assert.Equal(cargo, preserved.Belt.Cargo);
+        Assert.Equal(17, preserved.Belt.RemainingFrames);
+
+        var frames = await f.Execute(271, request);
+        var ack = Assert.Single(frames, frame => frame.Head.MsgId == (int)CmdId.ScFactoryOpRet);
+        Assert.Equal(271UL, ack.Head.UpSeqId);
+        Assert.True(Reply(ack).RetCode == 0, Reply(ack).ErrMessage);
+        Assert.Equal(67u, Assert.Single(Reply(ack).PlaceBoxConveyor!.NodeId));
+        var update = Assert.Single(frames, frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRegionNodes);
+        var delta = Serializer.Deserialize<ScFactoryModifyRegionNodes>(new MemoryStream(update.Body));
+        Assert.Equal(66u, Assert.Single(delta.RemoveNodes));
+        var wire = Assert.Single(delta.Nodes);
+        Assert.Equal(67u, wire.NodeId);
+        Assert.Equal(cargo, Assert.Single(Assert.Single(wire.Components).BoxConveyor!.Items).Id);
+        var saved = Assert.Single(PlayerSaveManager.LoadInventory(f.Interest.Uid).FactoryNodes).Belt!;
+        Assert.Equal(new FactoryCell[] { new(34, -6), new(34, -5), new(35, -5), new(36, -5), new(37, -5), new(37, -6) },
+            FactoryConveyor.Cells(saved.Points));
+        Assert.Equal(0, saved.DirectionIn);
+        Assert.Equal(2, saved.DirectionOut);
+        Assert.Equal(cargo, saved.Cargo);
+        Assert.Equal(1234, saved.LoadedTms);
+        Assert.True(saved.RemainingFrames > 17);
+        Assert.Equal(ack.Body, Assert.Single(await f.Execute(271, request)).Body);
+        Assert.Equal(1, Reply(Assert.Single(await f.Execute(272, request))).RetCode);
+    }
+
+    [Fact]
+    public async Task ConveyorPickupUsesItemIndexAndPersistsTheRestOfTheQueue()
+    {
+        using var f = new Fixture(false);
+        const string glass = "item_glass_cmpt", quartz = "item_quartz_glass";
+        f.Reload(new()
+        {
+            FactoryNodes = [new() { NodeId = 14, SceneName = "map01_lv001", TemplateId = "grid_belt_01",
+                NodeType = (int)FactoryNodeKind.BoxConveyor, Belt = new()
+                {
+                    Points = [new(10, 10), new(15, 10)], Cargo = glass, RemainingFrames = 120, LoadedTms = 1000,
+                    FollowingCargo = [new(quartz, 240, 3000), new(glass, 360, 5000)]
+                } }]
+        });
+        var request = new CsFactoryOp { Index = "pickup", OpType = (int)FactoryOpType.MoveItemConveyorToBag,
+            MoveItemConveyorToBag = new() { ComponentId = 1401, Index = 1 } };
+        var frames = await f.Execute(32, request);
+        var ack = Assert.Single(frames, f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet);
+        Assert.NotNull(Reply(ack).MoveItemConveyorToBag);
+        var saved = PlayerSaveManager.LoadInventory(f.Interest.Uid);
+        var belt = Assert.Single(saved.FactoryNodes).Belt!;
+        Assert.Equal(2, belt.CargoCount);
+        Assert.Equal(new SavedConveyorCargo(glass, 120, 1000), belt.CargoAt(0));
+        Assert.Equal(new SavedConveyorCargo(glass, 360, 5000), belt.CargoAt(1));
+        Assert.Equal(quartz, Assert.Single(saved.BagGrids).Id);
+        Assert.Equal(ack.Body, Assert.Single(await f.Execute(32, request)).Body);
+
+        f.Reload(saved);
+        request.MoveItemConveyorToBag.All = true;
+        frames = await f.Execute(33, request);
+        Assert.NotNull(Reply(Assert.Single(frames, f => f.Head.MsgId == (int)CmdId.ScFactoryOpRet)).MoveItemConveyorToBag);
+        Assert.Equal(2, f.Interest.Inventory.GetBagCount(glass));
+        Assert.Equal(1, f.Interest.Inventory.GetBagCount(quartz));
+        Assert.Equal(0, Assert.Single(PlayerSaveManager.LoadInventory(f.Interest.Uid).FactoryNodes).Belt!.CargoCount);
     }
 
     [Fact]
@@ -227,6 +390,68 @@ public sealed class FactoryCacheTransferTests
         Assert.Equal(0, f.DestinationCount());
     }
 
+    [Fact]
+    public async Task PoweredProtocolStashSendsWhatFitsAndPreservesTheRest()
+    {
+        using var f = new Fixture(false);
+        f.LoadConstructionAreas();
+        const string scene = "map01_lv001", ore = "item_originium_ore";
+        f.Reload(new()
+        {
+            FactoryNodes = [new() { NodeId = 1, TemplateId = "sp_hub_1", SceneName = scene },
+                new() { NodeId = 2, TemplateId = "power_pole_1", SceneName = scene },
+                new() { NodeId = 83, TemplateId = "storager_1", NodeType = (int)FactoryNodeKind.DepositBox, SceneName = scene,
+                    GridBoxItems = [new() { ItemId = ore, Count = 4 }, new() { ItemId = ore, Count = 5 },
+                        new() { ItemId = "item_expcard_1", Count = 1 }] }],
+            FactoryItems = new() { [ore] = 9994 }
+        });
+        // OpType 16, payload tag 26, transport component field 1 (8302).
+        var request = Serializer.Deserialize<CsFactoryOp>(new MemoryStream(Convert.FromHexString("1010D2010308EE40")));
+        Assert.Equal(8302u, request.CacheTransportTransfer!.ComponentId);
+        var stash = f.Interest.Inventory.FactoryNodes.Single(n => n.NodeId == 83);
+        Assert.Equal(1, Reply(Assert.Single(await f.Execute(701, request))).RetCode);
+        f.Interest.Inventory.FactoryConnections.Add(new() { Index = 1, SceneName = scene, Ports = [new() { Id = 1 }, new() { Id = 2 }] });
+
+        Directory.CreateDirectory(f.Root);
+        string blocked = Path.Combine(f.Root, "blocked");
+        File.WriteAllText(blocked, "occupied");
+        using (PlayerSaveManager.UseIsolatedRoot(blocked))
+            Assert.Equal(1, Reply(Assert.Single(await f.Execute(702, request))).RetCode);
+        Assert.Equal(9994, f.Interest.Inventory.FactoryItems[ore]);
+        Assert.Equal(5, stash.GridBoxItems![1].Count);
+        Assert.Equal(0, stash.StashCooldownFrames);
+
+        var frames = await f.Execute(702, request);
+        var ack = Assert.Single(frames, frame => frame.Head.MsgId == (int)CmdId.ScFactoryOpRet);
+        Assert.True(Reply(ack).RetCode == 0, Reply(ack).ErrMessage);
+        Assert.NotNull(Reply(ack).CacheTransportTransfer);
+        Assert.Equal(702UL, ack.Head.UpSeqId);
+        var saved = PlayerSaveManager.LoadInventory(f.Interest.Uid);
+        Assert.Equal(10000, saved.FactoryItems[ore]);
+        var savedStash = saved.FactoryNodes.Single(n => n.NodeId == 83);
+        Assert.Collection(savedStash.GridBoxItems!, cell => Assert.Equal(0, cell.Count),
+            cell => Assert.Equal(3, cell.Count), cell => Assert.Equal(1, cell.Count));
+        Assert.Equal(18000, savedStash.StashCooldownFrames);
+        Assert.Equal(ack.Body, Assert.Single(await f.Execute(702, request)).Body);
+        f.Reload(saved);
+        Assert.Equal(1, Reply(Assert.Single(await f.Execute(703, request))).RetCode);
+        var clock = new DiagnosticStep { UtcTime = DateTimeOffset.UnixEpoch.AddDays(20000) };
+        using var time = new DiagnosticExecution(clock);
+        Assert.True(await f.TickFactory());
+        f.Interest.Inventory.FactoryConnections.Clear();
+        clock.UtcTime = clock.UtcTime.AddSeconds(10);
+        Assert.True(await f.TickFactory());
+        var reloadedStash = f.Interest.Inventory.FactoryNodes.Single(n => n.NodeId == 83);
+        Assert.Equal(18000, reloadedStash.StashCooldownFrames);
+        f.Interest.Inventory.FactoryConnections.AddRange(saved.FactoryConnections);
+        clock.UtcTime = clock.UtcTime.AddSeconds(299);
+        Assert.True(await f.TickFactory());
+        Assert.Equal(60, reloadedStash.StashCooldownFrames);
+        clock.UtcTime = clock.UtcTime.AddSeconds(1);
+        Assert.True(await f.TickFactory());
+        Assert.Equal(0, PlayerSaveManager.LoadInventory(f.Interest.Uid).FactoryNodes.Single(n => n.NodeId == 83).StashCooldownFrames);
+    }
+
     private sealed class Fixture : IDisposable
     {
         public const string Item = "item_crystal_shell";
@@ -251,6 +476,15 @@ public sealed class FactoryCacheTransferTests
                 MoveItemCacheToBag = depot ? null : new() { ComponentId = 1403, ItemId = Item },
                 MoveItemCacheToDepot = depot ? new() { ComponentId = 1403, ItemId = Item } : null };
         }
+        public async Task<bool> TickFactory()
+        {
+            using var output = new MemoryStream();
+            return await _server.FactorySync.AdvanceFactoryAsync(_server.CreateContext(output, Interest, CancellationToken.None));
+        }
+
+        public void LoadConstructionAreas() =>
+            ((LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(_server)!).LoadFromAssets();
+
         public void Reload(InventorySaveState state)
         {
             Interest = new() { Uid = "cache-test" };

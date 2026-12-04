@@ -65,7 +65,8 @@ public sealed class ConstructionRegionTests
         Assert.Equal(6, box.GridBox!.Items.Count);
         var transport = Assert.Single(node.Components, c => c.ComponentId == node.ComponentPos[26]);
         Assert.Equal(21, transport.ComponentType);
-        Assert.Equal(18000, transport.CacheTransport!.TotalProgress);
+        Assert.Equal(18_000_000, transport.CacheTransport!.TotalProgress);
+        Assert.Equal(transport.CacheTransport.TotalProgress, transport.CacheTransport.CurrentProgress);
         Assert.Equal(5, transport.CacheTransport.PowerCost);
         Assert.False(transport.CacheTransport.InPower);
     }

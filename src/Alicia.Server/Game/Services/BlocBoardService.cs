@@ -21,7 +21,7 @@ internal static class BlocBoardService
         return player.IsAuthenticated && !player.PendingTeleportOnSceneLoad &&
             player.CurrentScene == RemainingSideMissions.Hub && request.DialogId == TerminalDialog &&
             request.TrunkIdList.Contains("dlg_lv001_blocMission_002", StringComparer.Ordinal) &&
-            player.Missions.BlocBoard is { } board && board.Day == Day(ctx.Tables, Now) &&
+            player.Missions.BlocBoard is { } board && board.Day == Day(ctx, Now) &&
             ctx.LevelData.GetScene(player.CurrentScene)?.NpcsById.GetValueOrDefault(80035UL) is { } terminal &&
             player.IsEntityVisible(80035) && EntityDemandAndJournalTracker.DistanceSq(terminal.Position, player.Position) <= 64;
     }
@@ -57,27 +57,17 @@ internal static class BlocBoardService
         var tables = ctx.Tables;
         var missions = player.Missions;
         var rules = tables.BlocRules;
-        if (!player.IsAuthenticated || player.PendingTeleportOnSceneLoad ||
-            missions.GetScriptMissionState(RemainingSideMissions.Trust) != 3 ||
-            rules is not { MaxBlocMissionCompletedNum: > 0, MaxRefreshNum: > 0, AddRefreshNumDuration: > 0 } ||
-            !tables.BlocLevels.ContainsKey(Endfield) || !tables.BlocLevels.ContainsKey(Ursus) ||
-            tables.Missions.Get(rules.LivenessMissionId) is not { MissionType: 3 }) return;
+        if (!BoardAvailable(ctx)) return;
 
         long now = Now;
-        long day = Day(tables, now);
+        long day = Day(ctx, now);
         var board = missions.BlocBoard;
         if (board == null || board.Day < day)
         {
             // Settle earned rewards before retiring yesterday's mission records.
             if (board != null && Unpaid(missions, tables).Count != 0) return;
             var before = missions.ExportSave();
-            foreach (string id in missions.ActiveMissions.Keys.Where(id => Owns(id, tables)).ToArray())
-                missions.RemoveBlocMission(id, tables.Missions);
-            board = new(day, now + rules.AddRefreshNumDuration, rules.MaxRefreshNum, [], [], []);
-            foreach (string faction in tables.BlocLevels.Keys.Order(StringComparer.Ordinal))
-                if (Choose(ctx, board, faction) is { } offer)
-                    board.Offers[faction] = offer;
-            missions.BlocBoard = board;
+            PrepareNewDay(ctx, ctx.Interest.ManualWorldDays, now);
             if (!PlayerSaveManager.TrySaveBatch(player.Uid, new() { Missions = missions.ExportSave() }))
                 missions.LoadFromSave(before, tables.Missions);
             return;
@@ -95,7 +85,7 @@ internal static class BlocBoardService
         var tables = ctx.Tables;
         var missions = player.Missions;
         var result = new MissionUpdateResult();
-        if (!player.IsAuthenticated || missions.BlocBoard is not { } board || board.Day != Day(tables, Now) ||
+        if (!player.IsAuthenticated || missions.BlocBoard is not { } board || board.Day != Day(ctx, Now) ||
             player.PendingTeleportOnSceneLoad || Completed(board, tables) >= tables.BlocRules.MaxBlocMissionCompletedNum ||
             !board.Offers.ContainsValue(id) || missions.HasMission(id) ||
             board.Offers.Values.Any(offer => missions.GetScriptMissionState(offer) == 2))
@@ -126,7 +116,7 @@ internal static class BlocBoardService
             return;
         }
         var offer = board.Offers.GetValueOrDefault(request.BlocId);
-        if (offer != null && board.Day == Day(ctx.Tables, Now) && board.Rolls > 0 &&
+        if (offer != null && board.Day == Day(ctx, Now) && board.Rolls > 0 &&
             Completed(board, ctx.Tables) < ctx.Tables.BlocRules.MaxBlocMissionCompletedNum && !missions.HasMission(offer) &&
             Choose(ctx, board, request.BlocId) is { } replacement)
         {
@@ -314,5 +304,36 @@ internal static class BlocBoardService
 
     private static int Completed(BlocBoardSaveState board, TableAssetsLoader tables) => board.Paid.Count(tables.BlocMissionIds.Contains);
     private static long Now => DiagnosticExecution.UtcNow.ToUnixTimeSeconds();
-    private static long Day(TableAssetsLoader tables, long now) => (now - tables.BlocRefreshHourUtc * 3600) / DaySeconds;
+    private static long Day(SessionContext ctx, long now) => CalendarDay(ctx, now) + ctx.Interest.ManualWorldDays;
+
+    private static long CalendarDay(SessionContext ctx, long now) => (now - ctx.Tables.BlocRefreshHourUtc * 3600) / DaySeconds;
+
+    private static bool BoardAvailable(SessionContext ctx)
+    {
+        var player = ctx.Interest;
+        var tables = ctx.Tables;
+        var rules = tables.BlocRules;
+        return player.IsAuthenticated && !player.PendingTeleportOnSceneLoad &&
+            player.Missions.GetScriptMissionState(RemainingSideMissions.Trust) == 3 &&
+            rules is { MaxBlocMissionCompletedNum: > 0, MaxRefreshNum: > 0, AddRefreshNumDuration: > 0 } &&
+            tables.BlocLevels.ContainsKey(Endfield) && tables.BlocLevels.ContainsKey(Ursus) &&
+            tables.Missions.Get(rules.LivenessMissionId) is { MissionType: 3 };
+    }
+
+    internal static bool PrepareNewDay(SessionContext ctx, long dayOffset, long now)
+    {
+        if (!BoardAvailable(ctx)) return false;
+        var tables = ctx.Tables;
+        var missions = ctx.Interest.Missions;
+        foreach (string id in missions.ActiveMissions.Keys.Where(id => Owns(id, tables)).ToArray())
+            missions.RemoveBlocMission(id, tables.Missions);
+        var rules = tables.BlocRules;
+        var board = new BlocBoardSaveState(CalendarDay(ctx, now) + dayOffset,
+            now + rules.AddRefreshNumDuration, rules.MaxRefreshNum, [], [], []);
+        foreach (string faction in tables.BlocLevels.Keys.Order(StringComparer.Ordinal))
+            if (Choose(ctx, board, faction) is { } offer)
+                board.Offers[faction] = offer;
+        missions.BlocBoard = board;
+        return true;
+    }
 }

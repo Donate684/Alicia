@@ -78,8 +78,13 @@ public sealed class SectorRelayTowerTests
         var panel = Assert.Single(server.FactorySync.BuildClientBootstrapContext(interest).Regions).Blackboard!.Power!;
         Assert.Equal(100, panel.PowerGen);
         Assert.Equal(2, panel.PowerCost);
-        Assert.Equal(10_000_000, panel.PowerSaveMax);
+        Assert.Equal(100_000, panel.PowerSaveMax);
         Assert.Equal(2_000, panel.PowerSaveCurrent);
+        interest.Inventory.FactoryPowerReserveFrames[quarryRegion] = 2_556_560 * 60L;
+        var clampedPanel = Assert.Single(server.FactorySync.BuildClientBootstrapContext(interest).Regions).Blackboard!.Power!;
+        Assert.Equal(100_000, clampedPanel.PowerSaveCurrent);
+        Assert.Equal(0, server.FactorySync.GetPowerStorageCapacity([], tables.GetFactoryRegion("map01_lv005")));
+        Assert.Equal(100_000, server.FactorySync.GetPowerStorageCapacity([], tables.GetFactoryRegion("map01_lv002")));
         interest.TransitionToScene(hub.SceneName, tables.GetSceneId(hub.SceneName), new(), new());
         var homePanel = Assert.Single(server.FactorySync.BuildClientBootstrapContext(interest).Regions).Blackboard!.Power!;
         Assert.Equal(panel.PowerGen, homePanel.PowerGen);

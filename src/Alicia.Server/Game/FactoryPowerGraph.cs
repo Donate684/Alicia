@@ -157,7 +157,7 @@ public static class FactoryPowerGraph
             var coverage = FactoryGeometry.Footprint(pole.GridX, pole.GridY, pole.Direction, tables.FactoryBuildings[pole.TemplateId].Range!);
             foreach (var machine in byId.Values.Where(n => n.SceneName == pole.SceneName &&
                 tables.GetFactoryNodeDefinition(n.TemplateId).Kind is FactoryNodeKind.Producer or FactoryNodeKind.Collector
-                    or FactoryNodeKind.BurnPower or FactoryNodeKind.TravelPole or FactoryNodeKind.HealTower))
+                    or FactoryNodeKind.BurnPower or FactoryNodeKind.TravelPole or FactoryNodeKind.HealTower or FactoryNodeKind.DepositBox))
             {
                 var footprint = FactoryGeometry.Footprint(machine.GridX, machine.GridY, machine.Direction, tables.FactoryBuildings[machine.TemplateId].Range!);
                 if (footprint.Right > coverage.Left - extent.RangeExtendW &&

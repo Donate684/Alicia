@@ -25,6 +25,7 @@ public sealed partial class GameServer
                   pos — show scene and coordinates
                   dump — export current state
                   diag start / stop / status / export — manage diagnostics
+                  newday <request-id> — advance the active profile by one day
                   save — save player state
                   backup save <name> — create a backup
                   backup load <name> — restore a backup
@@ -42,7 +43,13 @@ public sealed partial class GameServer
         if (_sessions.IsEmpty)
             return "No active player session connected.";
 
-        foreach (var (endpoint, session) in _sessions)
+        var sessions = _sessions.ToArray();
+        if (op == "newday")
+        {
+            sessions = sessions.Where(entry => entry.Value.Interest.IsAuthenticated).ToArray();
+            if (sessions.Length != 1) return "Для обновления дня нужен один подключённый профиль.";
+        }
+        foreach (var (endpoint, session) in sessions)
         {
             var interest = session.Interest;
             var ct = _cts?.Token ?? CancellationToken.None;
@@ -114,6 +121,10 @@ public sealed partial class GameServer
                 case "quest":
                     return await GmQuestAsync(stream, interest, parts, ct);
 
+                case "newday":
+                    return parts.Length == 2 && Guid.TryParse(parts[1], out var id) && id != Guid.Empty
+                        ? await GmAdvanceWorldDayAsync(CreateContext(stream, interest, ct, endpoint), id)
+                        : "Для нового дня требуется идентификатор подтверждённого запроса.";
                 case "save":
                     return SaveAllPlayerState(interest)
                         ? $"Saved world, inventory, mission & script state for UID '{interest.Uid}'."

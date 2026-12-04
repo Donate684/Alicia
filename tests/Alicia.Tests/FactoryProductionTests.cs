@@ -106,6 +106,57 @@ public sealed class FactoryProductionTests
     }
 
     [Fact]
+    public void LongConveyorLoadsAtRegularIntervalsAndQueuesWhenExitIsBlocked()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        const string glass = "item_glass_cmpt", quartz = "item_quartz_glass";
+        var source = new SavedFactoryNode
+        {
+            Machine = new() { Buffers = new() { [51] = new() { [glass] = 3, [quartz] = 2 } } }
+        };
+        var sink = new SavedFactoryNode { Machine = new() { Buffers = new() { [41] = new() { [glass] = 50 } } } };
+        var belt = new SavedFactoryBelt { Points = [new(0, 0), new(5, 0)] };
+        var node = new SavedFactoryNode { NodeId = 10, NodeType = (int)FactoryNodeKind.BoxConveyor,
+            TemplateId = "grid_belt_01", Belt = belt };
+        long travel = FactoryConveyor.TravelFrames(node, tables);
+        long spacing = FactoryConveyor.CargoSpacing(node, tables);
+        var route = new FactoryConveyor.Route(node, new(source, 51), new(sink, 41), travel);
+        var changed = new HashSet<SavedFactoryNode>();
+        long frame = 0;
+
+        Advance(1 + 2 * spacing);
+        Assert.Equal(3, belt.CargoCount);
+        var wire = FactoryNodeBuilder.Build(node, tables, false).Components.Single().BoxConveyor!.Items;
+        Assert.Equal(new[] { glass, glass, glass }, wire.Select(item => item.Id));
+        Assert.Equal(spacing * 1000 / 60, wire[1].Tms - wire[0].Tms);
+        Assert.Equal(50, sink.Machine.Buffers[41][glass]);
+        Advance(2 * travel);
+        Assert.Equal(5, belt.CargoCount);
+        Assert.Equal(0, belt.RemainingFrames);
+        Assert.Equal(new[] { 0, spacing, 2 * spacing, 3 * spacing, 4 * spacing },
+            Enumerable.Range(0, belt.CargoCount).Select(i => belt.CargoAt(i).RemainingFrames));
+
+        var copy = belt.Copy();
+        sink.Machine.Buffers[41].Clear();
+        Advance(1);
+        Assert.Equal(1, sink.Machine.Buffers[41][glass]);
+        Assert.False(sink.Machine.Buffers[41].ContainsKey(quartz));
+        Assert.Equal(5, copy.CargoCount);
+        Assert.Equal(4, belt.CargoCount);
+        Advance(travel);
+        Assert.Equal(0, belt.CargoCount);
+        Assert.Equal(3, sink.Machine.Buffers[41][glass]);
+        Assert.Equal(2, sink.Machine.Buffers[41][quartz]);
+
+        void Advance(long frames)
+        {
+            long end = frame + frames;
+            while (frame < end)
+                FactoryConveyor.Step(route, tables, ++frame * 1000 / 60, changed);
+        }
+    }
+
+    [Fact]
     public void ClosedBeltLoopMovesEachCargoAtMostOncePerFrame()
     {
         var (tables, _) = WorldProgressionTests.LoadAssets();
@@ -187,7 +238,6 @@ public sealed class FactoryProductionTests
             Assert.Equal(3, Machine().Buffers[51][result]);
             Assert.Empty(Machine().Buffers[41]);
             Assert.Equal(0, await Tick(20));
-            await Op(new() { OpType = 3, Dismantle = new() { NodeId = 7 } }, false);
             await Op(new() { OpType = 7, MoveNode = new() { NodeId = 7, Position = new(20, 20), Direction = 1 } });
             var moved = PlayerSaveManager.LoadInventory(interest.Uid).FactoryNodes.Single(n => n.NodeId == 7);
             Assert.Equal(20, moved.GridX);

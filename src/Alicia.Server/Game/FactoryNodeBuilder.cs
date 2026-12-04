@@ -67,7 +67,8 @@ public static class FactoryNodeBuilder
                 node.Transform.BcPortIn = new() { Position = node.Transform.Mesh.Points[0], Direction = belt.DirectionIn };
                 node.Transform.BcPortOut = new() { Position = node.Transform.Mesh.Points[^1], Direction = belt.DirectionOut };
                 Add(19, 10, new() { BoxConveyor = new() { LastPopTms = belt.LastPopTms,
-                    Items = belt.Cargo.Length == 0 ? [] : [new() { Id = belt.Cargo, Count = 1, Tms = belt.LoadedTms }] } });
+                    Items = Enumerable.Range(0, belt.CargoCount).Select(belt.CargoAt)
+                        .Select(item => new ScdFactorySyncItem { Id = item.Id, Count = 1, Tms = item.LoadedTms }).ToList() } });
                 break;
             case FactoryNodeKind.DepositBox:
                 var storage = tables.FactoryStoragers[saved.TemplateId];
@@ -76,8 +77,7 @@ public static class FactoryNodeBuilder
                     saved.GridBoxItems is { } cells && i < cells.Count && cells[i].Count > 0
                         ? new ScdFactorySyncItem { Id = cells[i].ItemId, Count = cells[i].Count }
                         : new ScdFactorySyncItem()).ToList() } });
-                Add(26, 21, new ScdFactorySyncComponent { CacheTransport = new()
-                { TotalProgress = storage.TransferCd, InPower = inPower, PowerCost = building.PowerConsume } });
+                Add(26, 21, new() { CacheTransport = FactoryStashTransport.Component(saved, storage, inPower, building.PowerConsume) });
                 break;
             case FactoryNodeKind.Hub:
                 if (saved.RepairId.Length > 0)

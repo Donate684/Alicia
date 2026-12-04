@@ -18,6 +18,7 @@ public enum FactoryOpType
     MoveItemCacheToBag = 12,
     MoveItemDepotToCache = 13,
     MoveItemCacheToDepot = 14,
+    CacheTransportTransfer = 16,
     CacheTransportEnable = 17,
     MoveItemConveyorToBag = 15,
     UseHealTowerPoint = 19,
@@ -121,6 +122,7 @@ public class CsFactoryOp
     [ProtoMember(22)] public CsdFactoryOpMoveItemCacheToBag? MoveItemCacheToBag { get; set; }
     [ProtoMember(23)] public CsdFactoryOpMoveItemDepotToCache? MoveItemDepotToCache { get; set; }
     [ProtoMember(24)] public CsdFactoryOpMoveItemCacheToDepot? MoveItemCacheToDepot { get; set; }
+    [ProtoMember(26)] public CsdFactoryOpCacheTransportTransfer? CacheTransportTransfer { get; set; }
     [ProtoMember(27)] public CsdFactoryOpCacheTransportEnable? CacheTransportEnable { get; set; }
     [ProtoMember(29)] public CsdFactoryOpUseHealTowerPoint? UseHealTowerPoint { get; set; }
     [ProtoMember(31)] public CsdFactoryOpAddConnection? AddConnection { get; set; }
@@ -171,6 +173,7 @@ public class ScFactoryOpRet
     [ProtoMember(22)] public ScdFactoryOpRetMoveItemCacheToBag? MoveItemCacheToBag { get; set; }
     [ProtoMember(23)] public ScdFactoryOpRetMoveItemDepotToCache? MoveItemDepotToCache { get; set; }
     [ProtoMember(24)] public ScdFactoryOpRetMoveItemCacheToDepot? MoveItemCacheToDepot { get; set; }
+    [ProtoMember(26)] public ScdFactoryOpRetCacheTransportTransfer? CacheTransportTransfer { get; set; }
     [ProtoMember(27)] public ScdFactoryOpRetCacheTransportEnable? CacheTransportEnable { get; set; }
     [ProtoMember(29)] public ScdFactoryOpRetUseHealTowerPoint? UseHealTowerPoint { get; set; }
     [ProtoMember(31)] public ScdFactoryOpRetAddConnection? AddConnection { get; set; }
@@ -382,6 +385,15 @@ public sealed class CsdFactoryOpMoveItemDepotToCache
 
 [ProtoContract]
 public sealed class ScdFactoryOpRetMoveItemDepotToCache { }
+
+[ProtoContract]
+public sealed class CsdFactoryOpCacheTransportTransfer
+{
+    [ProtoMember(1)] public uint ComponentId { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactoryOpRetCacheTransportTransfer { }
 
 [ProtoContract]
 public sealed class CsdFactoryOpCacheTransportEnable

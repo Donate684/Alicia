@@ -247,7 +247,7 @@ public static class PlayerSaveManager
     internal static void ScheduleFactoryState(string uid, InventoryManager inventory)
     {
         var nodes = inventory.FactoryNodes.Where(n => n.Machine != null || n.Belt != null || n.Recycler != null ||
-            n.RemainingBurnProgress != 0 || n.CurrentBurnItemId.Length > 0 || n.HealChargeFrames > 0)
+            n.RemainingBurnProgress != 0 || n.CurrentBurnItemId.Length > 0 || n.HealChargeFrames > 0 || n.GridBoxItems != null || n.StashCooldownFrames > 0)
             .ToDictionary(n => n.NodeId, FactorySimulationNode.Snapshot);
         PassiveSaves.Schedule(GetPlayerDir(uid), new(Factory: new(nodes,
             new(inventory.FactoryItems, inventory.FactoryItems.Comparer),

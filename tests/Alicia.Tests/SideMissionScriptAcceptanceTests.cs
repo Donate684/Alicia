@@ -872,7 +872,11 @@ public sealed class SideMissionScriptAcceptanceTests
         const string map = ScottSideMission.Map;
         using var session = new Session(position: new(280.147f, 133.456f, 405.334f), sceneName: map);
         var load = new CsSceneLoadFinish { SceneName = map };
-        await session.Dispatch(CmdId.CsSceneLoadFinish, load);
+        session.Player.FullStreamingScene = SceneStreamingExperiment.AllScenes;
+        var initial = await session.Dispatch(CmdId.CsSceneLoadFinish, load);
+        var firstEnter = Read<ScObjectEnterView>(initial.First(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView).Body);
+        Assert.Contains(firstEnter.Detail!.InteractiveList, actor => actor.CommonInfo?.Id == 1269);
+        Assert.Contains(firstEnter.Detail.InteractiveList, actor => actor.CommonInfo?.Id == 1239);
         Assert.True(session.Player.IsEntityVisible(1239));
         var opened = await Toggle(true);
         Assert.Contains(opened, frame => frame.Head.MsgId == (int)CmdId.ScSceneUpdateInteractiveProperty &&

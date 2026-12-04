@@ -98,29 +98,47 @@ public sealed class FactoryLogisticsHandler(
                 return;
             }
             var tile = tables.GetFactoryNodeDefinition(place.TemplateId).Building.Range!;
-            var seen = new HashSet<FactoryCell>();
-            bool Fits(FactoryCell p) => _sync.FactoryFootprintFits(interest, region, tile, new(p.X, p.Y), 0, null);
+            var previous = points.Count > 1 ? inventory.FactoryNodes.FirstOrDefault(candidate =>
+                candidate.SceneName == interest.CurrentScene && candidate.TemplateId == place.TemplateId &&
+                candidate.Belt is { Points.Count: > 0 } belt && belt.Points[^1] == points[0]) : null;
+            var previousBelt = previous?.Belt;
+            // Only the shared endpoint can overlap. Revisiting any earlier cell would fold the belt onto itself.
+            var seen = previousBelt == null ? [] : FactoryConveyor.Cells(previousBelt.Points).ToHashSet();
+            seen.Remove(points[0]);
+            bool Fits(FactoryCell p) => _sync.FactoryFootprintFits(interest, region, tile, new(p.X, p.Y), 0, previous);
             if (!points.All(Fits) || !FactoryConveyor.IsOrthogonal(points) ||
                 !FactoryConveyor.Cells(points).All(p => seen.Add(p) && Fits(p)))
             {
                 await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Invalid or occupied conveyor path.");
                 return;
             }
+
+            var extendedBelt = previousBelt?.Copy() ?? new SavedFactoryBelt { DirectionIn = place.DirectionIn };
+            extendedBelt.Points = previousBelt == null ? points : [.. previousBelt.Points, .. points.Skip(1)];
+            extendedBelt.DirectionOut = place.DirectionOut;
             node = new()
             {
                 NodeId = inventory.AllocateFactoryNodeId(),
                 SceneName = interest.CurrentScene,
                 TemplateId = place.TemplateId,
                 NodeType = (int)FactoryNodeKind.BoxConveyor,
-                GridX = points[0].X,
-                GridY = points[0].Y,
-                Belt = new()
-                {
-                    Points = points,
-                    DirectionIn = place.DirectionIn,
-                    DirectionOut = place.DirectionOut
-                }
+                GridX = extendedBelt.Points[0].X,
+                GridY = extendedBelt.Points[0].Y,
+                Belt = extendedBelt
             };
+            if (previous != null)
+            {
+                if (extendedBelt.CargoCount > 0)
+                {
+                    long extraFrames = FactoryConveyor.TravelFrames(node, tables) - FactoryConveyor.TravelFrames(previous, tables);
+                    extendedBelt.RemainingFrames += extraFrames;
+                    if (extendedBelt.FollowingCargo is { } following)
+                        for (int i = 0; i < following.Count; i++)
+                            following[i] = following[i] with { RemainingFrames = following[i].RemainingFrames + extraFrames };
+                }
+                inventory.FactoryNodes.Remove(previous);
+                delta.RemoveNodes.Add(previous.NodeId);
+            }
             inventory.FactoryNodes.Add(node);
             delta.Nodes.Add(FactoryNodeBuilder.Build(node, tables, false));
             response.PlaceBoxConveyor = new() { NodeId = [node.NodeId] };
@@ -161,8 +179,8 @@ public sealed class FactoryLogisticsHandler(
             if (refund > 0)
                 inventory.GrantToBagOrDepot(tables.FactoryBelts[node.TemplateId].BeltData.ItemId, refund,
                     tables, stackables, added, bag);
-            if (belt.Cargo.Length > 0)
-                inventory.GrantToBagOrDepot(belt.Cargo, 1, tables, stackables, added, bag);
+            foreach (var cargo in Enumerable.Range(0, belt.CargoCount).Select(belt.CargoAt).GroupBy(item => item.Id))
+                inventory.GrantToBagOrDepot(cargo.Key, cargo.Count(), tables, stackables, added, bag);
             delta.RemoveNodes.Add(node.NodeId);
             if (cut == null) response.Dismantle = new(); else response.DismantleBoxConveyor = new();
 
@@ -260,6 +278,70 @@ public sealed class FactoryLogisticsHandler(
         await _sync.AdvanceQuestsAfterFactoryOpAsync(ctx);
     }
 
+    public async Task HandleStashSendAsync(SessionContext ctx, CsHead head, CsFactoryOp request, string region)
+    {
+        var interest = ctx.Interest;
+        var tables = _transport.Tables;
+        uint component = request.CacheTransportTransfer!.ComponentId;
+        var nodes = interest.Inventory.FactoryNodes.Where(n => _sync.GetFactoryRegion(n.SceneName) == region).ToList();
+        var node = nodes.FirstOrDefault(n => n.SceneName == interest.CurrentScene && tables.FactoryStoragers.ContainsKey(n.TemplateId) &&
+            FactoryNodeBuilder.Build(n, tables, false).ComponentPos.GetValueOrDefault(26) == component);
+        if (node == null || node.Disabled || node.StashCooldownFrames > 0)
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Protocol Stash is unavailable or cooling down.");
+            return;
+        }
+
+        var power = FactoryPowerGraph.EvaluateRegion(interest.Inventory, tables, region);
+        long stored = FactoryPowerReserve.Clamp(interest.Inventory.FactoryPowerReserveFrames.GetValueOrDefault(region),
+            _sync.GetPowerStorageCapacity(nodes, region));
+        if (!power.PoweredNodes.Contains(node.NodeId) || !FactoryPowerReserve.CanRun(stored, power))
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Protocol Stash needs power to send items.");
+            return;
+        }
+
+        var storage = tables.FactoryStoragers[node.TemplateId];
+        var originalCells = node.GridBoxItems;
+        var remaining = originalCells?.Select(cell => new SavedFactoryStorageItem { ItemId = cell.ItemId, Count = cell.Count }).ToList() ?? [];
+        var depot = interest.Inventory.FactoryItems;
+        var depotChanges = new Dictionary<string, long>(depot.Comparer);
+        foreach (var cell in remaining.Take(storage.Capacity))
+        {
+            if (cell.Count <= 0 || tables.Items.GetValueOrDefault(cell.ItemId)?.DepotType != ItemDepotType.Factory ||
+                !tables.FactoryItemStorage.TryGetValue(cell.ItemId, out var item)) continue;
+            long total = depotChanges.GetValueOrDefault(cell.ItemId, depot.GetValueOrDefault(cell.ItemId));
+            int amount = (int)Math.Min(cell.Count, Math.Max(0, (long)item.RepoStackLimit - total));
+            if (amount <= 0) continue;
+            depotChanges[cell.ItemId] = total + amount;
+            cell.Count -= amount;
+            if (cell.Count == 0) cell.ItemId = string.Empty;
+        }
+        if (depotChanges.Count == 0)
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "No stash items can be sent to the factory depot.");
+            return;
+        }
+
+        var before = interest.ExportInventorySave();
+        long previousCooldown = node.StashCooldownFrames;
+        node.GridBoxItems = remaining;
+        node.StashCooldownFrames = storage.TransferCd;
+        foreach (var (item, total) in depotChanges) depot[item] = total;
+        if (!_sync.SaveFactoryRequest(interest, request, head))
+        {
+            node.GridBoxItems = originalCells;
+            node.StashCooldownFrames = previousCooldown;
+            interest.Inventory.LoadFromSave(before, tables);
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Protocol Stash transfer could not be saved.");
+            return;
+        }
+        await PublishInventoryTransferAsync(ctx, region, head.UpSeqId,
+            interest.Inventory.BuildSyncModifyPacket(stackables: new() { [ItemDepotType.Factory] = depotChanges }),
+            new ScFactoryOpRet { Index = request.Index, OpType = request.OpType, CacheTransportTransfer = new() });
+        await _sync.AdvanceQuestsAfterFactoryOpAsync(ctx);
+    }
+
     public async Task HandleFactoryEnableAsync(SessionContext ctx, CsHead head, CsFactoryOp req, string region)
     {
         var interest = ctx.Interest;
@@ -304,16 +386,25 @@ public sealed class FactoryLogisticsHandler(
         var old = node?.Belt;
         var changed = new List<ScdItemGrid>();
         var before = interest.ExportInventorySave();
-        if (node == null || old == null || old.Cargo.Length == 0 || (!op.All && op.Index != 0) ||
-            !interest.Inventory.TryCollectBeltItem(old.Cargo, tables, changed))
+        int index = op.All ? 0 : op.Index;
+        if (node == null || old == null || index < 0 || index >= old.CargoCount)
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "No transferable belt item or bag capacity.");
             return;
         }
-        node.Belt = old.Copy();
-        node.Belt.Cargo = "";
-        node.Belt.RemainingFrames = 0;
-        node.Belt.LastPopTms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
+        var updated = old.Copy();
+        while (index < updated.CargoCount && interest.Inventory.TryCollectBeltItem(updated.CargoAt(index).Id, tables, changed))
+        {
+            updated.RemoveCargoAt(index);
+            if (!op.All) break;
+        }
+        if (updated.CargoCount == old.CargoCount)
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "No transferable belt item or bag capacity.");
+            return;
+        }
+        updated.LastPopTms = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
+        node.Belt = updated;
         if (!_sync.SaveFactoryRequest(interest, req, head))
         {
             node.Belt = old;

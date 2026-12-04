@@ -96,6 +96,8 @@
                                 <TextBlock Text="Hot Reload"/>
                             </StackPanel>
                         </Button>
+                        <Button Content="Новый игровой день" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                IsEnabled="{Binding IsServerRunning}" Click="OnAdvanceWorldDayClicked"/>
                     </StackPanel>
 
                     <!-- Navigation Items -->
