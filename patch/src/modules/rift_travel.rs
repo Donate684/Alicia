@@ -6,6 +6,8 @@ use crate::il2cpp::{self, Il2CppString, MethodInfo};
 use super::{HgContext, HgModule};
 
 mod authority;
+mod formula_pin;
+mod hub_panel;
 
 pub struct RiftTravel;
 
@@ -189,6 +191,35 @@ unsafe extern "win64" fn rewrite_ui_source(
     }
     let path = (*name).to_string();
     let file = path.rsplit(['/', '\\']).next().unwrap_or("");
+    let edit: Option<fn(&str) -> Option<String>> = if file.eq_ignore_ascii_case("FacMainCtrl")
+        || file.eq_ignore_ascii_case("FacMainCtrl.lua")
+    {
+        Some(formula_pin::open_pinned_recipe)
+    } else if file.eq_ignore_ascii_case("FormulaCtrl") || file.eq_ignore_ascii_case("FormulaCtrl.lua") {
+        Some(formula_pin::show_pinned_recipe)
+    } else {
+        None
+    };
+    if let Some(edit) = edit {
+        if let Some(edited) = edit(&(*source).to_string()) {
+            let replacement = il2cpp::string_from_str(&edited);
+            if !replacement.is_null() {
+                println!("[RecipePin] Recipe card fallback installed for {file}.");
+                return replacement as usize;
+            }
+        }
+        return source as usize;
+    }
+    if file.eq_ignore_ascii_case("FacBackground") || file.eq_ignore_ascii_case("FacBackground.lua") {
+        if let Some(edited) = hub_panel::keep_hub_panel_open(&(*source).to_string()) {
+            let replacement = il2cpp::string_from_str(&edited);
+            if !replacement.is_null() {
+                println!("[FactoryHub] Optional staff panel guard installed.");
+                return replacement as usize;
+            }
+        }
+        return source as usize;
+    }
     if file.eq_ignore_ascii_case("MissionHudCtrl") || file.eq_ignore_ascii_case("MissionHudCtrl.lua") {
         let russian = super::i18n::configured_translation_mode().unwrap_or(false);
         if let Some(edited) = add_mission_entry_hints(&(*source).to_string(), russian) {
