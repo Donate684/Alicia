@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
 using Alicia.Server.Game;
@@ -51,6 +52,36 @@ public sealed class EntityVisibilityLifecycleTests
         var result = LevelScriptGraphExecutor.ExecuteTrigger(script, new(), "OnScriptStart");
         Assert.Equal(507UL, Assert.Single(result.HideEntityIds));
         Assert.Empty(result.ShowEntityIds);
+    }
+
+    [Fact]
+    public void CreditsWaveList_AcceptsAuthoredSceneLiteralOnlyInThatScene()
+    {
+        const string sceneName = "map01_dg009";
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var original = levels.GetScene(sceneName)!.ScriptsById[50000];
+        using var graph = JsonDocument.Parse(original.EmbeddedActionMap!);
+        var originalWave = graph.RootElement.GetProperty("dataMap").GetProperty("actionList").EnumerateArray()
+            .Single(a => a.GetProperty("_ID").GetInt32() == 25);
+        var wave = JsonNode.Parse(originalWave.GetRawText())!.AsObject();
+        wave["_nextID"] = -1;
+        var script = new LvLevelScript
+        {
+            ScriptId = original.ScriptId,
+            EmbeddedActionMap = $$$"""
+            {"dataMap":{"headerList":[{"$type":"OnScriptStart","_ID":0,"_nextID":25}],
+              "actionList":[{{{wave.ToJsonString()}}}]}}
+            """
+        };
+        var runtime = new ScriptRuntimeState();
+        runtime.EntityLists["enemyListw2"] = [50003, 50004];
+        var local = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnScriptStart", sceneName: sceneName);
+        Assert.Equal(new ulong[] { 50003, 50004 }, local.ShowEntityIds);
+        Assert.DoesNotContain(local.Trace, t => t.Status is "blocked" or "error");
+
+        var remote = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnScriptStart", sceneName: "map01_dg010");
+        Assert.Empty(remote.ShowEntityIds);
+        Assert.Contains(remote.Trace, t => t.Status == "blocked");
     }
 
     [Fact]

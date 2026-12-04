@@ -10,6 +10,7 @@ public sealed class ScriptStateContext
     public Func<string, int>? MissionState { get; init; }
     public Func<int, string, bool?>? GetScriptPropertyBool { get; init; }
     public Func<ulong, bool?>? EntityExists { get; init; }
+    public Func<ulong, bool>? EntityIsDead { get; init; }
 }
 
 public sealed record ScriptStateEvent(string Kind, string Id, int NewState, int? OldState = null, int SucceedId = 0);

@@ -154,7 +154,8 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
                 LevelScripts.GetProperty(CurrentScene, scriptId, key) is { } prop
                     ? LevelScriptManager.IsBoolTrue(prop)
                     : false,
-            EntityExists = id => IsEntityVisible(id) && !IsEntityDead(id)
+            EntityExists = id => IsEntityVisible(id) && !IsEntityDead(id),
+            EntityIsDead = IsEntityDead
         };
     }
 

@@ -12,6 +12,38 @@ public sealed class DungeonTravelTests
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
+    [Fact]
+    public async Task JumpRift_StartsBackSectionAndExitControllersAfterTheSceneSnapshot()
+    {
+        using var server = new GameServer();
+        var (_, player) = Prepare(server);
+        string root = Path.Combine(Path.GetTempPath(), "alicia-jump-rift-" + Guid.NewGuid().ToString("N"));
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
+        try
+        {
+            await CallDungeon(server, server.Dungeons.HandleEnterDungeonAsync,
+                Bytes(new CsEnterDungeon { DungeonId = JumpRiftLifts.Dungeon }), 120, player);
+            var arrival = await Call(server, "HandleSceneLoadFinishAsync",
+                Bytes(new CsSceneLoadFinish { SceneName = JumpRiftLifts.Scene }), 121, player);
+            int snapshot = arrival.FindIndex(f => f.Head.MsgId == (int)CmdId.ScSelfSceneInfo);
+            Assert.True(snapshot >= 0);
+            var started = arrival.Skip(snapshot + 1).Where(f => f.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify)
+                .Select(f => Read<ScSceneLevelScriptStateNotify>(f.Body)).ToList();
+            Assert.Contains(started, f => f.ScriptId == 2 && f.State == (int)LevelScriptState.Active);
+            Assert.Contains(started, f => f.ScriptId == 4 && f.State == (int)LevelScriptState.Active);
+            Assert.False(player.Dungeons.ActiveRun!.Completed);
+            Assert.False(LevelScriptManager.IsBoolTrue(player.LevelScripts.GetProperty(JumpRiftLifts.Scene, 4, "isWScreenFinish")!));
+
+            var reload = await Call(server, "HandleSceneLoadFinishAsync",
+                Bytes(new CsSceneLoadFinish { SceneName = JumpRiftLifts.Scene }), 122, player);
+            var self = Read<ScSelfSceneInfo>(Assert.Single(reload, f => f.Head.MsgId == (int)CmdId.ScSelfSceneInfo).Body);
+            Assert.Contains(self.LevelScripts, f => f.ScriptId == 2 && f.State == (int)LevelScriptState.Active);
+            Assert.DoesNotContain(reload.Where(f => f.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify)
+                .Select(f => Read<ScSceneLevelScriptStateNotify>(f.Body)), f => f.ScriptId is 2 or 4);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData(SceneStreamingExperiment.AllScenes)]

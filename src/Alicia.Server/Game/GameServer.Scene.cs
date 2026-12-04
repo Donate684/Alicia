@@ -159,6 +159,7 @@ public sealed partial class GameServer
             await _factorySync.SyncFactoryPowerAsync(CreateContext(stream, interest, ct), loadedFactoryRegion);
         }
         var ctx = CreateContext(stream, interest, ct);
+        await JumpRiftLifts.StartControllersAsync(ctx, sceneData, _story);
         await interest.GroundLoot.SyncViewsAsync(ctx);
         await _worldMechanics.SyncCurrentSceneAreasAsync(ctx);
         await _dungeons.ReconcileDungeonDefeatAsync(ctx, notifyExisting: true);

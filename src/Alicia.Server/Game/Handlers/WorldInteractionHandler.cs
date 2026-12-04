@@ -416,6 +416,17 @@ public sealed class WorldInteractionHandler(
 
         var sceneData = _transport.LevelData.GetScene(scene);
         var actor = sceneData?.InteractivesById.GetValueOrDefault(req.Id);
+        Dictionary<string, DynamicParameter>? liftSwitchState = null;
+        if (actor != null && scene == JumpRiftLifts.Scene)
+        {
+            foreach (string key in req.Properties.Keys.Where(key => JumpRiftLifts.IsLocalSwitchState(scene, req.Id, key)).ToArray())
+            {
+                var liftInput = req.Properties[key];
+                req.Properties.Remove(key);
+                if (liftInput.ValueType == 1 && liftInput.ValueBoolList.Count == 1)
+                    (liftSwitchState ??= [])[key] = liftInput;
+            }
+        }
         bool staleWarehousePower = false;
         if (req.Id == WarehouseTutorialCircuit.SwitchId &&
             WarehouseTutorialCircuit.SwitchPower(ctx, sceneData) is bool supplied)
@@ -465,11 +476,15 @@ public sealed class WorldInteractionHandler(
             }
         }
 
+        var reply = changed.Count > 0 ? req.Properties : new Dictionary<string, DynamicParameter>();
+        if (liftSwitchState != null)
+            foreach (var (key, value) in liftSwitchState)
+                reply[key] = value;
         await ctx.SendAsync(CmdId.ScSceneUpdateInteractiveProperty, head.UpSeqId, new ScSceneUpdateInteractiveProperty
         {
             SceneName = scene,
             Id = req.Id,
-            Properties = changed.Count > 0 || req.Properties.Count == 0 ? req.Properties : new Dictionary<string, DynamicParameter>(),
+            Properties = reply,
             ClientOperate = true
         });
 

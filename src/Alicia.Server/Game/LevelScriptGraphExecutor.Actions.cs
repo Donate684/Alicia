@@ -35,6 +35,12 @@ public static partial class LevelScriptGraphExecutor
 
         Record(ctx, actionId, type, "action", "visited");
 
+        if (CreditsRiftCombatContinuation(rt, ctx, actionId, type, nextId) is int creditsNext)
+        {
+            WalkAction(scriptId, rt, creditsNext, actions, getters, ctx, output, customQueue, ref steps);
+            return;
+        }
+
         // Client-driven blocking nodes: stop server graph traversal and await client property update
         if (type is "PlayFmvAction" or "PlayCutsceneAction" or "MainCharMoveTo" or "StartDialogAction" or "ShowUIReadingPopPanel")
         {
@@ -76,6 +82,15 @@ public static partial class LevelScriptGraphExecutor
 
         switch (type)
         {
+            case "BlackboardSetFloat" when ctx.SceneName == JumpRiftLifts.Scene && scriptId == 4 &&
+                ctx.Header == "OnPropertyChanged" && actionId == 4:
+                Record(ctx, actionId, type, "client-presentation", "The native graph uses this timestamp for a debug display.");
+                break;
+
+            case string presentation when ScriptGraphCapabilities.ClientPresentationActions.Contains(presentation):
+                Record(ctx, actionId, type, "client-presentation", "Presentation is handled by the client.");
+                break;
+
             case "SetNpcTransform":
             {
                 if (!a.TryGetProperty("_target", out var target) || !target.TryGetProperty("paramSource", out var source) || source.GetInt32() != 0)
@@ -159,7 +174,7 @@ public static partial class LevelScriptGraphExecutor
 
             case "ShowEntity":
             {
-                ValidateVisibilityContext(a);
+                ValidateVisibilityContext(a, ctx.SceneName);
                 ulong tid = ReadEntityIdParam(a, "_target", ctx);
                 if (tid == 0) throw new ScriptEvaluationException("Unresolved ShowEntity target.");
                 if (tid > 0)
@@ -173,7 +188,7 @@ public static partial class LevelScriptGraphExecutor
 
             case "ShowEntityList":
             {
-                var ids = ReadVisibilityEntityList(a, rt, out string listKey);
+                var ids = ReadVisibilityEntityList(a, rt, ctx.SceneName, out string listKey);
                 int added = 0;
                 foreach (ulong id in ids)
                 {
@@ -187,7 +202,7 @@ public static partial class LevelScriptGraphExecutor
 
             case "HideEntityList":
             {
-                var ids = ReadVisibilityEntityList(a, rt, out _);
+                var ids = ReadVisibilityEntityList(a, rt, ctx.SceneName, out _);
                 foreach (ulong id in ids)
                 {
                     rt.SpawnedEntityIds.Remove(id);
@@ -200,7 +215,7 @@ public static partial class LevelScriptGraphExecutor
             case "HideEntity":
             case "DestroyEntity":
             {
-                ValidateVisibilityContext(a);
+                ValidateVisibilityContext(a, ctx.SceneName);
                 ulong tid = ReadEntityIdParam(a, "_target", ctx);
                 if (tid == 0) throw new ScriptEvaluationException("Unresolved HideEntity target.");
                 if (tid > 0)
@@ -215,8 +230,8 @@ public static partial class LevelScriptGraphExecutor
             case "ResetEntity":
             case "ResetEntityList":
             {
-                ValidateVisibilityContext(a);
-                var ids = type == "ResetEntityList" ? ReadVisibilityEntityList(a, rt, out _) :
+                ValidateVisibilityContext(a, ctx.SceneName);
+                var ids = type == "ResetEntityList" ? ReadVisibilityEntityList(a, rt, ctx.SceneName, out _) :
                     new List<ulong> { ReadEntityIdParam(a, "_target", ctx) };
                 if (ids.Any(id => id == 0)) throw new ScriptEvaluationException("Unresolved ResetEntity target.");
                 foreach (ulong id in ids)

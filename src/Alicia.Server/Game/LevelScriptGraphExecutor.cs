@@ -98,6 +98,11 @@ public static partial class LevelScriptGraphExecutor
         if (string.IsNullOrEmpty(script.EmbeddedActionMap))
             return output;
 
+        // The lift graph runs with the client's platform transforms and waits.
+        // Mirroring its short waits server-side releases the switches mid-cycle.
+        if (JumpRiftLifts.OwnsTrigger(sceneName, script.ScriptId, headerKind))
+            return output;
+
         InitializeBlackboard(script, rt);
         long nowMs = utcNowMs ?? DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds();
 

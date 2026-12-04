@@ -910,6 +910,54 @@ public sealed class SideMissionScriptAcceptanceTests
             Read<ScSceneUpdateInteractiveProperty>(frame.Body).Id == 1239;
     }
 
+    [Theory]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public async Task QuarryPoweredCircuitEntersTogetherAtThirtyMeters(bool wholeScene, bool powered, bool second)
+    {
+        const string quarry = ScottSideMission.Map;
+        (ulong door, ulong source, ulong terminal) = second ? (1240UL, 1270UL, 1423UL) : (1239UL, 1269UL, 1403UL);
+        var center = second ? new Vector(400.05f, 99.78f, 329.48f) : new Vector(284.54f, 133.37f, 404.17f);
+        Vector West(float distance) => new(center.X - distance, center.Y, center.Z);
+        var spawn = West(33);
+        using var session = new Session(position: spawn, sceneName: quarry);
+        session.Player.UpdateInteractiveProperties(source, new Dictionary<string, DynamicParameter> { ["is_on"] = Bool(powered) });
+        session.Player.UpdateInteractiveProperties(door, new Dictionary<string, DynamicParameter> { ["is_opened"] = Bool(powered) });
+        session.Player.UpdateInteractiveProperties(terminal, new Dictionary<string, DynamicParameter> { ["is_on"] = Bool(powered) });
+        session.Player.TransitionToScene("map01_lv001", 21, new(), new());
+        if (wholeScene) session.Player.FullStreamingScene = SceneStreamingExperiment.AllScenes;
+        await session.Dispatch(CmdId.CsSceneTeleport, new CsSceneTeleport { SceneName = quarry, Position = spawn });
+        var frames = await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = quarry });
+        var enterPackets = EnterPackets(frames).ToList();
+        if (powered)
+        {
+            Assert.DoesNotContain(enterPackets.SelectMany(actors => actors), IsCircuitActor);
+            await Move(West(30.5f));
+            Assert.False(session.Player.IsEntityVisible(door));
+            enterPackets = EnterPackets(await Move(West(29.5f))).ToList();
+        }
+        var circuit = Assert.Single(enterPackets, actors => actors.Any(i => i.OriginId == door));
+        Assert.Contains(circuit, i => i.OriginId == terminal && i.Properties["is_on"].ValueBoolList.Single() == powered);
+        Assert.Contains(circuit, i => i.OriginId == source && i.Properties["is_on"].ValueBoolList.Single() == powered);
+        Assert.Equal(powered, Assert.Single(circuit, i => i.OriginId == door).Properties["is_opened"].ValueBoolList.Single());
+        Assert.True(session.Player.TryGetInteractiveBool(door, "is_opened", out bool opened) && opened == powered);
+        Assert.DoesNotContain(EnterPackets(await Move(West(35))).SelectMany(actors => actors), IsCircuitActor);
+        Assert.True(session.Player.IsEntityVisible(door));
+
+        bool IsCircuitActor(SceneInteractive item) => item.OriginId == door || item.OriginId == source || item.OriginId == terminal;
+        static DynamicParameter Bool(bool value) => new() { ValueType = 1, RealType = 1, ValueBoolList = [value] };
+        static IEnumerable<List<SceneInteractive>> EnterPackets(IEnumerable<(CsHead Head, byte[] Body)> packets) =>
+            packets.Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
+                .Select(f => Read<ScObjectEnterView>(f.Body).Detail!.InteractiveList);
+        Task<List<(CsHead Head, byte[] Body)>> Move(Vector position) =>
+            session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+            {
+                MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = position } }]
+            });
+    }
+
     [Fact]
     public void RemainingSideMissionsRequireTheirOwnEntryConditions()
     {

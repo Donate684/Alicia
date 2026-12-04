@@ -16,6 +16,7 @@ internal interface ISceneVisibilityHost
     bool IsRetiredStoryEntity(LvEntityBase entity);
     bool IsCollectedSceneObject(ulong id);
     bool IsQuestLockBarrierCleared(LvInteractive item, MissionConfigLoader? catalog = null);
+    bool TryGetInteractiveBool(ulong entityId, string key, out bool value);
     IEnumerable<LvInteractive> EnumerateSceneInteractives(SceneData scene);
     IEnumerable<ulong> EnumerateTrackedMissionAreas(SceneData scene);
     void PrepareInteractiveProperties(LvInteractive item);
@@ -31,6 +32,7 @@ public sealed class EntityVisibilityTracker
     private const float EnterRadius = 80.0f;
     private const float LeaveRadius = 120.0f;
     private const float MinSweepMoveDelta = 3.0f;
+    private const float QuarryCircuitArrivalRadius = 30.0f;
 
     private const float EnterRadiusSq = EnterRadius * EnterRadius;
     private const float LeaveRadiusSq = LeaveRadius * LeaveRadius;
@@ -156,6 +158,7 @@ public sealed class EntityVisibilityTracker
             return (monsters, interactives, npcs);
         _streamingDependencies = CollectStreamingDependencies(scene);
         bool full = _host.StreamsWholeScene;
+        var deferredCircuitActors = DeferredCircuitActors(scene, spawnPos, out _);
 
         foreach (var enemy in scene.Enemies)
         {
@@ -168,7 +171,8 @@ public sealed class EntityVisibilityTracker
         foreach (var item in _host.EnumerateSceneInteractives(scene))
         {
             _host.PrepareInteractiveProperties(item);
-            if (!IsEligibleForStreaming(item) || _host.IsQuestLockBarrierCleared(item) ||
+            if (deferredCircuitActors?.Contains(item.LevelLogicId) == true ||
+                !IsEligibleForStreaming(item) || _host.IsQuestLockBarrierCleared(item) ||
                 (!full && !_streamingDependencies.Contains(item.LevelLogicId) && EntityDemandAndJournalTracker.DistanceSq(item.Position, spawnPos) > EnterRadiusSq))
                 continue;
             _visible[item.LevelLogicId] = (item.EntityType, item.Position);
@@ -493,15 +497,42 @@ public sealed class EntityVisibilityTracker
         return dependencies;
     }
 
+    private HashSet<ulong>? DeferredCircuitActors(SceneData scene, Vector position, out bool circuitCanEnter)
+    {
+        circuitCanEnter = false;
+        HashSet<ulong>? deferred = null;
+        foreach (var circuit in DoorStateSync.QuarryArrivalCircuits(scene))
+        {
+            if (_visible.ContainsKey(circuit.Source) ||
+                !_host.TryGetInteractiveBool(circuit.Source, "is_on", out bool powered) || !powered)
+                continue;
+            // Seed the three native actors together near the authored controller center.
+            if (circuit.StartShapes.Any(shape =>
+                    EntityDemandAndJournalTracker.DistanceSq(shape.Offset, position) <=
+                    QuarryCircuitArrivalRadius * QuarryCircuitArrivalRadius))
+            {
+                circuitCanEnter = true;
+                continue;
+            }
+            deferred ??= [];
+            deferred.Add(circuit.Source);
+            deferred.Add(circuit.Door);
+            deferred.Add(circuit.Terminal);
+        }
+        return deferred;
+    }
+
     public (ScObjectEnterView? EnterView, ScObjectLeaveView? LeaveView) UpdatePosition(SceneData? scene, Vector newPos)
     {
         if (scene == null)
             return (null, null);
 
         bool full = _host.StreamsWholeScene;
+        var deferredCircuitActors = DeferredCircuitActors(scene, newPos, out bool circuitCanEnter);
         var dependencies = CollectStreamingDependencies(scene);
         bool staleEligibility = !_streamingDependencies.SetEquals(dependencies) ||
-            _visible.Keys.Any(id => FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity));
+            _visible.Keys.Any(id => FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity)) ||
+            circuitCanEnter;
         _streamingDependencies = dependencies;
         if (_hasSwept && EntityDemandAndJournalTracker.DistanceSq(newPos, _lastSweepPos) < MinSweepMoveDeltaSq && !staleEligibility)
             return (null, null);
@@ -542,7 +573,8 @@ public sealed class EntityVisibilityTracker
         }
         foreach (var item in _host.EnumerateSceneInteractives(scene))
         {
-            if (!IsEligibleForStreaming(item) || _visible.ContainsKey(item.LevelLogicId) || _host.IsQuestLockBarrierCleared(item)) continue;
+            if (deferredCircuitActors?.Contains(item.LevelLogicId) == true ||
+                !IsEligibleForStreaming(item) || _visible.ContainsKey(item.LevelLogicId) || _host.IsQuestLockBarrierCleared(item)) continue;
             if (full || _streamingDependencies.Contains(item.LevelLogicId) || EntityDemandAndJournalTracker.DistanceSq(item.Position, newPos) <= EnterRadiusSq)
             {
                 _visible[item.LevelLogicId] = (item.EntityType, item.Position);

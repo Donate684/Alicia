@@ -124,6 +124,23 @@ internal static class DoorStateSync
     private static bool IsCampDoor(string? template) => template is "int_edoor_lbcamp_v1" or "int_edoor_lbcamp_v2";
     private static bool IsDoor(string? template) => template == DoorTemplate || IsCampDoor(template);
 
+    internal sealed record ArrivalCircuit(ulong Door, ulong Source, ulong Terminal, IReadOnlyList<LvShape> StartShapes);
+
+    internal static IEnumerable<ArrivalCircuit> QuarryArrivalCircuits(SceneData scene)
+    {
+        if (scene.SceneId != "map01_lv003") yield break;
+        // Authored OnScriptStart copies each terminal into its own direct source.
+        foreach (var (door, source, terminal, script) in QuarryBindings)
+            if (scene.InteractivesById.GetValueOrDefault(door)?.EntityDataIdKey == DoorTemplate &&
+                DirectDoorSource(scene, door)?.LevelLogicId == source &&
+                scene.InteractivesById.GetValueOrDefault(terminal)?.EntityDataIdKey == "int_eswitch_terminal_1" &&
+                scene.ScriptsById.TryGetValue(script, out var owner) && owner.StartShapeList.Count > 0)
+                yield return new(door, source, terminal, owner.StartShapeList);
+    }
+
+    private static readonly (ulong Door, ulong Source, ulong Terminal, int Script)[] QuarryBindings =
+        [(1239, 1269, 1403, 10009), (1240, 1270, 1423, 10011)];
+
     // The camp batteries feed a wire and a door input before reaching the door.
     private static IEnumerable<ulong> BatteryDoors(SceneData scene, LvInteractive source, SceneInterestManager player) =>
         BatteryGatePaths(scene, source)
@@ -132,6 +149,8 @@ internal static class DoorStateSync
 
     internal static IEnumerable<ulong> ElectricDoorStreamingDependencies(SceneData scene)
     {
+        foreach (var circuit in QuarryArrivalCircuits(scene))
+            yield return circuit.Terminal;
         var doors = new HashSet<ulong>();
         foreach (var source in scene.Interactives.Where(actor => actor.EntityDataIdKey == BatterySwitchTemplate))
         foreach (var (wire, input, door) in BatteryGatePaths(scene, source))

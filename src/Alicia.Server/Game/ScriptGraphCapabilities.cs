@@ -23,6 +23,11 @@ public static class ScriptGraphCapabilities
     {
         "PlayFmvAction", "PlayCutsceneAction", "MainCharMoveTo", "StartDialogAction", "ShowUIReadingPopPanel"
     };
+
+    internal static readonly IReadOnlySet<string> ClientPresentationActions = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "ShowUIToast_DevOnly", "BlackScreenSpecAction", "OverrideCameraParams", "ShowMapName", "CameraShake"
+    };
     public static readonly IReadOnlySet<string> Getters = new HashSet<string>(StringComparer.Ordinal)
     {
         "BoolGetter", "BoolGetterInvert", "BoolGetterAnd", "BoolGetterOr", "BoolGetterMultOr", "BooleanCompare",
@@ -52,6 +57,7 @@ public static class ScriptGraphCapabilities
         "action" when type is "ShowEntityList" or "HideEntityList" => "implemented-local-constant-or-blackboard-list-no-callback",
         "action" when Actions.Contains(type) => "implemented",
         "action" when Boundaries.Contains(type) => "client-boundary",
+        "action" when ClientPresentationActions.Contains(type) => "client-presentation",
         "action" when type == "WaitForSeconds" => "scheduled-ge5s-approximate-lt5s",
         "getter" when Getters.Contains(type) => "implemented-partial-parameters",
         "condition" when type == "CheckGuideGroupComplete" => "implemented-in-GetConditionResult",

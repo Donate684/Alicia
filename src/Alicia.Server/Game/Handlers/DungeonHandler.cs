@@ -12,9 +12,6 @@ namespace Alicia.Server.Game;
 /// </summary>
 public sealed partial class DungeonHandler(IServerTransport transport, ISessionEventDispatcher events)
 {
-    // User-selected anti-grind policy. Persist it with each inventory receipt so
-    // retries of old claims retain their actual original display quantities.
-    private const int RewardMultiplier = 10;
     private readonly IServerTransport _transport = transport;
     private readonly ISessionEventDispatcher _events = events;
 
@@ -298,6 +295,11 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
         var interest = ctx.Interest;
         var tables = _transport.Tables;
         var request = Serializer.Deserialize<CsDungeonReward>(new MemoryStream(body));
+        if (request.DungeonId.StartsWith(QuickRiftPrefix, StringComparison.Ordinal))
+        {
+            await HandleQuickRewardAsync(ctx, request.DungeonId, head.UpSeqId);
+            return;
+        }
         var run = interest.Dungeons.ActiveRun;
         if (run == null || run.DungeonId != request.DungeonId || run.SceneName != interest.CurrentScene ||
             run.Failed || interest.PendingTeleportOnSceneLoad || !tables.Dungeons.TryGetValue(run.DungeonId, out var definition) ||
@@ -328,12 +330,12 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
             }
         }
         bool alreadyGranted = interest.Inventory.DungeonRewardClaims.Contains(run.RewardClaimKey);
-        int multiplier = alreadyGranted ? interest.Inventory.DungeonRewardMultipliers.GetValueOrDefault(run.RewardClaimKey, 1) : RewardMultiplier;
+        // Retries keep the quantity recorded before the switch to base rewards.
+        int multiplier = alreadyGranted ? interest.Inventory.DungeonRewardMultipliers.GetValueOrDefault(run.RewardClaimKey, 1) : 1;
         List<RewardBundle> bundles;
         try
         {
-            bundles = reward.ItemBundles.GroupBy(b => b.Id, StringComparer.Ordinal)
-                .Select(group => new RewardBundle { Id = group.Key, Count = checked(group.Sum(b => b.Count) * multiplier) }).ToList();
+            bundles = AggregateRewards(reward.ItemBundles, multiplier);
             if (!alreadyGranted)
                 foreach (var bundle in bundles)
                     _ = checked(interest.Inventory.GetTotalCount(bundle.Id) + bundle.Count);
@@ -343,6 +345,7 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
             await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "rift reward quantity overflow");
             return;
         }
+        ScItemBagSyncModify? inventoryDelta = null;
         if (!alreadyGranted)
         {
             var before = interest.Inventory.ExportSave();
@@ -361,21 +364,21 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
                 await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "rift inventory could not be persisted");
                 return;
             }
-            await ctx.NotifyAsync(CmdId.ScRewardToastBegin, new ScRewardToastBegin { RewardSourceType = 6 });
-            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-                interest.Inventory.BuildSyncModifyPacket(stackables: stackables, addedInsts: instances, isNew: true, bagGrids: bag));
-            await ctx.NotifyAsync(CmdId.ScRewardToastEnd, new ScRewardToastEnd());
+            if (bundles.Any(b => !RewardWallet.IsCurrency(b.Id)))
+                inventoryDelta = interest.Inventory.BuildSyncModifyPacket(
+                    stackables: stackables, addedInsts: instances, isNew: true, bagGrids: bag);
         }
-        else
+
+        await ctx.NotifyAsync(CmdId.ScRewardToastBegin, new ScRewardToastBegin { RewardSourceType = 6 });
+        if (inventoryDelta != null)
+            await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, inventoryDelta);
+        // Wallet amounts are excluded from bag deltas. The native reward pack
+        // needs their display entries here, or all entries on a receipted retry.
+        await ctx.NotifyAsync(CmdId.ScRewardToastEnd, new ScRewardToastEnd
         {
-            // GetLatestRewardPack consumes the client dictionary entry. Retry or
-            // reconnect must reconstruct display-only data, never regrant items.
-            await ctx.NotifyAsync(CmdId.ScRewardToastBegin, new ScRewardToastBegin { RewardSourceType = 6 });
-            await ctx.NotifyAsync(CmdId.ScRewardToastEnd, new ScRewardToastEnd
-            {
-                RewardVirtualList = bundles.Select(b => new RewardItem { Id = b.Id, Count = b.Count }).ToList()
-            });
-        }
+            RewardVirtualList = bundles.Where(b => alreadyGranted || RewardWallet.IsCurrency(b.Id))
+                .Select(b => new RewardItem { Id = b.Id, Count = b.Count }).ToList()
+        });
         run.RewardClaimed = true;
         // Original Lua auto-leaves when this timestamp expires. Allow review of
         // rewards with an explicit bounded60s policy, not a recovered original duration.

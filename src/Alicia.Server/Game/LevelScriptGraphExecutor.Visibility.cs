@@ -8,10 +8,10 @@ public static partial class LevelScriptGraphExecutor
     // Resolve the complete list before emitting any effect; malformed input must
     // not partially show/hide a group or silently behave as an empty list.
     private static List<ulong> ReadVisibilityEntityList(JsonElement action,
-        ScriptRuntimeState runtime, out string key)
+        ScriptRuntimeState runtime, string currentScene, out string key)
     {
         key = string.Empty;
-        ValidateVisibilityContext(action);
+        ValidateVisibilityContext(action, currentScene);
         if (!action.TryGetProperty("_targetList", out var target))
             throw new ScriptEvaluationException("Entity visibility is missing _targetList.");
         int source = target.TryGetProperty("paramSource", out var sourceValue) ? sourceValue.GetInt32() : 0;
@@ -35,16 +35,21 @@ public static partial class LevelScriptGraphExecutor
         throw new ScriptEvaluationException($"Unresolved entity visibility list: source={source}, path={key}.");
     }
 
-    private static void ValidateVisibilityContext(JsonElement action)
+    private static void ValidateVisibilityContext(JsonElement action, string currentScene)
     {
         if (action.TryGetProperty("_waitForCallback", out var wait) &&
             ((wait.TryGetProperty("paramSource", out var waitSource) && waitSource.GetInt32() != 0) ||
              !wait.TryGetProperty("constValue", out var waitValue) || waitValue.ValueKind != JsonValueKind.False))
             throw new ScriptEvaluationException("Entity visibility callback continuation is not implemented.");
-        if (action.TryGetProperty("_sceneId", out var scene) &&
-            !(scene.TryGetProperty("path", out var scenePath) && scenePath.GetString() == "current_scene_id") &&
-            !(scene.TryGetProperty("constValue", out var sceneValue) &&
-                sceneValue.ValueKind == JsonValueKind.String && string.IsNullOrEmpty(sceneValue.GetString())))
-            throw new ScriptEvaluationException("Entity list visibility requires current_scene_id; cross-scene effects are unsupported.");
+        if (!action.TryGetProperty("_sceneId", out var scene)) return;
+        if (scene.TryGetProperty("path", out var path) && path.GetString() == "current_scene_id") return;
+        if (scene.TryGetProperty("constValue", out var value) && value.ValueKind == JsonValueKind.String)
+        {
+            string? name = value.GetString();
+            if (string.IsNullOrEmpty(name)) return;
+            bool literal = !scene.TryGetProperty("paramSource", out var source) || source.GetInt32() == 0;
+            if (literal && string.Equals(name, currentScene, StringComparison.Ordinal)) return;
+        }
+        throw new ScriptEvaluationException("Entity visibility cannot target another scene.");
     }
 }
