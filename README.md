@@ -27,6 +27,10 @@ Diagnostic installation on 1 December 2026: normal baseline `3F3DD9AD...`,
 collector-enabled build `E49DBA4A...`. Full hashes and rollback directory are in
 `Alicia/docs/audits/anchor-core-source/clientpatch-diagnostics.json`.
 
+## Offline recompilation experiments
+
+The [IntCompare experiment](experiments/intcompare/README.md) translates a captured native comparison routine to C, builds a standalone DLL and checks it against the original instructions. The camp gates use their original client logic. See the [Alicia investigation workflow](../Alicia/docs/RESTORATION_TOOLS.md#partial-recompilation-for-unresolved-client-behavior) for when to use the experiment and when a client patch is warranted.
+
 ## Rift map travel
 
 The map shows tracking until the server confirms that the Rift entrance is

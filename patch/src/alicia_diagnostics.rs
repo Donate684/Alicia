@@ -74,7 +74,7 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         if parts[0] == "@enemy-state" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
-                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, false) {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, &[]) {
                     writeln!(log, " ENEMY STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID ENEMY STATE TARGET {line}")?; }
@@ -82,7 +82,7 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         if parts[0] == "@power-links" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
-                if let Err(error) = world_entity_state(module.0 as usize, &mut log, true, false) {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, true, &[]) {
                     writeln!(log, " POWER LINK STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID POWER LINK TARGET {line}")?; }
@@ -90,10 +90,19 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         if parts[0] == "@warehouse-state" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
-                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, true) {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, &[70692, 70693, 70737]) {
                     writeln!(log, " WAREHOUSE STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID WAREHOUSE STATE TARGET {line}")?; }
+            continue;
+        }
+        if parts[0] == "@camp-gate-state" {
+            if parts[1] == "TAlpha" && parts[2] == "summary" {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false,
+                    &[72, 81, 359, 369, 1025, 1058, 1061, 1086, 1098]) {
+                    writeln!(log, " CAMP GATE STATE UNAVAILABLE: {error}")?;
+                }
+            } else { writeln!(log, "INVALID CAMP GATE STATE TARGET {line}")?; }
             continue;
         }
         if parts[0] == "@factory-state" {
@@ -224,11 +233,15 @@ unsafe fn readable(address: usize, size: usize) -> bool {
 }
 
 unsafe fn read_string_slot(slot: usize) -> Option<String> {
+    read_string_slot_bounded(slot, 1024)
+}
+
+unsafe fn read_string_slot_bounded(slot: usize, max_chars: i32) -> Option<String> {
     if !readable(slot, std::mem::size_of::<usize>()) { return None; }
     let address = std::ptr::read_unaligned(slot as *const usize);
     if address == 0 || address % 8 != 0 || !readable(address, 20) { return None; }
     let length = std::ptr::read_unaligned((address + 16) as *const i32);
-    if !(0..=1024).contains(&length) { return None; }
+    if !(0..=max_chars).contains(&length) { return None; }
     if length == 0 { return Some(String::new()); }
     let size = 20 + length as usize * 2;
     if !readable(address, size) { return None; }
@@ -237,7 +250,7 @@ unsafe fn read_string_slot(slot: usize) -> Option<String> {
 
 // TAlpha entity snapshot: fixed GameInstance chain, bounded ObjectContainer
 // dictionaries and component lists. Reads only; no managed/gameplay invocation.
-unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: bool, warehouse: bool) -> Result<(), Box<dyn std::error::Error>> {
+unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: bool, targets: &[u64]) -> Result<(), Box<dyn std::error::Error>> {
     let module = GetModuleHandleA(s!("GameAssembly.dll"))?;
     macro_rules! api {
         ($name:literal, $ty:ty) => {{
@@ -296,6 +309,7 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
     if label(world).as_deref() != Some("GameWorld") { return Err("Unexpected world type".into()); }
     let container = ptr(world + 0x180).ok_or("ObjectContainer unavailable")?;
     if label(container).as_deref() != Some("ObjectContainer") { return Err("Unexpected container type".into()); }
+    let targeted = !targets.is_empty();
     if power_links {
         writeln!(log, " POWER LINK SNAPSHOT non-atomic/read-only")?;
         if let Some(manager) = ptr(instance + 0x60).filter(|p| label(*p).as_deref() == Some("RemoteFactoryManager")) {
@@ -313,8 +327,8 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
                 }
             }
         }
-    } else if warehouse {
-        writeln!(log, " WAREHOUSE SNAPSHOT non-atomic/read-only; target logic IDs 70692, 70693, 70737")?;
+    } else if targeted {
+        writeln!(log, " INTERACTIVE SNAPSHOT non-atomic/read-only; target logic IDs {targets:?}")?;
     } else {
         writeln!(log, " ENEMY SNAPSHOT non-atomic/read-only; max4096 entries/dictionary,64 enemies,128 components/entity")?;
     }
@@ -325,7 +339,7 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
         writeln!(log, " squadInFight={:?} fightBosses={:?}", integer(battle + 0x28,1), integer(battle + 0x54,4))?;
     }
     let mut seen = std::collections::HashSet::new(); let mut it = std::ptr::null_mut();
-    let mut found_warehouse = std::collections::BTreeSet::new();
+    let mut found_targets = std::collections::BTreeSet::new();
     let klass = ptr(container).ok_or("Container class unavailable")?;
     for _ in 0..64 {
         let f = fields(klass as *const c_void, &mut it); if f.is_null() { break; }
@@ -347,11 +361,11 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
         let vf = get_field(ek, s!("value").as_ptr().cast()); if vf.is_null() { continue; }
         let vk = from_type(field_type(vf)); if vk.is_null() { continue; }
         let object_offset = offset(vk as usize,"obj");
-        if !power_links && !warehouse {
+        if !power_links && !targeted {
             writeln!(log, " containerField={name} dictType={:?} usedBound={n} stride={stride} valueOffset={vo} objectPtrOffset={object_offset:?}", label(dict))?;
         }
         for index in 0..n {
-            if seen.len() >= if power_links || warehouse { 4096 } else { 64 } { break; }
+            if seen.len() >= if power_links || targeted { 4096 } else { 64 } { break; }
             let entry = entries + 0x20 + index * stride as usize;
             if !readable(entry,stride as usize) || integer(entry + ho - 16,4).unwrap_or(u32::MAX as u64) == u32::MAX as u64 { continue; }
             let value = entry + vo - 16;
@@ -360,13 +374,10 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
             if label(entity).as_deref() != Some("Entity") { continue; }
             let id = integer(entity + 0x30, 8);
             let logic_id = integer(entity + 0x88, 4);
-            if warehouse {
-                let target = match (id, logic_id) {
-                    (Some(n @ (70692 | 70693 | 70737)), _) | (_, Some(n @ (70692 | 70693 | 70737))) => n,
-                    _ => continue
-                };
+            if targeted {
+                let Some(target) = [logic_id, id].into_iter().flatten().find(|id| targets.contains(id)) else { continue; };
                 if !seen.insert(entity) { continue; }
-                found_warehouse.insert(target);
+                found_targets.insert(target);
                 let root = ptr(entity + 0x78);
                 let level_data = ptr(entity + 0x68);
                 writeln!(log, " actor target={target} serverId={id:?} logicId={logic_id:?} type={:?} entity={entity:X} levelData={:?} root={:?} position={:?} finished={:?}",
@@ -382,6 +393,40 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
                     if kind == "InteractiveRootComponent" {
                         writeln!(log, "   template={:?} config={:?}", ptr(component + 0x120).and_then(&label),
                             ptr(component + 0x128).and_then(&label))?;
+                        if targets.contains(&81) {
+                            if let Some(config) = ptr(component + 0x128)
+                                .filter(|address| label(*address).as_deref() == Some("InteractiveConfig")) {
+                                if let Some(action_map) = read_string_slot_bounded(config + 0x30, 65_536) {
+                                    writeln!(log, "   actionMapJson={action_map}")?;
+                                }
+                            }
+                            if let Some(template) = ptr(component + 0x120)
+                                .filter(|address| label(*address).as_deref() == Some("InteractiveTemplateData")) {
+                                if let Some(template_config) = read_string_slot_bounded(template + 0x60, 65_536) {
+                                    writeln!(log, "   templateConfigJson={template_config}")?;
+                                }
+                            }
+                        }
+                    }
+                    if kind == "ElectricNodeComponent" {
+                        let component_class = ptr(component).ok_or("Electric node class unavailable")?;
+                        let field = |name| offset(component_class, name).filter(|off| (0x10..0x400).contains(off));
+                        let channel = field("m_powerNetChannel").and_then(|off| integer(component + off, 4));
+                        let phase = field("m_powerSignalPhase").and_then(|off| integer(component + off, 4));
+                        let dirty = field("m_isDirty").and_then(|off| integer(component + off, 1));
+                        let mut linked = Vec::new();
+                        if let Some(list) = field("m_connectedNodeList").and_then(|off| ptr(component + off)) {
+                            if let Some(items) = ptr(list + 0x10) {
+                                let count = integer(list + 0x18, 4).unwrap_or(0)
+                                    .min(integer(items + 0x18, 8).unwrap_or(0)).min(32);
+                                for index in 0..count as usize {
+                                    if let Some(node) = ptr(items + 0x20 + index * 8) {
+                                        linked.push(format!("{node:X}"));
+                                    }
+                                }
+                            }
+                        }
+                        writeln!(log, "   node={component:X} channel={channel:?} phase={phase:?} dirty={dirty:?} connected={linked:?}")?;
                     }
                     if kind.contains("Model") {
                         let Some(ck) = ptr(component) else { continue; };
@@ -454,8 +499,8 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
             }
         }
     }
-    if warehouse {
-        writeln!(log, " warehouseIds={found_warehouse:?} (bounded/non-atomic)")?;
+    if targeted {
+        writeln!(log, " interactiveIds={found_targets:?} (bounded/non-atomic)")?;
     } else if !power_links {
         writeln!(log," enemyCount={} (bounded/non-atomic; zero is not proof that no enemies exist)",seen.len())?;
     }
