@@ -9,6 +9,7 @@ public sealed partial class SceneInterestManager
     public SemaphoreSlim CommandGate { get; } = new(1, 1);
     public DiagnosticRecorder Recorder { get; } = new();
     internal SceneCollectibles Collectibles { get; } = new();
+    internal Dictionary<int, string> WikiPins { get; set; } = [];
 
     public void LoadSaves(
         string uid,
@@ -43,6 +44,7 @@ public sealed partial class SceneInterestManager
         Visibility.LoadFromSave(world);
         GroundLoot.Load(world.GroundLoot);
         Collectibles.Load(world.SceneCollectibles);
+        WikiPins = world.WikiPins == null ? [] : new(world.WikiPins);
         LoadSavedInteractiveProperties(world);
 
         Inventory.LoadFromSave(inv, tables);
@@ -88,7 +90,8 @@ public sealed partial class SceneInterestManager
             CharProfiles = new Dictionary<string, SavedCharProfile>(CharProfiles, StringComparer.OrdinalIgnoreCase),
             InteractivePropertiesByScene = ExportInteractivePropertiesByScene(includeDefaults),
             GroundLoot = GroundLoot.Export(),
-            SceneCollectibles = Collectibles.Export()
+            SceneCollectibles = Collectibles.Export(),
+            WikiPins = WikiPins.Count == 0 ? null : new(WikiPins)
         };
         Visibility.PopulateWorldSave(world);
         return world;
@@ -104,6 +107,7 @@ public sealed partial class SceneInterestManager
     {
         var checkpoint = new DiagnosticCheckpoint
         {
+            FullStreamingScene = FullStreamingScene,
             FactoryFrame = Inventory.FactoryNodes.Count > 0 ? FactoryFrame : null,
             World = ExportWorldSave(includeDefaults: true), Inventory = ExportInventorySave(), Missions = Missions.ExportSave(),
             Dungeons = Dungeons.ActiveRun != null || Dungeons.PassedDungeonIds.Count > 0 ? Dungeons : null,
@@ -126,6 +130,7 @@ public sealed partial class SceneInterestManager
     public void RestoreDiagnosticCheckpoint(string uid, DiagnosticCheckpoint source, TableAssetsLoader tables)
     {
         var c = DiagnosticJson.Clone(source);
+        FullStreamingScene = c.FullStreamingScene;
         LoadSaves(uid, c.World, c.Inventory, c.Missions, c.Scripts, tables, c.Wallet, c.Bitsets, c.Mail);
         FactoryFrame = c.FactoryFrame;
         Dungeons = c.Dungeons ?? new();

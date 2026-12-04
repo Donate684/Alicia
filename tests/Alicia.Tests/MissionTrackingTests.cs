@@ -113,7 +113,9 @@ public sealed partial class TcpProtocolIntegrationTests
         var actors = frames.Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
             .SelectMany(f => Deserialize<ScObjectEnterView>(f.Body).Detail!.InteractiveList).ToList();
         Assert.Contains(actors, a => a.CommonInfo?.Id == 10044);
-        Assert.True(interest.IsEntityRevealed(10044));
+        Assert.True(interest.IsEntityVisible(10044));
+        Assert.Contains(10044UL, interest.Visibility.QuestEntityDemands.Keys);
+        Assert.False(interest.IsEntityRevealed(10044));
         Assert.False(interest.IsEntityRevealed(10012));
     }
 

@@ -346,6 +346,7 @@ public sealed class FactoryLogisticsHandler(
         var oldTo = to.Machine;
         var nextFrom = oldFrom.Copy();
         var nextTo = from == to ? nextFrom : oldTo?.Copy() ?? new();
+        FactoryProduction.CancelCycleWithoutInputs(nextTo, to.TemplateId, tables);
         if (!nextTo.Buffers.TryGetValue(target, out var destination)) nextTo.Buffers[target] = destination = [];
         int amount = Math.Min(count, FactoryProduction.Room(destination, move.ItemId, tables));
         if (amount <= 0)
@@ -356,6 +357,8 @@ public sealed class FactoryLogisticsHandler(
         if (amount == count) nextFrom.Buffers[source].Remove(move.ItemId);
         else nextFrom.Buffers[source][move.ItemId] -= amount;
         destination[move.ItemId] = destination.GetValueOrDefault(move.ItemId) + amount;
+        if (source is >= 41 and <= 44)
+            FactoryProduction.CancelCycleWithoutInputs(nextFrom, from.TemplateId, tables);
         from.Machine = nextFrom;
         to.Machine = nextTo;
         if (!_sync.SaveFactoryRequest(interest, req, head))
@@ -389,6 +392,8 @@ public sealed class FactoryLogisticsHandler(
         var old = node.Machine;
         node.Machine = old.Copy();
         node.Machine.Buffers[position].Remove(op.ItemId);
+        if (position <= 44)
+            FactoryProduction.CancelCycleWithoutInputs(node.Machine, node.TemplateId, tables);
         var (_, total) = interest.Inventory.AddStackable(ItemDepotType.Factory, op.ItemId, count);
         if (!_sync.SaveFactoryRequest(interest, request, head))
         {
@@ -400,6 +405,48 @@ public sealed class FactoryLogisticsHandler(
         await PublishInventoryTransferAsync(ctx, region, head.UpSeqId,
             interest.Inventory.BuildSyncModifyPacket(stackables: new() { [ItemDepotType.Factory] = new() { [op.ItemId] = total } }),
             new ScFactoryOpRet { Index = request.Index, OpType = request.OpType, MoveItemCacheToDepot = new() });
+        await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
+    }
+
+    public async Task HandleFactoryDepotToCacheAsync(SessionContext ctx, CsHead head, CsFactoryOp request, string region)
+    {
+        var interest = ctx.Interest;
+        var tables = ctx.Tables;
+        var move = request.MoveItemDepotToCache!;
+        var (node, position) = _sync.FindMachineBuffer(interest, move.ComponentId);
+        long depotCount = interest.Inventory.FactoryItems.GetValueOrDefault(move.ItemId);
+        if (node == null || position is < 41 or > 44 || depotCount <= 0 ||
+            !tables.Items.TryGetValue(move.ItemId, out var item) || item.DepotType != ItemDepotType.Factory)
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Invalid input cache or empty factory depot.");
+            return;
+        }
+
+        var old = node.Machine;
+        var next = old?.Copy() ?? new();
+        if (!next.Buffers.TryGetValue(position, out var buffer)) next.Buffers[position] = buffer = [];
+        int amount = (int)Math.Min(depotCount, FactoryProduction.Room(buffer, move.ItemId, tables));
+        if (amount <= 0)
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "No capacity in destination buffer.");
+            return;
+        }
+
+        FactoryProduction.CancelCycleWithoutInputs(next, node.TemplateId, tables);
+        buffer[move.ItemId] = buffer.GetValueOrDefault(move.ItemId) + amount;
+        node.Machine = next;
+        var (_, remaining) = interest.Inventory.AddStackable(ItemDepotType.Factory, move.ItemId, -amount);
+        if (!_sync.SaveFactoryRequest(interest, request, head))
+        {
+            node.Machine = old;
+            interest.Inventory.FactoryItems[move.ItemId] = depotCount;
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Depot to cache transfer could not be saved.");
+            return;
+        }
+
+        await PublishInventoryTransferAsync(ctx, region, head.UpSeqId,
+            interest.Inventory.BuildSyncModifyPacket(stackables: new() { [ItemDepotType.Factory] = new() { [move.ItemId] = remaining } }),
+            new ScFactoryOpRet { Index = request.Index, OpType = request.OpType, MoveItemDepotToCache = new() });
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 
@@ -418,6 +465,8 @@ public sealed class FactoryLogisticsHandler(
         var before = interest.ExportInventorySave();
         var old = node.Machine;
         var next = old?.Copy() ?? new();
+        if (insert)
+            FactoryProduction.CancelCycleWithoutInputs(next, node.TemplateId, tables);
         if (!next.Buffers.TryGetValue(position, out var buffer)) next.Buffers[position] = buffer = [];
         var changed = new List<ScdItemGrid>();
         var removed = new List<int>();
@@ -426,6 +475,8 @@ public sealed class FactoryLogisticsHandler(
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Empty source or unavailable buffer space.");
             return;
         }
+        if (!insert && position <= 44)
+            FactoryProduction.CancelCycleWithoutInputs(next, node.TemplateId, tables);
         node.Machine = next;
         if (!_sync.SaveFactoryRequest(interest, req, head))
         {

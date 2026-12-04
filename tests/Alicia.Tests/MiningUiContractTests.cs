@@ -100,11 +100,8 @@ public sealed class MiningUiContractTests
         tables.LoadFromAssets();
         var interest = new SceneInterestManager();
         interest.TransitionToScene("map01_lv001", tables.GetSceneId("map01_lv001"), new(), new());
-        interest.Inventory.FactoryNodes.AddRange([new() { NodeId = 1, TemplateId = "sp_hub_1", SceneName = "map01_lv001" },
-            new() { NodeId = 19, TemplateId = "miner_1", SceneName = "map01_lv001", GridX = -72, GridY = 68,
-                Machine = new() { Progress = 30000 } },
-            new() { NodeId = 22, TemplateId = "power_pole_1", SceneName = "map01_lv001", GridX = -68, GridY = 69 }]);
-        interest.Inventory.FactoryConnections.Add(new() { SceneName = "map01_lv001", Ports = [new() { Id = 1 }, new() { Id = 2201 }] });
+        interest.Inventory.FactoryNodes.Add(new() { NodeId = 19, TemplateId = "miner_1",
+            SceneName = "map01_lv001", GridX = -72, GridY = 68, Machine = new() { Progress = 30000 } });
         using var output = new MemoryStream();
         await server.FactorySync.SyncMiningFeedbackAsync(server.CreateContext(output, interest, CancellationToken.None));
         byte[] bytes = output.ToArray();

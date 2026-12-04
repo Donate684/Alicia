@@ -12,12 +12,13 @@ public static class FactoryProduction
         return Math.Max(0, limit - buffer.GetValueOrDefault(item));
     }
 
-    public static bool Advance(SavedFactoryMachine state, string template, TableAssetsLoader tables, long frames)
+    public static bool Advance(SavedFactoryMachine state, string template, TableAssetsLoader tables, long frames,
+        Action<string, long>? record = null)
     {
         if (frames <= 0 || !tables.FactoryMachines.TryGetValue(template, out var machine) || machine.Speed <= 0)
             return false;
         long work = Math.Min(frames, long.MaxValue / machine.Speed) * machine.Speed;
-        bool changed = false;
+        bool changed = CancelCycleWithoutInputs(state, template, tables);
         while (work > 0)
         {
             FactoryRecipeDef? recipe = null;
@@ -58,6 +59,7 @@ public static class FactoryProduction
                     int count = checked(buffer.GetValueOrDefault(item.Id) + (int)item.Count * cycles);
                     if (count == 0) buffer.Remove(item.Id);
                     else buffer[item.Id] = count;
+                    record?.Invoke(item.Id, (long)item.Count * cycles);
                 }
             }
         }
@@ -67,31 +69,50 @@ public static class FactoryProduction
     {
         if (!tables.FactoryMachines.TryGetValue(template, out var machine) || machine.Speed <= 0)
             return long.MaxValue;
+        long progress = ValidProgress(state, template, machine, tables);
         foreach (var id in machine.CraftList)
         {
-            if (state.Progress > 0 && state.FormulaId != id) continue;
+            if (progress > 0 && state.FormulaId != id) continue;
             if (!tables.FactoryRecipes.TryGetValue(id, out var candidate) || candidate.MachineId != template ||
-                candidate.TotalProgress <= 0 || state.Progress >= candidate.TotalProgress) continue;
+                candidate.TotalProgress <= 0) continue;
             if (CyclesAvailable(candidate, machine, state, tables) <= 0) continue;
-            long rem = candidate.TotalProgress - state.Progress;
-            return rem <= 0 ? 1 : (rem + machine.Speed - 1) / machine.Speed;
+            long remaining = candidate.TotalProgress - progress;
+            return (remaining + machine.Speed - 1) / machine.Speed;
         }
         return long.MaxValue;
     }
 
-    public static (string Formula, bool Blocked) Describe(SavedFactoryMachine? state, string template, TableAssetsLoader tables)
+    public static (string Formula, bool Blocked, long Progress) Describe(SavedFactoryMachine? state, string template, TableAssetsLoader tables)
     {
-        if (state == null) return ("", false);
+        if (state == null) return ("", false, 0);
         var machine = tables.FactoryMachines[template];
+        long progress = ValidProgress(state, template, machine, tables);
         foreach (string id in machine.CraftList)
         {
-            if (state.Progress > 0 && state.FormulaId != id) continue;
-            if (!tables.FactoryRecipes.TryGetValue(id, out var recipe)) continue;
-            if (CyclesAvailable(recipe, machine, state, tables) > 0) return (id, false);
-            if (CyclesAvailable(recipe, machine, state, tables, inputsOnly: true) > 0) return (id, true);
+            if (progress > 0 && state.FormulaId != id) continue;
+            if (!tables.FactoryRecipes.TryGetValue(id, out var recipe) || recipe.MachineId != template ||
+                recipe.TotalProgress <= 0) continue;
+            if (CyclesAvailable(recipe, machine, state, tables) > 0) return (id, false, progress);
+            if (CyclesAvailable(recipe, machine, state, tables, inputsOnly: true) > 0) return (id, true, progress);
         }
-        return ("", false);
+        return ("", false, 0);
     }
+
+    public static bool CancelCycleWithoutInputs(SavedFactoryMachine state, string template, TableAssetsLoader tables)
+    {
+        if (state.Progress == 0 || !tables.FactoryMachines.TryGetValue(template, out var machine) ||
+            ValidProgress(state, template, machine, tables) > 0) return false;
+        state.Progress = 0;
+        state.FormulaId = "";
+        return true;
+    }
+
+    private static long ValidProgress(SavedFactoryMachine state, string template, FactoryMachineDef machine,
+        TableAssetsLoader tables) =>
+        state.Progress > 0 && machine.CraftList.Contains(state.FormulaId) &&
+        tables.FactoryRecipes.TryGetValue(state.FormulaId, out var recipe) && recipe.MachineId == template &&
+        state.Progress < recipe.TotalProgress && CyclesAvailable(recipe, machine, state, tables, inputsOnly: true) > 0
+            ? state.Progress : 0;
 
     private static long CyclesAvailable(FactoryRecipeDef recipe, FactoryMachineDef machine,
         SavedFactoryMachine state, TableAssetsLoader tables, bool inputsOnly = false)

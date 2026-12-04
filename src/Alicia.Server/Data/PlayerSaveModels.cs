@@ -30,6 +30,8 @@ public sealed class WorldSaveState
     public List<SavedGroundLoot>? GroundLoot { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SavedSceneCollectibles? SceneCollectibles { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<int, string>? WikiPins { get; set; }
 
     // Checkpoints & Revival
     public int LastCampId { get; set; }

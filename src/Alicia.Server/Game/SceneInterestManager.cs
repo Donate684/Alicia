@@ -30,6 +30,9 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     public string Uid { get; set; } = "default";
     public string CurrentScene { get; private set; } = "map01_dg003";
     public ulong CurrentSceneId { get; private set; } = 11;
+    internal string? FullStreamingScene { get; set; }
+    bool ISceneVisibilityHost.StreamsWholeScene => StreamsWholeScene;
+    internal bool StreamsWholeScene => FullStreamingScene == SceneStreamingExperiment.AllScenes || CurrentScene == FullStreamingScene;
     public bool PendingTeleportOnSceneLoad { get; set; }
     internal bool AwaitingInitialSceneLoad { get; set; }
     internal long NextPositionCheckpointAt { get; set; }
@@ -40,6 +43,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     public DungeonSaveState Dungeons { get; set; } = new();
     public LevelScriptManager LevelScripts { get; } = new();
     public InventoryManager Inventory { get; } = new();
+    internal FactoryStatistics FactoryStatistics { get; } = new();
     public WalletSaveState Wallet { get; private set; } = new();
     public BitsetManager Bitsets { get; } = new();
     public HashSet<string> UnlockedSceneAreas { get; } = new(StringComparer.Ordinal);

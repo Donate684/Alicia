@@ -105,8 +105,6 @@ public sealed partial class InventoryManager
         var actualGems = selected.GroupBy(g => g.TemplateId).ToDictionary(g => g.Key, g => (long)g.Count(), StringComparer.Ordinal);
         if (actualGems.Count != gemCounts.Count || gemCounts.Any(p => actualGems.GetValueOrDefault(p.Key) != p.Value)) return false;
         var costs = materialCounts.Select(p => (p.Key, (uint)p.Value)).ToList();
-        if (outputDepot == ItemDepotType.Equip && !HasEquipCraftBagRoom(materialCounts))
-        { error = "No Bag slot for assembled equipment."; return false; }
         if (!ValidateAcrossBagAndDepots(costs)) { error = "Insufficient recipe materials."; return false; }
         if ((outputDepot == ItemDepotType.Equip && NextEquipInstId == ulong.MaxValue) ||
             (outputDepot == ItemDepotType.WeaponGem && NextGemInstId == ulong.MaxValue)) return false;
@@ -139,15 +137,7 @@ public sealed partial class InventoryManager
         node.Processor = state;
         var deleted = new Dictionary<ItemDepotType, List<ulong>>();
         if (selected.Count > 0) deleted[ItemDepotType.WeaponGem] = [.. request.GemIds];
-        // Equipment assembly belongs to the physical Bag, matching the original quest predicate.
         var newItems = added.Select(p => p.Grid).ToList();
-        if (outputDepot == ItemDepotType.Equip)
-        {
-            var equip = _equips[added[0].Grid.Inst!.InstId];
-            PutCraftedEquipInBag(equip, grids);
-            removed.Remove(equip.BagGridIndex!.Value);
-            added.Clear();
-        }
         var delta = BuildSyncModifyPacket(modified, added, deleted, isNew: true, bagGrids: grids, delBagGrids: removed);
         var reply = new ScFactoryProcessorRet { NewItems = newItems.Count > 0 ? newItems :
             [new() { Id = outcome.Id, Count = quantity }] };
@@ -179,30 +169,17 @@ public sealed partial class InventoryManager
         }
     }
 
-    private bool HasEquipCraftBagRoom(IReadOnlyDictionary<string, long> costs)
+    internal bool ReconcileEquipmentBagLocations()
     {
-        if (_bagGrids.Count < BagGridLimit) return true;
-        // ConsumeAcrossBagAndDepots visits each item's physical slots in descending order.
-        foreach (var (item, cost) in costs)
+        bool changed = false;
+        foreach (var equip in _equips.Values)
         {
-            long remaining = cost;
-            foreach (var (index, slot) in _bagGrids.OrderByDescending(p => p.Key))
-            {
-                if (slot.Id != item || EquipInBag(index) != null) continue;
-                if (remaining >= slot.Count) return true;
-                remaining -= Math.Min(remaining, slot.Count);
-            }
+            if (equip.BagGridIndex is not int grid) continue;
+            _bagGrids.Remove(grid);
+            equip.BagGridIndex = null;
+            changed = true;
         }
-        return false;
-    }
-
-    private void PutCraftedEquipInBag(SavedEquipInstance equip, List<ScdItemGrid> changed)
-    {
-        int index = Enumerable.Range(0, BagGridLimit).First(i => !_bagGrids.ContainsKey(i));
-        equip.BagGridIndex = index;
-        _bagGrids[index] = (equip.TemplateId, 1);
-        changed.RemoveAll(g => g.GridIndex == index);
-        changed.Add(BuildBagGrid(index));
+        return changed;
     }
 
     private bool MoveEquipInBag(int from, int to, List<ScdItemGrid> changed, List<int> removed)

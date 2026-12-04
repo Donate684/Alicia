@@ -5,6 +5,12 @@ claim below was incorrect and is superseded by MINING_UI_UNITS_DISCOVERY.md.
 Saved simulation remains60000/fourseconds; outgoing progress/rate alone are scaled.
 Miner discovery/reference recovery and initial feedback are also covered there.
 
+The December 4 capture showed that the basic Originium drill resolved a valid ore
+anchor but sent a zero progress rate while outside the power grid. Its authored
+`powerConsume` is 0. Alicia now advances zero-cost drills and publishes their
+collector feedback independently of grid reachability and power reserves. Miner
+2 and 3 each consume 2 and retain the grid and reserve checks.
+
 ## Actual first broken boundary
 
 Report episode-20261130-114818-410-7d7c9354e5e74a9a84e744f9dba5352b.zip,
@@ -58,7 +64,8 @@ world density display may differ from this base-rate policy. HS rate is work/ms
 (speed*60/1000,15 for current tables). No finite depletion rule recovered: anchors
 are renewable in this reconstruction. Offline production is paused (existing policy).
 
-Normal power graph/disabled/overload gates apply before simulation. Progress and
+For a drill with positive power cost, normal power graph and overload gates apply
+before simulation. The disabled flag applies to every drill. Progress and
 output use copied SavedFactoryMachine state; original table buffer limit50 stops
 production without overflow/loss. Power loss/full output preserve partial progress.
 Moving onto an incompatible mineral cannot convert partial work into another item;

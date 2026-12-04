@@ -133,22 +133,43 @@ internal static class DoorStateSync
     private static bool IsDoor(string? template) => template == DoorTemplate || IsCampDoor(template);
 
     // The camp batteries feed a wire and a door input before reaching the door.
-    private static IEnumerable<ulong> BatteryDoors(SceneData scene, LvInteractive source, SceneInterestManager player)
+    private static IEnumerable<ulong> BatteryDoors(SceneData scene, LvInteractive source, SceneInterestManager player) =>
+        BatteryGatePaths(scene, source)
+            .Where(path => !player.IsEntityDead(path.Wire) && !player.IsEntityDead(path.Input))
+            .Select(path => path.Door);
+
+    internal static IEnumerable<ulong> CampGateStreamingDependencies(SceneData scene)
+    {
+        var doors = new HashSet<ulong>();
+        foreach (var source in scene.Interactives.Where(actor => actor.EntityDataIdKey == BatterySwitchTemplate))
+        foreach (var (wire, input, door) in BatteryGatePaths(scene, source))
+        {
+            yield return source.LevelLogicId;
+            yield return wire;
+            yield return input;
+            doors.Add(door);
+        }
+        foreach (ulong door in doors)
+            yield return door;
+        foreach (var input in scene.Interactives.Where(actor => actor.EntityDataIdKey == CampInputTemplate))
+            if (Connections(input).Any(doors.Contains))
+                yield return input.LevelLogicId;
+    }
+
+    private static IEnumerable<(ulong Wire, ulong Input, ulong Door)> BatteryGatePaths(SceneData scene, LvInteractive source)
     {
         if (source.ComponentProperties.GetValueOrDefault("ElectricNode")?
                 .FirstOrDefault(p => p.Key == "power_generated")?.Value is not { Type: 3, ValueArray: [{ ValueBit64: > 0 }] })
             yield break;
         foreach (ulong wireId in Connections(source))
         {
-            if (scene.InteractivesById.GetValueOrDefault(wireId) is not { EntityDataIdKey: WireTemplate } wire ||
-                player.IsEntityDead(wireId)) continue;
+            if (scene.InteractivesById.GetValueOrDefault(wireId) is not { EntityDataIdKey: WireTemplate } wire) continue;
             foreach (ulong inputId in Connections(wire))
             {
-                if (scene.InteractivesById.GetValueOrDefault(inputId) is not { EntityDataIdKey: CampInputTemplate } input ||
-                    player.IsEntityDead(inputId)) continue;
+                if (scene.InteractivesById.GetValueOrDefault(inputId) is not { EntityDataIdKey: CampInputTemplate } input) continue;
                 foreach (ulong target in Connections(input))
                     if (IsCampDoor(scene.InteractivesById.GetValueOrDefault(target)?.EntityDataIdKey))
-                        yield return target;
+                        yield return (wireId, inputId, target);
             }
         }
     }

@@ -9,6 +9,9 @@ public static class FactoryMining
     // TAlpha RemoteFactoryStaticDataQuery.get_generalTotalProgress2393E50 returns this literal.
     // Saved simulation remains in authored tickBasedTotalProgress units; only the wire is scaled.
     public const long NativeTotalProgress = 0x1EE62800;
+    public static bool RequiresPower(string templateId, TableAssetsLoader tables) =>
+        tables.FactoryBuildings[templateId].PowerConsume > 0;
+
     public static long WireProgress(long progress, TableAssetsLoader tables)
     {
         long total = tables.FactoryConstants.TickBasedTotalProgress;
@@ -35,7 +38,8 @@ public static class FactoryMining
     public static bool Advance(SavedFactoryNode node, TableAssetsLoader tables, long frames) =>
         Advance(node, tables, frames, ResolveItem(node, tables));
 
-    public static bool Advance(SavedFactoryNode node, TableAssetsLoader tables, long frames, string resolvedItem)
+    public static bool Advance(SavedFactoryNode node, TableAssetsLoader tables, long frames, string resolvedItem,
+        Action<string, long>? record = null)
     {
         long total = tables.FactoryConstants.TickBasedTotalProgress;
         if (resolvedItem.Length == 0 || total <= 0 || frames <= 0 || !tables.FactoryMiners.TryGetValue(node.TemplateId, out var miner) || miner.Speed <= 0)
@@ -58,6 +62,7 @@ public static class FactoryMining
             existing ??= [];
             existing[resolvedItem] = existing.GetValueOrDefault(resolvedItem) + cycles;
             state.Buffers[51] = existing;
+            record?.Invoke(resolvedItem, cycles);
         }
         else
         {

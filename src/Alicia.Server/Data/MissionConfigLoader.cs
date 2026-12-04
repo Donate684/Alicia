@@ -265,7 +265,7 @@ public sealed partial class MissionConfigLoader
                             foreach (var oEl in objsEl.EnumerateArray())
                             {
                                 var cond = oEl.TryGetProperty("Condition", out var cEl) && cEl.ValueKind == JsonValueKind.Object
-                                    ? ParseCondition(cEl)
+                                    ? ParseCondition(cEl, qId)
                                     : null;
 
                                 qDef.Objectives.Add(new QuestObjectiveDef
@@ -345,7 +345,7 @@ public sealed partial class MissionConfigLoader
         }
     }
 
-    private static ConditionDefinition ParseCondition(JsonElement el)
+    private static ConditionDefinition ParseCondition(JsonElement el, string? questId = null)
     {
         var list = new List<int>();
         if (el.TryGetProperty("TargetIds", out var idsEl) && idsEl.ValueKind == JsonValueKind.Array)
@@ -362,10 +362,18 @@ public sealed partial class MissionConfigLoader
             }
         }
 
+        string type = GetStringOrNull(el, "Type") ?? string.Empty;
+        string conditionId = GetStringOrNull(el, "ConditionId") ?? string.Empty;
+        string? itemId = GetStringOrNull(el, "ItemId");
+        // Andrew's crafting objective follows the equipment depot used by the character screen.
+        if (questId == "mission_mai_e1m9_q#d0d86f" && type == "PlayerHasItemInItemBag" &&
+            conditionId == "9f9af46a" && itemId == "item_unit_t1_suit_03_body_01")
+            type = "PlayerHasItem";
+
         return new ConditionDefinition
         {
-            Type = GetStringOrNull(el, "Type") ?? string.Empty,
-            ConditionId = GetStringOrNull(el, "ConditionId") ?? string.Empty,
+            Type = type,
+            ConditionId = conditionId,
             SceneId = GetStringOrNull(el, "SceneId"),
             ScriptId = el.TryGetProperty("ScriptId", out var sid) && sid.ValueKind == JsonValueKind.Number ? sid.GetInt32() : null,
             PropertyKey = GetStringOrNull(el, "PropertyKey"),
@@ -378,7 +386,7 @@ public sealed partial class MissionConfigLoader
             GuideGroupId = GetStringOrNull(el, "GuideGroupId"),
             TargetMissionId = GetStringOrNull(el, "TargetMissionId"),
             TargetQuestId = GetStringOrNull(el, "TargetQuestId"),
-            ItemId = GetStringOrNull(el, "ItemId"),
+            ItemId = itemId,
             SubmitId = GetStringOrNull(el, "SubmitId"),
             TargetId = el.TryGetProperty("TargetId", out var tid) && tid.ValueKind == JsonValueKind.Number ? tid.GetInt32() : null,
             TargetIds = list,

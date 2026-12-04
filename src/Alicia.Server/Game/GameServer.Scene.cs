@@ -54,6 +54,20 @@ public sealed partial class GameServer
             },
             HasExtraObject = false
         };
+        if (interest.StreamsWholeScene && sceneData != null)
+        {
+            // Keep the native electric actors together before bulk enter-view frames.
+            var circuitIds = DoorStateSync.CampGateStreamingDependencies(sceneData).ToHashSet();
+            var circuit = interactives.Where(actor => circuitIds.Contains(actor.OriginId)).ToList();
+            enterView.Detail!.InteractiveList = interactives.Where(actor => !circuitIds.Contains(actor.OriginId)).ToList();
+            await SendEntityEnterAsync(stream, interest, new ScObjectEnterView
+            {
+                SceneName = sceneName, SceneId = sceneId,
+                Detail = new() { CharList = sceneChars, InteractiveList = circuit }
+            }, Interlocked.Increment(ref _serverNotifySeqId), ct);
+            enterView.Detail.CharList = [];
+            OnLog?.Invoke("INFO", "Scene", $"Whole-scene streaming experiment enabled for '{sceneName}'.");
+        }
         ulong seq = Interlocked.Increment(ref _serverNotifySeqId);
         await SendEntityEnterAsync(stream, interest, enterView, seq, ct);
         interest.RecordNpcVisibilityDecision(sceneData, npcs.Select(n => n.CommonInfo!.Id), true,

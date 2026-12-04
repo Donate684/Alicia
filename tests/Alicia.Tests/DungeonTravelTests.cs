@@ -12,10 +12,13 @@ public sealed class DungeonTravelTests
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    [Fact]
-    public async Task CapturedEmptySquadRequest_EntersAuthoredScene_RetryKeepsOrigin_AndLeaveRestoresWorld()
+    [Theory]
+    [InlineData(null)]
+    [InlineData(SceneStreamingExperiment.AllScenes)]
+    public async Task CapturedEmptySquadRequest_EntersAuthoredScene_RetryKeepsOrigin_AndLeaveRestoresWorld(string? setting)
     {
         using var server = new GameServer(); var (tables, interest) = Prepare(server);
+        interest.FullStreamingScene = setting;
         string root = Path.Combine(Path.GetTempPath(), "alicia-rift-" + Guid.NewGuid().ToString("N"));
         using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
         try
@@ -48,6 +51,7 @@ public sealed class DungeonTravelTests
             var saved = interest.CaptureDiagnosticCheckpoint();
             saved.World.RevealedEntities.Add(648); // A nearby authored enemy to verify the native clear boundary.
             reload.RestoreDiagnosticCheckpoint(interest.Uid, saved, tables);
+            Assert.Equal(setting == SceneStreamingExperiment.AllScenes, reload.StreamsWholeScene);
             var arrival = await Call(server, "HandleSceneLoadFinishAsync",
                 Bytes(new CsSceneLoadFinish { SceneName = "map01_dg010" }), 123, reload);
             var self = Read<ScSelfSceneInfo>(Assert.Single(arrival, f => f.Head.MsgId == 25).Body);

@@ -8,6 +8,7 @@ internal interface ISceneVisibilityHost
 {
     string CurrentScene { get; }
     ulong CurrentSceneId { get; }
+    bool StreamsWholeScene { get; }
     Vector Position { get; }
     MissionManager Missions { get; }
     LevelScriptManager LevelScripts { get; }
@@ -154,10 +155,11 @@ public sealed class EntityVisibilityTracker
         if (scene == null)
             return (monsters, interactives, npcs);
         _streamingDependencies = CollectStreamingDependencies(scene);
+        bool full = _host.StreamsWholeScene;
 
         foreach (var enemy in scene.Enemies)
         {
-            if (!IsEligibleForStreaming(enemy) || EntityDemandAndJournalTracker.DistanceSq(enemy.Position, spawnPos) > EnterRadiusSq)
+            if (!IsEligibleForStreaming(enemy) || (!full && EntityDemandAndJournalTracker.DistanceSq(enemy.Position, spawnPos) > EnterRadiusSq))
                 continue;
             _visible[enemy.LevelLogicId] = (enemy.EntityType, enemy.Position);
             monsters.Add(EntityDemandAndJournalTracker.ToSceneMonster(enemy));
@@ -167,7 +169,7 @@ public sealed class EntityVisibilityTracker
         {
             _host.PrepareInteractiveProperties(item);
             if (!IsEligibleForStreaming(item) || _host.IsQuestLockBarrierCleared(item) ||
-                (!_streamingDependencies.Contains(item.LevelLogicId) && EntityDemandAndJournalTracker.DistanceSq(item.Position, spawnPos) > EnterRadiusSq))
+                (!full && !_streamingDependencies.Contains(item.LevelLogicId) && EntityDemandAndJournalTracker.DistanceSq(item.Position, spawnPos) > EnterRadiusSq))
                 continue;
             _visible[item.LevelLogicId] = (item.EntityType, item.Position);
             interactives.Add(ToSceneInteractive(item));
@@ -176,7 +178,7 @@ public sealed class EntityVisibilityTracker
         foreach (var npc in scene.Npcs)
         {
             var pos = _demands.GetNpcPosition(_host.CurrentScene, npc);
-            if (!IsEligibleForStreaming(npc) || EntityDemandAndJournalTracker.DistanceSq(pos, spawnPos) > EnterRadiusSq)
+            if (!IsEligibleForStreaming(npc) || (!full && EntityDemandAndJournalTracker.DistanceSq(pos, spawnPos) > EnterRadiusSq))
                 continue;
             _visible[npc.LevelLogicId] = (npc.EntityType, pos);
             npcs.Add(_demands.ToSceneNpc(_host.CurrentScene, npc));
@@ -348,10 +350,10 @@ public sealed class EntityVisibilityTracker
 
             // Archived reveals have no provenance. Preserve script-owned areas and explicit
             // references to scriptless areas, including IDs supplied through script properties.
-            string idText = id.ToString(System.Globalization.CultureInfo.InvariantCulture);
             return !scene.LevelScripts.Any(script =>
-                script.EmbeddedActionMap?.Contains(idText, StringComparison.Ordinal) == true ||
-                script.EmbeddedActionMap?.Contains(areaId, StringComparison.Ordinal) == true ||
+                script.GetParsedGraph() is { } graph &&
+                    (graph.ReferencedLogicIds.Contains(id) || graph.BlackboardEntityRefIds.Contains(id)) ||
+                script.EmbeddedActionMap?.Contains($"\"{areaId}\"", StringComparison.Ordinal) == true ||
                 script.Properties.Any(property => property.Value?.ValueArray.Any(value =>
                     value.ValueBit64 == (long)id || value.ValueString == areaId) == true));
         });
@@ -476,6 +478,8 @@ public sealed class EntityVisibilityTracker
         var dependencies = ScriptReturnPointResolver.GetNativeDependencies(scene, _host.LevelScripts);
         // Entity-based navigation needs the original area transform even across the map.
         dependencies.UnionWith(_host.EnumerateTrackedMissionAreas(scene));
+        // Native electric links need their original actors even when the AOI cuts across a gate circuit.
+        dependencies.UnionWith(DoorStateSync.CampGateStreamingDependencies(scene));
         return dependencies;
     }
 
@@ -484,6 +488,7 @@ public sealed class EntityVisibilityTracker
         if (scene == null)
             return (null, null);
 
+        bool full = _host.StreamsWholeScene;
         var dependencies = CollectStreamingDependencies(scene);
         bool staleEligibility = !_streamingDependencies.SetEquals(dependencies) ||
             _visible.Keys.Any(id => FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity));
@@ -499,7 +504,7 @@ public sealed class EntityVisibilityTracker
         foreach (var (id, info) in _visible)
         {
             if (_encounterMonsters.Contains(id)) continue;
-            if ((!_streamingDependencies.Contains(id) && EntityDemandAndJournalTracker.DistanceSq(info.Position, newPos) > LeaveRadiusSq) ||
+            if ((!full && !_streamingDependencies.Contains(id) && EntityDemandAndJournalTracker.DistanceSq(info.Position, newPos) > LeaveRadiusSq) ||
                 (FindSceneEntity(scene, id) is { } entity && !IsEligibleForStreaming(entity)))
             {
                 toRemove.Add(id);
@@ -519,7 +524,7 @@ public sealed class EntityVisibilityTracker
         foreach (var enemy in scene.Enemies)
         {
             if (!IsEligibleForStreaming(enemy) || _visible.ContainsKey(enemy.LevelLogicId)) continue;
-            if (EntityDemandAndJournalTracker.DistanceSq(enemy.Position, newPos) <= EnterRadiusSq)
+            if (full || EntityDemandAndJournalTracker.DistanceSq(enemy.Position, newPos) <= EnterRadiusSq)
             {
                 _visible[enemy.LevelLogicId] = (enemy.EntityType, enemy.Position);
                 enterMonsters.Add(EntityDemandAndJournalTracker.ToSceneMonster(enemy));
@@ -528,7 +533,7 @@ public sealed class EntityVisibilityTracker
         foreach (var item in _host.EnumerateSceneInteractives(scene))
         {
             if (!IsEligibleForStreaming(item) || _visible.ContainsKey(item.LevelLogicId) || _host.IsQuestLockBarrierCleared(item)) continue;
-            if (_streamingDependencies.Contains(item.LevelLogicId) || EntityDemandAndJournalTracker.DistanceSq(item.Position, newPos) <= EnterRadiusSq)
+            if (full || _streamingDependencies.Contains(item.LevelLogicId) || EntityDemandAndJournalTracker.DistanceSq(item.Position, newPos) <= EnterRadiusSq)
             {
                 _visible[item.LevelLogicId] = (item.EntityType, item.Position);
                 enterInteractives.Add(ToSceneInteractive(item));
@@ -538,7 +543,7 @@ public sealed class EntityVisibilityTracker
         {
             var pos = _demands.GetNpcPosition(_host.CurrentScene, npc);
             if (!IsEligibleForStreaming(npc) || _visible.ContainsKey(npc.LevelLogicId)) continue;
-            if (EntityDemandAndJournalTracker.DistanceSq(pos, newPos) <= EnterRadiusSq)
+            if (full || EntityDemandAndJournalTracker.DistanceSq(pos, newPos) <= EnterRadiusSq)
             {
                 _visible[npc.LevelLogicId] = (npc.EntityType, pos);
                 enterNpcs.Add(_demands.ToSceneNpc(_host.CurrentScene, npc));

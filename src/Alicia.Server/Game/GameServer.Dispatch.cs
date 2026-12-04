@@ -238,6 +238,10 @@ public sealed partial class GameServer
                 await _factoryCommands.HandleFactoryOpAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
+            case CmdId.CsFactoryStatisticRequire:
+                await FactoryStatistics.HandleAsync(CreateContext(stream, interest, ct, endpoint), head, bodyBuf);
+                break;
+
             case CmdId.CsFactoryQuickbarSetOne:
                 await HandleFactoryQuickbarSetOneAsync(stream, bodyBuf, head, interest, ct);
                 break;
@@ -433,6 +437,9 @@ public sealed partial class GameServer
 
             case CmdId.CsUnlockWiki:
                 await _progression.HandleUnlockItemWikiAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
+                break;
+            case CmdId.CsWikiPin:
+                await WikiPinHandler.HandleAsync(CreateContext(stream, interest, ct, endpoint), head, bodyBuf);
                 break;
             case CmdId.CsPrtsMarkRead:
                 await _progression.HandlePrtsMarkReadAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);

@@ -39,6 +39,35 @@ public sealed class FactoryProductionTests
     }
 
     [Fact]
+    public void FurnaceRestartsFromZeroWithQuartzAfterLoadingInterruptedOreCycle()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        const string template = "furnance_1", oreRecipe = "furnance_crystal_shell_1";
+        const string quartzRecipe = "furnance_quartz_glass_1", quartz = "item_quartz_sand", glass = "item_quartz_glass";
+        var state = new SavedFactoryMachine
+        {
+            FormulaId = oreRecipe, LastFormulaId = oreRecipe, Progress = 3600,
+            Buffers = new() { [41] = new() { [quartz] = 50 } }
+        };
+        var node = new SavedFactoryNode { NodeId = 17, TemplateId = template, SceneName = "map01_lv001", Machine = state };
+        var wire = Assert.Single(FactoryNodeBuilder.Build(node, tables, true).Components, c => c.Producer != null).Producer!;
+        Assert.Equal(quartzRecipe, wire.FormulaId);
+        Assert.Equal(quartzRecipe, wire.LastFormulaId);
+        Assert.Equal(0, wire.CurrentProgress);
+
+        long fullCycle = FactoryProduction.FramesToNextCycle(state, template, tables);
+        int speed = tables.FactoryMachines[template].Speed;
+        Assert.Equal((tables.FactoryRecipes[quartzRecipe].TotalProgress + speed - 1) / speed, fullCycle);
+        Assert.True(FactoryProduction.Advance(state, template, tables, fullCycle - 1));
+        Assert.Equal(fullCycle - 1, state.Progress / speed);
+        Assert.Equal(50, state.Buffers[41][quartz]);
+        Assert.False(state.Buffers.ContainsKey(51));
+        Assert.True(FactoryProduction.Advance(state, template, tables, 1));
+        Assert.Equal(49, state.Buffers[41][quartz]);
+        Assert.Equal(1, state.Buffers[51][glass]);
+    }
+
+    [Fact]
     public void BeltArbitrationAndPoleCoverageAreIndependentOfInsertionOrder()
     {
         var (tables, _) = WorldProgressionTests.LoadAssets();

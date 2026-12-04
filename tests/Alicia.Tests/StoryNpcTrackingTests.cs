@@ -70,6 +70,51 @@ public sealed class StoryNpcTrackingTests
     }
 
     [Fact]
+    public void ValleyQuestMarkers_ExpireOnStageChange_AndDiscardArchivedReveals()
+    {
+        const string map = "map01_lv002";
+        const string oldMission = "mission_mai_e1m6";
+        const string nextMission = "mission_mai_e1m7";
+        const ulong dialogueArea = 20004;
+        const ulong suppliesArea = 20005;
+        const ulong nextArea = 30027;
+        using var server = new GameServer();
+        var transport = (IServerTransport)server;
+        transport.Tables.LoadFromAssets();
+        transport.LevelData.LoadFromAssets();
+        var scene = transport.LevelData.GetScene(map)!;
+        var catalog = transport.Tables.Missions;
+        var world = new WorldSaveState { SceneName = map, PosX = 207.045f, PosY = 30.239f, PosZ = 122.317f };
+        var player = new SceneInterestManager();
+        player.LoadSaves("valley-markers", world, new(), At(oldMission, oldMission + "_q#5b7f97"), new(), transport.Tables);
+
+        (ScObjectEnterView? Enter, ScObjectLeaveView? Leave) Sync() => player.RefreshQuestDemands(
+            scene, server.QuestSync.CollectQuestDemands(map, scene, player), stream: true);
+
+        Assert.Contains(Sync().Enter!.Detail!.InteractiveList, actor => actor.CommonInfo?.Id == dialogueArea);
+        player.Missions.LoadFromSave(At(oldMission, oldMission + "_q#dd7bea"), catalog);
+        var supplies = Sync();
+        Assert.Contains(supplies.Leave!.ObjList, actor => actor.ObjId == dialogueArea);
+        Assert.Contains(supplies.Enter!.Detail!.InteractiveList, actor => actor.CommonInfo?.Id == suppliesArea);
+        Assert.DoesNotContain(suppliesArea, player.ExportWorldSave().RevealedEntities);
+
+        var next = At(nextMission, nextMission + "_q3");
+        player.Missions.LoadFromSave(next, catalog);
+        var advanced = Sync();
+        Assert.Contains(advanced.Leave!.ObjList, actor => actor.ObjId == suppliesArea);
+        Assert.Contains(advanced.Enter!.Detail!.InteractiveList, actor => actor.CommonInfo?.Id == nextArea);
+
+        world.RevealedEntities = [dialogueArea, suppliesArea, 20037];
+        player.LoadSaves("valley-markers", world, new(), next, new(), transport.Tables);
+        player.Visibility.DiscardLegacyQuestAreaReveals(scene);
+        Sync();
+        Assert.False(player.Visibility.IsEligibleForStreaming(scene.InteractivesById[dialogueArea]));
+        Assert.False(player.Visibility.IsEligibleForStreaming(scene.InteractivesById[suppliesArea]));
+        Assert.True(player.IsEntityVisible(nextArea));
+        Assert.Equal(new ulong[] { 20037 }, player.ExportWorldSave().RevealedEntities);
+    }
+
+    [Fact]
     public void SharedQuestNpcRemainsVisibleWhenOneDemandEnds_AndIsRestoredFromSave()
     {
         const string map = "map01_lv001";

@@ -99,6 +99,9 @@ public sealed class DiagnosticManifest
 
 public sealed class DiagnosticCheckpoint
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? FullStreamingScene { get; set; }
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public long? FactoryFrame { get; set; }
 

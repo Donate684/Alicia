@@ -36,8 +36,12 @@ public sealed class MiningProductionTests
             a.Item is "item_originium_ore" or "item_quartz_sand" or "item_iron_ore"));
     }
 
-    [Fact]
-    public async Task PoweredMining_PausesResumesReloads_RollsBackWriteFailure_AndOutputCanBeCollectedOnce()
+    [Theory]
+    [InlineData("miner_1", false, false)]
+    [InlineData("miner_1", false, true)]
+    [InlineData("miner_2", true, false)]
+    public async Task Mining_UsesAuthoredPowerRequirement_AndPreservesProgressPickupAndRollback(
+        string template, bool requiresPower, bool withBelt)
     {
         using var server = new GameServer();
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -49,9 +53,18 @@ public sealed class MiningProductionTests
         var step = new DiagnosticStep { UtcTime = DateTimeOffset.UnixEpoch.AddDays(20000) };
         using var clock = new DiagnosticExecution(step);
         var interest = Session();
-        interest.Inventory.FactoryNodes.AddRange([new() { NodeId = 1, TemplateId = "sp_hub_1", SceneName = "map01_lv001" },
-            new() { NodeId = 22, TemplateId = "power_pole_1", SceneName = "map01_lv001", GridX = -68, GridY = 69 }, Miner()]);
-        interest.Inventory.FactoryConnections.Add(new() { SceneName = "map01_lv001", Ports = [new() { Id = 1 }, new() { Id = 2201 }] });
+        interest.Inventory.FactoryNodes.Add(Miner(template));
+        if (withBelt)
+            interest.Inventory.FactoryNodes.Add(new() { NodeId = 30, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+                Belt = new() { Points = [new(-90, 80)], PaidUnits = 1, DirectionIn = 0, DirectionOut = 0 } });
+        if (requiresPower)
+        {
+            interest.Inventory.FactoryNodes.AddRange([new() { NodeId = 1, TemplateId = "sp_hub_1", SceneName = "map01_lv001" },
+                new() { NodeId = 22, TemplateId = "power_pole_1", SceneName = "map01_lv001", GridX = -68, GridY = 69 }]);
+            interest.Inventory.FactoryConnections.Add(new() { SceneName = "map01_lv001", Ports = [new() { Id = 1 }, new() { Id = 2201 }] });
+        }
+        Assert.Equal(!requiresPower, Assert.Single(FactoryNodeBuilder.Build(Node(), tables, false).Components,
+            component => component.Collector != null).Collector!.InPower);
         try
         {
             await Tick(0); await Tick(2);
@@ -60,10 +73,13 @@ public sealed class MiningProductionTests
             Node().Disabled = true; await Tick(30);
             Assert.Equal(30000, Node().Machine!.Progress);
             Node().Disabled = false;
-            var connection = Assert.Single(interest.Inventory.FactoryConnections);
-            interest.Inventory.FactoryConnections.Clear(); await Tick(30);
-            Assert.Equal(30000, Node().Machine!.Progress);
-            interest.Inventory.FactoryConnections.Add(connection);
+            if (requiresPower)
+            {
+                var connection = Assert.Single(interest.Inventory.FactoryConnections);
+                interest.Inventory.FactoryConnections.Clear(); await Tick(30);
+                Assert.Equal(30000, Node().Machine!.Progress);
+                interest.Inventory.FactoryConnections.Add(connection);
+            }
             var state = interest.ExportInventorySave();
             interest = Session(); interest.Inventory.LoadFromSave(state, tables);
             await Tick(3600); // Offline production is explicitly paused.
@@ -85,6 +101,14 @@ public sealed class MiningProductionTests
             Assert.Equal(0, Read<ScFactoryOpRet>(pickup.Single(p => p.Head.MsgId == 223).Body).RetCode);
             Assert.Equal(1, interest.Inventory.GetBagCount("item_originium_ore"));
             Assert.Empty(Node().Machine!.Buffers[51]);
+            var statistics = Assert.Single(await Send(new CsFactoryStatisticRequire
+                { RankProductivity = 1, ProductivityItemIds = ["item_originium_ore"] }, 237, 35));
+            Assert.Equal(243, statistics.Head.MsgId);
+            Assert.Equal(35UL, statistics.Head.UpSeqId);
+            var ore = Read<ScFactoryStatisticRequire>(statistics.Body).Productivity["item_originium_ore"];
+            Assert.Equal(6, ore.PointsGen.Count);
+            Assert.Equal(6, ore.PointsGen[^1]); // One ore in a ten-second sample.
+            Assert.All(ore.PointsCost, amount => Assert.Equal(0L, amount));
             var retry = await Send(request, 203, 31);
             Assert.Equal(1, interest.Inventory.GetBagCount("item_originium_ore"));
             Assert.Single(retry);
@@ -146,6 +170,7 @@ public sealed class MiningProductionTests
         Assert.Equal("", sink.Belt.Cargo);
     }
 
-    private static SavedFactoryNode Miner() => new() { NodeId = 19, TemplateId = "miner_1", SceneName = "map01_lv001", GridX = -72, GridY = 68, Machine = new() };
+    private static SavedFactoryNode Miner(string template = "miner_1") =>
+        new() { NodeId = 19, TemplateId = template, SceneName = "map01_lv001", GridX = -72, GridY = 68, Machine = new() };
     private static T Read<T>(byte[] bytes) => Serializer.Deserialize<T>(new MemoryStream(bytes));
 }

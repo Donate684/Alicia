@@ -1,5 +1,7 @@
 # RESTORED: Assembly Station equipment in the physical Bag — 30 November 2026
 
+The output routing below records the November restoration. The December 4 gameplay rule places assembled equipment in Equip Depot3 so it is available to wear. At catalog load Alicia maps only Andrew's d0d86f/9f9af46a Active PPE I condition from physical Bag to ownership. The original source remains intact. The next objective still requires finishing dlg_e1m9q3. Normal login moves legacy backpack gear to the depot, preserving its instance, attributes, and lock flag.
+
 ## Captured mismatch
 
 Report `episode-20261130-110128-701-4debc50da12c494981519340aed574a7.zip`,

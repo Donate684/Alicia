@@ -16,6 +16,7 @@ public enum FactoryOpType
     MoveItemCacheToCache = 10,
     MoveItemBagToCache = 11,
     MoveItemCacheToBag = 12,
+    MoveItemDepotToCache = 13,
     MoveItemCacheToDepot = 14,
     MoveItemConveyorToBag = 15,
     AddConnection = 21,
@@ -116,6 +117,7 @@ public class CsFactoryOp
     [ProtoMember(20)] public CsdFactoryOpMoveItemCacheToCache? MoveItemCacheToCache { get; set; }
     [ProtoMember(21)] public CsdFactoryOpMoveItemBagToCache? MoveItemBagToCache { get; set; }
     [ProtoMember(22)] public CsdFactoryOpMoveItemCacheToBag? MoveItemCacheToBag { get; set; }
+    [ProtoMember(23)] public CsdFactoryOpMoveItemDepotToCache? MoveItemDepotToCache { get; set; }
     [ProtoMember(24)] public CsdFactoryOpMoveItemCacheToDepot? MoveItemCacheToDepot { get; set; }
     [ProtoMember(31)] public CsdFactoryOpAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public CsdFactoryOpDelConnection? DelConnection { get; set; }
@@ -163,6 +165,7 @@ public class ScFactoryOpRet
     [ProtoMember(20)] public ScdFactoryOpRetMoveItemCacheToCache? MoveItemCacheToCache { get; set; }
     [ProtoMember(21)] public ScdFactoryOpRetMoveItemBagToCache? MoveItemBagToCache { get; set; }
     [ProtoMember(22)] public ScdFactoryOpRetMoveItemCacheToBag? MoveItemCacheToBag { get; set; }
+    [ProtoMember(23)] public ScdFactoryOpRetMoveItemDepotToCache? MoveItemDepotToCache { get; set; }
     [ProtoMember(24)] public ScdFactoryOpRetMoveItemCacheToDepot? MoveItemCacheToDepot { get; set; }
     [ProtoMember(31)] public ScdFactoryOpRetAddConnection? AddConnection { get; set; }
     [ProtoMember(32)] public ScdFactoryOpRetDelConnection? DelConnection { get; set; }
@@ -331,3 +334,13 @@ public class CsdFactoryOpMoveItemCacheToDepot
 
 [ProtoContract]
 public class ScdFactoryOpRetMoveItemCacheToDepot { }
+
+[ProtoContract]
+public sealed class CsdFactoryOpMoveItemDepotToCache
+{
+    [ProtoMember(1)] public string ItemId { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint ComponentId { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactoryOpRetMoveItemDepotToCache { }

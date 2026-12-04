@@ -32,7 +32,7 @@ public sealed class FactoryCommandHandler(
         }
 
         int arms = new object?[] { req.EnableNode, req.SetSelectTarget, req.MoveItemConveyorToBag, req.PlaceBoxConveyor, req.DismantleBoxConveyor, req.MoveItemCacheToCache, req.MoveItemBagToCache, req.MoveItemCacheToBag, req.MoveItemCacheToDepot, req.MoveNode, req.Place,
-            req.Dismantle, req.AddConnection, req.DelConnection, req.MoveItemGridBoxToBag, req.MoveItemBagToGridBox }
+            req.Dismantle, req.AddConnection, req.DelConnection, req.MoveItemGridBoxToBag, req.MoveItemBagToGridBox, req.MoveItemDepotToCache }
             .Count(value => value != null);
         if (arms > 1)
         {
@@ -77,6 +77,9 @@ public sealed class FactoryCommandHandler(
                 break;
             case FactoryOpType.MoveItemCacheToDepot when req.MoveItemCacheToDepot != null:
                 await _logistics.HandleFactoryCacheToDepotAsync(ctx, head, req, regionName);
+                break;
+            case FactoryOpType.MoveItemDepotToCache when req.MoveItemDepotToCache != null:
+                await _logistics.HandleFactoryDepotToCacheAsync(ctx, head, req, regionName);
                 break;
             case FactoryOpType.MoveItemBagToCache when req.MoveItemBagToCache != null:
             case FactoryOpType.MoveItemCacheToBag when req.MoveItemCacheToBag != null:
@@ -402,6 +405,7 @@ public sealed class FactoryCommandHandler(
         MoveItemCacheToCache = req.MoveItemCacheToCache == null ? null : new(),
         MoveItemConveyorToBag = req.MoveItemConveyorToBag == null ? null : new(),
         MoveItemCacheToDepot = req.MoveItemCacheToDepot == null ? null : new(),
+        MoveItemDepotToCache = req.MoveItemDepotToCache == null ? null : new(),
         MoveItemGridBoxToBag = req.MoveItemGridBoxToBag == null ? null : new(),
         MoveItemBagToGridBox = req.MoveItemBagToGridBox == null ? null : new()
     };

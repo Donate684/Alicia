@@ -114,7 +114,8 @@ public static class FactoryNodeBuilder
             case FactoryNodeKind.Collector:
                 // Native BuildingUIInfo_Collector.OnUpdateBuilding234C460 always requests cache51
                 // and CacheTransport26; FacMinerCtrl dereferences transport even on non-drone rigs.
-                Add(16, 7, new ScdFactorySyncComponent { Collector = new() { InPower = inPower, PowerCost = building.PowerConsume,
+                Add(16, 7, new ScdFactorySyncComponent { Collector = new() {
+                    InPower = inPower || !FactoryMining.RequiresPower(saved.TemplateId, tables), PowerCost = building.PowerConsume,
                     CurrentProgress = FactoryMining.WireProgress(saved.Machine?.Progress ?? 0, tables), InBlock = FactoryMining.Blocked(saved, tables),
                     ItemsRound = FactoryMining.ResolveItem(saved, tables) is { Length: > 0 } ore
                         ? [new() { Id = ore, Count = 1 }] : [] } });
@@ -126,8 +127,8 @@ public static class FactoryNodeBuilder
             case FactoryNodeKind.Producer:
                 var status = FactoryProduction.Describe(saved.Machine, saved.TemplateId, tables);
                 Add(17, 8, new ScdFactorySyncComponent { Producer = new() { InPower = inPower, PowerCost = building.PowerConsume,
-                    FormulaId = status.Formula, InBlock = status.Blocked, CurrentProgress = saved.Machine?.Progress ?? 0,
-                    LastFormulaId = saved.Machine?.LastFormulaId ?? "" } });
+                    FormulaId = status.Formula, InBlock = status.Blocked, CurrentProgress = status.Progress,
+                    LastFormulaId = status.Formula.Length > 0 ? status.Formula : saved.Machine?.LastFormulaId ?? "" } });
                 foreach (var (position, binding) in tables.FactoryMachines[saved.TemplateId].Buffers())
                 {
                     var items = saved.Machine?.Buffers.GetValueOrDefault(position);

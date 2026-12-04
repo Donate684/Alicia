@@ -10,6 +10,71 @@ namespace Alicia.Tests;
 
 public sealed class FactoryCacheTransferTests
 {
+    [Fact]
+    public async Task FactoryDepotFillsInputToCapacityWithAtomicSaveAndCorrelatedRetry()
+    {
+        using var f = new Fixture(false);
+        const string item = "item_originium_ore";
+        var raw = Convert.FromHexString("0A154348414E4E454C5F4954454D5F5452414E53464552100DBA01170A126974656D5F6F726967696E69756D5F6F726510A60D");
+        var request = Serializer.Deserialize<CsFactoryOp>(new MemoryStream(raw));
+        Assert.Equal(13, request.OpType);
+        Assert.Equal(item, request.MoveItemDepotToCache!.ItemId);
+        Assert.Equal(1702u, request.MoveItemDepotToCache.ComponentId);
+        f.Interest.Inventory.FactoryItems[item] = 55;
+        request.MoveItemDepotToCache.ComponentId = 1403;
+        Assert.Equal(1, Reply(Assert.Single(await f.Execute(10, request))).RetCode);
+        request.MoveItemDepotToCache.ComponentId = 1402;
+        Directory.CreateDirectory(f.Root);
+        string blocked = Path.Combine(f.Root, "blocked"); File.WriteAllText(blocked, "occupied");
+        using (PlayerSaveManager.UseIsolatedRoot(blocked))
+            Assert.Equal(1, Reply(Assert.Single(await f.Execute(11, request))).RetCode);
+        Assert.Equal(55, f.Interest.Inventory.FactoryItems[item]);
+        Assert.False(f.Interest.Inventory.FactoryNodes.Single().Machine!.Buffers.ContainsKey(41));
+
+        var frames = await f.Execute(11, request);
+        var ack = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryOpRet);
+        int inventory = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
+        int commit = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModify);
+        Assert.True(inventory >= 0 && commit > inventory && ack > commit);
+        Assert.Equal(11UL, frames[ack].Head.UpSeqId);
+        Assert.NotNull(Reply(frames[ack]).MoveItemDepotToCache);
+        Assert.Equal(0, Reply(frames[ack]).RetCode);
+        var delta = Serializer.Deserialize<ScItemBagSyncModify>(new MemoryStream(frames[inventory].Body));
+        Assert.Equal(5, delta.FactoryDepot!.Items[item]);
+        Assert.Null(delta.Bag);
+        var saved = PlayerSaveManager.LoadInventory(f.Interest.Uid);
+        Assert.Equal(5, saved.FactoryItems[item]);
+        Assert.Equal(50, saved.FactoryNodes.Single().Machine!.Buffers[41][item]);
+        Assert.Equal(frames[ack].Body, Assert.Single(await f.Execute(11, request)).Body);
+        Assert.Equal(1, Reply(Assert.Single(await f.Execute(12, request))).RetCode);
+        Assert.Equal(5, f.Interest.Inventory.FactoryItems[item]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TakingLastInputReturnsOreAndCancelsUnfinishedCycle(bool depot)
+    {
+        const string ore = "item_originium_ore";
+        using var f = new Fixture(depot);
+        var machine = f.Interest.Inventory.FactoryNodes.Single().Machine!;
+        machine.FormulaId = "furnance_crystal_shell_1";
+        machine.Progress = 3600;
+        machine.Buffers[41] = new() { [ore] = 3 };
+        if (depot)
+            f.Request.MoveItemCacheToDepot = new() { ComponentId = 1402, ItemId = ore };
+        else
+            f.Request.MoveItemCacheToBag = new() { ComponentId = 1402, ItemId = ore };
+
+        f.AssertCommit(await f.Execute(1), 1, ore);
+        var inventory = PlayerSaveManager.LoadInventory(f.Interest.Uid);
+        var saved = inventory.FactoryNodes.Single().Machine!;
+        Assert.Empty(saved.Buffers[41]);
+        Assert.Equal(0, saved.Progress);
+        Assert.Empty(saved.FormulaId);
+        Assert.Equal(3L, depot ? inventory.FactoryItems[ore] : inventory.BagGrids.Single(g => g.Id == ore).Count);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -152,9 +217,9 @@ public sealed class FactoryCacheTransferTests
         }
         public Dictionary<string, int> Buffer() => Interest.Inventory.FactoryNodes.Single(n => n.NodeId == 14).Machine!.Buffers[51];
         public long DestinationCount() => _depot ? Interest.Inventory.FactoryItems.GetValueOrDefault(Item) : Interest.Inventory.GetBagCount(Item);
-        public async Task<List<(CsHead Head, byte[] Body)>> Execute(ulong seq)
+        public async Task<List<(CsHead Head, byte[] Body)>> Execute(ulong seq, CsFactoryOp? request = null)
         {
-            using var input = new MemoryStream(); Serializer.Serialize(input, Request);
+            using var input = new MemoryStream(); Serializer.Serialize(input, request ?? Request);
             // Tag24 is proven in original schema and in the report's raw OpType14 request.
             if (_depot)
             {
@@ -177,7 +242,7 @@ public sealed class FactoryCacheTransferTests
             }
             return result;
         }
-        public void AssertCommit(List<(CsHead Head, byte[] Body)> frames, ulong seq)
+        public void AssertCommit(List<(CsHead Head, byte[] Body)> frames, ulong seq, string item = Item)
         {
             int inventory = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScItemBagSyncModify);
             int commit = frames.FindIndex(f => f.Head.MsgId == (int)CmdId.ScFactoryModify);
@@ -190,7 +255,7 @@ public sealed class FactoryCacheTransferTests
                 Assert.NotNull(Reply(frames[ack]).MoveItemCacheToDepot);
                 Assert.True(frames[ack].Body.AsSpan().IndexOf(new byte[] { 0xC2, 0x01, 0x00 }) >= 0);
                 var delta = Serializer.Deserialize<ScItemBagSyncModify>(new MemoryStream(frames.First(f => f.Head.MsgId == 101).Body));
-                Assert.Equal(DestinationCount(), delta.FactoryDepot!.Items[Item]);
+                Assert.Equal(Interest.Inventory.FactoryItems[item], delta.FactoryDepot!.Items[item]);
                 Assert.Null(delta.Bag);
             }
             else Assert.NotNull(Reply(frames[ack]).MoveItemCacheToBag);

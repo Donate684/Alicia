@@ -276,7 +276,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         OnPlayerCountChanged?.Invoke(_activePlayers);
 
         var endpoint = client.Client.RemoteEndPoint?.ToString() ?? "Unknown";
-        var interest = new SceneInterestManager();
+        var interest = new SceneInterestManager { FullStreamingScene = SceneStreamingExperiment.ReadScene() };
         OnLog?.Invoke("SUCCESS", "Session", $"Client connected: {endpoint}");
 
         using var stream = client.GetStream();
@@ -497,6 +497,8 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                     }, ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllBitset, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Bitsets.BuildSyncPacket(), ct);
+                await SendPacketAsync(stream, CmdId.ScSyncWikiPin, Interlocked.Increment(ref _serverNotifySeqId),
+                    WikiPinHandler.BuildSync(interest), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllMail, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Mail.BuildSyncPacket(), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllRoleScene, Interlocked.Increment(ref _serverNotifySeqId),

@@ -76,6 +76,7 @@ public sealed partial class GameServer
         RewardWallet.Settle(interest);
         if (interest.Inventory.ReconcileEquipmentSlots(_tables))
             invDirty = true;
+        invDirty |= interest.Inventory.ReconcileEquipmentBagLocations();
         if (interest.Inventory.ReconcileValuableBagItems(_tables))
             invDirty = true;
         if (interest.Inventory.UnlockOwnedBlueprintFormulas(_tables).Count > 0)
@@ -224,6 +225,8 @@ public sealed partial class GameServer
 
         // 10. ScSyncAllBitset (CmdId: 165)
         await SendPacketAsync(stream, CmdId.ScSyncAllBitset, ++serverSeqId, interest.Bitsets.BuildSyncPacket(), ct);
+        if (interest.WikiPins.Count > 0)
+            await SendPacketAsync(stream, CmdId.ScSyncWikiPin, ++serverSeqId, WikiPinHandler.BuildSync(interest), ct);
 
         // 11. ScSyncAllMail (CmdId: 400) — never emit duplicate ScNewMailNotify on login
         await SendPacketAsync(stream, CmdId.ScSyncAllMail, ++serverSeqId, interest.Mail.BuildSyncPacket(), ct);

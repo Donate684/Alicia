@@ -117,6 +117,26 @@ public sealed class ItemLockInteractionTests
     }
 
     [Fact]
+    public void CampGateCircuits_EnterTogetherAndStayLoadedOutsideNormalInterestRadius()
+    {
+        using var c = new Context();
+        const string map = "map01_lv002";
+        var scene = c.Levels.GetScene(map)!;
+        ulong[] circuit = [72, 81, 359, 369, 1025, 1058, 1061, 1086, 1098];
+        var far = new Vector(900, 30, 900);
+        c.Interest.TransitionToScene(map, 2, far, new());
+        var initial = c.Interest.InitializeScene(scene, map, 2, far, new(), resetDead: false);
+        var streamed = initial.Interactives.Select(actor => actor.CommonInfo!.Id).ToHashSet();
+        Assert.All(circuit, id => Assert.Contains(id, streamed));
+        Assert.DoesNotContain(20037UL, streamed);
+
+        c.Interest.UpdatePosition(scene, new Vector(102.616f, 30.844f, 195.039f), null);
+        var (_, leave) = c.Interest.UpdatePosition(scene, far, null);
+        Assert.All(circuit, id => Assert.True(c.Interest.IsEntityVisible(id)));
+        Assert.DoesNotContain(leave?.ObjList ?? [], actor => circuit.Contains(actor.ObjId));
+    }
+
+    [Fact]
     public async Task AnyMapAuthoredCost_ConsumesAcrossSplitStores_AndDoesNotTrustRequestCost()
     {
         using var c = new Context();

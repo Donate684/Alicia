@@ -100,12 +100,20 @@ public sealed partial class GameServer
         ScObjectEnterView enter, ulong sequence, CancellationToken ct, bool syncNpcTransforms = true)
     {
         DoorStateSync.ProjectSpawn(CreateContext(stream, interest, ct), _levelData.GetScene(enter.SceneName), enter);
-        await SendPacketAsync(stream, CmdId.ScObjectEnterView, sequence, enter, ct);
-        if (!syncNpcTransforms) return;
-        var moves = interest.GetStreamedNpcTransformMoves(enter.Detail?.NpcList
-            .Select(n => n.CommonInfo!.Id) ?? []);
-        if (moves.Count > 0)
-            await SendPacketAsync(stream, CmdId.ScMoveObjectMove, Interlocked.Increment(ref _serverNotifySeqId),
-                new ScMoveObjectMove { MoveInfo = moves, ServerNotify = true }, ct);
+        IEnumerable<ScObjectEnterView> packets = interest.StreamsWholeScene
+            ? SceneStreamingExperiment.SplitEnterView(enter) : [enter];
+        ulong? packetSequence = sequence;
+        foreach (var packet in packets)
+        {
+            await SendPacketAsync(stream, CmdId.ScObjectEnterView, packetSequence ?? Interlocked.Increment(ref _serverNotifySeqId), packet, ct);
+            packetSequence = null;
+            if (syncNpcTransforms)
+            {
+                var moves = interest.GetStreamedNpcTransformMoves(packet.Detail?.NpcList.Select(n => n.CommonInfo!.Id) ?? []);
+                if (moves.Count > 0)
+                    await SendPacketAsync(stream, CmdId.ScMoveObjectMove, Interlocked.Increment(ref _serverNotifySeqId),
+                        new ScMoveObjectMove { MoveInfo = moves, ServerNotify = true }, ct);
+            }
+        }
     }
 }
