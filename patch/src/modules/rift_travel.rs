@@ -56,30 +56,18 @@ fn hide_test_banner(source: &str) -> Option<String> {
 
 fn update_exchange_offers(source: &str) -> Option<String> {
     const SORT: &str = r#"    table.sort(self.m_items, Utils.genSortFunction({"sortId"}, true))"#;
+    const FILTER: &str = r#"if item.itemId == "chr_0006_wolfgd" or item.itemId == "chr_0008_kholec" then"#;
     const OFFERS: &str = r#"    if self.m_shopId == "temp_shop" then
-        local hasKholc = false
         for index = #self.m_items, 1, -1 do
             local item = self.m_items[index]
-            if item.itemId == "chr_0006_wolfgd" then
+            if item.itemId == "chr_0006_wolfgd" or item.itemId == "chr_0008_kholec" then
                 table.remove(self.m_items, index)
-            elseif item.itemId == "chr_0008_kholec" then
-                hasKholc = true
             end
-        end
-        if not hasKholc then
-            local _, soldCount = shopInfo.AlreadySellCount:TryGetValue(64)
-            local count = math.max(1 - (soldCount or 0), 0)
-            table.insert(self.m_items, {
-                id = 64, itemId = "chr_0008_kholec", sortId = 13,
-                count = count, soldCount = soldCount or 0, isSoldOut = count == 0,
-                isLocked = false, itemCount = 1, shopId = self.m_shopId,
-                moneyId = "item_diamond", price = 150
-            })
         end
     end"#;
     if !source.contains("ShopCtrl._RefreshData = HL.Method()")
         || !source.contains("Tables.bloc.blocShopItemTable[self.m_shopId]")
-        || source.contains("local hasKholc = false")
+        || source.contains(FILTER)
         || source.matches(SORT).count() != 1
     {
         return None;
@@ -303,7 +291,7 @@ end"#;
     }
 
     #[test]
-    fn removes_wulfgard_and_keeps_kholc_available_before_the_exchange_sort() {
+    fn removes_story_recruits_before_the_exchange_sort() {
         let source = r#"ShopCtrl._RefreshData = HL.Method() << function(self)
     local shopItemMap = Tables.bloc.blocShopItemTable[self.m_shopId]
     table.sort(self.m_items, Utils.genSortFunction({"sortId"}, true))
@@ -312,11 +300,10 @@ end"#;
             let edited = update_exchange_offers(&source).unwrap();
             assert!(edited.contains(r#"if self.m_shopId == "temp_shop" then"#));
             let sort = edited.find("table.sort").unwrap();
-            assert!(edited.find(r#"if item.itemId == "chr_0006_wolfgd" then"#).unwrap() < sort);
+            assert!(edited.find(r#"if item.itemId == "chr_0006_wolfgd" or item.itemId == "chr_0008_kholec" then"#).unwrap() < sort);
             assert!(edited.contains("table.remove(self.m_items, index)"));
             assert!(!edited.contains("id = 63"));
-            assert!(edited.find(r#"id = 64, itemId = "chr_0008_kholec""#).unwrap() < sort);
-            assert!(edited.contains("if not hasKholc then"));
+            assert!(!edited.contains("id = 64"));
             assert!(update_exchange_offers(&edited).is_none());
         }
     }
