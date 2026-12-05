@@ -107,7 +107,8 @@ public static class NpcLifecycleAnalyzer
     private static (Dictionary<ulong, List<string>> Active, Dictionary<ulong, List<string>> Skipped) AnalyzeReconstructed(
         SceneData scene, TableAssetsLoader tables, MissionManager allActiveMissions)
     {
-        var active = new Dictionary<ulong, List<string>>();
+        var active = tables.Population.ResolveReviewed(scene, allActiveMissions, tables.Missions)
+            .GroupBy(d => d.Id).ToDictionary(g => g.Key, g => g.Select(d => d.Source).ToList());
         var skipped = new Dictionary<ulong, List<string>>();
         foreach (var mission in tables.Missions.All)
         {

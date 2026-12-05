@@ -12,6 +12,31 @@ public sealed partial class ProcessorCraftTests
     private const string TechQuest = "mission_mai_e1m9_q#d0d92a";
 
     [Fact]
+    public async Task AdvancedMiningResearch_AcceptsMissionAfterTheCommittedTechnologyReply()
+    {
+        const string tech = "tech_tundra_2_miner_2";
+        const string mission = "mission_fac_e2m2";
+        using var f = new Fixture();
+        var inventory = f.Interest.Inventory;
+        var definition = f.Tables.FactoryTechNodes[tech];
+        string previousLayer = f.Tables.FactoryTechPreviousLayers[definition.Layer];
+        inventory.UnlockedTechnologies.UnionWith(f.Tables.FactoryTechNodes.Values
+            .Where(n => n.Layer == previousLayer).Select(n => n.TechId).Concat(definition.PreNode));
+        inventory.FactoryItems["item_glass_cmpt"] = 10;
+        var request = new CsFactorySttUnlockNode { NodeId = tech };
+
+        var frames = await f.Send(request, (int)Alicia.Core.Network.CmdId.CsFactorySttUnlockNode, 900);
+        int acknowledgement = frames.FindIndex(f => f.Head.MsgId == 204 && f.Head.UpSeqId == 900);
+        int acceptedAt = frames.FindIndex(f => f.Head.MsgId == 112 &&
+            Read<ScMissionStateUpdate>(f.Body) is { MissionId: mission, MissionState: 2 });
+        Assert.True(acknowledgement >= 0 && acceptedAt > acknowledgement);
+        Assert.Contains(PlayerSaveManager.LoadInventory(f.Interest.Uid).UnlockedTechnologies!, id => id == tech);
+        Assert.Contains(PlayerSaveManager.LoadMissions(f.Interest.Uid).Missions, m => m.MissionId == mission && m.MissionState == 2);
+        Assert.DoesNotContain(await f.Send(request, (int)Alicia.Core.Network.CmdId.CsFactorySttUnlockNode, 901),
+            f => f.Head.MsgId == 112 && Read<ScMissionStateUpdate>(f.Body).MissionId == mission);
+    }
+
+    [Fact]
     public async Task AssemblyResearchCommitsStationLevelAndCostsTogether()
     {
         const string tech = "tech_tundra_2_proc_1", cost = "item_glass_cmpt";

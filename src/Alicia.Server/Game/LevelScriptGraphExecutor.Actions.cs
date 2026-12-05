@@ -35,25 +35,77 @@ public static partial class LevelScriptGraphExecutor
 
         Record(ctx, actionId, type, "action", "visited");
 
-        if (CreditsRiftCombatContinuation(rt, ctx, actionId, type, nextId) is int creditsNext)
+        // The client owns these complete presentation chains and their timing.
+        if (ctx.Header == "OnServerDialogExit" &&
+            (ctx.SceneName, scriptId, actionId, type) is
+                ("map01_lv001", 10003, 10, "SetEnablePlayerMove") or
+                ("map01_lv002", 10014, 2, "NpcPlayMontage") or
+                ("map01_lv006", 120001, 4 or 14, "BlackScreenSpecAction"))
+        {
+            Record(ctx, actionId, type, "deferred", "The native dialog-exit sequence owns this continuation.");
+            return;
+        }
+
+        // Both material checks only gate a native radio hint and its one-shot flag.
+        if (ctx.Header == "OnScriptStart" &&
+            (ctx.SceneName, scriptId, actionId, type) is ("map01_lv001", 40010, 1, "CheckBoolIfFalse"))
+        {
+            Record(ctx, actionId, type, "client-presentation", "The native resource hint reads the bag and owns its one-shot flag.");
+            return;
+        }
+
+        if (ctx.NativeCombat?.OwnsCombat(actionId) == true)
+        {
+            Record(ctx, actionId, type, "client-combat", "Reviewed native buff/context or terminal buff lifetime.");
+            WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+            return;
+        }
+        if (ctx.NativeCombat?.OwnsNpcLoop(actionId) == true)
+        {
+            Record(ctx, actionId, type, "client-owned", "The native loop applies talk state to its NPCs.");
+            WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+            return;
+        }
+
+        if (type == "WaitForOneFrame" && ctx.Header == "OnCustomEvent" && ctx.EventName == "SpawnWait" &&
+            actions.TryGetValue(nextId, out var afterFrame) && IsNativeWaveEvent(afterFrame))
+        {
+            // The client resumes this frame, then creates the authored wave through the normal RPC.
+            Record(ctx, actionId, type, "deferred", "The native frame and subsequent create request own the next wave.");
+            return;
+        }
+
+        if (CreditsRiftCompletionContinuation(rt, ctx, actionId, type, nextId) is int creditsNext)
         {
             WalkAction(scriptId, rt, creditsNext, actions, getters, ctx, output, customQueue, ref steps);
             return;
         }
 
         // Client-driven blocking nodes: stop server graph traversal and await client property update
-        if (type is "PlayFmvAction" or "PlayCutsceneAction" or "MainCharMoveTo" or "StartDialogAction" or "ShowUIReadingPopPanel")
+        if (ScriptGraphCapabilities.Boundaries.Contains(type))
         {
             Record(ctx, actionId, type, "deferred", "Client-owned blocking action.");
             return;
         }
 
-        if (ctx.SceneName == "map01_dg011" && ctx.Header == "OnEntityDie" &&
-            scriptId is 4 or 6 or 7 or 8 or (>= 9 and <= 12) &&
-            (type, actionId - (scriptId <= 8 ? 3 : 41)) is
-                ("AddBuffsToTargetSelves", 0) or ("WaitForSeconds", 1) or ("FinishBuffs", 2))
+        if (type == "TeleportToPosition" && ctx.SceneName == "map01_lv005" && scriptId == 100025 &&
+            ctx.Header == "OnCustomEvent" && ctx.EventName == "startDlgQ3" && actionId == 22)
         {
-            Record(ctx, actionId, type, "client-combat", "The native graph owns the three-second final protection.");
+            Record(ctx, actionId, type, "deferred", "The native transition requests teleport before starting its dialog.");
+            return;
+        }
+
+        if (type == "WhileAction" && ctx.SceneName == "map01_lv005" && scriptId == 100022 &&
+            ctx.Header == "OnCustomEvent" && (ctx.EventName, actionId) is ("beforeTalk", 1) or ("afterTalk", 20))
+        {
+            // Both voice loops depend on native dialog lifecycle, actor visibility and random waits.
+            Record(ctx, actionId, type, "client-presentation", "The native graph runs this ambient voice loop.");
+            return;
+        }
+
+        if (ScriptGraphCapabilities.ClientInputActions.Contains(type))
+        {
+            Record(ctx, actionId, type, "client-input", "The native graph controls local player input.");
             WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
             return;
         }
@@ -61,7 +113,11 @@ public static partial class LevelScriptGraphExecutor
         if (type == "WaitForSeconds")
         {
             double secs = ReadFloatParam(a, "_seconds", rt, getters, ctx);
-            if (!double.IsFinite(secs) || secs < 5.0)
+            // This mixed camera/gate intro must keep its authored short delays;
+            // otherwise it closes all gates and completes PlayCamera on arrival.
+            bool exactIntroWait = ctx.SceneName == "map01_dg010" && scriptId == 15 &&
+                double.IsFinite(secs) && secs >= 0;
+            if (!double.IsFinite(secs) || secs < 5.0 && !exactIntroWait)
             {
                 // Keep short/non-positive delays (< 5s) synchronous for compatibility with existing flows.
                 Record(ctx, actionId, type, "approximate", "Short delay (< 5s) executed immediately.");
@@ -75,7 +131,7 @@ public static partial class LevelScriptGraphExecutor
                 return;
             }
 
-            long delayMs = Math.Clamp((long)Math.Round(secs * 1000.0), 5000L, 3_600_000L);
+            long delayMs = Math.Clamp((long)Math.Round(secs * 1000.0), exactIntroWait ? 0L : 5000L, 3_600_000L);
             long dueUtcMs = ctx.UtcNowMs + delayMs;
             output.ScheduledContinuations.Add(new PendingScriptContinuation(
                 ctx.SceneName,
@@ -92,32 +148,43 @@ public static partial class LevelScriptGraphExecutor
 
         switch (type)
         {
-            case "PrepareSubBlackboard" or "SetFloat" when ctx.SceneName == "map01_dg011" &&
-                scriptId is >= 9 and <= 12 && ctx.Header == "OnScriptActive" &&
-                (type, actionId) is ("PrepareSubBlackboard", 123) or ("SetFloat", 124):
-                Record(ctx, actionId, type, "client-combat", "Initializes the native healing buff context.");
-                break;
+            case "SetBool" when ctx.SceneName == "map01_lv005" && scriptId == 100028 &&
+                ctx.Header == "OnScriptStart" && actionId == 2:
+                // The native OnScriptStart reads and sets isDone before playing the timeline.
+                // Publishing true here can take the client's already-played branch.
+                Record(ctx, actionId, type, "deferred", "The native timeline owns its one-shot start flag.");
+                return;
+            case "SetBool" when ctx.SceneName == "map01_dg010" && scriptId == 15 &&
+                ctx.Header == "OnCustomEvent" && actionId == 27:
+                Record(ctx, actionId, type, "deferred", "The native camera sequence reports PlayCamera after completion.");
+                return;
 
-            case "AddBuffsToTargetSelves" or "WaitForOneFrame" or "FinishBuffs" when ctx.SceneName == "map01_dg011" &&
-                scriptId is >= 9 and <= 12 && ctx.Header == "OnCustomEvent" && ctx.EventName == "BuffOn" &&
-                (type, actionId - (scriptId == 9 ? 3 : 0)) is
-                    ("AddBuffsToTargetSelves", 91) or ("WaitForOneFrame", 93) or ("FinishBuffs", 92):
-                Record(ctx, actionId, type, "client-combat", "The native graph applies and releases the healing buff.");
+            case "SetTargetForceInFight":
+                ValidateVisibilityContext(a, ctx.SceneName);
+                if (LiteralEntityId(a, "_target") == 0 || !HasLiteralBool(a, "_forceInFight"))
+                    throw new ScriptEvaluationException("Native force-in-fight requires a resolved local target and literal flag.");
+                Record(ctx, actionId, type, "client-combat", "The native arena graph controls the actor's combat state.");
                 break;
-
-            case "RepeatAction" when ctx.SceneName == "map01_lv001" &&
-                scriptId is 20004 or 20006 or 20007 && actionId == 1:
-                Record(ctx, actionId, type, "client-owned", "The native loop applies the synchronized talk flag to each NPC.");
-                break;
-
-            case "PushableBoxReset" when ctx.SceneName == "map01_lv001" && scriptId is 30018 or 70001 &&
-                ctx.Header == "OnScriptEnd":
+            case "PushableBoxReset":
+                ValidateVisibilityContext(a, ctx.SceneName);
+                if (LiteralEntityId(a, "_source") == 0)
+                    throw new ScriptEvaluationException("Native box reset requires a literal source logicId.");
                 Record(ctx, actionId, type, "client-owned", "The native graph resets the box's physics state.");
                 break;
 
             case "BlackboardSetFloat" when ctx.SceneName == JumpRiftLifts.Scene && scriptId == 4 &&
                 ctx.Header == "OnPropertyChanged" && actionId == 4:
                 Record(ctx, actionId, type, "client-presentation", "The native graph uses this timestamp for a debug display.");
+                break;
+
+            case "SetEntityPosition" when ctx.SceneName == "map01_lv001" && scriptId is 5 or 30001 &&
+                LiteralEntityId(a, "_target") == 30278:
+                Record(ctx, actionId, type, "client-presentation", "The native railcar graph positions the cargo.");
+                break;
+
+            case "PlayAudioOnTarget" when ctx.SceneName == "map01_lv001" && scriptId == 30001 &&
+                ctx.Header == "OnPropertyChanged" && actionId == 17:
+                Record(ctx, actionId, type, "client-presentation", "The native railcar graph plays the movement sound.");
                 break;
 
             case string presentation when ScriptGraphCapabilities.ClientPresentationActions.Contains(presentation):
@@ -182,7 +249,12 @@ public static partial class LevelScriptGraphExecutor
                 int branch = cond
                     ? (a.TryGetProperty("_onTrueID", out var tEl) ? tEl.GetInt32() : -1)
                     : (a.TryGetProperty("_onFalseID", out var fEl) ? fEl.GetInt32() : -1);
-                WalkAction(scriptId, rt, branch, actions, getters, ctx, output, customQueue, ref steps);
+                // Exported optional IfElse outputs use zero for an unconnected
+                // port. Still execute a real action 0, and diagnose other bad IDs.
+                if (branch == 0 && !actions.ContainsKey(0))
+                    Record(ctx, actionId, type, "empty-branch", "Selected output is unconnected.");
+                else
+                    WalkAction(scriptId, rt, branch, actions, getters, ctx, output, customQueue, ref steps);
                 break;
             }
 
@@ -207,9 +279,14 @@ public static partial class LevelScriptGraphExecutor
 
             case "ShowEntity":
             {
-                ValidateVisibilityContext(a, ctx.SceneName);
+                ValidateVisibilityContext(a, ctx.SceneName, allowCallback: true);
                 ulong tid = ReadEntityIdParam(a, "_target", ctx);
                 if (tid == 0) throw new ScriptEvaluationException("Unresolved ShowEntity target.");
+                if (WaitsForVisibilityCallback(a))
+                {
+                    Record(ctx, actionId, type, "deferred", "Client-owned entity visibility callback and continuation.");
+                    return;
+                }
                 if (tid > 0)
                 {
                     rt.SpawnedEntityIds.Add(tid);
@@ -221,7 +298,12 @@ public static partial class LevelScriptGraphExecutor
 
             case "ShowEntityList":
             {
-                var ids = ReadVisibilityEntityList(a, rt, ctx.SceneName, out string listKey);
+                var ids = ReadVisibilityEntityList(a, rt, ctx.SceneName, out string listKey, allowCallback: true);
+                if (WaitsForVisibilityCallback(a))
+                {
+                    Record(ctx, actionId, type, "deferred", "Client-owned entity-list visibility callback and continuation.");
+                    return;
+                }
                 int added = 0;
                 foreach (ulong id in ids)
                 {
@@ -248,9 +330,19 @@ public static partial class LevelScriptGraphExecutor
             case "HideEntity":
             case "DestroyEntity":
             {
-                ValidateVisibilityContext(a, ctx.SceneName);
+                // The railcar graph sends CsSceneDestroyEntity after its one-second wait.
+                // This terminal callback must not abort the parallel switch-property write.
+                bool nativeRailcarHide = type == "HideEntity" && ctx.SceneName == "map01_lv001" &&
+                    scriptId == 30001 && ctx.Header == "OnPropertyChanged" && actionId == 5 && nextId < 0 &&
+                    LiteralEntityId(a, "_target") == 30412;
+                ValidateVisibilityContext(a, ctx.SceneName, allowCallback: nativeRailcarHide);
                 ulong tid = ReadEntityIdParam(a, "_target", ctx);
                 if (tid == 0) throw new ScriptEvaluationException("Unresolved HideEntity target.");
+                if (WaitsForVisibilityCallback(a))
+                {
+                    Record(ctx, actionId, type, "deferred", "The client requests the railcar inspection prop removal.");
+                    return;
+                }
                 if (tid > 0)
                 {
                     rt.SpawnedEntityIds.Remove(tid);
@@ -396,4 +488,18 @@ public static partial class LevelScriptGraphExecutor
 
         WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
     }
+
+    private static bool IsNativeWaveEvent(JsonElement action) =>
+        ShortType(action) == "RaiseScriptEvent" &&
+        action.TryGetProperty("_nextID", out var next) && next.ValueKind == JsonValueKind.Number && next.GetInt32() == -1 &&
+        action.TryGetProperty("_eventKey", out var key) && key.ValueKind == JsonValueKind.Object &&
+        key.TryGetProperty("paramSource", out var source) && source.ValueKind == JsonValueKind.Number && source.GetInt32() == 0 &&
+        key.TryGetProperty("constValue", out var name) && name.ValueKind == JsonValueKind.String && name.GetString() == "SpawnEnemy" &&
+        HasLiteralBool(action, "_withEmptyContext") && action.GetProperty("_withEmptyContext").GetProperty("constValue").GetBoolean() &&
+        IsSelfScriptReference(action, "_sender") && IsSelfScriptReference(action, "_receiver");
+
+    private static bool IsSelfScriptReference(JsonElement action, string field) =>
+        action.TryGetProperty(field, out var reference) && reference.ValueKind == JsonValueKind.Object &&
+        reference.TryGetProperty("paramSource", out var source) && source.ValueKind == JsonValueKind.Number && source.GetInt32() == 2 &&
+        reference.TryGetProperty("path", out var path) && path.ValueKind == JsonValueKind.String && path.GetString() == "self";
 }

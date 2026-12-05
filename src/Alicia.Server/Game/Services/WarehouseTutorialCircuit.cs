@@ -1,7 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using Alicia.Core.Network;
-using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
 
 namespace Alicia.Server.Game;
@@ -63,13 +61,7 @@ internal static class WarehouseTutorialCircuit
             !MatchesLayout(ctx, scene))
             return null;
 
-        var nodes = player.Inventory.FactoryNodes.Where(n => n.SceneName == player.CurrentScene).ToList();
-        var receivers = nodes.Where(n => n.InstKey == ReceiverKey && n.TemplateId == "power_port_1" &&
-            n.InteractiveTemplateId == "int_fac_power_port_1" && n.LogicTargetId == WireId).Take(2).ToList();
-        if (receivers.Count != 1 || receivers[0].Disabled || receivers[0].RepairId.Length != 0)
-            return false;
-        return FactoryPowerGraph.Evaluate(nodes, player.Inventory.FactoryConnections, ctx.Tables)
-            .PoweredNodes.Contains(receivers[0].NodeId);
+        return FactoryReceiverCircuit.IsReceiverPowered(ctx, player.CurrentScene, ReceiverKey, WireId);
     }
 
     internal static bool? GateOpen(SessionContext ctx, SceneData? scene)
@@ -90,29 +82,13 @@ internal static class WarehouseTutorialCircuit
         if (player.PendingTeleportOnSceneLoad || SwitchPower(ctx, scene) is not bool supplied)
             return;
 
-        var value = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [supplied] };
-        var properties = new Dictionary<string, DynamicParameter> { ["is_enabled"] = value };
-        bool changed = !DynamicParameterValues.Same(player.GetInteractiveProperties(SwitchId)?.GetValueOrDefault("is_enabled"), value);
-        if (changed)
-        {
-            var before = player.SnapshotInteractiveProperties(SwitchId);
-            player.UpdateInteractiveProperties(SwitchId, properties);
-            if (!PlayerSaveManager.TrySaveWorld(player.Uid, player.ExportWorldSave()))
-            {
-                player.RestoreInteractiveProperties(SwitchId, before);
-                return;
-            }
-        }
-
-        if ((changed || correctClient) && player.IsEntityVisible(SwitchId))
-            await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
-            {
-                SceneName = scene!.SceneId, Id = SwitchId, Properties = properties, ClientOperate = false
-            });
+        if (await FactoryReceiverCircuit.SyncSwitchPowerAsync(ctx, scene!.SceneId, SwitchId, supplied, correctClient)
+            is not { } power)
+            return;
 
         // Also recover a disconnect between the power-property commit and the quest commit.
-        if (changed || supplied && player.Missions.IsQuestProcessing(ConnectQuest))
-            await events.ProcessInteractivePropertyChangedAsync(ctx, scene!.SceneId, SwitchId, properties);
+        if (power.Changed || supplied && player.Missions.IsQuestProcessing(ConnectQuest))
+            await events.ProcessInteractivePropertyChangedAsync(ctx, scene.SceneId, SwitchId, power.Properties);
         await DoorStateSync.SyncAsync(ctx, scene, events, DoorStateSync.WarehouseGate);
     }
 }

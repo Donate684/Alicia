@@ -6,7 +6,7 @@ namespace Alicia.Server.Game;
 /// <summary>Authored TriggerObserver box/sphere geometry shared by area and building conditions.</summary>
 public static class SceneTriggerGeometry
 {
-    public static bool Contains(LvInteractive area, Vector point)
+    public static bool Contains(LvInteractive area, Vector point, bool horizontalOnly = false)
     {
         if (!Finite(point.X, point.Y, point.Z, area.Position.X, area.Position.Y, area.Position.Z,
                 area.Scale.X, area.Scale.Y, area.Scale.Z, area.Rotation.Y) ||
@@ -48,7 +48,7 @@ public static class SceneTriggerGeometry
         float sy = Float(size[1]) * Math.Abs(area.Scale.Y) / 2;
         float sz = Float(size[2]) * Math.Abs(area.Scale.Z) / 2;
         return Finite(sx, sy, sz) && sx > 0 && sy > 0 && sz > 0 &&
-            Math.Abs(x) <= sx && Math.Abs(y) <= sy && Math.Abs(z) <= sz;
+            Math.Abs(x) <= sx && (horizontalOnly || Math.Abs(y) <= sy) && Math.Abs(z) <= sz;
     }
 
     private static float Float(LvPropertyArrayItem value) => BitConverter.Int32BitsToSingle((int)value.ValueBit64);

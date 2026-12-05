@@ -3,6 +3,42 @@
   "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
   "Routes": [
     {
+      "MissionId": "mission_fac_e2m1",
+      "Provenance": "Reviewed reconstruction from the retained mission and the recorded Andre hand-in. The visible course reaches the actionless auto-succeed q#170. q#160 declares one auxiliary continuation, and q#160_1 has only an unlabeled check that mobility is not Processing. Keep that predicate as a separate branch so giving Andre the completed report can close the belt course while mobility is active.",
+      "MainQuestIds": ["mission_fac_e2m1#100", "mission_fac_e2m1#20", "mission_fac_e2m1#30", "mission_fac_e2m1#110", "mission_fac_e2m1#120", "mission_fac_e2m1#130", "mission_fac_e2m1#140", "mission_fac_e2m1#160", "mission_fac_e2m1#170"],
+      "Branches": [
+        { "QuestId": "mission_fac_e2m1#160_1", "StartAfterQuestId": "mission_fac_e2m1#160", "ServerConditionOnly": true, "Rationale": "Original auxiliary reciprocal mission-state predicate, ref 1023; it has no player objective." }
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m3",
+      "Provenance": "Reviewed reconstruction from the original mobility quest export and the recorded Andre hand-in. Native q#7 immediately follows the hand-in and has no objectives, action ports, rewards or start requirements. Keep the existing placement/dialogue path, the paired placement monitor and its alternate opening dialogue, the spare-pylon preparation and the reciprocal belt-course monitor as separate content.",
+      "MainQuestIds": ["mission_fac_e2m3#1", "mission_fac_e2m3#2", "mission_fac_e2m3#3", "mission_fac_e2m3#5", "mission_fac_e2m3#6", "mission_fac_e2m3#7"],
+      "Branches": [
+        { "QuestId": "mission_fac_e2m3#2_1", "StartAfterQuestId": "mission_fac_e2m3#1", "Rationale": "The opening declares an auxiliary quest for players with pylons in both areas." },
+        { "QuestId": "mission_fac_e2m3#2_2", "StartAfterQuestId": "mission_fac_e2m3#2_1", "Rationale": "The alternate Andre conversation shares the original introduction trunks and references both placements." },
+        { "QuestId": "mission_fac_e2m3#4", "StartAfterQuestId": "mission_fac_e2m3#3", "Rationale": "Carry a spare pylon before heading to the second site; the native OnStart radio concerns that preparation." },
+        { "QuestId": "mission_fac_e2m3#6_1", "StartAfterQuestId": "mission_fac_e2m3#6", "ServerConditionOnly": true, "Rationale": "Original reciprocal belt-course state predicate with no player objective, ref 1025." }
+      ]
+    },
+    {
+      "MissionId": "mission_fac_e2m2",
+      "Provenance": "Reviewed reconstruction from the two original building predicates and three Kaynes dialog variants. Episode acceptance observes outcomes 1 and 2, and the tutorial accepts outcome 3. Preserve the original terminal fade and reward after the both-mines dialogue.",
+      "MainQuestIds": ["mission_fac_e2m2#1", "mission_fac_e2m2#2", "mission_fac_e2m2#3"],
+      "Branches": [
+        { "QuestId": "mission_fac_e2m2#3_1", "StartAfterQuestId": "mission_fac_e2m2#2", "Rationale": "Originium mine building predicate." },
+        { "QuestId": "mission_fac_e2m2#3_2", "StartAfterQuestId": "mission_fac_e2m2#2", "Rationale": "Both mining areas building predicate." },
+        { "QuestId": "mission_fac_e2m2#3_1_1", "StartAfterQuestId": "mission_fac_e2m2#3_1", "Rationale": "Kaynes directs the player to the Krystallite mine." },
+        { "QuestId": "mission_fac_e2m2#3_2_1", "StartAfterQuestId": "mission_fac_e2m2#3_2", "Rationale": "Kaynes acknowledges both mines." },
+        { "QuestId": "mission_fac_e2m2#3_2_2", "StartAfterQuestId": "mission_fac_e2m2#3_2_1", "Rationale": "Native terminal fade after the both-mines dialogue." }
+      ],
+      "CompletionResults": {
+        "mission_fac_e2m2#3": 1,
+        "mission_fac_e2m2#3_1_1": 2,
+        "mission_fac_e2m2#3_2_2": 3
+      }
+    },
+    {
       "MissionId": "mission_mai_e2m4",
       "NextMissionId": "mission_mai_e2m5",
       "Provenance": "USER-REVIEWED RECONSTRUCTION: fresh d33c1d44 event268 completes actual map01_lv006 arrival q50 then wrongly starts old-map three-enemy q45. User explicitly chooses preserving mandatory combat and will roll back their own save. Preserve main01/05/10/20/40, place authored q45 (50427/50428/50429, view5) after the final approach and before q50 actual next-map arrival. This is a reviewed local sequence, not numeric sorting or a recovered original server graph. All seven catalog-owned stages retained; separately catalog-owned mission_e2m4 hidden aliases unchanged/unresolved. Original episode_mai_2 ref1000 accepts e2m5 on actual map01_lv006; reviewed next edge e2m4-to-e2m5 avoids dictionary fallback into e2m7, whose original gate instead requires e2m9 succeed1 or e2m6 completed. No late-save migration, auto completion or historical kills. Evidence: docs/audits/BLIGHTED_PATH_ORDER.md.",

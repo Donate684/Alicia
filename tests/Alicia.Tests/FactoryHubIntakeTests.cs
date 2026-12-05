@@ -12,6 +12,68 @@ namespace Alicia.Tests;
 public sealed class FactoryHubIntakeTests
 {
     [Fact]
+    public async Task BeltTutorialCountsTheSavedHubFeedAndRequiresASeparateReturnRoute()
+    {
+        const string scene = "map01_lv001", mission = "mission_fac_e2m1", repair = "repair_sp_hub_1_1";
+        using var server = new GameServer();
+        var transport = (IServerTransport)server;
+        var tables = transport.Tables;
+        tables.LoadFromAssets();
+        transport.LevelData.LoadFromAssets();
+        var player = new SceneInterestManager { Uid = "belt-tutorial" };
+        player.TransitionToScene(scene, tables.GetSceneId(scene), new(), new());
+        player.PendingTeleportOnSceneLoad = false;
+        player.BindMissionCatalog(tables.Missions);
+        player.Missions.LoadFromSave(StoryNpcTrackingTests.At(mission, mission + "#130"), tables.Missions);
+        player.Inventory.LoadFromSave(new()
+        {
+            FactoryRepairedBuildings = new() { [repair] = 6 },
+            FactoryNodes =
+            [
+                new() { NodeId = 6, TemplateId = "sp_hub_1", RepairId = repair, SceneName = scene,
+                    GridX = 27, GridY = -12, Direction = 1, HubOutputItems = new() { [4] = "item_quartz_sand", [5] = "item_quartz_sand" } },
+                new() { NodeId = 188, TemplateId = "furnance_1", SceneName = scene, GridX = 32, GridY = -7, Direction = 2 },
+                new() { NodeId = 17, TemplateId = "furnance_1", SceneName = scene, GridX = 27, GridY = -26 }
+            ]
+        }, tables);
+        player.Inventory.UnlockedTechnologies.Add("tech_tundra_2_belt_1");
+        using var packets = new MemoryStream();
+        var ctx = server.CreateContext(packets, player, CancellationToken.None);
+
+        var directory = Directory.CreateTempSubdirectory("alicia-belt-tutorial-");
+        try
+        {
+            using var saves = PlayerSaveManager.UseIsolatedRoot(directory.FullName);
+            // An adjacent but detached route cannot complete the objective.
+            await Lay(1, 0, 0, [new(34, -11), new(34, -10)]);
+            Assert.True(player.Missions.IsQuestProcessing(mission + "#130"));
+
+            // Same coordinates and directions as the successful placement in the report.
+            await Lay(2, 0, 0, [new(31, -11), new(31, -10)]);
+            Assert.True(player.Missions.IsQuestProcessing(mission + "#140"));
+            Assert.Contains(PlayerSaveManager.LoadMissions(player.Uid).Quests,
+                quest => quest.QuestId == mission + "#140" && quest.QuestState == 2);
+
+            await Lay(3, 2, 1, [new(27, -27), new(26, -27), new(26, -19)]);
+            Assert.True(player.Missions.IsQuestProcessing(mission + "#160"));
+            Assert.Equal(2, player.Missions.GetScriptMissionState(mission));
+        }
+        finally { directory.Delete(recursive: true); }
+
+        async Task Lay(ulong sequence, int directionIn, int directionOut, List<ScdFactoryVector2Int> points)
+        {
+            using var payload = new MemoryStream();
+            Serializer.Serialize(payload, new CsFactoryOp
+            {
+                Index = "CHANNLE_CONVEYOR", OpType = 2,
+                PlaceBoxConveyor = new() { SceneName = scene, TemplateId = "grid_belt_01", Points = points,
+                    DirectionIn = directionIn, DirectionOut = directionOut }
+            });
+            await server.FactoryCommands.HandleFactoryOpAsync(ctx, payload.ToArray(), new() { UpSeqId = sequence });
+        }
+    }
+
+    [Fact]
     public async Task ExistingReturnBeltUnloadsIntoRepairedHubWithoutLosingCargo()
     {
         const string scene = "map01_lv001", repair = "repair_sp_hub_1_1", shell = "item_crystal_shell";

@@ -31,10 +31,10 @@ public sealed partial class TableAssetsLoader
             foreach (var (id, enemy) in enemies.EnemyTable)
                 if (enemy.EnemyId == id && !string.IsNullOrEmpty(enemy.TemplateId)) EnemyTemplateIds[id] = enemy.TemplateId;
         string path = Path.Combine(tablesDir, "DungeonConst.json");
-        if (!File.Exists(path)) return;
+        if (!Alicia.Core.Server.AssetFs.FileExists(path)) return;
         try
         {
-            var data = JsonSerializer.Deserialize<DungeonConstDef>(File.ReadAllText(path), options);
+            var data = JsonSerializer.Deserialize<DungeonConstDef>(Alicia.Core.Server.AssetFs.ReadAllText(path), options);
             if (data is not { InitStaminaLimit: > 0 } || data.MaxStaminaLimit < data.InitStaminaLimit)
                 throw new InvalidDataException("Invalid dungeon stamina limits");
             DungeonConst = data;

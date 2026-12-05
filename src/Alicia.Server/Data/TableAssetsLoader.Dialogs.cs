@@ -16,13 +16,13 @@ public sealed partial class TableAssetsLoader
     private void LoadDialogSceneActors(string root, JsonSerializerOptions options, Action<string, string, string>? log)
     {
         DialogSceneActors = new(StringComparer.Ordinal);
-        Population = ReconstructedPopulation.Load(root);
+        Population = ReconstructedPopulation.Load(root, log);
         string path = Path.Combine(root, "config", "dialog_scene_actors.json");
-        if (!File.Exists(path)) return;
+        if (!Alicia.Core.Server.AssetFs.FileExists(path)) return;
         try
         {
             DialogSceneActors = JsonSerializer.Deserialize<Dictionary<string, DialogSceneActorsDef>>(
-                File.ReadAllText(path), options) ?? new(StringComparer.Ordinal);
+                Alicia.Core.Server.AssetFs.ReadAllText(path), options) ?? new(StringComparer.Ordinal);
         }
         catch (Exception ex)
         {

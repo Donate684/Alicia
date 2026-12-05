@@ -18,7 +18,7 @@ public sealed record PendingScriptContinuation(
     int RemainingSteps = 128);
 
 /// <summary>
-/// Bounded, deterministic scheduler of deferred LevelScript continuations (WaitForSeconds >= 5s),
+/// Bounded, deterministic scheduler of deferred LevelScript continuations (long waits and reviewed short waits),
 /// keyed by DiagnosticExecution.UtcNow timestamps and preserved in diagnostic checkpoints.
 /// </summary>
 public sealed class LevelScriptScheduler

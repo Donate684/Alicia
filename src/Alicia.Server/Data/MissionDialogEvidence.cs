@@ -25,8 +25,8 @@ public sealed class MissionDialogEvidence
             using var stream = typeof(MissionDialogEvidence).Assembly.GetManifestResourceStream("Alicia.Server.Data.mission-dialog-evidence.json");
             var evidence = stream == null ? null : JsonSerializer.Deserialize<MissionDialogEvidence>(stream);
             string file = Path.Combine(root, "config", "missions_catalog.json");
-            if (evidence?.Version == 1 && File.Exists(file) && string.Equals(evidence.CatalogSha256,
-                Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))), StringComparison.OrdinalIgnoreCase)) return evidence;
+            if (evidence?.Version == 1 && Alicia.Core.Server.AssetFs.FileExists(file) && string.Equals(evidence.CatalogSha256,
+                Convert.ToHexString(SHA256.HashData(Alicia.Core.Server.AssetFs.ReadAllBytes(file))), StringComparison.OrdinalIgnoreCase)) return evidence;
             log?.Invoke("WARN", "Mission", "Dialog completion evidence missing/stale; source regeneration required.");
         }
         catch (Exception ex) when (ex is IOException or JsonException)

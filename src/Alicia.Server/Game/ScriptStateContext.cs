@@ -13,7 +13,8 @@ public sealed class ScriptStateContext
     public Func<ulong, bool>? EntityIsDead { get; init; }
 }
 
-public sealed record ScriptStateEvent(string Kind, string Id, int NewState, int? OldState = null, int SucceedId = 0);
+public sealed record ScriptStateEvent(string Kind, string Id, int NewState, int? OldState = null, int SucceedId = 0,
+    IReadOnlyList<string>? DialogTrunkIds = null);
 public sealed record ScriptTraceEntry(int ScriptId, string Header, int NodeId, string NodeType, string Status, string Message);
 internal sealed class ScriptEvaluationException(string message) : Exception(message);
 

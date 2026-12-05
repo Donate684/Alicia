@@ -23,8 +23,8 @@ public sealed class RepairConditionEvidence
             using var stream = typeof(RepairConditionEvidence).Assembly.GetManifestResourceStream("Alicia.Server.Data.repair-condition-evidence.json");
             var data = stream == null ? null : JsonSerializer.Deserialize<RepairConditionEvidence>(stream);
             string file = Path.Combine(root, "config", "missions_catalog.json");
-            if (data?.Version != 1 || !File.Exists(file) || !string.Equals(data.CatalogSha256,
-                Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))), StringComparison.OrdinalIgnoreCase))
+            if (data?.Version != 1 || !Alicia.Core.Server.AssetFs.FileExists(file) || !string.Equals(data.CatalogSha256,
+                Convert.ToHexString(SHA256.HashData(Alicia.Core.Server.AssetFs.ReadAllBytes(file))), StringComparison.OrdinalIgnoreCase))
             { log?.Invoke("WARN", "Mission", "Repair-condition evidence missing/stale; repair objectives unavailable."); return; }
             foreach (var entry in data.Entries)
             {

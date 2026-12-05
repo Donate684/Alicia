@@ -29,7 +29,6 @@ public static class FactoryPowerGraph
         var regions = nodes.GroupBy(n => tables.GetFactoryRegion(n.SceneName))
             .Where(group => group.Key != null).ToDictionary(group => group.Key!, group => group.ToList());
         var states = new Dictionary<string, FactoryPowerState>(StringComparer.Ordinal);
-        var stableSurplus = new Dictionary<string, long>(StringComparer.Ordinal);
         var neighbors = regions.Keys.ToDictionary(region => region, _ => new HashSet<string>(StringComparer.Ordinal));
         linkedRegions = new(StringComparer.Ordinal);
         foreach (var (region, group) in regions)
@@ -37,12 +36,8 @@ public static class FactoryPowerGraph
             var powered = group.Where(n => network.PoweredNodes.Contains(n.NodeId)).ToList();
             long consumption = powered.Where(n => !n.Disabled)
                 .Sum(n => Consumption(n, tables, staff));
-            long stable = powered.Where(n => !tables.FactoryPowerStations.ContainsKey(n.TemplateId))
-                .Sum(n => GetGeneration(n, tables));
-            long fuel = powered.Where(n => tables.FactoryPowerStations.ContainsKey(n.TemplateId))
-                .Sum(n => GetGeneration(n, tables));
-            states[region] = new(powered.Select(n => n.NodeId).ToHashSet(), stable + fuel, consumption);
-            stableSurplus[region] = Math.Max(0, stable - consumption);
+            long generation = powered.Sum(n => GetGeneration(n, tables));
+            states[region] = new(powered.Select(n => n.NodeId).ToHashSet(), generation, consumption);
         }
 
         foreach (var (from, to) in relays)
@@ -54,8 +49,7 @@ public static class FactoryPowerGraph
             neighbors[second].Add(first);
         }
 
-        // Transfer spare continuous supply once per connected grid. Local fuel and reserves
-        // still run on their region's clock and are excluded from cross-region budgeting.
+        // Powered reciprocal relays join the regions into one electrical grid.
         var visited = new HashSet<string>(StringComparer.Ordinal);
         foreach (string region in regions.Keys.Order(StringComparer.Ordinal))
         {
@@ -65,23 +59,21 @@ public static class FactoryPowerGraph
                 foreach (string peer in neighbors[connected[i]].Order(StringComparer.Ordinal))
                     if (visited.Add(peer)) connected.Add(peer);
             foreach (string member in connected) linkedRegions[member] = connected;
-            foreach (string receiver in connected)
-            {
-                long deficit = states[receiver].Consumption - states[receiver].Generation;
-                if (deficit <= 0) continue;
-                foreach (string donor in connected)
-                {
-                    long transfer = Math.Min(deficit, stableSurplus[donor]);
-                    if (transfer == 0) continue;
-                    states[receiver] = states[receiver] with { Generation = states[receiver].Generation + transfer };
-                    states[donor] = states[donor] with { Generation = states[donor].Generation - transfer };
-                    stableSurplus[donor] -= transfer;
-                    deficit -= transfer;
-                    if (deficit == 0) break;
-                }
-            }
         }
         return states;
+    }
+
+    internal static FactoryPowerState Combine(IEnumerable<FactoryPowerState> members)
+    {
+        var powered = new HashSet<uint>();
+        long generation = 0, consumption = 0;
+        foreach (var member in members)
+        {
+            powered.UnionWith(member.PoweredNodes);
+            generation += member.Generation;
+            consumption += member.Consumption;
+        }
+        return new(powered, generation, consumption);
     }
 
     internal static long Consumption(SavedFactoryNode node, TableAssetsLoader tables,

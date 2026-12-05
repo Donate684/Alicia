@@ -17,7 +17,8 @@ public static class ScriptGraphCapabilities
         "IfElseAction", "SwitchInt", "ShowEntity", "ShowEntityList", "HideEntity", "HideEntityList", "DestroyEntity",
         "SetBool", "BlackboardSetBool", "SetInt", "BlackboardSetInt", "SetIntIncrease",
         "BlackboardSetIntIncrease", "BlackboardSetIntInc", "SetTargetPropertyBool", "SetTargetPropertyInt", "SetTargetPropertyString",
-        "RaiseScriptEvent", "TriggerServerEvent", "SetNpcTransform", "ResetEntity", "ResetEntityList", "UnlockPrts"
+        "RaiseScriptEvent", "TriggerServerEvent", "SetNpcTransform", "ResetEntity", "ResetEntityList", "UnlockPrts",
+        "PushableBoxReset", "SetTargetForceInFight"
     };
     public static readonly IReadOnlySet<string> Boundaries = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -26,9 +27,14 @@ public static class ScriptGraphCapabilities
 
     internal static readonly IReadOnlySet<string> ClientPresentationActions = new HashSet<string>(StringComparer.Ordinal)
     {
-        "ShowUIToast_DevOnly", "BlackScreenSpecAction", "OverrideCameraParams", "ShowMapName", "CameraShake", "ExitCamera",
+        "ShowUIToast", "ShowUIToast_DevOnly", "BlackScreenSpecAction", "OverrideCameraParams", "ShowMapName", "CameraShake", "ExitCamera",
         // DynamicEnvironment assets are applied by the client's copy of the level graph.
-        "ChangeEnvironment", "ShowHideEntireHUD"
+        "ChangeEnvironment", "ShowSceneDecoration", "ShowHideEntireHUD", "BlendIntoCameraNoReturn", "BlendOutFromCamera", "BlendToCamera",
+        "PlayRadio"
+    };
+    internal static readonly IReadOnlySet<string> ClientInputActions = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "SetEnablePlayerMove", "SetEnablePlayerAction"
     };
     public static readonly IReadOnlySet<string> Getters = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -56,13 +62,21 @@ public static class ScriptGraphCapabilities
         "action" when type == "UnlockPrts" => "implemented-literal-id-known-catalog-only",
         "action" when type == "SetTargetPropertyInt" => "implemented-literal-local-target-single-key-integer-only",
         "action" when type == "SetTargetPropertyString" => "implemented-literal-local-target-single-key-string-only",
-        "action" when type is "ShowEntityList" or "HideEntityList" => "implemented-local-constant-or-blackboard-list-no-callback",
+        "action" when type == "ShowEntity" => "implemented-local-or-native-callback-boundary",
+        "action" when type == "ShowEntityList" => "implemented-local-list-or-native-callback-boundary",
+        "action" when type == "HideEntityList" => "implemented-local-constant-or-blackboard-list-no-callback",
+        "action" when type == "PushableBoxReset" => "client-physics-literal-source",
+        "action" when type == "SetTargetForceInFight" => "client-combat-literal-target-and-flag",
+        "action" when type is "AddBuffToTarget" or "AddBuffsToTargetSelves" or "FinishBuff" or "FinishBuffs" or "PrepareSubBlackboard" or "SetFloat" => "reviewed-native-buff-contract-or-unsupported",
+        "action" when type == "RepeatAction" => "native-npc-talk-loop-or-unsupported",
         "action" when Actions.Contains(type) => "implemented",
         "action" when Boundaries.Contains(type) => "client-boundary",
         "action" when ClientPresentationActions.Contains(type) => "client-presentation",
-        "action" when type == "WaitForSeconds" => "scheduled-ge5s-approximate-lt5s",
+        "action" when ClientInputActions.Contains(type) => "client-input",
+        "action" when type == "WaitForSeconds" => "native-terminal-buff-lifetime-or-scheduled-ge5s-and-reviewed-short-waits-or-approximate-other-lt5s",
         "getter" when Getters.Contains(type) => "implemented-partial-parameters",
         "condition" when type == "CheckGuideGroupComplete" => "implemented-in-GetConditionResult",
+        "condition" when type == "CheckTalkFinish" => "implemented-for-current-dialog-exit-and-literal-trunk",
         "header" => "not-dispatched-by-server-interpreter",
         "action" => "unsupported-legacy-pass-through",
         _ => "unsupported-blocks-evaluation"

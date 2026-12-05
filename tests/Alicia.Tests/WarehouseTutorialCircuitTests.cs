@@ -102,12 +102,12 @@ public sealed class WarehouseTutorialCircuitTests
         player.Inventory.FactoryConnections.Add(new() { Index = 12, SceneName = Scene,
             Ports = [new() { Type = 1, Id = fixture.SourceEndpoint }, new() { Type = 1, Id = fixture.ReceiverEndpoint }] });
 
-        await fixture.Server.FactorySync.SyncWarehouseCircuitAsync(fixture.Context);
+        await fixture.Server.FactorySync.SyncReceiverCircuitsAsync(fixture.Context);
         Assert.True(player.Missions.IsQuestProcessing(SwitchQuest));
         Assert.True(SavedBool(player.Uid, Switch, "is_enabled"));
 
         player.Inventory.FactoryConnections.Clear();
-        await fixture.Server.FactorySync.SyncWarehouseCircuitAsync(fixture.Context);
+        await fixture.Server.FactorySync.SyncReceiverCircuitsAsync(fixture.Context);
         Assert.False(SavedBool(player.Uid, Switch, "is_enabled"));
         await fixture.SendSwitchProperties(new() { ["is_on"] = Bool(true) });
         Assert.True(player.Missions.IsQuestProcessing(SwitchQuest));
@@ -115,6 +115,42 @@ public sealed class WarehouseTutorialCircuitTests
         player.Missions.LoadFromSave(StoryCharacterRewardTests.AtQuest("mission_mai_e1m3_q#9"), fixture.Context.Tables.Missions);
         Assert.Null(WarehouseTutorialCircuit.GateOpen(fixture.Context, fixture.SceneData));
         Assert.Null(WarehouseTutorialCircuit.SwitchPower(fixture.Context, fixture.SceneData));
+    }
+
+    [Fact]
+    public async Task LogisticsReceiverNeedsPowerAndASeparatePressBeforeTheAuthoredBarrierDelay()
+    {
+        const ulong switchId = 70743;
+        const ulong barrierId = 70463;
+        using var fixture = new Fixture();
+        var player = fixture.Player;
+        var receiver = Assert.Single(player.Inventory.FactoryNodes, n => n.InstKey == "map01_lv001_power_port_2");
+        Assert.Equal(70739UL, receiver.LogicTargetId);
+        var spawn = player.InitializeScene(fixture.SceneData, Scene, 21, new(214.45f, 100.02f, 241.27f), new());
+        Assert.Contains(spawn.Interactives, actor => actor.CommonInfo?.Id == receiver.InteractiveObjectId);
+        player.LevelScripts.ForceSetState(Scene, 5, LevelScriptState.Active, fixture.SceneData);
+
+        await fixture.SendSwitchProperties(new() { ["is_enabled"] = Bool(true), ["is_on"] = Bool(true) }, switchId);
+        Assert.False(player.TryGetInteractiveBool(switchId, "is_enabled", out bool enabled) && enabled);
+        Assert.False(player.TryGetInteractiveBool(switchId, "is_on", out bool pressed) && pressed);
+        Assert.True(player.IsEntityVisible(barrierId));
+
+        await fixture.LinkReceiver(receiver.NodeId * 100 + 1);
+        Assert.Single(PlayerSaveManager.LoadInventory(player.Uid).FactoryConnections);
+        Assert.True(SavedBool(player.Uid, switchId, "is_enabled"));
+        Assert.True(player.IsEntityVisible(barrierId));
+        Assert.Empty(player.LevelScripts.Continuations.Snapshot);
+
+        long beforePress = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        await fixture.SendSwitchProperties(new() { ["is_on"] = Bool(true) }, switchId);
+        Assert.True(SavedBool(player.Uid, switchId, "is_on"));
+        Assert.False(SavedBool(player.Uid, barrierId, "is_enabled"));
+        Assert.True(player.IsEntityVisible(barrierId));
+        var scheduled = Assert.Single(player.LevelScripts.Continuations.Snapshot);
+        Assert.InRange(scheduled.DueUtcMs, beforePress + 5000, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 5000);
+        Assert.Empty(player.LevelScripts.DrainDueContinuations(Scene, fixture.SceneData, scheduled.DueUtcMs - 1).HideEntityIds);
+        Assert.Contains(barrierId,
+            player.LevelScripts.DrainDueContinuations(Scene, fixture.SceneData, scheduled.DueUtcMs).HideEntityIds);
     }
 
     private static bool SavedBool(string uid, ulong id, string key) =>
@@ -148,21 +184,21 @@ public sealed class WarehouseTutorialCircuitTests
             Player.BindMissionCatalog(transport.Tables.Missions);
             FactoryBootstrap.Ensure(Player.Inventory, transport.Tables, transport.LevelData, Scene);
             SourceEndpoint = Player.Inventory.FactoryNodes.Single(n => n.TemplateId == "power_terminal_1").NodeId * 100 + 1;
-            ReceiverEndpoint = Player.Inventory.FactoryNodes.Single(n => n.TemplateId == "power_port_1").NodeId * 100 + 1;
+            ReceiverEndpoint = Player.Inventory.FactoryNodes.Single(n => n.InstKey == "map01_lv001_power_port_1").NodeId * 100 + 1;
             Context = Server.CreateContext(_output, Player, CancellationToken.None);
         }
 
-        public Task LinkReceiver() => Server.FactoryCommands.HandleFactoryOpAsync(Context, Encode(new CsFactoryOp
+        public Task LinkReceiver(uint? receiverEndpoint = null) => Server.FactoryCommands.HandleFactoryOpAsync(Context, Encode(new CsFactoryOp
         {
             Index = "CHANNEL_CONNECTION", OpType = (int)FactoryOpType.AddConnection,
             AddConnection = new() { Type = 0, SceneName = Scene, Ports =
-                [new() { Type = 1, Id = SourceEndpoint }, new() { Type = 1, Id = ReceiverEndpoint }] }
+                [new() { Type = 1, Id = SourceEndpoint }, new() { Type = 1, Id = receiverEndpoint ?? ReceiverEndpoint }] }
         }), new() { UpSeqId = 4 });
 
-        public Task SendSwitchProperties(Dictionary<string, DynamicParameter> properties) =>
+        public Task SendSwitchProperties(Dictionary<string, DynamicParameter> properties, ulong switchId = Switch) =>
             Server.WorldInteraction.HandleUpdateInteractivePropertyAsync(Context, Encode(new CsSceneUpdateInteractiveProperty
             {
-                SceneName = Scene, Id = Switch, Properties = properties
+                SceneName = Scene, Id = switchId, Properties = properties
             }), new() { UpSeqId = 5 });
 
         public async Task<List<(CsHead Head, byte[] Body)>> LoadScene()

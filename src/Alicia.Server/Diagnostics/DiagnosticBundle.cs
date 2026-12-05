@@ -11,8 +11,12 @@ public static class DiagnosticBundle
     {
         var hashes = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (string folder in new[] { "config", "tables" })
-        foreach (string file in Directory.EnumerateFiles(Path.Combine(assetsRoot, folder), "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
-            hashes[Path.GetRelativePath(assetsRoot, file).Replace('\\', '/')] = DiagnosticJson.Hash(File.ReadAllBytes(file));
+        {
+            string dir = Path.Combine(assetsRoot, folder);
+            if (!Alicia.Core.Server.AssetFs.DirectoryExists(dir)) continue;
+            foreach (string file in Alicia.Core.Server.AssetFs.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+                hashes[Path.GetRelativePath(assetsRoot, file).Replace('\\', '/')] = DiagnosticJson.Hash(Alicia.Core.Server.AssetFs.ReadAllBytes(file));
+        }
         return hashes;
     }
     public static string Write(string destination, DiagnosticRecording recording, string stateDump, IReadOnlyDictionary<string, string>? attachments = null)

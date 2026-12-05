@@ -1,5 +1,19 @@
 # Sector Relay Tower: source identity, reconstructed placement — 30 November 2026
 
+## Quarry exit relay placement — 5 December 2026
+
+The 14:03 report `1e4a2c34a3ad4fb58d58f0a83739389d` identifies the Quarry exit relay as node 65, actor 950007, paired with the Research Center entry. The requested position is the leader's recorded position `(498.5385, 138.81915, 326.59775)`, grid `(499, 327)`. It replaces the earlier Quarry exit placement described below. Scene bootstrap reconciles the existing relay's position through the same preset and preserves its identity, heading and connection endpoints.
+
+## Shared grid balance — 5 December 2026
+
+The Valley Passage report showed 124/200 W, zero displayed charge and a server power stop. The recorded checkpoint had 112 W of demand and both 100 W generators in Hub Base, plus 12 W of demand in Valley Passage. The earlier power allocator sent only continuous surplus across a relay. The local reserve accounting left Valley Passage at 0.03 J despite substantial charge elsewhere.
+
+Alicia now advances each grid joined by powered reciprocal relay pairs on the same simulation clock. All active generation, including fuel stations, covers the combined connected demand. Surplus charges the shared reserve. A deficit draws from that reserve and stops powered devices when the grid cannot afford another frame. A powered line to the local relay is still required for devices to participate.
+
+The connected grid uses the capacity and charge of the Protocol Core. Side maps and their relays add no capacity to that grid. Older side-region reserve values stay in their existing save slots and only participate in the standalone regional model after disconnection. Panel, simulation, mining feedback, medical towers and Protocol Stash use the same power budget. This is Alicia's shared network model. The original Alpha server's exact charge allocation is unverified.
+
+The recorded checkpoint has 124/200 W and a full 100,000 J in the Protocol Core. The production regression also covers the fuel station stopping, shared reserve discharge and the result of disconnecting the line. The earlier regional accounting described below is historical.
+
 ## Local wire endpoint
 
 The December 4 report `episode-20261204-143721-312-7b489df6891c4899865295f4ff826a30.zip` placed the player beside the eastern Hub Base relay (node 4, actor 950003). Ordinary pole links succeeded, but targeting the relay sent no factory operation. Both native `PowerPoleAddConnection` overloads (22E8280 and 22E8650) get the endpoint from the component-position map, using 30 for Hub and 22 for other node kinds. The relay projected no component at 22.

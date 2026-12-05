@@ -93,7 +93,8 @@ public static partial class LevelScriptGraphExecutor
     {
         if (!g.TryGetProperty("_condition", out var cEl) || cEl.ValueKind != JsonValueKind.Object)
             return false;
-        if (ShortType(cEl) == "CheckGuideGroupComplete")
+        string type = ShortType(cEl);
+        if (type == "CheckGuideGroupComplete")
         {
             string gid = cEl.TryGetProperty("_guideGroupId", out var gEl) &&
                          gEl.TryGetProperty("constValue", out var cv)
@@ -101,7 +102,28 @@ public static partial class LevelScriptGraphExecutor
                 : string.Empty;
             return !string.IsNullOrEmpty(gid) && (ctx.IsGuideCompleted?.Invoke(gid) ?? false);
         }
-        throw new ScriptEvaluationException($"Unsupported nested condition: {ShortType(cEl)}");
+        if (type == "CheckTalkFinish" &&
+            TryReadLiteralString(cEl, "_dialogId", out string dialog) && dialog.Length > 0 &&
+            TryReadLiteralString(cEl, "_trunkId", out string trunk))
+        {
+            if (ctx.StateEvent is not { Kind: "OnServerDialogExit", DialogTrunkIds: { } trunks } completion)
+                throw new ScriptEvaluationException("CheckTalkFinish requires a dialog completion with its trunk list.");
+            return string.Equals(dialog, completion.Id, StringComparison.Ordinal) &&
+                (trunk.Length == 0 || trunks.Contains(trunk, StringComparer.Ordinal));
+        }
+        throw new ScriptEvaluationException($"Unsupported nested condition: {type}");
+    }
+
+    private static bool TryReadLiteralString(JsonElement condition, string field, out string value)
+    {
+        value = string.Empty;
+        if (!condition.TryGetProperty(field, out var parameter) || parameter.ValueKind != JsonValueKind.Object ||
+            !parameter.TryGetProperty("paramSource", out var source) || source.ValueKind != JsonValueKind.Number ||
+            !source.TryGetInt32(out int kind) || kind != 0 ||
+            !parameter.TryGetProperty("constValue", out var literal) || literal.ValueKind != JsonValueKind.String)
+            return false;
+        value = literal.GetString()!;
+        return true;
     }
 
     private static bool MatchesEntityListParam(JsonElement header, string propName, ulong entityId, ScriptRuntimeState runtime)

@@ -10,7 +10,13 @@ public sealed record CapabilityRecord(string Kind, string Type, string Status, s
         .GroupBy(x => (x.Node.Kind, x.Node.Type, x.Node.Support))
         .OrderBy(x => x.Key.Kind, StringComparer.Ordinal).ThenBy(x => x.Key.Type, StringComparer.Ordinal)
         .Select(g => new CapabilityRecord(g.Key.Kind, g.Key.Type, g.Key.Support,
-            g.Key.Support == "client-boundary" ? "client-boundary-observed" : g.Key.Support.StartsWith("unsupported", StringComparison.Ordinal) ? "unclassified" : "server-handler-or-approximation",
+            g.Key.Support switch
+            {
+                "client-boundary" => "client-boundary-observed",
+                "client-presentation" or "client-input" => "client-owned",
+                var status when status.StartsWith("unsupported", StringComparison.Ordinal) => "unclassified",
+                _ => "server-handler-or-approximation"
+            },
             g.Key.Type == "SetNpcTransform" ? "Constant logicId and finite constant position/rotation only; dynamic vector/target forms block with diagnostics. Per-player transforms persist across scene/save/checkpoint restoration."
                 : "Partial: handler presence does not prove all parameter forms.", g.Count(),
             g.Select(x => $"{x.Graph.Source}:{x.Graph.Scene}/{x.Graph.ScriptId}/{x.Node.Path}").ToList(),

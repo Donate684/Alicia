@@ -1228,10 +1228,25 @@ public sealed class SideMissionScriptAcceptanceTests
         Assert.Equal(LevelScriptState.Active, session.Player.LevelScripts.GetScriptState(scene, 30009));
         Assert.Equal(LevelScriptState.Enabled, session.Player.LevelScripts.GetScriptState(scene, 30001));
         await SetSwitch(30412);
+        var inspectionTimers = session.Player.LevelScripts.Continuations.Snapshot.Where(timer => timer.ScriptId == 30009).ToList();
+        Assert.NotEmpty(inspectionTimers);
+        var inspection = session.Player.LevelScripts.DrainDueContinuations(scene, session.Scene,
+            inspectionTimers.Max(timer => timer.DueUtcMs));
+        Assert.Contains(inspection.Trace, step => step is { ScriptId: 30009, NodeId: 5, Status: "client-presentation" });
+        Assert.Contains(inspection.Trace, step => step is { ScriptId: 30009, NodeId: 7, Status: "client-presentation" });
         Assert.False(session.Player.TryGetInteractiveBool(30277, "is_on", out bool moved) && moved);
         await MoveTo(30277);
         Assert.Equal(LevelScriptState.Active, session.Player.LevelScripts.GetScriptState(scene, 30001));
         await SetSwitch(30277);
+        Assert.True(session.Player.TryGetInteractiveBool(1298, "is_enabled", out bool carControlEnabled));
+        Assert.False(carControlEnabled);
+        Assert.False(session.Player.IsEntityDead(30412));
+        Assert.DoesNotContain(session.Player.LevelScripts.RecentExecutionTrace,
+            entry => entry.Step.ScriptId is 30001 or 30009 && entry.Step.Status is "blocked" or "unsupported-continued");
+        var removal = await session.Dispatch(CmdId.CsSceneDestroyEntity,
+            new CsSceneDestroyEntity { SceneName = scene, IdList = [30412] });
+        Assert.Contains(removal, frame => frame.Head.MsgId == (int)CmdId.ScSceneDestroyEntity &&
+            Read<ScSceneDestroyEntity>(frame.Body).Id == 30412);
         Assert.Equal(3, session.Player.Missions.GetScriptQuestState(RemainingSideMissions.DutyMoveCarriage,
             session.Catalog));
         Assert.True(session.Player.Missions.IsQuestProcessing(mission + "_q#04b98f"));

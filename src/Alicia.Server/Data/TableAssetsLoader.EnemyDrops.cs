@@ -13,10 +13,10 @@ public sealed partial class TableAssetsLoader
         _enemyDropRewards.Clear();
         LoadDirect(Path.Combine(tablesDir, "RewardDropTable.json"), _enemyDropRewards, options, log);
         string path = Path.Combine(tablesDir, "Enemy.json");
-        if (!File.Exists(path)) return;
+        if (!Alicia.Core.Server.AssetFs.FileExists(path)) return;
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            using var doc = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(path));
             foreach (var entry in doc.RootElement.GetProperty("enemyTable").EnumerateObject())
             {
                 if (!entry.Value.TryGetProperty("dropItems", out var ranges)) continue;

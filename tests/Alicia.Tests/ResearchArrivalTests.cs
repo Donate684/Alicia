@@ -77,7 +77,93 @@ public sealed class ResearchArrivalTests
         Assert.DoesNotContain(missions.ExportSave().Missions, m => m.MissionId == "mission_mai_e2m2");
     }
 
+    [Fact]
+    public async Task ReachingResearchEntrance_StartsNativeRadioOnceAndKeepsMainObjective()
+    {
+        const string destination = "mission_mai_e2m2_q#0_1";
+        const string radio = "mission_mai_e2m2_q#0_2";
+        const string main = "mission_mai_e2m2_q#1";
+        using var c = new Context();
+        c.Player.LoadSaves(c.Player.Uid, new() { SceneName = "map01_lv005", PosX = 387.54f, PosY = 96.6f, PosZ = 296.26f },
+            new(), new() { TrackMissionId = "mission_mai_e2m2",
+                Missions = [new() { MissionId = "mission_mai_e2m2", MissionState = 2 }],
+                Quests = [new() { QuestId = destination, QuestState = 2 }, new() { QuestId = main, QuestState = 2 }] },
+            new(), c.Tables);
+
+        var frames = await c.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = "map01_lv005" });
+        var updates = frames.Where(f => f.Head.MsgId == (int)CmdId.ScQuestStateUpdate)
+            .Select(f => Read<ScQuestStateUpdate>(f.Body))
+            .Where(update => update.QuestId == destination || update.QuestId == radio)
+            .Select(update => (update.QuestId, update.QuestState));
+        Assert.Equal(new[] { (destination, 3), (radio, 2), (radio, 3) }, updates);
+        Assert.True(c.Player.Missions.IsQuestProcessing(main));
+
+        c.Player.Missions.LoadFromSave(PlayerSaveManager.LoadMissions(c.Player.Uid), c.Tables.Missions);
+        var repeat = await c.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = "map01_lv005" });
+        Assert.DoesNotContain(repeat, f => f.Head.MsgId == (int)CmdId.ScQuestStateUpdate &&
+            Read<ScQuestStateUpdate>(f.Body).QuestId == radio);
+    }
+
     private static T Read<T>(byte[] bytes) => Serializer.Deserialize<T>(new MemoryStream(bytes));
+
+    [Fact]
+    public async Task MainDoorApproach_StreamsNativeListenersBeforeEnteringTheQuestArea()
+    {
+        const string scene = "map01_lv005";
+        const string approach = "mission_mai_e2m2_q#2_1";
+        using var c = new Context();
+        c.Player.LoadSaves(c.Player.Uid, new() { SceneName = scene, PosX = 519.38f, PosY = 97.81f, PosZ = 386 },
+            new(), new() { TrackMissionId = "mission_mai_e2m2",
+                Missions = [new() { MissionId = "mission_mai_e2m2", MissionState = 2 }],
+                Quests = [new() { QuestId = approach, QuestState = 2 }] }, new(), c.Tables);
+        var loaded = await c.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.Equal(LevelScriptState.Enabled, c.Player.LevelScripts.GetScriptState(scene, 100021));
+
+        var frames = await c.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove { MoveInfo = [new()
+        {
+            ObjId = c.Player.LeaderObjId,
+            MotionInfo = new() { Position = new(519.38f, 97.81f, 395), Rotation = new() }
+        }] });
+        var states = frames.Where(f => f.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify)
+            .Select(f => Read<ScSceneLevelScriptStateNotify>(f.Body)).ToList();
+        Assert.Contains(states, s => s.ScriptId == 100021 && s.State == (int)LevelScriptState.Active);
+        Assert.Contains(states, s => s.ScriptId == 100019 && s.State == (int)LevelScriptState.Active);
+        Assert.Contains(loaded.Concat(frames), f => f.Head.MsgId == (int)CmdId.ScObjectEnterView &&
+            Read<ScObjectEnterView>(f.Body).Detail?.InteractiveList.Any(entity => entity.CommonInfo?.Id == 100158) == true);
+        Assert.True(c.Player.Missions.IsQuestProcessing(approach));
+
+        var otherQuest = new LevelScriptManager().ActivateEligibleProximateScripts(scene,
+            new(519.38f, 97.81f, 395), c.Levels.GetScene(scene), _ => false);
+        Assert.DoesNotContain(100021, otherQuest);
+    }
+
+    [Fact]
+    public async Task ResearchTimelineActivation_LeavesStartFlagToTheNativeClient()
+    {
+        const string scene = "map01_lv005";
+        const int timeline = 100028;
+        using var c = new Context();
+        c.Player.LoadSaves(c.Player.Uid, new() { SceneName = scene, PosX = 484, PosY = 88, PosZ = 350 },
+            new(), new(), new(), c.Tables);
+        await c.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        var activation = await c.Dispatch(CmdId.CsSceneSetLevelScriptActive,
+            new CsSceneSetLevelScriptActive { SceneName = scene, ScriptId = timeline, IsActive = true });
+        Assert.Contains(activation, f => f.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify &&
+            Read<ScSceneLevelScriptStateNotify>(f.Body).ScriptId == timeline);
+        Assert.DoesNotContain(activation, f => f.Head.MsgId == (int)CmdId.ScSceneUpdateLevelScriptProperty &&
+            Read<ScSceneUpdateLevelScriptProperty>(f.Body).ScriptId == timeline);
+        Assert.False(LevelScriptManager.IsBoolTrue(c.Player.LevelScripts.GetProperty(scene, timeline, "isDone")!));
+
+        var reported = await c.Dispatch(CmdId.CsSceneUpdateLevelScriptProperty, new CsSceneUpdateLevelScriptProperty
+        {
+            SceneName = scene, ScriptId = timeline,
+            Properties = new() { ["isDone"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+        });
+        Assert.Contains(reported, f => f.Head.MsgId == (int)CmdId.ScSceneUpdateLevelScriptProperty &&
+            Read<ScSceneUpdateLevelScriptProperty>(f.Body).ClientOperate);
+        Assert.True(LevelScriptManager.IsBoolTrue(c.Player.LevelScripts.GetProperty(scene, timeline, "isDone")!));
+    }
+
     private sealed class Context : IDisposable
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;

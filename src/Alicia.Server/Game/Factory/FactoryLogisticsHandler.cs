@@ -62,6 +62,7 @@ public sealed class FactoryLogisticsHandler(
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
             { Index = req.Index, OpType = req.OpType, SetSelectTarget = new() });
+        await _sync.AdvanceQuestsAfterFactoryOpAsync(ctx);
     }
 
     public async Task HandleFactoryBeltAsync(SessionContext ctx, CsHead head, CsFactoryOp req, string region)
@@ -219,6 +220,7 @@ public sealed class FactoryLogisticsHandler(
         await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionNodes, delta);
         await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, response);
+        await _sync.AdvanceQuestsAfterFactoryOpAsync(ctx);
 
         static bool Matches(ScdFactoryVector2Int? point, FactoryCell cell) => point != null && point.X == cell.X && point.Y == cell.Y;
         static int Direction(FactoryCell from, FactoryCell to) =>
@@ -292,9 +294,7 @@ public sealed class FactoryLogisticsHandler(
             return;
         }
 
-        var power = FactoryPowerGraph.EvaluateRegion(interest.Inventory, tables, region);
-        long stored = FactoryPowerReserve.Clamp(interest.Inventory.FactoryPowerReserveFrames.GetValueOrDefault(region),
-            _sync.GetPowerStorageCapacity(nodes, region));
+        var (power, stored) = _sync.GetGridSupply(interest, region);
         if (!power.PoweredNodes.Contains(node.NodeId) || !FactoryPowerReserve.CanRun(stored, power))
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, request, "Protocol Stash needs power to send items.");
@@ -731,6 +731,6 @@ public sealed class FactoryLogisticsHandler(
             OpType = req.OpType,
             DelConnection = new ScdFactoryOpRetDelConnection()
         });
-        await _sync.SyncWarehouseCircuitAsync(ctx);
+        await _sync.SyncReceiverCircuitsAsync(ctx);
     }
 }

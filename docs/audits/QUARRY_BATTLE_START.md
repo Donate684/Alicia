@@ -74,3 +74,37 @@ BOSS_RETRY.md adds source-proven Enabled/outside/unstarted retry-wall recovery w
 original squad-defeat cleanup opens the same walls and only Start may close them.
 Active/progressed, inside, already-started, unknown/unproven and foreign-owned walls
 remain excluded. The first-entry boundary/initial-state proof is unchanged.
+
+## Graph warnings — 5 December 2026
+
+The live log records two interpreter warnings for lv003/script10: an absent
+action0 after OnAnyEntityDie at 11:52:06.591, and a rejected ShowEntity callback
+after OnScriptStart at 11:54:50.873. The source graph is unchanged.
+
+IfElse22 checks squad defeat or the death of boss1557; its false output is 0,
+an unconnected port, not an action. IfElse29,32,44 and completed-fight IfElse3
+also have empty zero outputs. The interpreter now treats an absent zero action
+on an IfElse output as empty, while retaining real action0 and diagnostics for
+other missing references. Unrelated entity destruction must not open1560/1561;
+boss death and squad defeat still do.
+
+ShowEntity7/13 explicitly wait for callback. Their continuation controls native
+combat (8) or teleport/fade/radio (14–16). The server defers these reviewed nodes
+to the native graph and keeps its normal CreateEntity92/31 handler. It does not
+invent callback success, spawn the boss early, or advance the timeline. Native
+SetTargetForceInFight8/49 is classified as client combat; server barrier updates
+remain intact. Other graphs' unknown visibility callbacks remain diagnosed.
+
+Client evidence from the old build: timelineComplete108/49 at 11:55:03.145;
+q#15 completion and q#16 activation; CreateEntity92/31 for1557 at 11:55:03.306;
+Teleport103/46 to (485.32,118.7875,295.29) at 11:55:03.379; repeated CreateEntity
+at 11:55:03.431; KillMonster87 for1557 at 11:55:46.755 and q#16 completion.
+This confirms that the native continuation ran despite the old warnings. It is
+not a client verification of the new build. No save rewind is required.
+
+Lv003ArenaGraphTests cover unrelated destruction, boss/squad defeat, both start
+quest branches, completed fight, post-cutscene callback and barrier cleanup;
+EntityLifecycleProtocolTests use the recorded CreateEntity body
+`0A0B6D617030315F6C76303033120318950C` and verify ACK identity/correlation and
+duplicate suppression in an isolated save root. BattleStartBoundaryTests retain
+the original spatial gates and now expect an intentional deferred callback.

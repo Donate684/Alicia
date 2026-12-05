@@ -32,7 +32,9 @@ public sealed class BattleStartBoundaryTests
         Assert.True(started.Effects.UpdatedInteractiveProperties[1560]["is_enabled"].ValueBoolList[0]);
         Assert.True(started.Effects.UpdatedInteractiveProperties[1561]["is_enabled"].ValueBoolList[0]);
         // Original ShowEntity waits for a client callback; do not fabricate its completion.
-        Assert.Contains(started.Effects.Trace, t => t.ScriptId == 10 && t.Status == "blocked" && t.Message.Contains("callback", StringComparison.Ordinal));
+        Assert.Contains(started.Effects.Trace, t => t.ScriptId == 10 && t.NodeId == 7 && t.Status == "deferred" && t.Message.Contains("callback", StringComparison.Ordinal));
+        Assert.DoesNotContain(started.Effects.Trace, t => t.ScriptId == 10 && t.Status is "blocked" or "error");
+        Assert.DoesNotContain(1557UL, started.Effects.ShowEntityIds);
         Assert.Contains(started.Effects.Trace, t => t.ScriptId == 10 && t.NodeType == "PlayCutsceneAction" && t.Status == "deferred");
         Assert.False(manager.GetProperty(scene.SceneId, 10, "timelineComplete")!.ValueBoolList[0]);
         Assert.DoesNotContain(manager.ActivateProximateScriptsWithRuntime(scene.SceneId, Inside, scene, _ => true).Effects.Trace,

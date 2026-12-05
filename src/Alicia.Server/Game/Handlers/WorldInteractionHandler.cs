@@ -435,6 +435,15 @@ public sealed class WorldInteractionHandler(
             staleWarehousePower = req.Properties.Remove("is_enabled");
             if (!supplied) req.Properties.Remove("is_on");
         }
+        bool staleLogisticsPower = false;
+        if (req.Id == FactoryReceiverCircuit.LogisticsSwitch &&
+            FactoryReceiverCircuit.LogisticsPower(ctx, sceneData) is bool logisticsSupplied)
+        {
+            staleLogisticsPower = req.Properties.Remove("is_enabled");
+            if (!logisticsSupplied || req.Properties.GetValueOrDefault("is_on") is not
+                { ValueType: 1, ValueBoolList: [true] })
+                req.Properties.Remove("is_on");
+        }
 
         bool staleDoorState = req.Properties.TryGetValue("is_opened", out var reportedDoor) &&
             DoorStateSync.DesiredState(ctx, sceneData, req.Id) is bool open &&
@@ -490,6 +499,8 @@ public sealed class WorldInteractionHandler(
 
         if (staleWarehousePower)
             await WarehouseTutorialCircuit.SyncAsync(ctx, sceneData, _events, correctClient: true);
+        if (staleLogisticsPower)
+            await FactoryReceiverCircuit.SyncLogisticsAsync(ctx, sceneData, correctClient: true);
         if (staleDoorState)
             await DoorStateSync.SyncAsync(ctx, sceneData, _events, req.Id, correctClient: true);
         await _events.ProcessInteractivePropertyChangedAsync(ctx, scene, req.Id, changed);

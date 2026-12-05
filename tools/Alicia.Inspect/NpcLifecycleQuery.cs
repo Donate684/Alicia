@@ -10,6 +10,10 @@ internal static class NpcLifecycleQuery
     {
         string scene = args[1];
         string output = Option("--output") ?? Path.Combine("docs", "audits", "npc-lifecycle");
+        string? near = Option("--near");
+        if (near != null)
+            return PrintNearby(scene, near, Option("--radius") ?? "40");
+
         var report = NpcLifecycleAnalyzer.Analyze(InspectQueries.ResolveAssetsRoot(), scene);
 
         Directory.CreateDirectory(output);
@@ -28,6 +32,42 @@ internal static class NpcLifecycleQuery
             return i < 0 ? null : i + 1 < args.Length ? args[i + 1] : throw new ArgumentException("Missing " + key + " value.");
         }
     }
+
+    private static int PrintNearby(string scene, string point, string range)
+    {
+        var coordinates = point.Split(',');
+        if (scene == "all" || coordinates.Length != 3 ||
+            !TryReadNumber(coordinates[0], out float x) || !TryReadNumber(coordinates[1], out float y) ||
+            !TryReadNumber(coordinates[2], out float z) || !TryReadNumber(range, out float radius) || radius <= 0)
+        {
+            Console.Error.WriteLine("Expected a scene and --near x,y,z [--radius meters] with finite coordinates and a positive radius.");
+            return 2;
+        }
+
+        var report = NpcLifecycleAnalyzer.Analyze(InspectQueries.ResolveAssetsRoot(), scene);
+        if (report.SceneSummaries.Count == 0)
+        {
+            Console.Error.WriteLine($"Unknown scene: {scene}");
+            return 2;
+        }
+
+        var nearby = report.Npcs.Select(n => (Npc: n, Distance: Math.Sqrt(
+                Math.Pow(n.X - (double)x, 2) + Math.Pow(n.Y - (double)y, 2) + Math.Pow(n.Z - (double)z, 2))))
+            .Where(row => row.Distance <= radius).OrderBy(row => row.Distance).ToList();
+        Console.WriteLine(FormattableString.Invariant($"{scene} at ({x}, {y}, {z}), radius {radius} m, {nearby.Count} original placements."));
+        foreach (var (npc, distance) in nearby)
+        {
+            Console.WriteLine(FormattableString.Invariant(
+                $"{distance,6:F1} m  {npc.LevelLogicId,-7} {npc.EntityDataIdKey}  {npc.Classification}"));
+            Console.WriteLine($"         {npc.SourceFile} | {npc.ClassificationReason}");
+            if (npc.DialogSelector.Length > 0 || npc.EnvTalkIds.Count > 0)
+                Console.WriteLine($"         selector={npc.DialogSelector} | envTalk={string.Join(", ", npc.EnvTalkIds)}");
+        }
+        return 0;
+    }
+
+    private static bool TryReadNumber(string value, out float number) =>
+        float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) && float.IsFinite(number);
 
     private static void PrintConsoleSummary(NpcLifecycleReport report, string output)
     {

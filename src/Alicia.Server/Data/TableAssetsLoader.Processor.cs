@@ -19,8 +19,8 @@ public sealed partial class TableAssetsLoader
     private void LoadProcessorGemTables(string root)
     {
         string path = Path.Combine(root, "tables", "Weapon.json");
-        if (!File.Exists(path)) return;
-        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        if (!Alicia.Core.Server.AssetFs.FileExists(path)) return;
+        using var doc = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(path));
         var table = doc.RootElement;
         if (!table.TryGetProperty("DropGemTable", out var drops) || !table.TryGetProperty("GemItemTable", out var items) ||
             !table.TryGetProperty("GemTable", out var terms) || !table.TryGetProperty("GemTermTable", out var curves) ||

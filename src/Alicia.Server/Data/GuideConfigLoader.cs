@@ -12,10 +12,10 @@ public sealed class GuideConfigLoader
     public static GuideConfigLoader Load(string assetsRoot, Action<string, string, string>? log)
     {
         string path = Path.Combine(assetsRoot, "config", "guides_catalog.json");
-        if (!File.Exists(path)) return new();
+        if (!Alicia.Core.Server.AssetFs.FileExists(path)) return new();
         try
         {
-            return JsonSerializer.Deserialize<GuideConfigLoader>(File.ReadAllText(path)) ?? new();
+            return JsonSerializer.Deserialize<GuideConfigLoader>(Alicia.Core.Server.AssetFs.ReadAllText(path)) ?? new();
         }
         catch (JsonException ex)
         {

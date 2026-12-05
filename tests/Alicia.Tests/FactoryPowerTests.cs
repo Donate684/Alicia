@@ -43,7 +43,7 @@ public sealed class FactoryPowerTests
         Assert.Equal("map01_lv001_power_terminal_1", source.InstKey);
         Assert.Equal("int_fac_power_terminal_1", source.InteractiveTemplateId);
         Assert.Equal((-78, 112), (source.GridX, source.GridY));
-        var receiver = Assert.Single(inventory.FactoryNodes, n => n.TemplateId == "power_port_1");
+        var receiver = Assert.Single(inventory.FactoryNodes, n => n.InstKey == "map01_lv001_power_port_1");
         Assert.Equal((-200, 69), (receiver.GridX, receiver.GridY));
         Assert.False(levels.GetScene(source.SceneName)!.InteractivesById.ContainsKey(source.InteractiveObjectId));
         var sourceWire = FactoryNodeBuilder.Build(source, tables, true);
@@ -57,13 +57,13 @@ public sealed class FactoryPowerTests
         Assert.Equal(FactoryNodeKind.Hub, tables.GetFactoryNodeDefinition(root.TemplateId).Kind);
         Assert.False(FactoryBootstrap.Ensure(inventory, tables, levels).Changed);
         Assert.Same(root, inventory.FactoryNodes.Single(n => n.NodeId == root.NodeId));
-        Assert.Equal(7, inventory.FactoryNodes.Count); // Root, terminal, receiver, two Sector Relay Towers, physical hub and Assembly Station.
+        Assert.Equal(8, inventory.FactoryNodes.Count); // Root, terminal, two receivers, two Sector Relay Towers, physical hub and Assembly Station.
         inventory.FactoryNodes.Add(Node(inventory.AllocateFactoryNodeId(), "power_pole_2"));
         var restored = new InventoryManager();
         restored.LoadFromSave(inventory.ExportSave(), tables);
         Assert.True(FactoryBootstrap.Ensure(restored, tables, levels).Changed); // Legacy relay gains its actor binding.
         Assert.False(FactoryBootstrap.Ensure(restored, tables, levels).Changed);
-        Assert.Equal(8, restored.FactoryNodes.Count);
+        Assert.Equal(9, restored.FactoryNodes.Count);
         Assert.True(FactoryBootstrap.Ensure(restored, tables, levels, "map01_lv002").Changed);
         Assert.Contains(restored.FactoryNodes, n => n.SceneName == "map01_lv002" && n.NodeType == (int)FactoryNodeKind.Hub);
     }

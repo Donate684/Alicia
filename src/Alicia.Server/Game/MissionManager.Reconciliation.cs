@@ -5,12 +5,13 @@ namespace Alicia.Server.Game;
 
 public sealed partial class MissionManager
 {
-    public MissionUpdateResult ReconcileAutomaticSideMissions(MissionConfigLoader catalog, RoleBaseInfo? role)
+    public MissionUpdateResult ReconcileAutomaticSideMissions(MissionConfigLoader catalog, RoleBaseInfo? role,
+        InventoryManager? inventory = null)
     {
         var result = new MissionUpdateResult();
         foreach (var definition in catalog.All)
         {
-            if (_missions.ContainsKey(definition.MissionId) || !CanAcceptSourceSideMission(definition, catalog)) continue;
+            if (_missions.ContainsKey(definition.MissionId) || !CanAcceptSourceSideMission(definition, catalog, inventory)) continue;
             string tracked = TrackMissionId;
             AcceptMissionInternal(definition.MissionId, catalog, role, result, setTrack: false);
             TrackMissionId = tracked; // Availability never starts tracking/travel, even with no tracked mission.
@@ -51,7 +52,7 @@ public sealed partial class MissionManager
             AcceptMissionInternal("mission_mai_e2m8", catalog, role, result, setTrack: canTrackNext);
     }
 
-    private bool CanAcceptSourceSideMission(MissionDefinition definition, MissionConfigLoader catalog)
+    private bool CanAcceptSourceSideMission(MissionDefinition definition, MissionConfigLoader catalog, InventoryManager? inventory)
     {
         var entry = catalog.AcceptanceEvidence.Resolve(definition);
         if (entry == null) return false;
@@ -59,6 +60,9 @@ public sealed partial class MissionManager
         {
             "CheckQuestState" => GetScriptQuestState(entry.Condition.TargetId, catalog) == 3,
             "CheckMissionState" => GetScriptMissionState(entry.Condition.TargetId) == 3,
+            "CheckUnlockTech" => inventory?.UnlockedTechnologies.Contains(entry.Condition.TargetId) == true,
+            "CheckMissionSucceedId" => _missions.TryGetValue(entry.Condition.TargetId, out var parent) &&
+                parent.MissionState == 3 && parent.SucceedId == entry.Condition.TargetState,
             _ => false
         };
     }
@@ -127,12 +131,15 @@ public sealed partial class MissionManager
             if (definition.Hidden)
             {
                 if (MissionPresentationStages.IsVerifiedEmptyHidden(quest.QuestId) ||
-                    MissionPresentationStages.IsPreventionHint(quest.QuestId, sceneName) ||
+                    MissionPresentationStages.IsHiddenRadio(quest.QuestId, sceneName) ||
+                    sceneName == "map01_lv001" && quest.QuestId == "mission_fac_e2m2#3_2_2" &&
+                    ResolveQuestOwner(quest.QuestId, catalog)?.Route?.CompletionResults.ContainsKey(quest.QuestId) == true ||
                     quest.QuestId == FungusSideMission.EarlyFade && sceneName == FungusSideMission.Map)
                     result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
                 continue;
             }
-            bool entry = catalog.EntryEvidence.IsVerified(quest.QuestId, sceneName, catalog) &&
+            var owner = ResolveQuestOwner(quest.QuestId, catalog);
+            bool entry = catalog.EntryEvidence.IsVerified(quest.QuestId, sceneName, owner) &&
                 string.IsNullOrEmpty(definition.LevelId) && string.IsNullOrEmpty(definition.EnterMissionAreaId) &&
                 string.IsNullOrEmpty(definition.RewardId);
             bool ruinsSetup = MissionPresentationStages.IsRuinsSetup(definition, sceneName) &&
@@ -140,7 +147,10 @@ public sealed partial class MissionManager
             bool ruinsEnding = MissionPresentationStages.IsRuinsEnding(definition, sceneName) && RuinsQuestFinds.SecondSubmissionsComplete(this);
             bool fungusPresentation = sceneName == FungusSideMission.Map &&
                 (quest.QuestId == FungusSideMission.Setup || quest.QuestId == FungusSideMission.Ending && FungusSideMission.AllItemsSubmitted(this));
-            if (!entry && !ruinsSetup && !ruinsEnding && !fungusPresentation && !MissionPresentationStages.IsVerified(quest.QuestId, sceneName)) continue;
+            if (!entry && !ruinsSetup && !ruinsEnding && !fungusPresentation &&
+                !MissionPresentationStages.IsFactorySetup(definition, sceneName, owner) &&
+                !MissionPresentationStages.IsMiningFollowupEnding(quest.QuestId, sceneName, owner) &&
+                !MissionPresentationStages.IsVerified(quest.QuestId, sceneName)) continue;
             result.AbsorbChild(CompleteZeroObjectiveQuest(quest.QuestId, catalog, roleInfo));
         }
         return result;
@@ -322,6 +332,15 @@ public sealed partial class MissionManager
             var progress = BuildQuestProgress(quest);
             _curQuests[quest.QuestId] = progress;
             if (!branch.ServerConditionOnly) activatedBranches.Add(quest.QuestId);
+        }
+        if (route.CompletionResults.TryGetValue(completedQuestId, out int succeedId) &&
+            _missions.TryGetValue(definition.MissionId, out var resultMission))
+        {
+            resultMission.SucceedId = succeedId;
+            resultMission.MissionState = 3;
+            missionCompleted = true;
+            foreach (string id in definition.Quests.Select(q => q.QuestId)) _curQuests.Remove(id);
+            return true;
         }
         if (!main) return true;
         int index = route.MainQuestIds.IndexOf(completedQuestId);

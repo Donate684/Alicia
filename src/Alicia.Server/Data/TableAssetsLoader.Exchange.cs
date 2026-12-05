@@ -16,10 +16,10 @@ public sealed partial class TableAssetsLoader
     {
         ExchangeOffers = new Dictionary<int, ExchangeOffer>();
         string path = Path.Combine(tablesDir, "Bloc.json");
-        if (!File.Exists(path)) return;
+        if (!Alicia.Core.Server.AssetFs.FileExists(path)) return;
         try
         {
-            using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+            using var document = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllBytes(path));
             BlocRules = LoadSingleton<BlocBoardRules>(Path.Combine(tablesDir, "BlocMissionConst.json"), options, log) ?? new();
             BlocMissionIds.Clear();
             BlocLevels.Clear();

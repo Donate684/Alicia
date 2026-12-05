@@ -68,6 +68,7 @@ public sealed partial class LevelScriptManager
             // Its authored start sphere still gates activation.
             if (!graph.TryGetFirstHeader("OnScriptStart", out var rootStart) &&
                 !graph.TryGetFirstHeader("OnScriptActive", out rootStart) &&
+                !TryGetResearchDoorHeader(sceneName, script.ScriptId, graph, isQuestProcessing, out rootStart) &&
                 !(sceneName == RemainingSideMissions.Hub && script.ScriptId == 30001 &&
                   isQuestProcessing?.Invoke(RemainingSideMissions.DutyMoveCarriage) == true &&
                   graph.TryGetFirstHeader("OnPropertyChanged", out rootStart)))
@@ -84,6 +85,22 @@ public sealed partial class LevelScriptManager
         }
 
         return activated;
+    }
+
+    // These scripts use the authored start sphere to prepare the native listener.
+    // The subsequent trigger entry or UI interaction is dispatched by the client.
+    private static bool TryGetResearchDoorHeader(string sceneName, int scriptId, ParsedLevelScriptGraph graph,
+        Func<string, bool>? isQuestProcessing, out ParsedScriptNode header)
+    {
+        header = default!;
+        if (sceneName != "map01_lv005") return false;
+        return scriptId switch
+        {
+            100019 => graph.TryGetFirstHeader("OnUIInteract", out header),
+            100021 => isQuestProcessing?.Invoke("mission_mai_e2m2_q#2_1") == true &&
+                      graph.TryGetFirstHeader("OnLeaderEnterTrigger", out header),
+            _ => false
+        };
     }
 
     private static bool RequiredProcessingQuestsPass(ParsedLevelScriptGraph graph, Func<string, bool> isQuestProcessing)

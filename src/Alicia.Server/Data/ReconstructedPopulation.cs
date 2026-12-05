@@ -8,20 +8,35 @@ public sealed record PopulationDemand(ulong Id, string Source);
 public sealed record DialogReplacement(string DialogId, string ActorId, int EntityType);
 
 // User-authorized reconstruction, not an original-server existence table.
-// All scenes use the same data links; no actor IDs or coordinates are patched.
+// Restores eligibility for original placements without changing their transforms.
 public sealed class ReconstructedPopulation
 {
+    private sealed record ReviewedNpc(ulong Id, string Template);
+    private sealed record ReviewedGroup(string Scene, string? Mission, string SourceFile, List<ReviewedNpc> Npcs);
+    private readonly List<ReviewedGroup> _reviewedGroups = [];
+
     public List<DialogReplacement> Replacements { get; } = [];
     public HashSet<string> OriginalPublicActorDemands { get; } = new(StringComparer.Ordinal);
 
-    public static ReconstructedPopulation Load(string assetsRoot)
+    public static ReconstructedPopulation Load(string assetsRoot, Action<string, string, string>? log = null)
     {
         var result = new ReconstructedPopulation();
-        string directory = Path.Combine(assetsRoot, "config", "dialog");
-        if (!Directory.Exists(directory)) return result;
-        foreach (string path in Directory.EnumerateFiles(directory, "*.json").Order(StringComparer.Ordinal))
+        string reviewedPath = Path.Combine(assetsRoot, "config", "reviewed_npc_population.json");
+        try
         {
-            using var json = JsonDocument.Parse(File.ReadAllText(path));
+            if (Alicia.Core.Server.AssetFs.FileExists(reviewedPath))
+                result._reviewedGroups.AddRange(JsonSerializer.Deserialize<List<ReviewedGroup>>(Alicia.Core.Server.AssetFs.ReadAllText(reviewedPath)) ?? []);
+        }
+        catch (Exception ex) when (ex is IOException or JsonException)
+        {
+            log?.Invoke("WARN", "Assets", $"Failed to load reviewed NPC population: {ex.Message}");
+        }
+
+        string directory = Path.Combine(assetsRoot, "config", "dialog");
+        if (!Alicia.Core.Server.AssetFs.DirectoryExists(directory)) return result;
+        foreach (string path in Alicia.Core.Server.AssetFs.EnumerateFiles(directory, "*.json").Order(StringComparer.Ordinal))
+        {
+            using var json = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(path));
             if (!json.RootElement.TryGetProperty("derivedData", out var data)) continue;
             if (data.TryGetProperty("actors", out var publicActors))
                 foreach (var actor in publicActors.EnumerateArray())
@@ -40,7 +55,7 @@ public sealed class ReconstructedPopulation
     public List<PopulationDemand> Resolve(SceneData scene, MissionManager missions, MissionConfigLoader catalog,
         ICollection<string>? issues = null)
     {
-        var demands = new List<PopulationDemand>();
+        var demands = ResolveReviewed(scene, missions, catalog, issues);
         var entities = scene.Npcs.Cast<LvEntityBase>().Concat(scene.Interactives).Concat(scene.Enemies).ToList();
         foreach (var active in missions.ActiveMissions.Values.Where(m => m.MissionState == 2))
         {
@@ -73,6 +88,29 @@ public sealed class ReconstructedPopulation
                 {
                     issues.Add($"mission={active.MissionId};dialog={replacement.DialogId};actor={replacement.ActorId};matches={matches.Count}: missing or ambiguous unowned placement; no inferred spawn.");
                 }
+            }
+        }
+        return demands;
+    }
+
+    internal List<PopulationDemand> ResolveReviewed(SceneData scene, MissionManager missions, MissionConfigLoader catalog,
+        ICollection<string>? issues = null)
+    {
+        var demands = new List<PopulationDemand>();
+        foreach (var group in _reviewedGroups.Where(g => g.Scene == scene.SceneId))
+        {
+            if (group.Npcs is not { Count: > 0 } ||
+                group.Mission is { } mission &&
+                (catalog.Get(mission)?.SceneId != scene.SceneId || missions.GetScriptMissionState(mission) != 2))
+                continue;
+
+            foreach (var entry in group.Npcs)
+            {
+                if (scene.NpcsById.GetValueOrDefault(entry.Id) is { DefaultHide: true, BelongLevelScriptId: 0, EntityType: 256 } actor &&
+                    actor.SourceFile == group.SourceFile && actor.EntityDataIdKey == entry.Template)
+                    demands.Add(new(entry.Id, $"reviewed-npc:source={group.SourceFile};mission={group.Mission ?? "always"}"));
+                else if (issues != null && issues.Count < 128)
+                    issues.Add($"reviewed-npc:{scene.SceneId}/{entry.Id}: original placement does not match {group.SourceFile}/{entry.Template}.");
             }
         }
         return demands;

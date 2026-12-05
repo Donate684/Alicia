@@ -7,6 +7,38 @@ namespace Alicia.Tests;
 public sealed class BuildingCompositeTests
 {
     [Fact]
+    public void MobilityObjectiveCountsThePoweredPoleOnTheAuthoredPlantGridAtTerrainHeight()
+    {
+        const string scene = "map01_lv001", mission = "mission_fac_e2m3", quest = mission + "#5";
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var catalog = tables.Missions;
+        var manager = new MissionManager();
+        manager.LoadFromSave(StoryNpcTrackingTests.At(mission, quest), catalog);
+        var inventory = new InventoryManager();
+        var position = new SavedVector3 { X = 383.12f, Y = 124.916466f, Z = 406.52f };
+        var travelPole = new SavedFactoryNode { NodeId = 196, TemplateId = "travel_pole_1", SceneName = scene,
+            GridX = -47, GridY = -54, Direction = 1, WorldPosition = position };
+        inventory.FactoryNodes.AddRange([
+            new() { NodeId = 1, TemplateId = "sp_hub_1", SceneName = scene },
+            new() { NodeId = 197, TemplateId = "power_pole_1", SceneName = scene, GridX = -49, GridY = -50, Direction = 1 },
+            travelPole]);
+        var area = levels.GetScene(scene)!.InteractivesById[60012];
+        Assert.False(SceneTriggerGeometry.Contains(area, new(position.X, position.Y, position.Z)));
+        Assert.False(manager.EvaluateBuildingConditions(inventory, catalog, levels, null, tables).HasAnyChange);
+
+        inventory.FactoryConnections.Add(new() { Index = 77, SceneName = scene,
+            Ports = [new() { Id = 1 }, new() { Id = 19701 }] });
+        Assert.Contains(196u, FactoryPowerGraph.Evaluate(inventory.FactoryNodes, inventory.FactoryConnections, tables).PoweredNodes);
+        travelPole.WorldPosition = new() { X = position.X + 30, Y = position.Y, Z = position.Z };
+        Assert.False(manager.EvaluateBuildingConditions(inventory, catalog, levels, null, tables).HasAnyChange);
+        travelPole.WorldPosition = position;
+
+        var result = manager.EvaluateBuildingConditions(inventory, catalog, levels, null, tables);
+        Assert.Contains(result.StateUpdates, q => q.QuestId == quest && q.QuestState == 3);
+        Assert.True(manager.IsQuestProcessing(mission + "#6"));
+    }
+
+    [Fact]
     public void AuthoredPair_CountsDistinctBuildingsInTheirAreas_AcrossReconnect()
     {
         var (tables, levels) = WorldProgressionTests.LoadAssets();

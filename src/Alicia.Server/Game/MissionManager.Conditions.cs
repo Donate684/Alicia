@@ -132,12 +132,34 @@ public sealed partial class MissionManager
                 GetScriptQuestState(ScottSideMission.SubmitChips, catalog) == 3 &&
                 GetScriptQuestState(ScottSideMission.SubmitLetter, catalog) == 3) &&
             (cond.ConditionId != "3c3f36ec" || allowBlocClaim) &&
+            MatchesMiningReport(cond, roleInfo?.SceneName, trunkIds) &&
             RemainingSideMissions.ConfirmDialog(cond, trunkIds) &&
             FungusSideMission.MatchDialog(cond, dialogId, roleInfo?.SceneName, trunkIds, this) ? 1 : null,
             rootFilter: condition => catalog.ArrivalEvidence.AllowsTerminalDialog(condition, roleInfo?.SceneName, catalog));
         foreach (string questId in actionQuests)
             result.AbsorbChild(CompleteZeroObjectiveQuest(questId, catalog, roleInfo));
         return result;
+    }
+
+    private bool MatchesMiningReport(ConditionDefinition condition, string? scene, IReadOnlyList<string>? trunks)
+    {
+        // Other missions reuse the same dialogues. Match the original mining objectives.
+        string? finalTrunk = condition.ConditionId switch
+        {
+            "eb8c7498" when condition.DialogId == "dlg_side_e1m2q1" => "dlg_side_e1m2q1_04",
+            "4f393bc7" when condition.DialogId == "dlg_side_e1m2q2" => "dlg_side_e1m2q2_06",
+            "c346cf25" when condition.DialogId == "dlg_side_e1m2q3" => "dlg_side_e1m2q3_06",
+            _ => null
+        };
+        if (finalTrunk == null) return true;
+        if (scene != "map01_lv001" || trunks?.Contains(finalTrunk, StringComparer.Ordinal) != true) return false;
+        bool both = IsQuestProcessing("mission_fac_e2m2#3_2_1") || IsQuestProcessing("mission_fac_e2m2#3_2_2");
+        return condition.ConditionId switch
+        {
+            "eb8c7498" => !both && !IsQuestProcessing("mission_fac_e2m2#3_1_1"),
+            "4f393bc7" => !both,
+            _ => true
+        };
     }
 
     private bool SecondRuinsDialogueConfirmed(IReadOnlyList<string>? trunkIds) =>
@@ -386,6 +408,7 @@ public sealed partial class MissionManager
 
     private static int RequiredConditionCount(ConditionDefinition condition)
     {
+        if (condition.FactoryConnection is { } connection) return connection.Count;
         if (condition is { Type: "CombineCondition", SubConditions.Count: > 0 })
             return IsOrCombine(condition) ? 1 : condition.SubConditions.Count;
         if (condition is { Type: "KillSpecificEnemy", TargetIds.Count: > 0 })

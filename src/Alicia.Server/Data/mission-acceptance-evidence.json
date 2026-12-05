@@ -3,6 +3,96 @@
   "CatalogSha256": "3aca4a4f48532b1f18c93ce8a7526ced3abb7ada8f4d7541399b4ca39e062347",
   "Entries": [
     {
+      "EpisodeId": "episode_fac_2",
+      "MissionId": "mission_fac_e2m1",
+      "SceneId": "map01_lv001",
+      "AcceptMode": 2,
+      "Condition": {
+        "Type": "CheckUnlockTech",
+        "ConditionId": "2ebe6d1d",
+        "TargetId": "tech_tundra_2_belt_1",
+        "CompareOp": 0,
+        "TargetState": 0
+      },
+      "SourceJsonSha256": "f9aafea0b7200c6e85307c590a51061ec9345f042b5b263507345c19ee8d1cfb",
+      "SourceTailSha256": "1cf2ec8630e6c6bc5f33869a6e99407e3db77baf619bc9d3e144a3be40565969"
+    },
+    {
+      "EpisodeId": "episode_fac_2",
+      "MissionId": "mission_fac_e2m2",
+      "SceneId": "map01_lv001",
+      "AcceptMode": 2,
+      "Condition": {
+        "Type": "CheckUnlockTech",
+        "ConditionId": "5d8c67ac",
+        "TargetId": "tech_tundra_2_miner_2",
+        "CompareOp": 0,
+        "TargetState": 0
+      },
+      "SourceJsonSha256": "f9aafea0b7200c6e85307c590a51061ec9345f042b5b263507345c19ee8d1cfb",
+      "SourceTailSha256": "1cf2ec8630e6c6bc5f33869a6e99407e3db77baf619bc9d3e144a3be40565969"
+    },
+    {
+      "EpisodeId": "episode_fac_2",
+      "MissionId": "mission_fac_e2m201",
+      "SceneId": "map01_lv001",
+      "AcceptMode": 2,
+      "Condition": {
+        "Type": "CheckMissionSucceedId",
+        "ConditionId": "23773130",
+        "TargetId": "mission_fac_e2m2",
+        "CompareOp": 0,
+        "TargetState": 1
+      },
+      "SourceJsonSha256": "f9aafea0b7200c6e85307c590a51061ec9345f042b5b263507345c19ee8d1cfb",
+      "SourceTailSha256": "1cf2ec8630e6c6bc5f33869a6e99407e3db77baf619bc9d3e144a3be40565969"
+    },
+    {
+      "EpisodeId": "episode_fac_2",
+      "MissionId": "mission_fac_e2m202",
+      "SceneId": "map01_lv001",
+      "AcceptMode": 2,
+      "Condition": {
+        "Type": "CheckMissionSucceedId",
+        "ConditionId": "d12cd98e",
+        "TargetId": "mission_fac_e2m2",
+        "CompareOp": 0,
+        "TargetState": 2
+      },
+      "SourceJsonSha256": "f9aafea0b7200c6e85307c590a51061ec9345f042b5b263507345c19ee8d1cfb",
+      "SourceTailSha256": "1cf2ec8630e6c6bc5f33869a6e99407e3db77baf619bc9d3e144a3be40565969"
+    },
+    {
+      "EpisodeId": "episode_fac_2",
+      "MissionId": "mission_fac_e2m3",
+      "SceneId": "map01_lv001",
+      "AcceptMode": 2,
+      "Condition": {
+        "Type": "CheckUnlockTech",
+        "ConditionId": "3483d394",
+        "TargetId": "tech_tundra_2_travel_1",
+        "CompareOp": 0,
+        "TargetState": 0
+      },
+      "SourceJsonSha256": "f9aafea0b7200c6e85307c590a51061ec9345f042b5b263507345c19ee8d1cfb",
+      "SourceTailSha256": "1cf2ec8630e6c6bc5f33869a6e99407e3db77baf619bc9d3e144a3be40565969"
+    },
+    {
+      "EpisodeId": "episode_gpl_1",
+      "MissionId": "mission_gpl_e1m2",
+      "SceneId": "map01_lv001",
+      "AcceptMode": 2,
+      "Condition": {
+        "Type": "CheckUnlockTech",
+        "ConditionId": "1a473ab1",
+        "TargetId": "tech_tundra_3_tra_1",
+        "CompareOp": 0,
+        "TargetState": 0
+      },
+      "SourceJsonSha256": "cb198c935fbdf4b3d335cbd5a9fb775ab716b01632ad1b43039a0b3beb16d736",
+      "SourceTailSha256": "53771b4596dfa7a6cafb7ca02f832b1c39ee8e26f4ffddac3b58d59e6670ead9"
+    },
+    {
       "EpisodeId": "episode_gpl_1",
       "MissionId": "mission_gpl_e1m3",
       "SceneId": "map01_lv001",
@@ -50,11 +140,6 @@
   ],
   "Issues": [
     {
-      "EpisodeId": "episode_gpl_1",
-      "MissionId": "mission_gpl_e1m2",
-      "Reason": "accept condition unsupported/unavailable"
-    },
-    {
       "EpisodeId": "episode_side_005",
       "MissionId": "mission_005_gameplay_repair",
       "Reason": "catalog/source mismatch or unknown scene"
@@ -77,6 +162,21 @@
     {
       "EpisodeId": "episode_side_005",
       "MissionId": "mission_005_gameplay_scanGuide",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_side_1",
+      "MissionId": "mission_side_e1m1",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_side_1",
+      "MissionId": "mission_side_e1m2",
+      "Reason": "catalog/source mismatch or unknown scene"
+    },
+    {
+      "EpisodeId": "episode_side_1",
+      "MissionId": "mission_side_e1m3",
       "Reason": "catalog/source mismatch or unknown scene"
     },
     {

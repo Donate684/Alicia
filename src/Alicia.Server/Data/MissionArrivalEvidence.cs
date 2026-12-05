@@ -31,8 +31,8 @@ public sealed class MissionArrivalEvidence
             using var stream = typeof(MissionArrivalEvidence).Assembly.GetManifestResourceStream("Alicia.Server.Data.mission-arrival-evidence.json");
             var evidence = stream == null ? null : JsonSerializer.Deserialize<MissionArrivalEvidence>(stream);
             string path = Path.Combine(root,"config","missions_catalog.json");
-            if (evidence?.Version != 1 || !File.Exists(path) || !string.Equals(evidence.CatalogSha256,
-                Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),StringComparison.OrdinalIgnoreCase)) return new();
+            if (evidence?.Version != 1 || !Alicia.Core.Server.AssetFs.FileExists(path) || !string.Equals(evidence.CatalogSha256,
+                Convert.ToHexString(SHA256.HashData(Alicia.Core.Server.AssetFs.ReadAllBytes(path))),StringComparison.OrdinalIgnoreCase)) return new();
             var valid = new List<Entry>();
             foreach (var entry in evidence.Entries)
             {

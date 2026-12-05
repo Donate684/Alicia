@@ -8,6 +8,82 @@ namespace Alicia.Tests;
 public sealed class ScriptGraphRuntimeTests
 {
     [Theory]
+    [InlineData("dlg_side_e1m2q1", "dlg_side_e1m2q1_04", false)]
+    [InlineData("dlg_e2m1q2_new", "dlg_e2m1q2_002", false)]
+    [InlineData("dlg_e2m1q2_new", "dlg_e2m1q2_003", true)]
+    public void QuarryDeparture_RequiresTheAuthoredDialogAndTrunk(string dialog, string trunk, bool matches)
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv001")!;
+        var scripts = new LevelScriptManager();
+        var (_, effects) = scripts.DispatchStateEvent(scene.SceneId, scene,
+            new("OnServerDialogExit", dialog, -2, DialogTrunkIds: [trunk]));
+
+        Assert.DoesNotContain(effects.Trace, step => step.ScriptId == 40004 && step.Status is "blocked" or "error");
+        Assert.Equal(matches, effects.TriggeredServerEvents.Contains((40004, "teleport")));
+    }
+
+    [Fact]
+    public void StealthIntroduction_AcceptsAnyTrunkAndKeepsTimingOnTheClient()
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        const string scene = "map01_lv001", dialog = "dlg_e1m3q2", header = "OnServerDialogExit";
+        var script = levels.GetScene(scene)!.ScriptsById[10003];
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, new(), header, eventName: dialog,
+            stateEvent: new(header, dialog, -2, DialogTrunkIds: []), sceneName: scene);
+
+        Assert.Contains(result.Trace, step => step.NodeId == 10 && step.Status == "deferred");
+        Assert.DoesNotContain(result.Trace, step => step.Status is "blocked" or "error" or "unsupported-continued");
+        Assert.Empty(result.UpdatedScriptProperties);
+        Assert.Empty(result.ScheduledContinuations);
+    }
+
+    [Theory]
+    [InlineData("beforeTalk", 1, 2)]
+    [InlineData("afterTalk", 20, 21)]
+    public void ResearchCenterAmbientVoice_LeavesLoopAndRandomWaitsToClient(string eventName, int loop, int wait)
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        const string scene = "map01_lv005";
+        var script = levels.GetScene(scene)!.ScriptsById[100022];
+        var runtime = new ScriptRuntimeState
+        {
+            Properties = new() { ["canPlay"] = new() { ValueType = 1, ValueBoolList = [true] } }
+        };
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnCustomEvent", eventName: eventName, sceneName: scene);
+        Assert.Contains(result.Trace, t => t.NodeId == loop && t.Status == "client-presentation");
+        Assert.DoesNotContain(result.Trace, t => t.NodeId == wait || t.Status is "blocked" or "error" or "unsupported-continued");
+        Assert.Empty(result.ScheduledContinuations);
+        Assert.Empty(result.UpdatedScriptProperties);
+        Assert.Empty(result.ShowEntityIds);
+        Assert.True(Assert.Single(runtime.Properties["canPlay"].ValueBoolList));
+    }
+
+    [Fact]
+    public void ResearchCenterDialogExit_DefersNativeTeleportAndKeepsCompletionGate()
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        const string scene = "map01_lv005";
+        var script = levels.GetScene(scene)!.ScriptsById[100025];
+        var runtime = new ScriptRuntimeState();
+        var transition = Run("dlg_e2m2q2");
+        Assert.Collection(transition.Trace.Where(t => t.Status == "client-input"),
+            t => Assert.Equal(19, t.NodeId), t => Assert.Equal(20, t.NodeId));
+        Assert.Contains(transition.Trace, t => t.NodeId == 21 && t.Status == "client-presentation");
+        Assert.Contains(transition.Trace, t => t.NodeId == 22 && t.Status == "deferred");
+        Assert.DoesNotContain(transition.Trace, t => t.Status is "blocked" or "error" or "unsupported-continued");
+        Assert.DoesNotContain(transition.Trace, t => t.Header == "OnCustomEvent" && t.NodeId is 9 or 10 or 13);
+        Assert.Empty(transition.UpdatedScriptProperties);
+        Assert.Empty(transition.ScheduledContinuations);
+        Assert.DoesNotContain(Run("other").Trace, t => t.Status == "client-input");
+        runtime.Properties["isDone"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] };
+        Assert.DoesNotContain(Run("dlg_e2m2q2").Trace, t => t.Status == "client-input");
+
+        ScriptExecutionOutput Run(string dialog) =>
+            LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnServerDialogExit", eventName: dialog, sceneName: scene);
+    }
+
+    [Theory]
     [InlineData(20012, 12, "isDone")]
     [InlineData(20013, 13, "isDone2")]
     public void OriginalWesternCameraScripts_KeepCompletionFlagWhenClientExitsCamera(

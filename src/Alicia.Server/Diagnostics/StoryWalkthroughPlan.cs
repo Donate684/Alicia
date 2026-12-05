@@ -131,7 +131,7 @@ public static class StoryWalkthroughPlanBuilder
                 Note: "0-objective terminal stage closed via ReconcileTerminalQuests.");
 
         if (MissionPresentationStages.IsVerified(q.QuestId, scene) ||
-            (!string.IsNullOrEmpty(mission.SceneId) && catalog.EntryEvidence.IsVerified(q.QuestId, mission.SceneId, catalog)))
+            (!string.IsNullOrEmpty(mission.SceneId) && catalog.EntryEvidence.IsVerified(q.QuestId, mission.SceneId, mission)))
         {
             return new(missionId, q.QuestId, scene, expectedNextQuest, expectedNextMission, StoryVerificationStatus.AutoSkipRisk,
                 new(StoryActionKind.ReconcilePresentation, SceneId: scene),

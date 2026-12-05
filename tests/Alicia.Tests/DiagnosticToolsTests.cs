@@ -147,7 +147,8 @@ public sealed class DiagnosticToolsTests
         var explanation = DiagnosticExplanation.Explain(index, "quest:mission_mai_e1m4_q#15");
         Assert.False(explanation.HasRecordedState);
         Assert.DoesNotContain(explanation.Findings, f => f.Certainty == "recorded-fact");
-        Assert.Contains(index.Capabilities, c => c.Type == "ShowSceneDecoration" && c.Status == "unsupported-legacy-pass-through");
+        foreach (string type in new[] { "ShowSceneDecoration", "ShowUIToast", "PlayRadio" })
+            Assert.Contains(index.Capabilities, c => c.Type == type && c.Status == "client-presentation" && c.Ownership == "client-owned");
     }
     [Fact]
     public void ResourceVerification_DetectsMissingExportsHashesDependenciesAndEscapingPaths()

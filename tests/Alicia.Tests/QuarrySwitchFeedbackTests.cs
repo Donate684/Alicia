@@ -101,6 +101,10 @@ public sealed class QuarrySwitchFeedbackTests
         Assert.Empty(entity.UpdatedInteractiveProperties); // Never run the script's stage10 subscriber here.
         Assert.Equal(11, Assert.Single(entity.UpdatedScriptProperties).Key);
         Assert.Equal(1, entity.UpdatedScriptProperties[11]["stage"].ValueIntList[0]);
+        AssertCamera(entity, 30, 31);
+        var peer = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnPropertyChanged",
+            entityId: 588, propertyKey: "is_on", newPropertyValue: Bool(true));
+        AssertCamera(peer, 26, 27);
         var stage = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnPropertyChanged",
             propertyKey: "stage", newPropertyValue: Int(1));
         Assert.Equal(1, stage.UpdatedInteractiveProperties[1549]["target_floor"].ValueIntList[0]);
@@ -110,6 +114,14 @@ public sealed class QuarrySwitchFeedbackTests
             entityId: 999, propertyKey: "is_on", newPropertyValue: Bool(false));
         Assert.Empty(unresolved.UpdatedScriptProperties);
         Assert.Contains(unresolved.Trace, t => t.Status == "blocked");
+
+        static void AssertCamera(ScriptExecutionOutput effects, int blend, int restoreHud)
+        {
+            Assert.Contains(effects.Trace, t => t.NodeId == blend && t.NodeType == "BlendToCamera" && t.Status == "client-presentation");
+            Assert.Contains(effects.Trace, t => t.NodeId == restoreHud && t.NodeType == "ShowHideEntireHUD" && t.Status == "client-presentation");
+            Assert.DoesNotContain(effects.Trace, t => t.Status is "blocked" or "error" or "unsupported-continued");
+            Assert.Empty(effects.ScheduledContinuations);
+        }
     }
 
     private static void AssertStage(List<(CsHead Head, byte[] Body)> frames, long expected)

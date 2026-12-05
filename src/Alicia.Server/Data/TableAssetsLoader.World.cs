@@ -39,9 +39,9 @@ public sealed partial class TableAssetsLoader
         string repairs = Path.Combine(root, "tables", "Repair.json");
         using (var placements = typeof(TableAssetsLoader).Assembly.GetManifestResourceStream("Alicia.Server.Data.factory-repair-nodes.json"))
             if (placements != null) FactoryRepairPlacements = JsonSerializer.Deserialize<List<FactoryRepairPlacement>>(placements, options) ?? [];
-        if (File.Exists(repairs))
+        if (Alicia.Core.Server.AssetFs.FileExists(repairs))
         {
-            using var repairDoc = JsonDocument.Parse(File.ReadAllText(repairs));
+            using var repairDoc = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(repairs));
             var rows = repairDoc.RootElement.GetProperty("RepairBuildingTable")
                 .Deserialize<Dictionary<string, FactoryRepairDefinition>>(options);
             if (rows != null) foreach (var (id, row) in rows) FactoryRepairs[id] = row;
@@ -57,8 +57,8 @@ public sealed partial class TableAssetsLoader
         }
 
         string tablePath = Path.Combine(root, "tables", "FactoryTable.json");
-        if (!File.Exists(tablePath)) return;
-        using var doc = JsonDocument.Parse(File.ReadAllText(tablePath));
+        if (!Alicia.Core.Server.AssetFs.FileExists(tablePath)) return;
+        using var doc = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(tablePath));
         var table = doc.RootElement;
         ReadSection("fuelItemData", FactoryFuelItems);
         if (table.TryGetProperty("manufactCraftData", out var manufact))
@@ -101,19 +101,19 @@ public sealed partial class TableAssetsLoader
             FactoryNodeDefinitions[id] = new FactoryNodeDefinition(building,
                 building.Type == 17 ? FactoryNodeKind.PowerTerminal : building.Type == 18 ? FactoryNodeKind.PowerPort : FactoryNodeKind.PowerGate, 0);
         string actors = Path.Combine(root, "config", "factory_interactives.json");
-        if (File.Exists(actors))
-            foreach (var (id, template) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(actors), options) ?? [])
+        if (Alicia.Core.Server.AssetFs.FileExists(actors))
+            foreach (var (id, template) in JsonSerializer.Deserialize<Dictionary<string, string>>(Alicia.Core.Server.AssetFs.ReadAllText(actors), options) ?? [])
                 if (FactoryNodeDefinitions.TryGetValue(id, out var definition))
                     FactoryNodeDefinitions[id] = definition with { InteractiveTemplateId = template };
         string defaults = Path.Combine(root, "config", "factory_scene_nodes.json");
-        if (File.Exists(defaults))
-            FactorySceneNodes = JsonSerializer.Deserialize<List<FactorySceneNodeDefinition>>(File.ReadAllText(defaults), options) ?? [];
+        if (Alicia.Core.Server.AssetFs.FileExists(defaults))
+            FactorySceneNodes = JsonSerializer.Deserialize<List<FactorySceneNodeDefinition>>(Alicia.Core.Server.AssetFs.ReadAllText(defaults), options) ?? [];
         FactoryRelayPeers.Clear();
         foreach (string scene in FactoryRegions.Values.Select(region => region.LevelId).Distinct(StringComparer.Ordinal))
         {
             string path = Path.Combine(root, "config", "level_data", scene + "_lv_data_sub_factory.json");
-            if (!File.Exists(path)) continue;
-            using var level = JsonDocument.Parse(File.ReadAllText(path));
+            if (!Alicia.Core.Server.AssetFs.FileExists(path)) continue;
+            using var level = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(path));
             if (!level.RootElement.TryGetProperty("factoryPredefineData", out var factory) ||
                 !factory.TryGetProperty("powerGates", out var gates)) continue;
             foreach (var gate in gates.EnumerateArray())

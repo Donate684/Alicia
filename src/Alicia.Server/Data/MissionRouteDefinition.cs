@@ -13,6 +13,7 @@ public sealed class MissionRouteDefinition
     public string? NextMissionId { get; init; }
     public List<string> MainQuestIds { get; init; } = [];
     public List<Branch> Branches { get; init; } = [];
+    public Dictionary<string, int> CompletionResults { get; init; } = new(StringComparer.Ordinal);
 
     public sealed class Branch
     {
@@ -37,6 +38,9 @@ public sealed class MissionRouteDefinition
             !all.ToHashSet(StringComparer.Ordinal).SetEquals(mission.Quests.Select(q => q.QuestId))) return false;
         if (MainQuestIds.Any(id => mission.Quests.Single(q => q.QuestId == id).Hidden)) return false;
         if (mission.CompletionQuestId is { Length: > 0 } terminal && terminal != MainQuestIds[^1]) return false;
+        if (CompletionResults.Any(result => result.Value < 0 ||
+            result.Key != MainQuestIds[^1] && !Branches.Any(b => b.QuestId == result.Key && !b.ServerConditionOnly) ||
+            Branches.Any(b => b.StartAfterQuestId == result.Key))) return false;
         foreach (var branch in Branches)
         {
             if (string.IsNullOrWhiteSpace(branch.Rationale) || branch.StartAfterQuestId == MainQuestIds[^1]) return false;
@@ -60,7 +64,7 @@ public sealed class MissionRouteDefinition
     }
 
     private static bool IsServerCondition(ConditionDefinition? condition) => condition != null &&
-        (condition.Type is "CheckTalkFinish" or "ReachDestination" or "CheckQuestState" ||
+        (condition.Type is "CheckTalkFinish" or "ReachDestination" or "CheckQuestState" or "CheckMissionState" ||
          condition.Type == "CombineCondition" && condition.SubConditions.Count > 0 &&
          condition.SubConditions.All(IsServerCondition));
 
@@ -71,8 +75,8 @@ public sealed class MissionRouteDefinition
             using var stream = typeof(MissionRouteDefinition).Assembly.GetManifestResourceStream("Alicia.Server.Data.mission-routes.json");
             var file = stream == null ? null : JsonSerializer.Deserialize<RouteFile>(stream);
             string path = Path.Combine(root, "config", "missions_catalog.json");
-            if (file?.Version != 1 || !File.Exists(path) || !string.Equals(file.CatalogSha256,
-                    Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))), StringComparison.OrdinalIgnoreCase))
+            if (file?.Version != 1 || !Alicia.Core.Server.AssetFs.FileExists(path) || !string.Equals(file.CatalogSha256,
+                    Convert.ToHexString(SHA256.HashData(Alicia.Core.Server.AssetFs.ReadAllBytes(path))), StringComparison.OrdinalIgnoreCase))
             {
                 log?.Invoke("WARN", "Mission", "Reviewed mission routes missing/stale; no route override applied.");
                 return;

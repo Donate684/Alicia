@@ -56,6 +56,7 @@ public static partial class LevelScriptGraphExecutor
         public int ScriptId { get; init; }
         public string Header { get; set; } = string.Empty;
         public int Evaluations { get; set; }
+        public ScriptGraphNativeCombat? NativeCombat { get; init; }
     }
 
     public static void InitializeBlackboard(LvLevelScript script, ScriptRuntimeState rt)
@@ -160,7 +161,7 @@ public static partial class LevelScriptGraphExecutor
                 IsCharacterDeath = isCharacterDeath,
                 GetEntityBool = getEntityBool,
                 IsGuideCompleted = isGuideCompleted, State = stateContext, StateEvent = stateEvent,
-                Output = output, ScriptId = script.ScriptId
+                Output = output, ScriptId = script.ScriptId, NativeCombat = ScriptGraphNativeCombat.For(graph)
             };
 
             RunMatchingHeaders(script.ScriptId, rt, headers, headerKind, ctx, propertyKey, newPropertyValue, actions, getters, output, customQueue);
@@ -207,7 +208,8 @@ public static partial class LevelScriptGraphExecutor
                 State = stateContext,
                 Output = output,
                 ScriptId = script.ScriptId,
-                Header = pending.HeaderKind
+                Header = pending.HeaderKind,
+                NativeCombat = ScriptGraphNativeCombat.For(graph)
             };
             RestoreHeaderLocals(pending.HeaderLocals, ctx.HeaderLocals);
 
@@ -263,7 +265,8 @@ public static partial class LevelScriptGraphExecutor
                 Output = output,
                 ScriptId = scriptId,
                 GetEntityBool = getEntityBool,
-                IsGuideCompleted = isGuideCompleted
+                IsGuideCompleted = isGuideCompleted,
+                NativeCombat = guardCtx.NativeCombat
             };
             RunMatchingHeaders(scriptId, rt, headers, "OnCustomEvent", evCtx, null, null, actions, getters, output, customQueue);
         }

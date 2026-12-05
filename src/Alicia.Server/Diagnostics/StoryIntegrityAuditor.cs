@@ -257,7 +257,7 @@ public static class StoryIntegrityAuditor
     {
         var markers = new List<string>();
         if (mission.Route != null) markers.Add("mission-routes.json");
-        if (!string.IsNullOrEmpty(mission.SceneId) && catalog.EntryEvidence.IsVerified(q.QuestId, mission.SceneId, catalog))
+        if (!string.IsNullOrEmpty(mission.SceneId) && catalog.EntryEvidence.IsVerified(q.QuestId, mission.SceneId, mission))
             markers.Add($"{StoryProvenanceTags.EntryEvidence} mission-entry-evidence.json");
         if (catalog.DialogEvidence.Resolve(mission, q, mission.SceneId) != null) markers.Add("mission-dialog-evidence.json");
         if (arrival?.TerminalQuestId == q.QuestId) markers.Add("mission-arrival-evidence.json");

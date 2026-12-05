@@ -227,6 +227,9 @@ public sealed class FactorySyncAndSimulationService(
         return Math.Clamp(configuredCapacity, 0, coreCapacity);
     }
 
+    private long GetGridStorageCapacity(List<SavedFactoryNode> nodes, string region, bool linked) =>
+        linked && region != HomeFactoryRegion ? 0 : GetPowerStorageCapacity(nodes, region);
+
     private ScdFactorySyncBlackboard BuildFactoryBlackboard(SceneInterestManager interest, string? region)
     {
         var tables = _transport.Tables;
@@ -238,32 +241,46 @@ public sealed class FactorySyncAndSimulationService(
     private ScdFactorySyncBlackboard BuildFactoryBlackboard(InventoryManager inventory, string? region,
         Dictionary<string, FactoryPowerState> network, Dictionary<string, IReadOnlyList<string>> linkedRegions)
     {
-        var local = region == null ? FactoryPowerState.Empty : network.GetValueOrDefault(region) ?? FactoryPowerState.Empty;
-        IReadOnlyList<string> regions = region == null ? [] : linkedRegions.GetValueOrDefault(region) ?? [region];
-        // The reserve backs only local load. Relay links share supply, not stored energy.
-        var localNodes = inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region).ToList();
-        long capacity = GetPowerStorageCapacity(localNodes, region);
-        long stored = FactoryPowerReserve.Clamp(inventory.FactoryPowerReserveFrames.GetValueOrDefault(region ?? ""), capacity);
-        long generation = 0, consumption = 0;
-        foreach (string member in regions)
-        {
-            var power = network.GetValueOrDefault(member) ?? FactoryPowerState.Empty;
-            generation += power.Generation;
-            consumption += power.Consumption;
-        }
+        var (power, stored, capacity) = GetGridSupply(inventory, region, network, linkedRegions);
         return new()
         {
             // The single wire world always uses the virtual inventory root.
             InventoryNodeId = 1,
             Power = new()
             {
-                PowerGen = generation,
-                PowerCost = consumption,
+                PowerGen = power.Generation,
+                PowerCost = power.Consumption,
                 PowerSaveMax = capacity,
                 PowerSaveCurrent = stored / FactoryPowerReserve.FramesPerSecond,
-                IsStopByPower = !FactoryPowerReserve.CanRun(stored, local)
+                IsStopByPower = !FactoryPowerReserve.CanRun(stored, power)
             }
         };
+    }
+
+    internal (FactoryPowerState Power, long Stored) GetGridSupply(SceneInterestManager interest, string region)
+    {
+        var tables = _transport.Tables;
+        var network = FactoryPowerGraph.EvaluateRegions(interest.Inventory, tables, out var links,
+            FactoryStaffHandler.BuildHubSkillBoards(interest, tables));
+        var (power, stored, _) = GetGridSupply(interest.Inventory, region, network, links);
+        return (power, stored);
+    }
+
+    private (FactoryPowerState Power, long Stored, long Capacity) GetGridSupply(
+        InventoryManager inventory, string? region, Dictionary<string, FactoryPowerState> network,
+        Dictionary<string, IReadOnlyList<string>> links)
+    {
+        if (region == null) return (FactoryPowerState.Empty, 0, 0);
+        var members = links.GetValueOrDefault(region) ?? [region];
+        long stored = 0, capacity = 0;
+        foreach (string member in members)
+        {
+            var nodes = inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == member).ToList();
+            long localCapacity = GetGridStorageCapacity(nodes, member, members.Count > 1);
+            stored += FactoryPowerReserve.Clamp(inventory.FactoryPowerReserveFrames.GetValueOrDefault(member), localCapacity);
+            capacity += localCapacity;
+        }
+        return (FactoryPowerGraph.Combine(members.Select(m => network.GetValueOrDefault(m) ?? FactoryPowerState.Empty)), stored, capacity);
     }
 
     public async Task SyncFactoryPowerAsync(SessionContext ctx, string region)
@@ -333,10 +350,8 @@ public sealed class FactorySyncAndSimulationService(
         {
             var nodes = interest.Inventory.FactoryNodes.Where(n => GetFactoryRegion(n.SceneName) == region).ToList();
             var staff = FactoryStaffHandler.BuildHubSkillBoards(interest, tables);
-            var power = FactoryPowerGraph.EvaluateRegions(interest.Inventory, tables, out _, staff)
-                .GetValueOrDefault(region) ?? FactoryPowerState.Empty;
-            long stored = FactoryPowerReserve.Clamp(interest.Inventory.FactoryPowerReserveFrames.GetValueOrDefault(region),
-                GetPowerStorageCapacity(nodes, region));
+            var network = FactoryPowerGraph.EvaluateRegions(interest.Inventory, tables, out var links, staff);
+            var (power, stored, _) = GetGridSupply(interest.Inventory, region, network, links);
             bool gridCanRun = FactoryPowerReserve.CanRun(stored, power);
             foreach (var node in nodes.Where(n => n.SceneName == interest.CurrentScene && request.NodeIdList.Contains(n.NodeId) &&
                 tables.FactoryMedics.ContainsKey(n.TemplateId)))
@@ -458,8 +473,8 @@ public sealed class FactorySyncAndSimulationService(
         {
             if (group.Key == null) continue;
             var nodes = group.ToList();
-            long capacity = GetPowerStorageCapacity(nodes, group.Key);
-            if (capacity == 0 && !nodes.Any(n => n.Machine != null || n.Belt?.Cargo.Length > 0 || n.StashCooldownFrames > 0 ||
+            long capacity = GetGridStorageCapacity(nodes, group.Key, linkedRegions.ContainsKey(group.Key));
+            if (capacity == 0 && !linkedRegions.ContainsKey(group.Key) && !nodes.Any(n => n.Machine != null || n.Belt?.Cargo.Length > 0 || n.StashCooldownFrames > 0 ||
                 tables.FactoryMiners.ContainsKey(n.TemplateId) || tables.FactoryMedics.ContainsKey(n.TemplateId)))
                 continue;
             var power = network[group.Key];
@@ -490,14 +505,21 @@ public sealed class FactorySyncAndSimulationService(
         Action<string, long> recordProductivity = statisticChanges.Add;
         FactoryPowerState? statisticPower = null;
         bool powerUpdate = false, availabilityChanged = false;
-        var linked = activeRegion == null ? null : linkedRegions.GetValueOrDefault(activeRegion);
-        bool sharedPowerChanged = false;
         var changes = new Dictionary<string, List<ScdFactorySyncComponent>>();
         var powerResearchScenes = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (region, nodes, initialPower, routes, capacity) in activeGroups)
+        foreach (var grid in activeGroups.GroupBy(group => linkedRegions.GetValueOrDefault(group.Region)?[0] ?? group.Region))
         {
+            var members = grid.OrderByDescending(member => member.Region == HomeFactoryRegion)
+                .ThenBy(member => member.Region, StringComparer.Ordinal).ToList();
+            var nodes = members.SelectMany(member => member.Nodes).ToList();
+            var routes = members.SelectMany(member => member.Routes).ToList();
+            var initialPower = FactoryPowerGraph.Combine(members.Select(member => member.Power));
             var power = initialPower;
-            long previousReserve = reserve.GetValueOrDefault(region), stored = previousReserve;
+            long capacity = members.Sum(member => member.Capacity);
+            var initialReserves = members.ToDictionary(member => member.Region,
+                member => FactoryPowerReserve.Clamp(reserve.GetValueOrDefault(member.Region), member.Capacity));
+            long previousReserve = initialReserves.Values.Sum(), stored = previousReserve;
+            bool activeGrid = members.Any(member => member.Region == activeRegion);
             var machines = new List<SimMachine>();
             var healTowers = new List<(SavedFactoryNode Node, FactoryMedicDef Definition)>();
             var burners = new HashSet<SavedFactoryNode>();
@@ -560,35 +582,49 @@ public sealed class FactorySyncAndSimulationService(
             }
             IgniteBurners();
             power = power with { Generation = baseGeneration + burners.Sum(n => FactoryBurnPower.Generation(n, tables)) };
-            if (power.Generation != initialPower.Generation)
-                powerResearchScenes.Add(tables.FactoryRegions[region].LevelId);
-
-            if (stored != previousReserve)
+            // Keep the existing per-region save slots. Apply only the net change
+            // to the shared reserve so splitting the grid conserves stored energy.
+            long reserveDelta = stored - previousReserve;
+            foreach (var member in members)
             {
-                previousReserves[region] = previousReserve;
-                if (stored > 0) reserve[region] = stored; else reserve.Remove(region);
+                // Keep old side-region charge parked while the relay grid uses the core.
+                if (member.Capacity == 0 && linkedRegions.ContainsKey(member.Region) && member.Region != HomeFactoryRegion)
+                    continue;
+                long raw = reserve.GetValueOrDefault(member.Region);
+                long local = initialReserves[member.Region];
+                long change = reserveDelta >= 0
+                    ? Math.Min(reserveDelta, member.Capacity * FactoryPowerReserve.FramesPerSecond - local)
+                    : -Math.Min(-reserveDelta, local);
+                reserveDelta -= change;
+                long updated = local + change;
+                if (raw == updated) continue;
+                previousReserves[member.Region] = raw;
+                if (updated > 0) reserve[member.Region] = updated; else reserve.Remove(member.Region);
             }
-            if (region == activeRegion)
+            if (activeGrid)
             {
                 statisticPower = power;
-                availabilityChanged = FactoryPowerReserve.CanRun(FactoryPowerReserve.Clamp(previousReserve, capacity), initialPower) !=
-                    FactoryPowerReserve.CanRun(stored, power);
+                availabilityChanged = FactoryPowerReserve.CanRun(previousReserve, initialPower) != FactoryPowerReserve.CanRun(stored, power);
                 powerUpdate = availabilityChanged || power.Generation != initialPower.Generation || changed.Overlaps(burners) ||
                     FactoryPowerReserve.Percent(previousReserve, capacity) != FactoryPowerReserve.Percent(stored, capacity);
             }
-            if (linked?.Contains(region) == true && power.Generation != initialPower.Generation)
-                sharedPowerChanged = true;
-            if (changed.Count > 0)
-                changes[region] = changed.Where(n => n.Belt == null ||
-                    FactoryConveyor.VisibleCargoChanged(initialBelts[n.NodeId], n.Belt)).OrderBy(n => n.NodeId).SelectMany(n =>
-                    FactoryNodeBuilder.Build(n, tables, power.PoweredNodes.Contains(n.NodeId),
+            foreach (var (region, regionNodes, _, _, _) in members)
+            {
+                var components = regionNodes.Where(n => changed.Contains(n) && (n.Belt == null ||
+                    FactoryConveyor.VisibleCargoChanged(initialBelts[n.NodeId], n.Belt))).OrderBy(n => n.NodeId)
+                    .SelectMany(n => FactoryNodeBuilder.Build(n, tables, power.PoweredNodes.Contains(n.NodeId),
                         FactoryPowerGraph.Consumption(n, tables, staff)).Components).ToList();
+                if (components.Count > 0) changes[region] = components;
+            }
 
             void IgniteBurners()
             {
                 foreach (var burner in burners)
-                    if (FactoryBurnPower.TryIgnite(burner, tables, recordProductivity))
-                        changed.Add(burner);
+                {
+                    if (!FactoryBurnPower.TryIgnite(burner, tables, recordProductivity)) continue;
+                    changed.Add(burner);
+                    powerResearchScenes.Add(burner.SceneName);
+                }
             }
 
             void AdvanceSegment(long segmentStart, long segmentEnd, long poweredThrough)
@@ -713,7 +749,7 @@ public sealed class FactorySyncAndSimulationService(
             {
                 [ItemDepotType.Factory] = previousDepotCounts.Keys.ToDictionary(item => item, item => factoryDepot.GetValueOrDefault(item))
             }));
-        if (!powerUpdate && !sharedPowerChanged && changes.Values.All(c => c.Count == 0)) return true;
+        if (!powerUpdate && changes.Count == 0) return true;
         foreach (var (region, components) in changes.Where(p => p.Value.Count > 0))
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRegionComponents, new ScFactoryModifyRegionComponents
             {
@@ -723,7 +759,7 @@ public sealed class FactorySyncAndSimulationService(
             });
         if (changes.Values.Any(components => components.Count > 0))
             await ctx.NotifyAsync(CmdId.ScFactoryModify, new ScFlushSync());
-        if (powerUpdate || sharedPowerChanged)
+        if (powerUpdate)
         {
             var blackboard = BuildFactoryBlackboard(interest, activeRegion);
             await SyncMachineFeedbackAsync(ctx, blackboard.Power, includeMining: availabilityChanged);
@@ -864,14 +900,18 @@ public sealed class FactorySyncAndSimulationService(
         return false;
     }
 
-    internal Task SyncWarehouseCircuitAsync(SessionContext ctx) =>
-        WarehouseTutorialCircuit.SyncAsync(ctx, _transport.LevelData.GetScene(ctx.Interest.CurrentScene), _events);
+    internal async Task SyncReceiverCircuitsAsync(SessionContext ctx)
+    {
+        var scene = _transport.LevelData.GetScene(ctx.Interest.CurrentScene);
+        await WarehouseTutorialCircuit.SyncAsync(ctx, scene, _events);
+        await FactoryReceiverCircuit.SyncLogisticsAsync(ctx, scene);
+    }
 
     public async Task AdvanceQuestsAfterFactoryOpAsync(SessionContext ctx)
     {
         var interest = ctx.Interest;
         var tables = _transport.Tables;
-        await SyncWarehouseCircuitAsync(ctx);
+        await SyncReceiverCircuitsAsync(ctx);
         await FactoryCraftAndTechHandler.SyncFactoryTechnologyAsync(ctx);
         await _progression.SyncOwnedItemDiscoveryAsync(ctx);
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);

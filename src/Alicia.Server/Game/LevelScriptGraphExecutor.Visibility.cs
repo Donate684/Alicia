@@ -8,10 +8,10 @@ public static partial class LevelScriptGraphExecutor
     // Resolve the complete list before emitting any effect; malformed input must
     // not partially show/hide a group or silently behave as an empty list.
     private static List<ulong> ReadVisibilityEntityList(JsonElement action,
-        ScriptRuntimeState runtime, string currentScene, out string key)
+        ScriptRuntimeState runtime, string currentScene, out string key, bool allowCallback = false)
     {
         key = string.Empty;
-        ValidateVisibilityContext(action, currentScene);
+        ValidateVisibilityContext(action, currentScene, allowCallback);
         if (!action.TryGetProperty("_targetList", out var target))
             throw new ScriptEvaluationException("Entity visibility is missing _targetList.");
         int source = target.TryGetProperty("paramSource", out var sourceValue) ? sourceValue.GetInt32() : 0;
@@ -35,11 +35,24 @@ public static partial class LevelScriptGraphExecutor
         throw new ScriptEvaluationException($"Unresolved entity visibility list: source={source}, path={key}.");
     }
 
-    private static void ValidateVisibilityContext(JsonElement action, string currentScene)
+    private static bool HasLiteralBool(JsonElement action, string key) =>
+        action.TryGetProperty(key, out var p) && p.ValueKind == JsonValueKind.Object &&
+        (!p.TryGetProperty("paramSource", out var source) || source.ValueKind == JsonValueKind.Number && source.GetInt32() == 0) &&
+        p.TryGetProperty("constValue", out var value) && value.ValueKind is JsonValueKind.True or JsonValueKind.False;
+
+    private static ulong LiteralEntityId(JsonElement action, string key) =>
+        action.TryGetProperty(key, out var p) && p.ValueKind == JsonValueKind.Object &&
+        (!p.TryGetProperty("paramSource", out var source) || source.ValueKind == JsonValueKind.Number && source.GetInt32() == 0)
+            ? ReadEntityIdParam(action, key) : 0;
+
+    private static bool WaitsForVisibilityCallback(JsonElement action) =>
+        action.TryGetProperty("_waitForCallback", out var p) &&
+        p.TryGetProperty("constValue", out var value) && value.ValueKind == JsonValueKind.True;
+
+    private static void ValidateVisibilityContext(JsonElement action, string currentScene, bool allowCallback = false)
     {
-        if (action.TryGetProperty("_waitForCallback", out var wait) &&
-            ((wait.TryGetProperty("paramSource", out var waitSource) && waitSource.GetInt32() != 0) ||
-             !wait.TryGetProperty("constValue", out var waitValue) || waitValue.ValueKind != JsonValueKind.False))
+        if (action.TryGetProperty("_waitForCallback", out _) &&
+            (!HasLiteralBool(action, "_waitForCallback") || WaitsForVisibilityCallback(action) && !allowCallback))
             throw new ScriptEvaluationException("Entity visibility callback continuation is not implemented.");
         if (!action.TryGetProperty("_sceneId", out var scene)) return;
         if (scene.TryGetProperty("path", out var path) && path.GetString() == "current_scene_id") return;

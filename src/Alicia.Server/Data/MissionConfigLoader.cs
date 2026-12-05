@@ -11,6 +11,7 @@ public sealed class ConditionDefinition
     public bool? TargetBool { get; init; }
     public int? TargetInt { get; set; }
     public int? BuildingState { get; init; }
+    public FactoryConnectionRequirement? FactoryConnection { get; init; }
     public int? CompareOp { get; set; }
     public string? AreaId { get; set; }
     public string? DialogId { get; init; }
@@ -25,6 +26,8 @@ public sealed class ConditionDefinition
     internal HashSet<string>? EnemyTemplates { get; set; }
     public List<ConditionDefinition> SubConditions { get; init; } = [];
 }
+
+public sealed record FactoryConnectionRequirement(string SourceTemplate, string DestinationTemplate, int Count);
 
 public sealed class QuestObjectiveDef
 {
@@ -158,13 +161,13 @@ public sealed partial class MissionConfigLoader
         TravelStages.Clear();
 
         string catalogPath = Path.Combine(assetsRoot, "config", "missions_catalog.json");
-        if (File.Exists(catalogPath))
+        if (Alicia.Core.Server.AssetFs.FileExists(catalogPath))
         {
             LoadCatalogJson(catalogPath, log);
         }
 
         string tablesDir = Path.Combine(assetsRoot, "tables");
-        if (Directory.Exists(tablesDir))
+        if (Alicia.Core.Server.AssetFs.DirectoryExists(tablesDir))
         {
             MergeFallbackTables(tablesDir, log);
         }
@@ -185,7 +188,7 @@ public sealed partial class MissionConfigLoader
 
     public void LoadFromTablesDir(string tablesDir, Action<string, string, string>? log = null)
     {
-        string? parent = Directory.GetParent(tablesDir)?.FullName;
+        string? parent = Alicia.Core.Server.AssetFs.GetParentPath(tablesDir);
         if (!string.IsNullOrEmpty(parent))
             LoadFromAssetsRoot(parent, log);
     }
@@ -194,7 +197,7 @@ public sealed partial class MissionConfigLoader
     {
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            using var doc = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(path));
             if (doc.RootElement.TryGetProperty("Episodes", out var episodesEl) &&
                 episodesEl.ValueKind == JsonValueKind.Object)
             {
@@ -358,13 +361,37 @@ public sealed partial class MissionConfigLoader
         {
             foreach (var x in subEl.EnumerateArray())
             {
-                if (x.ValueKind == JsonValueKind.Object) subs.Add(ParseCondition(x));
+                if (x.ValueKind == JsonValueKind.Object) subs.Add(ParseCondition(x, questId));
             }
         }
 
         string type = GetStringOrNull(el, "Type") ?? string.Empty;
         string conditionId = GetStringOrNull(el, "ConditionId") ?? string.Empty;
         string? itemId = GetStringOrNull(el, "ItemId");
+        // Both factory outro monitors compare the other course with Processing (2), using NotEqual.
+        bool factoryOutroMonitor = (type, questId, conditionId, GetStringOrNull(el, "TargetMissionId")) is
+            ("CheckMissionState", "mission_fac_e2m1#160_1", "728362dd", "mission_fac_e2m3") or
+            ("CheckMissionState", "mission_fac_e2m3#6_1", "62e2d848", "mission_fac_e2m1");
+        if ((type, questId, conditionId, itemId) is
+            ("PlayerHasItemInItemBag", "mission_fac_e2m3#4", "22e084a3", "travel_pole_1"))
+            itemId = "item_port_travel_pole_1"; // FactoryTable.buildingItemReverseData.
+        int? travelPoleState = (type, questId, conditionId) switch
+        {
+            ("CheckBuildingStateInArea", "mission_fac_e2m3#3", "05f43750") or
+            ("CheckBuildingStateInArea", "mission_fac_e2m3#5", "0fdfbbb0") => 1, // Idle, original refs 1013/1015.
+            ("CheckBuildingStateInArea", "mission_fac_e2m3#2_1", "4e5234f0" or "94b096e7") => 0, // Normal, refs 1027/1028.
+            _ => null
+        };
+        // Original CheckBuildingConnected records in the e2m1/e2m101 mission tails.
+        // The old catalog retained the condition IDs but dropped the three operands.
+        FactoryConnectionRequirement? connection = (type, questId, conditionId) switch
+        {
+            ("CheckBuildingConnected", "mission_fac_e2m1#130" or "mission_fac_e2m1#13", "e33221e2") => new("sp_hub_1", "furnance_1", 1),
+            ("CheckBuildingConnected", "mission_fac_e2m1#140" or "mission_fac_e2m1#14", "041d884c") => new("furnance_1", "sp_hub_1", 1),
+            ("CheckBuildingConnected", "mission_fac_e2m1#6", "a6c31551") => new("storager_1", "furnance_1", 2),
+            ("CheckBuildingConnected", "mission_fac_e2m1#8", "2f2f2777") => new("winder_1", "sp_hub_1", 1),
+            _ => null
+        };
         // Andrew's crafting objective follows the equipment depot used by the character screen.
         if (questId == "mission_mai_e1m9_q#d0d86f" && type == "PlayerHasItemInItemBag" &&
             conditionId == "9f9af46a" && itemId == "item_unit_t1_suit_03_body_01")
@@ -374,13 +401,14 @@ public sealed partial class MissionConfigLoader
         {
             Type = type,
             ConditionId = conditionId,
-            SceneId = GetStringOrNull(el, "SceneId"),
+            SceneId = connection != null ? "map01_lv001" : GetStringOrNull(el, "SceneId"),
             ScriptId = el.TryGetProperty("ScriptId", out var sid) && sid.ValueKind == JsonValueKind.Number ? sid.GetInt32() : null,
             PropertyKey = GetStringOrNull(el, "PropertyKey"),
             TargetBool = el.TryGetProperty("TargetBool", out var tb) && tb.ValueKind is JsonValueKind.True or JsonValueKind.False ? tb.GetBoolean() : null,
             TargetInt = el.TryGetProperty("TargetInt", out var ti) && ti.ValueKind == JsonValueKind.Number ? ti.GetInt32() : null,
-            BuildingState = el.TryGetProperty("BuildingState", out var bs) && bs.ValueKind == JsonValueKind.Number ? bs.GetInt32() : null,
-            CompareOp = el.TryGetProperty("CompareOp", out var co) && co.ValueKind == JsonValueKind.Number ? co.GetInt32() : null,
+            BuildingState = el.TryGetProperty("BuildingState", out var bs) && bs.ValueKind == JsonValueKind.Number ? bs.GetInt32() : travelPoleState,
+            FactoryConnection = connection,
+            CompareOp = el.TryGetProperty("CompareOp", out var co) && co.ValueKind == JsonValueKind.Number ? co.GetInt32() : factoryOutroMonitor ? 1 : null,
             AreaId = GetStringOrNull(el, "AreaId"),
             DialogId = GetStringOrNull(el, "DialogId"),
             GuideGroupId = GetStringOrNull(el, "GuideGroupId"),
@@ -397,11 +425,11 @@ public sealed partial class MissionConfigLoader
     private void MergeFallbackTables(string tablesDir, Action<string, string, string>? log)
     {
         string textTablePath = Path.Combine(tablesDir, "TextTable.json");
-        if (!File.Exists(textTablePath)) return;
+        if (!Alicia.Core.Server.AssetFs.FileExists(textTablePath)) return;
 
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(textTablePath));
+            using var doc = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(textTablePath));
             if (doc.RootElement.ValueKind != JsonValueKind.Object) return;
 
             foreach (var prop in doc.RootElement.EnumerateObject())

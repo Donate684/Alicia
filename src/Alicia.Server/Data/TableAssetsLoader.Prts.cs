@@ -14,15 +14,15 @@ public sealed partial class TableAssetsLoader
     {
         LoadDirect(Path.Combine(directory, "PrtsAllItem.json"), PrtsEntries, options, log);
         string idsPath = Path.Combine(directory, "StrIdNumTable.json");
-        if (!File.Exists(idsPath)) return;
-        using var ids = JsonDocument.Parse(File.ReadAllText(idsPath));
+        if (!Alicia.Core.Server.AssetFs.FileExists(idsPath)) return;
+        using var ids = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(idsPath));
         foreach (var (key, target) in new[] { ("prts_collect_id", PrtsEntryIds), ("prts_first_lv_id", PrtsFirstLevelIds), ("prts_terminal_content_id", PrtsTerminalIds) })
             if (ids.RootElement.TryGetProperty(key, out var section) && section.TryGetProperty("dic", out var map))
                 foreach (var row in map.EnumerateObject())
                     if (row.Value.TryGetUInt32(out uint value)) target[row.Name] = value;
         string readings = Path.Combine(directory, "PrtsReading.json");
-        if (!File.Exists(readings)) return;
-        using var table = JsonDocument.Parse(File.ReadAllText(readings));
+        if (!Alicia.Core.Server.AssetFs.FileExists(readings)) return;
+        using var table = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(readings));
         foreach (var reading in table.RootElement.EnumerateObject())
             foreach (var row in reading.Value.GetProperty("list").EnumerateObject())
             {

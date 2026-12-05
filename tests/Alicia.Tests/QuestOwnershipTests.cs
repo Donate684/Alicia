@@ -8,6 +8,42 @@ namespace Alicia.Tests;
 public sealed class QuestOwnershipTests
 {
     [Fact]
+    public void SharedFactoryQuest_UsesTheAcceptedMissionsOwnSetupEvidence()
+    {
+        const string quest = "mission_fac_e2m2_1#1";
+        const string successor = "mission_fac_e2m2_1#2";
+        const string current = "mission_fac_e2m201";
+        const string alternate = "mission_fac_e2m2_1";
+        const string scene = "map01_lv001";
+        var catalog = new MissionConfigLoader();
+        var messages = new List<(string Level, string Message)>();
+        catalog.LoadFromAssetsRoot(LevelDataLoader.ResolveAssetsRoot(), (level, _, message) => messages.Add((level, message)));
+        var manager = new MissionManager();
+
+        Assert.Contains(messages, entry => entry.Level == "INFO" && entry.Message.Contains($"'{quest}'", StringComparison.Ordinal));
+        Assert.DoesNotContain(messages, entry => entry.Level == "WARN" && entry.Message.Contains($"'{quest}'", StringComparison.Ordinal));
+        Assert.Null(catalog.GetQuestOwner(quest));
+        manager.LoadFromSave(StoryNpcTrackingTests.At(alternate, quest), catalog);
+        Assert.Equal(alternate, manager.ResolveQuestOwner(quest, catalog)!.MissionId);
+        Assert.False(manager.ReconcilePresentationStages(scene, catalog, null).HasAnyChange);
+
+        var save = StoryNpcTrackingTests.At(current, quest);
+        save.Missions.Add(new() { MissionId = alternate, MissionState = 2 });
+        manager.LoadFromSave(save, catalog);
+        Assert.False(manager.ReconcilePresentationStages(scene, catalog, null).HasAnyChange);
+
+        save.Missions.Single(m => m.MissionId == alternate).MissionState = 3;
+        manager.LoadFromSave(save, catalog);
+        Assert.False(manager.ReconcilePresentationStages("map01_lv005", catalog, null).HasAnyChange);
+        var transition = manager.ReconcilePresentationStages(scene, catalog, null);
+        Assert.Contains(transition.StateUpdates, update => update.QuestId == quest && update.QuestState == 3);
+        Assert.Contains(transition.StateUpdates, update => update.QuestId == successor && update.QuestState == 2);
+        Assert.False(manager.ActiveQuests[successor].Objectives["0dcf8abb"].IsComplete);
+        Assert.Empty(transition.CompletedRewardIds);
+        Assert.False(manager.ReconcilePresentationStages(scene, catalog, null).HasAnyChange);
+    }
+
+    [Fact]
     public void EveryCatalogQuest_ResolvesThroughDeclaredOwner_RegardlessOfIdFormat()
     {
         var (tables, _) = WorldProgressionTests.LoadAssets();

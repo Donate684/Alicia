@@ -47,8 +47,8 @@ public sealed partial class TableAssetsLoader
         FactoryTechNodes.Clear();
         FactoryTechPreviousLayers.Clear();
         string path = Path.Combine(tablesDir, "FactorySTTree.json");
-        if (!File.Exists(path)) return;
-        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        if (!Alicia.Core.Server.AssetFs.FileExists(path)) return;
+        using var doc = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(path));
         foreach (var entry in doc.RootElement.GetProperty("facSTTLayerTable").EnumerateObject())
             FactoryTechPreviousLayers[entry.Name] = entry.Value.GetProperty("preLayer").GetString() ?? "";
         foreach (string table in new[] { "facSTTNodeTable", "facSTTSpNodeTable" })

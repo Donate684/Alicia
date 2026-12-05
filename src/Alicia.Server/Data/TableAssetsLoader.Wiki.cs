@@ -11,9 +11,9 @@ public sealed partial class TableAssetsLoader
         ItemWikiEntries.Clear();
         string wikiPath = Path.Combine(tablesDir, "Wiki.json");
         string idsPath = Path.Combine(tablesDir, "StrIdNumTable.json");
-        if (!File.Exists(wikiPath) || !File.Exists(idsPath)) return;
-        using var wiki = JsonDocument.Parse(File.ReadAllText(wikiPath));
-        using var ids = JsonDocument.Parse(File.ReadAllText(idsPath));
+        if (!Alicia.Core.Server.AssetFs.FileExists(wikiPath) || !Alicia.Core.Server.AssetFs.FileExists(idsPath)) return;
+        using var wiki = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(wikiPath));
+        using var ids = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(idsPath));
         var numericIds = ids.RootElement.GetProperty("wiki_id").GetProperty("dic");
         foreach (var entry in wiki.RootElement.GetProperty("wikiEntry").EnumerateObject())
         {

@@ -1,0 +1,32 @@
+[
+  {
+    "Scene": "map01_lv001",
+    "SourceFile": "map01_lv001_lv_data_sub_env_01.json",
+    "Npcs": [
+      { "Id": 80050, "Template": "npc_2035_male01_g01_i001" },
+      { "Id": 80051, "Template": "npc_3010_female01_g01_i001" },
+      { "Id": 80052, "Template": "npc_2037_male01_g01_i001" },
+      { "Id": 80053, "Template": "npc_2038_male01_g01_i001" },
+      { "Id": 80057, "Template": "npc_2039_male01_g01_i001" },
+      { "Id": 80058, "Template": "npc_2018_Male01_g02_i001" }
+    ]
+  },
+  {
+    "Scene": "map01_lv005",
+    "SourceFile": "map01_lv005_lv_data_sub_mission_e2m2.json",
+    "Npcs": [
+      { "Id": 100144, "Template": "npc_2001_e2m2_g01_i001" },
+      { "Id": 100145, "Template": "npc_2002_e2m2_g01_i002" }
+    ]
+  },
+  {
+    "Scene": "map01_lv005",
+    "Mission": "mission_mai_e2m2",
+    "SourceFile": "map01_lv005_lv_data_sub_mission_e2m2.json",
+    "Npcs": [
+      { "Id": 100138, "Template": "npc_2003_e2m2_g01_i003" },
+      { "Id": 100139, "Template": "npc_3001_e2m2_g01_i001" },
+      { "Id": 100140, "Template": "npc_3002_e2m2_g01_i002" }
+    ]
+  }
+]

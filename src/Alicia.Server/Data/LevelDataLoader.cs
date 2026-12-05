@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Alicia.Core.Server;
 
 namespace Alicia.Server.Data;
 
@@ -16,7 +17,7 @@ public sealed class LevelDataLoader
         string root = assetsRoot ?? ResolveAssetsRoot();
         string levelDataDir = Path.Combine(root, "config", "level_data");
 
-        if (!Directory.Exists(levelDataDir))
+        if (!AssetFs.DirectoryExists(levelDataDir))
         {
             log?.Invoke("WARN", "Assets", $"level_data directory not found at '{levelDataDir}'.");
             return;
@@ -25,11 +26,11 @@ public sealed class LevelDataLoader
         int fileCount = 0;
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
-        foreach (string filePath in Directory.EnumerateFiles(levelDataDir, "*lv_data*.json"))
+        foreach (string filePath in AssetFs.EnumerateFiles(levelDataDir, "*lv_data*.json"))
         {
             try
             {
-                string json = File.ReadAllText(filePath);
+                string json = AssetFs.ReadAllText(filePath);
                 var file = JsonSerializer.Deserialize<LvDataFile>(json, options);
                 if (file == null || string.IsNullOrWhiteSpace(file.SceneId))
                     continue;
@@ -93,9 +94,17 @@ public sealed class LevelDataLoader
                 if (Directory.Exists(Path.Combine(direct, "config", "level_data")))
                     return direct;
 
+                string directBundle = Path.Combine(current, AssetArchive.FileName);
+                if (File.Exists(directBundle))
+                    return directBundle;
+
                 string nested = Path.Combine(current, "Alicia", "assets");
                 if (Directory.Exists(Path.Combine(nested, "config", "level_data")))
                     return nested;
+
+                string nestedBundle = Path.Combine(current, "Alicia", AssetArchive.FileName);
+                if (File.Exists(nestedBundle))
+                    return nestedBundle;
 
                 current = Directory.GetParent(current)?.FullName;
             }

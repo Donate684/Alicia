@@ -140,9 +140,7 @@ public sealed class FactoryCommandHandler(
             return;
         }
 
-        var power = FactoryPowerGraph.EvaluateRegion(interest.Inventory, tables, region);
-        long reserve = FactoryPowerReserve.Clamp(interest.Inventory.FactoryPowerReserveFrames.GetValueOrDefault(region),
-            _sync.GetPowerStorageCapacity(nodes, region));
+        var (power, reserve) = _sync.GetGridSupply(interest, region);
         long cost = use.UseCount * (long)medic.EnergyChargeTicks;
         if (tower.HealChargeFrames < cost || !power.PoweredNodes.Contains(tower.NodeId) || !FactoryPowerReserve.CanRun(reserve, power))
         {
@@ -449,7 +447,7 @@ public sealed class FactoryCommandHandler(
             OpType = req.OpType,
             Dismantle = new ScdFactoryOpRetDismantle()
         });
-        await _sync.SyncWarehouseCircuitAsync(ctx);
+        await _sync.SyncReceiverCircuitsAsync(ctx);
         if (tables.FactoryBuildings[node.TemplateId].Type == 7)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyWorkshop,
                 new ScFactoryModifyWorkshop { DelList = [FactoryWorkshop.BuildMachine(node, _sync.ToFactoryWireRegion(regionName))] });

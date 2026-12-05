@@ -97,7 +97,12 @@ internal static class ContentMissionAuditor
 
             if (catalog.AcceptanceEvidence.Resolve(m) is { } acc)
                 links.Add(new(ProvenanceTags.AcceptanceEvidence, acc.Condition.Type, acc.Condition.TargetId,
-                    acc.Condition.Type == "CheckQuestState" ? "quest" : "mission", $"AcceptMode={acc.AcceptMode}"));
+                    acc.Condition.Type switch
+                    {
+                        "CheckQuestState" => "quest",
+                        "CheckUnlockTech" => "technology",
+                        _ => "mission"
+                    }, $"AcceptMode={acc.AcceptMode}"));
 
             if (extra.BlocMissions.Contains(m.MissionId))
                 links.Add(new(ProvenanceTags.Table, "Bloc.blocMissionTable", m.MissionId, "bloc-board", "Available via Bloc mission terminal"));

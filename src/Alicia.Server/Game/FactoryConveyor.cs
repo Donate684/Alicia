@@ -26,6 +26,28 @@ public static class FactoryConveyor
     public sealed record Port(SavedFactoryNode Node, int Buffer, long TravelFrames = 0, string DepotItem = "", bool ToDepot = false);
     public sealed record Route(SavedFactoryNode Node, Port? From, Port? To, long Frames);
 
+    internal static IReadOnlyDictionary<(string Source, string Destination), int> CountBuildingConnections(
+        List<SavedFactoryNode> nodes, TableAssetsLoader tables, IReadOnlyDictionary<string, uint> repairedBuildings)
+    {
+        var routes = Resolve(nodes, tables, repairedBuildings).ToDictionary(route => route.Node.NodeId);
+        var pairs = new HashSet<(SavedFactoryNode Source, SavedFactoryNode Destination)>();
+        foreach (var route in routes.Values)
+        {
+            if (route.From is not { Node: var source } || route.To is not { Node: var destination }) continue;
+
+            var visited = new HashSet<uint> { route.Node.NodeId };
+            while (destination.Belt != null && visited.Add(destination.NodeId) &&
+                routes[destination.NodeId].To is { Node: var next })
+                destination = next;
+
+            if (destination.Belt == null && source != destination)
+                pairs.Add((source, destination));
+        }
+
+        return pairs.GroupBy(pair => (pair.Source.TemplateId, pair.Destination.TemplateId))
+            .ToDictionary(group => group.Key, group => group.Count());
+    }
+
     internal static long TravelFrames(SavedFactoryNode node, TableAssetsLoader tables)
     {
         var points = node.Belt!.Points;

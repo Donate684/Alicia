@@ -58,7 +58,7 @@ public sealed class MissionEntryEvidence
             using var stream = typeof(MissionEntryEvidence).Assembly.GetManifestResourceStream("Alicia.Server.Data.mission-entry-evidence.json");
             var evidence = stream == null ? null : JsonSerializer.Deserialize<MissionEntryEvidence>(stream);
             string path = Path.Combine(root, "config", "missions_catalog.json");
-            string hash = File.Exists(path) ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))) : "";
+            string hash = Alicia.Core.Server.AssetFs.FileExists(path) ? Convert.ToHexString(SHA256.HashData(Alicia.Core.Server.AssetFs.ReadAllBytes(path))) : "";
             if (evidence?.Version == 1 && string.Equals(hash, evidence.CatalogSha256, StringComparison.OrdinalIgnoreCase))
                 return evidence;
             log?.Invoke("WARN", "Mission", "Setup-entry evidence missing/stale; rebuild it from original mission exports. Empty quests will not be skipped.");
@@ -70,15 +70,16 @@ public sealed class MissionEntryEvidence
         return new();
     }
 
-    public bool IsVerified(string questId, string sceneName, MissionConfigLoader catalog)
+    public bool IsVerified(string questId, string sceneName, MissionConfigLoader catalog) =>
+        IsVerified(questId, sceneName, catalog.GetQuestOwner(questId));
+
+    internal bool IsVerified(string questId, string sceneName, MissionDefinition? owner)
     {
-        if (Version != 1) return false;
-        var entry = Entries.FirstOrDefault(e => e.QuestId == questId);
+        if (Version != 1 || owner == null || !string.Equals(owner.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)) return false;
+        var entry = Entries.FirstOrDefault(e => e.QuestId == questId && e.MissionId == owner.MissionId);
         if (entry == null || entry.Reasons.Count != 0 || entry.ClientActionPorts.Count != 0 ||
             entry.SourceJsonSha256.Length != 64 || entry.SourceTailSha256.Length != 64 ||
             !string.Equals(entry.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)) return false;
-        var owner = catalog.GetQuestOwner(questId);
-        if (owner?.MissionId != entry.MissionId || !string.Equals(owner.SceneId, sceneName, StringComparison.OrdinalIgnoreCase)) return false;
         var visible = owner.ProgressionQuests.Where(q => !q.Hidden).ToList();
         int index = visible.FindIndex(q => q.QuestId == questId);
         if (index < 0 || index + 1 >= visible.Count ||

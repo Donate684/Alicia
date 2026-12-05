@@ -7,6 +7,60 @@ namespace Alicia.Tests;
 public sealed class ReconstructedPopulationTests
 {
     [Fact]
+    public void HubResidents_AppearWithoutAnActiveMission_AtTheirOriginalPlacements()
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv001")!;
+        ulong[] residents = [80050, 80051, 80052, 80053, 80057, 80058];
+        var demands = tables.Population.Resolve(scene, new MissionManager(), tables.Missions);
+        Assert.Equal(residents, demands.Select(d => d.Id).Order());
+        foreach (ulong id in residents)
+        {
+            var original = scene.NpcsById[id].Position;
+            var interest = new SceneInterestManager();
+            interest.TransitionToScene(scene.SceneId, 1, new(original.X, original.Y, original.Z), new());
+            interest.RefreshPopulation(scene, tables.Population, tables.Missions, stream: false);
+            var view = interest.InitializeScene(scene, scene.SceneId, 1, interest.Position, new(), resetDead: false);
+            var npc = Assert.Single(view.Npcs, n => n.CommonInfo!.Id == id);
+            var position = npc.CommonInfo!.Position!;
+            Assert.Equal((original.X, original.Y, original.Z), (position.X, position.Y, position.Z));
+            Assert.False(interest.IsEntityRevealed(id));
+        }
+    }
+
+    [Fact]
+    public void ResearchCamp_UsesOriginalPlacementsAndKeepsAmbientActorsAfterTheMission()
+    {
+        const string mission = "mission_mai_e2m2";
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv005")!;
+        ulong[] ambient = [100144, 100145];
+        ulong[] missionActors = [100138, 100139, 100140];
+        var interest = new SceneInterestManager();
+        interest.TransitionToScene(scene.SceneId, 34, new(440.771f, 86.905f, 347.169f), new());
+        interest.Missions.LoadFromSave(StoryNpcTrackingTests.At(mission, mission + "_q#2_3"), tables.Missions);
+        interest.RefreshPopulation(scene, tables.Population, tables.Missions, stream: false);
+        var initial = interest.InitializeScene(scene, scene.SceneId, 34, interest.Position, interest.Rotation, resetDead: false);
+        Assert.All(ambient.Concat(missionActors), id =>
+        {
+            var npc = Assert.Single(initial.Npcs, n => n.CommonInfo!.Id == id);
+            Assert.Equal(scene.NpcsById[id].Position.X, npc.CommonInfo!.Position!.X);
+            Assert.False(interest.IsEntityRevealed(id));
+        });
+        Assert.DoesNotContain(initial.Npcs, n => n.CommonInfo!.Id is 100134 or 100160);
+
+        interest.HideEntities([ambient[0]]);
+        interest.RefreshPopulation(scene, tables.Population, tables.Missions, stream: true);
+        Assert.False(interest.IsEntityVisible(ambient[0]));
+
+        interest.Missions.LoadFromSave(new() { Missions = [new() { MissionId = mission, MissionState = 3 }] }, tables.Missions);
+        var (_, leave) = interest.RefreshPopulation(scene, tables.Population, tables.Missions, stream: true);
+        Assert.All(missionActors, id => Assert.Contains(leave!.ObjList, actor => actor.ObjId == id));
+        Assert.True(interest.IsEntityVisible(ambient[1]));
+        Assert.All(ambient, id => Assert.Contains(id, interest.ReconstructedEntityDemands.Keys));
+    }
+
+    [Fact]
     public void ValleyEncounter_WithdrawsStairActorsAfterDialog_AndKeepsThemHiddenOnReload()
     {
         const string mission = "mission_mai_e1m5";

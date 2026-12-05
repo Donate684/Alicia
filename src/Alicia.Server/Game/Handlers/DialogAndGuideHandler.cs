@@ -34,7 +34,7 @@ public sealed class DialogAndGuideHandler(IServerTransport transport, ISessionEv
 
         var sceneData = _transport.LevelData.GetScene(interest.CurrentScene);
         var (activated, effects) = interest.LevelScripts.DispatchStateEvent(interest.CurrentScene, sceneData,
-            new("OnServerDialogExit", req.DialogId, -2), interest.Missions.IsQuestProcessing);
+            new("OnServerDialogExit", req.DialogId, -2, DialogTrunkIds: req.TrunkIdList), interest.Missions.IsQuestProcessing);
         await _events.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, activated, effects);
 
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);

@@ -53,3 +53,14 @@ reconnect preservation, both real dialogue completions, q#004 still waiting for
 actual quarry entry. The second pins the established prologue acceptance travel.
 Existing reviewed-return tests also pass. Final full suite, smoke tests and builds
 are recorded in CONTINUE_STORY.md.
+
+## Dialog-exit condition
+
+The 16:54:29 Kaynes dialog was acknowledged and correctly advanced mining.
+The warning came from an independent listener, script 40004. Its literal
+`CheckTalkFinish` requires `dlg_e2m1q2_new` and trunk `dlg_e2m1q2_003`.
+The server passes the acknowledged packet's trunk list to the graph and
+evaluates it for the current exit event. A different dialog or a missing
+trunk takes the empty branch. A matching exit emits the authored graph event,
+whose target is still unverified. Existing scene travel remains in effect.
+This evaluation does not reconstruct dialog history for other headers.

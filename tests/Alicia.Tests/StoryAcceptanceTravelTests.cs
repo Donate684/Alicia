@@ -43,9 +43,12 @@ public sealed partial class StoryReturnTravelTests
                 using var reply = new MemoryStream();
                 await server.DialogAndGuide.HandleFinishDialogAsync(
                     server.CreateContext(reply, interest, CancellationToken.None),
-                    Serialize(new CsFinishDialog { DialogId = dialog }),
+                    Serialize(new CsFinishDialog { DialogId = dialog,
+                        TrunkIdList = dialog == "dlg_e2m1q2_new" ? ["dlg_e2m1q2_003"] : [] }),
                     new CsHead { UpSeqId = 115 });
-                Assert.DoesNotContain(Frames(reply.ToArray()), f => f.Head.MsgId == 24);
+                var dialogFrames = Frames(reply.ToArray());
+                Assert.Equal((int)CmdId.ScFinishDialog, dialogFrames.First().Head.MsgId);
+                Assert.DoesNotContain(dialogFrames, f => f.Head.MsgId is (int)CmdId.ScEnterSceneNotify or (int)CmdId.ScSceneTeleport);
                 Assert.Equal("map01_lv001", interest.CurrentScene);
             }
             Assert.True(interest.Missions.IsQuestProcessing("mission_mai_e2m1_q#004"));

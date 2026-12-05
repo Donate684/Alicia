@@ -33,12 +33,12 @@ public static class ScriptGraphAudit
     public static ScriptAuditReport AnalyzeDirectory(string levelDataDirectory)
     {
         var report = new ScriptAuditReport();
-        foreach (string file in Directory.EnumerateFiles(levelDataDirectory, "*lv_data*.json").Order(StringComparer.Ordinal))
+        foreach (string file in Alicia.Core.Server.AssetFs.EnumerateFiles(levelDataDirectory, "*lv_data*.json").Order(StringComparer.Ordinal))
         {
             report.SourceFiles++;
             try
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                using var doc = JsonDocument.Parse(Alicia.Core.Server.AssetFs.ReadAllText(file));
                 string scene = doc.RootElement.GetProperty("sceneId").GetString() ?? "";
                 if (!doc.RootElement.TryGetProperty("levelScripts", out var scripts)) continue;
                 foreach (var script in scripts.EnumerateArray())

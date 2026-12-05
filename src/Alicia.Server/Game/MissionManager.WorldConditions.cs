@@ -67,7 +67,7 @@ public sealed partial class MissionManager
     };
 
     /// <summary>
-    /// Evaluates active quest CheckBuildingStateInArea conditions against placed factory nodes.
+    /// Evaluates active factory quests against placed buildings and connected conveyor routes.
     /// </summary>
     public MissionUpdateResult EvaluateBuildingConditions(
         InventoryManager inventory,
@@ -77,8 +77,17 @@ public sealed partial class MissionManager
         TableAssetsLoader? tables = null)
     {
         FactoryPowerState? power = null;
+        IReadOnlyDictionary<(string Source, string Destination), int>? connections = null;
         return EvaluateMatchingConditions(catalog, roleInfo, cond =>
         {
+            if (cond.FactoryConnection is { } requirement && tables != null &&
+                cond.SceneId is { } scene && roleInfo?.SceneName == scene)
+            {
+                connections ??= FactoryConveyor.CountBuildingConnections(
+                    inventory.FactoryNodes.Where(node => node.SceneName == scene).ToList(), tables,
+                    inventory.FactoryRepairedBuildings);
+                return connections.GetValueOrDefault((requirement.SourceTemplate, requirement.DestinationTemplate));
+            }
             if (cond.Type != "CheckBuildingStateInArea") return null;
             if (cond.BuildingState != null)
             {
@@ -108,13 +117,25 @@ public sealed partial class MissionManager
         {
             if (!string.Equals(node.TemplateId, cond.PropertyKey, StringComparison.OrdinalIgnoreCase)) continue;
             if (!string.IsNullOrEmpty(cond.SceneId) && !string.Equals(node.SceneName, cond.SceneId, StringComparison.OrdinalIgnoreCase)) continue;
-            // FCBuildingStateShowType.Normal=0, NoInPowerNet=5, Any=10.
+            // FCBuildingStateShowType: Normal=0, Idle=1, NoInPowerNet=5, Any=10.
             // Other state predicates need their own evaluator; do not count them as plain placement.
-            if (cond.BuildingState is int state && state != 10 &&
-                (state == 0 ? power?.PoweredNodes.Contains(node.NodeId) != true :
-                 state == 5 ? power?.PoweredNodes.Contains(node.NodeId) != false : true)) continue;
+            if (cond.BuildingState is int state && state != 10)
+            {
+                bool? powered = power?.PoweredNodes.Contains(node.NodeId);
+                bool matches = state switch
+                {
+                    0 => powered == true,
+                    1 when node.TemplateId == "travel_pole_1" => powered == true && !node.Disabled,
+                    5 => powered == false,
+                    _ => false
+                };
+                if (!matches) continue;
+            }
+            // Factory markers describe the construction grid. The placement Y is sampled
+            // from terrain and can sit above the marker's shallow TriggerObserver box.
             if (areaEntity != null && (node.WorldPosition == null || !SceneTriggerGeometry.Contains(areaEntity,
-                    new Vector { X = node.WorldPosition.X, Y = node.WorldPosition.Y, Z = node.WorldPosition.Z }))) continue;
+                    new Vector { X = node.WorldPosition.X, Y = node.WorldPosition.Y, Z = node.WorldPosition.Z },
+                    horizontalOnly: areaEntity.EntityDataIdKey == "int_building_area"))) continue;
             count++;
         }
         return count;

@@ -102,7 +102,7 @@ internal static class StoryWalkthroughActions
                 interest.Missions.EvaluatePropertyConditions(action.SceneId, action.IntArg, props, catalog, roleInfo);
                 break;
             case StoryActionKind.SideMissionPrerequisite:
-                interest.Missions.ReconcileAutomaticSideMissions(catalog, roleInfo);
+                interest.Missions.ReconcileAutomaticSideMissions(catalog, roleInfo, interest.Inventory);
                 interest.Missions.MarkGuideGroupCompleted(action.StringArg2);
                 interest.Missions.EvaluateGuideConditions(action.StringArg2, catalog, roleInfo);
                 interest.Missions.EvaluateStoryStateConditions(catalog, roleInfo);

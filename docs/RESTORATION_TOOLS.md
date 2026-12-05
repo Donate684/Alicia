@@ -84,3 +84,33 @@ Neutral reference format v1 requires Provenance, Scope and Packets of Direction 
 Resource inventory v1 requires Provenance, BuildId and Resources containing Id, ExportPath, Sha256 and Dependencies. Verification checks declared files/hashes/dependency IDs/duplicates and prevents paths outside the chosen root. From-index inventories the exports available here; it cannot prove that the original client extraction is complete. Importing a trustworthy original inventory or reference capture remains external work.
 
 [Previous investigations and specialized audit commands](archive/RESTORATION_TOOLS-20261203.md)
+
+## Проверка населения в точке карты
+
+Команда `npc-lifecycle` с `--near` печатает исходные размещения по дистанции.
+Для каждой записи показывает ID, шаблон, файл сцены, владельца видимости и
+доступные признаки диалога. Радиус по умолчанию 40 м. Координаты берутся из
+`sessions[].position` в `/debug/state` или из записи эпизода.
+
+```powershell
+dotnet run --project tools/Alicia.Inspect -- npc-lifecycle map01_lv005 --near 440.771,86.905,347.169 --radius 30
+```
+
+Подтверждённые размещения можно добавить в
+[`reviewed_npc_population.json`](../assets/config/reviewed_npc_population.json).
+Указываются сцена, исходный файл, ID и шаблон. Поле `Mission` ограничивает
+появление временем активной миссии. Строки без этого поля доступны при обычной
+загрузке сцены и дальности видимости. Существующие условия явного скрытия и
+смерти действуют и для этих NPC.
+
+Из 38 скрытых размещений без найденного правила появления шесть добавлены как
+жители Узловой базы (`map01_lv001`, 80050–80053, 80057–80058). У них один
+исходный файл окружения, нет одноимённых размещений и привязок к сюжетным
+графам или задачам. У 80053 нет собственной реплики, он стоит в двух метрах
+от 80052. Постоянная доступность этой группы восстановлена по данным карты
+и остаётся рабочей гипотезой для клиентского прогона.
+
+В остальных размещениях есть, например, четыре копии Бледного фантома
+в прологе, Перлика и Чэнь из разных эпизодов, и варианты ящика в Институте,
+один из которых скрывает сюжетный скрипт 100017. Их правила появления
+проверяются по конкретным эпизодам.

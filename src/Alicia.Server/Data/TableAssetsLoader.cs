@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Alicia.Core.Server;
 
 namespace Alicia.Server.Data;
 
@@ -56,7 +57,7 @@ public sealed partial class TableAssetsLoader
         string root = assetsRoot ?? LevelDataLoader.ResolveAssetsRoot();
         string tablesDir = Path.Combine(root, "tables");
 
-        if (!Directory.Exists(tablesDir))
+        if (!AssetFs.DirectoryExists(tablesDir))
         {
             log?.Invoke("WARN", "Assets", $"tables directory not found at '{tablesDir}'.");
             return;
@@ -187,10 +188,10 @@ public sealed partial class TableAssetsLoader
 
     private void LoadCharacters(string path, JsonSerializerOptions options, Action<string, string, string>? log)
     {
-        if (!File.Exists(path)) return;
+        if (!AssetFs.FileExists(path)) return;
         try
         {
-            var wrapper = JsonSerializer.Deserialize<CharacterTableWrapper>(File.ReadAllText(path), options);
+            var wrapper = JsonSerializer.Deserialize<CharacterTableWrapper>(AssetFs.ReadAllText(path), options);
             if (wrapper?.CharacterTable != null)
             {
                 foreach (var (k, v) in wrapper.CharacterTable)
@@ -207,10 +208,10 @@ public sealed partial class TableAssetsLoader
 
     private void LoadSkills(string path, JsonSerializerOptions options, Action<string, string, string>? log)
     {
-        if (!File.Exists(path)) return;
+        if (!AssetFs.FileExists(path)) return;
         try
         {
-            var dict = JsonSerializer.Deserialize<Dictionary<string, SkillPatchBundleDef>>(File.ReadAllText(path), options);
+            var dict = JsonSerializer.Deserialize<Dictionary<string, SkillPatchBundleDef>>(AssetFs.ReadAllText(path), options);
             if (dict == null) return;
 
             foreach (var (k, v) in dict)
@@ -235,10 +236,10 @@ public sealed partial class TableAssetsLoader
 
     private void LoadWeapons(string path, JsonSerializerOptions options, Action<string, string, string>? log)
     {
-        if (!File.Exists(path)) return;
+        if (!AssetFs.FileExists(path)) return;
         try
         {
-            var w = JsonSerializer.Deserialize<WeaponTableWrapper>(File.ReadAllText(path), options);
+            var w = JsonSerializer.Deserialize<WeaponTableWrapper>(AssetFs.ReadAllText(path), options);
             if (w == null) return;
             if (w.WeaponBasicTable != null)
                 foreach (var (k, v) in w.WeaponBasicTable) Weapons[k] = v;
@@ -258,10 +259,10 @@ public sealed partial class TableAssetsLoader
 
     private void LoadEquips(string path, JsonSerializerOptions options, Action<string, string, string>? log)
     {
-        if (!File.Exists(path)) return;
+        if (!AssetFs.FileExists(path)) return;
         try
         {
-            var w = JsonSerializer.Deserialize<EquipTableWrapper>(File.ReadAllText(path), options);
+            var w = JsonSerializer.Deserialize<EquipTableWrapper>(AssetFs.ReadAllText(path), options);
             if (w == null) return;
             if (w.EquipBasicTable != null)
                 foreach (var (k, v) in w.EquipBasicTable) Equips[k] = v;
@@ -278,10 +279,10 @@ public sealed partial class TableAssetsLoader
 
     private void LoadItems(string path, JsonSerializerOptions options, Action<string, string, string>? log)
     {
-        if (!File.Exists(path)) return;
+        if (!AssetFs.FileExists(path)) return;
         try
         {
-            var w = JsonSerializer.Deserialize<ItemTableWrapper>(File.ReadAllText(path), options);
+            var w = JsonSerializer.Deserialize<ItemTableWrapper>(AssetFs.ReadAllText(path), options);
             if (w == null) return;
             if (w.ItemTable != null)
                 foreach (var (k, v) in w.ItemTable) Items[k] = v;
@@ -318,10 +319,10 @@ public sealed partial class TableAssetsLoader
 
     private void LoadDoodads(string path, JsonSerializerOptions options, Action<string, string, string>? log)
     {
-        if (!File.Exists(path)) return;
+        if (!AssetFs.FileExists(path)) return;
         try
         {
-            var w = JsonSerializer.Deserialize<DoodadTableWrapper>(File.ReadAllText(path), options);
+            var w = JsonSerializer.Deserialize<DoodadTableWrapper>(AssetFs.ReadAllText(path), options);
             if (w?.GeneralTable != null)
                 foreach (var (k, v) in w.GeneralTable) Doodads[k] = v;
             if (w?.TreeTable != null)
@@ -335,10 +336,10 @@ public sealed partial class TableAssetsLoader
 
     private void LoadFactoryTable(string path, JsonSerializerOptions options, Action<string, string, string>? log)
     {
-        if (!File.Exists(path)) return;
+        if (!AssetFs.FileExists(path)) return;
         try
         {
-            var w = JsonSerializer.Deserialize<FactoryTableWrapper>(File.ReadAllText(path), options);
+            var w = JsonSerializer.Deserialize<FactoryTableWrapper>(AssetFs.ReadAllText(path), options);
             if (w == null) return;
             RecyclerMaterials = w.RecyclerMaterialData;
             RecyclerProducts = w.RecyclerProductData.Keys.Where(Items.ContainsKey).Order(StringComparer.Ordinal).ToArray();
@@ -407,10 +408,10 @@ public sealed partial class TableAssetsLoader
 
     private void LoadSceneIds(string path, Action<string, string, string>? log)
     {
-        if (!File.Exists(path)) return;
+        if (!AssetFs.FileExists(path)) return;
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            using var doc = JsonDocument.Parse(AssetFs.ReadAllText(path));
             if (doc.RootElement.TryGetProperty("item_id", out var itemIds) && itemIds.TryGetProperty("dic", out var itemDic))
                 foreach (var item in itemDic.EnumerateObject())
                     if (item.Value.TryGetUInt32(out uint id)) ItemNumericIds[item.Name] = id;
@@ -436,10 +437,10 @@ public sealed partial class TableAssetsLoader
         JsonSerializerOptions options,
         Action<string, string, string>? log)
     {
-        if (!File.Exists(path)) return;
+        if (!AssetFs.FileExists(path)) return;
         try
         {
-            var dict = JsonSerializer.Deserialize<Dictionary<string, TEntry>>(File.ReadAllText(path), options);
+            var dict = JsonSerializer.Deserialize<Dictionary<string, TEntry>>(AssetFs.ReadAllText(path), options);
             if (dict == null) return;
             foreach (var (k, v) in dict)
                 target[k] = v;
@@ -452,10 +453,10 @@ public sealed partial class TableAssetsLoader
 
     private static T? LoadSingleton<T>(string path, JsonSerializerOptions options, Action<string, string, string>? log) where T : class
     {
-        if (!File.Exists(path)) return null;
+        if (!AssetFs.FileExists(path)) return null;
         try
         {
-            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), options);
+            return JsonSerializer.Deserialize<T>(AssetFs.ReadAllText(path), options);
         }
         catch (Exception ex)
         {

@@ -28,3 +28,76 @@ Crisis No. 1 (`dung01_challenge02`, dg009/110000) uses six hidden roster slots a
 Reproduce the source inventory with `node tools/Alicia.Inspect/Audit-DungeonVariants.cjs assets docs/audits/rift-source/variant-audit.json`. Its `no-unique-exact-match` entries show unadjusted preview discrepancies. The server tests cover both reviewed weapon families and ambiguity rejection.
 
 The original 2 December verification passed 605 tests, including 37 Rift tests, both smoke projects and all three synthetic scenarios. The replay emitted 301 and 24 for event 622, replacing the recorded entry rejection.
+
+## Skill Rift context and camera — 5 December 2026
+
+The 12:07:58 live entry is `dung01_skill01`, dg010/script10. Scripts10–13 share
+PrepareSubBlackboard2 → SetFloat3: context `blackboard.ratio=1` is consumed by
+the native attack buff in OnAnyEntityStart, alongside `buff_dung_maxpoisesetone`.
+These reviewed context and enemy-buff nodes are client combat; server execution
+still shows the exact authored first groups and reveals reinforcements on deaths.
+
+Shared intro script15 owns camera/HUD/fade locally and projects gate state on the
+server. BlendIntoCameraNoReturn and BlendOutFromCamera are client presentation.
+Previously every explicit short wait, including the initial four seconds, ran
+immediately. The server hid687, closed all gates and sent PlayCamera=false at
+12:07:58.591, before native entity creation at 12:07:59–12:08:00. The reviewed
+script15 now schedules its original WaitForSeconds values, including 4, 0.2,
+0.5, 1 and 0.25 seconds, without the generic five-second minimum. Other scripts'
+short-wait policy is unchanged. Due times are not early; actual delivery follows
+the next server timer tick. The native camera keeps its own blend/fade timing.
+
+Terminal SetBool27 no longer publishes PlayCamera=false from the server mirror;
+the client owns camera completion and its normal property update. Existing saved
+false values suppress replay of the intro and are not reset. SkillRiftGraphTests
+check every projected gate/deadline, separate camera branches, hide687, lack of an
+early completion flag, and the completed-intro condition. Client confirmation
+after Hot Reload remains separate from these source-graph checks.
+
+## Skill Rift final protection — 5 December 2026
+
+At 12:09:31.198, death of993 completed the last group of script10. The original
+path opens exit730 before AddBuffsToTargetSelves18 → WaitForSeconds19 (3 seconds)
+→ FinishBuffs20. Scripts11–13 use the same protection at33–35. All three nodes
+remain client combat, including the full native lifetime of
+`buff_common_undeadable`; no server buff or duplicate expiry is fabricated.
+Server death counters, exit and pass status remain independent. The old trace
+already sent exit update28 and pass/challenge status305/309 despite the warnings.
+Tests cover all four source ranks, reject early exit before the final group death,
+and verify that the final native protection does not interrupt server completion.
+
+## Operator ascension D1 combat ownership — 5 December 2026
+
+`dung01_charbreak01` uses dg009/script10000. The 12:23:42 death trace warned at
+SetFloat33 → AddBuffsToTargetSelves34 → FinishBuffs35. These nodes prepare
+`blackboard.ratio=0.2`, apply native `buff_dung_healhp` to the squad and release
+the handle. Final AddBuffsToTargetSelves42 → WaitForSeconds43 (3 seconds) →
+FinishBuffs44 owns native `buff_common_undeadable`. The reviewed nodes are now
+client combat; no server healing, duplicate buff or guessed expiry is added.
+
+SpawnWait/WaitForOneFrame111 precedes local RaiseScriptEvent112/SpawnEnemy.
+Previously the server walked through the native frame and immediately created
+later waves: wave2 entered view at12:23:42.366 and wave3 at12:23:42.433 while
+the first-wave death batch was still being processed. The native wave2 creation
+request only arrived at12:23:43.479, wave3 at12:23:49.615. The source counter
+mirror is not an authority to replace this native frame and spawn sequence.
+
+Server traversal now defers at111 and acknowledges the native CreateEntity92
+requests through the normal31/21 lifecycle. It does not turn a render frame into
+an arbitrary timer or raise SpawnEnemy early. Existing source conditions and
+native delays remain intact. Authored reinforcement death branches, validated
+death persistence, finite-roster completion and normal client completion/exit
+requests continue to work; no progress flag or save is forced.
+
+AscensionRiftGraphTests check healing, nonterminal and terminal death branches,
+the monster filter and the deferred frame. EntityLifecycleProtocolTests use all
+six recorded native group-create bodies in authored group order, run the real
+death handlers, reject early wave reveals/pass, require every selected enemy
+including reinforcements to die, and check client completion plus exit creation
+in an isolated save root. The D2 trace later showed the same early wave reveal
+at 13:07:27.479, followed by the native CreateEntity request at 13:07:32.073.
+The shared SpawnWait boundary now matches the terminal self-directed SpawnEnemy
+chain across all eight operator ascension and Credits ranks. The later
+[shared ownership audit](GRAPH_NATIVE_OWNERSHIP.md) replaces per-rank buff/context
+lists with structural recognition of reviewed native contracts. New client behavior
+after Hot Reload is not yet confirmed.

@@ -103,7 +103,7 @@ public sealed class QuestSyncService(
         bool bloc = BlocBoardService.Owns(req.MissionId, ctx.Tables);
         if (bloc) await BlocBoardService.SyncAsync(ctx);
         var update = bloc ? BlocBoardService.Accept(ctx, req.MissionId) :
-            interest.Missions.AcceptMission(req.MissionId, _transport.Tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
+            interest.Missions.AcceptMission(req.MissionId, _transport.Tables.Missions, SessionContext.BuildRoleBaseInfo(interest), interest.Inventory);
         if (bloc && update?.HasAnyChange != true) return;
         if (update != null)
         {
@@ -118,7 +118,7 @@ public sealed class QuestSyncService(
         var interest = ctx.Interest;
         var tables = _transport.Tables;
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
-        update.AbsorbChild(interest.Missions.ReconcileAutomaticSideMissions(tables.Missions, roleInfo));
+        update.AbsorbChild(interest.Missions.ReconcileAutomaticSideMissions(tables.Missions, roleInfo, interest.Inventory));
         update.AbsorbChild(interest.Missions.ReconcileTrustSetup(tables.Missions, roleInfo));
         update.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(tables.Missions, roleInfo));
         update.AbsorbChild(interest.Missions.ReconcileSceneTransition(interest.CurrentScene, tables.Missions, roleInfo));
@@ -383,7 +383,7 @@ public sealed class QuestSyncService(
         var tables = _transport.Tables;
         await _factorySync.SyncFactoryStoryProvisionsAsync(ctx);
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
-        var availability = interest.Missions.ReconcileAutomaticSideMissions(tables.Missions, roleInfo);
+        var availability = interest.Missions.ReconcileAutomaticSideMissions(tables.Missions, roleInfo, interest.Inventory);
         availability.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(tables.Missions, roleInfo));
         availability.AbsorbChild(interest.Missions.EvaluateSceneAreaConditions(
             _worldMechanics.BuildKnownSceneAreas(interest), tables.Missions, roleInfo));

@@ -6,14 +6,15 @@ namespace Alicia.Server.Game;
 public sealed partial class MissionManager
 {
 
-    public MissionUpdateResult? AcceptMission(string missionId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo)
+    public MissionUpdateResult? AcceptMission(string missionId, MissionConfigLoader catalog, RoleBaseInfo? roleBaseInfo,
+        InventoryManager? inventory = null)
     {
         if (_missions.ContainsKey(missionId) || missionId is PreventionSideMission.Mission or FieldCultivationMission.Mission
             or TerrellMission.Mission or TerrellMission.PlantMission or ChipTreasureMission.Mission or ReadingSideMission.Mission or ScottSideMission.Mission ||
             RemainingSideMissions.OwnsMission(missionId) || SideMissionScriptAcceptance.RequiresScriptAcceptance(missionId)) return null;
         if (catalog.Get(missionId) is not { MissionType: not 3 }) return null;
         if (catalog.Get(missionId) is { } definition && catalog.AcceptanceEvidence.Resolve(definition) != null &&
-            !CanAcceptSourceSideMission(definition, catalog)) return null;
+            !CanAcceptSourceSideMission(definition, catalog, inventory)) return null;
 
         var result = new MissionUpdateResult();
         AcceptMissionInternal(missionId, catalog, roleBaseInfo, result, setTrack: false);
@@ -344,19 +345,14 @@ public sealed partial class MissionManager
                 _curQuests.Remove(leftover);
             return true;
         }
+        foreach (var hDef in ResolveLinkedHiddenQuests(def, idx, catalog))
+        {
+            if (_curQuests.ContainsKey(hDef.QuestId)) continue;
+            _curQuests[hDef.QuestId] = BuildQuestProgress(hDef);
+            activatedHidden.Add(hDef.QuestId);
+        }
         if (wasHidden)
             return true;
-
-        var completedDef = def.Quests[idx];
-        if (completedDef.NextHiddenQuestNum > 0)
-        {
-            foreach (var hDef in ResolveLinkedHiddenQuests(def, idx, catalog))
-            {
-                if (_curQuests.ContainsKey(hDef.QuestId)) continue;
-                _curQuests[hDef.QuestId] = BuildQuestProgress(hDef);
-                activatedHidden.Add(hDef.QuestId);
-            }
-        }
 
         // Entries after Norbert's original final action are unused submit aliases.
         var next = questId == RuinsQuestFinds.Ending || string.Equals(def.CompletionQuestId, questId, StringComparison.Ordinal)
@@ -380,6 +376,16 @@ public sealed partial class MissionManager
     private static List<QuestDefinition> ResolveLinkedHiddenQuests(MissionDefinition def, int completedIdx, MissionConfigLoader catalog)
     {
         var parent = def.Quests[completedIdx];
+        int needed = parent.NextHiddenQuestNum;
+        if (needed <= 0) return [];
+        if (parent.Hidden)
+        {
+            if (MissionPresentationStages.StartsResearchEntranceRadio(def, parent) &&
+                catalog.GetQuest(MissionPresentationStages.ResearchEntranceRadio) is
+                    { Hidden: true, AutoSucceed: true, Objectives.Count: 0 } radio)
+                return [radio];
+            return [];
+        }
         if (parent.QuestId == FungusSideMission.Setup && parent.NextHiddenQuestNum == 4)
             return FungusSideMission.SubmitQuests.Prepend(FungusSideMission.EarlyHandIn)
                 .Select(catalog.GetQuest).OfType<QuestDefinition>().Where(q => q.Hidden).ToList();
@@ -390,10 +396,10 @@ public sealed partial class MissionManager
                 .OfType<QuestDefinition>().Where(q => q.Hidden).ToList();
         if (parent.QuestId == FieldCultivationMission.InspectPlots && parent.NextHiddenQuestNum == 3)
             return def.Quests.Where(q => q.Hidden && FieldCultivationMission.IsPlantQuest(q.QuestId)).ToList();
+        if (parent.QuestId == "mission_fac_e2m2_2#1" &&
+            MissionPresentationStages.IsFactorySetup(parent, "map01_lv001", def))
+            return def.Quests.Where(q => q.Hidden).ToList();
         if (catalog.EntryEvidence.ReviewedHiddenFor(parent.QuestId, catalog) is { } reviewed) return reviewed;
-        int needed = parent.NextHiddenQuestNum;
-        if (needed <= 0) return [];
-
         var result = new List<QuestDefinition>(needed);
         for (int i = completedIdx + 1; i < def.Quests.Count && result.Count < needed; i++)
         {

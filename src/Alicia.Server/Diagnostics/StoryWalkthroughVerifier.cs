@@ -106,7 +106,7 @@ public static class StoryWalkthroughVerifier
 
         // Invariant 2: Single-Step Legal Progression
         StoryWalkthroughActions.ExecuteAction(interest, tables, levels, step.Action);
-        interest.Missions.ReconcileAutomaticSideMissions(catalog, roleInfo);
+        interest.Missions.ReconcileAutomaticSideMissions(catalog, roleInfo, interest.Inventory);
         interest.Missions.EvaluateStoryStateConditions(catalog, roleInfo);
 
         bool singleStep = true;

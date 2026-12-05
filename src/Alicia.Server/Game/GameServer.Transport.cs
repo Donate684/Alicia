@@ -67,7 +67,6 @@ public sealed partial class GameServer
         if (elapsed.TotalMilliseconds >= 750)
             OnLog?.Invoke("WARN", "NetworkTiming", FormattableString.Invariant(
                 $"Merged {count} commands in {elapsed.TotalMilliseconds:F0} ms for {endpoint}: queue {timing.Queue.TotalMilliseconds:F0} ms, handlers {timing.Handlers.TotalMilliseconds:F0} ms, recording {timing.Recording.TotalMilliseconds:F0} ms, slowest {CmdIdHelper.ResolveName("IN", timing.SlowestCommand)} {timing.Slowest.TotalMilliseconds:F0} ms."));
-        OnLog?.Invoke("INFO", "Merge", $"Unbundled and processed {count} sub-packet(s) from CsMergeMsg.");
     }
 
     private async Task HandleMoveObjectMoveAsync(

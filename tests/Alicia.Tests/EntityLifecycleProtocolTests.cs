@@ -11,6 +11,80 @@ namespace Alicia.Tests;
 
 public sealed class EntityLifecycleProtocolTests
 {
+    [Fact]
+    public async Task AscensionRift_RecordedNativeWaveRequestsDriveSpawns_AndAllDeathsStillCompleteRun()
+    {
+        using var context = new Context("map01_dg009");
+        var player = context.Interest;
+        player.UpdatePosition(context.Scene, new(0,10,0), null);
+        player.PendingTeleportOnSceneLoad = false;
+        player.Dungeons.ActiveRun = new() { DungeonId = "dung01_charbreak01", SceneName = context.Scene.SceneId };
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", flags)!.GetValue(context.Server)!;
+        player.ConfigureDungeonVariant(context.Scene, tables);
+        player.LevelScripts.ForceSetState(context.Scene.SceneId, 10000, LevelScriptState.Active, context.Scene);
+
+        // Original 12:23:37–12:23:54 native CreateEntity bodies, in authored group order.
+        string[] requests = [
+            "0A0B6D617030315F6467303039120318924E120318984E120318964E120318974E120318AA4E",
+            "0A0B6D617030315F6467303039120318904E120318994E120318914E120318AB4E",
+            "0A0B6D617030315F6467303039120318934E120318944E120318954E120318AD4E",
+            "0A0B6D617030315F64673030391203189A4E1203189B4E1203189C4E",
+            "0A0B6D617030315F6467303039120318AE4E120318AF4E",
+            "0A0B6D617030315F6467303039120318B04E120318B14E"];
+        var nativeRequests = requests.Select(hex => Read<CsSceneCreateEntity>(Convert.FromHexString(hex))).ToArray();
+        int killed = 0;
+        int total = nativeRequests.Sum(r => r.EntityInfos.Count);
+        foreach (var request in nativeRequests)
+        {
+            var created = await context.Execute("HandleCreateEntityAsync", request);
+            Assert.Equal(31, created[0].Head.MsgId);
+            Assert.Equal(77UL, created[0].Head.UpSeqId);
+            Assert.Equal(request.EntityInfos[0].Id, Read<ScSceneCreateEntity>(created[0].Body).Id);
+            foreach (var entity in request.EntityInfos)
+            {
+                var death = await context.Execute("HandleKillMonsterAsync", new CsSceneKillMonster { Id = entity.Id }, hasHead: false);
+                killed++;
+                Assert.Equal(killed == total, player.Dungeons.ActiveRun.Completed);
+                // Only authored final-wave reinforcements may be shown by a death;
+                // SpawnWait must not pull waves 2–4 ahead of the native request.
+                var entered = death.Where(f => f.Head.MsgId == 21).Select(f => Read<ScObjectEnterView>(f.Body))
+                    .SelectMany(f => f.Detail!.MonsterList).Select(m => m.CommonInfo!.Id);
+                Assert.DoesNotContain(entered, id => nativeRequests.Skip(1).Take(3).Any(r => r.EntityInfos.Any(e => e.Id == id)));
+            }
+        }
+        Assert.Contains("dung01_charbreak01", player.Dungeons.PassedDungeonIds);
+
+        var completion = await context.Execute("HandleUpdateLevelScriptPropertyAsync", new CsSceneUpdateLevelScriptProperty
+        { SceneName = context.Scene.SceneId, ScriptId = 10000,
+            Properties = new() { ["isMissionComplete"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } } });
+        Assert.Equal(49, completion[0].Head.MsgId);
+        Assert.True(Read<ScSceneUpdateLevelScriptProperty>(completion[0].Body).ClientOperate);
+        var exit = await context.Execute("HandleCreateEntityAsync", new CsSceneCreateEntity
+        { SceneName = context.Scene.SceneId, EntityInfos = [new() { Id = 61 }] });
+        Assert.Equal(61UL, Read<ScSceneCreateEntity>(exit[0].Body).Id);
+        Assert.True(player.IsEntityVisible(61));
+    }
+
+    [Fact]
+    public async Task Lv003Arena_RecordedShowRequestAcknowledgesNativeCallbackWithoutDuplicateSpawn()
+    {
+        using var context = new Context("map01_lv003");
+        // 5 December, 11:55:03.306: native ShowEntity after timelineComplete.
+        var request = Read<CsSceneCreateEntity>(Convert.FromHexString("0A0B6D617030315F6C76303033120318950C"));
+        Assert.Equal(1557UL, Assert.Single(request.EntityInfos).Id);
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            var frames = await context.Execute("HandleCreateEntityAsync", request);
+            Assert.Equal(31, frames[0].Head.MsgId);
+            Assert.Equal(77UL, frames[0].Head.UpSeqId);
+            Assert.Equal(1557UL, Read<ScSceneCreateEntity>(frames[0].Body).Id);
+            Assert.Equal(attempt == 0 ? 1 : 0, frames.Count(f => f.Head.MsgId == 21));
+            Assert.True(context.Interest.IsEntityVisible(1557));
+            Assert.False(context.Interest.IsEntityDead(1557));
+        }
+    }
+
     [Theory]
     [InlineData(20008UL, 0)]
     [InlineData(20008UL, 2)]
@@ -184,16 +258,17 @@ public sealed class EntityLifecycleProtocolTests
         public GameServer Server { get; } = new();
         public SceneInterestManager Interest { get; } = new() { Uid = "entities-test" };
         public SceneData Scene { get; }
-        public Context()
+        public Context(string sceneName = "map01_lv002")
         {
             _isolated = PlayerSaveManager.UseIsolatedRoot(_root);
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", flags)!.GetValue(Server)!;
             var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", flags)!.GetValue(Server)!;
             tables.LoadFromAssets(); levels.LoadFromAssets(); Interest.EnsureCharProfilesAndTeams(tables);
-            Scene = levels.GetScene("map01_lv002")!;
-            Interest.TransitionToScene(Scene.SceneId, 2, new(210, 30, 120), new());
-            Interest.InitializeScene(Scene, Scene.SceneId, 2, Interest.Position, Interest.Rotation, resetDead: false);
+            Scene = levels.GetScene(sceneName)!;
+            ulong sceneId = tables.GetSceneId(sceneName);
+            Interest.TransitionToScene(Scene.SceneId, sceneId, new(210, 30, 120), new());
+            Interest.InitializeScene(Scene, Scene.SceneId, sceneId, Interest.Position, Interest.Rotation, resetDead: false);
         }
         public async Task<List<(CsHead Head, byte[] Body)>> Execute<T>(string method, T request, bool hasHead = true)
         {

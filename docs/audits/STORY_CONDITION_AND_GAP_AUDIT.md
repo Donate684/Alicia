@@ -111,7 +111,7 @@
   - `q#2_5` `[NextH -> q#2_1]`: `PlayRadio(radio_e2m2q5_001)`
   - `q#5_44` `[NextH -> q#5_4]`: `PlayRadio(radio_e2m2q9_010)`
   - `q#7_55` (не связывается): `PlayRadio(radio_e2m2q9_014)`
-  - `q#0_2` (не связывается): `PlayRadio(radio_e2m2q1_001)`
+  - `q#0_2` (восстановлена связь с `q#0_1`): `PlayRadio(radio_e2m2q1_001)`. [Проверка входа в Институт](RESEARCH_ARRIVAL.md#entrance-radio)
 - **`mission_mai_e2m3`** (2, не связываются `ResolveLinkedHiddenQuests`):
   - `q2_1`: `PlayRadio(radio_e2m3q2)`
   - `q4_91`: `PlayRadio(radio_e2m3q5_2)`

@@ -29,7 +29,7 @@ internal static class StoryIntegrityChecks
         string? effectiveScene = !string.IsNullOrEmpty(mission.SceneId) ? mission.SceneId : (q.MissionAreaLevelId ?? q.LevelId);
         bool zeroObj = q.Objectives.Count == 0;
         bool missingCompDlg = string.IsNullOrEmpty(q.CompletionDialogId);
-        bool entryVerified = !string.IsNullOrEmpty(mission.SceneId) && catalog.EntryEvidence.IsVerified(q.QuestId, mission.SceneId, catalog);
+        bool entryVerified = !string.IsNullOrEmpty(mission.SceneId) && catalog.EntryEvidence.IsVerified(q.QuestId, mission.SceneId, mission);
         bool presVerified = !string.IsNullOrEmpty(effectiveScene) && MissionPresentationStages.IsVerified(q.QuestId, effectiveScene);
         bool isArrivalTerminal = arrival?.TerminalQuestId == q.QuestId;
         bool dialogVerified = catalog.DialogEvidence.Resolve(mission, q, effectiveScene) != null;
@@ -134,7 +134,7 @@ internal static class StoryIntegrityChecks
             if (q.Objectives.Count == 0 && !q.Hidden && q.OrdinalKey != "default" &&
                 string.IsNullOrEmpty(q.CompletionDialogId) &&
                 q.QuestId is not ("mission_mai_e1m1_q#1" or "mission_mai_e1m2_q#75") &&
-                !(mission.SceneId != null && catalog.EntryEvidence.IsVerified(q.QuestId, mission.SceneId, catalog)) &&
+                !(mission.SceneId != null && catalog.EntryEvidence.IsVerified(q.QuestId, mission.SceneId, mission)) &&
                 !(qScene != null && MissionPresentationStages.IsVerified(q.QuestId, qScene)) &&
                 catalog.DialogEvidence.Resolve(mission, q, qScene) == null &&
                 mission.CompletionQuestId != q.QuestId)

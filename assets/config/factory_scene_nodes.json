@@ -30,6 +30,17 @@
   },
   {
     "SceneId": "map01_lv001",
+    "TemplateId": "power_port_1",
+    "InstKey": "map01_lv001_power_port_2",
+    "InteractiveObjectId": 950011,
+    "InteractiveTemplateId": "int_fac_power_port_1",
+    "AnchorId": 70739,
+    "Offset": { "x": 0, "y": 0, "z": 0 },
+    "LogicTargetId": 70739,
+    "Provenance": "FactoryTable.specialPowerPole describes this receiver as the logistics transfer area relay coil. Position reconstructed at the authored wire 70739, which is connected to switch 70743. Exact factory placement needs client verification."
+  },
+  {
+    "SceneId": "map01_lv001",
     "TemplateId": "power_gate_1",
     "InstKey": "map01_lv001_power_gate_2",
     "InteractiveObjectId": 950003,
@@ -98,12 +109,12 @@
     "InteractiveTemplateId": "int_fac_power_gate_1",
     "AnchorId": 1555,
     "Offset": {
-      "x": -7.32323,
-      "y": -0.21082,
-      "z": -3.2611
+      "x": -10.6315,
+      "y": -0.05085,
+      "z": -2.75225
     },
     "Direction": 1,
-    "Provenance": "USER-POSITION CORRECTION / RECONSTRUCTION (2026-11-30): user explicitly requests tower at hero position from report20eb0e38, map01_lv003 world501.84677/138.65918/326.0889. Replaces rejected exit-offset reconstruction; not original server coordinates. Reconcile existing immutable matching preset node while preserving IDs/connections. Source endpoint peer remains map01_lv005_power_gate_1. No cross-map electricity simulation.",
+    "Provenance": "USER-POSITION CORRECTION / RECONSTRUCTION (2026-12-05): Quarry exit relay moved to the hero position from report 1e4a2c34a3ad4fb58d58f0a83739389d, map01_lv003 world 498.5385/138.81915/326.59775. Reconcile the existing relay in place with its saved IDs and connections. The source peer is map01_lv005_power_gate_1.",
     "ReconcilePlacement": true
   },
   {

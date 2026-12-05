@@ -31,8 +31,8 @@ public sealed class MissionAcceptanceEvidence
             using var stream = typeof(MissionAcceptanceEvidence).Assembly.GetManifestResourceStream("Alicia.Server.Data.mission-acceptance-evidence.json");
             var evidence = stream == null ? null : JsonSerializer.Deserialize<MissionAcceptanceEvidence>(stream);
             string path = Path.Combine(root, "config", "missions_catalog.json");
-            if (evidence?.Version == 1 && File.Exists(path) && string.Equals(evidence.CatalogSha256,
-                Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))), StringComparison.OrdinalIgnoreCase)) return evidence;
+            if (evidence?.Version == 1 && Alicia.Core.Server.AssetFs.FileExists(path) && string.Equals(evidence.CatalogSha256,
+                Convert.ToHexString(SHA256.HashData(Alicia.Core.Server.AssetFs.ReadAllBytes(path))), StringComparison.OrdinalIgnoreCase)) return evidence;
             log?.Invoke("WARN", "Mission", "Side-mission acceptance evidence missing/stale; no automatic acceptance inferred.");
         }
         catch (Exception ex) when (ex is IOException or JsonException)
@@ -40,9 +40,12 @@ public sealed class MissionAcceptanceEvidence
         return new();
     }
 
-    public Entry? Resolve(MissionDefinition mission) => Version == 1 && mission is { MissionType: 1, AcceptMode: 2, RequirePrev: false }
+    public Entry? Resolve(MissionDefinition mission) => Version == 1 && mission is { MissionType: 1 or 2, AcceptMode: 2, RequirePrev: false }
         ? Entries.SingleOrDefault(e => e.MissionId == mission.MissionId && e.SceneId == mission.SceneId &&
             e.AcceptMode == 2 && e.SourceJsonSha256.Length == 64 && e.SourceTailSha256.Length == 64 &&
-            e.Condition is { CompareOp: 0, TargetState: 3 } && !string.IsNullOrEmpty(e.Condition.TargetId) &&
-            e.Condition.Type is "CheckQuestState" or "CheckMissionState") : null;
+            !string.IsNullOrEmpty(e.Condition.TargetId) &&
+            e.Condition is { CompareOp: 0 } and (
+                { Type: "CheckQuestState" or "CheckMissionState", TargetState: 3 } or
+                { Type: "CheckUnlockTech", TargetState: 0 } or
+                { Type: "CheckMissionSucceedId", TargetState: >= 0 })) : null;
 }
