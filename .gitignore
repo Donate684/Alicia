@@ -18,3 +18,8 @@ localization-workspace.before-migration-*/
 localization-workspace.migrating-*/
 localization-workspace.extracted-*/
 *.retired-build/
+
+## Subproject (Alicia.ClientPatch)
+target/
+subprojects/Alicia.ClientPatch/Cargo.lock
+subprojects/Alicia.ClientPatch/dist/*.bak

@@ -10,9 +10,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path -LiteralPath $WorkspaceRoot).Path
 $taskClient = Join-Path $taskRoot 'Client\ext.dll'
-$taskNative = Join-Path $taskRoot 'Alicia.ClientPatch\patch'
+$taskNative = Join-Path $taskRoot 'Alicia\subprojects\Alicia.ClientPatch\patch'
 if (!(Test-Path -LiteralPath (Join-Path $taskNative 'Cargo.toml'))) {
-    throw 'Current Alicia.ClientPatch/patch source is unavailable; refusing to build the retired Patch Client.'
+    throw 'Current subprojects/Alicia.ClientPatch/patch source is unavailable; refusing to build the retired Patch Client.'
 }
 $taskKey = (Get-FileHash -LiteralPath (Join-Path $taskNative 'Cargo.toml') -Algorithm SHA256).Hash.Substring(0, 12)
 # Include the installation path so backups from two client copies cannot collide.
@@ -37,7 +37,7 @@ if ($Action -eq 'Build') {
     $taskStage = Join-Path $taskStore ([Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $taskStage | Out-Null
     Copy-Item -LiteralPath (Join-Path $taskNative 'Cargo.toml') -Destination $taskStage
-    $taskLock = Join-Path $taskRoot 'Alicia.ClientPatch\Cargo.lock'
+    $taskLock = Join-Path $taskRoot 'Alicia\subprojects\Alicia.ClientPatch\Cargo.lock'
     if (Test-Path -LiteralPath $taskLock) {
         Copy-Item -LiteralPath $taskLock -Destination $taskStage
     }
