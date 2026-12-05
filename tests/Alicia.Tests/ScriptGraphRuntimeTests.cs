@@ -1,3 +1,4 @@
+using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
 using Alicia.Server.Game;
 using Xunit;
@@ -6,6 +7,64 @@ namespace Alicia.Tests;
 
 public sealed class ScriptGraphRuntimeTests
 {
+    [Theory]
+    [InlineData(20012, 12, "isDone")]
+    [InlineData(20013, 13, "isDone2")]
+    public void OriginalWesternCameraScripts_KeepCompletionFlagWhenClientExitsCamera(
+        int scriptId, int exitNode, string completionFlag)
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv001")!;
+        var script = scene.ScriptsById[scriptId];
+
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, new(), "OnScriptEnd", sceneName: scene.SceneId);
+
+        Assert.Contains(result.Trace, t => t.NodeId == exitNode && t.Status == "client-presentation");
+        Assert.DoesNotContain(result.Trace, t => t.Status is "blocked" or "error" or "unsupported-continued");
+        Assert.True(result.UpdatedScriptProperties[scriptId][completionFlag].ValueBoolList[0]);
+    }
+
+    [Theory]
+    [InlineData("OnScriptStart", 3)]
+    [InlineData("OnScriptEnd", 1)]
+    public void OriginalWesternEnvironmentScript_LeavesPresentationToClient(string header, int actionId)
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv001")!;
+        var script = scene.ScriptsById[4];
+
+        var arrival = new Vector { X = 351.30212f, Y = 127.591484f, Z = 515.5113f };
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, new(), header,
+            playerPosition: arrival, sceneName: scene.SceneId);
+
+        Assert.Contains(result.Trace, t => t.NodeId == actionId && t.Status == "client-presentation");
+        Assert.DoesNotContain(result.Trace, t => t.Status is "blocked" or "error" or "unsupported-continued");
+        Assert.Equal("client-presentation", ScriptGraphCapabilities.Describe("action", "ChangeEnvironment"));
+    }
+
+    [Theory]
+    [InlineData(20004, "OnScriptActive", 1, 1)]
+    [InlineData(20006, "OnScriptActive", 1, 1)]
+    [InlineData(20007, "OnScriptActive", 1, 1)]
+    [InlineData(20008, "OnScriptActive", 0, 1)]
+    [InlineData(30018, "OnScriptEnd", 10, 8)]
+    [InlineData(70001, "OnScriptEnd", 4, 3)]
+    public void OriginalWesternGraphs_KeepNativeEffectsOnClient(int scriptId, string header,
+        int firstNode, int count)
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv001")!;
+        var script = scene.ScriptsById[scriptId];
+
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, new(), header, sceneName: scene.SceneId);
+
+        Assert.Equal(Enumerable.Range(firstNode, count),
+            result.Trace.Where(t => t.Status == "client-owned").Select(t => t.NodeId));
+        Assert.DoesNotContain(result.Trace, t => t.Status is "blocked" or "error" or "unsupported-continued");
+        Assert.Empty(result.ResetEntityIds);
+        Assert.Empty(result.UpdatedScriptProperties);
+    }
+
     [Fact]
     public void StateEvent_ExecutesMatchingBranchRepeatedly_WithoutReplayingStartup()
     {

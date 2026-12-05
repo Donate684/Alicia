@@ -48,6 +48,16 @@ public static partial class LevelScriptGraphExecutor
             return;
         }
 
+        if (ctx.SceneName == "map01_dg011" && ctx.Header == "OnEntityDie" &&
+            scriptId is 4 or 6 or 7 or 8 or (>= 9 and <= 12) &&
+            (type, actionId - (scriptId <= 8 ? 3 : 41)) is
+                ("AddBuffsToTargetSelves", 0) or ("WaitForSeconds", 1) or ("FinishBuffs", 2))
+        {
+            Record(ctx, actionId, type, "client-combat", "The native graph owns the three-second final protection.");
+            WalkAction(scriptId, rt, nextId, actions, getters, ctx, output, customQueue, ref steps);
+            return;
+        }
+
         if (type == "WaitForSeconds")
         {
             double secs = ReadFloatParam(a, "_seconds", rt, getters, ctx);
@@ -82,6 +92,29 @@ public static partial class LevelScriptGraphExecutor
 
         switch (type)
         {
+            case "PrepareSubBlackboard" or "SetFloat" when ctx.SceneName == "map01_dg011" &&
+                scriptId is >= 9 and <= 12 && ctx.Header == "OnScriptActive" &&
+                (type, actionId) is ("PrepareSubBlackboard", 123) or ("SetFloat", 124):
+                Record(ctx, actionId, type, "client-combat", "Initializes the native healing buff context.");
+                break;
+
+            case "AddBuffsToTargetSelves" or "WaitForOneFrame" or "FinishBuffs" when ctx.SceneName == "map01_dg011" &&
+                scriptId is >= 9 and <= 12 && ctx.Header == "OnCustomEvent" && ctx.EventName == "BuffOn" &&
+                (type, actionId - (scriptId == 9 ? 3 : 0)) is
+                    ("AddBuffsToTargetSelves", 91) or ("WaitForOneFrame", 93) or ("FinishBuffs", 92):
+                Record(ctx, actionId, type, "client-combat", "The native graph applies and releases the healing buff.");
+                break;
+
+            case "RepeatAction" when ctx.SceneName == "map01_lv001" &&
+                scriptId is 20004 or 20006 or 20007 && actionId == 1:
+                Record(ctx, actionId, type, "client-owned", "The native loop applies the synchronized talk flag to each NPC.");
+                break;
+
+            case "PushableBoxReset" when ctx.SceneName == "map01_lv001" && scriptId is 30018 or 70001 &&
+                ctx.Header == "OnScriptEnd":
+                Record(ctx, actionId, type, "client-owned", "The native graph resets the box's physics state.");
+                break;
+
             case "BlackboardSetFloat" when ctx.SceneName == JumpRiftLifts.Scene && scriptId == 4 &&
                 ctx.Header == "OnPropertyChanged" && actionId == 4:
                 Record(ctx, actionId, type, "client-presentation", "The native graph uses this timestamp for a debug display.");

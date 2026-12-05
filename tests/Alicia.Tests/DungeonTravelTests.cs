@@ -12,34 +12,41 @@ public sealed class DungeonTravelTests
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    [Fact]
-    public async Task JumpRift_StartsBackSectionAndExitControllersAfterTheSceneSnapshot()
+    [Theory]
+    [InlineData("dung01_puzzle01", "map01_dg005", 1, 2, 8, true)]
+    [InlineData(JumpRiftLifts.Dungeon, JumpRiftLifts.Scene, 2, 4, 4, false)]
+    public async Task PuzzleRifts_StartControllersAfterTheSceneSnapshot(
+        string dungeonId, string scene, int first, int second, int intro, bool introScreenFinished)
     {
         using var server = new GameServer();
-        var (_, player) = Prepare(server);
-        string root = Path.Combine(Path.GetTempPath(), "alicia-jump-rift-" + Guid.NewGuid().ToString("N"));
+        var (tables, player) = Prepare(server);
+        string root = Path.Combine(Path.GetTempPath(), "alicia-puzzle-rift-" + Guid.NewGuid().ToString("N"));
         using var isolated = PlayerSaveManager.UseIsolatedRoot(root);
         try
         {
             await CallDungeon(server, server.Dungeons.HandleEnterDungeonAsync,
-                Bytes(new CsEnterDungeon { DungeonId = JumpRiftLifts.Dungeon }), 120, player);
+                Bytes(new CsEnterDungeon { DungeonId = dungeonId }), 120, player);
             var arrival = await Call(server, "HandleSceneLoadFinishAsync",
-                Bytes(new CsSceneLoadFinish { SceneName = JumpRiftLifts.Scene }), 121, player);
+                Bytes(new CsSceneLoadFinish { SceneName = scene }), 121, player);
             int snapshot = arrival.FindIndex(f => f.Head.MsgId == (int)CmdId.ScSelfSceneInfo);
             Assert.True(snapshot >= 0);
             var started = arrival.Skip(snapshot + 1).Where(f => f.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify)
                 .Select(f => Read<ScSceneLevelScriptStateNotify>(f.Body)).ToList();
-            Assert.Contains(started, f => f.ScriptId == 2 && f.State == (int)LevelScriptState.Active);
-            Assert.Contains(started, f => f.ScriptId == 4 && f.State == (int)LevelScriptState.Active);
+            Assert.Contains(started, f => f.ScriptId == first && f.State == (int)LevelScriptState.Active);
+            Assert.Contains(started, f => f.ScriptId == second && f.State == (int)LevelScriptState.Active);
             Assert.False(player.Dungeons.ActiveRun!.Completed);
-            Assert.False(LevelScriptManager.IsBoolTrue(player.LevelScripts.GetProperty(JumpRiftLifts.Scene, 4, "isWScreenFinish")!));
+            Assert.Equal(introScreenFinished,
+                LevelScriptManager.IsBoolTrue(player.LevelScripts.GetProperty(scene, intro, "isWScreenFinish")!));
 
+            var reconnect = new SceneInterestManager();
+            reconnect.RestoreDiagnosticCheckpoint(player.Uid, player.CaptureDiagnosticCheckpoint(), tables);
             var reload = await Call(server, "HandleSceneLoadFinishAsync",
-                Bytes(new CsSceneLoadFinish { SceneName = JumpRiftLifts.Scene }), 122, player);
+                Bytes(new CsSceneLoadFinish { SceneName = scene }), 122, reconnect);
             var self = Read<ScSelfSceneInfo>(Assert.Single(reload, f => f.Head.MsgId == (int)CmdId.ScSelfSceneInfo).Body);
-            Assert.Contains(self.LevelScripts, f => f.ScriptId == 2 && f.State == (int)LevelScriptState.Active);
+            Assert.Contains(self.LevelScripts, f => f.ScriptId == first && f.State == (int)LevelScriptState.Active);
+            Assert.Contains(self.LevelScripts, f => f.ScriptId == second && f.State == (int)LevelScriptState.Active);
             Assert.DoesNotContain(reload.Where(f => f.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify)
-                .Select(f => Read<ScSceneLevelScriptStateNotify>(f.Body)), f => f.ScriptId is 2 or 4);
+                .Select(f => Read<ScSceneLevelScriptStateNotify>(f.Body)), f => f.ScriptId == first || f.ScriptId == second);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }

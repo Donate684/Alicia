@@ -19,12 +19,12 @@ The dg011 graphs use `BlackboardSetIntInc` with `_incValue`. The old interpreter
 
 ## Completion and remaining work
 
-The finite combat rule covers 26 variants. Of those, 25 have fixed item bundles. Weapon ascension D1 uses the existing ×10 policy and grants 210 of each of its two materials after completion. The three challenge rows have no fixed reward bundles in the deployed RewardTable. The source for their reward path remains open.
+The finite combat rule covers 26 variants. Of those, 25 have fixed item bundles. New reward claims use the authored quantities (×1). An existing claim can still display its saved multiplier when retried. The three challenge rows have no fixed reward bundles in the deployed RewardTable. The source for their reward path remains open.
 
-For the three puzzles, the extracted `data_int_dungeon_exit` template (`main/1b37a34405.ab`) exposes `GainDungeonReward` in a radius-two TriggerObserver sphere. A valid claim at the visible authored exit is the reconstructed completion gate for the three enemy-free puzzle maps. The test rejects an early claim outside that sphere, verifies persistence and the once-only reward receipt, and checks that arriving alone does not set completion. These tests exercise the server claim, while the native interaction prompt and physical puzzles still need a client pass.
+For the three puzzles, the extracted `data_int_dungeon_exit` template (`main/1b37a34405.ab`) exposes `GainDungeonReward` in a radius-two TriggerObserver sphere. A valid claim at the visible authored exit is the reconstructed completion gate. Tests cover early rejection, persistence and the once-only receipt. The player completed dg005 and claimed its reward in the client. For the latest verification by scene, see the [gameplay handoff](../CONTINUE_STORY.md).
 
 Crisis No. 1 (`dung01_challenge02`, dg009/110000) uses six hidden roster slots as temporary enemy presets. Its arena trigger, six waves and exit are implemented on the server. The regression exercises both wave transitions, survivor restoration and the final exit. The player confirmed the first wave in the client. Crisis No. 2 (dg009/100000) has a different temporary-enemy graph and still needs its own implementation. Credits also use authored energy spawning and ignition. See [the current handoff](../CONTINUE_STORY.md#crisis-no-1---arena-load-and-waves) for the remaining Crisis No. 1 effects.
 
 Reproduce the source inventory with `node tools/Alicia.Inspect/Audit-DungeonVariants.cjs assets docs/audits/rift-source/variant-audit.json`. Its `no-unique-exact-match` entries show unadjusted preview discrepancies. The server tests cover both reviewed weapon families and ambiguity rejection.
 
-Verification: 605 tests passed, including 37 Rift tests. The two smoke projects and all three synthetic scenarios passed. The fresh replay emits 301 and 24 for event 622, in place of the recorded entry rejection.
+The original 2 December verification passed 605 tests, including 37 Rift tests, both smoke projects and all three synthetic scenarios. The replay emitted 301 and 24 for event 622, replacing the recorded entry rejection.

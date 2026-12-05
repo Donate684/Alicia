@@ -199,7 +199,7 @@ public sealed partial class SceneInterestManager
             return;
 
         foreach (var (eid, props) in sceneDict)
-            _interactiveProps[eid] = props.Where(kv => !JumpRiftLifts.IsLocalSwitchState(sceneName, eid, kv.Key))
+            _interactiveProps[eid] = props.Where(kv => !PuzzleRiftStartup.IsLocalSwitchState(sceneName, eid, kv.Key))
                 .ToDictionary(kv => kv.Key, kv => SavedDynamicParam.FromDynamic(kv.Value).ToDynamic(), StringComparer.Ordinal);
     }
 
@@ -250,7 +250,7 @@ public sealed partial class SceneInterestManager
                 var keys = persistent?.GetValueOrDefault(eid);
                 var exported = new Dictionary<string, SavedDynamicParam>(StringComparer.Ordinal);
                 foreach (var (key, value) in properties)
-                    if (includeDefaults || keys?.Contains(key) == true && !JumpRiftLifts.IsLocalSwitchState(scene, eid, key))
+                    if (includeDefaults || keys?.Contains(key) == true && !PuzzleRiftStartup.IsLocalSwitchState(scene, eid, key))
                         exported.Add(key, SavedDynamicParam.FromDynamic(value));
                 if (exported.Count > 0)
                     exportedEntities.Add(eid, exported);

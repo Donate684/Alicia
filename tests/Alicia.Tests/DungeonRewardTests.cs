@@ -16,6 +16,34 @@ public sealed class DungeonRewardTests
     private static readonly int[] WalletRewardOrder = [260, 261, 308, 70];
 
     [Fact]
+    public async Task BoxRift_ResetSwitchAcknowledgesInputWithoutInterruptingNativeReset()
+    {
+        const string sceneName = "map01_dg005";
+        using var server = new GameServer();
+        var tables = (TableAssetsLoader)typeof(GameServer).GetField("_tables", Flags)!.GetValue(server)!;
+        var levels = (LevelDataLoader)typeof(GameServer).GetField("_levelData", Flags)!.GetValue(server)!;
+        tables.LoadFromAssets();
+        levels.LoadFromAssets();
+        var scene = levels.GetScene(sceneName)!;
+        var player = new SceneInterestManager { IsAuthenticated = true };
+        player.InitializeScene(scene, sceneName, tables.GetSceneId(sceneName), new(-3, 0, -35), new(), resetDead: false);
+        player.LevelScripts.ForceSetState(sceneName, 2, LevelScriptState.Active, scene);
+
+        using var output = new MemoryStream();
+        byte[] request = Convert.FromHexString("0A0B6D617030315F646730303510C6021A100A0569735F6F6E1207080110011A0101");
+        await server.WorldInteraction.HandleUpdateInteractivePropertyAsync(
+            server.CreateContext(output, player, CancellationToken.None), request, new CsHead { UpSeqId = 109 });
+
+        var frame = Assert.Single(ReadFrames(output));
+        Assert.Equal((int)CmdId.ScSceneUpdateInteractiveProperty, frame.Head.MsgId);
+        Assert.Equal(109UL, frame.Head.UpSeqId);
+        var reply = Read<ScSceneUpdateInteractiveProperty>(frame.Body);
+        Assert.True(reply.ClientOperate);
+        Assert.True(Assert.Single(reply.Properties["is_on"].ValueBoolList));
+        Assert.False(player.TryGetInteractiveBool(326, "is_on", out bool serverValue) && serverValue);
+    }
+
+    [Fact]
     public async Task JumpRift_RecordedLiftSwitchesAcknowledgeRepeatedInputWithoutResettingTheClient()
     {
         const string sceneName = "map01_dg004";

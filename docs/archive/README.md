@@ -2,6 +2,10 @@
 
 These snapshots preserve previous versions of project documents. Current instructions and gameplay status are linked from the [project README](../../README.md).
 
+## December 5, 2026
+
+- [Handoff before accepting the current working baseline](CONTINUE_STORY-20261205.md). Historical verification notes and optional checks; not the active work queue.
+
 ## December 4, 2026
 
 - [Repository instructions before consolidation](AGENTS.repository-20261204.md)

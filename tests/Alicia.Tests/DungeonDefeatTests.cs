@@ -98,6 +98,45 @@ public sealed class DungeonDefeatTests
         Assert.Null(DungeonCombatVariant.Resolve(definition, scene, tables));
     }
 
+    [Theory]
+    [InlineData(9, 94)]
+    [InlineData(10, 91)]
+    [InlineData(11, 91)]
+    [InlineData(12, 91)]
+    public void WeaponAscension_LeavesCombatBuffsToNativeGraph(int scriptId, int buffNode)
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_dg011")!;
+        var script = scene.ScriptsById[scriptId];
+        var runtime = new ScriptRuntimeState();
+
+        var active = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnScriptActive", sceneName: scene.SceneId);
+        Assert.Collection(active.Trace.Where(t => t.Status == "client-combat"),
+            t => Assert.Equal(123, t.NodeId), t => Assert.Equal(124, t.NodeId));
+        Assert.NotEmpty(active.ShowEntityIds);
+        Assert.DoesNotContain(active.Trace, t => t.Status is "unsupported-continued" or "blocked" or "error");
+
+        var heal = LevelScriptGraphExecutor.ExecuteTrigger(script, runtime, "OnCustomEvent",
+            eventName: "BuffOn", sceneName: scene.SceneId);
+        Assert.Equal(new[] { buffNode, buffNode + 2, buffNode + 1 },
+            heal.Trace.Where(t => t.Status == "client-combat").Select(t => t.NodeId));
+        Assert.DoesNotContain(heal.Trace, t => t.Status is "unsupported-continued" or "blocked" or "error");
+
+        var finalWave = runtime.EntityLists["Group04"].Concat(runtime.EntityLists["Group04++"])
+            .Concat(runtime.EntityLists["Group04+"]).ToArray();
+        ScriptExecutionOutput Kill(ulong id) => LevelScriptGraphExecutor.ExecuteTrigger(script, runtime,
+            "OnEntityDie", entityId: id, isMonster: true, sceneName: scene.SceneId);
+        foreach (ulong id in finalWave.SkipLast(1))
+            Assert.DoesNotContain(scriptId, Kill(id).UpdatedScriptProperties.Keys);
+
+        var final = Kill(finalWave[^1]);
+        Assert.True(LevelScriptManager.IsBoolTrue(final.UpdatedScriptProperties[scriptId]["isLevelClear"]));
+        Assert.Contains(final.Trace, t => t.NodeId == 41 && t.Status == "client-combat");
+        Assert.Contains(final.Trace, t => t.NodeId == 42 && t.Status == "client-combat");
+        Assert.Contains(final.Trace, t => t.NodeId == 43 && t.Status == "client-combat");
+        Assert.DoesNotContain(final.Trace, t => t.Status is "unsupported-continued" or "blocked" or "error");
+    }
+
     [Fact]
     public async Task WeaponAscension_AuthoredDeathsRevealReinforcements()
     {
@@ -135,6 +174,26 @@ public sealed class DungeonDefeatTests
             Assert.DoesNotContain(wave, f => f.Head.MsgId is 305 or 309);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Theory]
+    [InlineData(4, 426UL)]
+    [InlineData(6, 472UL)]
+    [InlineData(7, 491UL)]
+    [InlineData(8, 518UL)]
+    public void WeaponExperience_AuthoredFinalKillKeepsServerExitAndClientProtection(int scriptId, ulong finalEnemy)
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_dg011")!;
+        var script = scene.ScriptsById[scriptId];
+
+        var final = LevelScriptGraphExecutor.ExecuteTrigger(script, new(), "OnEntityDie",
+            entityId: finalEnemy, isMonster: true, sceneName: scene.SceneId);
+
+        Assert.Collection(final.Trace.Where(t => t.Status == "client-combat"),
+            t => Assert.Equal(3, t.NodeId), t => Assert.Equal(4, t.NodeId), t => Assert.Equal(5, t.NodeId));
+        Assert.False(LevelScriptManager.IsBoolTrue(final.UpdatedInteractiveProperties[615]["is_enabled"]));
+        Assert.DoesNotContain(final.Trace, t => t.Status is "unsupported-continued" or "blocked" or "error");
     }
 
     [Fact]

@@ -1,5 +1,21 @@
 # Проверка изменений Alicia
 
+## Рабочая база — 5 декабря 2026
+
+Текущее состояние принято пользователем за рабочее. Клиентские подтверждения и известные границы перечислены в [рабочей точке](../CONTINUE_STORY.md); старые очереди повторных проверок перенесены в архив.
+
+Перед сохранением базы выполнены:
+
+- Профильные `DungeonDefeatTests`, `DungeonRewardTests`, `DungeonTravelTests`, `ScriptGraphRuntimeTests`: **73/73**.
+- Полный `Alicia.Tests` (`dotnet test tests/Alicia.Tests -c Debug --no-build --no-restore`): **794/794**, без пропусков.
+- `Alicia.Server` и `Alicia.Inspect`, Debug (`dotnet build <project> -c Debug --no-restore --no-dependencies`): без предупреждений и ошибок. Перед этим профильный прогон собрал тесты и зависимости; отдельно приложение не пересобиралось.
+- `scenario suite tests/Scenarios`: **3/3** исходных синтетических TCP-сценария, без перезаписи записей и ожидаемых результатов.
+- Локальные ссылки изменённых Markdown-документов и `git diff --check`: успешно.
+
+Эти результаты проверяют серверное состояние и пакеты. Отдельный повторный клиентский прогон при сохранении базы не проводился. Hot Reload выполняет пользователь.
+
+## Выбор проверок
+
 Команды ниже выполняются из корня Alicia. Выбирайте проверки по изменившемуся контракту.
 
 | Изменение | Проверка |
@@ -13,6 +29,7 @@
 ```powershell
 dotnet build Alicia.slnx -c Debug
 dotnet test tests/Alicia.Tests -c Debug --no-restore
+dotnet build tools/Alicia.Inspect -c Debug
 dotnet run --project tools/Alicia.Inspect -c Debug --no-build -- scenario suite tests/Scenarios
 ```
 

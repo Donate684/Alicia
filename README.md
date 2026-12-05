@@ -20,7 +20,7 @@ dotnet run --project src/Alicia.App/Alicia.App.csproj
 
 ## Project documentation
 
-- [Current gameplay handoff](docs/CONTINUE_STORY.md) for the remaining factory and story checks.
+- [Current gameplay baseline](docs/CONTINUE_STORY.md) for continuing play and investigating new bug reports.
 - [Repository instructions](AGENTS.md) and [gameplay contracts](docs/CURRENT_GAMEPLAY_STATE.md).
 - [Diagnostics runbook](docs/RESTORATION_TOOLS.md) and [validation checks](docs/audits/VALIDATION.md).
 - [Roadmap and profile persistence](ROADMAP.md).

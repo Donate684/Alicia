@@ -26,7 +26,9 @@ public static class ScriptGraphCapabilities
 
     internal static readonly IReadOnlySet<string> ClientPresentationActions = new HashSet<string>(StringComparer.Ordinal)
     {
-        "ShowUIToast_DevOnly", "BlackScreenSpecAction", "OverrideCameraParams", "ShowMapName", "CameraShake"
+        "ShowUIToast_DevOnly", "BlackScreenSpecAction", "OverrideCameraParams", "ShowMapName", "CameraShake", "ExitCamera",
+        // DynamicEnvironment assets are applied by the client's copy of the level graph.
+        "ChangeEnvironment", "ShowHideEntireHUD"
     };
     public static readonly IReadOnlySet<string> Getters = new HashSet<string>(StringComparer.Ordinal)
     {

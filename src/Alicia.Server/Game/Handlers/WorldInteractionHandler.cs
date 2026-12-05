@@ -416,15 +416,15 @@ public sealed class WorldInteractionHandler(
 
         var sceneData = _transport.LevelData.GetScene(scene);
         var actor = sceneData?.InteractivesById.GetValueOrDefault(req.Id);
-        Dictionary<string, DynamicParameter>? liftSwitchState = null;
-        if (actor != null && scene == JumpRiftLifts.Scene)
+        Dictionary<string, DynamicParameter>? localSwitchState = null;
+        if (actor != null && (scene == JumpRiftLifts.Scene || scene == PuzzleRiftStartup.BoxScene))
         {
-            foreach (string key in req.Properties.Keys.Where(key => JumpRiftLifts.IsLocalSwitchState(scene, req.Id, key)).ToArray())
+            foreach (string key in req.Properties.Keys.Where(key => PuzzleRiftStartup.IsLocalSwitchState(scene, req.Id, key)).ToArray())
             {
-                var liftInput = req.Properties[key];
+                var switchInput = req.Properties[key];
                 req.Properties.Remove(key);
-                if (liftInput.ValueType == 1 && liftInput.ValueBoolList.Count == 1)
-                    (liftSwitchState ??= [])[key] = liftInput;
+                if (switchInput.ValueType == 1 && switchInput.ValueBoolList.Count == 1)
+                    (localSwitchState ??= [])[key] = switchInput;
             }
         }
         bool staleWarehousePower = false;
@@ -477,8 +477,8 @@ public sealed class WorldInteractionHandler(
         }
 
         var reply = changed.Count > 0 ? req.Properties : new Dictionary<string, DynamicParameter>();
-        if (liftSwitchState != null)
-            foreach (var (key, value) in liftSwitchState)
+        if (localSwitchState != null)
+            foreach (var (key, value) in localSwitchState)
                 reply[key] = value;
         await ctx.SendAsync(CmdId.ScSceneUpdateInteractiveProperty, head.UpSeqId, new ScSceneUpdateInteractiveProperty
         {

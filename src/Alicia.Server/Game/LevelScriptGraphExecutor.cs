@@ -98,9 +98,10 @@ public static partial class LevelScriptGraphExecutor
         if (string.IsNullOrEmpty(script.EmbeddedActionMap))
             return output;
 
-        // The lift graph runs with the client's platform transforms and waits.
-        // Mirroring its short waits server-side releases the switches mid-cycle.
-        if (JumpRiftLifts.OwnsTrigger(sceneName, script.ScriptId, headerKind))
+        // The native puzzle graphs own the platform and box reset timing.
+        // Mirroring their short waits server-side releases switches mid-cycle.
+        if (JumpRiftLifts.OwnsTrigger(sceneName, script.ScriptId, headerKind) ||
+            (sceneName == PuzzleRiftStartup.BoxScene && script.ScriptId == 2 && headerKind == "OnPropertyChanged"))
             return output;
 
         InitializeBlackboard(script, rt);
@@ -118,6 +119,15 @@ public static partial class LevelScriptGraphExecutor
             }
             if (!graph.HasDataMap)
                 return output;
+
+            // This hazard reads the native main character's HP and applies local damage.
+            // The client reports the resulting squad HP through CsCharSetBattleInfo.
+            if (sceneName == "map01_lv001" && script.ScriptId == 20008 && headerKind == "OnScriptActive")
+            {
+                output.Trace.Add(new(script.ScriptId, headerKind, 0, headerKind, "client-owned",
+                    "The native hazard graph owns the HP threshold and damage."));
+                return output;
+            }
 
             if (headerKind == "OnScriptStart" && script.StartShapeList.Count > 0 && graph.HasHeader("OnScriptStart"))
             {
