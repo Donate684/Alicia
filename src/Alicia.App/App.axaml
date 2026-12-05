@@ -9,7 +9,7 @@
         <ResourceDictionary>
             <converters:IntEqualsConverter x:Key="IntEqualsConverter"/>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://Alicia.App/Styles/Colors.axaml"/>
+                <ResourceInclude Source="/Styles/Colors.axaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
@@ -18,6 +18,6 @@
         <FluentTheme />
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
         <materialIcons:MaterialIconStyles />
-        <StyleInclude Source="avares://Alicia.App/Styles/Controls.axaml" />
+        <StyleInclude Source="/Styles/Controls.axaml" />
     </Application.Styles>
 </Application>

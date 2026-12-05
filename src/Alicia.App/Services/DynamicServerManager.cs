@@ -1,28 +1,40 @@
 using System;
+using System.Threading.Tasks;
+#if !ALICIA_PUBLIC
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
 using Alicia.Core.Network;
+#endif
 using Alicia.Core.Server;
 
 namespace Alicia.App.Services;
 
 public class DynamicServerManager : IDisposable
 {
+#if ALICIA_PUBLIC
+    private Alicia.Server.ServerHost? _currentHost;
+#else
     private AssemblyLoadContext? _alc;
     private IServerHost? _currentHost;
+#endif
 
     public IServerHost? CurrentHost => _currentHost;
     public bool IsRunning => _currentHost?.IsRunning == true;
 
     public event Action<string, string, string>? OnLog;
     public event Action<int>? OnPlayerCountChanged;
+#if !ALICIA_PUBLIC
     public event Action<PacketSniffItem>? OnPacketSniffed;
+#endif
 
     public void LoadAndStart(int configPort, int gamePort)
     {
         StopAndUnload();
 
+#if ALICIA_PUBLIC
+        _currentHost = new Alicia.Server.ServerHost();
+#else
         string dllPath = ResolveServerDllPath();
         string pdbPath = Path.ChangeExtension(dllPath, ".pdb");
 
@@ -40,17 +52,18 @@ public class DynamicServerManager : IDisposable
             ?? throw new InvalidOperationException("Could not find Alicia.Server.ServerHost in assembly");
 
         _currentHost = (IServerHost)Activator.CreateInstance(hostType)!;
+        _currentHost.OnPacketSniffed += p => OnPacketSniffed?.Invoke(p);
+#endif
         _currentHost.OnLog += (lvl, src, msg) => OnLog?.Invoke(lvl, src, msg);
         _currentHost.OnPlayerCountChanged += c => OnPlayerCountChanged?.Invoke(c);
-        _currentHost.OnPacketSniffed += p => OnPacketSniffed?.Invoke(p);
 
         _currentHost.Start(configPort, gamePort);
     }
 
-    public System.Threading.Tasks.Task<string> ExecuteGmCommandAsync(string command)
+    public Task<string> ExecuteGmCommandAsync(string command)
     {
         if (_currentHost == null || !_currentHost.IsRunning)
-            return System.Threading.Tasks.Task.FromResult("Server is not running.");
+            return Task.FromResult("Server is not running.");
 
         return _currentHost.ExecuteGmCommandAsync(command);
     }
@@ -64,6 +77,7 @@ public class DynamicServerManager : IDisposable
             _currentHost = null;
         }
 
+#if !ALICIA_PUBLIC
         if (_alc != null)
         {
             _alc.Unload();
@@ -71,6 +85,7 @@ public class DynamicServerManager : IDisposable
             GC.Collect();
             GC.WaitForPendingFinalizers();
         }
+#endif
     }
 
     public void Dispose()
@@ -79,6 +94,7 @@ public class DynamicServerManager : IDisposable
         GC.SuppressFinalize(this);
     }
 
+#if !ALICIA_PUBLIC
     public static string ResolveServerDllPath()
     {
         // 1. Check development source build directory
@@ -118,4 +134,5 @@ public class DynamicServerManager : IDisposable
             return null;
         }
     }
+#endif
 }

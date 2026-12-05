@@ -87,7 +87,6 @@ public partial class MainWindow : Window
     private async void OnImportSaveClicked(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
-        string uid = vm.SaveManager.SelectedUid;
         try
         {
             var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -97,7 +96,7 @@ public partial class MainWindow : Window
             if (files.Count == 0) return;
             var path = files[0].TryGetLocalPath();
             if (path == null) vm.SaveManager.ReportPickerError("Choose a local .alice file.");
-            else await vm.SaveManager.ImportSlotAsync(uid, path);
+            else await vm.SaveManager.ImportSlotAsync(path);
         }
         catch (Exception ex) { vm.SaveManager.ReportPickerError(ex.Message); }
     }
@@ -105,7 +104,6 @@ public partial class MainWindow : Window
     private async void OnExportSaveClicked(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm || vm.SaveManager.SelectedSlot is not { } slot) return;
-        string uid = vm.SaveManager.SelectedUid;
         try
         {
             var output = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -116,7 +114,7 @@ public partial class MainWindow : Window
             if (output == null) return;
             var path = output.TryGetLocalPath();
             if (path == null) vm.SaveManager.ReportPickerError("Choose a local export destination.");
-            else await vm.SaveManager.ExportSlotAsync(uid, slot.SlotName, path);
+            else await vm.SaveManager.ExportSlotAsync(slot.SlotName, path);
         }
         catch (Exception ex) { vm.SaveManager.ReportPickerError(ex.Message); }
     }

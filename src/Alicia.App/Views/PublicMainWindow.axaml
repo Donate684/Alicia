@@ -1,0 +1,580 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:material="using:Material.Icons.Avalonia"
+        xmlns:controls="using:Alicia.App.Controls"
+        xmlns:vm="using:Alicia.App.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="820" d:DesignHeight="520"
+        Width="820" Height="520" MinWidth="680" MinHeight="460"
+        x:Class="Alicia.App.Views.PublicMainWindow"
+        x:DataType="vm:PublicMainWindowViewModel"
+        Title="{Binding Text.WindowTitle}"
+        TransparencyLevelHint="Mica, AcrylicBlur"
+        TransparencyBackgroundFallback="Transparent"
+        Background="{x:Null}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="32"
+        WindowDecorations="BorderOnly">
+
+    <Window.Styles>
+        <StyleInclude Source="/Styles/PublicStyles.axaml"/>
+    </Window.Styles>
+
+    <!-- ═══ Outer Shell ═══ -->
+    <Grid RowDefinitions="32, *" Background="{DynamicResource AppBase}">
+
+        <!-- Mimori-style Ambient Radial Halo -->
+        <Ellipse Grid.Row="0" Grid.RowSpan="2" Width="420" Height="420" Opacity="0.07"
+                 HorizontalAlignment="Right" VerticalAlignment="Top"
+                 Margin="0,-160,-150,0" IsHitTestVisible="False">
+            <Ellipse.Fill>
+                <RadialGradientBrush GradientOrigin="50%,50%" Center="50%,50%" RadiusX="0.5" RadiusY="0.5">
+                    <GradientStop Offset="0"   Color="#4F87FF"/>
+                    <GradientStop Offset="0.5" Color="#2563EB"/>
+                    <GradientStop Offset="1"   Color="#00000000"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <!-- ═══ ROW 0: Custom Window TitleBar ═══ -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Background="{DynamicResource TitleBarBg}"
+              PointerPressed="OnTitleBarPressed">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" Margin="12,0,0,0" VerticalAlignment="Center">
+                <material:MaterialIcon Kind="ServerNetwork" Width="15" Height="15" Foreground="{DynamicResource AccentBlue}"/>
+                <TextBlock Text="ALICIA" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                <Border Classes="Badge BadgeMuted" Padding="6,1" Margin="2,0,0,0">
+                    <TextBlock Text="{Binding Text.BrandBadge}" FontSize="9.5"/>
+                </Border>
+            </StackPanel>
+
+            <!-- Status Pill -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Classes="BadgeSuccess" IsVisible="{Binding IsServerRunning}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <material:MaterialIcon Kind="CheckCircle" Width="10" Height="10" Foreground="{DynamicResource AccentGreen}"/>
+                        <TextBlock Text="{Binding Text.StatusOnlinePill}" FontSize="9.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentGreen}"/>
+                        <TextBlock Text="•" FontSize="9.5" Opacity="0.6" Foreground="{DynamicResource AccentGreen}"/>
+                        <TextBlock Text="{Binding UptimeText}" FontSize="9.5" FontFamily="Consolas, monospace"
+                                   Opacity="0.9" Foreground="{DynamicResource AccentGreen}"/>
+                    </StackPanel>
+                </Border>
+                <Border Classes="BadgeDanger" IsVisible="{Binding !IsServerRunning}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <material:MaterialIcon Kind="CloseCircle" Width="10" Height="10" Foreground="{DynamicResource DangerRed}"/>
+                        <TextBlock Text="{Binding Text.StatusOfflinePill}" FontSize="9.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource DangerRed}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Theme Toggle & Window Caption Buttons -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Classes="IconButton" Command="{Binding ToggleThemeCommand}"
+                        ToolTip.Tip="{Binding Text.ThemeTooltip}" Margin="0,1,4,0">
+                    <material:MaterialIcon Kind="ThemeLightDark" Width="14" Height="14"/>
+                </Button>
+                <controls:TitleBarButtons/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ═══ ROW 1: Sidebar + Content ═══ -->
+        <Grid Grid.Row="1" ColumnDefinitions="204, *">
+
+            <!-- ── Left Sidebar ── -->
+            <Border Grid.Column="0" Background="{DynamicResource PanelBg}"
+                    BorderBrush="{DynamicResource DividerStrokeColorDefault}" BorderThickness="0,0,1,0"
+                    Padding="11,12">
+                <Grid RowDefinitions="Auto, *, Auto">
+
+                    <!-- Primary Server Controls Card -->
+                    <Border Grid.Row="0" Classes="SubtleCard" Padding="10,9" Margin="0,0,0,12">
+                        <StackPanel Spacing="7">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5">
+                                    <material:MaterialIcon Kind="ServerOutline" Width="12" Height="12" Foreground="{DynamicResource AccentBlue}"/>
+                                    <TextBlock Text="{Binding Text.SidebarServerHeader}" FontSize="9.5" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextDim}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Ellipse Grid.Column="1" Width="7" Height="7" Fill="{DynamicResource AccentGreen}"
+                                         IsVisible="{Binding IsServerRunning}" VerticalAlignment="Center"/>
+                                <Ellipse Grid.Column="1" Width="7" Height="7" Fill="{DynamicResource DangerRed}"
+                                         IsVisible="{Binding !IsServerRunning}" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <Button Classes="SuccessBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    Command="{Binding StartServerCommand}" IsVisible="{Binding !IsServerRunning}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <material:MaterialIcon Kind="Play" Width="15" Height="15"/>
+                                    <TextBlock Text="{Binding Text.StartServer}" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Classes="DangerBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    Padding="12,7" MinHeight="32"
+                                    Command="{Binding StopServerCommand}" IsVisible="{Binding IsServerRunning}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <material:MaterialIcon Kind="Stop" Width="15" Height="15"/>
+                                    <TextBlock Text="{Binding Text.StopServer}" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Classes="Primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    Command="{Binding LaunchGameCommand}" IsEnabled="{Binding CanLaunchGame}"
+                                    ToolTip.Tip="{Binding Text.LaunchGameTooltip}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <material:MaterialIcon Kind="GamepadVariantOutline" Width="15" Height="15"/>
+                                    <TextBlock Text="{Binding Text.LaunchGame}"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Classes="ActionBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    IsEnabled="{Binding IsServerRunning}"
+                                    ToolTip.Tip="{Binding Text.NewWorldDayTooltip}"
+                                    Click="OnAdvanceWorldDayClicked">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <material:MaterialIcon Kind="WeatherSunny" Width="14" Height="14" Foreground="{DynamicResource WarnYellow}"/>
+                                    <TextBlock Text="{Binding Text.NewWorldDay}"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Navigation -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="{Binding Text.SidebarMenuHeader}" FontSize="9.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextMuted}" Margin="8,0,0,3"/>
+                            <RadioButton Classes="NavTab"
+                                         IsChecked="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=0}"
+                                         Click="OnNavTabClicked" Tag="0">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <material:MaterialIcon Kind="HomeVariantOutline" Width="16" Height="16"/>
+                                    <TextBlock Text="{Binding Text.NavHome}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Classes="NavTab"
+                                         IsChecked="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=1}"
+                                         Click="OnNavTabClicked" Tag="1">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <material:MaterialIcon Kind="BackupRestore" Width="16" Height="16"/>
+                                    <TextBlock Text="{Binding Text.NavSaves}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Compact Languages Card -->
+                    <Border Grid.Row="2" Classes="SubtleCard" Padding="10,9">
+                        <StackPanel Spacing="7">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <material:MaterialIcon Kind="Translate" Width="12" Height="12" Foreground="{DynamicResource AccentBlue}"/>
+                                <TextBlock Text="{Binding Text.LanguagesHeader}" FontSize="9.5" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextDim}" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{Binding Text.UiLanguageLabel}" FontSize="10" Foreground="{DynamicResource TextDim}"/>
+                                <ComboBox ItemsSource="{Binding Text.Options}"
+                                          SelectedIndex="{Binding Text.SelectedIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{Binding Text.GameLanguageLabel}" FontSize="10" Foreground="{DynamicResource TextDim}"/>
+                                <ComboBox ItemsSource="{Binding GameLanguage.Options}"
+                                          SelectedIndex="{Binding GameLanguage.SelectedIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"
+                                          ToolTip.Tip="{Binding Text.GameLanguageTooltip}"/>
+                                <TextBlock Text="{Binding GameLanguageStatusText}" FontSize="9.5"
+                                           Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ── Right Content Area ── -->
+            <Grid Grid.Column="1" Margin="14,12">
+
+                <!-- ════ TAB 0: HOME ════ -->
+                <Grid IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=0}"
+                      RowDefinitions="Auto, Auto, Auto, *, Auto">
+
+                    <!-- Hero Status Card -->
+                    <Border Grid.Row="0" Classes="GlassCard" Padding="15,12" Margin="0,0,0,10">
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <Border Grid.Column="0" Width="44" Height="44" CornerRadius="22"
+                                    Background="{DynamicResource AccentGreenSubtle}"
+                                    IsVisible="{Binding IsServerRunning}" Margin="0,0,14,0">
+                                <material:MaterialIcon Kind="CheckDecagram" Width="23" Height="23"
+                                                       Foreground="{DynamicResource AccentGreen}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border Grid.Column="0" Width="44" Height="44" CornerRadius="22"
+                                    Background="{DynamicResource DangerRedSubtle}"
+                                    IsVisible="{Binding !IsServerRunning}" Margin="0,0,14,0">
+                                <material:MaterialIcon Kind="PowerStandby" Width="21" Height="21"
+                                                       Foreground="{DynamicResource DangerRed}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{Binding Text.HomeOnlineTitle}" FontSize="15.5" FontWeight="Bold"
+                                           IsVisible="{Binding IsServerRunning}"/>
+                                <TextBlock Text="{Binding Text.HomeOfflineTitle}" FontSize="15.5" FontWeight="Bold"
+                                           IsVisible="{Binding !IsServerRunning}"/>
+                                <TextBlock Text="{Binding Text.HomeOnlineSubtitle}" FontSize="11"
+                                           Foreground="{DynamicResource TextDim}" TextWrapping="Wrap"
+                                           IsVisible="{Binding IsServerRunning}"/>
+                                <TextBlock Text="{Binding Text.HomeOfflineSubtitle}" FontSize="11"
+                                           Foreground="{DynamicResource TextDim}" TextWrapping="Wrap"
+                                           IsVisible="{Binding !IsServerRunning}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                        IsVisible="{Binding IsServerRunning}" Margin="12,0,0,0">
+                                <TextBlock Text="{Binding Text.UptimeLabel}" FontSize="9.5"
+                                           Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{Binding UptimeText}" FontSize="15" FontWeight="Bold"
+                                           FontFamily="Consolas, monospace" Foreground="{DynamicResource AccentGreen}"
+                                           HorizontalAlignment="Right"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Game Client & Patch Card -->
+                    <Border Grid.Row="1" Classes="Card" Padding="13,11" Margin="0,0,0,10">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,12,0">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <material:MaterialIcon Kind="FolderCheckOutline" Width="16" Height="16"
+                                                           Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Text.GameClientTitle}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+                                    <Border Classes="BadgeSuccess" Padding="7,1" IsVisible="{Binding IsPatchReady}">
+                                        <TextBlock Text="{Binding PatchBadgeText}" FontSize="9.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentGreen}"/>
+                                    </Border>
+                                    <Border Classes="Badge BadgeWarn" Padding="7,1" IsVisible="{Binding IsPatchPending}">
+                                        <TextBlock Text="{Binding PatchBadgeText}" FontSize="9.5"/>
+                                    </Border>
+                                    <Border Classes="Badge BadgeMuted" Padding="7,1" IsVisible="{Binding IsClientMissing}">
+                                        <TextBlock Text="{Binding PatchBadgeText}" FontSize="9.5"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding ClientDirectoryDisplay}" FontSize="11"
+                                           FontFamily="Consolas, monospace" Foreground="{DynamicResource TextDim}"
+                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ClientDirectoryDisplay}"/>
+
+                                <TextBlock Text="{Binding ClientSyncNoteText}" FontSize="10.5"
+                                           Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"
+                                           IsVisible="{Binding HasClientDirectory}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button Classes="Primary" Command="{Binding SyncPatchCommand}"
+                                        IsVisible="{Binding CanSyncPatch}" Padding="10,5">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <material:MaterialIcon Kind="DownloadOutline" Width="14" Height="14"/>
+                                        <TextBlock Text="{Binding Text.SyncPatchButton}" FontSize="11"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="ActionBtn" Click="OnBrowseClientFolderClicked"
+                                        ToolTip.Tip="{Binding Text.BrowseClientFolderTooltip}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <material:MaterialIcon Kind="FolderSearchOutline" Width="14" Height="14" Foreground="{DynamicResource AccentBlue}"/>
+                                        <TextBlock Text="{Binding Text.BrowseClientFolder}" FontSize="11"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Info Cards Grid -->
+                    <Grid Grid.Row="2" ColumnDefinitions="*, *" Margin="0,0,0,10">
+                        <!-- Active Save Card -->
+                        <Border Grid.Column="0" Classes="Card" Margin="0,0,5,0" Padding="13,11">
+                            <Grid RowDefinitions="Auto, *, Auto">
+                                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,7">
+                                    <material:MaterialIcon Kind="ContentSaveCheckOutline" Width="16" Height="16" Foreground="{DynamicResource AccentBlue}"/>
+                                    <TextBlock Text="{Binding Text.ActiveSaveCardTitle}" FontWeight="Bold" FontSize="12"/>
+                                </StackPanel>
+                                <TextBlock Grid.Row="1" Text="{Binding ActiveSaveSummaryText}" FontSize="11"
+                                           Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <Button Grid.Row="2" Classes="ActionBtn" HorizontalAlignment="Left"
+                                        Command="{Binding OpenSavesTabCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <material:MaterialIcon Kind="FolderOpenOutline" Width="14" Height="14" Foreground="{DynamicResource AccentBlue}"/>
+                                        <TextBlock Text="{Binding Text.OpenSavesButton}" FontSize="11"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- World Cycle Card -->
+                        <Border Grid.Column="1" Classes="Card" Margin="5,0,0,0" Padding="13,11">
+                            <Grid RowDefinitions="Auto, *, Auto">
+                                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,7">
+                                    <material:MaterialIcon Kind="WeatherSunny" Width="16" Height="16" Foreground="{DynamicResource WarnYellow}"/>
+                                    <TextBlock Text="{Binding Text.WorldDayCardTitle}" FontWeight="Bold" FontSize="12"/>
+                                </StackPanel>
+                                <TextBlock Grid.Row="1" Text="{Binding Text.WorldDayCardDescription}" FontSize="11"
+                                           Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <Button Grid.Row="2" Classes="ActionBtn" HorizontalAlignment="Left"
+                                        IsEnabled="{Binding IsServerRunning}" Click="OnAdvanceWorldDayClicked">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <material:MaterialIcon Kind="CalendarArrowRight" Width="14" Height="14" Foreground="{DynamicResource WarnYellow}"/>
+                                        <TextBlock Text="{Binding Text.NewWorldDay}" FontSize="11"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Optional Error / Notice Banner -->
+                    <Border Grid.Row="4" Classes="Card" Background="{DynamicResource DangerRedSubtle}"
+                            BorderBrush="{DynamicResource DangerRed}" IsVisible="{Binding HasNotice}" Padding="11,9">
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <material:MaterialIcon Grid.Column="0" Kind="AlertCircleOutline" Width="16" Height="16"
+                                                   Foreground="{DynamicResource DangerRed}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Spacing="1">
+                                <TextBlock Text="{Binding Text.ErrorBannerTitle}" FontSize="10" FontWeight="Bold"
+                                           Foreground="{DynamicResource DangerRed}"/>
+                                <TextBlock Text="{Binding NoticeMessage}" FontSize="11" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Classes="IconButton" Command="{Binding DismissNoticeCommand}"
+                                    ToolTip.Tip="{Binding Text.DismissErrorTooltip}" VerticalAlignment="Top">
+                                <material:MaterialIcon Kind="Close" Width="14" Height="14"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ════ TAB 1: SAVE MANAGER (Single Profile, Mimori Style) ════ -->
+                <Grid IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=1}"
+                      RowDefinitions="Auto, Auto, *, Auto">
+
+                    <!-- Header + Utility Actions (NO profile/UID selector) -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,8">
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <material:MaterialIcon Kind="ContentSaveOutline" Width="17" Height="17"
+                                                       Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Text.SavesHeader}" FontSize="15.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding ActiveSaveSummaryText}" Foreground="{DynamicResource TextDim}"
+                                       FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,2,10,0"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <Button Classes="ActionBtn" Click="OnImportSaveClicked"
+                                    IsEnabled="{Binding !SaveManager.IsBusy}"
+                                    ToolTip.Tip="{Binding Text.ImportAliceTooltip}" Padding="9,4">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="Import" Width="13" Height="13" Foreground="{DynamicResource AccentBlue}"/>
+                                    <TextBlock Text="{Binding Text.ImportAlice}" FontSize="11"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ActionBtn" Click="OnExportSaveClicked"
+                                    IsEnabled="{Binding SaveManager.CanEditDetails}"
+                                    ToolTip.Tip="{Binding Text.ExportAliceTooltip}" Padding="9,4">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="Export" Width="13" Height="13" Foreground="{DynamicResource AccentBlue}"/>
+                                    <TextBlock Text="{Binding Text.ExportAlice}" FontSize="11"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ActionBtn" Command="{Binding SaveManager.RefreshListCommand}"
+                                    ToolTip.Tip="{Binding Text.RefreshTooltip}" Padding="7,4">
+                                <material:MaterialIcon Kind="Refresh" Width="14" Height="14"/>
+                            </Button>
+                            <Button Classes="ActionBtn" Command="{Binding SaveManager.OpenBackupsFolderCommand}"
+                                    ToolTip.Tip="{Binding Text.OpenFolderTooltip}" Padding="7,4">
+                                <material:MaterialIcon Kind="FolderOpenOutline" Width="14" Height="14"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Create / Edit Note Card -->
+                    <Border Grid.Row="1" Classes="Card" Margin="0,0,0,8" Padding="9,8">
+                        <Grid RowDefinitions="Auto, Auto" ColumnDefinitions="*, Auto, Auto">
+                            <TextBox Grid.Row="0" Grid.Column="0"
+                                     Text="{Binding SaveManager.NewSlotName, Mode=TwoWay}"
+                                     PlaceholderText="{Binding Text.SlotNamePlaceholder}"
+                                     Margin="0,0,6,0">
+                                <TextBox.KeyBindings>
+                                    <KeyBinding Gesture="Enter" Command="{Binding SaveManager.CreateBackupCommand}"/>
+                                </TextBox.KeyBindings>
+                            </TextBox>
+                            <Button Grid.Row="0" Grid.Column="1" Classes="Primary" Margin="0,0,6,0"
+                                    Command="{Binding SaveManager.CreateBackupCommand}"
+                                    IsEnabled="{Binding !SaveManager.IsBusy}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <material:MaterialIcon Kind="Plus" Width="14" Height="14"/>
+                                    <TextBlock Text="{Binding Text.SaveSlot}"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Row="0" Grid.Column="2" Classes="ActionBtn"
+                                    Command="{Binding SaveManager.QuickSnapshotCommand}"
+                                    IsEnabled="{Binding !SaveManager.IsBusy}"
+                                    ToolTip.Tip="{Binding Text.QuickSnapTooltip}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <material:MaterialIcon Kind="CameraOutline" Width="14" Height="14" Foreground="{DynamicResource AccentBlue}"/>
+                                    <TextBlock Text="{Binding Text.QuickSnap}"/>
+                                </StackPanel>
+                            </Button>
+
+                            <TextBox Grid.Row="1" Grid.Column="0" Margin="0,6,6,0"
+                                     Text="{Binding SaveManager.SlotNote, Mode=TwoWay}" MaxLength="500"
+                                     PlaceholderText="{Binding Text.SlotNotePlaceholder}"
+                                     IsEnabled="{Binding SaveManager.CanEditDetails}"/>
+                            <CheckBox Grid.Row="1" Grid.Column="1" Margin="4,6,8,0"
+                                      Content="{Binding Text.PinnedLabel}"
+                                      IsChecked="{Binding SaveManager.SlotPinned, Mode=TwoWay}"
+                                      IsEnabled="{Binding SaveManager.CanEditDetails}"
+                                      HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            <Button Grid.Row="1" Grid.Column="2" Margin="0,6,0,0" Classes="ActionBtn"
+                                    Command="{Binding SaveManager.SaveSlotDetailsCommand}"
+                                    IsEnabled="{Binding SaveManager.CanEditDetails}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="Check" Width="13" Height="13" Foreground="{DynamicResource AccentGreen}"/>
+                                    <TextBlock Text="{Binding Text.SaveDetails}"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Mimori-style Slot List Card -->
+                    <Border Grid.Row="2" Classes="Card" Padding="2" Margin="0,0,0,8">
+                        <Grid>
+                            <ListBox Classes="SlotList"
+                                     ItemsSource="{Binding SaveManager.Slots}"
+                                     SelectedItem="{Binding SaveManager.SelectedSlot, Mode=TwoWay}">
+                                <ListBox.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="{Binding Text.CtxRestore}"
+                                                  Command="{Binding SaveManager.RestoreBackupCommand}"
+                                                  CommandParameter="{Binding SaveManager.SelectedSlot}"/>
+                                        <MenuItem Header="{Binding Text.CtxOverwrite}"
+                                                  Command="{Binding SaveManager.OverwriteBackupCommand}"
+                                                  CommandParameter="{Binding SaveManager.SelectedSlot}"
+                                                  IsEnabled="{Binding SaveManager.CanOverwriteSelected}"/>
+                                        <Separator/>
+                                        <MenuItem Header="{Binding Text.CtxDelete}"
+                                                  Command="{Binding SaveManager.DeleteBackupCommand}"
+                                                  CommandParameter="{Binding SaveManager.SelectedSlot}"
+                                                  IsEnabled="{Binding SaveManager.CanDeleteSelected}"/>
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BackupSlotViewModel">
+                                        <Grid ColumnDefinitions="Auto, *, Auto" RowDefinitions="Auto, Auto"
+                                              ToolTip.Tip="{Binding Note}">
+                                            <!-- Type Icon -->
+                                            <material:MaterialIcon Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                                                                   Kind="History" Width="16" Height="16"
+                                                                   Foreground="{DynamicResource TextMuted}"
+                                                                   IsVisible="{Binding IsAutomatic}"
+                                                                   Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <material:MaterialIcon Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                                                                   Kind="BookmarkOutline" Width="16" Height="16"
+                                                                   Foreground="{DynamicResource AccentBlue}"
+                                                                   IsVisible="{Binding !IsAutomatic}"
+                                                                   Margin="0,0,10,0" VerticalAlignment="Center"/>
+
+                                            <!-- Row 1: Slot Name + Badges -->
+                                            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold"
+                                                           VerticalAlignment="Center"/>
+                                                <Border Classes="Badge BadgeMuted" Padding="6,1" IsVisible="{Binding IsAutomatic}">
+                                                    <TextBlock Text="AUTO" FontSize="9"/>
+                                                </Border>
+                                                <Border Classes="Badge BadgeInfo" Padding="6,1" IsVisible="{Binding !IsAutomatic}">
+                                                    <TextBlock Text="MANUAL" FontSize="9"/>
+                                                </Border>
+                                                <Border Classes="Badge BadgeWarn" Padding="6,1" IsVisible="{Binding IsPinned}">
+                                                    <TextBlock Text="PIN" FontSize="9"/>
+                                                </Border>
+                                            </StackPanel>
+
+                                            <!-- Row 1 Right: Timestamp -->
+                                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding CreatedAt}"
+                                                       FontSize="10" FontFamily="Consolas, monospace"
+                                                       Foreground="{DynamicResource TextMuted}"
+                                                       VerticalAlignment="Center" Margin="10,0,0,0"/>
+
+                                            <!-- Row 2: Scene · Mission · Pos + Note -->
+                                            <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                                        Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                                                <TextBlock Text="{Binding SceneDisplay}" FontSize="10.5"
+                                                           FontFamily="Consolas, monospace" Foreground="{DynamicResource TextDim}"/>
+                                                <TextBlock Text="·" FontSize="10.5" Foreground="{DynamicResource TextMuted}"/>
+                                                <TextBlock Text="{Binding MissionDisplay}" FontSize="10.5"
+                                                           FontFamily="Consolas, monospace" Foreground="{DynamicResource TextDim}"/>
+                                                <TextBlock Text="·" FontSize="10.5" Foreground="{DynamicResource TextMuted}"
+                                                           IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                                <TextBlock Text="{Binding Note}" FontSize="10.5" FontStyle="Italic"
+                                                           Foreground="{DynamicResource TextMuted}"
+                                                           TextTrimming="CharacterEllipsis" MaxWidth="260"
+                                                           IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <!-- Empty state -->
+                            <TextBlock Text="{Binding Text.NoSavesYet}"
+                                       IsVisible="{Binding !SaveManager.Slots.Count}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextMuted}" FontSize="12"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Mimori-style Footer Action Bar -->
+                    <Border Grid.Row="3" Classes="GlassCard" Padding="9,7">
+                        <Grid ColumnDefinitions="Auto, Auto, *, Auto">
+                            <Button Grid.Column="0" Classes="Primary" Margin="0,0,6,0"
+                                    Command="{Binding SaveManager.RestoreBackupCommand}"
+                                    CommandParameter="{Binding SaveManager.SelectedSlot}"
+                                    IsEnabled="{Binding !SaveManager.IsBusy}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <material:MaterialIcon Kind="BackupRestore" Width="14" Height="14"/>
+                                    <TextBlock Text="{Binding Text.RestoreSelected}"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Classes="ActionBtn" Margin="0,0,10,0"
+                                    Command="{Binding SaveManager.OverwriteBackupCommand}"
+                                    CommandParameter="{Binding SaveManager.SelectedSlot}"
+                                    IsEnabled="{Binding SaveManager.CanOverwriteSelected}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <material:MaterialIcon Kind="ContentSaveEditOutline" Width="14" Height="14" Foreground="{DynamicResource AccentBlue}"/>
+                                    <TextBlock Text="{Binding Text.OverwriteSelected}"/>
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Grid.Column="2" Text="{Binding SaveStatusText}"
+                                       VerticalAlignment="Center" FontSize="10.5"
+                                       Foreground="{DynamicResource TextDim}"
+                                       TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+
+                            <Button Grid.Column="3" Classes="DangerBtn"
+                                    Command="{Binding SaveManager.DeleteBackupCommand}"
+                                    CommandParameter="{Binding SaveManager.SelectedSlot}"
+                                    IsEnabled="{Binding SaveManager.CanDeleteSelected}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <material:MaterialIcon Kind="DeleteOutline" Width="14" Height="14"/>
+                                    <TextBlock Text="{Binding Text.DeleteSelected}"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

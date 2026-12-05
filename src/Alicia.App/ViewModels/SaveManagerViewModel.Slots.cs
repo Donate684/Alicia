@@ -46,17 +46,19 @@ public partial class SaveManagerViewModel
             Task.FromResult(SaveBackupManager.UpdateBackupDetails(uid, slot.SlotName, note, pinned)));
     }
 
-    public Task ImportSlotAsync(string uid, string path)
+    public Task ImportSlotAsync(string path)
     {
         if (IsBusy) return Task.CompletedTask;
+        string uid = ResolveTargetUid();
         string label = $"import_{Path.GetFileNameWithoutExtension(path)}_{DateTime.Now:yyyyMMdd_HHmmss_fff}";
         return RunBackupOpAsync("Importing Alicia backup…", () =>
             Task.FromResult(SaveBackupManager.ImportBackup(uid, label, path)));
     }
 
-    public Task ExportSlotAsync(string uid, string slotName, string path)
+    public Task ExportSlotAsync(string slotName, string path)
     {
         if (IsBusy) return Task.CompletedTask;
+        string uid = ResolveTargetUid();
         return RunBackupOpAsync($"Exporting '{slotName}'…", () =>
             Task.FromResult(SaveBackupManager.ExportBackup(uid, slotName, path)));
     }

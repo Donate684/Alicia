@@ -10,6 +10,10 @@ internal static class Program
     {
         try
         {
+#if ALICIA_PUBLIC
+            Alicia.Core.Server.SaveBackupManager.SetDefaultDataDir(
+                System.IO.Path.Combine(AppContext.BaseDirectory, "user"));
+#endif
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
         catch (Exception ex)

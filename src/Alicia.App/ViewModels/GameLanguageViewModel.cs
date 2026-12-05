@@ -15,15 +15,45 @@ public partial class GameLanguageViewModel : ObservableObject
 
     public GameLanguageViewModel()
     {
+        ReloadFromClient();
+    }
+
+    public void ReloadFromClient()
+    {
         _loading = true;
         try
         {
             var mode = GameLanguagePreferences.Read(GameLanguagePreferences.FindClientDirectory());
             SelectedIndex = mode.HasValue ? (int)mode.Value : -1;
             _savedIndex = SelectedIndex;
+            Status = "Для следующего запуска игры.";
         }
         catch (Exception ex) { Status = ex.Message; }
         finally { _loading = false; }
+    }
+
+    public void EnsureDefaultIfUnset(GameLanguageMode fallback = GameLanguageMode.Russian)
+    {
+        if (SelectedIndex is 0 or 1)
+            return;
+
+        try
+        {
+            string dir = GameLanguagePreferences.FindClientDirectory();
+            var existing = GameLanguagePreferences.Read(dir);
+            if (existing.HasValue)
+            {
+                ReloadFromClient();
+                return;
+            }
+
+            GameLanguagePreferences.Save(dir, fallback);
+            ReloadFromClient();
+        }
+        catch
+        {
+            // Keep UI responsive if client directory isn't configured yet.
+        }
     }
 
     partial void OnSelectedIndexChanged(int value)

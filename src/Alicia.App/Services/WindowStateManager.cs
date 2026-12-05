@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using Alicia.Core.Server;
 using Avalonia;
 using Avalonia.Controls;
 
@@ -17,7 +18,11 @@ public class WindowStateModel
 
 public static class WindowStateManager
 {
+#if ALICIA_PUBLIC
+    private static string SettingsFilePath => Path.Combine(SaveBackupManager.GetAliciaDataDir(), "window_state.json");
+#else
     private static readonly string SettingsFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "window_state.json");
+#endif
 
     public static void Load(Window window)
     {
@@ -94,6 +99,9 @@ public static class WindowStateManager
             }
 
             string json = JsonSerializer.Serialize(state, SerializerOptions);
+            string? dir = Path.GetDirectoryName(SettingsFilePath);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
             File.WriteAllText(SettingsFilePath, json);
         }
         catch

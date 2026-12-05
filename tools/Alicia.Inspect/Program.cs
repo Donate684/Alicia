@@ -13,6 +13,28 @@ internal static class Program
         }
 
         string cmd = args[0].ToLowerInvariant();
+        if (cmd == "pack-assets")
+        {
+            if (args.Length < 3)
+            {
+                Console.WriteLine("Usage: pack-assets <assets_dir> <output_file>");
+                return 1;
+            }
+            int count = Alicia.Core.Server.AssetArchive.PackDirectory(args[1], args[2]);
+            Console.WriteLine($"Packed {count} assets -> {Path.GetFullPath(args[2])}");
+            return 0;
+        }
+        if (cmd == "pack-client")
+        {
+            if (args.Length < 4)
+            {
+                Console.WriteLine("Usage: pack-client <clientpatch_dist_dir> <alicia_ru_json> <output_file>");
+                return 1;
+            }
+            int count = Alicia.Core.Server.ClientArchive.PackFiles(args[1], args[2], args[3]);
+            Console.WriteLine($"Packed {count} client files -> {Path.GetFullPath(args[3])}");
+            return 0;
+        }
         if (cmd == "story-verify")
             return StoryAuditAndVerifyCommand.RunVerify(args);
 
@@ -88,6 +110,7 @@ internal static class Program
         Console.WriteLine("Usage:");
         Console.WriteLine("  npc-audit <scene|all> [--recording zip] [--output dir]  NPC script paths and recorded wire transitions");
         Console.WriteLine("  npc-lifecycle <scene|all> [--output dir]                  Full NPC visibility & lifecycle dossier across scenes");
+        Console.WriteLine("  npc-lifecycle <scene> --near x,y,z [--radius meters]      Audit NPC placements around a point");
         Console.WriteLine("  replay <bundle.zip> [--output dir]          Isolated deterministic replay");
         Console.WriteLine("  recording inspect|report <bundle.zip>      Validate/export an episode report");
         Console.WriteLine("  index <output_dir>                         Resource links and capability registry");

@@ -3,10 +3,36 @@
     <OutputType>WinExe</OutputType>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AliciaPublicBuild Condition="'$(AliciaPublicBuild)' == ''">false</AliciaPublicBuild>
   </PropertyGroup>
-  <ItemGroup>
+
+  <PropertyGroup Condition="'$(AliciaPublicBuild)' == 'true'">
+    <AssemblyName>Alicia</AssemblyName>
+    <DefineConstants>$(DefineConstants);ALICIA_PUBLIC</DefineConstants>
+    <OutputPath>bin\Public\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+
+  <!-- Dev build: exclude public-only shell, load Alicia.Server dynamically for Hot Reload -->
+  <ItemGroup Condition="'$(AliciaPublicBuild)' != 'true'">
     <ProjectReference Include="..\Alicia.Core\Alicia.Core.csproj" />
     <ProjectReference Include="..\Alicia.Server\Alicia.Server.csproj" Private="false" ExcludeAssets="runtime" />
+    <Compile Remove="Services\ClientInstallationService.cs" />
+    <Compile Remove="Services\UiLocalizationService.cs" />
+    <Compile Remove="ViewModels\PublicMainWindowViewModel.cs" />
+    <Compile Remove="Views\PublicMainWindow.axaml.cs" />
+    <AvaloniaXaml Remove="Views\PublicMainWindow.axaml" />
+    <AvaloniaXaml Remove="Styles\PublicStyles.axaml" />
+  </ItemGroup>
+
+  <!-- Public build: physically strip dev UI, sniffer/diagnostics ViewModels, and collectible loader -->
+  <ItemGroup Condition="'$(AliciaPublicBuild)' == 'true'">
+    <ProjectReference Include="..\Alicia.Core\Alicia.Core.csproj" />
+    <ProjectReference Include="..\Alicia.Server\Alicia.Server.csproj" />
+    <Compile Remove="Services\SessionLogWriter.cs" />
+    <Compile Remove="ViewModels\MainWindowViewModel.cs" />
+    <Compile Remove="ViewModels\MainWindowViewModel.Diagnostics.cs" />
+    <Compile Remove="Views\MainWindow.axaml.cs" />
+    <AvaloniaXaml Remove="Views\MainWindow.axaml" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />

@@ -282,6 +282,9 @@
                     <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,6">
                         <TextBlock Grid.Column="0" Text="Live Server Console" FontSize="15" FontWeight="Bold"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <CheckBox IsChecked="{Binding ShowAllLogLevels, Mode=TwoWay}" Content="All levels"
+                                      ToolTip.Tip="Show all log levels. Off shows warnings and errors."
+                                      FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <Button Classes="IconButton" Content="Diagnostics" ToolTip.Tip="Rolling capture is automatic. Start a longer episode before reproducing a bug.">
                                 <Button.Flyout>
                                     <MenuFlyout>
@@ -307,7 +310,7 @@
                             <Button Classes="IconButton" Command="{Binding OpenLogsFolderCommand}" ToolTip.Tip="Open %APPDATA%\Alicia\logs folder">
                                 <material:MaterialIcon Kind="FolderOpen" Width="14" Height="14"/>
                             </Button>
-                            <Button Classes="IconButton" Command="{Binding CopyAllLogsCommand}" ToolTip.Tip="Copy Console Logs only">
+                            <Button Classes="IconButton" Command="{Binding CopyAllLogsCommand}" ToolTip.Tip="Copy recent console logs at all levels">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <material:MaterialIcon Kind="ContentCopy" Width="14" Height="14"/>
                                     <TextBlock Text="Copy All" FontSize="11"/>
@@ -325,7 +328,7 @@
                     <!-- Log Output Stream -->
                     <Border Grid.Row="1" Classes="Card" Background="{DynamicResource TerminalBg}" Margin="0,0,0,6" Padding="6">
                         <ScrollViewer x:Name="LogScrollViewer">
-                            <ItemsControl ItemsSource="{Binding Logs}">
+                            <ItemsControl ItemsSource="{Binding VisibleLogs}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Grid ColumnDefinitions="80, 60, 80, *" Margin="0,1" Background="Transparent">
@@ -493,17 +496,13 @@
                 <Grid IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntEqualsConverter}, ConverterParameter=5}"
                       RowDefinitions="Auto, Auto, *, Auto">
 
-                    <!-- Header + UID Selector -->
+                    <!-- Header -->
                     <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,8">
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Save Manager" FontSize="16" FontWeight="Bold"/>
                             <TextBlock Text="{Binding SaveManager.LiveSaveSummary}" Foreground="{DynamicResource TextDim}" FontSize="10.5"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <TextBlock Text="UID:" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextDim}"/>
-                            <ComboBox ItemsSource="{Binding SaveManager.AvailableUids}"
-                                      SelectedItem="{Binding SaveManager.SelectedUid}"
-                                      MinWidth="110" FontSize="11"/>
                             <Button Classes="IconButton" Command="{Binding SaveManager.RefreshListCommand}" ToolTip.Tip="Refresh Save List">
                                 <material:MaterialIcon Kind="Refresh" Width="15" Height="15"/>
                             </Button>

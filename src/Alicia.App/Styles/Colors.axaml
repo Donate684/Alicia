@@ -43,6 +43,17 @@
             <SolidColorBrush x:Key="TextMuted"                    Color="#64748B"/>
             <SolidColorBrush x:Key="TextDim"                      Color="#475569"/>
 
+            <!-- Badges & List/Grid rows -->
+            <SolidColorBrush x:Key="BadgeInfoBg"                  Color="#152563EB"/>
+            <SolidColorBrush x:Key="BadgeInfoBorder"              Color="#402563EB"/>
+            <SolidColorBrush x:Key="BadgeInfoText"                Color="#2563EB"/>
+            <SolidColorBrush x:Key="BadgeMutedBg"                 Color="#0E000000"/>
+            <SolidColorBrush x:Key="BadgeMutedBorder"             Color="#1E000000"/>
+            <SolidColorBrush x:Key="BadgeMutedText"               Color="#64748B"/>
+            <SolidColorBrush x:Key="GridHeaderBackground"         Color="#0D000000"/>
+            <SolidColorBrush x:Key="GridRowSelected"              Color="#1E2563EB"/>
+            <SolidColorBrush x:Key="GridRowHover"                 Color="#0A000000"/>
+
             <!-- Input fields -->
             <SolidColorBrush x:Key="InputFieldBackground"         Color="#F8FAFC"/>
 
@@ -99,6 +110,17 @@
             <SolidColorBrush x:Key="TextFillColorPrimaryBrush"    Color="#E8E8F0"/>
             <SolidColorBrush x:Key="TextMuted"                    Color="#606070"/>
             <SolidColorBrush x:Key="TextDim"                      Color="#70708A"/>
+
+            <!-- Badges & List/Grid rows -->
+            <SolidColorBrush x:Key="BadgeInfoBg"                  Color="#204F87FF"/>
+            <SolidColorBrush x:Key="BadgeInfoBorder"              Color="#504F87FF"/>
+            <SolidColorBrush x:Key="BadgeInfoText"                Color="#4F87FF"/>
+            <SolidColorBrush x:Key="BadgeMutedBg"                 Color="#15FFFFFF"/>
+            <SolidColorBrush x:Key="BadgeMutedBorder"             Color="#25FFFFFF"/>
+            <SolidColorBrush x:Key="BadgeMutedText"               Color="#8892A8"/>
+            <SolidColorBrush x:Key="GridHeaderBackground"         Color="#11FFFFFF"/>
+            <SolidColorBrush x:Key="GridRowSelected"              Color="#264F87FF"/>
+            <SolidColorBrush x:Key="GridRowHover"                 Color="#12FFFFFF"/>
 
             <!-- Input fields -->
             <SolidColorBrush x:Key="InputFieldBackground"         Color="#10FFFFFF"/>

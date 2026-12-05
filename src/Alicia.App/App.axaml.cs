@@ -31,15 +31,25 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         var services = new ServiceCollection();
+#if ALICIA_PUBLIC
+        services.AddSingleton<PublicMainWindowViewModel>();
+        services.AddSingleton<PublicMainWindow>();
+#else
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<MainWindow>();
+#endif
 
         Services = services.BuildServiceProvider();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+#if ALICIA_PUBLIC
+            desktop.MainWindow = Services.GetRequiredService<PublicMainWindow>();
+            desktop.MainWindow.DataContext = Services.GetRequiredService<PublicMainWindowViewModel>();
+#else
             desktop.MainWindow = Services.GetRequiredService<MainWindow>();
             desktop.MainWindow.DataContext = Services.GetRequiredService<MainWindowViewModel>();
+#endif
         }
 
         base.OnFrameworkInitializationCompleted();

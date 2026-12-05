@@ -22,13 +22,8 @@ public partial class SaveManagerViewModel : ObservableObject
 {
     private readonly DynamicServerManager _serverManager;
     private readonly Action<string, string, string> _log;
-    private bool _suppressUidRefresh;
 
-    public ObservableCollection<string> AvailableUids { get; } = [];
     public ObservableCollection<BackupSlotViewModel> Slots { get; } = [];
-
-    [ObservableProperty]
-    private string _selectedUid = "default";
 
     [ObservableProperty]
     private BackupSlotViewModel? _selectedSlot;
@@ -52,13 +47,6 @@ public partial class SaveManagerViewModel : ObservableObject
     {
         _serverManager = serverManager;
         _log = log;
-    }
-
-    partial void OnSelectedUidChanged(string value)
-    {
-        if (_suppressUidRefresh || string.IsNullOrWhiteSpace(value))
-            return;
-        RefreshSlotsForCurrentUid();
     }
 
     // ── Named / Quick Snapshots ──────────────────────────────────────────────
@@ -180,48 +168,7 @@ public partial class SaveManagerViewModel : ObservableObject
     [RelayCommand]
     public void RefreshList()
     {
-        Dispatcher.UIThread.Post(() =>
-        {
-            string? activeUid = _serverManager.CurrentHost is { IsRunning: true } host
-                ? host.GetActiveUid()
-                : null;
-
-            var uids = SaveBackupManager.ListAvailableUids();
-            if (!string.IsNullOrWhiteSpace(activeUid) &&
-                !uids.Contains(activeUid, StringComparer.OrdinalIgnoreCase))
-            {
-                uids.Insert(0, activeUid);
-            }
-
-            string prevUid = SelectedUid;
-            _suppressUidRefresh = true;
-            try
-            {
-                AvailableUids.Clear();
-                foreach (string u in uids)
-                    AvailableUids.Add(u);
-
-                if (!string.IsNullOrWhiteSpace(activeUid) &&
-                    (string.IsNullOrWhiteSpace(prevUid) || prevUid == "default"))
-                {
-                    SelectedUid = activeUid;
-                }
-                else if (uids.Contains(prevUid, StringComparer.OrdinalIgnoreCase))
-                {
-                    SelectedUid = prevUid;
-                }
-                else
-                {
-                    SelectedUid = uids[0];
-                }
-            }
-            finally
-            {
-                _suppressUidRefresh = false;
-            }
-
-            RefreshSlotsForCurrentUid();
-        });
+        Dispatcher.UIThread.Post(RefreshSlotsForCurrentUid);
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────
@@ -253,7 +200,7 @@ public partial class SaveManagerViewModel : ObservableObject
 
     private Task RestoreInternalAsync(string uid, string slotName)
     {
-        return RunBackupOpAsync($"Restoring '{slotName}' for '{uid}'…", async () =>
+        return RunBackupOpAsync($"Restoring '{slotName}'…", async () =>
         {
             if (_serverManager.CurrentHost is { IsRunning: true } host)
                 return await host.RestoreBackupAsync(uid, slotName);
@@ -262,8 +209,18 @@ public partial class SaveManagerViewModel : ObservableObject
         });
     }
 
-    private string ResolveTargetUid() =>
-        string.IsNullOrWhiteSpace(SelectedUid) ? "default" : SelectedUid.Trim();
+    private string ResolveTargetUid()
+    {
+        if (_serverManager.CurrentHost is { IsRunning: true } host)
+        {
+            string active = host.GetActiveUid();
+            if (!string.IsNullOrWhiteSpace(active))
+                return active;
+        }
+
+        var uids = SaveBackupManager.ListAvailableUids();
+        return uids.Count > 0 && !string.IsNullOrWhiteSpace(uids[0]) ? uids[0] : "default";
+    }
 
     private async Task RunBackupOpAsync(string busyMsg, Func<Task<string>> op)
     {

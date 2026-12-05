@@ -16,6 +16,10 @@ namespace Alicia.Core.Server;
 public static partial class SaveBackupManager
 {
     private static readonly System.Threading.AsyncLocal<string?> OverrideRoot = new();
+    private static string? _defaultDataDir;
+
+    public static void SetDefaultDataDir(string? path) =>
+        _defaultDataDir = string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(path);
 
     public static IDisposable UseIsolatedRoot(string path)
     {
@@ -45,7 +49,7 @@ public static partial class SaveBackupManager
     // ── Path helpers ─────────────────────────────────────────────────────────
 
     public static string GetAliciaDataDir() =>
-        OverrideRoot.Value ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Alicia");
+        OverrideRoot.Value ?? _defaultDataDir ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Alicia");
 
     public static string GetSavesBaseDir() =>
         Path.Combine(GetAliciaDataDir(), "saves");

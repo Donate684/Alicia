@@ -15,6 +15,7 @@ namespace Alicia.App.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {
+    private const int ConsoleHistoryLimit = 1000;
     private readonly DynamicServerManager _serverManager;
     private readonly SessionLogWriter _logWriter = new();
     private readonly DispatcherTimer _uptimeTimer;
@@ -54,6 +55,12 @@ public partial class MainWindowViewModel : ObservableObject
 
     // Console logs collection
     public ObservableCollection<LogItemViewModel> Logs { get; } = [];
+    private readonly ObservableCollection<LogItemViewModel> _warningAndErrorLogs = [];
+    public ObservableCollection<LogItemViewModel> VisibleLogs => ShowAllLogLevels ? Logs : _warningAndErrorLogs;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VisibleLogs))]
+    private bool _showAllLogLevels;
 
     // Packet Sniffer collection
     public ObservableCollection<PacketSniffViewModel> Packets { get; } = [];
@@ -226,6 +233,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void ClearLogs()
     {
         Logs.Clear();
+        _warningAndErrorLogs.Clear();
     }
 
     [RelayCommand]
@@ -419,12 +427,18 @@ public partial class MainWindowViewModel : ObservableObject
         _logWriter.WriteLog(ts, level, source, message);
         Dispatcher.UIThread.Post(() =>
         {
-            Logs.Add(new LogItemViewModel(ts, level, source, message));
-            if (Logs.Count > 1000)
-            {
-                Logs.RemoveAt(0);
-            }
+            var entry = new LogItemViewModel(ts, level, source, message);
+            AppendConsoleEntry(Logs, entry);
+            if (level is "WARN" or "ERROR")
+                AppendConsoleEntry(_warningAndErrorLogs, entry);
         });
+    }
+
+    private static void AppendConsoleEntry(ObservableCollection<LogItemViewModel> history, LogItemViewModel entry)
+    {
+        history.Add(entry);
+        if (history.Count > ConsoleHistoryLimit)
+            history.RemoveAt(0);
     }
 
     private void AddPacketSniff(PacketSniffItem item)
