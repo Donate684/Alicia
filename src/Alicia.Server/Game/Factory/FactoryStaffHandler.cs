@@ -86,6 +86,8 @@ internal static class FactoryStaffHandler
         });
         foreach (var node in changes.Keys.Where(n => FactoryManufacturing.IsStation(n.TemplateId, ctx.Tables)))
             await FactoryManufacturing.PublishAsync(ctx, node);
+        foreach (var node in changes.Keys.Where(n => FactoryTrading.IsStation(n.TemplateId, ctx.Tables)))
+            await FactoryTrading.PublishAsync(ctx, node);
         bool hubChanged = changes.Keys.Any(n => ctx.Tables.FactoryHubs.ContainsKey(n.TemplateId));
         if (oldBonus != newBonus || hubChanged)
         {

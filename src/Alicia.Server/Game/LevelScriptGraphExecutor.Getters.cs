@@ -75,18 +75,33 @@ public static partial class LevelScriptGraphExecutor
         return cmp == 1 ? a != b : a == b;
     }
 
-    private static bool EvalTargetPropertyBool(JsonElement g, TriggerContext ctx)
+    private static (ulong TargetId, string Key) ReadTargetPropertyArgs(JsonElement g, TriggerContext ctx)
     {
-        if (ctx.GetEntityBool == null) return false;
         ulong tid = ReadEntityIdParam(g, "_target", ctx);
-        if (tid == 0) return false;
+        if (tid == 0) return (0, string.Empty);
         string key0 = g.TryGetProperty("_path", out var pp) &&
                       pp.TryGetProperty("constValue", out var cv) &&
                       cv.TryGetProperty("key0", out var k0)
             ? k0.GetString() ?? string.Empty
             : string.Empty;
-        if (string.IsNullOrEmpty(key0)) return false;
+        return (tid, key0);
+    }
+
+    private static bool EvalTargetPropertyBool(JsonElement g, TriggerContext ctx)
+    {
+        if (ctx.GetEntityBool == null) return false;
+        var (tid, key0) = ReadTargetPropertyArgs(g, ctx);
+        if (tid == 0 || string.IsNullOrEmpty(key0)) return false;
         return ctx.GetEntityBool(tid, key0) ?? false;
+    }
+
+    private static long EvalTargetPropertyInt(JsonElement g, TriggerContext ctx)
+    {
+        var (tid, key0) = ReadTargetPropertyArgs(g, ctx);
+        if (tid == 0 || string.IsNullOrEmpty(key0)) return 0;
+        if (ctx.State?.GetEntityInt?.Invoke(tid, key0) is long value) return value;
+        if (ctx.GetEntityBool?.Invoke(tid, key0) is bool b) return b ? 1 : 0;
+        return 0;
     }
 
     private static bool EvalConditionResult(JsonElement g, TriggerContext ctx)
@@ -106,7 +121,9 @@ public static partial class LevelScriptGraphExecutor
             TryReadLiteralString(cEl, "_dialogId", out string dialog) && dialog.Length > 0 &&
             TryReadLiteralString(cEl, "_trunkId", out string trunk))
         {
-            if (ctx.StateEvent is not { Kind: "OnServerDialogExit", DialogTrunkIds: { } trunks } completion)
+            if (ctx.StateEvent is not { Kind: "OnServerDialogExit" })
+                return false;
+            if (ctx.StateEvent is not { DialogTrunkIds: { } trunks } completion)
                 throw new ScriptEvaluationException("CheckTalkFinish requires a dialog completion with its trunk list.");
             return string.Equals(dialog, completion.Id, StringComparison.Ordinal) &&
                 (trunk.Length == 0 || trunks.Contains(trunk, StringComparer.Ordinal));
@@ -251,6 +268,7 @@ public static partial class LevelScriptGraphExecutor
                 "IntGetter" => g.TryGetProperty("_value", out var v) ? EvalIntParam(v, rt, getters, ctx) : 0,
                 "IntGetterPlus" => (g.TryGetProperty("_valueA", out var a) ? EvalIntParam(a, rt, getters, ctx) : 0) +
                                    (g.TryGetProperty("_valueB", out var b) ? EvalIntParam(b, rt, getters, ctx) : 0),
+                "GetTargetPropertyInt" => EvalTargetPropertyInt(g, ctx),
                 "EntityListGetLength" => g.TryGetProperty("_list", out var lEl) &&
                                          lEl.TryGetProperty("path", out var lp) &&
                                          lp.GetString() is string lk

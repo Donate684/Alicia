@@ -408,7 +408,72 @@ public class ScFactoryManufactureSettle
 }
 
 [ProtoContract]
-public class ScdFactoryTrade { }
+public class ScdFactoryTrade
+{
+    [ProtoMember(1)] public List<ScdFactoryTradeMachine> Machines { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScdFactoryTradeMachine
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public string MachineId { get; set; } = string.Empty;
+    [ProtoMember(4)] public int BuildingLevel { get; set; }
+    [ProtoMember(10)] public long UpdateTs { get; set; }
+    [ProtoMember(11)] public string ContractId { get; set; } = string.Empty;
+    [ProtoMember(12)] public List<ScdFactoryTradeOrder> OrderList { get; set; } = [];
+    [ProtoMember(13)] public long CurrentProgress { get; set; }
+    [ProtoMember(14)] public long PauseTs { get; set; }
+    [ProtoMember(15)] public double CurrentSpeed { get; set; }
+}
+
+[ProtoContract]
+public class ScdFactoryTradeOrder
+{
+    [ProtoMember(1)] public string ContractId { get; set; } = string.Empty;
+    [ProtoMember(2)] public ulong InstId { get; set; }
+    [ProtoMember(3)] public string OrderId { get; set; } = string.Empty;
+    [ProtoMember(11)] public double CostValueDelta { get; set; }
+}
+
+[ProtoContract]
+public class ScFactoryModifyTrade
+{
+    [ProtoMember(1)] public List<ScdFactoryTradeMachine> Machines { get; set; } = [];
+    [ProtoMember(2)] public List<ScdFactoryTradeMachine> DelList { get; set; } = [];
+}
+
+[ProtoContract]
+public class CsFactoryTradeSetContract
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public string ContractId { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public class CsFactoryTradeCashOrder
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public ulong InstId { get; set; }
+    [ProtoMember(4)] public Dictionary<string, long> Items { get; set; } = [];
+}
+
+[ProtoContract]
+public class ScFactoryTradeCashOrder
+{
+    [ProtoMember(1)] public bool Success { get; set; }
+}
+
+[ProtoContract]
+public class CsFactoryTradeDeleteOrder
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public ulong InstId { get; set; }
+}
 
 [ProtoContract]
 public class ScdFactoryRepair

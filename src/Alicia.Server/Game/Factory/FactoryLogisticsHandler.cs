@@ -348,7 +348,7 @@ public sealed class FactoryLogisticsHandler(
         var op = req.EnableNode!;
         var node = interest.Inventory.FactoryNodes.FirstOrDefault(n => n.NodeId == op.NodeId && n.SceneName == interest.CurrentScene &&
             (tables.FactoryMachines.ContainsKey(n.TemplateId) || tables.FactoryMiners.ContainsKey(n.TemplateId) ||
-                FactoryManufacturing.IsStation(n.TemplateId, tables)));
+                FactoryManufacturing.IsStation(n.TemplateId, tables) || FactoryTrading.IsStation(n.TemplateId, tables)));
         if (node == null)
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Unknown production machine.");
@@ -359,6 +359,7 @@ public sealed class FactoryLogisticsHandler(
             var previousBatch = node.Manufacture;
             node.Disabled = !op.Enable;
             FactoryManufacturing.SetPaused(node, node.Disabled);
+            FactoryTrading.SetPaused(node, node.Disabled, tables);
             if (!_sync.SaveFactoryRequest(interest, req, head))
             {
                 node.Disabled = op.Enable;
@@ -376,6 +377,8 @@ public sealed class FactoryLogisticsHandler(
             await _sync.SyncFactoryPowerAsync(ctx, region);
             if (FactoryManufacturing.IsStation(node.TemplateId, tables))
                 await FactoryManufacturing.PublishAsync(ctx, node);
+            if (FactoryTrading.IsStation(node.TemplateId, tables))
+                await FactoryTrading.PublishAsync(ctx, node);
         }
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId,
             new ScFactoryOpRet { Index = req.Index, OpType = req.OpType, EnableNode = new() });

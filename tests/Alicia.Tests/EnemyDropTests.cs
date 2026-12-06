@@ -149,7 +149,11 @@ public sealed class EnemyDropTests
                 Assert.DoesNotContain(await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open), f => f.Cmd is 263 or 101);
             var opened = await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open);
             Assert.Contains(opened, f => f.Cmd == 263);
-            Assert.Contains(opened, f => f.Cmd == (int)CmdId.ScSceneCollectionSync);
+            Assert.DoesNotContain(opened, f => f.Cmd == (int)CmdId.ScSceneCollectionSync);
+            var chestCollection = Serializer.Deserialize<ScSceneCollectionModify>(
+                Assert.Single(opened, f => f.Cmd == (int)CmdId.ScSceneCollectionModify).Body.AsSpan());
+            Assert.Equal(("map01_lv005", chest.EntityDataIdKey, 1),
+                (chestCollection.SceneName, chestCollection.PrefabId, chestCollection.Count));
             Assert.DoesNotContain(opened, f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
             Assert.DoesNotContain(await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open), f => f.Cmd is 263 or 101);
             var chestDrop = Assert.Single(PlayerSaveManager.LoadWorld(player.Uid, out _).GroundLoot!);

@@ -61,7 +61,7 @@ internal sealed class GroundLoot
 
     private static RewardDef? GetChestReward(SceneInterestManager player, TableAssetsLoader tables, LvInteractive? actor)
     {
-        if (actor == null || actor.EntityDataIdKey is not ("int_trchest_common_low" or "int_trchest_common_normal" or "int_trchest_common_high") ||
+        if (actor == null || !SceneCollectibles.IsChest(actor.EntityDataIdKey) ||
             player.Dungeons.ActiveRun?.SceneName == player.CurrentScene ||
             ChipTreasureMission.ChipForChest(player.CurrentScene, actor) != 0) return null;
         string? key = actor.Properties.FirstOrDefault(p => p.Key == "key")?.Value?.ValueArray.FirstOrDefault()?.ValueString;

@@ -364,6 +364,99 @@ public sealed partial class GameServer
         PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
     }
 
+    [ProtoContract]
+    private sealed class CsSceneSetRepatriatePointPacket
+    {
+        [ProtoMember(1)] public Vector? Position { get; set; }
+        [ProtoMember(2)] public int PointType { get; set; }
+    }
+
+    [ProtoContract]
+    private sealed class CsSceneRepatriatePacket
+    {
+        [ProtoMember(1)] public bool UseCheckPoint { get; set; }
+    }
+
+    [ProtoContract]
+    private sealed class CsSceneSetCheckPointPacket
+    {
+        [ProtoMember(1)] public Vector? Position { get; set; }
+    }
+
+    private void HandleSetCheckPoint(byte[] bodyBuf, SceneInterestManager interest)
+    {
+        if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad)
+            return;
+        using var bodyMs = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneSetCheckPointPacket>(bodyMs);
+        if (req.Position == null ||
+            !float.IsFinite(req.Position.X) || !float.IsFinite(req.Position.Y) || !float.IsFinite(req.Position.Z))
+            return;
+        interest.CheckpointScene = interest.CurrentScene;
+        interest.CheckpointPos = new Vector(req.Position.X, req.Position.Y, req.Position.Z);
+        interest.RevivalMode = 2; // CheckPoint
+        OnLog?.Invoke("INFO", "Scene",
+            $"Set checkpoint in '{interest.CurrentScene}' to ({req.Position.X:F2}, {req.Position.Y:F2}, {req.Position.Z:F2}).");
+    }
+
+    private static void HandleSetRepatriatePoint(byte[] bodyBuf, SceneInterestManager interest)
+    {
+        if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad)
+            return;
+        using var bodyMs = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneSetRepatriatePointPacket>(bodyMs);
+        if (req.Position == null)
+            return;
+        interest.RepatriatePoint = (interest.CurrentScene,
+            new Vector(req.Position.X, req.Position.Y, req.Position.Z), req.PointType);
+    }
+
+    private async Task HandleSceneRepatriateAsync(
+        Stream stream,
+        byte[] bodyBuf,
+        CsHead head,
+        SceneInterestManager interest,
+        CancellationToken ct)
+    {
+        if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad)
+            return;
+        using var bodyMs = new MemoryStream(bodyBuf);
+        var req = Serializer.Deserialize<CsSceneRepatriatePacket>(bodyMs);
+
+        Vector targetPos = interest.Position;
+        if (!req.UseCheckPoint &&
+            interest.RepatriatePoint is { } rep &&
+            string.Equals(rep.SceneName, interest.CurrentScene, StringComparison.OrdinalIgnoreCase))
+        {
+            targetPos = rep.Position;
+        }
+        else if (string.Equals(interest.CheckpointScene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase) &&
+                 (interest.LastCampId != 0 || interest.RevivalMode == 2))
+        {
+            targetPos = interest.CheckpointPos;
+        }
+
+        var sceneData = _levelData.GetScene(interest.CurrentScene);
+        var (enterView, leaveView) = interest.UpdatePosition(sceneData, targetPos, interest.Rotation);
+        if (enterView != null)
+            await SendEntityEnterAsync(stream, interest, enterView, Interlocked.Increment(ref _serverNotifySeqId), ct, syncNpcTransforms: false);
+        if (leaveView != null)
+            await SendPacketAsync(stream, CmdId.ScObjectLeaveView, Interlocked.Increment(ref _serverNotifySeqId), leaveView, ct);
+
+        await SendPacketAsync(stream, CmdId.ScSceneTeleport, head.UpSeqId, new ScSceneTeleport
+        {
+            ObjIdList = [.. Enumerable.Range(1, interest.OwnedChars.Count).Select(i => (ulong)i)],
+            SceneName = interest.CurrentScene,
+            Position = targetPos,
+            Rotation = interest.Rotation,
+            ServerTime = (uint)(Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds() & 0xFFFFFFFF),
+            TeleportReason = 1
+        }, ct);
+
+        Data.PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
+        OnLog?.Invoke("INFO", "Teleport", $"Repatriated inside '{interest.CurrentScene}' to ({targetPos.X:F1}, {targetPos.Y:F1}, {targetPos.Z:F1}) [checkpoint={req.UseCheckPoint}].");
+    }
+
     private async Task HandleSceneTeleportAsync(
         Stream stream,
         byte[] bodyBuf,

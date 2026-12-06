@@ -30,6 +30,9 @@ public sealed class LvShape
     [JsonPropertyName("offset")]
     public LvVector3 Offset { get; set; } = new();
 
+    [JsonPropertyName("eulerAngles")]
+    public LvVector3? EulerAngles { get; set; }
+
     [JsonPropertyName("size")]
     public LvVector3? Size { get; set; }
 

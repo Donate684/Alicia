@@ -321,6 +321,7 @@ public sealed partial class LevelScriptManager
         ("map01_dg003", 10002) or ("map01_dg003", 19) => LevelScriptState.Active,
         ("map01_dg001", 1) or ("map01_dg001", 10000) => LevelScriptState.Active,
         ("map01_lv001", 70001) or ("map01_lv001", 70010) or ("map01_lv001", 30018) => LevelScriptState.Active,
+        ("map01_lv002", 3) => LevelScriptState.Active,
         _ => LevelScriptState.Enabled
     };
 

@@ -14,8 +14,6 @@ namespace Alicia.Server.Game;
 public sealed partial class GameServer
 {
     private ulong _serverNotifySeqId = 5000;
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SceneInterestManager, RepatriateWarningState> _repatriateWarnings = new();
-    private sealed class RepatriateWarningState { public int Reported; }
 
     private async Task DispatchCommandCoreAsync(
         Stream stream,
@@ -259,6 +257,21 @@ public sealed partial class GameServer
                     head.UpSeqId, this);
                 break;
 
+            case CmdId.CsFactoryTradeSetContract:
+                await FactoryTrading.HandleSetContractAsync(CreateContext(stream, interest, ct, endpoint), _factorySync,
+                    Serializer.Deserialize<CsFactoryTradeSetContract>(new MemoryStream(bodyBuf)));
+                break;
+
+            case CmdId.CsFactoryTradeCashOrder:
+                await FactoryTrading.HandleCashOrderAsync(CreateContext(stream, interest, ct, endpoint), _factorySync,
+                    Serializer.Deserialize<CsFactoryTradeCashOrder>(new MemoryStream(bodyBuf)), head.UpSeqId, this);
+                break;
+
+            case CmdId.CsFactoryTradeDeleteOrder:
+                await FactoryTrading.HandleDeleteOrderAsync(CreateContext(stream, interest, ct, endpoint), _factorySync,
+                    Serializer.Deserialize<CsFactoryTradeDeleteOrder>(new MemoryStream(bodyBuf)));
+                break;
+
             case CmdId.CsFactoryManuallyWorkCancel:
                 await ManualWorkQueue.CancelAsync(CreateContext(stream, interest, ct, endpoint), head.UpSeqId, this);
                 break;
@@ -346,6 +359,10 @@ public sealed partial class GameServer
                 await _worldInteraction.HandleQueryInteractivePropertyAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
                 break;
 
+            case CmdId.CsSceneQueryEntityExist:
+                await WorldInteractionHandler.HandleQueryEntityExistAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                break;
+
             case CmdId.CsSceneInteractSpInteractive:
                 await _worldInteraction.HandleInteractSpInteractiveAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf);
                 break;
@@ -363,6 +380,18 @@ public sealed partial class GameServer
 
             case CmdId.CsSceneTeleport:
                 await HandleSceneTeleportAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneSetRepatriatePoint:
+                HandleSetRepatriatePoint(bodyBuf, interest);
+                break;
+
+            case CmdId.CsSceneRepatriate:
+                await HandleSceneRepatriateAsync(stream, bodyBuf, head, interest, ct);
+                break;
+
+            case CmdId.CsSceneSetCheckPoint:
+                HandleSetCheckPoint(bodyBuf, interest);
                 break;
 
             case CmdId.CsSceneMapMarkUpdateState:
@@ -514,12 +543,8 @@ public sealed partial class GameServer
 
             default:
             {
-                bool periodicRepatriate = cmdId == (int)CmdId.CsSceneSetRepatriatePoint;
-                if (periodicRepatriate && Interlocked.Exchange(ref _repatriateWarnings.GetValue(interest, _ => new()).Reported, 1) != 0)
-                    break; // Capture already recorded this packet; suppress only repeated console warnings.
                 string fields = bodyBuf.Length > 0 ? $" Fields: [{PacketDebugFormatter.FormatWireFields(bodyBuf, 0, 12)}]" : string.Empty;
-                string note = periodicRepatriate ? " Periodic report: further warnings suppressed for this session; packet capture retained. Repatriation behavior remains unimplemented." : string.Empty;
-                OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}){fields} Hex: {hexSnippet}{note}");
+                OnLog?.Invoke("WARN", "Sniffer", $"[UNHANDLED] {cmdEnum} (ID={cmdId}, Bytes={bodyBuf.Length}){fields} Hex: {hexSnippet}");
                 break;
             }
         }

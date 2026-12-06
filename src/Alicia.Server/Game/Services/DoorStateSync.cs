@@ -36,9 +36,10 @@ internal static class DoorStateSync
         {
             bool changedState = changes.TryGetValue(id, out var delta);
             bool campDoor = IsCampDoor(scene.InteractivesById[id].EntityDataIdKey);
-            // Camp gates use is_opened as a guard before animating OnElectricSignal.
-            // Seed it on spawn only, so live power changes can animate natively.
-            if (!campDoor && (changedState || correctClient) && player.IsEntityVisible(id))
+            bool liveWarehouseSwitch = id == WarehouseGate && changedEntity == WarehouseSwitch;
+            // Camp gates and the live warehouse switch use is_opened as a guard before animating OnElectricSignal.
+            // Seed it on spawn/reconnect, so live switch presses can animate natively without racing.
+            if (!campDoor && !liveWarehouseSwitch && (changedState || correctClient) && player.IsEntityVisible(id))
                 await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
                     { SceneName = scene.SceneId, Id = id, Properties = delta ?? DoorProperties(open), ClientOperate = false });
             if (changedState || (changedEntity == null && open && campDoor))

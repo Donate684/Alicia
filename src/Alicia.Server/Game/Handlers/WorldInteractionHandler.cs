@@ -227,7 +227,7 @@ public sealed class WorldInteractionHandler(
             var collected = req.EventName is "default" or "default_key" or "open"
                 ? await interest.GroundLoot.OpenChestAsync(ctx, inter!, groundReward) : null;
             if (collected != null)
-                await SendChestCollectionAsync(ctx, scene, groundReward);
+                await SendChestCollectionAsync(ctx, scene, inter);
             await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
             if (collected != null)
                 await _events.ProcessInteractivePropertyChangedAsync(ctx, interest.CurrentScene, req.Id, collected);
@@ -296,8 +296,6 @@ public sealed class WorldInteractionHandler(
                 SourceTemplateId = tpl
             });
 
-            await SendChestCollectionAsync(ctx, scene, rewardDef);
-
             if (invChanged)
             {
                 await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
@@ -307,19 +305,27 @@ public sealed class WorldInteractionHandler(
             await ctx.NotifyAsync(CmdId.ScRewardToSceneEnd, new ScRewardToSceneEnd());
         }
 
+        await SendChestCollectionAsync(ctx, scene, inter);
+
         await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
         await _events.ProcessInteractivePropertyChangedAsync(ctx, scene, req.Id, props);
         await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 
-    private static Task SendChestCollectionAsync(SessionContext ctx, string scene, RewardDef reward) =>
-        ctx.NotifyAsync(CmdId.ScSceneCollectionSync, new ScSceneCollectionSync
+    private static Task SendChestCollectionAsync(SessionContext ctx, string scene, LvInteractive? inter)
+    {
+        if (inter == null || !SceneCollectibles.IsChest(inter.EntityDataIdKey) ||
+            !ctx.Tables.CollectionMapIds.Contains(scene) ||
+            ctx.LevelData.GetScene(scene) is not { } sceneData)
+            return Task.CompletedTask;
+
+        return ctx.NotifyAsync(CmdId.ScSceneCollectionModify, new ScSceneCollectionModify
         {
-            CollectionList = reward.ItemBundles.Select(item => new SceneCollection
-            {
-                SceneName = scene, PrefabId = "int_trchest_common_normal", Count = (int)item.Count
-            }).ToList()
+            SceneName = sceneData.SceneId,
+            PrefabId = inter.EntityDataIdKey,
+            Count = SceneCollectibles.CountChestPrefab(ctx.Interest, sceneData, inter.EntityDataIdKey)
         });
+    }
 
     private bool TryResolveKeyedNarrativeReward(SessionContext ctx, string scene, LvInteractive actor, out RewardDef? reward)
     {
@@ -398,6 +404,38 @@ public sealed class WorldInteractionHandler(
         await ctx.SendAsync(CmdId.ScSceneQueryInteractiveProperty, head.UpSeqId, new ScSceneQueryInteractiveProperty
         {
             SceneName = scene, Id = request.Id, Key = request.Key, Value = value
+        });
+    }
+
+    [ProtoContract]
+    private sealed class CsSceneQueryEntityExistPacket
+    {
+        [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+        [ProtoMember(2)] public ulong Id { get; set; }
+    }
+
+    [ProtoContract]
+    private sealed class ScSceneQueryEntityExistPacket
+    {
+        [ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+        [ProtoMember(2)] public ulong Id { get; set; }
+        [ProtoMember(3)] public bool Exist { get; set; }
+    }
+
+    public static async Task HandleQueryEntityExistAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
+    {
+        var request = Serializer.Deserialize<CsSceneQueryEntityExistPacket>(bodyBuf.AsSpan());
+        var player = ctx.Interest;
+        string scene = string.IsNullOrEmpty(request.SceneName) ? player.CurrentScene : request.SceneName;
+        bool exist = player.IsAuthenticated && !player.PendingTeleportOnSceneLoad &&
+            string.Equals(scene, player.CurrentScene, StringComparison.OrdinalIgnoreCase) &&
+            player.IsEntityVisible(request.Id) && !player.IsEntityDead(request.Id);
+
+        await ctx.SendAsync(CmdId.ScSceneQueryEntityExist, head.UpSeqId, new ScSceneQueryEntityExistPacket
+        {
+            SceneName = scene,
+            Id = request.Id,
+            Exist = exist
         });
     }
 

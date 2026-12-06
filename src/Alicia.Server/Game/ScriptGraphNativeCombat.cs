@@ -12,7 +12,8 @@ internal sealed class ScriptGraphNativeCombat
     {
         "buff_common_undeadable", "buff_dung_healhp", "buff_dung_healhp_no_fx_no_sfx",
         "buff_common_atkup", "buff_common_maxhpup", "buff_dung_maxpoisesetone",
-        "buff_common_energy_shard_efficiency_up", "buff_common_ratiodamage"
+        "buff_common_energy_shard_efficiency_up", "buff_common_ratiodamage", "buff_common_invincible",
+        "buff_chr_0003_endmin_wind_move", "buff_common_full_immune"
     };
     private readonly HashSet<int> _combat = [];
     private readonly HashSet<int> _npcLoops = [];
@@ -46,12 +47,19 @@ internal sealed class ScriptGraphNativeCombat
             if (!action.TryGetProperty(targetField, out var target) || !ValidTarget(target, graph) ||
                 !action.TryGetProperty(handleField, out var handleOutput) ||
                 !handleOutput.TryGetProperty("paramTarget", out var destination) ||
-                destination.ValueKind != JsonValueKind.Number || destination.GetInt32() != 0 ||
-                Path(action, handleField) != $"${id}@{handleField}") continue;
+                destination.ValueKind != JsonValueKind.Number) continue;
+            string handlePath = Path(action, handleField);
+            bool validHandle = destination.GetInt32() switch
+            {
+                0 => handlePath == $"${id}@{handleField}",
+                1 => !string.IsNullOrEmpty(handlePath),
+                _ => false
+            };
+            if (!validHandle) continue;
             string context = LiteralString(action, "_blackboardKey");
             if (useContext && string.IsNullOrEmpty(context)) continue;
             plan._combat.Add(id);
-            handles.Add(Path(action, handleField), id);
+            handles.TryAdd(handlePath, id);
             if (useContext) contexts.Add(context);
         }
 

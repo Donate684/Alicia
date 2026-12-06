@@ -204,6 +204,18 @@ public sealed class EntityVisibilityLifecycleTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
+    [Fact]
+    public void TerminalWaitForCallbackHide_DefersToClientWithoutBlocking()
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var script = levels.GetScene("map01_lv005")!.ScriptsById[40003];
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, new ScriptRuntimeState(), "OnQuestStateChanged",
+            stateEvent: new ScriptStateEvent("OnQuestStateChanged", "mission_mai_e2m3_q8", 3), sceneName: "map01_lv005");
+        Assert.DoesNotContain(result.Trace, t => t.Status is "blocked" or "error");
+        Assert.Contains(result.Trace, t => t is { NodeId: 29, NodeType: "HideEntity", Status: "deferred" });
+        Assert.Empty(result.HideEntityIds);
+    }
+
     private static SceneData Scene()
     {
         var scene = new SceneData { SceneId = "test" };

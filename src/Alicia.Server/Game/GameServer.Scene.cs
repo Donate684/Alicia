@@ -118,7 +118,7 @@ public sealed partial class GameServer
         }
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, head.UpSeqId, selfScene, ct);
         interest.AwaitingInitialSceneLoad = false;
-        var collection = interest.Collectibles.BuildSync(_levelData, _tables.CollectionMapIds);
+        var collection = interest.Collectibles.BuildSync(interest, _levelData, _tables.CollectionMapIds);
         if (collection.CollectionList.Count > 0)
             await SendPacketAsync(stream, CmdId.ScSceneCollectionSync, Interlocked.Increment(ref _serverNotifySeqId), collection, ct);
         // DungeonManager.OnSelfSceneInfo clears enemy/ability actors natively.
@@ -166,6 +166,7 @@ public sealed partial class GameServer
         await _dungeons.ReconcileDungeonSuccessAsync(ctx);
         await _dungeons.UpdateCrisisAsync(ctx, restore: true);
         await _factoryCraftAndTech.AdvanceRepairQuestsAsync(ctx);
+        await FactoryTrading.PublishAllAsync(ctx);
 
         var mapUpdate = interest.Missions.EvaluateMapEnteredConditions(sceneName, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
         if (mapUpdate.HasAnyChange)
@@ -329,11 +330,19 @@ public sealed partial class GameServer
             interest.LevelScripts.DeactivateScripts(sceneName, [19, 10000, 13]);
         }
 
+        if (string.Equals(sceneName, "map01_lv002", StringComparison.OrdinalIgnoreCase))
+            interest.LevelScripts.ForceSetState(sceneName, 3, LevelScriptState.Active, sceneData);
+
         if (string.Equals(sceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase))
         {
-            // Once courtyard fight q#8 completes, keep gate-entry script 10001 Disabled so dlg_e1m1q3 never re-triggers
-            if (interest.Missions.IsQuestCompletedOrPassed("mission_mai_e1m1_q#8", _tables.Missions))
+            // Once courtyard fight q#8 actually completes, keep gate-entry script 10001 Disabled so dlg_e1m1q3 never re-triggers.
+            // Do not use IsQuestCompletedOrPassed here because parallel e1m1_q#31/41/51/61 are active simultaneously.
+            if (interest.Missions.IsQuestCompleted("mission_mai_e1m1_q#8") ||
+                interest.Missions.GetScriptMissionState("mission_mai_e1m1") >= 3)
                 interest.LevelScripts.DeactivateScripts(sceneName, [10001]);
+            else if (!(interest.LevelScripts.GetProperty(sceneName, 10001, "isDone") is { } done10001 &&
+                       LevelScriptManager.IsBoolTrue(done10001)))
+                interest.LevelScripts.ForceSetState(sceneName, 10001, LevelScriptState.Enabled, sceneData);
 
             if (interest.Missions.IsQuestProcessing("mission_mai_e1m1_q#8") ||
                 interest.Missions.IsQuestProcessing("mission_mai_e1m1_q#9") ||

@@ -88,17 +88,23 @@ public static partial class LevelScriptGraphExecutor
             return;
         }
 
-        if (type == "TeleportToPosition" && ctx.SceneName == "map01_lv005" && scriptId == 100025 &&
-            ctx.Header == "OnCustomEvent" && ctx.EventName == "startDlgQ3" && actionId == 22)
+        if (type == "TeleportToPosition" && (nextId < 0 ||
+            ctx.SceneName == "map01_lv005" && scriptId == 100025 &&
+            ctx.Header == "OnCustomEvent" && ctx.EventName == "startDlgQ3" && actionId == 22))
         {
-            Record(ctx, actionId, type, "deferred", "The native transition requests teleport before starting its dialog.");
+            Record(ctx, actionId, type, "deferred", nextId < 0
+                ? "Client-owned terminal teleport."
+                : "The native transition requests teleport before starting its dialog.");
             return;
         }
 
-        if (type == "WhileAction" && ctx.SceneName == "map01_lv005" && scriptId == 100022 &&
-            ctx.Header == "OnCustomEvent" && (ctx.EventName, actionId) is ("beforeTalk", 1) or ("afterTalk", 20))
+        if (type == "WhileAction" &&
+            ((ctx.SceneName == "map01_lv005" && scriptId == 100022 &&
+              ctx.Header == "OnCustomEvent" && (ctx.EventName, actionId) is ("beforeTalk", 1) or ("afterTalk", 20)) ||
+             (ctx.SceneName == "map01_lv001" && scriptId == 10008 &&
+              ctx.Header == "OnCustomEvent" && ctx.EventName == "AndreaRadio" && actionId == 21)))
         {
-            // Both voice loops depend on native dialog lifecycle, actor visibility and random waits.
+            // Voice loops depend on native dialog lifecycle, actor visibility and waits.
             Record(ctx, actionId, type, "client-presentation", "The native graph runs this ambient voice loop.");
             return;
         }
@@ -165,6 +171,34 @@ public static partial class LevelScriptGraphExecutor
                     throw new ScriptEvaluationException("Native force-in-fight requires a resolved local target and literal flag.");
                 Record(ctx, actionId, type, "client-combat", "The native arena graph controls the actor's combat state.");
                 break;
+
+            case "RefreshSkillCooldown":
+                Record(ctx, actionId, type, "client-combat", "Client-owned skill cooldown reset.");
+                break;
+
+            case "FillCharacterUsp":
+                Record(ctx, actionId, type, "client-combat", "Client-owned character USP gauge fill.");
+                break;
+
+            case "SpawnEnergyShared":
+                Record(ctx, actionId, type, "client-combat", "Client-owned combat energy shard spawn.");
+                break;
+
+            case "DestroyAbilityEntity":
+                Record(ctx, actionId, type, "client-combat", "Client-owned ability entity cleanup.");
+                break;
+
+            case "WaitForOneFrame":
+                Record(ctx, actionId, type, "client-presentation", "Client-owned single-frame yield.");
+                break;
+
+            case "SetCheckpoint":
+                Record(ctx, actionId, type, "client-owned", "Client sends CsSceneSetCheckPoint.");
+                break;
+
+            case "TeleportToTarget":
+                Record(ctx, actionId, type, "client-presentation", "Client-owned local target teleport.");
+                break;
             case "PushableBoxReset":
                 ValidateVisibilityContext(a, ctx.SceneName);
                 if (LiteralEntityId(a, "_source") == 0)
@@ -177,9 +211,8 @@ public static partial class LevelScriptGraphExecutor
                 Record(ctx, actionId, type, "client-presentation", "The native graph uses this timestamp for a debug display.");
                 break;
 
-            case "SetEntityPosition" when ctx.SceneName == "map01_lv001" && scriptId is 5 or 30001 &&
-                LiteralEntityId(a, "_target") == 30278:
-                Record(ctx, actionId, type, "client-presentation", "The native railcar graph positions the cargo.");
+            case "SetEntityPosition" when LiteralEntityId(a, "_target") > 0:
+                Record(ctx, actionId, type, "client-presentation", "The native graph positions the local scene prop.");
                 break;
 
             case "PlayAudioOnTarget" when ctx.SceneName == "map01_lv001" && scriptId == 30001 &&
@@ -330,17 +363,14 @@ public static partial class LevelScriptGraphExecutor
             case "HideEntity":
             case "DestroyEntity":
             {
-                // The railcar graph sends CsSceneDestroyEntity after its one-second wait.
-                // This terminal callback must not abort the parallel switch-property write.
-                bool nativeRailcarHide = type == "HideEntity" && ctx.SceneName == "map01_lv001" &&
-                    scriptId == 30001 && ctx.Header == "OnPropertyChanged" && actionId == 5 && nextId < 0 &&
-                    LiteralEntityId(a, "_target") == 30412;
-                ValidateVisibilityContext(a, ctx.SceneName, allowCallback: nativeRailcarHide);
+                // Terminal _waitForCallback hides (e.g. railcar prop 30412, quest props) have no
+                // server continuation (_nextID < 0) and are driven by client visibility callbacks.
+                ValidateVisibilityContext(a, ctx.SceneName, allowCallback: nextId < 0);
                 ulong tid = ReadEntityIdParam(a, "_target", ctx);
                 if (tid == 0) throw new ScriptEvaluationException("Unresolved HideEntity target.");
                 if (WaitsForVisibilityCallback(a))
                 {
-                    Record(ctx, actionId, type, "deferred", "The client requests the railcar inspection prop removal.");
+                    Record(ctx, actionId, type, "deferred", "Client-owned terminal entity visibility callback.");
                     return;
                 }
                 if (tid > 0)

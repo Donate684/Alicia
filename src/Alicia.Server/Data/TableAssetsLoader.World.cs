@@ -31,6 +31,9 @@ public sealed partial class TableAssetsLoader
     public Dictionary<string, FactoryFuelDef> FactoryFuelItems { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<FactorySceneNodeDefinition> FactorySceneNodes { get; private set; } = [];
     public Dictionary<(string Scene, string InstKey), (string Scene, string InstKey)> FactoryRelayPeers { get; } = [];
+    public Dictionary<string, ContractDef> Contracts { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, FactoryOrderDef> FactoryOrders { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, FactoryTraderDef> FactoryTraders { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     private void LoadWorldTables(string root, JsonSerializerOptions options, Action<string, string, string>? log)
     {
@@ -78,6 +81,15 @@ public sealed partial class TableAssetsLoader
             FactoryNodeDefinitions[id] = new(tile, FactoryNodeKind.BoxConveyor, 0);
         }
         ReadSection("machineCrafterData", FactoryMachines);
+        ReadSection("orderData", FactoryOrders);
+        ReadSection("traderData", FactoryTraders);
+        string contractsPath = Path.Combine(root, "tables", "ContractTable.json");
+        if (Alicia.Core.Server.AssetFs.FileExists(contractsPath))
+        {
+            var contracts = JsonSerializer.Deserialize<Dictionary<string, ContractDef>>(Alicia.Core.Server.AssetFs.ReadAllText(contractsPath), options);
+            if (contracts != null)
+                foreach (var (id, c) in contracts) Contracts[id] = c;
+        }
         ReadSection("minerData", FactoryMiners);
         using (var mineData = typeof(TableAssetsLoader).Assembly.GetManifestResourceStream("Alicia.Server.Data.factory-mine-anchors.json"))
             if (mineData != null) FactoryMineAnchors = JsonSerializer.Deserialize<List<FactoryMineAnchor>>(mineData, options) ?? [];
@@ -94,8 +106,8 @@ public sealed partial class TableAssetsLoader
         AddDefinitions("medicData", FactoryNodeKind.HealTower);
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type == 16))
             FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.TravelPole, 0);
-        // Workshop, Recycler, Manufacture and Processor use SpecialDesc nodes.
-        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 7 or 12 or 13 or 20))
+        // Workshop, Trading Station, Recycler, Manufacture and Processor use SpecialDesc nodes.
+        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 7 or 9 or 12 or 13 or 20))
             FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.Special, 0);
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 17 or 18 or 19))
             FactoryNodeDefinitions[id] = new FactoryNodeDefinition(building,

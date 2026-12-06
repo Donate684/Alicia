@@ -57,6 +57,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     public int RevivalMode { get; set; }
     public string CheckpointScene { get; set; } = string.Empty;
     public Vector CheckpointPos { get; set; } = new();
+    internal (string SceneName, Vector Position, int PointType)? RepatriatePoint { get; set; }
     public HashSet<string> AcceptedGuideGroups { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, SceneMapMark> DynamicMapMarks { get; } = new(StringComparer.Ordinal);
     public string TrackPointMarkInstId { get; set; } = string.Empty;
@@ -91,6 +92,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         RevivalMode = 0;
         CheckpointScene = string.Empty;
         CheckpointPos = new Vector();
+        RepatriatePoint = null;
         Roster.ResetToPrologue(Inventory, tables);
         Visibility.ClearAll(clearHiddenAndTransforms: true);
         GroundLoot.Load(null);
@@ -111,6 +113,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         CurrentSceneId = sid != 0 ? sid : 21;
         Position = new Vector(469.0f, 107.11f, 217.83f);
         Rotation = new Vector(0.0f, 0.0f, 0.0f);
+        RepatriatePoint = null;
         Roster.ResetToFreeroam(Inventory, tables);
         Visibility.ClearAll(clearHiddenAndTransforms: true);
         GroundLoot.Load(null);
@@ -133,6 +136,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         Rotation = rotation;
         NextPositionCheckpointAt = 0;
         PendingTeleportOnSceneLoad = true;
+        RepatriatePoint = null;
         _interactiveProps.Clear();
         RestoreInteractivePropsForScene(sceneName);
 
@@ -154,6 +158,7 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
                 LevelScripts.GetProperty(CurrentScene, scriptId, key) is { } prop
                     ? LevelScriptManager.IsBoolTrue(prop)
                     : false,
+            GetEntityInt = (id, key) => TryGetInteractiveInt(id, key, out long value) ? value : null,
             EntityExists = id => IsEntityVisible(id) && !IsEntityDead(id),
             EntityIsDead = IsEntityDead
         };

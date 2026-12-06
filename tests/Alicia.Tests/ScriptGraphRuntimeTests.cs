@@ -305,6 +305,152 @@ public sealed class ScriptGraphRuntimeTests
         Assert.Empty(scene.ScriptsById[7].GetParsedGraph()!.Headers);
     }
 
+    [Fact]
+    public void GetTargetPropertyInt_ReadsInteractiveIntAndBoolPropertiesAcrossLv005Script50000()
+    {
+        var tables = new TableAssetsLoader();
+        tables.LoadFromAssets();
+        var levelData = new LevelDataLoader();
+        levelData.LoadFromAssets();
+        var lv005 = levelData.GetScene("map01_lv005")!;
+
+        var player = new SceneInterestManager { Uid = "lv005-50000-test", IsAuthenticated = true };
+        player.LoadSaves(player.Uid, new() { SceneName = "map01_lv005" }, new(), new(), new(), tables);
+        player.BindMissionCatalog(tables.Missions);
+        player.InitializeScene(lv005, "map01_lv005", tables.GetSceneId("map01_lv005"), new(460, 84, 467), new(), false);
+
+        // Default step values (7, 5, 6) are non-zero, so 55/60/65 do not set rotate_1/2/3, and 70 disables buttons while mission_sid_e2m1_q#2 is inactive.
+        var (_, effects) = player.LevelScripts.ActivateScriptsWithRuntime("map01_lv005", [50000], lv005,
+            (id, key) => player.TryGetInteractiveBool(id, key, out bool v) ? v : null);
+        Assert.DoesNotContain(effects.Trace, t => t.Status == "blocked");
+        Assert.False(player.LevelScripts.GetProperty("map01_lv005", 50000, "rotate_1")?.ValueBoolList.FirstOrDefault() ?? false);
+        Assert.False(player.LevelScripts.GetProperty("map01_lv005", 50000, "rotate_2")?.ValueBoolList.FirstOrDefault() ?? false);
+        Assert.False(player.LevelScripts.GetProperty("map01_lv005", 50000, "rotate_3")?.ValueBoolList.FirstOrDefault() ?? false);
+        Assert.False(effects.UpdatedInteractiveProperties[50296]["is_enabled"].ValueBoolList[0]);
+        Assert.False(effects.UpdatedInteractiveProperties[50301]["is_enabled"].ValueBoolList[0]);
+        Assert.False(effects.UpdatedInteractiveProperties[50302]["is_enabled"].ValueBoolList[0]);
+
+        // When step reaches 0 and mission_sid_e2m1_q#2 is active, 55 disables 50302 while 70 enables 50296 and 50301.
+        player.Missions.LoadFromSave(StoryNpcTrackingTests.At("mission_sid_e2m1", "mission_sid_e2m1_q#2"), tables.Missions);
+        player.UpdateInteractiveProperties(50319, new Dictionary<string, Alicia.Core.Network.Packets.DynamicParameter>
+        {
+            ["step"] = new() { ValueType = 3, RealType = 3, ValueIntList = [0] }
+        });
+        player.UpdateInteractiveProperties(50320, new Dictionary<string, Alicia.Core.Network.Packets.DynamicParameter>
+        {
+            ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] }
+        });
+        Assert.True(player.TryGetInteractiveInt(50319, "step", out long step) && step == 0);
+        Assert.True(player.TryGetInteractiveInt(50320, "is_on", out long isOn) && isOn == 1);
+
+        var script50000 = lv005.ScriptsById[50000];
+        var rt = new ScriptRuntimeState { State = LevelScriptState.Active };
+        LevelScriptGraphExecutor.InitializeBlackboard(script50000, rt);
+        var active = LevelScriptGraphExecutor.ExecuteTrigger(script50000, rt, "OnScriptActive",
+            getEntityBool: (id, key) => player.TryGetInteractiveBool(id, key, out bool v) ? v : null,
+            stateContext: player.LevelScripts.StateContext, sceneName: "map01_lv005");
+        Assert.DoesNotContain(active.Trace, t => t.Status == "blocked");
+        Assert.Contains(active.UpdatedInteractiveProperties, p => p.Key == 50302 &&
+            p.Value.TryGetValue("is_enabled", out var en) && en.ValueBoolList is [false]);
+        Assert.Contains(active.UpdatedInteractiveProperties, p => p.Key == 50296 &&
+            p.Value.TryGetValue("is_enabled", out var en) && en.ValueBoolList is [true]);
+        Assert.Contains(active.UpdatedInteractiveProperties, p => p.Key == 50301 &&
+            p.Value.TryGetValue("is_enabled", out var en) && en.ValueBoolList is [true]);
+        Assert.True(rt.Blackboard["rotate_2"].ValueBoolList is [true]);
+    }
+
+    [Fact]
+    public async Task Lv005Script40000_ResetEventResetsAliveMob40063_AndDoesNotReviveDeadMob()
+    {
+        var tables = new TableAssetsLoader();
+        tables.LoadFromAssets();
+        var levelData = new LevelDataLoader();
+        levelData.LoadFromAssets();
+        var lv005 = levelData.GetScene("map01_lv005")!;
+        var mob = lv005.EnemiesById[40063];
+
+        using var root = new TempDir();
+        using var isolation = PlayerSaveManager.UseIsolatedRoot(root.Path);
+        using var server = new GameServer();
+        ((IServerTransport)server).Tables.LoadFromAssets();
+        ((IServerTransport)server).LevelData.LoadFromAssets();
+
+        var player = new SceneInterestManager { Uid = "lv005-40000-reset", IsAuthenticated = true };
+        player.LoadSaves(player.Uid, new()
+        {
+            SceneName = "map01_lv005", PosX = mob.Position.X, PosY = mob.Position.Y, PosZ = mob.Position.Z
+        }, new(), new(), new(), tables);
+        player.InitializeScene(lv005, "map01_lv005", tables.GetSceneId("map01_lv005"), player.Position, new(), false);
+        Assert.True(player.IsEntityVisible(40063));
+
+        var reset = await DispatchAsync(server, player, Alicia.Core.Network.CmdId.CsSceneLevelScriptEventTrigger,
+            new Alicia.Core.Network.Packets.CsSceneLevelScriptEventTrigger
+            {
+                SceneName = "map01_lv005", ScriptId = 40000, EventName = "Reset"
+            });
+        Assert.Contains(reset, f => f.Id == Alicia.Core.Network.CmdId.ScSceneResetEntity &&
+            ProtoBuf.Serializer.Deserialize<Alicia.Core.Network.Packets.ScSceneResetEntity>(f.Body.AsSpan()).Id == 40063);
+
+        player.MarkEntityKilled(40063);
+        var deadReset = await DispatchAsync(server, player, Alicia.Core.Network.CmdId.CsSceneLevelScriptEventTrigger,
+            new Alicia.Core.Network.Packets.CsSceneLevelScriptEventTrigger
+            {
+                SceneName = "map01_lv005", ScriptId = 40000, EventName = "Reset"
+            });
+        Assert.DoesNotContain(deadReset, f => f.Id == Alicia.Core.Network.CmdId.ScSceneResetEntity);
+    }
+
+    private static async Task<List<(Alicia.Core.Network.CmdId Id, byte[] Body)>> DispatchAsync<T>(GameServer server, SceneInterestManager player, Alicia.Core.Network.CmdId id, T packet)
+    {
+        using var request = new MemoryStream();
+        ProtoBuf.Serializer.Serialize(request, packet);
+        using var reply = new MemoryStream();
+        await (Task)typeof(GameServer).GetMethod("DispatchCommandCoreAsync",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(server, [reply, (int)id, request.ToArray(), new Alicia.Core.Network.Packets.CsHead { UpSeqId = 99 },
+                player.Uid, player, CancellationToken.None])!;
+        var frames = new List<(Alicia.Core.Network.CmdId, byte[])>();
+        byte[] bytes = reply.ToArray();
+        for (int offset = 0; offset < bytes.Length;)
+        {
+            int headerSize = bytes[offset], bodySize = bytes[offset + 1] | (bytes[offset + 2] << 8);
+            int headerAt = offset + 3, bodyAt = headerAt + headerSize;
+            var header = ProtoBuf.Serializer.Deserialize<Alicia.Core.Network.Packets.CsHead>(bytes.AsSpan(headerAt, headerSize));
+            frames.Add(((Alicia.Core.Network.CmdId)header.MsgId, bytes[bodyAt..(bodyAt + bodySize)]));
+            offset = bodyAt + bodySize;
+        }
+        return frames;
+    }
+
+    [Fact]
+    public void ShapeContains_RespectsRotatedBoxEulerAngles()
+    {
+        var levels = new LevelDataLoader();
+        levels.LoadFromAssets();
+        var script6 = levels.GetScene("map01_dg001")!.ScriptsById[6];
+        var box = Assert.Single(script6.ActiveShapeList);
+        Assert.NotNull(box.EulerAngles);
+        Assert.False(LevelScriptManager.ShapeContains(box, new(581.257f, 106.048f, 202.771f)));
+        Assert.True(LevelScriptManager.ShapeContains(box, new(563.6f, 108.91f, 225.0f)));
+    }
+
+    [Fact]
+    public void Lv002Script10014_CheckTalkFinishOnScriptActive_EvaluatesFalseWithoutBlocking()
+    {
+        var levels = new LevelDataLoader();
+        levels.LoadFromAssets();
+        var script10014 = levels.GetScene("map01_lv002")!.ScriptsById[10014];
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script10014, new() { State = LevelScriptState.Active },
+            "OnScriptActive", sceneName: "map01_lv002");
+        Assert.DoesNotContain(result.Trace, t => t.Status is "blocked" or "error");
+    }
+
+    private sealed class TempDir : IDisposable
+    {
+        internal string Path { get; } = Directory.CreateTempSubdirectory("alicia-script-reset-").FullName;
+        public void Dispose() => Directory.Delete(Path, recursive: true);
+    }
+
     private static SceneData Scene(LvLevelScript script)
     {
         var scene = new SceneData { SceneId = "test" };

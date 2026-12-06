@@ -27,19 +27,22 @@ public static class ScriptGraphCapabilities
 
     internal static readonly IReadOnlySet<string> ClientPresentationActions = new HashSet<string>(StringComparer.Ordinal)
     {
-        "ShowUIToast", "ShowUIToast_DevOnly", "BlackScreenSpecAction", "OverrideCameraParams", "ShowMapName", "CameraShake", "ExitCamera",
+        "ShowUIToast", "ShowUIToast_DevOnly", "ToggleUI_DevOnly", "BlackScreenSpecAction", "OverrideCameraParams", "ShowMapName", "CameraShake", "ExitCamera",
         // DynamicEnvironment assets are applied by the client's copy of the level graph.
         "ChangeEnvironment", "ShowSceneDecoration", "ShowHideEntireHUD", "BlendIntoCameraNoReturn", "BlendOutFromCamera", "BlendToCamera",
-        "PlayRadio"
+        "PlayRadio", "PlayAudiAtPosition",
+        "SwitchToCamera", "SetCameraTarget", "SetCameraLookAt", "SetLookatCameraHorizontalVerticalValue",
+        "SetCharacterGait", "RestoreCharacterGait", "ManuallyStartGuideGroup", "NpcPatrolStart", "CreateEffectAtPosition",
+        "FinishEffect", "PlayAudioOnTarget", "PlayAudio", "BlockBattleMusic"
     };
     internal static readonly IReadOnlySet<string> ClientInputActions = new HashSet<string>(StringComparer.Ordinal)
     {
-        "SetEnablePlayerMove", "SetEnablePlayerAction"
+        "SetEnablePlayerMove", "SetEnablePlayerAction", "SetMoveAxisLimit", "EnterSplineMove", "LeaveSplineMove"
     };
     public static readonly IReadOnlySet<string> Getters = new HashSet<string>(StringComparer.Ordinal)
     {
         "BoolGetter", "BoolGetterInvert", "BoolGetterAnd", "BoolGetterOr", "BoolGetterMultOr", "BooleanCompare",
-        "GetTargetPropertyBool", "GetLevelScriptPropertyBool", "GetEntityExist", "GetConditionResult",
+        "GetTargetPropertyBool", "GetTargetPropertyInt", "GetLevelScriptPropertyBool", "GetEntityExist", "GetConditionResult",
         "StringEqual", "StringConcat", "StringGetterFloatToString",
         "IntCompare", "IntEqual", "IntNotEqual", "EntityCompare",
         "FloatNewCompare", "FloatGetter", "FloatGetterMinus", "FloatGetterMultiply", "FloatGetterDivide", "FloatGetterIntToFloat",

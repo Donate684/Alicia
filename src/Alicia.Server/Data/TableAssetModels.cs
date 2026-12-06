@@ -503,3 +503,34 @@ public sealed class MapMarkInsDef
     [JsonPropertyName("visibleMethod")] public int VisibleMethod { get; set; }
     [JsonPropertyName("pos")] public MapMarkPosDef? Pos { get; set; }
 }
+
+public sealed class ContractItemValueDef
+{
+    [JsonPropertyName("itemId")] public string ItemId { get; set; } = string.Empty;
+    [JsonPropertyName("value")] public long Value { get; set; }
+}
+
+public sealed class ContractDef
+{
+    [JsonPropertyName("contractId")] public string ContractId { get; set; } = string.Empty;
+    [JsonPropertyName("itemValueGroup")] public List<ContractItemValueDef> ItemValueGroup { get; set; } = [];
+    [JsonPropertyName("orderIdGroup")] public List<string> OrderIdGroup { get; set; } = [];
+    [JsonPropertyName("orderWeight")] public List<int> OrderWeight { get; set; } = [];
+    [JsonPropertyName("traderLevel")] public int TraderLevel { get; set; } = 1;
+    [JsonPropertyName("type")] public int Type { get; set; }
+}
+
+public sealed class FactoryOrderDef
+{
+    [JsonPropertyName("orderId")] public string OrderId { get; set; } = string.Empty;
+    [JsonPropertyName("contractId")] public string ContractId { get; set; } = string.Empty;
+    [JsonPropertyName("needValue")] public long NeedValue { get; set; }
+    [JsonPropertyName("rewardId")] public string RewardId { get; set; } = string.Empty;
+    [JsonPropertyName("blocExp")] public int BlocExp { get; set; }
+}
+
+public sealed class FactoryTraderDef
+{
+    [JsonPropertyName("buildingId")] public string BuildingId { get; set; } = string.Empty;
+    [JsonPropertyName("maxOrderCount")] public int MaxOrderCount { get; set; } = 10;
+}

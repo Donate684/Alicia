@@ -84,4 +84,104 @@ public sealed partial class TcpProtocolIntegrationTests
         Assert.Contains(slots, slot => slot.Kind == BackupSlotKind.Auto && slot.SceneHint == "map01_lv002" &&
             slot.Note.Contains("map01_lv001", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public async Task Repatriation_StoresSafePoint_AndTeleportsBackWithoutUnhandledWarning()
+    {
+        var logs = new List<string>();
+        _server.OnLog += (level, cat, msg) => logs.Add($"[{level}] [{cat}] {msg}");
+        PlayerSaveManager.SaveWorld(_testUid, new WorldSaveState
+        {
+            SceneName = "map01_lv005", PosX = 550.0f, PosY = 87.0f, PosZ = 481.0f,
+            LastCampId = 50001, CheckpointScene = "map01_lv005", CheckpointX = 500.0f, CheckpointY = 80.0f, CheckpointZ = 450.0f,
+            OwnedChars = ["chr_0003_endmin"], TeamChars = ["chr_0003_endmin"]
+        });
+
+        int port = GetFreeTcpPort();
+        _server.Start(port);
+        _client = new TcpClient();
+        await _client.ConnectAsync(IPAddress.Loopback, port);
+        _stream = _client.GetStream();
+        await SendFrameAsync(_stream, CmdId.CsLogin, 1,
+            new CsLogin { Uid = _testUid, Token = "test_token", ClientVersion = "0.1.4" });
+        await ReadFramesUntilAsync(_stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(5));
+        await SendFrameAsync(_stream, CmdId.CsSceneLoadFinish, 2, new CsSceneLoadFinish { SceneName = "map01_lv005" });
+        await SendFrameAsync(_stream, CmdId.CsPing, 3, new CsPing());
+        await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+
+        await SendFrameAsync(_stream, CmdId.CsSceneSetRepatriatePoint, 4,
+            new TestRepatriatePoint { Position = new(550.78f, 87.667f, 481.923f), PointType = 2 });
+        await SendFrameAsync(_stream, CmdId.CsSceneRepatriate, 5, new TestRepatriate { UseCheckPoint = false });
+        await SendFrameAsync(_stream, CmdId.CsPing, 6, new CsPing());
+        var repFrames = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        var repTeleport = Deserialize<ScSceneTeleport>(
+            Assert.Single(repFrames, f => f.Head.MsgId == (int)CmdId.ScSceneTeleport && f.Head.UpSeqId == 5).Body);
+        Assert.Equal("map01_lv005", repTeleport.SceneName);
+        Assert.Equal(550.78f, repTeleport.Position!.X, 2);
+        Assert.Equal(87.667f, repTeleport.Position.Y, 2);
+        Assert.Equal(481.923f, repTeleport.Position.Z, 2);
+
+        await SendFrameAsync(_stream, CmdId.CsSceneRepatriate, 7, new TestRepatriate { UseCheckPoint = true });
+        await SendFrameAsync(_stream, CmdId.CsPing, 8, new CsPing());
+        var cpFrames = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        var cpTeleport = Deserialize<ScSceneTeleport>(
+            Assert.Single(cpFrames, f => f.Head.MsgId == (int)CmdId.ScSceneTeleport && f.Head.UpSeqId == 7).Body);
+        Assert.Equal(500.0f, cpTeleport.Position!.X, 2);
+        Assert.DoesNotContain(logs, line => line.Contains("[UNHANDLED] CsSceneSetRepatriatePoint", StringComparison.Ordinal));
+
+        await SendFrameAsync(_stream, CmdId.CsSceneSetCheckPoint, 9, new TestSetCheckPoint { Position = new(565.4f, 106.03f, 187.45f) });
+        await SendFrameAsync(_stream, CmdId.CsSceneRepatriate, 10, new TestRepatriate { UseCheckPoint = true });
+        await SendFrameAsync(_stream, CmdId.CsPing, 11, new CsPing());
+        var cp2Frames = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        var cp2Teleport = Deserialize<ScSceneTeleport>(
+            Assert.Single(cp2Frames, f => f.Head.MsgId == (int)CmdId.ScSceneTeleport && f.Head.UpSeqId == 10).Body);
+        Assert.Equal(565.4f, cp2Teleport.Position!.X, 2);
+        Assert.Equal(106.03f, cp2Teleport.Position.Y, 2);
+        Assert.Equal(187.45f, cp2Teleport.Position.Z, 2);
+        Assert.DoesNotContain(logs, line => line.Contains("[UNHANDLED] CsSceneSetCheckPoint", StringComparison.Ordinal));
+
+        await SendFrameAsync(_stream, CmdId.CsSceneQueryEntityExist, 12, new TestQueryEntityExist { SceneName = "map01_lv005", Id = 999999 });
+        await SendFrameAsync(_stream, CmdId.CsPing, 13, new CsPing());
+        var existFrames = await ReadFramesUntilAsync(_stream, CmdId.ScPing, TimeSpan.FromSeconds(5));
+        var existResp = Deserialize<TestQueryEntityExistResp>(
+            Assert.Single(existFrames, f => f.Head.MsgId == (int)CmdId.ScSceneQueryEntityExist && f.Head.UpSeqId == 12).Body);
+        Assert.Equal("map01_lv005", existResp.SceneName);
+        Assert.Equal(999999UL, existResp.Id);
+        Assert.False(existResp.Exist);
+        Assert.DoesNotContain(logs, line => line.Contains("[UNHANDLED] CsSceneQueryEntityExist", StringComparison.Ordinal));
+    }
+
+    [ProtoBuf.ProtoContract]
+    private sealed class TestQueryEntityExist
+    {
+        [ProtoBuf.ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+        [ProtoBuf.ProtoMember(2)] public ulong Id { get; set; }
+    }
+
+    [ProtoBuf.ProtoContract]
+    private sealed class TestQueryEntityExistResp
+    {
+        [ProtoBuf.ProtoMember(1)] public string SceneName { get; set; } = string.Empty;
+        [ProtoBuf.ProtoMember(2)] public ulong Id { get; set; }
+        [ProtoBuf.ProtoMember(3)] public bool Exist { get; set; }
+    }
+
+    [ProtoBuf.ProtoContract]
+    private sealed class TestSetCheckPoint
+    {
+        [ProtoBuf.ProtoMember(1)] public Vector? Position { get; set; }
+    }
+
+    [ProtoBuf.ProtoContract]
+    private sealed class TestRepatriatePoint
+    {
+        [ProtoBuf.ProtoMember(1)] public Vector? Position { get; set; }
+        [ProtoBuf.ProtoMember(2)] public int PointType { get; set; }
+    }
+
+    [ProtoBuf.ProtoContract]
+    private sealed class TestRepatriate
+    {
+        [ProtoBuf.ProtoMember(1)] public bool UseCheckPoint { get; set; }
+    }
 }

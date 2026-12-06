@@ -190,6 +190,7 @@ public sealed partial class MissionManager
 
     public bool HasMission(string missionId) => _missions.ContainsKey(missionId);
     public bool IsQuestProcessing(string questId) => _curQuests.TryGetValue(questId, out var q) && q.QuestState == 2;
+    public bool IsQuestCompleted(string questId) => _curQuests.TryGetValue(questId, out var q) && q.QuestState >= 3;
 
     /// <summary>
     /// Returns true if <paramref name="questId"/> has already been completed or superseded by a later quest

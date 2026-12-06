@@ -9,6 +9,7 @@ public sealed class ScriptStateContext
     public Func<string, int>? QuestState { get; init; }
     public Func<string, int>? MissionState { get; init; }
     public Func<int, string, bool?>? GetScriptPropertyBool { get; init; }
+    public Func<ulong, string, long?>? GetEntityInt { get; init; }
     public Func<ulong, bool?>? EntityExists { get; init; }
     public Func<ulong, bool>? EntityIsDead { get; init; }
 }

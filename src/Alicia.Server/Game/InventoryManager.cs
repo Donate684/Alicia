@@ -31,6 +31,7 @@ public sealed partial class InventoryManager
     public ulong NextEquipInstId { get; private set; } = 1;
     public uint NextFactoryNodeId { get; private set; } = 2;
     public ulong NextFactoryConnectionIndex { get; private set; } = 1;
+    public ulong NextTradeOrderInstId { get; private set; } = 1;
     public List<SavedFactoryReceipt> FactoryReceipts { get; private set; } = [];
     public List<SavedFactoryNode> FactoryNodes { get; } = [];
     public List<SavedFactoryConnection> FactoryConnections { get; } = [];
@@ -130,6 +131,7 @@ public sealed partial class InventoryManager
         NextEquipInstId = Math.Max(1, save.NextEquipInstId);
         NextFactoryNodeId = Math.Max(2u, save.NextFactoryNodeId);
         NextFactoryConnectionIndex = Math.Max(1ul, save.NextFactoryConnectionIndex);
+        NextTradeOrderInstId = Math.Max(1ul, save.NextTradeOrderInstId);
         foreach (string claim in save.FactorySupplyClaims ?? []) FactorySupplyClaims.Add(claim);
         AjiTreatmentSettled = save.AjiTreatmentSettled;
         foreach (string id in save.ReadProcessorFormulas ?? []) ReadProcessorFormulas.Add(id);
@@ -206,6 +208,7 @@ public sealed partial class InventoryManager
         UseBlackboard = new Dictionary<string, long>(_useBlackboard, StringComparer.OrdinalIgnoreCase),
         NextFactoryNodeId = NextFactoryNodeId,
         NextFactoryConnectionIndex = NextFactoryConnectionIndex,
+        NextTradeOrderInstId = NextTradeOrderInstId,
         FactoryReceipts = FactoryReceipts.Count == 0 ? null : [.. FactoryReceipts],
         FactoryNodes = [.. FactoryNodes],
         FactoryConnections = [.. FactoryConnections],
@@ -219,6 +222,7 @@ public sealed partial class InventoryManager
 
     public uint AllocateFactoryNodeId() => NextFactoryNodeId++;
     public ulong AllocateFactoryConnectionIndex() => NextFactoryConnectionIndex++;
+    public ulong AllocateTradeOrderInstId() => NextTradeOrderInstId++;
 
     public static ItemDepotType ResolveDepotType(string itemId, TableAssetsLoader tables)
     {

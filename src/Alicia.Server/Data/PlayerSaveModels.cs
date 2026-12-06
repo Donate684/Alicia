@@ -149,6 +149,7 @@ public sealed class InventorySaveState
     public Dictionary<string, long> UseBlackboard { get; set; } = [];
     public uint NextFactoryNodeId { get; set; } = 2;
     public ulong NextFactoryConnectionIndex { get; set; } = 1;
+    public ulong NextTradeOrderInstId { get; set; } = 1;
     public List<SavedFactoryNode> FactoryNodes { get; set; } = [];
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, long>? FactoryPowerReserveFrames { get; set; }
@@ -166,6 +167,8 @@ public sealed class SavedFactoryNode
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SavedManufactureBatch? Manufacture { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedTradeState? Trade { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SavedFactoryRecycler? Recycler { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -219,6 +222,17 @@ public sealed record SavedManufactureBatch(string Formula, int Remaining, int Re
 }
 
 public sealed record SavedFactoryWorker(string CharacterId, int Slot, long PunchInTs);
+
+public sealed record SavedTradeOrder(ulong InstId, string ContractId, string OrderId, double CostValueDelta = 0);
+
+public sealed class SavedTradeState
+{
+    public string ContractId { get; set; } = string.Empty;
+    public long UpdateTs { get; set; }
+    public long Progress { get; set; }
+    public long PausedAt { get; set; }
+    public List<SavedTradeOrder> Orders { get; set; } = [];
+}
 
 public sealed class SavedFactoryProcessor
 {

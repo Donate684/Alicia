@@ -275,6 +275,15 @@ public sealed partial class GameServer
         {
             await TransitionToSceneForStoryAsync(stream, interest, "map01_lv001", interest.Missions.TrackMissionId, ct);
         }
+        else if (string.Equals(req.SceneName, "map01_lv005", StringComparison.OrdinalIgnoreCase) &&
+            req.ScriptId == 40000 &&
+            string.Equals(req.EventName, "Reset", StringComparison.Ordinal) &&
+            sceneData != null &&
+            !interest.IsEntityDead(40063) &&
+            interest.IsEntityVisible(40063))
+        {
+            await ResetAndPublishEntityAsync(stream, interest, sceneData, 40063, Interlocked.Increment(ref _serverNotifySeqId), ct);
+        }
     }
 
     private async Task HandleCommitLevelScriptCacheStepAsync(

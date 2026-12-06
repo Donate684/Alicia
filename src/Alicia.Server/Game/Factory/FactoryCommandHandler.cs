@@ -181,9 +181,10 @@ public sealed class FactoryCommandHandler(
             return;
         }
 
-        if (FactoryManufacturing.IsStation(p.TemplateId, tables) && (p.Position == null || regionName != _sync.HomeFactoryRegion))
+        if ((FactoryManufacturing.IsStation(p.TemplateId, tables) || definition.Building.Type == 9) &&
+            (p.Position == null || regionName != _sync.HomeFactoryRegion))
         {
-            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Manufacturing Stations need the main factory region.");
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Special stations need the main factory region.");
             return;
         }
 
@@ -261,7 +262,10 @@ public sealed class FactoryCommandHandler(
         else if (FactoryManufacturing.IsStation(saved.TemplateId, tables))
             await ctx.NotifyAsync(CmdId.ScFactoryModifyManufacture,
                 new ScFactoryModifyManufacture { Machines = [FactoryManufacturing.Project(saved, _sync.ToFactoryWireRegion(regionName))] });
-        else if (definition.Kind == FactoryNodeKind.Special)
+        else if (FactoryTrading.IsStation(saved.TemplateId, tables))
+            await ctx.NotifyAsync(CmdId.ScFactoryModifyTrade,
+                new ScFactoryModifyTrade { Machines = [FactoryTrading.Project(saved, _sync.ToFactoryWireRegion(regionName), tables)] });
+        else if (definition.Kind == FactoryNodeKind.Special && definition.Building.Type != 9)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyWorkshop,
                 new ScFactoryModifyWorkshop { Machines = [FactoryWorkshop.BuildMachine(saved, _sync.ToFactoryWireRegion(regionName))] });
         await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
@@ -457,6 +461,9 @@ public sealed class FactoryCommandHandler(
         if (FactoryManufacturing.IsStation(node.TemplateId, tables))
             await ctx.NotifyAsync(CmdId.ScFactoryModifyManufacture,
                 new ScFactoryModifyManufacture { DelList = [FactoryManufacturing.Project(node, _sync.ToFactoryWireRegion(regionName))] });
+        if (FactoryTrading.IsStation(node.TemplateId, tables))
+            await ctx.NotifyAsync(CmdId.ScFactoryModifyTrade,
+                new ScFactoryModifyTrade { DelList = [FactoryTrading.Project(node, _sync.ToFactoryWireRegion(regionName), tables)] });
         if (recoveredItems.Count > 0)
             await _sync.AdvanceQuestsAfterFactoryOpAsync(ctx);
 

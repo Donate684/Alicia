@@ -670,4 +670,86 @@ public sealed partial class ProcessorCraftTests
         Assert.Equal(24, inventory.GetTotalCount("item_crystal_powder"));
         void Reject(string id) { Assert.False(FactoryTechnology.TryUnlock(inventory, tables, id, out var delta, out _)); Assert.Null(delta); }
     }
+
+    [Fact]
+    public async Task UnlockingTradingStationTech_GrantsItemAndRegistersSpecialBuilding()
+    {
+        using var fixture = new Fixture();
+        var inventory = fixture.Interest.Inventory;
+        var tables = fixture.Tables;
+        Assert.True(tables.FactoryNodeDefinitions.TryGetValue("sp_trd_sta_1", out var def));
+        Assert.Equal(FactoryNodeKind.Special, def.Kind);
+
+        var research = tables.FactoryTechNodes["tech_tundra_3_tra_1"];
+        var prevLayer = tables.FactoryTechPreviousLayers[research.Layer];
+        inventory.UnlockedTechnologies.UnionWith(tables.FactoryTechNodes.Values
+            .Where(node => node.Layer == prevLayer).Select(node => node.TechId));
+        var cost = Assert.Single(research.CostItems);
+        inventory.FactoryItems[cost.Id] = cost.Count;
+
+        var frames = await fixture.Send(new CsFactorySttUnlockNode { NodeId = "tech_tundra_3_tra_1" }, 211, 860);
+        Assert.Contains("tech_tundra_3_tra_1", inventory.UnlockedTechnologies);
+        Assert.Equal(1, inventory.GetTotalCount("item_port_sp_trd_sta_1"));
+        Assert.NotEmpty(frames);
+        Assert.Equal(0, inventory.GetTotalCount(cost.Id));
+    }
+
+    [Fact]
+    public async Task TradingStation_SetContract_GeneratesOrder_CashesAndDeletesOrder()
+    {
+        using var fixture = new Fixture();
+        var inventory = fixture.Interest.Inventory;
+        var tables = fixture.Tables;
+        long now = DiagnosticExecution.UtcNow.ToUnixTimeSeconds();
+
+        inventory.FactoryNodes.Add(new SavedFactoryNode
+        {
+            NodeId = 10,
+            NodeType = (int)FactoryNodeKind.Special,
+            TemplateId = "sp_trd_sta_1",
+            SceneName = "map01_lv001",
+            GridX = 0,
+            GridY = 0,
+            Width = 6,
+            Height = 4
+        });
+
+        var sync = inventory.BuildFactorySyncPacket(tables, fixture.Interest);
+        var syncedMachine = Assert.Single(sync.Trade!.Machines);
+        Assert.Equal(1, syncedMachine.BuildingLevel);
+        Assert.Equal(1, syncedMachine.CurrentSpeed);
+
+        var setFrames = await fixture.Send(
+            new CsFactoryTradeSetContract { Region = "test01", NodeId = 10, ContractId = "contract_worker_1_1" }, 222, 870);
+        var mod = Read<ScFactoryModifyTrade>(Assert.Single(setFrames, f => f.Head.MsgId == 208).Body);
+        Assert.Equal("contract_worker_1_1", Assert.Single(mod.Machines).ContractId);
+
+        var station = inventory.FactoryNodes.Single(n => n.NodeId == 10);
+        Assert.True(FactoryTrading.Advance(station, tables, inventory, now + 180));
+        var order = Assert.Single(station.Trade!.Orders);
+        var orderDef = tables.FactoryOrders[order.OrderId];
+        var contract = tables.Contracts[order.ContractId];
+        var valueDef = contract.ItemValueGroup[0];
+        long neededCount = (orderDef.NeedValue + valueDef.Value - 1) / valueDef.Value;
+        inventory.FactoryItems[valueDef.ItemId] = neededCount;
+        fixture.Interest.Missions.LoadFromSave(StoryNpcTrackingTests.At("mission_gpl_e1m2", "mission_gpl_e1m2_q#2"), tables.Missions);
+
+        var cashFrames = await fixture.Send(new CsFactoryTradeCashOrder
+        {
+            Region = "test01",
+            NodeId = 10,
+            InstId = order.InstId,
+            Items = new Dictionary<string, long> { [valueDef.ItemId] = neededCount }
+        }, 223, 871);
+        var cashResp = Read<ScFactoryTradeCashOrder>(Assert.Single(cashFrames, f => f.Head.MsgId == 235).Body);
+        Assert.True(cashResp.Success);
+        Assert.Empty(station.Trade.Orders);
+        Assert.Equal(0, inventory.GetTotalCount(valueDef.ItemId));
+        Assert.False(fixture.Interest.Missions.IsQuestProcessing("mission_gpl_e1m2_q#2"));
+
+        Assert.True(FactoryTrading.Advance(station, tables, inventory, now + 360));
+        var order2 = Assert.Single(station.Trade.Orders);
+        await fixture.Send(new CsFactoryTradeDeleteOrder { Region = "test01", NodeId = 10, InstId = order2.InstId }, 224, 872);
+        Assert.Empty(station.Trade.Orders);
+    }
 }

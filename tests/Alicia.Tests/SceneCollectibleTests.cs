@@ -245,6 +245,71 @@ public sealed class SceneCollectibleTests
         Assert.Contains("handwork_unit_05_2", player.Inventory.UnlockOwnedBlueprintFormulas(tables));
     }
 
+    [Fact]
+    public async Task CommonChestsSyncPerPrefabCountsAndIgnoreNonCollectionChests()
+    {
+        using var session = new Session();
+        var hub = session.Transport.LevelData.GetScene(Hub)!;
+        var lows = hub.Interactives.Where(x => x.EntityDataIdKey == "int_trchest_common_low" && !x.DefaultHide).Take(2).ToList();
+        var normal = hub.Interactives.First(x => x.EntityDataIdKey == "int_trchest_common_normal" && !x.DefaultHide);
+        var high = hub.Interactives.First(x => x.EntityDataIdKey == "int_trchest_common_high" && !x.DefaultHide);
+        var questChest = hub.Interactives.First(x => x.EntityDataIdKey == "int_trchest_common_quest");
+        var dungeon = session.Transport.LevelData.GetScene("map01_dg004")!;
+        var dungeonChest = dungeon.Interactives.First(x => x.EntityDataIdKey == "int_trchest_common_high" && !x.DefaultHide);
+        bool hasSave = false;
+
+        session.LoadNear(lows[0], fromSave: false);
+        using (session.FailWrites())
+            Assert.DoesNotContain(await session.PickUp(lows[0], "default"), x => x.Id is CmdId.ScSceneCollectionModify or CmdId.ScSceneCollectionSync);
+        await ExpectChestOpen(lows[0], 1);
+        Assert.DoesNotContain(await session.PickUp(lows[0], "default"), x => x.Id is CmdId.ScSceneCollectionModify or CmdId.ScSceneCollectionSync);
+        await ExpectChestOpen(lows[1], 2);
+        await ExpectChestOpen(normal, 1);
+        await ExpectChestOpen(high, 1);
+
+        session.LoadNear(questChest, fromSave: true);
+        var questResult = await session.PickUp(questChest, "open");
+        Assert.DoesNotContain(questResult, x => x.Id is CmdId.ScSceneCollectionModify or CmdId.ScSceneCollectionSync);
+
+        session.LoadNear(dungeonChest, fromSave: true, sceneName: dungeon.SceneId);
+        var dungeonResult = await session.PickUp(dungeonChest, "default", dungeon.SceneId);
+        Assert.DoesNotContain(dungeonResult, x => x.Id is CmdId.ScSceneCollectionModify or CmdId.ScSceneCollectionSync);
+
+        // Pick up ground loot from one chest so it becomes hidden, while leaving others pending.
+        var lootedPos = lows[0].Position;
+        session.LoadNear(lows[0], fromSave: true);
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = Hub });
+        await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new()
+            {
+                ObjId = session.Player.LeaderObjId,
+                MotionInfo = new() { Position = new(lootedPos.X + 0.5f, lootedPos.Y, lootedPos.Z) }
+            }]
+        });
+        Assert.False(session.Player.IsEntityVisible(lows[0].LevelLogicId));
+
+        // Reload in another scene and verify ScSceneCollectionSync includes all Hub chests across variants.
+        var other = session.Transport.LevelData.GetScene("map01_lv002")!.Interactives.First(x => x.EntityDataIdKey == "int_trchest_common_normal");
+        session.LoadNear(other, fromSave: true, sceneName: "map01_lv002");
+        var loaded = await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = "map01_lv002" });
+        var sync = Read<ScSceneCollectionSync>(Assert.Single(loaded, x => x.Id == CmdId.ScSceneCollectionSync).Body);
+        Assert.Equal(2, sync.CollectionList.Single(x => x.SceneName == Hub && x.PrefabId == "int_trchest_common_low").Count);
+        Assert.Equal(1, sync.CollectionList.Single(x => x.SceneName == Hub && x.PrefabId == "int_trchest_common_normal").Count);
+        Assert.Equal(1, sync.CollectionList.Single(x => x.SceneName == Hub && x.PrefabId == "int_trchest_common_high").Count);
+        Assert.DoesNotContain(sync.CollectionList, x => x.SceneName == dungeon.SceneId || x.PrefabId == "int_trchest_common_quest");
+
+        async Task ExpectChestOpen(LvInteractive chest, int expectedCount)
+        {
+            session.LoadNear(chest, fromSave: hasSave);
+            var frames = await session.PickUp(chest, "default");
+            hasSave = true;
+            Assert.DoesNotContain(frames, x => x.Id == CmdId.ScSceneCollectionSync);
+            var change = Read<ScSceneCollectionModify>(Assert.Single(frames, x => x.Id == CmdId.ScSceneCollectionModify).Body);
+            Assert.Equal((Hub, chest.EntityDataIdKey, expectedCount), (change.SceneName, change.PrefabId, change.Count));
+        }
+    }
+
     private static T Read<T>(byte[] data) => Serializer.Deserialize<T>(data.AsSpan());
 
     private sealed class Session : IDisposable
@@ -272,10 +337,10 @@ public sealed class SceneCollectibleTests
             return PlayerSaveManager.UseIsolatedRoot(blocked);
         }
 
-        internal void LoadNear(LvInteractive actor, bool fromSave = false)
+        internal void LoadNear(LvInteractive actor, bool fromSave = false, string sceneName = Hub)
         {
             WorldSaveState world = fromSave ? PlayerSaveManager.LoadWorld(Player.Uid, out _) : new();
-            world.SceneName = Hub;
+            world.SceneName = sceneName;
             world.PosX = actor.Position.X;
             world.PosY = actor.Position.Y;
             world.PosZ = actor.Position.Z;

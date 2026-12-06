@@ -120,6 +120,158 @@ public sealed class NativeGraphOwnershipTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void InvincibleBuffWithBlackboardHandle_OwnsAddAndFinishBuffs()
+    {
+        var levels = new LevelDataLoader();
+        levels.LoadFromAssets();
+        var script = levels.GetScene("map01_lv005")!.ScriptsById[40000];
+        var plan = ScriptGraphNativeCombat.For(script.GetParsedGraph()!);
+        Assert.True(plan.OwnsCombat(42));
+        Assert.True(plan.OwnsCombat(41));
+        Assert.True(plan.OwnsCombat(31));
+        Assert.True(plan.OwnsCombat(6));
+
+        var rt = new ScriptRuntimeState { State = LevelScriptState.Active };
+        LevelScriptGraphExecutor.InitializeBlackboard(script, rt);
+        rt.Properties["Finish"] = new() { ValueType = 3, RealType = 3, ValueIntList = [1] };
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart",
+            playerPosition: new(692.17f, 129.13f, 485.03f), sceneName: "map01_lv005");
+        Assert.DoesNotContain(result.Trace, t => t.NodeId == 31 && t.Status == "unsupported-continued");
+        Assert.Contains(result.Trace, t => t.NodeId == 31 && t.Status == "client-combat");
+    }
+
+    [Fact]
+    public void ClientInputAndAudioPosition_AreClassifiedWithoutUnsupportedWarnings()
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var script = levels.GetScene("map01_lv005")!.ScriptsById[40001];
+        var rt = new ScriptRuntimeState { State = LevelScriptState.Active };
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnPropertyChanged",
+            entityId: 40302, propertyKey: "is_on", newPropertyValue: new() { ValueType = 1, RealType = 1, ValueBoolList = [true] }, sceneName: "map01_lv005");
+        Assert.Contains(result.Trace, t => t is { NodeId: 1, NodeType: "SetMoveAxisLimit", Status: "client-input" });
+        Assert.Contains(result.Trace, t => t is { NodeId: 2, NodeType: "PlayAudiAtPosition", Status: "client-presentation" });
+    }
+
+    [Fact]
+    public void TerminalTeleportToPosition_DefersToClientWithoutUnsupportedWarning()
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var script = levels.GetScene("map01_lv005")!.ScriptsById[40007];
+        var rt = new ScriptRuntimeState { State = LevelScriptState.Active };
+        var state = new ScriptStateContext { QuestState = id => id == "mission_mai_e2m3_q25" ? 2 : 0 };
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnCustomEvent",
+            eventName: "bossPlay", stateContext: state, sceneName: "map01_lv005");
+        Assert.DoesNotContain(result.Trace, t => t.NodeId == 39 && t.Status == "unsupported-continued");
+        Assert.Contains(result.Trace, t => t is { NodeId: 39, NodeType: "TeleportToPosition", Status: "deferred" });
+    }
+
+    [Fact]
+    public void ConstantTargetSetEntityPosition_IsClassifiedAsClientPresentation()
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var script = levels.GetScene("map01_lv005")!.ScriptsById[40001];
+        var rt = new ScriptRuntimeState { State = LevelScriptState.Active };
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, rt, "OnScriptStart",
+            getEntityBool: (id, key) => id == 40302 && key == "is_on" ? true : null,
+            playerPosition: new(731.32f, 130.09f, 444.17f), sceneName: "map01_lv005");
+        Assert.DoesNotContain(result.Trace, t => t.NodeId == 11 && t.Status == "unsupported-continued");
+        Assert.Contains(result.Trace, t => t is { NodeId: 11, NodeType: "SetEntityPosition", Status: "client-presentation" });
+    }
+
+    [Fact]
+    public void CameraGaitAndSplineMove_AreClassifiedWithoutUnsupportedWarnings()
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var dg003 = levels.GetScene("map01_dg003")!;
+        var s20000 = dg003.ScriptsById[20000];
+        var pos0 = s20000.StartShapeList.Count > 0 ? new Alicia.Core.Network.Packets.Vector(s20000.StartShapeList[0].Offset.X, s20000.StartShapeList[0].Offset.Y, s20000.StartShapeList[0].Offset.Z) : null;
+        var r20000 = LevelScriptGraphExecutor.ExecuteTrigger(s20000, new() { State = LevelScriptState.Active }, "OnScriptStart",
+            playerPosition: pos0, sceneName: "map01_dg003");
+        Assert.Contains(r20000.Trace, t => t is { NodeId: 3, NodeType: "EnterSplineMove", Status: "client-input" });
+
+        var s20001 = dg003.ScriptsById[20001];
+        var pos1 = s20001.StartShapeList.Count > 0 ? new Alicia.Core.Network.Packets.Vector(s20001.StartShapeList[0].Offset.X, s20001.StartShapeList[0].Offset.Y, s20001.StartShapeList[0].Offset.Z) : null;
+        var r20001 = LevelScriptGraphExecutor.ExecuteTrigger(s20001, new() { State = LevelScriptState.Active }, "OnScriptStart",
+            playerPosition: pos1, sceneName: "map01_dg003");
+        Assert.Contains(r20001.Trace, t => t is { NodeId: 1, NodeType: "LeaveSplineMove", Status: "client-input" });
+
+        var s20002 = dg003.ScriptsById[20002];
+        var pos2 = s20002.StartShapeList.Count > 0 ? new Alicia.Core.Network.Packets.Vector(s20002.StartShapeList[0].Offset.X, s20002.StartShapeList[0].Offset.Y, s20002.StartShapeList[0].Offset.Z) : null;
+        var rStart = LevelScriptGraphExecutor.ExecuteTrigger(s20002, new() { State = LevelScriptState.Active }, "OnScriptStart",
+            playerPosition: pos2, sceneName: "map01_dg003");
+        Assert.DoesNotContain(rStart.Trace, t => t.Status == "unsupported-continued");
+        Assert.Contains(rStart.Trace, t => t is { NodeId: 9, NodeType: "SwitchToCamera", Status: "client-presentation" });
+        Assert.Contains(rStart.Trace, t => t is { NodeId: 1, NodeType: "SetCharacterGait", Status: "client-presentation" });
+        Assert.Contains(rStart.Trace, t => t is { NodeId: 12, NodeType: "SetLookatCameraHorizontalVerticalValue", Status: "client-presentation" });
+
+        var rEnd = LevelScriptGraphExecutor.ExecuteTrigger(s20002, new() { State = LevelScriptState.Active }, "OnScriptEnd",
+            sceneName: "map01_dg003");
+        Assert.DoesNotContain(rEnd.Trace, t => t.Status == "unsupported-continued");
+        Assert.Contains(rEnd.Trace, t => t is { NodeId: 3, NodeType: "RestoreCharacterGait", Status: "client-presentation" });
+    }
+
+    [Fact]
+    public void EndminWindMoveBuffAndManuallyStartGuideGroup_AreOwnedWithoutUnsupportedWarnings()
+    {
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var dg003 = levels.GetScene("map01_dg003")!;
+        var s10 = dg003.ScriptsById[10];
+        var plan10 = ScriptGraphNativeCombat.For(s10.GetParsedGraph()!);
+        Assert.True(plan10.OwnsCombat(4));
+        Assert.True(plan10.OwnsCombat(9));
+
+        var s10000 = dg003.ScriptsById[10000];
+        var r10000 = LevelScriptGraphExecutor.ExecuteTrigger(s10000, new() { State = LevelScriptState.Active }, "OnCustomEvent",
+            eventName: "SpawnEnemy", sceneName: "map01_dg003");
+        Assert.Contains(r10000.Trace, t => t is { NodeId: 77, NodeType: "ManuallyStartGuideGroup", Status: "client-presentation" });
+
+        var rWait = LevelScriptGraphExecutor.ExecuteTrigger(s10000, new() { State = LevelScriptState.Active }, "OnCustomEvent",
+            eventName: "SpawnWait", sceneName: "map01_dg003");
+        Assert.Contains(rWait.Trace, t => t is { NodeId: 132, NodeType: "TeleportToTarget", Status: "client-presentation" });
+        Assert.DoesNotContain(rWait.Trace, t => t.NodeId == 132 && t.Status == "unsupported-continued");
+
+        var rEnergy = LevelScriptGraphExecutor.ExecuteTrigger(s10000, new() { State = LevelScriptState.Active }, "OnCustomEvent",
+            eventName: "EnergySpawn", sceneName: "map01_dg003");
+        Assert.Contains(rEnergy.Trace, t => t is { NodeId: 158, NodeType: "SpawnEnergyShared", Status: "client-combat" });
+        Assert.True(ScriptGraphNativeCombat.For(s10000.GetParsedGraph()!).OwnsCombat(167));
+
+        var rt10000 = new ScriptRuntimeState { State = LevelScriptState.Active };
+        LevelScriptGraphExecutor.InitializeBlackboard(s10000, rt10000);
+        rt10000.Blackboard["isEnergyBoom"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] };
+        var rEnergyReset = LevelScriptGraphExecutor.ExecuteTrigger(s10000, rt10000, "OnCustomEvent",
+            eventName: "EnergyReset", sceneName: "map01_dg003");
+        Assert.Contains(rEnergyReset.Trace, t => t is { NodeId: 159, NodeType: "DestroyAbilityEntity", Status: "client-combat" });
+        Assert.Contains(rEnergyReset.Trace, t => t is { NodeId: 160, NodeType: "WaitForOneFrame", Status: "client-presentation" });
+
+        var cooldownScript = new LvLevelScript
+        {
+            ScriptId = 1,
+            EmbeddedActionMap = """
+            {"dataMap":{"headerList":[{"$type":"OnScriptStart","_ID":0,"_nextID":1}],
+            "actionList":[{"$type":"RefreshSkillCooldown","_ID":1,"_nextID":2},{"$type":"ManuallyStartGuideGroup","_ID":2,"_nextID":3},{"$type":"NpcPatrolStart","_ID":3,"_nextID":4},{"$type":"FillCharacterUsp","_ID":4,"_nextID":5},{"$type":"SetCheckpoint","_ID":5,"_nextID":6},{"$type":"CreateEffectAtPosition","_ID":6,"_nextID":7},{"$type":"PlayAudioOnTarget","_ID":7,"_nextID":8},{"$type":"BlockBattleMusic","_ID":8,"_nextID":9},{"$type":"PlayAudio","_ID":9,"_nextID":10},{"$type":"FinishEffect","_ID":10,"_nextID":11},{"$type":"ToggleUI_DevOnly","_ID":11,"_nextID":-1}],
+            "getterList":[]}}
+            """
+        };
+        var rCooldown = LevelScriptGraphExecutor.ExecuteTrigger(cooldownScript, new(), "OnScriptStart", sceneName: "map01_dg003");
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 1, NodeType: "RefreshSkillCooldown", Status: "client-combat" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 2, NodeType: "ManuallyStartGuideGroup", Status: "client-presentation" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 3, NodeType: "NpcPatrolStart", Status: "client-presentation" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 4, NodeType: "FillCharacterUsp", Status: "client-combat" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 5, NodeType: "SetCheckpoint", Status: "client-owned" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 6, NodeType: "CreateEffectAtPosition", Status: "client-presentation" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 7, NodeType: "PlayAudioOnTarget", Status: "client-presentation" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 8, NodeType: "BlockBattleMusic", Status: "client-presentation" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 9, NodeType: "PlayAudio", Status: "client-presentation" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 10, NodeType: "FinishEffect", Status: "client-presentation" });
+        Assert.Contains(rCooldown.Trace, t => t is { NodeId: 11, NodeType: "ToggleUI_DevOnly", Status: "client-presentation" });
+
+        var s10008 = WorldProgressionTests.LoadAssets().Levels.GetScene("map01_lv001")!.ScriptsById[10008];
+        var rRadio = LevelScriptGraphExecutor.ExecuteTrigger(s10008, new() { State = LevelScriptState.Active }, "OnCustomEvent",
+            eventName: "AndreaRadio", sceneName: "map01_lv001");
+        Assert.Contains(rRadio.Trace, t => t is { NodeId: 21, NodeType: "WhileAction", Status: "client-presentation" });
+    }
+
+    [Fact]
     public void SourceInventory_AllTerminalProtectionAndHealingWaitsUseTheCommonContract()
     {
         var (_, levels) = WorldProgressionTests.LoadAssets();

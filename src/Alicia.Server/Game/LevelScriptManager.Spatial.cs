@@ -121,6 +121,15 @@ public sealed partial class LevelScriptManager
 
         if (shape.ShapeType == 1 && shape.Size != null && (shape.Size.X > 0 || shape.Size.Z > 0))
         {
+            if (shape.EulerAngles is { } e && (e.X != 0 || e.Y != 0 || e.Z != 0))
+            {
+                const float degToRad = MathF.PI / 180f;
+                var q = System.Numerics.Quaternion.CreateFromYawPitchRoll(e.Y * degToRad, e.X * degToRad, e.Z * degToRad);
+                var local = System.Numerics.Vector3.Transform(new System.Numerics.Vector3(dx, dy, dz), System.Numerics.Quaternion.Conjugate(q));
+                dx = local.X;
+                dy = local.Y;
+                dz = local.Z;
+            }
             float halfX = shape.Size.X * 0.5f;
             float halfY = shape.Size.Y > 0 ? shape.Size.Y * 0.5f : 50f;
             float halfZ = shape.Size.Z * 0.5f;

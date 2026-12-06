@@ -118,6 +118,19 @@ public sealed partial class SceneInterestManager
         return false;
     }
 
+    public bool TryGetInteractiveInt(ulong entityId, string key, out long value) =>
+        TryGetInteractiveInt(CurrentScene, entityId, key, out value);
+
+    internal bool TryGetInteractiveInt(string scene, ulong entityId, string key, out long value)
+    {
+        value = 0;
+        if (GetInteractiveProperties(scene, entityId) is not { } properties || !properties.TryGetValue(key, out var p))
+            return false;
+        if (p.ValueIntList.Count > 0) { value = p.ValueIntList[0]; return true; }
+        if (p.ValueBoolList.Count > 0) { value = p.ValueBoolList[0] ? 1L : 0L; return true; }
+        return false;
+    }
+
     public bool IsRetiredStoryEntity(LvEntityBase entity) =>
         entity.RetireAfterHubRebuild && CurrentScene == "map01_lv001" &&
         Missions.GetScriptMissionState(HubStoryPlacements.RebuildMission) == 3 ||

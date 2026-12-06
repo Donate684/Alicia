@@ -193,6 +193,10 @@ public sealed partial class MissionManager
             (string.IsNullOrEmpty(cond.SceneId) || string.Equals(cond.SceneId, roleInfo?.SceneName, StringComparison.OrdinalIgnoreCase)) &&
             string.Equals(cond.GuideGroupId, guideGroupId, StringComparison.Ordinal) ? 1 : null);
 
+    public MissionUpdateResult EvaluateTradeCashOrderConditions(MissionConfigLoader catalog, RoleBaseInfo? roleInfo) =>
+        EvaluateMatchingConditions(catalog, roleInfo, cond =>
+            cond.Type == "DoFacTradeCashAnyOrder" ? 1 : null);
+
     public MissionUpdateResult EvaluateEnemyKilledConditions(string sceneName, ulong entityId, MissionConfigLoader catalog,
         RoleBaseInfo? roleInfo, string? enemyTemplate = null, bool eligibleForBloc = false)
     {
