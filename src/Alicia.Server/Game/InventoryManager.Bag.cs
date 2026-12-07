@@ -72,12 +72,14 @@ public sealed partial class InventoryManager
             {
                 Machines = FactoryNodes.Where(n => FactoryManufacturing.IsStation(n.TemplateId, tables))
                     .Select(n => FactoryManufacturing.Project(n, FactorySyncAndSimulationService.ClientBootstrapRegionName,
-                        player == null ? 0 : FactoryStaffHandler.ManufactureCostDelta(player, n, tables))).ToList()
+                        player == null ? 0 : FactoryStaffHandler.ManufactureCostDelta(player, n, tables),
+                        FactoryTechnology.StationLevel(this, tables, n.TemplateId))).ToList()
             },
             Trade = new ScdFactoryTrade
             {
                 Machines = FactoryNodes.Where(n => FactoryTrading.IsStation(n.TemplateId, tables))
-                    .Select(n => FactoryTrading.Project(n, FactorySyncAndSimulationService.ClientBootstrapRegionName, tables))
+                    .Select(n => FactoryTrading.Project(n, FactorySyncAndSimulationService.ClientBootstrapRegionName, tables,
+                        FactoryTechnology.StationLevel(this, tables, n.TemplateId)))
                     .ToList()
             },
             Repair = new ScdFactoryRepair { Buildings = FactoryRepair.BrokenBuildings(this, tables) },

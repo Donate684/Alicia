@@ -38,13 +38,13 @@ public sealed class ChasmWaveArrivalTests
     }
 
     [Theory]
-    [InlineData(true, true)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    public async Task OldMinesApproach_StartsNativeWavesAfterGateWithLiveCore(bool gateOpen, bool coreOn)
+    [InlineData("mission_mai_e2m6_q#4e0870", false, true)]
+    [InlineData("mission_mai_e2m6_q#b6ef7f", true, true)]
+    [InlineData("mission_mai_e2m6_q#b6ef7f", false, true)]
+    [InlineData("mission_mai_e2m6_q#b6ef7f", true, false)]
+    public async Task OldMinesApproach_StartsNativeWavesWithLiveCore(string quest, bool gateOpen, bool coreOn)
     {
         using var context = new AnchorCoreStartupTests.Context();
-        const string quest = "mission_mai_e2m6_q#b6ef7f";
         context.Enter(quest);
         var player = context.Player;
         player.LevelScripts.SyncScene(Map, context.Scene);
@@ -54,7 +54,7 @@ public sealed class ChasmWaveArrivalTests
         Assert.True(SceneTriggerGeometry.Contains(context.Scene.InteractivesById[30191], position));
         var frames = await context.MoveWave(position);
 
-        bool shouldStart = gateOpen && coreOn;
+        bool shouldStart = coreOn;
         Assert.Equal(shouldStart, player.LevelScripts.GetScriptState(Map, 30003) == LevelScriptState.Active);
         Assert.True(player.Missions.IsQuestProcessing(quest));
         if (!shouldStart) return;

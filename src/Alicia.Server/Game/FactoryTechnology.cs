@@ -53,10 +53,16 @@ public static class FactoryTechnology
             .Where(expansion => expansion?.Scene == scene).Select(expansion => expansion!.Value.Level)
             .DefaultIfEmpty(1).Max();
 
-    internal static (string Template, int Level)? ProcessorUpgrade(FactoryTechNode node, TableAssetsLoader tables) =>
+    internal static (string Template, int Level)? StationUpgrade(FactoryTechNode node, TableAssetsLoader tables) =>
         node.Action is { ActionType: 502, Parameters: [var building, var tier] } &&
         building.ValueStringList is [var template] && tier.ValueIntList is [var level] && level > 1 &&
-        tables.FactoryBuildings.GetValueOrDefault(template)?.Type == 20 ? (template, level) : null;
+        tables.FactoryBuildings.GetValueOrDefault(template)?.Type is 9 or 13 or 20 ? (template, level) : null;
+
+    internal static int StationLevel(InventoryManager inventory, TableAssetsLoader tables, string template) =>
+        inventory.UnlockedTechnologies.Select(id => tables.FactoryTechNodes.GetValueOrDefault(id))
+            .OfType<FactoryTechNode>().Select(node => StationUpgrade(node, tables))
+            .Where(upgrade => upgrade?.Template == template).Select(upgrade => upgrade!.Value.Level)
+            .DefaultIfEmpty(1).Max();
 
     internal static bool RaiseProcessorLevel(SavedFactoryNode node, int level)
     {
@@ -99,7 +105,7 @@ public static class FactoryTechnology
         string? target = node.Action?.Parameters is [var parameter] && parameter.ValueStringList is [var value] ? value : null;
         bool grantsBlueprint = node.Action?.ActionType == 501 && target != null && tables.Items.TryGetValue(target, out var item) && item.Type == 12;
         bool opensLogistics = LogisticsUnlock(node) != null;
-        var processorUpgrade = ProcessorUpgrade(node, tables);
+        var stationUpgrade = StationUpgrade(node, tables);
         bool grantsStation = node.Action is { ActionType: 5001, Parameters: [var stationParameter, var quantity] } &&
             stationParameter.ValueStringList is [var stationItem] && quantity.ValueIntList is [var stationCount] && stationCount > 0 &&
             tables.Items.ContainsKey(stationItem) && tables.FactoryBuildingToItem.Any(entry => entry.Value == stationItem &&
@@ -107,7 +113,7 @@ public static class FactoryTechnology
                  tables.FactoryBuildings.GetValueOrDefault(entry.Key)?.Type == 9)) &&
             node.UnlockReward.Where(reward => reward.ItemId == stationItem).Sum(reward => (long)reward.Count) == stationCount;
         if (!grantsBlueprint && !opensLogistics && !grantsStation &&
-            Expansion(node, tables) == null && processorUpgrade == null) return false;
+            Expansion(node, tables) == null && stationUpgrade == null) return false;
         var costs = node.CostItems.GroupBy(c => c.Id, StringComparer.Ordinal)
             .Select(g => (Id: g.Key, Count: g.Sum(c => (long)c.Count))).ToList();
         var rewards = node.UnlockReward.Where(r => r.Count > 0).GroupBy(r => r.ItemId, StringComparer.Ordinal)
@@ -128,7 +134,7 @@ public static class FactoryTechnology
         foreach (var reward in rewards) inventory.GrantToBagOrDepot(reward.Key, reward.Value, tables, depots, added, grids);
         removed.RemoveAll(index => grids.Any(grid => grid.GridIndex == index));
         inventory.UnlockedTechnologies.Add(id);
-        if (processorUpgrade is { } upgrade)
+        if (stationUpgrade is { } upgrade && tables.FactoryBuildings.GetValueOrDefault(upgrade.Template)?.Type == 20)
             foreach (var station in inventory.FactoryNodes.Where(n => n.TemplateId == upgrade.Template))
                 RaiseProcessorLevel(station, upgrade.Level);
         delta = inventory.BuildSyncModifyPacket(stackables: depots, addedInsts: added, bagGrids: grids, delBagGrids: removed, isNew: true);

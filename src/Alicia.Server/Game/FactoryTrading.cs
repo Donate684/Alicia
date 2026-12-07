@@ -9,7 +9,6 @@ internal static class FactoryTrading
 {
     internal const int OrderSpeedPerSecond = 360;
     internal const long TotalOrderProgress = 60000;
-    private const int StationLevel = 1;
     private const string WireRegion = FactorySyncAndSimulationService.ClientBootstrapRegionName;
     private static long Now => DiagnosticExecution.UtcNow.ToUnixTimeSeconds();
 
@@ -19,7 +18,8 @@ internal static class FactoryTrading
     private static int MaxOrderCount(string template, TableAssetsLoader tables) =>
         tables.FactoryTraders.GetValueOrDefault(template)?.MaxOrderCount is > 0 and var max ? max : 10;
 
-    internal static ScdFactoryTradeMachine Project(SavedFactoryNode node, string wireRegion, TableAssetsLoader tables)
+    internal static ScdFactoryTradeMachine Project(SavedFactoryNode node, string wireRegion, TableAssetsLoader tables,
+        int stationLevel = 1)
     {
         long now = Now;
         var trade = node.Trade;
@@ -31,7 +31,7 @@ internal static class FactoryTrading
             Region = wireRegion,
             NodeId = node.NodeId,
             MachineId = node.TemplateId,
-            BuildingLevel = StationLevel,
+            BuildingLevel = stationLevel,
             UpdateTs = now - elapsedSec,
             ContractId = trade?.ContractId ?? string.Empty,
             OrderList = trade?.Orders.Select(o => new ScdFactoryTradeOrder
@@ -63,7 +63,8 @@ internal static class FactoryTrading
         foreach (var node in ctx.Interest.Inventory.FactoryNodes.Where(n => IsStation(n.TemplateId, ctx.Tables)))
         {
             if (!Advance(node, ctx.Tables, ctx.Interest.Inventory, now)) continue;
-            machines.Add(Project(node, WireRegion, ctx.Tables));
+            machines.Add(Project(node, WireRegion, ctx.Tables,
+                FactoryTechnology.StationLevel(ctx.Interest.Inventory, ctx.Tables, node.TemplateId)));
         }
         if (machines.Count > 0)
         {
@@ -95,13 +96,18 @@ internal static class FactoryTrading
 
     internal static Task PublishAsync(SessionContext ctx, SavedFactoryNode node) =>
         ctx.NotifyAsync(CmdId.ScFactoryModifyTrade,
-            new ScFactoryModifyTrade { Machines = [Project(node, WireRegion, ctx.Tables)] });
+            new ScFactoryModifyTrade
+            {
+                Machines = [Project(node, WireRegion, ctx.Tables,
+                    FactoryTechnology.StationLevel(ctx.Interest.Inventory, ctx.Tables, node.TemplateId))]
+            });
 
     internal static Task PublishAllAsync(SessionContext ctx)
     {
         var machines = ctx.Interest.Inventory.FactoryNodes
             .Where(n => IsStation(n.TemplateId, ctx.Tables))
-            .Select(n => Project(n, WireRegion, ctx.Tables))
+            .Select(n => Project(n, WireRegion, ctx.Tables,
+                FactoryTechnology.StationLevel(ctx.Interest.Inventory, ctx.Tables, n.TemplateId)))
             .ToList();
         return machines.Count > 0
             ? ctx.NotifyAsync(CmdId.ScFactoryModifyTrade, new ScFactoryModifyTrade { Machines = machines })
@@ -115,7 +121,9 @@ internal static class FactoryTrading
         var node = FindStation(inventory, ctx.Interest.CurrentScene, request.NodeId, ctx.Tables);
         if (node == null || request.Region != WireRegion || factory.HomeFactoryRegion == null ||
             factory.GetFactoryRegion(node.SceneName) != factory.HomeFactoryRegion ||
-            (!string.IsNullOrEmpty(request.ContractId) && !ctx.Tables.Contracts.ContainsKey(request.ContractId)))
+            (!string.IsNullOrEmpty(request.ContractId) &&
+             (!ctx.Tables.Contracts.TryGetValue(request.ContractId, out var contract) ||
+              contract.TraderLevel > FactoryTechnology.StationLevel(inventory, ctx.Tables, node.TemplateId))))
         {
             await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "Unknown trading station or contract.");
             return;

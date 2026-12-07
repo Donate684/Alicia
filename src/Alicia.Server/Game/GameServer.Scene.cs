@@ -333,6 +333,19 @@ public sealed partial class GameServer
         if (string.Equals(sceneName, "map01_lv002", StringComparison.OrdinalIgnoreCase))
             interest.LevelScripts.ForceSetState(sceneName, 3, LevelScriptState.Active, sceneData);
 
+        if (string.Equals(sceneName, "map01_lv006", StringComparison.OrdinalIgnoreCase) &&
+            interest.Missions.GetScriptMissionState("mission_mai_e2m5") >= 3)
+        {
+            interest.LevelScripts.DeactivateScripts(sceneName, [20000]);
+            foreach (ulong bid in new ulong[] { 21274, 21408, 21492, 21493, 21579, 21580, 21581, 21582 })
+            {
+                interest.UpdateInteractiveProperties(bid, new Dictionary<string, DynamicParameter>
+                {
+                    ["is_enabled"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] }
+                });
+            }
+        }
+
         if (string.Equals(sceneName, "map01_dg001", StringComparison.OrdinalIgnoreCase))
         {
             // Once courtyard fight q#8 actually completes, keep gate-entry script 10001 Disabled so dlg_e1m1q3 never re-triggers.

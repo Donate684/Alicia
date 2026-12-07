@@ -46,7 +46,9 @@ public static class FactoryBootstrap
             changed = true;
         }
         foreach (string id in inventory.UnlockedTechnologies)
-            if (tables.FactoryTechNodes.TryGetValue(id, out var tech) && FactoryTechnology.ProcessorUpgrade(tech, tables) is { } upgrade)
+            if (tables.FactoryTechNodes.TryGetValue(id, out var tech) &&
+                FactoryTechnology.StationUpgrade(tech, tables) is { } upgrade &&
+                tables.FactoryBuildings.GetValueOrDefault(upgrade.Template)?.Type == 20)
                 foreach (var node in inventory.FactoryNodes.Where(n => n.TemplateId == upgrade.Template))
                     changed |= FactoryTechnology.RaiseProcessorLevel(node, upgrade.Level);
         foreach (var node in inventory.FactoryNodes)

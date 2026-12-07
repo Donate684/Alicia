@@ -27,6 +27,29 @@ public sealed partial class InventoryManager
         var ownedBuildingBlueprints = tables.MachineBlueprintItems
             .Where(entry => tables.Items.GetValueOrDefault(entry.Key)?.Type == 12 && GetTotalCount(entry.Key) > 0)
             .Select(entry => entry.Value.ItemId).ToHashSet(StringComparer.Ordinal);
+        var techManualBlueprints = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string techId in UnlockedTechnologies)
+        {
+            if (!tables.FactoryTechNodes.TryGetValue(techId, out var tech)) continue;
+            foreach (var reward in tech.UnlockReward)
+            {
+                if (tables.MachineBlueprintItems.TryGetValue(reward.ItemId, out var machineBp))
+                    ownedBuildingBlueprints.Add(machineBp.ItemId);
+                if (tables.Items.GetValueOrDefault(reward.ItemId)?.Type == 12)
+                    techManualBlueprints.Add(reward.ItemId);
+                if (reward.ItemId == "item_bp_bus_supply_1")
+                {
+                    foreach (string busFormula in new[] { "loader_1", "unloader_1" })
+                        if (tables.WorkshopCrafts.ContainsKey(busFormula) && UnlockFormula(busFormula))
+                            unlocked.Add(busFormula);
+                }
+            }
+        }
+        foreach (var formula in tables.ManualCrafts.Values)
+        {
+            if (techManualBlueprints.Contains(formula.UnlockItemId) && UnlockFormula(formula.Id))
+                unlocked.Add(formula.Id);
+        }
         foreach (var formula in tables.WorkshopCrafts.Values)
         {
             if (formula.Outcomes.Any(outcome => outcome.Count > 0 && ownedBuildingBlueprints.Contains(outcome.Id)) &&

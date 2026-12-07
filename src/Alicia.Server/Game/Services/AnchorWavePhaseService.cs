@@ -15,8 +15,8 @@ public static class AnchorWavePhaseService
     [
         new("mission_mai_e2m7", "ef95dc", "b21388", "6c5683", 30002, 30164,
             "303F847803FE336A84EA0E166262C22CFBC48D5ED14452D1833A19E731B1B06C"),
-        new("mission_mai_e2m6", "7dfd17", "3ee2bd", "ce7a91", 30003, 30165,
-            "71CCFEAC7D62F13DE349AB56FBA9A50313C3AB5A44354EB2F635B6BEE6961C38", 10012)
+        new("mission_mai_e2m6", "7dfd17", "4e0870", "ce7a91", 30003, 30165,
+            "71CCFEAC7D62F13DE349AB56FBA9A50313C3AB5A44354EB2F635B6BEE6961C38")
     ];
 
     public static async Task SyncAsync(SessionContext ctx, SceneData? scene, StoryProgressionService story)

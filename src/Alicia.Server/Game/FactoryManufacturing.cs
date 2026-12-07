@@ -8,7 +8,6 @@ namespace Alicia.Server.Game;
 internal static class FactoryManufacturing
 {
     internal const int WorkPerSecond = 1000;
-    private const int StationLevel = 1;
     private const int MaxBatch = 99;
     private const string WireRegion = FactorySyncAndSimulationService.ClientBootstrapRegionName;
     private static long Now => DiagnosticExecution.UtcNow.ToUnixTimeSeconds();
@@ -17,7 +16,7 @@ internal static class FactoryManufacturing
         tables.FactoryBuildings.GetValueOrDefault(template)?.Type == 13;
 
     internal static ScdFactoryManufactureMachine Project(SavedFactoryNode node, string wireRegion,
-        double staffCostDelta = 0)
+        double staffCostDelta = 0, int stationLevel = 1)
     {
         var batch = Advance(node.Manufacture, Now);
         return new()
@@ -25,7 +24,7 @@ internal static class FactoryManufacturing
             Region = wireRegion,
             NodeId = node.NodeId,
             MachineId = node.TemplateId,
-            BuildingLevel = StationLevel,
+            BuildingLevel = stationLevel,
             UpdateTs = batch?.UpdatedAt ?? Now,
             Formula = batch?.Formula ?? string.Empty,
             LeastMulti = batch?.Remaining ?? 0,
@@ -51,7 +50,9 @@ internal static class FactoryManufacturing
             var advanced = Advance(current, now);
             if (ReferenceEquals(current, advanced)) continue;
             node.Manufacture = advanced;
-            machines.Add(Project(node, WireRegion, FactoryStaffHandler.ManufactureCostDelta(ctx.Interest, node, ctx.Tables)));
+            machines.Add(Project(node, WireRegion,
+                FactoryStaffHandler.ManufactureCostDelta(ctx.Interest, node, ctx.Tables),
+                FactoryTechnology.StationLevel(ctx.Interest.Inventory, ctx.Tables, node.TemplateId)));
         }
         if (machines.Count > 0)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyManufacture, new ScFactoryModifyManufacture { Machines = machines });
@@ -73,7 +74,9 @@ internal static class FactoryManufacturing
         ctx.NotifyAsync(CmdId.ScFactoryModifyManufacture,
             new ScFactoryModifyManufacture
             {
-                Machines = [Project(node, WireRegion, FactoryStaffHandler.ManufactureCostDelta(ctx.Interest, node, ctx.Tables))]
+                Machines = [Project(node, WireRegion,
+                    FactoryStaffHandler.ManufactureCostDelta(ctx.Interest, node, ctx.Tables),
+                    FactoryTechnology.StationLevel(ctx.Interest.Inventory, ctx.Tables, node.TemplateId))]
             });
 
     internal static async Task HandleAsync(SessionContext ctx, FactorySyncAndSimulationService factory,
@@ -97,7 +100,8 @@ internal static class FactoryManufacturing
         {
             double costDelta = batch is { Remaining: > 0 } ? batch.CostDeltaScale
                 : FactoryStaffHandler.ManufactureCostDelta(ctx.Interest, node, ctx.Tables);
-            next = CreateBatch(ctx.Tables, request, node.Disabled, Now, costDelta);
+            next = CreateBatch(ctx.Tables, request, node.Disabled, Now, costDelta,
+                FactoryTechnology.StationLevel(inventory, ctx.Tables, node.TemplateId));
             if (next == null)
             {
                 await RejectAsync(ctx, "Unavailable manufacturing recipe or quantity.");
@@ -163,10 +167,10 @@ internal static class FactoryManufacturing
     }
 
     private static SavedManufactureBatch? CreateBatch(TableAssetsLoader tables, CsFactoryManufactureRequest request,
-        bool paused, long now, double costDelta)
+        bool paused, long now, double costDelta, int stationLevel)
     {
         if (!tables.ManufactureCrafts.TryGetValue(request.FormulaId, out var formula) ||
-            formula.UsableLevel > StationLevel || formula.RoundCount != 1 || formula.TotalProgress <= 0 ||
+            formula.UsableLevel > stationLevel || formula.RoundCount != 1 || formula.TotalProgress <= 0 ||
             formula.Outcome.Count == 0 || request.Count <= 0 ||
             (long)request.Count * formula.Outcome.Count > MaxBatch)
             return null;

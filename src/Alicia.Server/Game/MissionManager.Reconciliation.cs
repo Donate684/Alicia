@@ -317,7 +317,7 @@ public sealed partial class MissionManager
     }
 
     private bool AdvanceReviewedRoute(MissionDefinition definition, string completedQuestId,
-        out string? nextQuestId, out bool missionCompleted, List<string> activatedBranches)
+        MissionConfigLoader catalog, out string? nextQuestId, out bool missionCompleted, List<string> activatedBranches)
     {
         nextQuestId = null; missionCompleted = false;
         var route = definition.Route!;
@@ -332,6 +332,19 @@ public sealed partial class MissionManager
             var progress = BuildQuestProgress(quest);
             _curQuests[quest.QuestId] = progress;
             if (!branch.ServerConditionOnly) activatedBranches.Add(quest.QuestId);
+        }
+        if (definition.MissionId == "mission_mai_e2m4")
+        {
+            int completedIdx = definition.Quests.FindIndex(q => string.Equals(q.QuestId, completedQuestId, StringComparison.Ordinal));
+            if (completedIdx >= 0)
+            {
+                foreach (var hDef in ResolveLinkedHiddenQuests(definition, completedIdx, catalog))
+                {
+                    if (_curQuests.ContainsKey(hDef.QuestId)) continue;
+                    _curQuests[hDef.QuestId] = BuildQuestProgress(hDef);
+                    activatedBranches.Add(hDef.QuestId);
+                }
+            }
         }
         if (route.CompletionResults.TryGetValue(completedQuestId, out int succeedId) &&
             _missions.TryGetValue(definition.MissionId, out var resultMission))

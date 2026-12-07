@@ -214,6 +214,7 @@ public class ScdFactorySyncComponent
     [ProtoMember(23)] public ScdFactorySyncComponentBusLoader? BusLoader { get; set; }
     [ProtoMember(24)] public ScdFactorySyncComponentTravelPole? TravelPole { get; set; }
     [ProtoMember(15)] public ScdFactorySyncComponentBoxConveyor? BoxConveyor { get; set; }
+    [ProtoMember(16)] public ScdFactorySyncComponentBoxRouterM1? BoxRouterM1 { get; set; }
     [ProtoMember(11)] public ScdFactorySyncComponentCache? Cache { get; set; }
     [ProtoMember(13)] public ScdFactorySyncComponentCollector? Collector { get; set; }
     [ProtoMember(14)] public ScdFactorySyncComponentProducer? Producer { get; set; }
@@ -221,6 +222,20 @@ public class ScdFactorySyncComponent
     [ProtoMember(19)] public ScdFactorySyncComponentStablePower? StablePower { get; set; }
     [ProtoMember(18)] public ScdFactorySyncComponentCacheTransport? CacheTransport { get; set; }
     [ProtoMember(25)] public ScdFactorySyncComponentGridBox? GridBox { get; set; }
+    [ProtoMember(26)] public ScdFactorySyncComponentBoxBridge? BoxBridge { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactorySyncComponentBoxBridge
+{
+    [ProtoMember(1)] public ScdFactorySyncItem? HoldItem { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactorySyncComponentBoxRouterM1
+{
+    [ProtoMember(1)] public ScdFactorySyncItem? HoldItem { get; set; }
+    [ProtoMember(2)] public bool Min { get; set; }
 }
 
 [ProtoContract]

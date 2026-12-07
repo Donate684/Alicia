@@ -44,7 +44,7 @@ public sealed class AnchorCoreStartupTests
     [InlineData("changed-source")]
     public async Task OtherStageOrUnprovenActorState_DoesNotStartWaveOwner(string variant)
     {
-        using var c = new Context(); c.Prepare(variant=="earlier" ? "mission_mai_e2m5_q#13" : TargetQuest);
+        using var c = new Context(); c.Prepare(variant=="earlier" ? "mission_mai_e2m5_q#09" : TargetQuest);
         switch(variant)
         {
             case "dead":c.Player.MarkEntityKilled(30462);break;

@@ -70,6 +70,12 @@ public static class FactoryNodeBuilder
                     Items = Enumerable.Range(0, belt.CargoCount).Select(belt.CargoAt)
                         .Select(item => new ScdFactorySyncItem { Id = item.Id, Count = 1, Tms = item.LoadedTms }).ToList() } });
                 break;
+            case FactoryNodeKind.BoxRouterM1:
+                Add(20, 11, new() { BoxRouterM1 = new() { HoldItem = new() } });
+                break;
+            case FactoryNodeKind.BoxBridge:
+                Add(71, 24, new() { BoxBridge = new() { HoldItem = new() } });
+                break;
             case FactoryNodeKind.DepositBox:
                 var storage = tables.FactoryStoragers[saved.TemplateId];
                 Add(81, 19, new ScdFactorySyncComponent { GridBox = new()
@@ -78,6 +84,20 @@ public static class FactoryNodeBuilder
                         ? new ScdFactorySyncItem { Id = cells[i].ItemId, Count = cells[i].Count }
                         : new ScdFactorySyncItem()).ToList() } });
                 Add(26, 21, new() { CacheTransport = FactoryStashTransport.Component(saved, storage, inPower, building.PowerConsume) });
+                break;
+            case FactoryNodeKind.BusLoader:
+                Add(32, 14, new() { BusLoader = new()
+                {
+                    LastPutinItemId = saved.Machine?.LastFormulaId ?? string.Empty,
+                    Ports = [new() { Index = 0 }]
+                } });
+                break;
+            case FactoryNodeKind.BusUnloader:
+                Add(15, 6, new() { Selector = new()
+                {
+                    SelectedItemId = saved.HubOutputItems?.GetValueOrDefault(0) ?? string.Empty,
+                    Ports = [new() { Index = 0 }]
+                } });
                 break;
             case FactoryNodeKind.Hub:
                 if (saved.RepairId.Length > 0)

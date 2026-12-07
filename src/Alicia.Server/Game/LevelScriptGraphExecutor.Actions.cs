@@ -492,6 +492,12 @@ public static partial class LevelScriptGraphExecutor
                 if (!string.IsNullOrEmpty(evKey)) customQueue.Enqueue(evKey);
                 break;
             }
+            case "RaiseLevelEvent":
+            {
+                string evKey = ReadStringParam(a, "_eventKey", rt, getters, ctx);
+                if (!string.IsNullOrEmpty(evKey)) output.RaisedLevelEvents.Add(evKey);
+                break;
+            }
 
             case "UnlockPrts":
             {

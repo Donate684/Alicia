@@ -314,7 +314,7 @@ public sealed partial class MissionManager
         var sequence = def.ProgressionQuests;
         int idx = sequence.FindIndex(q => string.Equals(q.QuestId, questId, StringComparison.Ordinal));
         if (def.Route != null)
-            return AdvanceReviewedRoute(def, questId, out nextQuestId, out missionCompleted, activatedHidden);
+            return AdvanceReviewedRoute(def, questId, catalog, out nextQuestId, out missionCompleted, activatedHidden);
         if (idx < 0) return false;
 
         bool wasHidden = def.Quests[idx].Hidden;
@@ -399,6 +399,19 @@ public sealed partial class MissionManager
         if (parent.QuestId == "mission_fac_e2m2_2#1" &&
             MissionPresentationStages.IsFactorySetup(parent, "map01_lv001", def))
             return def.Quests.Where(q => q.Hidden).ToList();
+        if (def.MissionId == "mission_mai_e2m4")
+        {
+            string[] ids = parent.QuestId switch
+            {
+                "mission_mai_e2m4_q#05" => ["mission_e2m4_q#5h2"],
+                "mission_mai_e2m4_q#10" => ["mission_e2m4_q#10h2"],
+                "mission_mai_e2m4_q#20" => ["mission_e2m4_q#20h2"],
+                "mission_mai_e2m4_q#40" => ["mission_e2m4_q#40h2", "mission_e2m4_q#40h1"],
+                _ => []
+            };
+            if (ids.Length > 0)
+                return ids.Select(catalog.GetQuest).OfType<QuestDefinition>().Where(q => q.Hidden).ToList();
+        }
         if (catalog.EntryEvidence.ReviewedHiddenFor(parent.QuestId, catalog) is { } reviewed) return reviewed;
         var result = new List<QuestDefinition>(needed);
         for (int i = completedIdx + 1; i < def.Quests.Count && result.Count < needed; i++)

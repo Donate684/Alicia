@@ -23,6 +23,7 @@ public sealed class ScriptExecutionOutput
     public Dictionary<ulong, Dictionary<string, DynamicParameter>> UpdatedInteractiveProperties { get; } = [];
     public Dictionary<ulong, NpcTransform> NpcTransforms { get; } = [];
     public List<(int ScriptId, string EventName)> TriggeredServerEvents { get; } = [];
+    public List<string> RaisedLevelEvents { get; } = [];
     public List<ScriptTraceEntry> Trace { get; } = [];
     public HashSet<string> UnlockedPrtsIds { get; } = new(StringComparer.Ordinal);
     public List<PendingScriptContinuation> ScheduledContinuations { get; } = [];

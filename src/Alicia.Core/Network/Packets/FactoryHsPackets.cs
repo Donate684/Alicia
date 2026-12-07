@@ -24,7 +24,21 @@ public sealed class ScdFactoryHsFb
     [ProtoMember(4)] public ScdFactoryHsFbCollector? Collector { get; set; }
     [ProtoMember(5)] public ScdFactoryHsFbBurnPower? BurnPower { get; set; }
     [ProtoMember(6)] public ScdFactoryHsFbCacheTransport? CacheTransport { get; set; }
+    [ProtoMember(8)] public ScdFactoryHsFbBoxRouterM1? BoxRouterM1 { get; set; }
+    [ProtoMember(9)] public ScdFactoryHsFbBoxBridge? BoxBridge { get; set; }
     [ProtoMember(10)] public ScdFactoryHsFbHealTower? HealTower { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScdFactoryHsFbBoxBridge
+{
+    [ProtoMember(1, IsPacked = false)] public List<uint> Items { get; set; } = [];
+}
+
+[ProtoContract]
+public sealed class ScdFactoryHsFbBoxRouterM1
+{
+    [ProtoMember(1, IsPacked = false)] public List<uint> Items { get; set; } = [];
 }
 
 [ProtoContract]

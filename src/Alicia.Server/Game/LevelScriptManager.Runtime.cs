@@ -251,6 +251,7 @@ public sealed partial class LevelScriptManager
         foreach (ulong id in src.ShowEntityIds) dst.ShowEntity(id, src.VisibilityOrigins.GetValueOrDefault(id));
         foreach (ulong id in src.HideEntityIds) dst.HideEntity(id, src.VisibilityOrigins.GetValueOrDefault(id));
         dst.TriggeredServerEvents.AddRange(src.TriggeredServerEvents);
+        dst.RaisedLevelEvents.AddRange(src.RaisedLevelEvents);
         dst.UnlockedPrtsIds.UnionWith(src.UnlockedPrtsIds);
         foreach (var entry in src.Trace)
         {

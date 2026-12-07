@@ -188,7 +188,8 @@ public sealed class FactoryCommandHandler(
             return;
         }
 
-        if (!interest.Inventory.ValidateAcrossBagAndDepots([(itemId, 1)]))
+        bool isLogisticUnit = definition.Kind is FactoryNodeKind.BoxBridge or FactoryNodeKind.BoxRouterM1;
+        if (!isLogisticUnit && !interest.Inventory.ValidateAcrossBagAndDepots([(itemId, 1)]))
         {
             await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
             {
@@ -211,7 +212,8 @@ public sealed class FactoryCommandHandler(
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var modBagGrids = new List<ScdItemGrid>();
         var delBagGrids = new List<int>();
-        interest.Inventory.ConsumeAcrossBagAndDepots([(itemId, 1)], modStackables, modBagGrids, delBagGrids);
+        if (!isLogisticUnit)
+            interest.Inventory.ConsumeAcrossBagAndDepots([(itemId, 1)], modStackables, modBagGrids, delBagGrids);
 
         var def = definition.Building;
         uint nodeId = interest.Inventory.AllocateFactoryNodeId();
@@ -232,7 +234,14 @@ public sealed class FactoryCommandHandler(
             Width = def.Range!.Width,
             Height = def.Range.Height,
             WorldPosition = new SavedVector3 { X = worldPos.X, Y = worldPos.Y, Z = worldPos.Z },
-            WorldRotation = worldRot != null ? new SavedVector3 { X = worldRot.X, Y = worldRot.Y, Z = worldRot.Z } : null
+            WorldRotation = worldRot != null ? new SavedVector3 { X = worldRot.X, Y = worldRot.Y, Z = worldRot.Z } : null,
+            Processor = def.Type == 20
+                ? new SavedFactoryProcessor
+                {
+                    Level = FactoryTechnology.StationLevel(interest.Inventory, tables, p.TemplateId),
+                    LastRefinePointRecoverTs = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeSeconds()
+                }
+                : null
         };
         interest.Inventory.FactoryNodes.Add(saved);
         if (!await _sync.CommitFactoryOperationAsync(ctx, head, req, before, nodeId: nodeId)) return;
@@ -261,10 +270,19 @@ public sealed class FactoryCommandHandler(
                 new ScFactoryModifyRecycler { Machines = [FactoryNodeBuilder.BuildRecycler(saved, _sync.ToFactoryWireRegion(regionName))] });
         else if (FactoryManufacturing.IsStation(saved.TemplateId, tables))
             await ctx.NotifyAsync(CmdId.ScFactoryModifyManufacture,
-                new ScFactoryModifyManufacture { Machines = [FactoryManufacturing.Project(saved, _sync.ToFactoryWireRegion(regionName))] });
+                new ScFactoryModifyManufacture
+                {
+                    Machines = [FactoryManufacturing.Project(saved, _sync.ToFactoryWireRegion(regionName),
+                        FactoryStaffHandler.ManufactureCostDelta(interest, saved, tables),
+                        FactoryTechnology.StationLevel(interest.Inventory, tables, saved.TemplateId))]
+                });
         else if (FactoryTrading.IsStation(saved.TemplateId, tables))
             await ctx.NotifyAsync(CmdId.ScFactoryModifyTrade,
-                new ScFactoryModifyTrade { Machines = [FactoryTrading.Project(saved, _sync.ToFactoryWireRegion(regionName), tables)] });
+                new ScFactoryModifyTrade
+                {
+                    Machines = [FactoryTrading.Project(saved, _sync.ToFactoryWireRegion(regionName), tables,
+                        FactoryTechnology.StationLevel(interest.Inventory, tables, saved.TemplateId))]
+                });
         else if (definition.Kind == FactoryNodeKind.Special && definition.Building.Type != 9)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyWorkshop,
                 new ScFactoryModifyWorkshop { Machines = [FactoryWorkshop.BuildMachine(saved, _sync.ToFactoryWireRegion(regionName))] });
@@ -350,7 +368,7 @@ public sealed class FactoryCommandHandler(
         if (node == null || node.SceneName != interest.CurrentScene ||
             (!string.IsNullOrEmpty(req.Dismantle.SceneName) && req.Dismantle.SceneName != node.SceneName) ||
             !string.IsNullOrEmpty(node.InstKey) || _sync.GetFactoryRegion(node.SceneName) != regionName ||
-            !tables.FactoryBuildings.TryGetValue(node.TemplateId, out var definition) || !definition.CanDelete ||
+            !tables.FactoryNodeDefinitions.TryGetValue(node.TemplateId, out var nodeDef) || !nodeDef.Building.CanDelete ||
             !tables.TryGetBuildingItemId(node.TemplateId, out string itemId))
         {
             await ctx.SendAsync(CmdId.ScFactoryOpRet, head.UpSeqId, new ScFactoryOpRet
@@ -404,7 +422,9 @@ public sealed class FactoryCommandHandler(
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var modBagGrids = new List<ScdItemGrid>();
-        interest.Inventory.GrantToBagOrDepot(itemId, 1, tables, modStackables, addedInsts, modBagGrids);
+        bool isLogisticUnit = nodeDef.Kind is FactoryNodeKind.BoxBridge or FactoryNodeKind.BoxRouterM1;
+        if (!isLogisticUnit)
+            interest.Inventory.GrantToBagOrDepot(itemId, 1, tables, modStackables, addedInsts, modBagGrids);
         foreach (var (recoveredItemId, amount) in recoveredItems)
         {
             var (_, total) = interest.Inventory.AddStackable(ItemDepotType.Factory, recoveredItemId, amount);
@@ -452,10 +472,10 @@ public sealed class FactoryCommandHandler(
             Dismantle = new ScdFactoryOpRetDismantle()
         });
         await _sync.SyncReceiverCircuitsAsync(ctx);
-        if (tables.FactoryBuildings[node.TemplateId].Type == 7)
+        if (nodeDef.Building.Type == 7)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyWorkshop,
                 new ScFactoryModifyWorkshop { DelList = [FactoryWorkshop.BuildMachine(node, _sync.ToFactoryWireRegion(regionName))] });
-        if (tables.FactoryBuildings[node.TemplateId].Type == 12)
+        if (nodeDef.Building.Type == 12)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyRecycler,
                 new ScFactoryModifyRecycler { DelList = [FactoryNodeBuilder.BuildRecycler(node, _sync.ToFactoryWireRegion(regionName))] });
         if (FactoryManufacturing.IsStation(node.TemplateId, tables))

@@ -41,6 +41,7 @@ public sealed class StoryProgressionService(
             effects.ShowEntityIds.Count == 0 && effects.HideEntityIds.Count == 0 &&
             effects.ResetEntityIds.Count == 0 && effects.UpdatedInteractiveProperties.Count == 0 &&
             effects.UpdatedScriptProperties.Count == 0 && effects.TriggeredServerEvents.Count == 0 &&
+            effects.RaisedLevelEvents.Count == 0 &&
             effects.UnlockedPrtsIds.Count == 0 && effects.NpcTransforms.Count == 0)
         {
             return;
@@ -79,7 +80,8 @@ public sealed class StoryProgressionService(
         SessionContext ctx,
         string sceneName,
         IEnumerable<int> activatedScripts,
-        ScriptExecutionOutput? effects)
+        ScriptExecutionOutput? effects,
+        int levelEventDepth = 0)
     {
         var interest = ctx.Interest;
         var actList = activatedScripts as ICollection<int> ?? activatedScripts.ToList();
@@ -225,6 +227,18 @@ public sealed class StoryProgressionService(
                 ctx.Log("INFO", "Mission", "Pushing ScAcceptGuideGroup 'guide_group_repair_intro' from Script 20005.");
             }
         }
+
+        if (effects.RaisedLevelEvents.Count > 0 && levelEventDepth < 4)
+        {
+            foreach (string evKey in effects.RaisedLevelEvents)
+            {
+                var evEffects = interest.LevelScripts.ExecuteOnActiveScripts(
+                    sceneName, sceneData, "OnCustomEvent", eventName: evKey,
+                    getEntityBool: (eid, pkey) => interest.TryGetInteractiveBool(eid, pkey, out bool b) ? b : null,
+                    isGuideCompleted: interest.Missions.IsGuideGroupCompleted);
+                await ApplyScriptEffectsAsync(ctx, sceneName, [], evEffects, levelEventDepth + 1);
+            }
+        }
     }
 
     public static async Task NotifyActivatedScriptsAsync(SessionContext ctx, string sceneName, IEnumerable<int> scriptIds)
@@ -310,6 +324,21 @@ public sealed class StoryProgressionService(
             if (disabledScripts.Count > 0)
             {
                 await NotifyActivatedScriptsAsync(ctx, interest.CurrentScene, disabledScripts);
+                PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+            }
+        }
+
+        if (string.Equals(interest.CurrentScene, "map01_lv006", StringComparison.OrdinalIgnoreCase) &&
+            interest.Missions.GetScriptMissionState("mission_mai_e2m5") >= 3 &&
+            interest.LevelScripts.GetScriptState(interest.CurrentScene, 20000) != LevelScriptState.Disabled)
+        {
+            foreach (ulong bid in new ulong[] { 21274, 21408, 21492, 21493, 21579, 21580, 21581, 21582 })
+                await DisableAndQueueHideInteractiveAsync(ctx, bid, toHide);
+
+            var disabled20000 = interest.LevelScripts.DeactivateScripts(interest.CurrentScene, [20000]);
+            if (disabled20000.Count > 0)
+            {
+                await NotifyActivatedScriptsAsync(ctx, interest.CurrentScene, disabled20000);
                 PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
             }
         }

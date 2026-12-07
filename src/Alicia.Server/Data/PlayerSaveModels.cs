@@ -205,6 +205,8 @@ public sealed class SavedFactoryNode
     public List<SavedFactoryStorageItem>? GridBoxItems { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<int, string>? HubOutputItems { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int RouterCursor { get; set; }
 }
 
 public sealed record SavedFactoryRecycler(

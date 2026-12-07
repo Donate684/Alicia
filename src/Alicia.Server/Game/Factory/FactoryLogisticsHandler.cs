@@ -23,7 +23,9 @@ public sealed class FactoryLogisticsHandler(
         var tables = _transport.Tables;
         var selection = req.SetSelectTarget!;
         var hub = interest.Inventory.FactoryNodes.FirstOrDefault(node => node.NodeId == selection.ComponentId / 100 &&
-            node.SceneName == interest.CurrentScene && node.RepairId.Length > 0 && tables.FactoryHubs.ContainsKey(node.TemplateId));
+            node.SceneName == interest.CurrentScene &&
+            ((node.RepairId.Length > 0 && tables.FactoryHubs.ContainsKey(node.TemplateId)) ||
+             tables.GetFactoryNodeDefinition(node.TemplateId).Kind == FactoryNodeKind.BusUnloader));
         if (hub is null || (selection.ItemId.Length > 0 &&
             (!tables.Items.TryGetValue(selection.ItemId, out var item) || item.DepotType != ItemDepotType.Factory)))
         {
@@ -32,8 +34,10 @@ public sealed class FactoryLogisticsHandler(
         }
 
         var wire = FactoryNodeBuilder.Build(hub, tables, false);
-        int port = wire.ComponentPos.FirstOrDefault(entry => entry.Value == selection.ComponentId).Key -
-            FactoryNodeBuilder.FirstHubSelectorPosition;
+        int basePos = tables.GetFactoryNodeDefinition(hub.TemplateId).Kind == FactoryNodeKind.BusUnloader
+            ? 15
+            : FactoryNodeBuilder.FirstHubSelectorPosition;
+        int port = wire.ComponentPos.FirstOrDefault(entry => entry.Value == selection.ComponentId).Key - basePos;
         if (port < 0 || port >= tables.FactoryBuildings[hub.TemplateId].OutputPorts.Count)
         {
             await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Unknown PAC output component.");

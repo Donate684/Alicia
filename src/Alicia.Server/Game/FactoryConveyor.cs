@@ -24,7 +24,11 @@ public static class FactoryConveyor
     }
 
     public sealed record Port(SavedFactoryNode Node, int Buffer, long TravelFrames = 0, string DepotItem = "", bool ToDepot = false);
-    public sealed record Route(SavedFactoryNode Node, Port? From, Port? To, long Frames);
+    public sealed record Route(SavedFactoryNode Node, Port? From, Port? To, long Frames,
+        IReadOnlyList<Port>? Targets = null, SavedFactoryNode? Router = null)
+    {
+        internal IReadOnlyList<Port> EffectiveTargets => Targets ?? (To == null ? [] : [To]);
+    }
 
     internal static IReadOnlyDictionary<(string Source, string Destination), int> CountBuildingConnections(
         List<SavedFactoryNode> nodes, TableAssetsLoader tables, IReadOnlyDictionary<string, uint> repairedBuildings)
@@ -33,15 +37,21 @@ public static class FactoryConveyor
         var pairs = new HashSet<(SavedFactoryNode Source, SavedFactoryNode Destination)>();
         foreach (var route in routes.Values)
         {
-            if (route.From is not { Node: var source } || route.To is not { Node: var destination }) continue;
-
+            if (route.From is not { Node: var source }) continue;
+            var stack = new Stack<Port>(route.EffectiveTargets);
             var visited = new HashSet<uint> { route.Node.NodeId };
-            while (destination.Belt != null && visited.Add(destination.NodeId) &&
-                routes[destination.NodeId].To is { Node: var next })
-                destination = next;
-
-            if (destination.Belt == null && source != destination)
-                pairs.Add((source, destination));
+            while (stack.Count > 0)
+            {
+                var destination = stack.Pop().Node;
+                if (destination.Belt != null)
+                {
+                    if (visited.Add(destination.NodeId) && routes.TryGetValue(destination.NodeId, out var nextRoute))
+                        foreach (var nextTarget in nextRoute.EffectiveTargets)
+                            stack.Push(nextTarget);
+                }
+                else if (source != destination)
+                    pairs.Add((source, destination));
+            }
         }
 
         return pairs.GroupBy(pair => (pair.Source.TemplateId, pair.Destination.TemplateId))
@@ -66,12 +76,64 @@ public static class FactoryConveyor
         foreach (var node in nodes.Where(n => n.Belt != null).OrderBy(n => n.NodeId))
         {
             var belt = node.Belt!;
-            routes.Add(new(node, FindPort(belt.Points[0], (IncomingTravelDirection(belt) + 2) % 4, false),
-                FindPort(belt.Points[^1], belt.DirectionOut, true), TravelFrames(node, tables)));
+            var sources = FindPorts(belt.Points[0], (IncomingTravelDirection(belt) + 2) % 4, false, new(), out _);
+            var targets = FindPorts(belt.Points[^1], belt.DirectionOut, true, new(), out var router);
+            routes.Add(new(node, sources.FirstOrDefault(), targets.FirstOrDefault(),
+                TravelFrames(node, tables), targets.Count > 1 ? targets : null, router));
 
-            Port? FindPort(FactoryCell end, int direction, bool input)
+            List<Port> FindPorts(FactoryCell end, int direction, bool input, HashSet<(uint NodeId, int Dir)> visited,
+                out SavedFactoryNode? matchedRouter)
             {
+                matchedRouter = null;
                 var (dx, dy) = direction switch { 0 => (0, 1), 1 => (1, 0), 2 => (0, -1), _ => (-1, 0) };
+                long tx = (long)end.X + dx, ty = (long)end.Y + dy;
+
+                foreach (var unit in nodes.Where(n => n.SceneName == node.SceneName && n.GridX == tx && n.GridY == ty))
+                {
+                    if (!tables.FactoryNodeDefinitions.TryGetValue(unit.TemplateId, out var unitDef)) continue;
+                    if (unitDef.Kind == FactoryNodeKind.BoxBridge)
+                    {
+                        if (!visited.Add((unit.NodeId, direction))) return [];
+                        return FindPorts(new(unit.GridX, unit.GridY), direction, input, visited, out matchedRouter);
+                    }
+                    if (unitDef.Kind == FactoryNodeKind.BoxRouterM1)
+                    {
+                        if (!visited.Add((unit.NodeId, direction))) return [];
+                        if (input)
+                        {
+                            if (!unitDef.Building.InputPorts.Any(p => (unit.Direction + p.Side) % 4 == direction))
+                                return [];
+                            var results = new List<Port>();
+                            foreach (var outPort in unitDef.Building.OutputPorts)
+                            {
+                                int outDir = (unit.Direction + outPort.Side) % 4;
+                                results.AddRange(FindPorts(new(unit.GridX, unit.GridY), outDir, true, visited, out _));
+                            }
+                            if (unitDef.Building.OutputPorts.Count > 1) matchedRouter = unit;
+                            return results;
+                        }
+                        else
+                        {
+                            int travelDir = (direction + 2) % 4;
+                            if (!unitDef.Building.OutputPorts.Any(p => (unit.Direction + p.Side) % 4 == travelDir))
+                                return [];
+                            var results = new List<Port>();
+                            foreach (var inPort in unitDef.Building.InputPorts)
+                            {
+                                int backDir = (unit.Direction + inPort.Side + 2) % 4;
+                                results.AddRange(FindPorts(new(unit.GridX, unit.GridY), backDir, false, visited, out _));
+                            }
+                            return results;
+                        }
+                    }
+                }
+
+                Port? single = FindDirectPort(end, direction, input, dx, dy);
+                return single == null ? [] : [single];
+            }
+
+            Port? FindDirectPort(FactoryCell end, int direction, bool input, int dx, int dy)
+            {
                 Port? match = null;
                 foreach (var machine in nodes.Where(n => n.SceneName == node.SceneName &&
                     (tables.FactoryMachines.ContainsKey(n.TemplateId) || (input
@@ -109,8 +171,9 @@ public static class FactoryConveyor
                     return match;
                 }
                 foreach (var hub in nodes.Where(n => n.SceneName == node.SceneName && !n.Disabled &&
-                    n.RepairId.Length > 0 && repairedBuildings?.GetValueOrDefault(n.RepairId) == n.NodeId &&
-                    tables.FactoryHubs.ContainsKey(n.TemplateId)))
+                    ((n.RepairId.Length > 0 && repairedBuildings?.GetValueOrDefault(n.RepairId) == n.NodeId &&
+                      tables.FactoryHubs.ContainsKey(n.TemplateId)) ||
+                     tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.BusLoader)))
                 {
                     var building = tables.FactoryBuildings[hub.TemplateId];
                     if (!building.InputPorts.Any(port => Connects(hub, building, port))) continue;
@@ -207,8 +270,24 @@ public static class FactoryConveyor
 
         bool Deliver()
         {
-            if (route.To == null) return false;
-            if (route.To.ToDepot)
+            var targets = route.EffectiveTargets;
+            if (targets.Count == 0) return false;
+            int start = route.Router != null ? route.Router.RouterCursor % targets.Count : 0;
+            for (int offset = 0; offset < targets.Count; offset++)
+            {
+                int idx = (start + offset) % targets.Count;
+                if (!TryDeliverTo(targets[idx])) continue;
+                if (route.Router != null) route.Router.RouterCursor = (idx + 1) % targets.Count;
+                belt.RemoveCargoAt(0);
+                belt.LastPopTms = tms;
+                return true;
+            }
+            return false;
+        }
+
+        bool TryDeliverTo(Port targetPort)
+        {
+            if (targetPort.ToDepot)
             {
                 string cargo = belt.Cargo;
                 if (depot == null || previousDepotCounts == null ||
@@ -217,27 +296,30 @@ public static class FactoryConveyor
                 if (InventoryManager.FactoryDepotRoom(tables, cargo, count) == 0) return false;
                 previousDepotCounts.TryAdd(cargo, present ? count : null);
                 depot[cargo] = count + 1;
+                if (tables.GetFactoryNodeDefinition(targetPort.Node.TemplateId).Kind == FactoryNodeKind.BusLoader)
+                {
+                    (targetPort.Node.Machine ??= new()).LastFormulaId = cargo;
+                    changed.Add(targetPort.Node);
+                }
             }
-            else if (route.To.Node.Belt is { } destinationBelt)
+            else if (targetPort.Node.Belt is { } destinationBelt)
             {
-                if (vacantAtStart?.Contains(route.To.Node.NodeId) != true ||
-                    !CanLoad(destinationBelt, route.To.TravelFrames, CargoSpacing(route.To.Node, tables), tms)) return false;
-                destinationBelt.LoadCargo(new(belt.Cargo, route.To.TravelFrames, tms));
-                changed.Add(route.To.Node);
+                if (vacantAtStart?.Contains(targetPort.Node.NodeId) != true ||
+                    !CanLoad(destinationBelt, targetPort.TravelFrames, CargoSpacing(targetPort.Node, tables), tms)) return false;
+                destinationBelt.LoadCargo(new(belt.Cargo, targetPort.TravelFrames, tms));
+                changed.Add(targetPort.Node);
             }
             else
             {
-                if (tables.FactoryPowerStations.ContainsKey(route.To.Node.TemplateId) && !FactoryBurnPower.IsFuel(belt.Cargo, tables))
+                if (tables.FactoryPowerStations.ContainsKey(targetPort.Node.TemplateId) && !FactoryBurnPower.IsFuel(belt.Cargo, tables))
                     return false;
-                var sink = route.To.Node.Machine ??= new();
-                var target = sink.Buffers.GetValueOrDefault(route.To.Buffer) ?? [];
+                var sink = targetPort.Node.Machine ??= new();
+                var target = sink.Buffers.GetValueOrDefault(targetPort.Buffer) ?? [];
                 if (FactoryProduction.Room(target, belt.Cargo, tables) <= 0) return false;
                 target[belt.Cargo] = target.GetValueOrDefault(belt.Cargo) + 1;
-                sink.Buffers[route.To.Buffer] = target;
-                changed.Add(route.To.Node);
+                sink.Buffers[targetPort.Buffer] = target;
+                changed.Add(targetPort.Node);
             }
-            belt.RemoveCargoAt(0);
-            belt.LastPopTms = tms;
             return true;
         }
 

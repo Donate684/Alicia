@@ -119,12 +119,35 @@ public sealed class FactoryCraftAndTechHandler(IServerTransport transport, ISess
         if (formulas.Count > 0)
             await ctx.NotifyAsync(CmdId.ScFactoryModifyFormulaMan, new ScFactoryModifyFormulaMan { NewUnlocked = formulas });
         if (before.UnlockedTechnologies?.Contains(id) != true &&
-            FactoryTechnology.ProcessorUpgrade(tables.FactoryTechNodes[id], tables) is { } upgrade)
+            FactoryTechnology.StationUpgrade(tables.FactoryTechNodes[id], tables) is { } upgrade)
         {
-            var machines = interest.Inventory.FactoryNodes.Where(n => n.TemplateId == upgrade.Template)
-                .Select(n => FactoryProcessor.Project(n, tables.ProcessorConst)).ToList();
-            if (machines.Count > 0)
-                await ctx.NotifyAsync(CmdId.ScFactoryModifyProcessor, new ScFactoryModifyProcessor { Machines = machines });
+            int? buildingType = tables.FactoryBuildings.GetValueOrDefault(upgrade.Template)?.Type;
+            if (buildingType == 20)
+            {
+                var machines = interest.Inventory.FactoryNodes.Where(n => n.TemplateId == upgrade.Template)
+                    .Select(n => FactoryProcessor.Project(n, tables.ProcessorConst)).ToList();
+                if (machines.Count > 0)
+                    await ctx.NotifyAsync(CmdId.ScFactoryModifyProcessor, new ScFactoryModifyProcessor { Machines = machines });
+            }
+            else if (buildingType == 13)
+            {
+                var machines = interest.Inventory.FactoryNodes.Where(n => n.TemplateId == upgrade.Template)
+                    .Select(n => FactoryManufacturing.Project(n, FactorySyncAndSimulationService.ClientBootstrapRegionName,
+                        FactoryStaffHandler.ManufactureCostDelta(interest, n, tables),
+                        FactoryTechnology.StationLevel(interest.Inventory, tables, n.TemplateId)))
+                    .ToList();
+                if (machines.Count > 0)
+                    await ctx.NotifyAsync(CmdId.ScFactoryModifyManufacture, new ScFactoryModifyManufacture { Machines = machines });
+            }
+            else if (buildingType == 9)
+            {
+                var machines = interest.Inventory.FactoryNodes.Where(n => n.TemplateId == upgrade.Template)
+                    .Select(n => FactoryTrading.Project(n, FactorySyncAndSimulationService.ClientBootstrapRegionName, tables,
+                        FactoryTechnology.StationLevel(interest.Inventory, tables, n.TemplateId)))
+                    .ToList();
+                if (machines.Count > 0)
+                    await ctx.NotifyAsync(CmdId.ScFactoryModifyTrade, new ScFactoryModifyTrade { Machines = machines });
+            }
         }
         await ctx.SendAsync(CmdId.ScFactoryModifyStt, head.UpSeqId,
             new ScFactoryModifyStt { Nodes = FactoryTechnology.Project(interest.Inventory, tables).Nodes.Where(n => n.Id == id).ToList() });

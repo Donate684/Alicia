@@ -98,7 +98,8 @@ public sealed class FactorySyncAndSimulationService(
         var world = context.Regions[0];
         // Per-region inventory roots are server bookkeeping, not physical hubs.
         var physical = interest.Inventory.FactoryNodes.Where(n => n.RepairId.Length > 0).Select(n => n.NodeId).ToHashSet();
-        world.Nodes.RemoveAll(n => n.NodeId != 1 && !physical.Contains(n.NodeId) && tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub);
+        world.Nodes.RemoveAll(n => n.NodeId != 1 && n.NodeType != 2 && !physical.Contains(n.NodeId) &&
+            tables.GetFactoryNodeDefinition(n.TemplateId).Kind == FactoryNodeKind.Hub);
 
         var regions = interest.Inventory.FactoryNodes.Select(n => GetFactoryRegion(n.SceneName))
             .Where(r => r != null && r != HomeFactoryRegion).Distinct().Order(StringComparer.Ordinal);
@@ -172,7 +173,37 @@ public sealed class FactorySyncAndSimulationService(
                             IsDeactive = false
                         },
                         .. interest.Inventory.FactoryNodes.Where(n => n.NodeId != 1).Select(n => FactoryNodeBuilder.Build(n, tables,
-                            powered.Contains(n.NodeId), FactoryPowerGraph.Consumption(n, tables, staff)))
+                            powered.Contains(n.NodeId), FactoryPowerGraph.Consumption(n, tables, staff))),
+                        new ScdFactorySyncNode
+                        {
+                            NodeId = 900001,
+                            NodeType = 2, // FCNodeType.Bus
+                            TemplateId = string.Empty,
+                            Transform = new()
+                            {
+                                Position = new(-2, -72),
+                                Direction = 0,
+                                SceneName = "map01_lv001",
+                                Mesh = new() { MeshType = 0, Points = [new(-2, -72), new(69, -71)] }
+                            },
+                            ComponentPos = new() { [12] = 90000101 }, // FCComponentPos.Bus
+                            Components = [new() { ComponentId = 90000101, ComponentType = 3 }] // FCComponentType.Bus
+                        },
+                        new ScdFactorySyncNode
+                        {
+                            NodeId = 900002,
+                            NodeType = 2, // FCNodeType.Bus
+                            TemplateId = string.Empty,
+                            Transform = new()
+                            {
+                                Position = new(-2, -72),
+                                Direction = 0,
+                                SceneName = "map01_lv001",
+                                Mesh = new() { MeshType = 0, Points = [new(-2, -72), new(-1, -1)] }
+                            },
+                            ComponentPos = new() { [12] = 90000201 }, // FCComponentPos.Bus
+                            Components = [new() { ComponentId = 90000201, ComponentType = 3 }] // FCComponentType.Bus
+                        }
                     ],
                     Scenes =
                     [
@@ -405,6 +436,20 @@ public sealed class FactorySyncAndSimulationService(
                 });
                 reply.FbList.Add(new() { ComponentId = wire.ComponentPos[26],
                     CacheTransport = FactoryMiningTransport.BuildFeedback(node, tables, canRun) });
+            }
+            foreach (var node in nodes.Where(n => n.SceneName == interest.CurrentScene && request.NodeIdList.Contains(n.NodeId)))
+            {
+                if (!tables.FactoryNodeDefinitions.TryGetValue(node.TemplateId, out var def)) continue;
+                if (def.Kind == FactoryNodeKind.BoxRouterM1)
+                {
+                    var wire = FactoryNodeBuilder.Build(node, tables, false);
+                    reply.FbList.Add(new() { ComponentId = wire.ComponentPos[20], BoxRouterM1 = new() });
+                }
+                else if (def.Kind == FactoryNodeKind.BoxBridge)
+                {
+                    var wire = FactoryNodeBuilder.Build(node, tables, false);
+                    reply.FbList.Add(new() { ComponentId = wire.ComponentPos[71], BoxBridge = new() });
+                }
             }
         }
         return reply;

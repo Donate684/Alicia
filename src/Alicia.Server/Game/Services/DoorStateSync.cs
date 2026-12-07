@@ -37,9 +37,12 @@ internal static class DoorStateSync
             bool changedState = changes.TryGetValue(id, out var delta);
             bool campDoor = IsCampDoor(scene.InteractivesById[id].EntityDataIdKey);
             bool liveWarehouseSwitch = id == WarehouseGate && changedEntity == WarehouseSwitch;
-            // Camp gates and the live warehouse switch use is_opened as a guard before animating OnElectricSignal.
+            bool liveExperbaseSwitch = changedEntity is { } sw &&
+                scene.InteractivesById.GetValueOrDefault(sw)?.EntityDataIdKey == SwitchTemplate &&
+                !QuarryBindings.Any(b => b.Source == sw);
+            // Camp gates, the live warehouse switch, and direct experbase levers use is_opened as a guard before animating OnElectricSignal.
             // Seed it on spawn/reconnect, so live switch presses can animate natively without racing.
-            if (!campDoor && !liveWarehouseSwitch && (changedState || correctClient) && player.IsEntityVisible(id))
+            if (!campDoor && !liveWarehouseSwitch && !liveExperbaseSwitch && (changedState || correctClient) && player.IsEntityVisible(id))
                 await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
                     { SceneName = scene.SceneId, Id = id, Properties = delta ?? DoorProperties(open), ClientOperate = false });
             if (changedState || (changedEntity == null && open && campDoor))
@@ -177,11 +180,11 @@ internal static class DoorStateSync
     private static LvInteractive? DirectDoorSource(SceneData scene, ulong door)
     {
         var sources = scene.Interactives.Where(candidate => Connections(candidate).Contains(door)).Take(2).ToArray();
-        if (sources is not [var source] || source.EntityDataIdKey != SwitchTemplate ||
-            source.ComponentProperties.GetValueOrDefault("ElectricNode")?
-                .FirstOrDefault(p => p.Key == "power_generated")?.Value is not { Type: 3, ValueArray: [{ ValueBit64: > 0 }] })
+        if (sources is not [var source] || source.EntityDataIdKey != SwitchTemplate)
             return null;
-        return source;
+        var power = source.ComponentProperties.GetValueOrDefault("ElectricNode")?
+            .FirstOrDefault(p => p.Key == "power_generated")?.Value;
+        return power is { Type: 3, ValueArray: [{ ValueBit64: <= 0 }] } ? null : source;
     }
 
     private static IEnumerable<(ulong Wire, ulong Input, ulong Door)> BatteryGatePaths(SceneData scene, LvInteractive source)

@@ -17,7 +17,7 @@ public static class ScriptGraphCapabilities
         "IfElseAction", "SwitchInt", "ShowEntity", "ShowEntityList", "HideEntity", "HideEntityList", "DestroyEntity",
         "SetBool", "BlackboardSetBool", "SetInt", "BlackboardSetInt", "SetIntIncrease",
         "BlackboardSetIntIncrease", "BlackboardSetIntInc", "SetTargetPropertyBool", "SetTargetPropertyInt", "SetTargetPropertyString",
-        "RaiseScriptEvent", "TriggerServerEvent", "SetNpcTransform", "ResetEntity", "ResetEntityList", "UnlockPrts",
+        "RaiseScriptEvent", "RaiseLevelEvent", "TriggerServerEvent", "SetNpcTransform", "ResetEntity", "ResetEntityList", "UnlockPrts",
         "PushableBoxReset", "SetTargetForceInFight"
     };
     public static readonly IReadOnlySet<string> Boundaries = new HashSet<string>(StringComparer.Ordinal)
@@ -33,7 +33,7 @@ public static class ScriptGraphCapabilities
         "PlayRadio", "PlayAudiAtPosition",
         "SwitchToCamera", "SetCameraTarget", "SetCameraLookAt", "SetLookatCameraHorizontalVerticalValue",
         "SetCharacterGait", "RestoreCharacterGait", "ManuallyStartGuideGroup", "NpcPatrolStart", "CreateEffectAtPosition",
-        "FinishEffect", "PlayAudioOnTarget", "PlayAudio", "BlockBattleMusic"
+        "FinishEffect", "PlayAudioOnTarget", "PlayAudio", "BlockBattleMusic", "PreLoadAction", "SetTriggerIsActive", "ScanInteractive"
     };
     internal static readonly IReadOnlySet<string> ClientInputActions = new HashSet<string>(StringComparer.Ordinal)
     {

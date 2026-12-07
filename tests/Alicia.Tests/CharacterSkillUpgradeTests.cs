@@ -121,6 +121,26 @@ public sealed class CharacterSkillUpgradeTests
         Assert.Equal(1, c.Player.Inventory.GetTotalCount(Flower)); Assert.Equal(62, c.Player.Inventory.GetTotalCount(Book));
     }
 
+    [Fact]
+    public async Task EndminSharedActiveSkill_EmptySkillId_UpgradesBothNormalSkills()
+    {
+        using var c = new Context();
+        c.Player.Inventory.SpecialItems["item_mtl_skillup_normal_01"] = 10;
+        c.Player.Inventory.SpecialItems["item_plant_orgplant_1"] = 2;
+        var frames = await c.Upgrade("", 1, id: 1UL);
+        var endmin = c.Player.GetCharProfileByObjId(1)!;
+        Assert.Equal(2, endmin.SkillLevels["chr_0003_endmin_normal_skill"]);
+        Assert.Equal(2, endmin.SkillLevels["chr_0003_endmin_normal_skill02"]);
+        Assert.Equal(937, c.Player.Wallet.Gold);
+        Assert.Equal(2, c.Player.Inventory.GetTotalCount("item_mtl_skillup_normal_01"));
+        Assert.Equal(1, c.Player.Inventory.GetTotalCount("item_plant_orgplant_1"));
+        var reply = Read<ScCharSkillLevelUp>(Assert.Single(frames, f => f.Head.MsgId == 84).Body);
+        Assert.Equal(2, reply.LevelInfo!.SkillLevel);
+        var saved = PlayerSaveManager.LoadWorld(c.Player.Uid, out _).CharProfiles["chr_0003_endmin"];
+        Assert.Equal(2, saved.SkillLevels["chr_0003_endmin_normal_skill"]);
+        Assert.Equal(2, saved.SkillLevels["chr_0003_endmin_normal_skill02"]);
+    }
+
     private static T Read<T>(byte[] bytes) => Serializer.Deserialize<T>(new MemoryStream(bytes));
     private sealed class Context : IDisposable
     {

@@ -29,7 +29,7 @@ public static class CharacterSkillUpgradeHandler
         // ExportWorldSave preserves profile references. Replace only the target
         // with a detached copy so failed writes cannot alter its runtime rank.
         var profile = plan.Profile;
-        world.CharProfiles[plan.Template] = CopyWithLevel(profile, request.SkillId, plan.NextLevel);
+        world.CharProfiles[plan.Template] = CopyWithLevels(profile, plan.SkillIds, plan.NextLevel);
         var after = new SaveState(world, staged.ExportSave(),
             new() { Gold = before.Wallet.Gold - plan.GoldCost, Diamond = before.Wallet.Diamond });
         if (!Commit(ctx, after))
@@ -45,7 +45,8 @@ public static class CharacterSkillUpgradeHandler
         var deleted = new List<int>();
         interest.Inventory.ConsumeAcrossBagAndDepots(plan.Materials, depots, grids, deleted);
         interest.Wallet.Gold = after.Wallet.Gold;
-        profile.SkillLevels[request.SkillId] = plan.NextLevel;
+        foreach (string skillId in plan.SkillIds)
+            profile.SkillLevels[skillId] = plan.NextLevel;
 
         var delta = depots.Count > 0 || grids.Count > 0 || deleted.Count > 0
             ? interest.Inventory.BuildSyncModifyPacket(stackables: depots, bagGrids: grids, delBagGrids: deleted) : null;
@@ -60,17 +61,19 @@ public static class CharacterSkillUpgradeHandler
         if (plan.GoldCost > 0)
             await ctx.NotifyAsync(CmdId.ScSyncWallet, new ScSyncWallet {
                 MoneyList = [new() { Id = "item_gold", Amount = ctx.Interest.Wallet.Gold }] });
+        string replySkillId = plan.SkillIds[0];
         await ctx.SendAsync(CmdId.ScCharSkillLevelUp, head.UpSeqId, new ScCharSkillLevelUp {
-            ObjId = request.ObjId, LevelInfo = new() { SkillId = request.SkillId,
+            ObjId = request.ObjId, LevelInfo = new() { SkillId = replySkillId,
                 SkillLevel = plan.NextLevel, SkillMaxLevel = plan.MaxLevel } });
-        ctx.Log("INFO", "Char", $"Skill upgrade {plan.Template}/{request.SkillId} -> {plan.NextLevel}; spent {plan.GoldCost} gold and {plan.Materials.Count} material types.");
+        ctx.Log("INFO", "Char", $"Skill upgrade {plan.Template}/{string.Join(",", plan.SkillIds)} -> {plan.NextLevel}; spent {plan.GoldCost} gold and {plan.Materials.Count} material types.");
     }
 
     /// <summary>Only the skill dictionary changes in a successful profile candidate.</summary>
-    private static SavedCharProfile CopyWithLevel(SavedCharProfile profile, string skill, int level)
+    private static SavedCharProfile CopyWithLevels(SavedCharProfile profile, IReadOnlyList<string> skills, int level)
     {
         var levels = new Dictionary<string, int>(profile.SkillLevels, StringComparer.Ordinal);
-        levels[skill] = level;
+        foreach (string skill in skills)
+            levels[skill] = level;
         return new SavedCharProfile
         {
             Level = profile.Level,
@@ -90,13 +93,40 @@ public static class CharacterSkillUpgradeHandler
         var interest = ctx.Interest;
         var profile = interest.GetCharProfileByObjId(request.ObjId);
         string? template = interest.GetCharTemplateByObjId(request.ObjId);
-        if (profile == null || template == null || string.IsNullOrWhiteSpace(request.SkillId) ||
-            !ctx.Tables.Characters.TryGetValue(template, out var character) ||
-            !ctx.Tables.SkillExists(template, request.SkillId)) return null;
-        int maxLevel = ctx.Tables.GetSkillMaxLevel(template, request.SkillId);
-        int current = profile.SkillLevels.GetValueOrDefault(request.SkillId, 1);
+        if (profile == null || template == null ||
+            !ctx.Tables.Characters.TryGetValue(template, out var character)) return null;
+
+        List<string> skillIds;
+        if (!string.IsNullOrWhiteSpace(request.SkillId))
+        {
+            if (!ctx.Tables.SkillExists(template, request.SkillId)) return null;
+            skillIds = [request.SkillId];
+        }
+        else if (request.SkillType > 0)
+        {
+            // Shared skill-type upgrades (e.g. chr_0003_endmin active skills) omit SkillId.
+            skillIds = character.SkillLevelUp
+                .Where(r => r.SkillType == request.SkillType && !string.IsNullOrWhiteSpace(r.SkillId))
+                .Select(r => r.SkillId)
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            if (skillIds.Count <= 1 || skillIds.Any(id => !ctx.Tables.SkillExists(template, id)))
+                return null;
+        }
+        else
+        {
+            return null;
+        }
+
+        string primarySkill = skillIds[0];
+        int maxLevel = ctx.Tables.GetSkillMaxLevel(template, primarySkill);
+        int current = profile.SkillLevels.GetValueOrDefault(primarySkill, 1);
         if (current < 1 || current >= maxLevel) return null;
-        var rows = character.SkillLevelUp.Where(r => r.SkillId == request.SkillId &&
+        if (skillIds.Any(id => profile.SkillLevels.GetValueOrDefault(id, 1) != current ||
+                               ctx.Tables.GetSkillMaxLevel(template, id) != maxLevel))
+            return null;
+
+        var rows = character.SkillLevelUp.Where(r => r.SkillId == primarySkill &&
             r.SkillType == request.SkillType && r.Level == current + 1).ToList();
         if (rows.Count != 1 || rows[0].GoldCost < 0 || rows[0].GoldCost > interest.Wallet.Gold ||
             rows[0].Items.Any(item => item.Count <= 0 || !ctx.Tables.Items.ContainsKey(item.Id))) return null;
@@ -107,7 +137,7 @@ public static class CharacterSkillUpgradeHandler
             var materials = rows[0].Items.GroupBy(item => item.Id, StringComparer.Ordinal)
                 .Select(group => (Id: group.Key, Count: checked((uint)group.Sum(item => item.Count)))).ToList();
             if (!interest.Inventory.ValidateAcrossBagAndDepots(materials)) return null;
-            return new(profile, template, current + 1, maxLevel, rows[0].GoldCost, materials);
+            return new(profile, template, skillIds, current + 1, maxLevel, rows[0].GoldCost, materials);
         }
         catch (OverflowException) { return null; }
     }
@@ -137,6 +167,7 @@ public static class CharacterSkillUpgradeHandler
     private sealed record UpgradePlan(
         SavedCharProfile Profile,
         string Template,
+        IReadOnlyList<string> SkillIds,
         int NextLevel,
         int MaxLevel,
         long GoldCost,

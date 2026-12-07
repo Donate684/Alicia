@@ -80,6 +80,8 @@ public sealed partial class TableAssetsLoader
             var tile = new FactoryBuildingDef { Id = id, Range = new() { Width = 1, Height = 1 } };
             FactoryNodeDefinitions[id] = new(tile, FactoryNodeKind.BoxConveyor, 0);
         }
+        LoadGridUnits("gridConnecterData", FactoryNodeKind.BoxBridge);
+        LoadGridUnits("gridRouterData", FactoryNodeKind.BoxRouterM1);
         ReadSection("machineCrafterData", FactoryMachines);
         ReadSection("orderData", FactoryOrders);
         ReadSection("traderData", FactoryTraders);
@@ -104,6 +106,9 @@ public sealed partial class TableAssetsLoader
         AddDefinitions("powerPoleData", FactoryNodeKind.PowerPole);
         AddDefinitions("storagerData", FactoryNodeKind.DepositBox);
         AddDefinitions("medicData", FactoryNodeKind.HealTower);
+        foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 10 or 11))
+            FactoryNodeDefinitions[id] = new(building,
+                building.Type == 10 ? FactoryNodeKind.BusLoader : FactoryNodeKind.BusUnloader, 0);
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type == 16))
             FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.TravelPole, 0);
         // Workshop, Trading Station, Recycler, Manufacture and Processor use SpecialDesc nodes.
@@ -153,6 +158,26 @@ public sealed partial class TableAssetsLoader
                 if (!FactoryBuildings.TryGetValue(row.Name, out var building)) continue;
                 long generation = FactoryHubs.GetValueOrDefault(row.Name)?.PowerGenerate ?? 0;
                 FactoryNodeDefinitions[row.Name] = new FactoryNodeDefinition(building, kind, generation);
+            }
+        }
+
+        void LoadGridUnits(string sectionName, FactoryNodeKind kind)
+        {
+            var units = new Dictionary<string, FactoryGridUnitDef>();
+            ReadSection(sectionName, units);
+            foreach (var (id, unit) in units)
+            {
+                if (unit.RangeW <= 0 || unit.RangeH <= 0 || string.IsNullOrEmpty(unit.GridUnitData.ItemId)) continue;
+                var building = new FactoryBuildingDef
+                {
+                    Id = id,
+                    CanDelete = true,
+                    Range = new() { Width = unit.RangeW, Height = unit.RangeH },
+                    InputPorts = unit.InputPorts,
+                    OutputPorts = unit.OutputPorts
+                };
+                FactoryNodeDefinitions[id] = new(building, kind, 0);
+                FactoryBuildingToItem[id] = unit.GridUnitData.ItemId;
             }
         }
     }

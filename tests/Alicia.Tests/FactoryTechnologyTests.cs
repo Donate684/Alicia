@@ -752,4 +752,380 @@ public sealed partial class ProcessorCraftTests
         await fixture.Send(new CsFactoryTradeDeleteOrder { Region = "test01", NodeId = 10, InstId = order2.InstId }, 224, 872);
         Assert.Empty(station.Trade.Orders);
     }
+
+    [Fact]
+    public async Task TradingStationUpgrades_UnlockLevel2AndLevel3ContractsAndPersistLevel()
+    {
+        using var fixture = new Fixture();
+        var inventory = fixture.Interest.Inventory;
+        var tables = fixture.Tables;
+
+        string prevLayer = tables.FactoryTechPreviousLayers[tables.FactoryTechNodes["tech_tundra_3_tra_2"].Layer];
+        inventory.UnlockedTechnologies.UnionWith(tables.FactoryTechNodes.Values
+            .Where(n => n.Layer == prevLayer).Select(n => n.TechId));
+        inventory.UnlockedTechnologies.Add("tech_tundra_3_tra_1");
+        inventory.FactoryItems["item_iron_cmpt"] = 500;
+        inventory.FactoryItems["item_iron_enr_cmpt"] = 500;
+        inventory.FactoryNodes.Add(new SavedFactoryNode
+        {
+            NodeId = 10,
+            NodeType = (int)FactoryNodeKind.Special,
+            TemplateId = "sp_trd_sta_1",
+            SceneName = "map01_lv001",
+            Width = 6,
+            Height = 4
+        });
+
+        // Level 2 contract rejected at station level 1.
+        await fixture.Send(new CsFactoryTradeSetContract { Region = "test01", NodeId = 10, ContractId = "contract_worker_1_2" }, 222, 910);
+        Assert.Null(inventory.FactoryNodes.Single(n => n.NodeId == 10).Trade);
+
+        // Upgrade to level 2.
+        var lv2Frames = await fixture.Send(new CsFactorySttUnlockNode { NodeId = "tech_tundra_3_tra_2" }, 211, 911);
+        Assert.Contains("tech_tundra_3_tra_2", inventory.UnlockedTechnologies);
+        var lv2Trade = Read<ScFactoryModifyTrade>(Assert.Single(lv2Frames, f => f.Head.MsgId == 208).Body);
+        Assert.Equal(2, Assert.Single(lv2Trade.Machines).BuildingLevel);
+
+        await fixture.Send(new CsFactoryTradeSetContract { Region = "test01", NodeId = 10, ContractId = "contract_worker_1_2" }, 222, 912);
+        Assert.Equal("contract_worker_1_2", inventory.FactoryNodes.Single(n => n.NodeId == 10).Trade!.ContractId);
+
+        // Level 3 contract rejected at station level 2.
+        await fixture.Send(new CsFactoryTradeSetContract { Region = "test01", NodeId = 10, ContractId = "contract_worker_1_3" }, 222, 913);
+        Assert.Equal("contract_worker_1_2", inventory.FactoryNodes.Single(n => n.NodeId == 10).Trade!.ContractId);
+
+        // Upgrade to level 3.
+        var lv3Frames = await fixture.Send(new CsFactorySttUnlockNode { NodeId = "tech_tundra_3_tra_3" }, 211, 914);
+        Assert.Contains("tech_tundra_3_tra_3", inventory.UnlockedTechnologies);
+        var lv3Trade = Read<ScFactoryModifyTrade>(Assert.Single(lv3Frames, f => f.Head.MsgId == 208).Body);
+        Assert.Equal(3, Assert.Single(lv3Trade.Machines).BuildingLevel);
+
+        await fixture.Send(new CsFactoryTradeSetContract { Region = "test01", NodeId = 10, ContractId = "contract_worker_1_3" }, 222, 915);
+        Assert.Equal("contract_worker_1_3", inventory.FactoryNodes.Single(n => n.NodeId == 10).Trade!.ContractId);
+
+        var saved = PlayerSaveManager.LoadInventory(fixture.Interest.Uid);
+        inventory.LoadFromSave(saved, tables);
+        Assert.Equal(3, Assert.Single(inventory.BuildFactorySyncPacket(tables, fixture.Interest).Trade!.Machines).BuildingLevel);
+    }
+
+    [Fact]
+    public async Task ManufacturingStationUpgrades_UnlockLevel2AndLevel3RecipesAndPersistLevel()
+    {
+        using var fixture = new Fixture();
+        var inventory = fixture.Interest.Inventory;
+        var tables = fixture.Tables;
+
+        string prevLayer = tables.FactoryTechPreviousLayers[tables.FactoryTechNodes["tech_tundra_3_mfg_2"].Layer];
+        inventory.UnlockedTechnologies.UnionWith(tables.FactoryTechNodes.Values
+            .Where(n => n.Layer == prevLayer).Select(n => n.TechId));
+        inventory.FactoryItems["item_iron_cmpt"] = 500;
+        inventory.FactoryItems["item_iron_enr_cmpt"] = 500;
+        inventory.FactoryNodes.Add(new SavedFactoryNode
+        {
+            NodeId = 11,
+            NodeType = (int)FactoryNodeKind.Special,
+            TemplateId = "sp_mfg_sta_1",
+            SceneName = "map01_lv001",
+            Width = 6,
+            Height = 4
+        });
+
+        var lv2Formula = tables.ManufactureCrafts["mfg_exp_2_2"];
+        var lv3Formula = tables.ManufactureCrafts["mfg_exp_2_3"];
+        foreach (var ing in lv2Formula.Ingredients.Concat(lv3Formula.Ingredients))
+            inventory.FactoryItems[ing.Id] = 500;
+
+        // Level 2 recipe rejected at station level 1.
+        await fixture.Send(new CsFactoryManufactureRequest { Region = "test01", NodeId = 11, FormulaId = "mfg_exp_2_2", Count = 1 },
+            (int)Alicia.Core.Network.CmdId.CsFactoryManufactureStart, 920);
+        Assert.Null(inventory.FactoryNodes.Single(n => n.NodeId == 11).Manufacture);
+
+        // Upgrade to level 2.
+        var lv2Frames = await fixture.Send(new CsFactorySttUnlockNode { NodeId = "tech_tundra_3_mfg_2" }, 211, 921);
+        Assert.Contains("tech_tundra_3_mfg_2", inventory.UnlockedTechnologies);
+        var lv2Mfg = Read<ScFactoryModifyManufacture>(Assert.Single(lv2Frames, f => f.Head.MsgId == (int)Alicia.Core.Network.CmdId.ScFactoryModifyManufacture).Body);
+        Assert.Equal(2, Assert.Single(lv2Mfg.Machines).BuildingLevel);
+
+        await fixture.Send(new CsFactoryManufactureRequest { Region = "test01", NodeId = 11, FormulaId = "mfg_exp_2_2", Count = 1 },
+            (int)Alicia.Core.Network.CmdId.CsFactoryManufactureStart, 922);
+        Assert.Equal("mfg_exp_2_2", inventory.FactoryNodes.Single(n => n.NodeId == 11).Manufacture!.Formula);
+
+        // Level 3 recipe rejected at station level 2.
+        await fixture.Send(new CsFactoryManufactureRequest { Region = "test01", NodeId = 11, FormulaId = "mfg_exp_2_3", Count = 1 },
+            (int)Alicia.Core.Network.CmdId.CsFactoryManufactureStart, 923);
+        Assert.Equal("mfg_exp_2_2", inventory.FactoryNodes.Single(n => n.NodeId == 11).Manufacture!.Formula);
+
+        // Upgrade to level 3.
+        var lv3Frames = await fixture.Send(new CsFactorySttUnlockNode { NodeId = "tech_tundra_3_mfg_3" }, 211, 924);
+        Assert.Contains("tech_tundra_3_mfg_3", inventory.UnlockedTechnologies);
+        var lv3Mfg = Read<ScFactoryModifyManufacture>(Assert.Single(lv3Frames, f => f.Head.MsgId == (int)Alicia.Core.Network.CmdId.ScFactoryModifyManufacture).Body);
+        Assert.Equal(3, Assert.Single(lv3Mfg.Machines).BuildingLevel);
+
+        await fixture.Send(new CsFactoryManufactureRequest { Region = "test01", NodeId = 11, FormulaId = "mfg_exp_2_3", Count = 1 },
+            (int)Alicia.Core.Network.CmdId.CsFactoryManufactureStart, 925);
+        Assert.Equal("mfg_exp_2_3", inventory.FactoryNodes.Single(n => n.NodeId == 11).Manufacture!.Formula);
+
+        var saved = PlayerSaveManager.LoadInventory(fixture.Interest.Uid);
+        inventory.LoadFromSave(saved, tables);
+        Assert.Equal(3, Assert.Single(inventory.BuildFactorySyncPacket(tables, fixture.Interest).Manufacture!.Machines).BuildingLevel);
+    }
+
+    [Theory]
+    [InlineData("log_connector", (int)FactoryNodeKind.BoxBridge, 24, 71, 40, -27)]
+    [InlineData("log_converger", (int)FactoryNodeKind.BoxRouterM1, 11, 20, 41, -27)]
+    [InlineData("log_splitter", (int)FactoryNodeKind.BoxRouterM1, 11, 20, 42, -27)]
+    public async Task LogisticUnits_CanBePlacedMovedAndDismantledWithoutBagItems(
+        string templateId, int expectedNodeType, int expectedComponentType, int expectedComponentPos, int x, int y)
+    {
+        using var fixture = new Fixture();
+        var inventory = fixture.Interest.Inventory;
+
+        var placeFrames = await fixture.Send(new CsFactoryOp
+        {
+            Index = "CHANNLE_BUILDING",
+            OpType = (int)FactoryOpType.Place,
+            Place = new CsdFactoryOpPlace
+            {
+                TemplateId = templateId,
+                SceneName = "map01_lv001",
+                Position = new ScdFactoryVector2Int(x, y),
+                Direction = 0
+            }
+        }, (int)Alicia.Core.Network.CmdId.CsFactoryOp, 930);
+
+        var opRet = Read<ScFactoryOpRet>(Assert.Single(placeFrames, f => f.Head.MsgId == (int)Alicia.Core.Network.CmdId.ScFactoryOpRet).Body);
+        Assert.Equal(0, opRet.RetCode);
+        uint nodeId = opRet.Place!.NodeId;
+
+        var regionNodes = Read<ScFactoryModifyRegionNodes>(Assert.Single(placeFrames, f => f.Head.MsgId == (int)Alicia.Core.Network.CmdId.ScFactoryModifyRegionNodes).Body);
+        var wireNode = Assert.Single(regionNodes.Nodes);
+        Assert.Equal(expectedNodeType, wireNode.NodeType);
+        Assert.Equal(templateId, wireNode.TemplateId);
+        var component = Assert.Single(wireNode.Components);
+        Assert.Equal(expectedComponentType, component.ComponentType);
+        Assert.Equal(component.ComponentId, wireNode.ComponentPos[expectedComponentPos]);
+
+        // Feedback (CsFactoryHsFb) when clicking the unit
+        var fbFrames = await fixture.Send(new CsFactoryHsFb
+        {
+            Name = "test01",
+            NodeIdList = [nodeId]
+        }, (int)Alicia.Core.Network.CmdId.CsFactoryHsFb, 929);
+        var hs = Read<ScFactoryHs>(Assert.Single(fbFrames, f => f.Head.MsgId == (int)Alicia.Core.Network.CmdId.ScFactoryHs).Body);
+        var fb = Assert.Single(hs.FbList);
+        Assert.Equal(component.ComponentId, fb.ComponentId);
+        if (expectedNodeType == (int)FactoryNodeKind.BoxBridge)
+            Assert.NotNull(fb.BoxBridge);
+        else
+            Assert.NotNull(fb.BoxRouterM1);
+
+        // Move
+        var moveFrames = await fixture.Send(new CsFactoryOp
+        {
+            Index = "CHANNLE_BUILDING",
+            OpType = (int)FactoryOpType.MoveNode,
+            MoveNode = new CsdFactoryOpMoveNode
+            {
+                NodeId = nodeId,
+                Position = new ScdFactoryVector2Int(x, y + 1),
+                Direction = 1
+            }
+        }, (int)Alicia.Core.Network.CmdId.CsFactoryOp, 931);
+        Assert.Equal(0, Read<ScFactoryOpRet>(Assert.Single(moveFrames, f => f.Head.MsgId == (int)Alicia.Core.Network.CmdId.ScFactoryOpRet).Body).RetCode);
+        Assert.Equal(y + 1, inventory.FactoryNodes.Single(n => n.NodeId == nodeId).GridY);
+
+        // Dismantle (must not grant a free logistics item)
+        var dismantleFrames = await fixture.Send(new CsFactoryOp
+        {
+            Index = "CHANNLE_BUILDING",
+            OpType = (int)FactoryOpType.Dismantle,
+            Dismantle = new CsdFactoryOpDismantle { NodeId = nodeId, SceneName = "map01_lv001" }
+        }, (int)Alicia.Core.Network.CmdId.CsFactoryOp, 932);
+        Assert.Equal(0, Read<ScFactoryOpRet>(Assert.Single(dismantleFrames, f => f.Head.MsgId == (int)Alicia.Core.Network.CmdId.ScFactoryOpRet).Body).RetCode);
+        Assert.DoesNotContain(inventory.FactoryNodes, n => n.NodeId == nodeId);
+        Assert.True(fixture.Tables.TryGetBuildingItemId(templateId, out string itemId));
+        Assert.Equal(0, inventory.GetTotalCount(itemId));
+    }
+
+    [Fact]
+    public void LogisticUnits_RouteBridgeSplitterAndMergerInSimulation()
+    {
+        using var fixture = new Fixture();
+        var tables = fixture.Tables;
+
+        // 1. Bridge (log_connector) at (10, 10): vertical belt (10,11)->(10,10)->(10,9) & horizontal belt (9,10)->(10,10)->(11,10)
+        var bridge = new SavedFactoryNode { NodeId = 100, TemplateId = "log_connector", SceneName = "map01_lv001", GridX = 10, GridY = 10 };
+        var vIn = new SavedFactoryNode
+        {
+            NodeId = 101, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(10, 11)], DirectionIn = 2, DirectionOut = 2, Cargo = "item_iron_ore", RemainingFrames = 0 }
+        };
+        var vOut = new SavedFactoryNode
+        {
+            NodeId = 102, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(10, 9)], DirectionIn = 2, DirectionOut = 2 }
+        };
+        var hIn = new SavedFactoryNode
+        {
+            NodeId = 103, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(9, 10)], DirectionIn = 1, DirectionOut = 1, Cargo = "item_quartz_sand", RemainingFrames = 0 }
+        };
+        var hOut = new SavedFactoryNode
+        {
+            NodeId = 104, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(11, 10)], DirectionIn = 1, DirectionOut = 1 }
+        };
+
+        var bridgeNodes = new List<SavedFactoryNode> { bridge, vIn, vOut, hIn, hOut };
+        var bridgeRoutes = FactoryConveyor.Resolve(bridgeNodes, tables);
+        var vacant = new HashSet<uint> { 102, 104 };
+        var changed = new HashSet<SavedFactoryNode>();
+        foreach (var r in bridgeRoutes)
+            FactoryConveyor.Step(r, tables, 1000, changed, vacant);
+
+        Assert.Equal("item_iron_ore", vOut.Belt!.Cargo);
+        Assert.Equal("item_quartz_sand", hOut.Belt!.Cargo);
+
+        // 2. Splitter (log_splitter) at (20, 20), Direction=0 (in=South from (20,21), outs=East(21,20), South(20,19), West(19,20))
+        var splitter = new SavedFactoryNode { NodeId = 200, TemplateId = "log_splitter", SceneName = "map01_lv001", GridX = 20, GridY = 20, Direction = 0 };
+        var sIn = new SavedFactoryNode
+        {
+            NodeId = 201, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(20, 21)], DirectionIn = 2, DirectionOut = 2 }
+        };
+        var sOutEast = new SavedFactoryNode
+        {
+            NodeId = 202, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(21, 20)], DirectionIn = 1, DirectionOut = 1 }
+        };
+        var sOutWest = new SavedFactoryNode
+        {
+            NodeId = 203, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(19, 20)], DirectionIn = 3, DirectionOut = 3 }
+        };
+        var splitRoutes = FactoryConveyor.Resolve([splitter, sIn, sOutEast, sOutWest], tables);
+        var splitInRoute = splitRoutes.Single(r => r.Node.NodeId == 201);
+        Assert.Equal(2, splitInRoute.EffectiveTargets.Count);
+
+        sIn.Belt!.LoadCargo(new("item_iron_ore", 0, 100));
+        FactoryConveyor.Step(splitInRoute, tables, 200, changed, new HashSet<uint> { 202, 203 });
+        sIn.Belt!.LoadCargo(new("item_iron_ore", 0, 300));
+        FactoryConveyor.Step(splitInRoute, tables, 400, changed, new HashSet<uint> { 202, 203 });
+
+        Assert.Equal(1, sOutEast.Belt!.CargoCount);
+        Assert.Equal(1, sOutWest.Belt!.CargoCount);
+
+        // 3. Merger (log_converger) at (30, 30), Direction=0 (ins=side 1,2,3; out=side 2 -> (30,29) going South)
+        var merger = new SavedFactoryNode { NodeId = 300, TemplateId = "log_converger", SceneName = "map01_lv001", GridX = 30, GridY = 30, Direction = 0 };
+        var mInWest = new SavedFactoryNode
+        {
+            NodeId = 301, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(29, 30)], DirectionIn = 1, DirectionOut = 1, Cargo = "item_iron_ore", RemainingFrames = 0 }
+        };
+        var mInEast = new SavedFactoryNode
+        {
+            NodeId = 302, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(31, 30)], DirectionIn = 3, DirectionOut = 3, Cargo = "item_quartz_sand", RemainingFrames = 0 }
+        };
+        var mOut = new SavedFactoryNode
+        {
+            NodeId = 303, TemplateId = "grid_belt_01", SceneName = "map01_lv001",
+            Belt = new SavedFactoryBelt { Points = [new(30, 29), new(30, 27)], DirectionIn = 2, DirectionOut = 2 }
+        };
+        var mergeRoutes = FactoryConveyor.Resolve([merger, mInWest, mInEast, mOut], tables);
+        var mOutRoute = mergeRoutes.Single(r => r.Node.NodeId == 303);
+        FactoryConveyor.Step(mergeRoutes.Single(r => r.Node.NodeId == 301), tables, 500, changed, new HashSet<uint> { 303 });
+        long spacing = FactoryConveyor.CargoSpacing(mOut, tables);
+        for (long f = 1; f <= spacing; f++)
+            FactoryConveyor.Step(mOutRoute, tables, 500 + f, changed);
+        FactoryConveyor.Step(mergeRoutes.Single(r => r.Node.NodeId == 302), tables, 500 + spacing + 1, changed, new HashSet<uint> { 303 });
+        Assert.Equal(2, mOut.Belt!.CargoCount);
+    }
+
+    [Fact]
+    public async Task BusExpansion_UnlocksLoaderAndUnloaderWorkshopCrafts_AndSupportsSelection()
+    {
+        using var fixture = new Fixture();
+        var inventory = fixture.Interest.Inventory;
+        var tables = fixture.Tables;
+
+        string prevLayer = tables.FactoryTechPreviousLayers[tables.FactoryTechNodes["tech_tundra_3_bus_1"].Layer];
+        inventory.UnlockedTechnologies.UnionWith(tables.FactoryTechNodes.Values
+            .Where(n => n.Layer == prevLayer).Select(n => n.TechId));
+        inventory.UnlockedTechnologies.Add("tech_tundra_2_field_1");
+        inventory.FactoryItems["item_iron_cmpt"] = 500;
+        var physicalHub = inventory.FactoryNodes.FirstOrDefault(n => n.RepairId == "repair_sp_hub_1_1");
+        if (physicalHub == null)
+        {
+            physicalHub = new SavedFactoryNode
+            {
+                NodeId = 9, NodeType = (int)FactoryNodeKind.Hub, TemplateId = tables.FactoryHubs.Keys.First(),
+                SceneName = "map01_lv001", RepairId = "repair_sp_hub_1_1", GridX = 0, GridY = 0, Width = 9, Height = 9
+            };
+            inventory.FactoryNodes.Add(physicalHub);
+        }
+        inventory.FactoryRepairedBuildings[physicalHub.RepairId] = physicalHub.NodeId;
+        inventory.FactoryNodes.Add(new SavedFactoryNode
+        {
+            NodeId = 20, NodeType = (int)FactoryNodeKind.PowerPole, TemplateId = "power_pole_1",
+            SceneName = "map01_lv001", GridX = physicalHub.GridX, GridY = physicalHub.GridY, Width = 2, Height = 2
+        });
+        inventory.FactoryConnections.Add(new SavedFactoryConnection
+        {
+            Index = 1, SceneName = "map01_lv001", Type = 0,
+            Ports = [new() { Type = 0, Id = physicalHub.NodeId }, new() { Type = 1, Id = 20 }]
+        });
+        string powerStationTemplate = tables.FactoryPowerStations.Keys.First();
+        string fuelItem = tables.Items.Keys.First(id => FactoryBurnPower.IsFuel(id, tables));
+        for (uint i = 10; i <= 18; i++)
+        {
+            inventory.FactoryNodes.Add(new SavedFactoryNode
+            {
+                NodeId = i, NodeType = (int)FactoryNodeKind.BurnPower, TemplateId = powerStationTemplate,
+                SceneName = "map01_lv001", GridX = physicalHub.GridX, GridY = physicalHub.GridY, Width = 2, Height = 2,
+                RemainingBurnProgress = 100, CurrentBurnItemId = fuelItem
+            });
+        }
+        long gen = FactoryPowerGraph.EvaluateRegion(inventory, tables, tables.GetFactoryRegion("map01_lv001")!).Generation;
+        Assert.True(gen >= 400, $"Expected >= 400 generation, got {gen}");
+
+        Assert.True(FactoryTechnology.TryUnlock(inventory, tables, "tech_tundra_3_bus_1", out _, out var err), err);
+        var unlocked = inventory.UnlockOwnedBlueprintFormulas(tables);
+        Assert.Contains("loader_1", unlocked);
+        Assert.Contains("unloader_1", unlocked);
+
+        // Craft both loader_1 and unloader_1 via Workshop
+        await fixture.Send(new CsFactoryWorkshopMake { FormulaId = "loader_1", Multi = 1 }, 210, 950);
+        await fixture.Send(new CsFactoryWorkshopMake { FormulaId = "unloader_1", Multi = 1 }, 210, 951);
+        Assert.True(inventory.GetTotalCount("item_port_loader_1") >= 1);
+        Assert.True(inventory.GetTotalCount("item_port_unloader_1") >= 1);
+
+        // Build nodes & verify BusUnloader item selection
+        var loader = new SavedFactoryNode
+        {
+            NodeId = 50, NodeType = (int)FactoryNodeKind.BusLoader, TemplateId = "loader_1",
+            SceneName = "map01_lv001", GridX = 0, GridY = 0, Width = 3, Height = 1
+        };
+        var unloader = new SavedFactoryNode
+        {
+            NodeId = 51, NodeType = (int)FactoryNodeKind.BusUnloader, TemplateId = "unloader_1",
+            SceneName = "map01_lv001", GridX = 0, GridY = 5, Width = 3, Height = 1
+        };
+        inventory.FactoryNodes.Add(loader);
+        inventory.FactoryNodes.Add(unloader);
+
+        var loaderWire = FactoryNodeBuilder.Build(loader, tables, false);
+        Assert.Equal((int)FactoryNodeKind.BusLoader, loaderWire.NodeType);
+        Assert.True(loaderWire.ComponentPos.ContainsKey(32));
+
+        var unloaderWire = FactoryNodeBuilder.Build(unloader, tables, false);
+        Assert.Equal((int)FactoryNodeKind.BusUnloader, unloaderWire.NodeType);
+        uint selectorCompId = unloaderWire.ComponentPos[15];
+
+        await fixture.Send(new CsFactoryOp
+        {
+            OpType = (int)FactoryOpType.SetSelectTarget,
+            SetSelectTarget = new CsdFactoryOpSetSelectTarget { ComponentId = selectorCompId, ItemId = "item_iron_ore" }
+        }, 203, 952);
+        Assert.Equal("item_iron_ore", unloader.HubOutputItems?[0]);
+    }
 }

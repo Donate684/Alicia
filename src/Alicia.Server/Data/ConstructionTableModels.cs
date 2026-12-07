@@ -71,6 +71,22 @@ public sealed class FactoryBeltData
     public int Speed { get; set; }
 }
 
+public sealed class FactoryGridUnitDef
+{
+    public string Id { get; set; } = "";
+    public FactoryGridUnitData GridUnitData { get; set; } = new();
+    public List<FactoryBuildingPortDef> InputPorts { get; set; } = [];
+    public List<FactoryBuildingPortDef> OutputPorts { get; set; } = [];
+    public int RangeW { get; set; }
+    public int RangeH { get; set; }
+}
+
+public sealed class FactoryGridUnitData
+{
+    public string ItemId { get; set; } = "";
+    public int Speed { get; set; }
+}
+
 public sealed class FactoryBufferBinding
 {
     public List<int> BindingPortIndices { get; set; } = [];

@@ -36,7 +36,7 @@ public sealed class ConstructionRegionTests
             Assert.Equal(source.LevelId, scene.Name);
             if (source.LevelId == "map01_lv001") Assert.NotEmpty(scene.MainMesh);
             else Assert.Empty(scene.MainMesh); // External construction ranges are not protected main-base land.
-            Assert.All(region.Nodes.Where(n => n.NodeId != 1), n =>
+            Assert.All(region.Nodes.Where(n => n.NodeId != 1 && n.NodeType != 2), n =>
                 Assert.Equal(interest.Inventory.FactoryNodes.Single(s => s.NodeId == n.NodeId).SceneName, n.Transform!.SceneName));
             Assert.Contains(region.Nodes, n => n.NodeId == storageId && n.Transform!.SceneName == source.LevelId);
             Assert.Equal(region.Scenes.Count, region.Scenes.Select(s => s.Name).Distinct().Count());
