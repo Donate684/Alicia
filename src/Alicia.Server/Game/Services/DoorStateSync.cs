@@ -7,6 +7,7 @@ namespace Alicia.Server.Game;
 internal static class DoorStateSync
 {
     private const string SwitchTemplate = "int_eswitch_experbase_wpower";
+    private const string AttackedAutoSwitchTemplate = "int_eswitch_attacked_auto";
     private const string DoorTemplate = "int_edoor_experbase_v1";
     private const string BatterySwitchTemplate = "int_eswitch_lock";
     private const string WireTemplate = "int_test_ewire_dynamic";
@@ -25,7 +26,7 @@ internal static class DoorStateSync
                 scene.InteractivesById.TryGetValue(changed, out var actor)
                 ? actor.EntityDataIdKey switch
                 {
-                    SwitchTemplate => Connections(actor),
+                    SwitchTemplate or AttackedAutoSwitchTemplate => ReachableDoors(scene, actor),
                     BatterySwitchTemplate => BatteryDoors(scene, actor, player),
                     _ => [changed]
                 } : [changed]
@@ -179,12 +180,31 @@ internal static class DoorStateSync
 
     private static LvInteractive? DirectDoorSource(SceneData scene, ulong door)
     {
-        var sources = scene.Interactives.Where(candidate => Connections(candidate).Contains(door)).Take(2).ToArray();
-        if (sources is not [var source] || source.EntityDataIdKey != SwitchTemplate)
+        var sources = scene.Interactives
+            .Where(candidate => candidate.EntityDataIdKey is SwitchTemplate or AttackedAutoSwitchTemplate &&
+                ReachableDoors(scene, candidate).Contains(door))
+            .Take(2)
+            .ToArray();
+        if (sources is not [var source])
             return null;
         var power = source.ComponentProperties.GetValueOrDefault("ElectricNode")?
             .FirstOrDefault(p => p.Key == "power_generated")?.Value;
         return power is { Type: 3, ValueArray: [{ ValueBit64: <= 0 }] } ? null : source;
+    }
+
+    private static IEnumerable<ulong> ReachableDoors(SceneData scene, LvInteractive source)
+    {
+        foreach (ulong id in Connections(source))
+        {
+            if (scene.InteractivesById.GetValueOrDefault(id) is not { } target) continue;
+            if (IsDoor(target.EntityDataIdKey))
+                yield return id;
+            else if (target.EntityDataIdKey == WireTemplate)
+                foreach (ulong wireTargetId in Connections(target))
+                    if (scene.InteractivesById.GetValueOrDefault(wireTargetId) is { } wireTarget &&
+                        IsDoor(wireTarget.EntityDataIdKey))
+                        yield return wireTargetId;
+        }
     }
 
     private static IEnumerable<(ulong Wire, ulong Input, ulong Door)> BatteryGatePaths(SceneData scene, LvInteractive source)

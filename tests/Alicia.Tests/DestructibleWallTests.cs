@@ -69,6 +69,54 @@ public sealed class DestructibleWallTests
         Assert.False(c.Player.IsEntityDead(actor.LevelLogicId));
     }
 
+    [Theory]
+    [InlineData("map01_lv003", 1583UL)]
+    [InlineData("int_destructible_box", 0UL)]
+    [InlineData("int_destructible_rock2", 0UL)]
+    public async Task AllDestructibleTemplates_SetIsBrokenOnDefaultEvent(string sceneOrTpl, ulong explicitId)
+    {
+        using var c=new Context();
+        var scene=explicitId>0
+            ? c.Levels.GetScene(sceneOrTpl)!
+            : c.Levels.Scenes.Values.First(s=>s.Interactives.Any(i=>i.EntityDataIdKey==sceneOrTpl));
+        var actor=explicitId>0
+            ? scene.InteractivesById[explicitId]
+            : scene.Interactives.First(i=>i.EntityDataIdKey==sceneOrTpl);
+        c.Enter(scene.SceneId,actor.LevelLogicId);
+        var frames=await c.Dispatch(CmdId.CsSceneInteractiveEventTrigger,new CsSceneInteractiveEventTrigger { SceneName=scene.SceneId,Id=actor.LevelLogicId,EventName="default" });
+        var update=Read<ScSceneUpdateInteractiveProperty>(Assert.Single(frames,f=>f.Head.MsgId==28 && Read<ScSceneUpdateInteractiveProperty>(f.Body).Id==actor.LevelLogicId).Body);
+        Assert.True(update.Properties["is_broken"].ValueBoolList.Single());
+        Assert.False(c.Player.IsEntityDead(actor.LevelLogicId));
+    }
+
+    [Fact]
+    public async Task AttackedAutoSwitch_PropagatesThroughWireToDoor()
+    {
+        using var c = new Context();
+        c.Enter("map01_lv005", 60094);
+        c.Player.RevealEntities(c.Levels.GetScene("map01_lv005")!, [60022, 60097]);
+
+        var openFrames = await c.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
+        {
+            SceneName = "map01_lv005",
+            Id = 60094,
+            Properties = new() { ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+        });
+        var opened = Read<ScSceneUpdateInteractiveProperty>(Assert.Single(openFrames,
+            f => f.Head.MsgId == 28 && Read<ScSceneUpdateInteractiveProperty>(f.Body).Id == 60097).Body);
+        Assert.True(opened.Properties["is_opened"].ValueBoolList.Single());
+
+        var closeFrames = await c.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
+        {
+            SceneName = "map01_lv005",
+            Id = 60094,
+            Properties = new() { ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] } }
+        });
+        var closed = Read<ScSceneUpdateInteractiveProperty>(Assert.Single(closeFrames,
+            f => f.Head.MsgId == 28 && Read<ScSceneUpdateInteractiveProperty>(f.Body).Id == 60097).Body);
+        Assert.False(closed.Properties["is_opened"].ValueBoolList.Single());
+    }
+
     private static T Read<T>(byte[] bytes) => Serializer.Deserialize<T>(new MemoryStream(bytes));
     private sealed class Context : IDisposable
     {

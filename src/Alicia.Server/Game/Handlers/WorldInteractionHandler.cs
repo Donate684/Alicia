@@ -55,7 +55,7 @@ public sealed class WorldInteractionHandler(
             return;
         }
 
-        if (inter != null && tpl is "int_destructible_union" or "int_destructible_rock4")
+        if (inter != null && tpl.StartsWith("int_destructible_", StringComparison.Ordinal))
         {
             await _mechanics.HandleDestructibleWallAsync(ctx, head, inter, req.EventName);
             return;
