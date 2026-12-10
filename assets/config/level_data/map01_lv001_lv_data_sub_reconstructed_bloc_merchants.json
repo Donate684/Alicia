@@ -1,0 +1,21 @@
+{
+  "sceneId": "map01_lv001",
+  "npcs": [
+    {
+      "levelLogicId": 981031,
+      "entityType": 256,
+      "entityDataIdKey": "npc_0043_Male01_faction_i001",
+      "defaultHide": true,
+      "position": { "x": 422.733, "y": 106.094, "z": 277.317 },
+      "rotation": { "x": 0, "y": 146.026367, "z": 0 }
+    },
+    {
+      "levelLogicId": 981032,
+      "entityType": 256,
+      "entityDataIdKey": "npc_3002_Male01_faction_i002",
+      "defaultHide": true,
+      "position": { "x": 424.225, "y": 106.094, "z": 278.322 },
+      "rotation": { "x": 0, "y": 146.026367, "z": 0 }
+    }
+  ]
+}

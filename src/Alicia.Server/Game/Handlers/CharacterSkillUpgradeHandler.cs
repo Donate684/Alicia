@@ -1,6 +1,7 @@
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
+using Alicia.Server.Diagnostics;
 using ProtoBuf;
 
 namespace Alicia.Server.Game;
@@ -21,17 +22,16 @@ public static class CharacterSkillUpgradeHandler
         }
 
         var interest = ctx.Interest;
-        var before = new SaveState(interest.ExportWorldSave(), interest.ExportInventorySave(),
-            new() { Gold = interest.Wallet.Gold, Diamond = interest.Wallet.Diamond });
-        var staged = new InventoryManager(); staged.LoadFromSave(before.Inventory, ctx.Tables);
+        var wallet = DiagnosticJson.Clone(interest.Wallet);
+        var staged = new InventoryManager(); staged.LoadFromSave(interest.ExportInventorySave(), ctx.Tables);
         staged.ConsumeAcrossBagAndDepots(plan.Materials, [], [], []);
         var world = interest.ExportWorldSave();
         // ExportWorldSave preserves profile references. Replace only the target
         // with a detached copy so failed writes cannot alter its runtime rank.
         var profile = plan.Profile;
         world.CharProfiles[plan.Template] = CopyWithLevels(profile, plan.SkillIds, plan.NextLevel);
-        var after = new SaveState(world, staged.ExportSave(),
-            new() { Gold = before.Wallet.Gold - plan.GoldCost, Diamond = before.Wallet.Diamond });
+        wallet.Gold -= plan.GoldCost;
+        var after = new SaveState(world, staged.ExportSave(), wallet);
         if (!Commit(ctx, after))
         {
             await RejectAsync(ctx, request, head, "skill upgrade could not be persisted");

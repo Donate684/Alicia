@@ -12,6 +12,47 @@ public sealed class DungeonTravelTests
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
+    [Fact]
+    public async Task PlatformRift_StartsNativeControllersAndDoesNotResetSwitchesFromServer()
+    {
+        const string scene = "map01_dg006";
+        using var server = new GameServer();
+        var (_, player) = Prepare(server);
+        var root = Directory.CreateTempSubdirectory("alicia-platform-rift-");
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root.FullName);
+        try
+        {
+            await CallDungeon(server, server.Dungeons.HandleEnterDungeonAsync,
+                Bytes(new CsEnterDungeon { DungeonId = "dung01_puzzle03" }), 120, player);
+            var arrival = await Call(server, "HandleSceneLoadFinishAsync",
+                Bytes(new CsSceneLoadFinish { SceneName = scene }), 121, player);
+            int snapshot = arrival.FindIndex(f => f.Head.MsgId == (int)CmdId.ScSelfSceneInfo);
+            Assert.True(snapshot >= 0);
+            var controllers = arrival.Skip(snapshot + 1).Where(frame => frame.Head.MsgId == (int)CmdId.ScSceneLevelScriptStateNotify)
+                .Select(frame => Read<ScSceneLevelScriptStateNotify>(frame.Body)).ToArray();
+            foreach (int id in new[] { 1, 3, 4, 5, 6 })
+                Assert.Contains(controllers, controller => controller.ScriptId == id && controller.State == (int)LevelScriptState.Active);
+
+            using var packets = new MemoryStream();
+            var dispatch = typeof(GameServer).GetMethod("DispatchCommandCoreAsync", Flags)!;
+            foreach (ulong id in new ulong[] { 8, 9, 17, 21, 29, 32 })
+            {
+                var toggle = new CsSceneUpdateInteractiveProperty { SceneName = scene, Id = id,
+                    Properties = new() { ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } } };
+                await (Task)dispatch.Invoke(server, [packets, (int)CmdId.CsSceneUpdateInteractiveProperty, Bytes(toggle),
+                    new CsHead { UpSeqId = id }, player.Uid, player, CancellationToken.None])!;
+                Assert.False(player.TryGetInteractiveBool(id, "is_on", out bool on) && on);
+            }
+            Assert.DoesNotContain(player.LevelScripts.RecentExecutionTrace, trace => trace.Scene == scene &&
+                trace.Step.Status == "unsupported-continued");
+            Assert.False(player.Dungeons.ActiveRun!.Completed);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("dung01_puzzle01", "map01_dg005", 1, 2, 8, true)]
     [InlineData(JumpRiftLifts.Dungeon, JumpRiftLifts.Scene, 2, 4, 4, false)]

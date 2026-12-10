@@ -84,6 +84,7 @@ public sealed partial class GameServer
 
             case CmdId.CsPing:
                 await HandlePingAsync(stream, bodyBuf, head, ct);
+                await ExchangeHandler.SyncRestockedFactionShopsAsync(CreateContext(stream, interest, ct));
                 if (interest.Missions.BlocBoard != null)
                 {
                     var blocContext = CreateContext(stream, interest, ct);

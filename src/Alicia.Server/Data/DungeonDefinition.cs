@@ -37,6 +37,8 @@ public sealed class DungeonRunState
     public long RewardLeaveTs { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public CrisisRiftProgress? Crisis { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DangerRiftProgress? Danger { get; set; }
     public bool Failed { get; set; }
     public string DungeonId { get; set; } = "";
     public string SceneName { get; set; } = "";
@@ -48,6 +50,7 @@ public sealed class DungeonRunState
 }
 
 public sealed record CrisisRiftProgress(int Wave, long DueAt, Dictionary<ulong, ulong> Alive);
+public sealed record DangerRiftProgress(bool Started, long DueAt, Dictionary<ulong, ulong> Alive);
 
 public sealed class DungeonTypeDefinition
 {

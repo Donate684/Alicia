@@ -11,6 +11,7 @@ internal static class FactoryReceiverCircuit
     internal const ulong QuarrySwitch = 1587;
     internal const ulong QuarryGate = 1514;
     internal const ulong QuarryWire = 1515;
+    internal const ulong QuarryReceiverActor = 950012;
     internal const string QuarryReceiver = "map01_lv003_power_port_1";
 
     internal static bool MatchesQuarry(SceneData? scene) =>

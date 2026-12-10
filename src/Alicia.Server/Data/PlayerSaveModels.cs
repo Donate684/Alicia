@@ -395,11 +395,17 @@ public sealed class WalletSaveState
 {
     public long Gold { get; set; }
     public long Diamond { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public long FactionTokens { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, int>? BlocExperience { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<int, int>? ExchangePurchases { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FactionShopStock? FactionShops { get; set; }
 }
+
+public sealed record FactionShopStock(long Day, Dictionary<string, Dictionary<int, int>> Purchases);
 
 public sealed class BitsetSaveState
 {

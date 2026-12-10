@@ -103,6 +103,7 @@ public static partial class LevelScriptGraphExecutor
         // The native puzzle graphs own the platform and box reset timing.
         // Mirroring their short waits server-side releases switches mid-cycle.
         if (JumpRiftLifts.OwnsTrigger(sceneName, script.ScriptId, headerKind) ||
+            PuzzleRiftStartup.OwnsPlatformTrigger(sceneName, script.ScriptId, headerKind) ||
             (sceneName == PuzzleRiftStartup.BoxScene && script.ScriptId == 2 && headerKind == "OnPropertyChanged"))
             return output;
 

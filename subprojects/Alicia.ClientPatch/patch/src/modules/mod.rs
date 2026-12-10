@@ -6,7 +6,9 @@ mod ccp_blocker;
 mod http;
 mod i18n;
 mod item_sources;
+mod faction_npcs;
 mod misc;
+mod rift_restart;
 mod rift_travel;
 mod quest_tracking;
 
@@ -14,6 +16,8 @@ pub use ccp_blocker::CcpBlocker;
 pub use http::Http;
 pub use i18n::I18n;
 pub use item_sources::ItemSources;
+pub use faction_npcs::FactionNpcs;
+pub use rift_restart::RiftRestart;
 pub use rift_travel::RiftTravel;
 pub use quest_tracking::QuestTracking;
 

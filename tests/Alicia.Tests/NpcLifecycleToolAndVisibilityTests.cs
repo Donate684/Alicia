@@ -12,6 +12,47 @@ namespace Alicia.Tests;
 public sealed class NpcLifecycleToolAndVisibilityTests
 {
     [Theory]
+    [InlineData(2, 2, false)]
+    [InlineData(2, 3, true)]
+    [InlineData(3, 0, true)]
+    public void HubFactionRepresentatives_StreamOnlyAfterHubRestoration(int missionState, int questState, bool expected)
+    {
+        const string rebuildMission = "mission_mai_e1m8";
+        const string restoredQuest = "mission_mai_e1m8_q#9058d4";
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv001")!;
+        var interest = new SceneInterestManager();
+        interest.TransitionToScene(scene.SceneId, 21, new Vector(422.733f, 106.094f, 277.317f), new Vector());
+        var save = new MissionsSaveState { Missions = [new() { MissionId = rebuildMission, MissionState = missionState }] };
+        if (questState != 0)
+            save.Quests.Add(new() { QuestId = restoredQuest, QuestState = questState });
+        interest.Missions.LoadFromSave(save, tables.Missions);
+
+        var (enter, _) = interest.RefreshPopulation(scene, tables.Population, tables.Missions, stream: true);
+        var representatives = (enter?.Detail?.NpcList ?? []).Select(npc => npc.CommonInfo!)
+            .Where(npc => npc.Id is 981031 or 981032).OrderBy(npc => npc.Id).ToArray();
+        if (!expected)
+        {
+            Assert.Empty(representatives);
+            return;
+        }
+
+        Assert.Collection(representatives,
+            npc =>
+            {
+                Assert.Equal("npc_0043_Male01_faction_i001", npc.TemplateId);
+                Assert.Equal(422.733f, npc.Position!.X);
+            },
+            npc =>
+            {
+                Assert.Equal("npc_3002_Male01_faction_i002", npc.TemplateId);
+                Assert.Equal(424.225f, npc.Position!.X);
+            });
+        Assert.DoesNotContain(981031UL, interest.ExportWorldSave().RevealedEntities);
+        Assert.DoesNotContain(981032UL, interest.ExportWorldSave().RevealedEntities);
+    }
+
+    [Theory]
     [InlineData("mission_mai_e1m7_q4", 30034, 30035)]
     [InlineData("mission_mai_e1m7_q8", 30035, 30034)]
     public void DestinationDemand_SelectsOnlyTheActorAtTheCurrentObjective(string quest, int expected, int other)
@@ -32,10 +73,10 @@ public sealed class NpcLifecycleToolAndVisibilityTests
         string assetsRoot = LevelDataLoader.ResolveAssetsRoot();
         var report = NpcLifecycleAnalyzer.Analyze(assetsRoot, "all");
 
-        Assert.Equal(155, report.TotalNpcs);
-        Assert.Equal(107, report.DefaultHideNpcs);
-        Assert.Equal(155, report.Npcs.Count);
-        Assert.Equal(155, report.CategoryCounts.Values.Sum());
+        Assert.Equal(157, report.TotalNpcs);
+        Assert.Equal(109, report.DefaultHideNpcs);
+        Assert.Equal(157, report.Npcs.Count);
+        Assert.Equal(157, report.CategoryCounts.Values.Sum());
         Assert.Equal(48, report.CategoryCounts[NpcLifecycleCategory.DefaultVisible]);
         Assert.All(report.Npcs, n => Assert.False(string.IsNullOrWhiteSpace(n.SourceFile)));
         Assert.Contains(report.Npcs, n => n.SceneId == "map01_lv001" && n.LevelLogicId == 20006 &&

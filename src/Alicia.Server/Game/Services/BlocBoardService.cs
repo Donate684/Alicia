@@ -181,6 +181,7 @@ internal static class BlocBoardService
                 {
                     case "item_gold": wallet.Gold += item.Count; break;
                     case "item_diamond": wallet.Diamond += item.Count; break;
+                    case RewardWallet.FactionToken: wallet.FactionTokens = checked(wallet.FactionTokens + item.Count); break;
                     case "item_bloc_endfield_exp":
                     case "item_bloc_ursus_exp":
                         string faction = item.Id == "item_bloc_endfield_exp" ? Endfield : Ursus;
@@ -211,12 +212,12 @@ internal static class BlocBoardService
         player.Inventory.LoadFromSave(inventory, tables);
         player.Wallet.Gold = wallet.Gold;
         player.Wallet.Diamond = wallet.Diamond;
+        player.Wallet.FactionTokens = wallet.FactionTokens;
         player.Wallet.BlocExperience = wallet.BlocExperience;
         update.AbsorbChild(progress);
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, player.Inventory.BuildSyncModifyPacket(stacks, added, bagGrids: grids));
-        await ctx.NotifyAsync(CmdId.ScSyncWallet, new ScSyncWallet { MoneyList =
-            [new() { Id = "item_gold", Amount = wallet.Gold }, new() { Id = "item_diamond", Amount = wallet.Diamond }] });
-        await ctx.NotifyAsync(CmdId.ScSyncAllBloc, ExchangeHandler.BuildShopSync(tables, wallet));
+        await ctx.NotifyAsync(CmdId.ScSyncWallet, RewardWallet.BuildSync(wallet));
+        await ctx.NotifyAsync(CmdId.ScSyncAllBloc, ExchangeHandler.BuildShopSync(tables, wallet, player.ManualWorldDays));
         foreach (string id in next.Offers.Values.Except(board.Offers.Values, StringComparer.Ordinal))
             await ctx.NotifyAsync(CmdId.ScMissionStateUpdate, new ScMissionStateUpdate { MissionId = id, MissionState = 1 });
         await ctx.NotifyAsync(CmdId.ScSyncBlocMissionInfo, Project(next, tables));

@@ -14,13 +14,11 @@ internal static class WarehouseTutorialCircuit
     private const int OwnerId = 70008;
     private const ulong WireId = 70737;
     private const string ReceiverKey = "map01_lv001_power_port_1";
-    // map01_lv001.sceneStateConditions selects "damaged" until this quest is completed.
-    private const string HubRestoredQuest = "mission_mai_e1m8_q#9058d4";
     private const string OwnerGraphSha256 = "6FAC59AD2618BDB056E3B8296920CA945AB7C2BFE70DD53E7B4108E2738FAC55";
 
     private static bool MatchesLayout(SessionContext ctx, SceneData? scene) =>
         scene?.SceneId == RemainingSideMissions.Hub && ctx.Interest.CurrentScene == scene.SceneId &&
-        ctx.Interest.Missions.GetScriptQuestState(HubRestoredQuest, ctx.Tables.Missions) != 3 &&
+        ctx.Interest.Missions.GetScriptQuestState(HubStoryPlacements.RestoredQuest, ctx.Tables.Missions) != 3 &&
         scene.InteractivesById.GetValueOrDefault(DoorStateSync.WarehouseGate) is
             { EntityDataIdKey: "int_edoor_experbase_v1", BelongLevelScriptId: OwnerId } &&
         scene.InteractivesById.GetValueOrDefault(SwitchId) is

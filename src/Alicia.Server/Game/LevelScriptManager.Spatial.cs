@@ -68,6 +68,8 @@ public sealed partial class LevelScriptManager
             // Its authored start sphere still gates activation.
             if (!graph.TryGetFirstHeader("OnScriptStart", out var rootStart) &&
                 !graph.TryGetFirstHeader("OnScriptActive", out rootStart) &&
+                !(sceneName == PuzzleRiftStartup.PlatformScene && script.ScriptId is 3 or 4 or 5 &&
+                  graph.TryGetFirstHeader("OnPropertyChanged", out rootStart)) &&
                 !TryGetResearchDoorHeader(sceneName, script.ScriptId, graph, isQuestProcessing, out rootStart) &&
                 !(sceneName == RemainingSideMissions.Hub && script.ScriptId == 30001 &&
                   isQuestProcessing?.Invoke(RemainingSideMissions.DutyMoveCarriage) == true &&

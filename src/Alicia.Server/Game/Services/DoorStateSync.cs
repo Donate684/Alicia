@@ -159,6 +159,11 @@ internal static class DoorStateSync
 
     internal static IEnumerable<(LvInteractive Door, ulong Source, ulong[] Actors)> SwitchArrivalCircuits(SceneData scene)
     {
+        if (FactoryReceiverCircuit.MatchesQuarry(scene))
+            yield return (scene.InteractivesById[FactoryReceiverCircuit.QuarryGate], FactoryReceiverCircuit.QuarrySwitch,
+                [FactoryReceiverCircuit.QuarryGate, FactoryReceiverCircuit.QuarrySwitch, FactoryReceiverCircuit.QuarryWire,
+                    FactoryReceiverCircuit.QuarryReceiverActor]);
+
         if (scene.SceneId == RemainingSideMissions.Hub &&
             scene.InteractivesById.GetValueOrDefault(WarehouseGate) is
                 { EntityDataIdKey: DoorTemplate, BelongLevelScriptId: 70008 } warehouse &&
@@ -171,12 +176,23 @@ internal static class DoorStateSync
             yield return (warehouse, WarehouseSwitch, [WarehouseGate, WarehouseSwitch, wire]);
 
         foreach (var door in scene.Interactives.Where(actor => actor.EntityDataIdKey == DoorTemplate))
-            if (DirectDoorSource(scene, door.LevelLogicId) is { EntityDataIdKey: OneShotSwitchTemplate } source)
+        {
+            if (door.LevelLogicId == FactoryReceiverCircuit.QuarryGate && scene.SceneId == "map01_lv003" ||
+                DirectDoorSource(scene, door.LevelLogicId) is not { } source)
+                continue;
+            if (source.EntityDataIdKey == OneShotSwitchTemplate)
                 foreach (ulong id in Connections(source))
                     if (scene.InteractivesById.GetValueOrDefault(id) is
                         { EntityDataIdKey: CampInputTemplate or ExperbaseInputTemplate } input &&
                         Connections(input).Contains(door.LevelLogicId))
                         yield return (door, source.LevelLogicId, [door.LevelLogicId, source.LevelLogicId, id]);
+            if (source.EntityDataIdKey == SwitchTemplate &&
+                (scene.SceneId == "map01_lv003" && door.LevelLogicId is 745 or 1400 ||
+                 source.Properties.Any(p => p.Key == "is_do_once" &&
+                     p.Value is { Type: 1, ValueArray: [{ ValueBit64: 1 }] })))
+                yield return (door, source.LevelLogicId, [door.LevelLogicId, source.LevelLogicId, .. Connections(source)
+                    .Where(id => scene.InteractivesById.GetValueOrDefault(id)?.EntityDataIdKey == WireTemplate)]);
+        }
     }
 
     internal sealed record BatteryCircuit(LvInteractive Door, ulong[] Sources, ulong[] Actors);

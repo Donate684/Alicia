@@ -455,7 +455,7 @@ public sealed class WorldInteractionHandler(
         var sceneData = _transport.LevelData.GetScene(scene);
         var actor = sceneData?.InteractivesById.GetValueOrDefault(req.Id);
         Dictionary<string, DynamicParameter>? localSwitchState = null;
-        if (actor != null && (scene == JumpRiftLifts.Scene || scene == PuzzleRiftStartup.BoxScene))
+        if (actor != null)
         {
             foreach (string key in req.Properties.Keys.Where(key => PuzzleRiftStartup.IsLocalSwitchState(scene, req.Id, key)).ToArray())
             {

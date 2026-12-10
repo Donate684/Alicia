@@ -175,6 +175,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         FactoryTrading.IsDue(interest.Inventory, _tables, nowMs) ||
         interest.LevelScripts.Continuations.HasDue(interest.CurrentScene, nowMs) ||
         DungeonHandler.IsCrisisTimerDue(interest, nowMs) ||
+        DungeonHandler.IsDangerTimerDue(interest, nowMs) ||
         _factorySync.IsFactoryTickDue(interest, nowMs);
 
     private async Task DrainGameplayTimersAsync(SessionContext ctx, bool deferSave = false)
@@ -184,6 +185,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         await FactoryManufacturing.UpdateAsync(ctx);
         await FactoryTrading.UpdateAsync(ctx);
         await _dungeons.UpdateCrisisAsync(ctx);
+        await _dungeons.UpdateDangerAsync(ctx);
         if (_factorySync.IsFactoryTickDue(ctx.Interest, Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds()))
             await _factorySync.AdvanceFactoryAsync(ctx, deferSave);
         await RewardWallet.SettleAsync(ctx);
@@ -509,14 +511,9 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                 await SendPacketAsync(stream, CmdId.ScSyncCharBagInfo, Interlocked.Increment(ref _serverNotifySeqId),
                     _charProgression.BuildCharBagSyncPacket(interest, now), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncWallet, Interlocked.Increment(ref _serverNotifySeqId),
-                    new ScSyncWallet
-                    {
-                        MoneyList =
-                        [
-                            new MoneyInfo { Id = "item_gold", Amount = interest.Wallet.Gold },
-                            new MoneyInfo { Id = "item_diamond", Amount = interest.Wallet.Diamond }
-                        ]
-                    }, ct);
+                    RewardWallet.BuildSync(interest.Wallet), ct);
+                await SendPacketAsync(stream, CmdId.ScSyncAllBloc, Interlocked.Increment(ref _serverNotifySeqId),
+                    ExchangeHandler.BuildShopSync(_tables, interest.Wallet, interest.ManualWorldDays), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllBitset, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Bitsets.BuildSyncPacket(), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncWikiPin, Interlocked.Increment(ref _serverNotifySeqId),

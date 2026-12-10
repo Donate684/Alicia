@@ -11,7 +11,7 @@ internal sealed class ScriptGraphNativeCombat
     private static readonly HashSet<string> ReviewedBuffs = new(StringComparer.Ordinal)
     {
         "buff_common_undeadable", "buff_dung_healhp", "buff_dung_healhp_no_fx_no_sfx",
-        "buff_common_atkup", "buff_common_maxhpup", "buff_dung_maxpoisesetone",
+        "buff_common_atkup", "buff_common_maxhpup", "buff_dung_maxpoisesetone", "buff_common_maxpoiseadd",
         "buff_common_energy_shard_efficiency_up", "buff_common_ratiodamage", "buff_common_invincible",
         "buff_chr_0003_endmin_wind_move", "buff_common_full_immune"
     };

@@ -11,6 +11,30 @@ namespace Alicia.Tests;
 public sealed class BlueprintCraftTests
 {
     [Fact]
+    public void ManualMedicinesUnlockFromTheirOwnMaterialAndStayUnlockedAfterItIsSpent()
+    {
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var inventory = new InventoryManager();
+        inventory.LoadFromSave(new(), tables);
+        Assert.Contains("handwork_plant_moss_powder_1", inventory.UnlockedFormulas);
+        var gated = tables.ManualCrafts.Values.Where(formula => formula.UnlockItemId.Length > 0 &&
+            formula.Ingredients.Any(item => item.Id == formula.UnlockItemId)).ToArray();
+        Assert.Equal(8, gated.Length);
+        foreach (var group in gated.GroupBy(formula => formula.UnlockItemId))
+        {
+            inventory.FactoryItems[group.Key] = 1;
+            Assert.Equal(group.Select(formula => formula.Id).Order(), inventory.UnlockOwnedBlueprintFormulas(tables).Order());
+            Assert.Equal(1, inventory.GetDepotCount(group.Key));
+            inventory.FactoryItems.Remove(group.Key);
+        }
+
+        var restored = new InventoryManager();
+        restored.LoadFromSave(inventory.ExportSave(), tables);
+        Assert.All(gated, formula => Assert.Contains(formula.Id, restored.BuildFactorySyncPacket(tables).FormulaMan!.Unlocked));
+        Assert.DoesNotContain("handwork_unit_05_1", restored.UnlockedFormulas);
+    }
+
+    [Fact]
     public void BlueprintOwnership_UnlocksOnlyItsThreeRecipes_AndSurvivesReload()
     {
         var (tables, _) = WorldProgressionTests.LoadAssets();

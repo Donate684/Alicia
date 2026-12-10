@@ -8,11 +8,12 @@ public sealed record PopulationDemand(ulong Id, string Source);
 public sealed record DialogReplacement(string DialogId, string ActorId, int EntityType);
 
 // User-authorized reconstruction, not an original-server existence table.
-// Restores eligibility for original placements without changing their transforms.
+// Restores reviewed placements without changing their transforms.
 public sealed class ReconstructedPopulation
 {
     private sealed record ReviewedNpc(ulong Id, string Template);
-    private sealed record ReviewedGroup(string Scene, string? Mission, string SourceFile, List<ReviewedNpc> Npcs);
+    private sealed record ReviewedGroup(string Scene, string? Mission, string SourceFile, List<ReviewedNpc> Npcs,
+        string? CompletedQuest = null);
     private readonly List<ReviewedGroup> _reviewedGroups = [];
 
     public List<DialogReplacement> Replacements { get; } = [];
@@ -100,17 +101,21 @@ public sealed class ReconstructedPopulation
         foreach (var group in _reviewedGroups.Where(g => g.Scene == scene.SceneId))
         {
             if (group.Npcs is not { Count: > 0 } ||
-                group.Mission is { } mission &&
-                (catalog.Get(mission)?.SceneId != scene.SceneId || missions.GetScriptMissionState(mission) != 2))
+                (group.Mission is { } mission &&
+                    (catalog.Get(mission)?.SceneId != scene.SceneId || missions.GetScriptMissionState(mission) != 2)) ||
+                (group.CompletedQuest is { } quest && missions.GetScriptQuestState(quest, catalog) != 3))
                 continue;
 
+            string gate = group.CompletedQuest is { } completed
+                ? $"completed-quest={completed}"
+                : $"mission={group.Mission ?? "always"}";
             foreach (var entry in group.Npcs)
             {
                 if (scene.NpcsById.GetValueOrDefault(entry.Id) is { DefaultHide: true, BelongLevelScriptId: 0, EntityType: 256 } actor &&
                     actor.SourceFile == group.SourceFile && actor.EntityDataIdKey == entry.Template)
-                    demands.Add(new(entry.Id, $"reviewed-npc:source={group.SourceFile};mission={group.Mission ?? "always"}"));
+                    demands.Add(new(entry.Id, $"reviewed-npc:source={group.SourceFile};{gate}"));
                 else if (issues != null && issues.Count < 128)
-                    issues.Add($"reviewed-npc:{scene.SceneId}/{entry.Id}: original placement does not match {group.SourceFile}/{entry.Template}.");
+                    issues.Add($"reviewed-npc:{scene.SceneId}/{entry.Id}: placement does not match {group.SourceFile}/{entry.Template}.");
             }
         }
         return demands;

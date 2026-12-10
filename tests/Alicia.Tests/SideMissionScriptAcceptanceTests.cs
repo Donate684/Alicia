@@ -1002,6 +1002,26 @@ public sealed class SideMissionScriptAcceptanceTests
         Assert.True(await Press());
         Assert.True(session.Player.TryGetInteractiveBool(1514, "is_opened", out open) && open);
 
+        var door = session.Scene.InteractivesById[1514].Position;
+        session.Player.Position = new(door.X + 160, door.Y, door.Z);
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = map });
+        ulong[] circuit = [1514, 1587, 1515, receiver.InteractiveObjectId];
+        await Move(31);
+        Assert.All(circuit, id => Assert.False(session.Player.IsEntityVisible(id)));
+        var approach = await Move(29);
+        var arrival = Assert.Single(approach.Where(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .Select(frame => Read<ScObjectEnterView>(frame.Body).Detail!.InteractiveList),
+            actors => actors.Any(actor => actor.CommonInfo?.Id == 1514));
+        Assert.All(circuit, id => Assert.Contains(arrival, actor => actor.CommonInfo?.Id == id));
+        Assert.Contains(arrival, actor => actor.CommonInfo?.Id == 1514 && actor.Properties["is_opened"].ValueBoolList is [true]);
+
+        Task<List<(CsHead Head, byte[] Body)>> Move(float distance) =>
+            session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+            {
+                MoveInfo = [new() { ObjId = session.Player.LeaderObjId,
+                    MotionInfo = new() { Position = new(door.X + distance, door.Y, door.Z) } }]
+            });
+
         async Task<bool> Press()
         {
             await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
@@ -1011,6 +1031,35 @@ public sealed class SideMissionScriptAcceptanceTests
             });
             return session.Player.TryGetInteractiveBool(1587, "is_on", out bool on) && on;
         }
+    }
+
+    [Theory]
+    [InlineData("map01_lv003", 745, 553)]
+    [InlineData("map01_lv003", 1400, 1502)]
+    [InlineData("map01_lv006", 40033, 40042)]
+    [InlineData("map01_lv006", 40036, 40038)]
+    public async Task DirectGateWaitsForApproachWithItsSavedOnSwitch(string map, ulong door, ulong source)
+    {
+        using var session = new Session(sceneName: map);
+        var position = session.Scene.InteractivesById[door].Position;
+        session.Player.Position = new(position.X + 160, position.Y, position.Z);
+        session.Player.UpdateInteractiveProperties(source, new Dictionary<string, DynamicParameter>
+        {
+            ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] }
+        });
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = map });
+        Assert.False(session.Player.IsEntityVisible(door));
+        Assert.False(session.Player.IsEntityVisible(source));
+        var approach = await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId,
+                MotionInfo = new() { Position = new(position.X + 29, position.Y, position.Z) } }]
+        });
+        var arrival = Assert.Single(approach.Where(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .Select(frame => Read<ScObjectEnterView>(frame.Body).Detail!.InteractiveList),
+            actors => actors.Any(actor => actor.CommonInfo?.Id == door));
+        Assert.Contains(arrival, actor => actor.CommonInfo?.Id == source);
+        Assert.Contains(arrival, actor => actor.CommonInfo?.Id == door && actor.Properties["is_opened"].ValueBoolList is [true]);
     }
 
     [Fact]

@@ -642,6 +642,108 @@ public sealed class DungeonRewardTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
+    [Fact]
+    public async Task DangerZoneStartsAtArenaAndRestoresTheBossBranchesOnReconnect()
+    {
+        const string id = "dung01_challenge01";
+        using var server = new GameServer();
+        var transport = (IServerTransport)server;
+        transport.Tables.LoadFromAssets();
+        transport.LevelData.LoadFromAssets();
+        var scene = transport.LevelData.GetScene("map01_dg009")!;
+        var root = Directory.CreateTempSubdirectory("alicia-danger-");
+        using var isolated = PlayerSaveManager.UseIsolatedRoot(root.FullName);
+        using var output = new MemoryStream();
+        var dispatch = typeof(GameServer).GetMethod("DispatchCommandCoreAsync", Flags)!;
+        var start = new Vector(0, 10, 0);
+        var player = new SceneInterestManager { Uid = id, LeaderObjId = 1 };
+        int seconds = 100;
+
+        void Enter(DungeonSaveState save)
+        {
+            player = new SceneInterestManager { Uid = id, LeaderObjId = 1 };
+            player.TransitionToScene(scene.SceneId, 13, start, new());
+            player.PendingTeleportOnSceneLoad = false;
+            player.Dungeons = save;
+            player.ConfigureDungeonVariant(scene, transport.Tables);
+        }
+
+        async Task Send<T>(CmdId command, T packet)
+        {
+            using var body = new MemoryStream();
+            Serializer.Serialize(body, packet);
+            using var clock = Clock();
+            await (Task)dispatch.Invoke(server, [output, (int)command, body.ToArray(),
+                new CsHead { UpSeqId = 77 }, id, player, CancellationToken.None])!;
+        }
+
+        Task Move(Vector position) => Send(CmdId.CsMoveObjectMove,
+            new CsMoveObjectMove { MoveInfo = [new() { ObjId = 1, MotionInfo = new() { Position = position } }] });
+        Task Kill(ulong target) => Send(CmdId.CsSceneKillMonster, new CsSceneKillMonster { Id = target });
+        DiagnosticExecution Clock() => new(new() { UtcTime = DateTimeOffset.UnixEpoch.AddSeconds(seconds) });
+        async Task Tick(bool restore = false)
+        {
+            using var clock = Clock();
+            await server.Dungeons.UpdateDangerAsync(server.CreateContext(output, player, CancellationToken.None), restore: restore);
+        }
+
+        DungeonRunState Run() => player.Dungeons.ActiveRun!;
+        Dictionary<ulong, ulong> Alive() => Run().Danger!.Alive;
+
+        try
+        {
+            Enter(new() { ActiveRun = new() { DungeonId = id, SceneName = scene.SceneId } });
+            Assert.Equal(100000, player.DungeonVariant?.SelectedScript);
+            await Move(new(0, 10, -20));
+            Assert.Null(Run().Danger);
+            await Move(start);
+            Assert.False(Run().Danger!.Started);
+            seconds++;
+            await Tick();
+            Assert.Empty(Alive());
+            seconds++;
+            await Tick();
+            Assert.Equal(new ulong[] { 100000, 100001, 100002 }, Alive().Values.Order());
+            var bosses = ReadFrames(output).Where(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView)
+                .SelectMany(frame => Read<ScObjectEnterView>(frame.Body).Detail?.MonsterList ?? []).ToArray();
+            Assert.Equal(3, bosses.Length);
+            Assert.All(bosses, boss =>
+            {
+                Assert.Equal(boss.OriginId, boss.CommonInfo!.Id);
+                Assert.Equal(0, boss.CommonInfo.BelongLevelScriptId);
+                Assert.Equal("eny_0007_mimicw_dungeon", boss.CommonInfo.TemplateId);
+            });
+            ulong first = Alive().Single(pair => pair.Value == 100000).Key;
+            await Kill(first);
+            await Kill(first);
+            Assert.Equal(new ulong[] { 100001, 100002, 100003, 100004, 100005, 100006 }, Alive().Values.Order());
+            await Kill(Alive().Single(pair => pair.Value == 100001).Key);
+            Assert.Equal(new ulong[] { 100002, 100003, 100003, 100004, 100004, 100005, 100006, 100011 },
+                Alive().Values.Order());
+
+            var saved = PlayerSaveManager.LoadDungeons(id);
+            var legacy = saved.ActiveRun!.Danger!.Alive;
+            legacy.Remove(100002);
+            legacy.Add(1900010, 100002);
+            Enter(saved);
+            await Tick(restore: true);
+            Assert.Contains(100002UL, Alive().Keys);
+            Assert.DoesNotContain(1900010UL, Alive().Keys);
+            Assert.All(Alive().Keys, monster => Assert.True(player.IsEntityVisible(monster)));
+            foreach (ulong survivor in Alive().Keys.ToArray()) await Kill(survivor);
+            Assert.True(Run().Completed);
+            Assert.False(player.IsEntityRevealed(63));
+            seconds += 2;
+            await Tick();
+            Assert.True(player.IsEntityVisible(63));
+            Assert.Single(ReadFrames(output), frame => frame.Head.MsgId == (int)CmdId.ScSyncDungeonPassStatus);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     private static T Read<T>(byte[] body) => Serializer.Deserialize<T>(new MemoryStream(body));
     private static async Task<List<(CsHead Head, byte[] Body)>> Claim(GameServer server, SceneInterestManager interest, string id = "dung01_exp01")
     {

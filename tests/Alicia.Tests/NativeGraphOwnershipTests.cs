@@ -28,6 +28,21 @@ public sealed class NativeGraphOwnershipTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void CrisisPoiseContextBelongsToItsNativeBuff()
+    {
+        const string sceneName = "map01_dg009";
+        var (_, levels) = WorldProgressionTests.LoadAssets();
+        var script = levels.GetScene(sceneName)!.ScriptsById[110000];
+        var plan = ScriptGraphNativeCombat.For(script.GetParsedGraph()!);
+        var result = LevelScriptGraphExecutor.ExecuteTrigger(script, new(), "OnScriptStart", sceneName: sceneName);
+
+        Assert.True(plan.OwnsCombat(64));
+        Assert.Collection(result.Trace.Where(step => step.Status == "client-combat"),
+            step => Assert.Equal(2, step.NodeId), step => Assert.Equal(3, step.NodeId));
+        Assert.DoesNotContain(result.Trace, step => step.Status is "blocked" or "unsupported-continued");
+    }
+
+    [Fact]
     public void ReviewedNativeLifetime_IsRecognizedOnAnUnseenSceneWithUnrelatedIds()
     {
         var script = Script();

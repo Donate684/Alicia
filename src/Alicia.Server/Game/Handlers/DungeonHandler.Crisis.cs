@@ -76,7 +76,7 @@ public sealed partial class DungeonHandler
         }
 
         if (restore)
-            await PublishCrisisMonstersAsync(ctx, scene, progress);
+            await PublishRiftMonstersAsync(ctx, scene, progress.Alive);
 
         // In-flight waves use the same arena slots but each actor has its own ID.
         if (due && progress.Wave < CrisisLastWave)
@@ -89,7 +89,7 @@ public sealed partial class DungeonHandler
             {
                 progress = next;
                 ctx.Log("INFO", "Dungeon", $"Crisis No. 1 wave {progress.Wave}/{CrisisLastWave}: {progress.Alive.Count} living enemies.");
-                await PublishCrisisMonstersAsync(ctx, scene, progress);
+                await PublishRiftMonstersAsync(ctx, scene, progress.Alive);
             }
         }
 
@@ -105,15 +105,17 @@ public sealed partial class DungeonHandler
         CrisisSlots.All(id => scene.EnemiesById.GetValueOrDefault(id) is
             { BelongLevelScriptId: CrisisController, DefaultHide: true, EntityType: 16 });
 
-    private async Task PublishCrisisMonstersAsync(SessionContext ctx, SceneData scene, CrisisRiftProgress progress)
+    private async Task PublishRiftMonstersAsync(SessionContext ctx, SceneData scene, IReadOnlyDictionary<ulong, ulong> alive,
+        bool serverOwned = false)
     {
         var monsters = new List<SceneMonster>();
-        foreach (var (id, slot) in progress.Alive)
+        foreach (var (id, slot) in alive)
         {
             if (!scene.EnemiesById.TryGetValue(slot, out var enemy)) continue;
             var monster = EntityDemandAndJournalTracker.ToSceneMonster(enemy);
             var common = monster.CommonInfo!;
             common.Id = id;
+            if (serverOwned) common.BelongLevelScriptId = 0;
             if (ctx.Interest.Visibility.TrackEncounterMonster(id, common.Position!))
                 monsters.Add(monster);
         }
@@ -121,7 +123,7 @@ public sealed partial class DungeonHandler
         if (monsters.Count > 0)
             await _events.SendEntityEnterAsync(ctx, new ScObjectEnterView
             {
-                SceneName = CrisisScene,
+                SceneName = scene.SceneId,
                 SceneId = ctx.Interest.CurrentSceneId,
                 Detail = new() { MonsterList = monsters }
             }, ctx.NextSeqId());
@@ -141,7 +143,7 @@ public sealed partial class DungeonHandler
         if (!TrySaveCrisis(player, run, progress with { Alive = alive, DueAt = dueAt })) return;
 
         player.Visibility.TryRemoveEncounterMonster(id);
-        await NotifyCrisisRemovalAsync(ctx, id, reason: 1);
+        await NotifyRiftMonsterRemovalAsync(ctx, id, reason: 1);
         await UpdateCrisisAsync(ctx);
     }
 
@@ -171,10 +173,10 @@ public sealed partial class DungeonHandler
         return false;
     }
 
-    private static Task NotifyCrisisRemovalAsync(SessionContext ctx, ulong id, int reason) =>
+    private static Task NotifyRiftMonsterRemovalAsync(SessionContext ctx, ulong id, int reason) =>
         ctx.NotifyAsync(CmdId.ScSceneDestroyEntity, new ScSceneDestroyEntity
         {
-            SceneName = CrisisScene,
+            SceneName = ctx.Interest.CurrentScene,
             Id = id,
             Reason = reason
         });

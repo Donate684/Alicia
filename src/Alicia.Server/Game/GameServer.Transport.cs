@@ -136,6 +136,7 @@ public sealed partial class GameServer
                     await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
 
                 await _dungeons.UpdateCrisisAsync(ctx, allowStart: true);
+                await _dungeons.UpdateDangerAsync(ctx, allowStart: true);
                 await _questSync.ProcessAreaQuestStartsAsync(ctx);
 
                 var (proxActivated, proxEffects) = interest.LevelScripts.ActivateProximateScriptsWithRuntime(

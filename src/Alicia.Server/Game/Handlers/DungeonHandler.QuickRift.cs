@@ -48,8 +48,10 @@ public sealed partial class DungeonHandler
             {
                 Gold = checked(player.Wallet.Gold + Currency(RewardWallet.Gold)),
                 Diamond = checked(player.Wallet.Diamond + Currency(RewardWallet.Diamond)),
+                FactionTokens = checked(player.Wallet.FactionTokens + Currency(RewardWallet.FactionToken)),
                 BlocExperience = player.Wallet.BlocExperience,
-                ExchangePurchases = player.Wallet.ExchangePurchases
+                ExchangePurchases = player.Wallet.ExchangePurchases,
+                FactionShops = player.Wallet.FactionShops
             };
         }
         catch (OverflowException)
@@ -65,7 +67,8 @@ public sealed partial class DungeonHandler
         foreach (var bundle in bundles.Where(b => !RewardWallet.IsCurrency(b.Id)))
             player.Inventory.GrantToBagOrDepot(bundle.Id, bundle.Count, tables, stacks, instances, bag);
         player.Inventory.DungeonRewardClaims.Add(receipt);
-        bool walletChanged = wallet.Gold != player.Wallet.Gold || wallet.Diamond != player.Wallet.Diamond;
+        bool walletChanged = wallet.Gold != player.Wallet.Gold || wallet.Diamond != player.Wallet.Diamond ||
+            wallet.FactionTokens != player.Wallet.FactionTokens;
         if (!PlayerSaveManager.TrySaveBatch(player.Uid, new()
             { Inventory = player.Inventory.ExportSave(), Wallet = walletChanged ? wallet : null }))
         {
@@ -78,6 +81,7 @@ public sealed partial class DungeonHandler
         {
             player.Wallet.Gold = wallet.Gold;
             player.Wallet.Diamond = wallet.Diamond;
+            player.Wallet.FactionTokens = wallet.FactionTokens;
         }
         if (stacks.Count > 0 || instances.Count > 0 || bag.Count > 0)
             await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,

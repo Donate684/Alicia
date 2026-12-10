@@ -12,6 +12,15 @@
     ]
   },
   {
+    "Scene": "map01_lv001",
+    "CompletedQuest": "mission_mai_e1m8_q#9058d4",
+    "SourceFile": "map01_lv001_lv_data_sub_reconstructed_bloc_merchants.json",
+    "Npcs": [
+      { "Id": 981031, "Template": "npc_0043_Male01_faction_i001" },
+      { "Id": 981032, "Template": "npc_3002_Male01_faction_i002" }
+    ]
+  },
+  {
     "Scene": "map01_lv005",
     "SourceFile": "map01_lv005_lv_data_sub_mission_e2m2.json",
     "Npcs": [

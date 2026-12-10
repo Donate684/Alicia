@@ -21,6 +21,11 @@ public sealed partial class GameServer
     {
         using var bodyMs = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneKillMonster>(bodyMs);
+        if (DungeonHandler.IsDangerMonster(interest, req.Id))
+        {
+            await _dungeons.HandleDangerKillAsync(CreateContext(stream, interest, ct), req.Id);
+            return;
+        }
         if (DungeonHandler.IsCrisisMonster(interest, req.Id))
         {
             await _dungeons.HandleCrisisKillAsync(CreateContext(stream, interest, ct), req.Id);
@@ -161,7 +166,7 @@ public sealed partial class GameServer
         var ctx = CreateContext(stream, interest, ct);
         foreach (ulong id in req.IdList)
         {
-            if (DungeonHandler.IsCrisisMonster(interest, id)) continue;
+            if (DungeonHandler.IsCrisisMonster(interest, id) || DungeonHandler.IsDangerMonster(interest, id)) continue;
             if (interest.Visibility.RemoveTemporaryInteractive(id))
             {
                 await ctx.NotifyAsync(CmdId.ScSceneDestroyEntity, new ScSceneDestroyEntity { SceneName = scene, Id = id, Reason = 0 });

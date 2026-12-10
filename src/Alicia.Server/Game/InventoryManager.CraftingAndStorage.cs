@@ -17,11 +17,12 @@ public sealed partial class InventoryManager
         var unlocked = new List<string>();
         foreach (var formula in tables.ManualCrafts.Values)
         {
-            // FactoryTable.manualCraftData.itemId links these recipes to the
-            // blueprint item. Other itemId values can refer to ordinary resources.
+            // The authored itemId is a blueprint for equipment recipes and a
+            // discovery ingredient for the resource-gated medicine recipes.
             if (string.IsNullOrEmpty(formula.UnlockItemId) ||
-                !tables.Items.TryGetValue(formula.UnlockItemId, out var item) || item.Type != 12 ||
-                GetBagCount(item.Id) + GetDepotCount(item.Id) <= 0) continue;
+                !tables.Items.TryGetValue(formula.UnlockItemId, out var item) ||
+                (item.Type != 12 && !formula.Ingredients.Any(ingredient => ingredient.Id == item.Id)) ||
+                GetTotalCount(item.Id) <= 0) continue;
             if (UnlockFormula(formula.Id)) unlocked.Add(formula.Id);
         }
         var ownedBuildingBlueprints = tables.MachineBlueprintItems

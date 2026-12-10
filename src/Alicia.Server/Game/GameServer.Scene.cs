@@ -165,6 +165,7 @@ public sealed partial class GameServer
         await _dungeons.ReconcileDungeonDefeatAsync(ctx, notifyExisting: true);
         await _dungeons.ReconcileDungeonSuccessAsync(ctx);
         await _dungeons.UpdateCrisisAsync(ctx, restore: true);
+        await _dungeons.UpdateDangerAsync(ctx, allowStart: true, restore: true);
         await _factoryCraftAndTech.AdvanceRepairQuestsAsync(ctx);
         await FactoryTrading.PublishAllAsync(ctx);
 

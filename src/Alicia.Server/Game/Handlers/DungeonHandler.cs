@@ -182,6 +182,7 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
         run.RewardClaimKey = null;
         run.RewardLeaveTs = 0;
         run.Crisis = null;
+        run.Danger = null;
         PlayerSaveManager.SaveDungeons(interest.Uid, interest.Dungeons);
         await TravelToDungeonAsync(ctx, scene);
     }
@@ -201,9 +202,9 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
             interest.ConfigureDungeonVariant(_transport.LevelData.GetScene(interest.CurrentScene), _transport.Tables);
             PlayerSaveManager.SaveDungeons(interest.Uid, interest.Dungeons);
             PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
-            if (run.Crisis != null)
+            if (run.Crisis != null || run.Danger != null)
                 foreach (ulong id in interest.Visibility.RemoveEncounterMonsters())
-                    await NotifyCrisisRemovalAsync(ctx, id, reason: 0);
+                    await NotifyRiftMonsterRemovalAsync(ctx, id, reason: 0);
         }
         if (!run.Failed || (!changed && !notifyExisting)) return;
         // Original Lua FailDungeon enables LeaveDungeon on status309. Its timer

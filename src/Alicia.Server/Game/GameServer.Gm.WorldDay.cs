@@ -45,6 +45,7 @@ public sealed partial class GameServer
             await ctx.NotifyAsync(CmdId.ScSyncAllMission, player.Missions.BuildSyncMissionPacket(_tables.Missions));
             await ctx.NotifyAsync(CmdId.ScSyncBlocMissionInfo, BlocBoardService.Project(board, _tables));
         }
+        await ExchangeHandler.SyncRestockedFactionShopsAsync(ctx);
         string boardStatus = boardUpdated ? "Доска заданий обновлена." : "Доска заданий ещё недоступна.";
         return $"Новый день сохранён. Восстановлено противников — {restored.Enemies}, точек сбора — {restored.Resources}. {boardStatus}";
     }

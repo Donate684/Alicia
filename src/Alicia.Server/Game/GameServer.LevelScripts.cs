@@ -27,6 +27,11 @@ public sealed partial class GameServer
 
         var sceneData = _levelData.GetScene(req.SceneName);
         var ctx = CreateContext(stream, interest, ct);
+        if (DungeonHandler.IsServerDangerController(interest, req.SceneName, req.ScriptId))
+        {
+            await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, req.SceneName, [req.ScriptId]);
+            return;
+        }
         if (req.IsActive && !interest.LevelScripts.CanActivateScript(req.SceneName, req.ScriptId, sceneData, interest.Missions.IsQuestProcessing))
         {
             OnLog?.Invoke("INFO", "LevelScript", $"Blocked premature client activation of script {req.ScriptId} in '{req.SceneName}'.");
@@ -80,7 +85,8 @@ public sealed partial class GameServer
 
         var sceneData = _levelData.GetScene(req.SceneName);
         bool correctedAcceptance = SideMissionScriptAcceptance.NormalizeClientProperties(interest, req.SceneName, req.ScriptId, req.Properties);
-        bool correctedCrisis = DungeonHandler.NormalizeCrisisFinish(interest, req.SceneName, req.ScriptId, req.Properties);
+        bool correctedEncounter = DungeonHandler.NormalizeCrisisFinish(interest, req.SceneName, req.ScriptId, req.Properties) |
+            DungeonHandler.NormalizeDangerProperties(interest, req.SceneName, req.ScriptId, req.Properties);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
         var replyProps = new Dictionary<string, DynamicParameter>(req.Properties);
@@ -95,7 +101,7 @@ public sealed partial class GameServer
             SceneName = req.SceneName,
             ScriptId = req.ScriptId,
             Properties = replyProps,
-            ClientOperate = !correctedAcceptance && !correctedCrisis
+            ClientOperate = !correctedAcceptance && !correctedEncounter
         }, ct);
 
         var ctx = CreateContext(stream, interest, ct);
@@ -176,6 +182,7 @@ public sealed partial class GameServer
         }
         SideMissionScriptAcceptance.NormalizeClientProperties(interest, req.SceneName, req.ScriptId, req.Properties);
         DungeonHandler.NormalizeCrisisFinish(interest, req.SceneName, req.ScriptId, req.Properties);
+        DungeonHandler.NormalizeDangerProperties(interest, req.SceneName, req.ScriptId, req.Properties);
         interest.LevelScripts.UpdateProperties(req.SceneName, req.ScriptId, req.Properties, sceneData);
 
         if (req.SceneName == StoryScenePhases.StealthScene && req.ScriptId == 5 && req.EventName == "MoveSneak")

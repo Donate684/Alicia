@@ -960,6 +960,7 @@ public sealed class FactorySyncAndSimulationService(
         await SyncReceiverCircuitsAsync(ctx);
         await FactoryCraftAndTechHandler.SyncFactoryTechnologyAsync(ctx);
         await _progression.SyncOwnedItemDiscoveryAsync(ctx);
+        await _progression.SyncOwnedBlueprintFormulasAsync(ctx);
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var aggregate = new MissionUpdateResult();
 
