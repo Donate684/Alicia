@@ -2,6 +2,17 @@
   <PropertyGroup>
     <OutputType>Library</OutputType>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(AliciaPublicBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);ALICIA_PUBLIC</DefineConstants>
+    <OutputPath>bin\Public\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\Public\$(Configuration)\</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(AliciaPublicBuild)' == 'true'">
+    <!-- Gameplay uses the execution clock, random source and transactional snapshots. -->
+    <Compile Remove="Diagnostics\*.cs" />
+    <Compile Include="Diagnostics\DiagnosticExecution.cs;Diagnostics\DiagnosticModels.cs" />
+    <Compile Remove="Game\GameServer.Debug.cs;Game\GameServer.DiagnosticCommands.cs;Game\GameServer.Replay.cs" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Alicia.Tests" />
   </ItemGroup>

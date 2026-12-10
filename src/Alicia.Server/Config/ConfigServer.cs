@@ -179,7 +179,13 @@ public sealed class ConfigServer : IDisposable
             }
             else if (path.Equals("/debug/state", StringComparison.OrdinalIgnoreCase))
             {
-                responseJson = DebugStateProvider?.Invoke() ?? "{\"activeSessions\":0}";
+                if (DebugStateProvider is { } debugState)
+                    responseJson = debugState();
+                else
+                {
+                    statusCode = 404;
+                    responseJson = "{\"error\":\"Not found\"}";
+                }
             }
             else
             {

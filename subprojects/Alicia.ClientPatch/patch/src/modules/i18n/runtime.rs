@@ -14,6 +14,7 @@ pub(super) unsafe fn initialize(domain: *mut Il2CppDomain, context: &mut HgConte
     let mut key_hook = false;
     let mut getter_hook = false;
     unsafe {
+        #[cfg(feature = "diagnostics")]
         write_method_diagnostics(domain);
         let utils = find_class(domain, "Common.Beyond.dll", "Beyond.I18n", "I18nUtils");
         let method = find_method_exact(utils, "GetText", &["Beyond.Cfg.I18nText"]);
@@ -77,6 +78,7 @@ pub(super) unsafe fn initialize(domain: *mut Il2CppDomain, context: &mut HgConte
     println!("[I18n] Runtime ready: key={key_hook}, getter={getter_hook}; exact UI text fallback enabled");
 }
 
+#[cfg(feature = "diagnostics")]
 unsafe fn write_method_diagnostics(domain: *mut Il2CppDomain) {
     use std::ffi::{c_void, CStr};
     let mut report = String::new();

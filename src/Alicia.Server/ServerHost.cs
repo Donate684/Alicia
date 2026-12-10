@@ -11,21 +11,33 @@ namespace Alicia.Server;
 public class ServerHost : IServerHost
 {
     private readonly ConfigServer _config = new();
-    private readonly GameServer _game = new();
+    private readonly GameServer _game;
 
     public event Action<string, string, string>? OnLog;
     public event Action<int>? OnPlayerCountChanged;
+#if ALICIA_PUBLIC
+    event Action<PacketSniffItem>? IServerHost.OnPacketSniffed { add { } remove { } }
+#else
     public event Action<PacketSniffItem>? OnPacketSniffed;
+#endif
 
     public bool IsRunning { get; private set; }
 
-    public ServerHost()
+    public ServerHost() : this(diagnosticsEnabled: true) { }
+
+    public ServerHost(bool diagnosticsEnabled)
     {
-        _config.DebugStateProvider = _game.GetDebugStateJson;
+        _game = new GameServer(diagnosticsEnabled);
+#if !ALICIA_PUBLIC
+        if (diagnosticsEnabled)
+        {
+            _config.DebugStateProvider = _game.GetDebugStateJson;
+            _game.OnPacketSniffed += item => OnPacketSniffed?.Invoke(item);
+        }
+#endif
         _config.OnLog += (level, src, msg) => OnLog?.Invoke(level, src, msg);
         _game.OnLog += (level, src, msg) => OnLog?.Invoke(level, src, msg);
         _game.OnPlayerCountChanged += count => OnPlayerCountChanged?.Invoke(count);
-        _game.OnPacketSniffed += item => OnPacketSniffed?.Invoke(item);
     }
 
     public void Start(int configPort, int gamePort)

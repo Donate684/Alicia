@@ -4,10 +4,10 @@ cd /d "%~dp0"
 set "PATH=%USERPROFILE%\.cargo\bin;%PATH:"=%"
 
 set "PUBLISH_DIR=src\Alicia.App\bin\Public\publish"
-if exist "%PUBLISH_DIR%" rmdir /s /q "%PUBLISH_DIR%"
+rem Public profiles live under publish\user.
 
 echo [1/5] Building native client patch (Alicia.ClientPatch)...
-call "%~dp0subprojects\Alicia.ClientPatch\build.bat" --no-pause
+call "%~dp0subprojects\Alicia.ClientPatch\build.bat" --public --no-pause
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Alicia.ClientPatch build failed.
     exit /b %ERRORLEVEL%
@@ -46,7 +46,7 @@ if %ERRORLEVEL% neq 0 (
 )
 
 echo [5/5] Packing client patch and translation bundle (client.alice)...
-dotnet run --project "tools\Alicia.Inspect\Alicia.Inspect.csproj" -c Release -- pack-client "subprojects\Alicia.ClientPatch\dist" "assets\client\alicia_ru.json" "%PUBLISH_DIR%\client.alice"
+dotnet run --project "tools\Alicia.Inspect\Alicia.Inspect.csproj" -c Release -- pack-client "subprojects\Alicia.ClientPatch\dist\public" "assets\client\alicia_ru.json" "%PUBLISH_DIR%\client.alice"
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Failed to pack client.alice.
     exit /b %ERRORLEVEL%

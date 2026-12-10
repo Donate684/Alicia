@@ -13,6 +13,9 @@ public sealed partial class GameServer
         string[] parts = command.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         string op = parts[0].ToLowerInvariant();
 
+        if (!_diagnosticsEnabled && op != "newday")
+            return "This command is unavailable in the player build.";
+
         if (op == "help")
             return """
                 GM commands:
@@ -59,10 +62,15 @@ public sealed partial class GameServer
             try
             {
                 if (!interest.IsAuthenticated) return "No authenticated player session.";
+#if !ALICIA_PUBLIC
                 if (op == "diag") return HandleDiagnosticCommand(interest, parts);
+#endif
                 if (op == "dump" || op == "pos" || op == "backup")
                     return await ExecuteSessionGmCoreAsync(session.Stream, interest, endpoint, command, ct);
-                var step = NewDiagnosticStep("gm"); step.GmCommand = command;
+                var step = NewDiagnosticStep("gm");
+#if !ALICIA_PUBLIC
+                step.GmCommand = command;
+#endif
                 return await ExecuteCapturedAsync(interest, step,
                     async () => await ExecuteSessionGmCoreAsync(session.Stream, interest, endpoint, command, ct)) ?? string.Empty;
             }
@@ -82,6 +90,7 @@ public sealed partial class GameServer
                 case "pos":
                     return $"[{endpoint}] Scene='{interest.CurrentScene}' Pos=({interest.Position.X:F2}, {interest.Position.Y:F2}, {interest.Position.Z:F2})";
 
+#if !ALICIA_PUBLIC
                 case "dump":
                 {
                     string dumpPath = DumpStateToDisk(interest, endpoint);
@@ -89,6 +98,7 @@ public sealed partial class GameServer
                     return $"Dumped live state -> {dumpPath} | Scene='{interest.CurrentScene}' ({interest.Position.X:F1},{interest.Position.Y:F1},{interest.Position.Z:F1}) | Quests=[{quests}]";
                 }
 
+#endif
                 case "heal":
                 case "healall":
                 case "revive":

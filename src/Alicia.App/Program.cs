@@ -36,8 +36,10 @@ internal static class Program
             });
         }
 
-        return builder
-            .WithInterFont()
-            .LogToTrace();
+        builder = builder.WithInterFont();
+#if !ALICIA_PUBLIC
+        builder = builder.LogToTrace();
+#endif
+        return builder;
     }
 }

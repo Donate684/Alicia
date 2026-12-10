@@ -40,9 +40,17 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     private readonly StoryProgressionService _story;
     private readonly QuestSyncService _questSync;
     private readonly EnemyDeathPropertyService _enemyDeathProperties;
+    private readonly bool _diagnosticsEnabled;
 
-    public GameServer()
+    public GameServer() : this(diagnosticsEnabled: true) { }
+
+    internal GameServer(bool diagnosticsEnabled)
     {
+#if ALICIA_PUBLIC
+        _diagnosticsEnabled = false;
+#else
+        _diagnosticsEnabled = diagnosticsEnabled;
+#endif
         _progression = new ProgressionArchiveService(this);
         _factorySync = new FactorySyncAndSimulationService(this, _progression, this);
         _worldMechanics = new WorldMechanicsService(this, this, _factorySync);
@@ -123,7 +131,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     {
         Stop();
 
-        InitializeDiagnosticAssets();
+        InitializeGameAssets();
 
         _cts = new CancellationTokenSource();
         _listener = new TcpListener(IPAddress.Any, port);
@@ -141,6 +149,24 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
         {
             OnLog?.Invoke("ERROR", "GameServer", $"Failed to bind port {port}: {ex.Message}");
             throw;
+        }
+    }
+
+    private void InitializeGameAssets(string? assetsRoot = null)
+    {
+        string root = assetsRoot ?? LevelDataLoader.ResolveAssetsRoot();
+        try
+        {
+            _levelData.LoadFromAssets(root, (level, src, msg) => OnLog?.Invoke(level, src, msg));
+            _tables.LoadFromAssets(root, (level, src, msg) => OnLog?.Invoke(level, src, msg));
+#if !ALICIA_PUBLIC
+            if (_diagnosticsEnabled)
+                _diagnosticAssetHashes = Diagnostics.DiagnosticBundle.FingerprintAssets(root);
+#endif
+        }
+        finally
+        {
+            Alicia.Core.Server.AssetFs.ReleaseBundle(root);
         }
     }
 
@@ -326,17 +352,19 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                 var head = Serializer.Deserialize<CsHead>(headMs);
 
                 int cmdId = head.MsgId;
-                string cmdEnum = CmdIdHelper.ResolveName("IN", cmdId);
-                string hexSnippet = BitConverter.ToString(bodyBuf, 0, Math.Min(bodyBuf.Length, 16)).Replace("-", " ");
-                string detail = PacketDebugFormatter.FormatIncoming(cmdId, bodyBuf);
-
-                SniffPacket("IN", cmdId, cmdEnum, head.UpSeqId, bodyLen, hexSnippet, $"Received from {endpoint}", detail);
+                if (OnPacketSniffed != null)
+                {
+                    string hexSnippet = BitConverter.ToString(bodyBuf, 0, Math.Min(bodyBuf.Length, 16)).Replace("-", " ");
+                    string detail = PacketDebugFormatter.FormatIncoming(cmdId, bodyBuf);
+                    SniffPacket("IN", cmdId, CmdIdHelper.ResolveName("IN", cmdId), head.UpSeqId, bodyLen, hexSnippet, $"Received from {endpoint}", detail);
+                }
                 try
                 {
                     await DispatchCommandAsync(stream, cmdId, bodyBuf, head, endpoint, interest, ct);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException && ex is not IOException)
                 {
+                    string cmdEnum = CmdIdHelper.ResolveName("IN", cmdId);
                     OnLog?.Invoke("ERROR", "Dispatch", $"Handler failed for {cmdEnum} (ID={cmdId}, Seq={head.UpSeqId}): {ex.Message}");
                 }
             }
@@ -377,8 +405,13 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
     {
         byte[] frame = FrameCodec.Encode(cmdId, seqId, payload);
         await stream.WriteAsync(frame, ct);
-        Alicia.Server.Diagnostics.DiagnosticExecution.Current?.Step.OutgoingFramesBase64.Add(Convert.ToBase64String(frame));
+#if !ALICIA_PUBLIC
+        if (_diagnosticsEnabled)
+            Diagnostics.DiagnosticExecution.Current?.Step.OutgoingFramesBase64.Add(Convert.ToBase64String(frame));
+#endif
 
+        if (OnPacketSniffed == null)
+            return;
         int bodyLen = frame.Length - 3;
         string hexSnippet = BitConverter.ToString(frame, 3, Math.Min(frame.Length - 3, 16)).Replace("-", " ");
         string detail = PacketDebugFormatter.FormatOutgoing((int)cmdId, payload);
@@ -499,7 +532,10 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
             interest.PendingTeleportOnSceneLoad = true;
             interest.AwaitingInitialSceneLoad = true;
             _factorySync.ClearFactoryReceipts(interest);
-            interest.Recorder.Discontinue("External save restore; a new replay checkpoint starts after this boundary.");
+#if !ALICIA_PUBLIC
+            if (_diagnosticsEnabled)
+                interest.Recorder.Discontinue("External save restore; a new replay checkpoint starts after this boundary.");
+#endif
             reloadedSessions++;
 
             try

@@ -33,7 +33,7 @@ public class DynamicServerManager : IDisposable
         StopAndUnload();
 
 #if ALICIA_PUBLIC
-        _currentHost = new Alicia.Server.ServerHost();
+        _currentHost = new Alicia.Server.ServerHost(diagnosticsEnabled: false);
 #else
         string dllPath = ResolveServerDllPath();
         string pdbPath = Path.ChangeExtension(dllPath, ".pdb");

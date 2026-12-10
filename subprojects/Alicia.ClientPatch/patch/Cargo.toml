@@ -7,6 +7,10 @@ edition = "2021"
 name = "ext"
 crate-type = ["cdylib"]
 
+[features]
+default = ["diagnostics"]
+diagnostics = ["windows/Win32_System_Console"]
+
 [dependencies]
 anyhow = "1.0.81"
 ilhook = "2.1.0"
@@ -17,7 +21,6 @@ windows = { version = "0.54.0", features = [
 	"Win32_Foundation",
 	"Win32_System_SystemServices",
 	"Win32_System_LibraryLoader",
-	"Win32_System_Console",
 	"Win32_System_Threading",
 	"Win32_System_Memory",
 ] }

@@ -80,6 +80,7 @@ public static class DiagnosticJson
     }
 }
 
+#if !ALICIA_PUBLIC
 public sealed class DiagnosticManifest
 {
     public int Version { get; set; } = 1;
@@ -96,6 +97,8 @@ public sealed class DiagnosticManifest
     public List<string> Limitations { get; set; } = [];
     public Dictionary<string, string> FileSha256 { get; set; } = new(StringComparer.Ordinal);
 }
+
+#endif
 
 public sealed class DiagnosticCheckpoint
 {
@@ -154,9 +157,12 @@ public sealed record ReplayCharState(double Hp, float Sp, bool IsDead);
 
 public sealed class DiagnosticStep
 {
+#if !ALICIA_PUBLIC
     public long Sequence { get; set; }
+#endif
     public DateTimeOffset UtcTime { get; set; }
     public int RandomSeed { get; set; }
+#if !ALICIA_PUBLIC
     public string Kind { get; set; } = "packet";
     public int CommandId { get; set; }
     public string HeaderBase64 { get; set; } = "";
@@ -171,7 +177,9 @@ public sealed class DiagnosticStep
     public List<SceneScriptTraceEntry> Trace { get; set; } = [];
     public string? HandlerError { get; set; }
     public string? Result { get; set; }
+#endif
 }
+#if !ALICIA_PUBLIC
 public sealed class DiagnosticSegment
 {
     public DiagnosticCheckpoint Initial { get; set; } = new();
@@ -194,3 +202,5 @@ public sealed class ReplayResult
     public List<DiagnosticStep> Actual { get; set; } = [];
     public DiagnosticCheckpoint? FinalState { get; set; }
 }
+
+#endif

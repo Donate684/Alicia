@@ -1,5 +1,6 @@
 use core::arch::naked_asm;
 use std::ffi::c_void;
+#[cfg(feature = "locale-test")]
 mod locale_test;
 
 extern "system" {
@@ -77,6 +78,7 @@ unsafe fn init() {
     }
 
     // This opt-in experiment must run before Unity caches its startup language.
+    #[cfg(feature = "locale-test")]
     locale_test::initialize();
 
     // Load ext.dll from the current game directory

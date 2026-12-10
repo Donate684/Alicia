@@ -7,7 +7,9 @@ namespace Alicia.Server.Game;
 public sealed partial class SceneInterestManager
 {
     public SemaphoreSlim CommandGate { get; } = new(1, 1);
+#if !ALICIA_PUBLIC
     public DiagnosticRecorder Recorder { get; } = new();
+#endif
     internal long ManualWorldDays { get; set; }
     internal Guid LastWorldDayRequest { get; set; }
     internal SceneCollectibles Collectibles { get; } = new();

@@ -62,6 +62,12 @@ cargo build --workspace --release
 
 Or run `build.bat --no-pause` to test, build release, and update `dist\ext.dll` and `dist\version.dll`.
 
+Run `build.bat --public --no-pause` for player DLLs in `dist\public`. This
+build omits the patch console, diagnostic reports, native collector and the
+proxy's locale experiment. The localization status used by the installer
+remains available. Alicia's `build-public.bat` packs this variant into
+`client.alice`.
+
 ## Third-Party Notice
 
 - `dist/ru_font.ttf` is an unmodified copy of **HarmonyOS Sans SC Medium** (Copyright 2021 Huawei Device Co., Ltd. & Hanyi Fonts), bundled under the HarmonyOS Sans Fonts License Agreement.

@@ -28,16 +28,19 @@ pub(in crate::modules) fn configured_translation_mode() -> Result<bool, String> 
 }
 
 pub(super) fn translation_enabled() -> bool {
-    let directory = super::translation_store::client_directory();
     let result = configured_translation_mode();
     let enabled = result.as_ref().copied().unwrap_or(false);
-    let status = serde_json::json!({"ProcessId": std::process::id(), "Mode": if enabled { "ru" } else { "en" },
-        "EngineLanguage": "Unchanged", "SourceOverride": false,
-        "Error": result.err().unwrap_or_default()});
-    if let Ok(bytes) = serde_json::to_vec_pretty(&status) {
-        let temporary = directory.join(format!("alicia_language_status.{}.tmp", std::process::id()));
-        if std::fs::write(&temporary, bytes).is_ok() {
-            let _ = std::fs::rename(temporary, directory.join("alicia_language_status.json"));
+    #[cfg(feature = "diagnostics")]
+    {
+        let directory = super::translation_store::client_directory();
+        let status = serde_json::json!({"ProcessId": std::process::id(), "Mode": if enabled { "ru" } else { "en" },
+            "EngineLanguage": "Unchanged", "SourceOverride": false,
+            "Error": result.err().unwrap_or_default()});
+        if let Ok(bytes) = serde_json::to_vec_pretty(&status) {
+            let temporary = directory.join(format!("alicia_language_status.{}.tmp", std::process::id()));
+            if std::fs::write(&temporary, bytes).is_ok() {
+                let _ = std::fs::rename(temporary, directory.join("alicia_language_status.json"));
+            }
         }
     }
     enabled

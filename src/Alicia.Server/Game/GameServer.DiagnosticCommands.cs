@@ -1,6 +1,4 @@
 using System.Text;
-using Alicia.Core.Server;
-using Alicia.Server.Data;
 using Alicia.Server.Diagnostics;
 
 namespace Alicia.Server.Game;
@@ -8,20 +6,7 @@ namespace Alicia.Server.Game;
 public sealed partial class GameServer
 {
     private Dictionary<string, string> _diagnosticAssetHashes = new(StringComparer.Ordinal);
-    public void InitializeDiagnosticAssets(string? assetsRoot = null)
-    {
-        string root = assetsRoot ?? LevelDataLoader.ResolveAssetsRoot();
-        try
-        {
-            _levelData.LoadFromAssets(root, (level, src, msg) => OnLog?.Invoke(level, src, msg));
-            _tables.LoadFromAssets(root, (level, src, msg) => OnLog?.Invoke(level, src, msg));
-            _diagnosticAssetHashes = DiagnosticBundle.FingerprintAssets(root);
-        }
-        finally
-        {
-            AssetFs.ReleaseBundle(root);
-        }
-    }
+    public void InitializeDiagnosticAssets(string? assetsRoot = null) => InitializeGameAssets(assetsRoot);
     public DiagnosticManifest BuildDiagnosticManifest(string uid) => new()
     {
         Uid = uid, AssetSha256 = new(_diagnosticAssetHashes, StringComparer.Ordinal),

@@ -14,6 +14,36 @@ namespace Alicia.Tests;
 public sealed partial class TcpProtocolIntegrationTests
 {
     [Fact]
+    public async Task PlayerServerProcessesPacketsAndWorldDayWithoutRecording()
+    {
+        PlayerSaveManager.SaveWorld(_testUid, new WorldSaveState
+        {
+            SceneName = "map01_lv001", PosX = 169, PosY = 114, PosZ = 388,
+            OwnedChars = ["chr_0003_endmin"], TeamChars = ["chr_0003_endmin"]
+        });
+        using var server = new GameServer(diagnosticsEnabled: false);
+        int port = GetFreeTcpPort();
+        server.Start(port);
+        using var client = new TcpClient();
+        await client.ConnectAsync(IPAddress.Loopback, port);
+        using var stream = client.GetStream();
+        await SendFrameAsync(stream, CmdId.CsLogin, 1, new CsLogin { Uid = _testUid, Token = "test" });
+        await ReadFramesUntilAsync(stream, CmdId.ScEnterSceneNotify, TimeSpan.FromSeconds(8));
+        await SendFrameAsync(stream, CmdId.CsSceneLoadFinish, 2, new CsSceneLoadFinish { SceneName = "map01_lv001" });
+        await SendFrameAsync(stream, CmdId.CsPing, 3, new CsPing());
+        await ReadFramesUntilAsync(stream, CmdId.ScPing, TimeSpan.FromSeconds(8));
+
+        Assert.Contains("unavailable", await server.ExecuteGmCommandAsync("diag start"));
+        Assert.Contains("unavailable", await server.ExecuteGmCommandAsync("dump"));
+        Assert.Contains("Новый день сохранён", await server.ExecuteGmCommandAsync($"newday {Guid.NewGuid():D}"));
+        Assert.Equal(1, PlayerSaveManager.LoadWorld(_testUid, out _).ManualWorldDays);
+
+        var sessions = (ConcurrentDictionary<string, (NetworkStream Stream, SceneInterestManager Interest)>)
+            typeof(GameServer).GetField("_sessions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
+        Assert.Equal(0, Assert.Single(sessions.Values).Interest.Recorder.StepCount);
+    }
+
+    [Fact]
     public void SlowAutomaticCaptureRetainsReplayAndExplicitCaptureStillWorks()
     {
         var player = new SceneInterestManager();

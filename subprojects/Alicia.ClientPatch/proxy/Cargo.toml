@@ -7,5 +7,9 @@ edition = "2021"
 name = "version"
 crate-type = ["cdylib"]
 
+[features]
+default = ["locale-test"]
+locale-test = ["dep:ilhook"]
+
 [dependencies]
-ilhook = "2.3.0"
+ilhook = { version = "2.3.0", optional = true }

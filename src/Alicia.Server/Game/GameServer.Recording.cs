@@ -27,14 +27,23 @@ public sealed partial class GameServer
             if (cmdId == (int)CmdId.CsLogin || !interest.IsAuthenticated)
             {
                 await DispatchCommandCoreAsync(stream, cmdId, bodyBuf, head, endpoint, interest, ct);
-                if (cmdId == (int)CmdId.CsLogin && (interest.Recorder.StepCount > 0 || interest.Recorder.StoppedStepCount > 0))
+#if !ALICIA_PUBLIC
+                if (_diagnosticsEnabled && cmdId == (int)CmdId.CsLogin && (interest.Recorder.StepCount > 0 || interest.Recorder.StoppedStepCount > 0))
                     interest.Recorder.Discontinue("Re-authentication boundary; preceding episode events were discarded.");
+#endif
                 return;
             }
-            using var headBytes = new MemoryStream(); Serializer.Serialize(headBytes, head);
             var step = NewDiagnosticStep("packet");
-            step.CommandId = cmdId; step.HeaderBase64 = Convert.ToBase64String(headBytes.ToArray());
-            step.BodyBase64 = Convert.ToBase64String(bodyBuf);
+#if !ALICIA_PUBLIC
+            step.CommandId = cmdId;
+            if (_diagnosticsEnabled)
+            {
+                using var headBytes = new MemoryStream();
+                Serializer.Serialize(headBytes, head);
+                step.HeaderBase64 = Convert.ToBase64String(headBytes.ToArray());
+                step.BodyBase64 = Convert.ToBase64String(bodyBuf);
+            }
+#endif
             await ExecuteCapturedAsync(interest, step,
                 async () => { await DispatchCommandCoreAsync(stream, cmdId, bodyBuf, head, endpoint, interest, ct); return null; },
                 timing);
@@ -42,6 +51,17 @@ public sealed partial class GameServer
         finally { interest.CommandGate.Release(); }
     }
 
+#if ALICIA_PUBLIC
+    private static DiagnosticStep NewDiagnosticStep(string kind)
+        => new() { UtcTime = DateTimeOffset.UtcNow, RandomSeed = Random.Shared.Next() };
+
+    private static async Task<string?> ExecuteCapturedAsync(SceneInterestManager interest, DiagnosticStep step,
+        Func<Task<string?>> handler, MergeDispatchTiming? timing = null)
+    {
+        using var execution = new DiagnosticExecution(step);
+        return await handler();
+    }
+#else
     private DiagnosticStep NewDiagnosticStep(string kind) => new()
     {
         Kind = kind, UtcTime = DateTimeOffset.UtcNow, RandomSeed = Random.Shared.Next(),
@@ -51,10 +71,13 @@ public sealed partial class GameServer
     private async Task<string?> ExecuteCapturedAsync(SceneInterestManager interest, DiagnosticStep step,
         Func<Task<string?>> handler, MergeDispatchTiming? timing = null)
     {
+        using var execution = new DiagnosticExecution(step);
+        if (!_diagnosticsEnabled)
+            return await handler();
+
         long traceGeneration = interest.LevelScripts.TraceGeneration;
         var recent = interest.LevelScripts.RecentExecutionTrace;
         long traceBefore = recent.Count > 0 ? recent[^1].Sequence : 0;
-        using var execution = new DiagnosticExecution(step);
         long started = Stopwatch.GetTimestamp();
         bool capturing;
         try { capturing = interest.Recorder.Begin(interest, step); }
@@ -102,6 +125,7 @@ public sealed partial class GameServer
             }
         }
     }
+#endif
 
     private sealed class MergeDispatchTiming
     {

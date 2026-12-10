@@ -55,10 +55,13 @@ public sealed partial class GameServer
             var subHead = Serializer.Deserialize<CsHead>(subHeadMs);
 
             count++;
-            string subCmdEnum = CmdIdHelper.ResolveName("IN", subHead.MsgId);
-            string subHex = BitConverter.ToString(subBodyBuf, 0, Math.Min(subBodyBuf.Length, 16)).Replace("-", " ");
-            string subDetail = PacketDebugFormatter.FormatIncoming(subHead.MsgId, subBodyBuf);
-            SniffPacket("IN", subHead.MsgId, subCmdEnum, subHead.UpSeqId, subBodyLen, subHex, $"Unbundled from CsMergeMsg ({endpoint})", subDetail);
+            if (OnPacketSniffed != null)
+            {
+                string subCmdEnum = CmdIdHelper.ResolveName("IN", subHead.MsgId);
+                string subHex = BitConverter.ToString(subBodyBuf, 0, Math.Min(subBodyBuf.Length, 16)).Replace("-", " ");
+                string subDetail = PacketDebugFormatter.FormatIncoming(subHead.MsgId, subBodyBuf);
+                SniffPacket("IN", subHead.MsgId, subCmdEnum, subHead.UpSeqId, subBodyLen, subHex, $"Unbundled from CsMergeMsg ({endpoint})", subDetail);
+            }
 
             await DispatchCommandAsync(stream, subHead.MsgId, subBodyBuf, subHead, endpoint, interest, ct, timing);
         }

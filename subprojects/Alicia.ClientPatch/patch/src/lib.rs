@@ -4,16 +4,29 @@ use std::sync::{LazyLock, RwLock};
 use std::time::{Duration, Instant};
 
 use windows::core::s;
+#[cfg(feature = "diagnostics")]
+use windows::Win32::System::Console::AllocConsole;
 use windows::Win32::{
     Foundation::HINSTANCE,
     System::{
-        Console::AllocConsole,
         LibraryLoader::{GetModuleHandleA, GetProcAddress},
         SystemServices::DLL_PROCESS_ATTACH,
     },
 };
 
+// The patch's println! call sites are diagnostic output. In a player build
+// keep the format checks without evaluating or emitting the logging code.
+#[cfg(not(feature = "diagnostics"))]
+macro_rules! println {
+    ($($arg:tt)*) => {
+        if false {
+            ::std::println!($($arg)*);
+        }
+    };
+}
+
 mod il2cpp;
+#[cfg(feature = "diagnostics")]
 mod alicia_diagnostics;
 mod interceptor;
 mod modules;
@@ -53,7 +66,8 @@ unsafe fn on_attach() {
         }
     }
 
-    unsafe { AllocConsole().unwrap_unchecked() };
+    #[cfg(feature = "diagnostics")]
+    let _ = unsafe { AllocConsole() };
     let started = Instant::now();
 
     // Passively wait for FairGuard unpack + Unity Gfx/Wwise init without touching GameAssembly early
@@ -69,6 +83,7 @@ unsafe fn on_attach() {
 
     load_module!(RiftTravel);
     // Passive collector: reads only explicit targets; never invokes gameplay.
+    #[cfg(feature = "diagnostics")]
     alicia_diagnostics::start();
 
     println!("Initializing modules (t={}ms)...", started.elapsed().as_millis());
