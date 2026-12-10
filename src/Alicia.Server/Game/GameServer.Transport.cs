@@ -145,6 +145,7 @@ public sealed partial class GameServer
                 {
                     await _story.ApplyScriptEffectsAsync(ctx, interest.CurrentScene, proxActivated, proxEffects);
                 }
+                await FlushDexascoWallsAsync(stream, interest, ct);
             }
         }
 

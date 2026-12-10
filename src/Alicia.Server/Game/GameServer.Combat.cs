@@ -64,6 +64,8 @@ public sealed partial class GameServer
         interest.MarkEntityKilled(req.Id);
         if (interest.CurrentScene == "map01_lv006" && req.Id == Triangel)
             await ClearTriangelSummonsAsync(stream, interest, ct);
+        if (interest.CurrentScene == DexascoScene && req.Id == DexascoBoss)
+            await ClearDexascoWallsAsync(ctx);
         if (dropItems.Count == 0)
             PlayerSaveManager.SaveWorld(interest.Uid, interest.ExportWorldSave());
         OnLog?.Invoke("INFO", "Combat", $"Monster killed: Id={req.Id}");
@@ -150,7 +152,7 @@ public sealed partial class GameServer
 
         if (!string.Equals(scene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase) || sceneData == null ||
             req.IdList.Any(id => interest.FindSceneEntity(sceneData, id) == null &&
-                !interest.Visibility.IsAllocatedEncounterMonsterId(id)))
+                !interest.Visibility.IsAllocatedEncounterMonsterId(id) && !interest.Visibility.IsKnownTemporaryInteractive(id)))
         {
             await SendErrorCodeAsync(stream, ErrCode.ErrCommonParamInvalid, "DestroyEntity must target known objects in the loaded scene", ct);
             return;
@@ -160,6 +162,11 @@ public sealed partial class GameServer
         foreach (ulong id in req.IdList)
         {
             if (DungeonHandler.IsCrisisMonster(interest, id)) continue;
+            if (interest.Visibility.RemoveTemporaryInteractive(id))
+            {
+                await ctx.NotifyAsync(CmdId.ScSceneDestroyEntity, new ScSceneDestroyEntity { SceneName = scene, Id = id, Reason = 0 });
+                continue;
+            }
             if (interest.Visibility.TryRemoveEncounterMonster(id))
             {
                 await PublishEncounterMonsterRemovalAsync(stream, interest, id, reason: 0, ct);

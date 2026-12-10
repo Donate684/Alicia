@@ -8,6 +8,22 @@ internal static class FactoryReceiverCircuit
 {
     internal const ulong LogisticsSwitch = 70743;
     private const ulong LogisticsWire = 70739;
+    internal const ulong QuarrySwitch = 1587;
+    internal const ulong QuarryGate = 1514;
+    internal const ulong QuarryWire = 1515;
+    internal const string QuarryReceiver = "map01_lv003_power_port_1";
+
+    internal static bool MatchesQuarry(SceneData? scene) =>
+        scene?.SceneId == "map01_lv003" &&
+        scene.InteractivesById.GetValueOrDefault(QuarrySwitch) is { EntityDataIdKey: "int_eswitch_experbase_1" } control &&
+        scene.InteractivesById.GetValueOrDefault(QuarryGate) is { EntityDataIdKey: "int_edoor_experbase_v1" } &&
+        scene.InteractivesById.GetValueOrDefault(QuarryWire) is { EntityDataIdKey: "int_test_ewire_dynamic" } &&
+        control.ComponentProperties.GetValueOrDefault("ElectricNode")?.Any(p => p.Key == "connected_node_list" &&
+            p.Value is { Type: 14, ValueArray: [{ ValueBit64: (long)QuarryGate }, { ValueBit64: (long)QuarryWire }] }) == true;
+
+    internal static bool? QuarryPower(SessionContext ctx, SceneData? scene) =>
+        MatchesQuarry(scene) && ctx.Interest.CurrentScene == scene!.SceneId
+            ? IsReceiverPowered(ctx, scene.SceneId, QuarryReceiver, QuarryWire) : null;
 
     internal static bool? LogisticsPower(SessionContext ctx, SceneData? scene)
     {
@@ -36,6 +52,12 @@ internal static class FactoryReceiverCircuit
     {
         if (!ctx.Interest.PendingTeleportOnSceneLoad && LogisticsPower(ctx, scene) is bool supplied)
             await SyncSwitchPowerAsync(ctx, scene!.SceneId, LogisticsSwitch, supplied, correctClient);
+    }
+
+    internal static async Task SyncQuarryAsync(SessionContext ctx, SceneData? scene, bool correctClient = false)
+    {
+        if (!ctx.Interest.PendingTeleportOnSceneLoad && QuarryPower(ctx, scene) is bool supplied)
+            await SyncSwitchPowerAsync(ctx, scene!.SceneId, QuarrySwitch, supplied, correctClient);
     }
 
     internal static async Task<(bool Changed, Dictionary<string, DynamicParameter> Properties)?> SyncSwitchPowerAsync(

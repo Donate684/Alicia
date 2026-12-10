@@ -413,7 +413,8 @@ public sealed class FactoryCommandHandler(
         var before = interest.ExportInventorySave();
         var nodes = interest.Inventory.FactoryNodes.ToDictionary(n => n.NodeId);
         var removedConnIds = interest.Inventory.FactoryConnections
-            .Where(c => c.Ports.Any(pt => FactoryPowerGraph.TryResolveNode(pt.Id, nodes, out var owner) && owner == node))
+            .Where(c => c.Ports.Any(pt =>
+                FactoryPowerGraph.TryResolveNode(pt.Id, nodes, _transport.Tables, c.SceneName, out var owner) && owner == node))
             .Select(c => c.Index).ToList();
         interest.Inventory.FactoryNodes.Remove(node);
         if (removedConnIds.Count > 0)

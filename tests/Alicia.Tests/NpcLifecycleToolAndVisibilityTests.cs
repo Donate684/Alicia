@@ -11,6 +11,21 @@ namespace Alicia.Tests;
 
 public sealed class NpcLifecycleToolAndVisibilityTests
 {
+    [Theory]
+    [InlineData("mission_mai_e1m7_q4", 30034, 30035)]
+    [InlineData("mission_mai_e1m7_q8", 30035, 30034)]
+    public void DestinationDemand_SelectsOnlyTheActorAtTheCurrentObjective(string quest, int expected, int other)
+    {
+        var (tables, levels) = WorldProgressionTests.LoadAssets();
+        var scene = levels.GetScene("map01_lv002")!;
+        var interest = new SceneInterestManager();
+        interest.Missions.LoadFromSave(StoryNpcTrackingTests.At("mission_mai_e1m7", quest), tables.Missions);
+        var demands = QuestEntityDemandCollector.Collect(scene.SceneId, scene, interest, tables);
+        Assert.Contains("reconstructed-destination:" + quest, demands[(ulong)expected]);
+        Assert.DoesNotContain((ulong)other, demands.Keys);
+        Assert.DoesNotContain(50048UL, demands.Keys);
+    }
+
     [Fact]
     public void NpcLifecycle_AnalyzesAllRealNpcsWithSourceFile_AndHandlesMissingExtractedDirectory()
     {
@@ -25,6 +40,18 @@ public sealed class NpcLifecycleToolAndVisibilityTests
         Assert.All(report.Npcs, n => Assert.False(string.IsNullOrWhiteSpace(n.SourceFile)));
         Assert.Contains(report.Npcs, n => n.SceneId == "map01_lv001" && n.LevelLogicId == 20006 &&
             n.SourceFile == "map01_lv001_lv_data_sub_mission_e1m2.json");
+
+        var sourcePlacements = new List<(string File, ulong Id, string? Template)>();
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(assetsRoot, "config", "level_data"), "*.json"))
+        {
+            using var file = JsonDocument.Parse(File.ReadAllText(path));
+            if (!file.RootElement.TryGetProperty("npcs", out var npcs) || npcs.ValueKind != JsonValueKind.Array)
+                continue;
+            foreach (var npc in npcs.EnumerateArray())
+                sourcePlacements.Add((Path.GetFileName(path), npc.GetProperty("levelLogicId").GetUInt64(),
+                    npc.GetProperty("entityDataIdKey").GetString()));
+        }
+        Assert.Equal(sourcePlacements.Order(), report.Npcs.Select(n => (n.SourceFile, n.LevelLogicId, (string?)n.EntityDataIdKey)).Order());
 
         string tempRoot = Path.Combine(Path.GetTempPath(), "alicia-npc-lifecycle-" + Guid.NewGuid().ToString("N"));
         string isolatedAssets = Path.Combine(tempRoot, "Repo", "Alicia", "assets");

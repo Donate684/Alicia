@@ -32,7 +32,7 @@ public sealed class EntityVisibilityTracker
     private const float EnterRadius = 80.0f;
     private const float LeaveRadius = 120.0f;
     private const float MinSweepMoveDelta = 3.0f;
-    private const float QuarryCircuitArrivalRadius = 30.0f;
+    private const float PoweredCircuitArrivalRadius = 30.0f;
 
     private const float EnterRadiusSq = EnterRadius * EnterRadius;
     private const float LeaveRadiusSq = LeaveRadius * LeaveRadius;
@@ -50,6 +50,9 @@ public sealed class EntityVisibilityTracker
     private const ulong EncounterMonsterIdStart = 1_900_000;
     private ulong _nextDynamicEntityId = 900_000;
     private readonly HashSet<ulong> _encounterMonsters = [];
+    private readonly Dictionary<ulong, ulong> _temporaryInteractives = [];
+    private readonly HashSet<ulong> _removedTemporaryInteractives = [];
+    private readonly List<ulong> _queuedTemporaryInteractives = [];
     private readonly Dictionary<ulong, Vector> _enemyDropPositions = [];
     // Retained for replaying captures from before loot became a persistent world object.
     private readonly Dictionary<ulong, long> _enemyDropViews = [];
@@ -90,6 +93,8 @@ public sealed class EntityVisibilityTracker
     {
         ClearEnemyDropView();
         RemoveEncounterMonsters();
+        ClearTemporaryInteractives();
+        _removedTemporaryInteractives.Clear();
         _deadEntities.Clear();
         _revealedHiddenEntities.Clear();
         _demands.ClearAll(clearHiddenAndTransforms);
@@ -104,6 +109,8 @@ public sealed class EntityVisibilityTracker
     {
         ClearEnemyDropView();
         RemoveEncounterMonsters();
+        ClearTemporaryInteractives();
+        _removedTemporaryInteractives.Clear();
         SwitchEntityScene(destination);
         _visible.Clear();
         _hasSwept = false;
@@ -142,6 +149,8 @@ public sealed class EntityVisibilityTracker
     {
         ClearEnemyDropView();
         RemoveEncounterMonsters();
+        ClearTemporaryInteractives();
+        _removedTemporaryInteractives.Clear();
         _visible.Clear();
         if (resetDead)
         {
@@ -207,6 +216,13 @@ public sealed class EntityVisibilityTracker
         _host.IsDungeonEntityAllowed(entity) && !_host.IsRetiredStoryEntity(entity) &&
         !_host.IsCollectedSceneObject(entity.LevelLogicId) && !IsExplicitlyHidden(entity.LevelLogicId) && !IsReconstructedBarrierExcluded(entity) &&
         (!entity.DefaultHide || _revealedHiddenEntities.Contains(entity.LevelLogicId) || HasTemporaryDemand(entity.LevelLogicId));
+
+    internal (LvVector3 Position, bool WithinEnterRange) GetNpcStreamingLocation(LvNpc npc, Vector observer)
+    {
+        var position = _demands.GetNpcPosition(_host.CurrentScene, npc);
+        return (position, _host.StreamsWholeScene ||
+            EntityDemandAndJournalTracker.DistanceSq(position, observer) <= EnterRadiusSq);
+    }
 
     private bool IsReconstructedBarrierExcluded(LvEntityBase entity) =>
         entity is LvInteractive { ReconstructedBarrierExclusion: true } &&
@@ -276,6 +292,13 @@ public sealed class EntityVisibilityTracker
         if (_enemyDropViews.Count > 0) checkpoint.EnemyDropViews = new(_enemyDropViews);
     }
 
+    internal void CaptureTemporaryInteractives(DiagnosticCheckpoint checkpoint)
+    {
+        if (_temporaryInteractives.Count > 0) checkpoint.TemporaryInteractives = new(_temporaryInteractives);
+        if (_removedTemporaryInteractives.Count > 0) checkpoint.RemovedTemporaryInteractives = [.. _removedTemporaryInteractives];
+        if (_queuedTemporaryInteractives.Count > 0) checkpoint.QueuedTemporaryInteractives = [.. _queuedTemporaryInteractives];
+    }
+
     public ulong AllocateDynamicEntityId(ulong requestedId)
     {
         if (requestedId >= 1000 && !_visible.ContainsKey(requestedId) && !_deadEntities.Contains(requestedId))
@@ -291,6 +314,52 @@ public sealed class EntityVisibilityTracker
         if (_encounterMonsters.Count >= 32) return false;
         id = ReserveEncounterMonsterId(scene);
         return TrackEncounterMonster(id, position);
+    }
+
+    internal bool TryTrackTemporaryInteractive(SceneData scene, ulong originId, out ulong id)
+    {
+        if (_temporaryInteractives.TryGetValue(originId, out id)) return false;
+        do { id = AllocateDynamicEntityId(0); }
+        while (FindSceneEntity(scene, id) != null);
+        _temporaryInteractives.Add(originId, id);
+        return true;
+    }
+
+    internal bool IsKnownTemporaryInteractive(ulong id) => _temporaryInteractives.ContainsValue(id) || _removedTemporaryInteractives.Contains(id);
+
+    internal bool HasQueuedTemporaryInteractives => _queuedTemporaryInteractives.Count > 0;
+
+    internal void QueueTemporaryInteractive(ulong originId)
+    {
+        if (!_temporaryInteractives.ContainsKey(originId) && !_queuedTemporaryInteractives.Contains(originId))
+            _queuedTemporaryInteractives.Add(originId);
+    }
+
+    internal ulong[] TakeQueuedTemporaryInteractives()
+    {
+        var origins = _queuedTemporaryInteractives.ToArray();
+        _queuedTemporaryInteractives.Clear();
+        return origins;
+    }
+
+    internal bool RemoveTemporaryInteractive(ulong id)
+    {
+        foreach (var (origin, instance) in _temporaryInteractives)
+            if (instance == id)
+            {
+                _removedTemporaryInteractives.Add(id);
+                return _temporaryInteractives.Remove(origin);
+            }
+        return false;
+    }
+
+    internal ulong[] ClearTemporaryInteractives()
+    {
+        _queuedTemporaryInteractives.Clear();
+        var ids = _temporaryInteractives.Values.ToArray();
+        _removedTemporaryInteractives.UnionWith(ids);
+        _temporaryInteractives.Clear();
+        return ids;
     }
 
     internal ulong ReserveEncounterMonsterId(SceneData scene)
@@ -497,6 +566,11 @@ public sealed class EntityVisibilityTracker
         return dependencies;
     }
 
+    internal void RestoreStreamingDependencies(SceneData scene)
+    {
+        _streamingDependencies = CollectStreamingDependencies(scene);
+    }
+
     private HashSet<ulong>? DeferredCircuitActors(SceneData scene, Vector position, out bool circuitCanEnter)
     {
         circuitCanEnter = false;
@@ -509,7 +583,7 @@ public sealed class EntityVisibilityTracker
             // Seed the three native actors together near the authored controller center.
             if (circuit.StartShapes.Any(shape =>
                     EntityDemandAndJournalTracker.DistanceSq(shape.Offset, position) <=
-                    QuarryCircuitArrivalRadius * QuarryCircuitArrivalRadius))
+                    PoweredCircuitArrivalRadius * PoweredCircuitArrivalRadius))
             {
                 circuitCanEnter = true;
                 continue;
@@ -518,6 +592,37 @@ public sealed class EntityVisibilityTracker
             deferred.Add(circuit.Source);
             deferred.Add(circuit.Door);
             deferred.Add(circuit.Terminal);
+        }
+        foreach (var circuit in DoorStateSync.BatteryArrivalCircuits(scene))
+        {
+            if (_visible.ContainsKey(circuit.Door.LevelLogicId) ||
+                !DoorStateSync.IsBatteryCircuitPowered(scene, circuit, IsEntityDead, _host.TryGetInteractiveBool))
+                continue;
+            if (EntityDemandAndJournalTracker.DistanceSq(circuit.Door.Position, position) <=
+                PoweredCircuitArrivalRadius * PoweredCircuitArrivalRadius)
+            {
+                circuitCanEnter = true;
+                continue;
+            }
+
+            deferred ??= [];
+            deferred.UnionWith(circuit.Actors);
+        }
+        foreach (var (door, source, actors) in DoorStateSync.SwitchArrivalCircuits(scene))
+        {
+            if (_visible.ContainsKey(door.LevelLogicId) || IsEntityDead(source) ||
+                !_host.TryGetInteractiveBool(source, "is_on", out bool powered) || !powered ||
+                door.LevelLogicId == DoorStateSync.WarehouseGate &&
+                (!_host.TryGetInteractiveBool(door.LevelLogicId, "is_opened", out bool open) || !open))
+                continue;
+            if (EntityDemandAndJournalTracker.DistanceSq(door.Position, position) <=
+                PoweredCircuitArrivalRadius * PoweredCircuitArrivalRadius)
+            {
+                circuitCanEnter = true;
+                continue;
+            }
+            deferred ??= [];
+            deferred.UnionWith(actors);
         }
         return deferred;
     }
@@ -758,6 +863,13 @@ public sealed class EntityVisibilityTracker
         if (c.EnemyDropViews != null)
             foreach (var (id, expires) in c.EnemyDropViews) _enemyDropViews[id] = expires;
         _encounterMonsters.Clear();
+        _temporaryInteractives.Clear();
+        if (c.TemporaryInteractives != null)
+            foreach (var (origin, id) in c.TemporaryInteractives) _temporaryInteractives.Add(origin, id);
+        _removedTemporaryInteractives.Clear();
+        if (c.RemovedTemporaryInteractives != null) _removedTemporaryInteractives.UnionWith(c.RemovedTemporaryInteractives);
+        _queuedTemporaryInteractives.Clear();
+        if (c.QueuedTemporaryInteractives != null) _queuedTemporaryInteractives.AddRange(c.QueuedTemporaryInteractives);
         _visible.Clear();
         foreach (var (id, v) in c.Visible) _visible[id] = (v.EntityType, v.Position);
         _nextDynamicEntityId = c.NextDynamicId;

@@ -950,6 +950,7 @@ public sealed class FactorySyncAndSimulationService(
         var scene = _transport.LevelData.GetScene(ctx.Interest.CurrentScene);
         await WarehouseTutorialCircuit.SyncAsync(ctx, scene, _events);
         await FactoryReceiverCircuit.SyncLogisticsAsync(ctx, scene);
+        await FactoryReceiverCircuit.SyncQuarryAsync(ctx, scene);
     }
 
     public async Task AdvanceQuestsAfterFactoryOpAsync(SessionContext ctx)

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Text.Json;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
 using Alicia.Core.Server;
@@ -166,8 +167,16 @@ public sealed partial class TcpProtocolIntegrationTests : IDisposable
 
         // 6. Verify live debug snapshot reflects connected session
         string debugJson = _server.GetDebugStateJson();
-        Assert.Contains(_testUid, debugJson);
-        Assert.Contains("map01_dg003", debugJson);
+        using var debugState = JsonDocument.Parse(debugJson);
+        var snapshot = Assert.Single(debugState.RootElement.GetProperty("sessions").EnumerateArray());
+        Assert.Equal(_testUid, snapshot.GetProperty("uid").GetString());
+        Assert.Equal("map01_dg003", snapshot.GetProperty("scene").GetString());
+        Assert.False(snapshot.GetProperty("npcSceneLoading").GetBoolean());
+        var npcPlacements = snapshot.GetProperty("npcPlacements").EnumerateArray().ToDictionary(n => n.GetProperty("id").GetUInt64());
+        Assert.Equal(6, npcPlacements.Count);
+        Assert.False(npcPlacements[167].GetProperty("eligible").GetBoolean());
+        Assert.False(npcPlacements[167].GetProperty("streamed").GetBoolean());
+        Assert.Equal("default-hidden-awaiting-show", npcPlacements[167].GetProperty("reason").GetString());
 
         // A story grant is an incremental update. Replaying the login snapshot duplicates char key 1.
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;

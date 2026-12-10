@@ -324,7 +324,8 @@ public sealed class SectorRelayTowerTests
         Assert.Equal(gate.NodeId * 100 + 1, actual.ComponentPos[22]);
         Assert.Equal(port.ComponentId, actual.ComponentPos[22]);
         Assert.False(port.PowerPole!.InPower);
-        Assert.True(FactoryPowerGraph.TryResolveNode(port.ComponentId, inventory.FactoryNodes.ToDictionary(n => n.NodeId), out var target));
+        Assert.True(FactoryPowerGraph.TryResolveNode(port.ComponentId, inventory.FactoryNodes.ToDictionary(n => n.NodeId),
+            tables, gate.SceneName, out var target));
         Assert.Same(gate, target);
         var pole = new SavedFactoryNode { NodeId = 62, TemplateId = "power_pole_2", SceneName = gate.SceneName };
         var hub = inventory.FactoryNodes.Single(n => n.NodeId == 1);

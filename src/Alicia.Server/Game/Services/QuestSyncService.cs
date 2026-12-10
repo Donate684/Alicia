@@ -169,6 +169,9 @@ public sealed class QuestSyncService(
         // 70004 OnMissionStateChanged branch also releases battle music blocking.
         if (update.MissionUpdates.Any(m => m.MissionId == StoryScenePhases.StealthMission && m.MissionState == 3))
             await _story.SyncRetiredStealthPhaseAsync(ctx);
+        if (interest.CurrentScene == RemainingSideMissions.Hub &&
+            update.MissionUpdates.Any(m => m.MissionId == HubStoryPlacements.EarlyPopulationMission && m.MissionState == 3))
+            await _story.SyncStoryVisibilityAsync(ctx);
         if (interest.CurrentScene == RemainingSideMissions.Park &&
             update.MissionUpdates.Any(m => m.MissionId == StoryScenePhases.ParkTerminalMission && m.MissionState == 3))
             await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, interest.CurrentScene, [.. StoryScenePhases.ParkTerminalControllers]);

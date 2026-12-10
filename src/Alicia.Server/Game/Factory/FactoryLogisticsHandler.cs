@@ -650,8 +650,8 @@ public sealed class FactoryLogisticsHandler(
         string sceneName = string.IsNullOrEmpty(ac.SceneName) ? interest.CurrentScene : ac.SceneName;
         var nodes = interest.Inventory.FactoryNodes.ToDictionary(n => n.NodeId);
         if (ac.Type != 0 || sceneName != interest.CurrentScene || ac.Ports.Count != 2 || ac.Ports[0].Id == ac.Ports[1].Id ||
-            !FactoryPowerGraph.TryResolveNode(ac.Ports[0].Id, nodes, out var first) ||
-            !FactoryPowerGraph.TryResolveNode(ac.Ports[1].Id, nodes, out var second) ||
+            !FactoryPowerGraph.TryResolveNode(ac.Ports[0].Id, nodes, _transport.Tables, sceneName, out var first) ||
+            !FactoryPowerGraph.TryResolveNode(ac.Ports[1].Id, nodes, _transport.Tables, sceneName, out var second) ||
             first.Belt != null || second.Belt != null || first.NodeId == second.NodeId || first.SceneName != sceneName || second.SceneName != sceneName ||
             _sync.GetFactoryRegion(sceneName) != regionName)
         {
@@ -660,8 +660,8 @@ public sealed class FactoryLogisticsHandler(
         }
         var duplicate = interest.Inventory.FactoryConnections.FirstOrDefault(c => c.SceneName == sceneName &&
             c.Type == ac.Type && c.Ports.Count == 2 &&
-            FactoryPowerGraph.TryResolveNode(c.Ports[0].Id, nodes, out var a) &&
-            FactoryPowerGraph.TryResolveNode(c.Ports[1].Id, nodes, out var b) &&
+            FactoryPowerGraph.TryResolveNode(c.Ports[0].Id, nodes, _transport.Tables, sceneName, out var a) &&
+            FactoryPowerGraph.TryResolveNode(c.Ports[1].Id, nodes, _transport.Tables, sceneName, out var b) &&
             ((a == first && b == second) || (a == second && b == first)));
         if (duplicate != null)
         {

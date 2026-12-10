@@ -777,6 +777,36 @@ public sealed class SideMissionScriptAcceptanceTests
     }
 
     [Fact]
+    public async Task CompletingE1m2RetiresTheWholeEarlyHubNpcFile()
+    {
+        const string map = "map01_lv001";
+        var position = new Vector(421.181f, 106.056f, 235.337f);
+        using var session = new Session(position: position, sceneName: map);
+        var load = new CsSceneLoadFinish { SceneName = map };
+        await session.Dispatch(CmdId.CsSceneLoadFinish, load);
+        Assert.True(session.Player.IsEntityVisible(20104));
+        Assert.True(session.Player.IsEntityVisible(20124));
+        var early = session.Scene.Npcs.Where(npc => HubStoryPlacements.IsEarlyPopulation(map, npc)).ToArray();
+        Assert.Equal(14, early.Length);
+
+        var save = session.Player.Missions.ExportSave();
+        save.Missions.Add(new() { MissionId = HubStoryPlacements.EarlyPopulationMission, MissionState = 3 });
+        session.LoadMissionState(save);
+        var frames = await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId, MotionInfo = new() { Position = position } }]
+        });
+        var removed = frames.Where(frame => frame.Head.MsgId == (int)CmdId.ScObjectLeaveView)
+            .SelectMany(frame => Read<ScObjectLeaveView>(frame.Body).ObjList).Select(obj => obj.ObjId).ToHashSet();
+        Assert.Contains(20104UL, removed);
+        Assert.Contains(20124UL, removed);
+        Assert.All(early, npc => Assert.True(session.Player.IsRetiredStoryEntity(npc)));
+        Assert.All(session.Scene.Npcs.Except(early), npc => Assert.False(session.Player.IsRetiredStoryEntity(npc)));
+        await session.Dispatch(CmdId.CsSceneLoadFinish, load);
+        Assert.All(early, npc => Assert.False(session.Player.IsEntityVisible(npc.LevelLogicId)));
+    }
+
+    [Fact]
     public async Task HubRebuildRetiresTheAuthoredBarrierListAndOldTassiaOnExistingSaves()
     {
         const string map = ReadingSideMission.Map;
@@ -908,6 +938,154 @@ public sealed class SideMissionScriptAcceptanceTests
         static DynamicParameter Bool(bool value) => new() { ValueType = 1, RealType = 1, ValueBoolList = [value] };
         static bool IsDoorUpdate((CsHead Head, byte[] Body) frame) => frame.Head.MsgId == (int)CmdId.ScSceneUpdateInteractiveProperty &&
             Read<ScSceneUpdateInteractiveProperty>(frame.Body).Id == 1239;
+    }
+
+    [Fact]
+    public async Task HubRailcarConsoleStateArrivesBeforeLevelScriptsOnDistantLoad()
+    {
+        const string map = "map01_lv001";
+        using var session = new Session(position: new(276.2f, 115.8f, 371.5f), sceneName: map);
+        session.Player.UpdateInteractiveProperties(30277, new Dictionary<string, DynamicParameter>
+        {
+            ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] }
+        });
+        var frames = await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = map });
+        int sceneInfo = frames.FindIndex(frame => frame.Head.MsgId == (int)CmdId.ScSelfSceneInfo);
+        Assert.True(sceneInfo > 0);
+        var console = Assert.Single(frames.Take(sceneInfo)
+            .Where(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .SelectMany(frame => Read<ScObjectEnterView>(frame.Body).Detail!.InteractiveList),
+            actor => actor.CommonInfo?.Id == 30277);
+        Assert.True(Assert.Single(console.Properties["is_on"].ValueBoolList));
+    }
+
+    [Fact]
+    public async Task QuarryReceiverNeedsFactoryPowerBeforeItsSwitchOpensTheGate()
+    {
+        const string map = "map01_lv003";
+        using var session = new Session(position: new(316.326f, 131.755f, 436.393f), sceneName: map);
+        Assert.True(FactoryReceiverCircuit.MatchesQuarry(session.Scene));
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = map });
+        var inventory = session.Player.Inventory;
+        var receiver = Assert.Single(inventory.FactoryNodes, node => node.InstKey == FactoryReceiverCircuit.QuarryReceiver);
+        Assert.Equal(1515UL, receiver.LogicTargetId);
+        Assert.Equal("int_fac_power_port_1", receiver.InteractiveTemplateId);
+        var loaded = await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = map });
+        Assert.Contains(loaded.Where(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .SelectMany(frame => Read<ScObjectEnterView>(frame.Body).Detail!.InteractiveList),
+            actor => actor.CommonInfo?.Id == receiver.InteractiveObjectId);
+        Assert.False(await Press());
+        Assert.False(session.Player.TryGetInteractiveBool(1514, "is_opened", out bool open) && open);
+
+        var root = Assert.Single(inventory.FactoryNodes, node => node.SceneName == "map01_lv001" &&
+            node.TemplateId == "sp_hub_1" && node.RepairId.Length == 0);
+        var hubGate = Assert.Single(inventory.FactoryNodes, node => node.InstKey == "map01_lv001_power_gate_2");
+        var quarryGate = Assert.Single(inventory.FactoryNodes, node => node.InstKey == "map01_lv003_power_gate_1");
+        inventory.FactoryConnections.Add(new()
+        {
+            Index = inventory.AllocateFactoryConnectionIndex(), SceneName = root.SceneName,
+            Ports = [new() { Id = root.NodeId }, new() { Id = hubGate.NodeId * 100 + 1 }]
+        });
+        var link = await session.Dispatch(CmdId.CsFactoryOp, new CsFactoryOp
+        {
+            OpType = (int)FactoryOpType.AddConnection,
+            AddConnection = new() { SceneName = map, Ports = [new() { Id = quarryGate.NodeId * 100 + 1 },
+                new() { Id = receiver.NodeId * 100 + 1 }] }
+        });
+        Assert.Equal(0, Read<ScFactoryOpRet>(Assert.Single(link, frame => frame.Head.MsgId == (int)CmdId.ScFactoryOpRet).Body).RetCode);
+        Assert.Contains(inventory.FactoryConnections, edge => edge.SceneName == map &&
+            edge.Ports.Any(port => port.Id == receiver.NodeId * 100 + 1));
+        Assert.Contains(link.Where(frame => frame.Head.MsgId == (int)CmdId.ScFactoryModifyRegionComponents)
+            .SelectMany(frame => Read<ScFactoryModifyRegionComponents>(frame.Body).Components),
+            component => component.ComponentId == receiver.NodeId * 100 + 1 && component.PowerPole?.InPower == true);
+        Assert.True(session.Player.TryGetInteractiveBool(1587, "is_enabled", out bool enabled) && enabled);
+        Assert.True(await Press());
+        Assert.True(session.Player.TryGetInteractiveBool(1514, "is_opened", out open) && open);
+
+        async Task<bool> Press()
+        {
+            await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
+            {
+                SceneName = map, Id = 1587,
+                Properties = new() { ["is_on"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+            });
+            return session.Player.TryGetInteractiveBool(1587, "is_on", out bool on) && on;
+        }
+    }
+
+    [Fact]
+    public async Task TurnedOnOneShotSwitchStreamsWithDoorAndRejectsStaleClose()
+    {
+        const string map = "map01_lv001";
+        using var session = new Session(position: new(276, 116, 371), sceneName: map);
+        var on = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] };
+        session.Player.UpdateInteractiveProperties(70447, new Dictionary<string, DynamicParameter> { ["is_on"] = on });
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = map });
+        Assert.False(session.Player.IsEntityVisible(70428));
+        Assert.False(session.Player.IsEntityVisible(70447));
+        var frames = await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId,
+                MotionInfo = new() { Position = new(576, 118, 414) } }]
+        });
+        var circuit = Assert.Single(frames.Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .Select(f => Read<ScObjectEnterView>(f.Body).Detail!.InteractiveList),
+            actors => actors.Any(actor => actor.CommonInfo?.Id == 70428));
+        Assert.Contains(circuit, actor => actor.CommonInfo?.Id == 70447);
+        Assert.Contains(circuit, actor => actor.CommonInfo?.Id == 70432);
+        Assert.Contains(circuit, actor => actor.CommonInfo?.Id == 70428 && actor.Properties["is_opened"].ValueBoolList is [true]);
+        await session.Dispatch(CmdId.CsSceneUpdateInteractiveProperty, new CsSceneUpdateInteractiveProperty
+        {
+            SceneName = map, Id = 70428,
+            Properties = new() { ["is_opened"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [false] } }
+        });
+        Assert.True(session.Player.TryGetInteractiveBool(70428, "is_opened", out bool open) && open);
+    }
+
+    [Theory]
+    [InlineData(70528, 70433, 70546, 70555)]
+    [InlineData(70573, 70556, 70531, 70567)]
+    public async Task HubPoweredBatteryDoorEntersWithCircuitWhenApproachedFromFarAway(
+        ulong source, ulong wire, ulong input, ulong door)
+    {
+        const string map = "map01_lv001";
+        using var session = new Session(position: new(276.1f, 115.2f, 371.5f), sceneName: map);
+        ulong[] sources = door == 70567 ? [source, 70562, 70569] : [source];
+        ulong[] circuit = door == 70567 ? [source, wire, input, door, 70562, 70569, 70566, 70532] :
+            [source, wire, input, door];
+        foreach (ulong id in sources)
+            session.Player.UpdateInteractiveProperties(id,
+                new Dictionary<string, DynamicParameter> { ["is_locked"] = Bool(false), ["is_on"] = Bool(true) });
+        var definition = Assert.Single(DoorStateSync.BatteryArrivalCircuits(session.Scene), group => group.Door.LevelLogicId == door);
+        if (door == 70567)
+        {
+            session.Player.UpdateInteractiveProperties(70569, new Dictionary<string, DynamicParameter> { ["is_on"] = Bool(false) });
+            Assert.False(DoorStateSync.IsBatteryCircuitPowered(session.Scene, definition, session.Player));
+            session.Player.UpdateInteractiveProperties(70569, new Dictionary<string, DynamicParameter> { ["is_on"] = Bool(true) });
+        }
+        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = map });
+        foreach (ulong id in circuit)
+            Assert.False(session.Player.IsEntityVisible(id));
+
+        var center = session.Scene.InteractivesById[door].Position;
+        await Move(center.X + 31);
+        Assert.All(circuit, id => Assert.False(session.Player.IsEntityVisible(id)));
+        var frames = await Move(center.X + 29);
+        var packet = Assert.Single(frames.Where(frame => frame.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .Select(frame => Read<ScObjectEnterView>(frame.Body)),
+            enter => enter.Detail!.InteractiveList.Any(actor => actor.CommonInfo?.Id == door));
+        var actors = packet.Detail!.InteractiveList.ToDictionary(actor => actor.CommonInfo!.Id);
+        Assert.All(circuit, id => Assert.Contains(id, actors.Keys));
+        Assert.True(Assert.Single(actors[door].Properties["is_opened"].ValueBoolList));
+
+        Task<List<(CsHead Head, byte[] Body)>> Move(float x) =>
+            session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+            {
+                MoveInfo = [new() { ObjId = session.Player.LeaderObjId,
+                    MotionInfo = new() { Position = new(x, center.Y, center.Z) } }]
+            });
+
+        static DynamicParameter Bool(bool value) => new() { ValueType = 1, ValueBoolList = [value] };
     }
 
     [Theory]
@@ -1527,6 +1705,26 @@ public sealed class SideMissionScriptAcceptanceTests
         Assert.True(session.Player.TryGetInteractiveBool(70692, "is_opened", out gateOpen) && !gateOpen);
         await Kill(30380);
         Assert.True(session.Player.TryGetInteractiveBool(70692, "is_opened", out gateOpen) && gateOpen);
+
+        session.Player.Position = new(276, 116, 371);
+        var distantLoad = await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = scene });
+        Assert.Contains(DoorStateSync.SwitchArrivalCircuits(session.Scene), binding => binding.Door.LevelLogicId == 70692);
+        Assert.True(session.Player.TryGetInteractiveBool(70693, "is_on", out bool switchOn) && switchOn);
+        Assert.True(session.Player.Visibility.IsEligibleForStreaming(session.Scene.InteractivesById[70693]),
+            session.Player.GetEntityVisibilityReason(session.Scene.InteractivesById[70693]));
+        Assert.False(session.Player.IsEntityVisible(70692));
+        var approach = await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
+        {
+            MoveInfo = [new() { ObjId = session.Player.LeaderObjId,
+                MotionInfo = new() { Position = new(549.6997f, 106.10541f, 289.36404f) } }]
+        });
+        var enters = distantLoad.Concat(approach).Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .Select(f => Read<ScObjectEnterView>(f.Body).Detail!.InteractiveList).ToList();
+        int gatePacket = enters.FindIndex(actors => actors.Any(actor => actor.CommonInfo?.Id == 70692));
+        Assert.True(gatePacket >= 0);
+        var actorsAtArrival = enters.Take(gatePacket + 1).SelectMany(actors => actors).ToList();
+        Assert.Contains(actorsAtArrival, actor => actor.CommonInfo?.Id == 70693);
+        Assert.Contains(actorsAtArrival, actor => actor.CommonInfo?.Id == 70737);
 
         // An older save can still have the arena's closed flag when the player returns.
         session.Player.UpdateInteractiveProperties(70692, closeGate.Properties);

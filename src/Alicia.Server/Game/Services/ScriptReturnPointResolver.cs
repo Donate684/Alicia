@@ -59,6 +59,17 @@ public static class ScriptReturnPointResolver
     public static HashSet<ulong> GetNativeDependencies(SceneData scene, LevelScriptManager scripts)
     {
         var ids=GetReferences(scene,scripts).Select(r=>r.Actor).ToHashSet();
+        // Native Hub script 5 reads the saved console state on activation to choose the railcar decoration.
+        if (scene.SceneId == "map01_lv001" &&
+            scene.InteractivesById.GetValueOrDefault(30277UL) is { EntityDataIdKey: "int_console_union", DefaultHide: false } &&
+            scene.ScriptsById.GetValueOrDefault(5)?.GetParsedGraph() is { } hub &&
+            hub.HasHeader("OnScriptActive") && hub.GettersById.TryGetValue(72, out var console) &&
+            IsType(console, "GetTargetPropertyBool") &&
+            console.TryGetProperty("_target", out var targetParam) && IsSource(targetParam, 0) &&
+            targetParam.TryGetProperty("constValue", out var targetValue) && targetValue.ValueKind == JsonValueKind.Object &&
+            targetValue.TryGetProperty("logicId", out var consoleId) &&
+            consoleId.TryGetUInt64(out ulong railcarConsole) && railcarConsole == 30277)
+            ids.Add(railcarConsole);
         foreach(var (owner,runtime) in scripts.GetSceneRuntimes(scene.SceneId) ?? new Dictionary<int,ScriptRuntimeState>())
         {
             if(runtime.State!=LevelScriptState.Active ||

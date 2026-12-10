@@ -27,6 +27,18 @@ internal static class QuestEntityDemandCollector
 
         foreach (ulong id in interest.Missions.GetRequiredTrackingEntityIds(tables.Missions, sceneName, sceneData))
             AddDemand(id, "quest-tracking");
+        foreach (var quest in interest.Missions.ActiveQuests.Values.Where(q => q.QuestState == 2))
+        {
+            var definition = interest.Missions.ResolveQuestDefinition(quest.QuestId, tables.Missions);
+            if (definition == null) continue;
+            foreach (var objective in definition.Objectives)
+            {
+                var condition = objective.Condition;
+                if (condition != null && quest.Objectives.GetValueOrDefault(condition.ConditionId)?.IsComplete != true &&
+                    DestinationNpcPlacement.Resolve(sceneData, condition) is { } npc)
+                    AddDemand(npc.LevelLogicId, $"reconstructed-destination:{quest.QuestId}/{condition.AreaId}");
+            }
+        }
         foreach (ulong id in RemainingSideMissionWorld.Demands(sceneName, interest, tables.Missions))
         {
             AddDemand(id, "side-mission-placement");

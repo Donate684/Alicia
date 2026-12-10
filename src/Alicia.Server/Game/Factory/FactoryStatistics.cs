@@ -20,16 +20,18 @@ internal sealed class FactoryStatistics
         if (region == null) return snapshot;
         var regions = (links.GetValueOrDefault(region) ?? [region]).ToHashSet(StringComparer.Ordinal);
         var powered = regions.Where(network.ContainsKey).SelectMany(r => network[r].PoweredNodes).ToHashSet();
-        var nodes = inventory.FactoryNodes.Where(n => powered.Contains(n.NodeId)).ToDictionary(n => n.NodeId);
-        snapshot.Other.InPowerBuilding = nodes.Values.Count(n => tables.GetFactoryNodeDefinition(n.TemplateId).Building.PowerConsume > 0);
+        var nodes = inventory.FactoryNodes.ToDictionary(n => n.NodeId);
+        snapshot.Other.InPowerBuilding = powered.Count(id => nodes.TryGetValue(id, out var node) &&
+            tables.GetFactoryNodeDefinition(node.TemplateId).Building.PowerConsume > 0);
 
         var distinctWires = new HashSet<(uint, uint)>();
         double length = 0;
         foreach (var wire in inventory.FactoryConnections)
         {
             if (wire.Type != 0 || wire.Ports.Count != 2 ||
-                !FactoryPowerGraph.TryResolveNode(wire.Ports[0].Id, nodes, out var first) ||
-                !FactoryPowerGraph.TryResolveNode(wire.Ports[1].Id, nodes, out var second) ||
+                !FactoryPowerGraph.TryResolveNode(wire.Ports[0].Id, nodes, tables, wire.SceneName, out var first) ||
+                !FactoryPowerGraph.TryResolveNode(wire.Ports[1].Id, nodes, tables, wire.SceneName, out var second) ||
+                !powered.Contains(first.NodeId) || !powered.Contains(second.NodeId) ||
                 first.NodeId == second.NodeId || first.SceneName != second.SceneName ||
                 (wire.SceneName.Length > 0 && wire.SceneName != first.SceneName) ||
                 !distinctWires.Add((Math.Min(first.NodeId, second.NodeId), Math.Max(first.NodeId, second.NodeId))))

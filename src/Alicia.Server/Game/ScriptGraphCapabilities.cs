@@ -67,6 +67,7 @@ public static class ScriptGraphCapabilities
         "action" when type == "SetTargetPropertyString" => "implemented-literal-local-target-single-key-string-only",
         "action" when type == "ShowEntity" => "implemented-local-or-native-callback-boundary",
         "action" when type == "ShowEntityList" => "implemented-local-list-or-native-callback-boundary",
+        "action" when type == "SpawnTempEntity" => "reviewed-native-interactive-request-or-unsupported",
         "action" when type == "HideEntityList" => "implemented-local-constant-or-blackboard-list-no-callback",
         "action" when type == "PushableBoxReset" => "client-physics-literal-source",
         "action" when type == "SetTargetForceInFight" => "client-combat-literal-target-and-flag",

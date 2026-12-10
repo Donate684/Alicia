@@ -87,6 +87,17 @@
   },
   {
     "SceneId": "map01_lv003",
+    "TemplateId": "power_port_1",
+    "InstKey": "map01_lv003_power_port_1",
+    "InteractiveObjectId": 950012,
+    "InteractiveTemplateId": "int_fac_power_port_1",
+    "AnchorId": 1515,
+    "Offset": { "x": 0, "y": 0, "z": 0 },
+    "LogicTargetId": 1515,
+    "Provenance": "FactoryTable.specialPowerPole names the Quarry receiver. Position reconstructed at the authored cable 1515, which is connected to switch 1587 and gate 1514."
+  },
+  {
+    "SceneId": "map01_lv003",
     "TemplateId": "power_gate_1",
     "InstKey": "map01_lv003_power_gate_1",
     "InteractiveObjectId": 950006,

@@ -78,6 +78,13 @@ public sealed class AnchorCoreStartupTests
         public void Enter(string quest) => Player.LoadSaves(Player.Uid,
             new() { SceneName = Map, PosX = 683.75f, PosY = 68.53f, PosZ = 120.48f },
             new(), StoryNpcTrackingTests.At(Tables.Missions.GetQuestOwner(quest)!.MissionId, quest), new(), Tables);
+        public void Enter(string quest, string scene, Vector position)
+        {
+            Player.LoadSaves(Player.Uid, new() { SceneName = scene, PosX = position.X, PosY = position.Y, PosZ = position.Z },
+                new(), StoryNpcTrackingTests.At(Tables.Missions.GetQuestOwner(quest)!.MissionId, quest), new(), Tables);
+            Scene = ((IServerTransport)_server).LevelData.GetScene(scene)!;
+            Player.BindMissionCatalog(Tables.Missions);
+        }
         public string Root => _root;
         public void PrepareWave(bool corrupted = false, string quest = "mission_mai_e2m7_q#6c5683")
         {

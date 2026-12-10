@@ -94,8 +94,8 @@ public static class FactoryPowerGraph
         {
             if (connection.Type != 0 || connection.Ports.Count != 2) continue;
             // AddConnection currently carries scene power links between factory node endpoints.
-            if (!TryResolveNode(connection.Ports[0].Id, byId, out var first) ||
-                !TryResolveNode(connection.Ports[1].Id, byId, out var second) ||
+            if (!TryResolveNode(connection.Ports[0].Id, byId, tables, connection.SceneName, out var first) ||
+                !TryResolveNode(connection.Ports[1].Id, byId, tables, connection.SceneName, out var second) ||
                 first.NodeId == second.NodeId ||
                 !string.Equals(first.SceneName, second.SceneName, StringComparison.OrdinalIgnoreCase) ||
                 (!string.IsNullOrEmpty(connection.SceneName) &&
@@ -187,23 +187,34 @@ public static class FactoryPowerGraph
         return definition.PowerGeneration;
     }
 
-    public static bool TryResolveNode(ulong endpointId, IReadOnlyDictionary<uint, SavedFactoryNode> nodes,
-        out SavedFactoryNode node)
+    internal static bool TryResolveNode(ulong endpointId, IReadOnlyDictionary<uint, SavedFactoryNode> nodes,
+        TableAssetsLoader tables, string scene, out SavedFactoryNode node)
     {
-        // Node identifiers are the endpoints used by the implemented scene-connection protocol.
-        if (endpointId <= uint.MaxValue && nodes.TryGetValue((uint)endpointId, out var found))
+        // The wire carries a component ID. A later building can have that same number as its node ID.
+        if (endpointId <= uint.MaxValue && endpointId % 100 == 1 &&
+            nodes.TryGetValue((uint)(endpointId / 100), out var owner) && MatchesScene(owner) &&
+            tables.GetFactoryNodeDefinition(owner.TemplateId).Kind is FactoryNodeKind.PowerPole or
+                FactoryNodeKind.PowerGate or FactoryNodeKind.PowerPort or FactoryNodeKind.PowerTerminal or FactoryNodeKind.Hub)
+        {
+            node = owner;
+            return true;
+        }
+        // Older profiles and supported requests also carry raw node IDs or a machine's first component.
+        if (endpointId <= uint.MaxValue && nodes.TryGetValue((uint)endpointId, out var found) && MatchesScene(found))
         {
             node = found;
             return true;
         }
-        // PowerPole endpoints can identify their component rather than the owning node.
         if (endpointId <= uint.MaxValue && endpointId % 100 == 1 &&
-            nodes.TryGetValue((uint)(endpointId / 100), out var owner))
+            nodes.TryGetValue((uint)(endpointId / 100), out owner) && MatchesScene(owner))
         {
             node = owner;
             return true;
         }
         node = null!;
         return false;
+
+        bool MatchesScene(SavedFactoryNode candidate) => string.IsNullOrEmpty(scene) ||
+            string.Equals(candidate.SceneName, scene, StringComparison.OrdinalIgnoreCase);
     }
 }

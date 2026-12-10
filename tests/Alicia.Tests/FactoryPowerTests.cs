@@ -220,6 +220,29 @@ public sealed class FactoryPowerTests
     }
 
     [Fact]
+    public void PowerGraph_ResolvesRelayComponentEvenWhenABeltHasTheSameNodeId()
+    {
+        const string quarry = "map01_lv003";
+        var (tables, _) = WorldProgressionTests.LoadAssets();
+        var homeGate = Node(4, "power_gate_1");
+        homeGate.InstKey = "map01_lv001_power_gate_2";
+        var quarryGate = Node(64, "power_gate_1", quarry);
+        quarryGate.InstKey = "map01_lv003_power_gate_1";
+        var belt = Node(401, "grid_belt_01");
+        belt.Belt = new();
+        SavedFactoryNode[] nodes = [Node(1, "sp_hub_1"), homeGate, Node(62, "power_pole_2"),
+            quarryGate, Node(129, "power_pole_2", quarry), belt];
+        SavedFactoryConnection[] connections = [Link(20, 1, 6201), Link(22, 6201, 401),
+            Link(40, 6401, 12901, quarry)];
+
+        var power = FactoryPowerGraph.Evaluate(nodes, connections, tables);
+        Assert.Contains(4u, power.PoweredNodes);
+        Assert.Contains(64u, power.PoweredNodes);
+        Assert.Contains(129u, power.PoweredNodes);
+        Assert.DoesNotContain(401u, power.PoweredNodes);
+    }
+
+    [Fact]
     public void PowerGraph_SuppliesBothMachinesThatOverlapThePylonRange()
     {
         var (tables, _) = WorldProgressionTests.LoadAssets();

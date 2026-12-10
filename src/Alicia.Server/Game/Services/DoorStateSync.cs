@@ -7,11 +7,13 @@ namespace Alicia.Server.Game;
 internal static class DoorStateSync
 {
     private const string SwitchTemplate = "int_eswitch_experbase_wpower";
+    private const string OneShotSwitchTemplate = "int_eswitch_experbase_1";
     private const string AttackedAutoSwitchTemplate = "int_eswitch_attacked_auto";
     private const string DoorTemplate = "int_edoor_experbase_v1";
     private const string BatterySwitchTemplate = "int_eswitch_lock";
     private const string WireTemplate = "int_test_ewire_dynamic";
     private const string CampInputTemplate = "int_edoorinput_lbcamp";
+    private const string ExperbaseInputTemplate = "int_edoorinput_experbase";
     internal const ulong WarehouseGate = 70692;
     private const ulong WarehouseSwitch = WarehouseTutorialCircuit.SwitchId;
 
@@ -23,10 +25,12 @@ internal static class DoorStateSync
 
         IEnumerable<ulong> targets = changedEntity is { } changed
             ? changed == WarehouseSwitch ? [WarehouseGate] :
+                changed == FactoryReceiverCircuit.QuarrySwitch && FactoryReceiverCircuit.MatchesQuarry(scene)
+                    ? [FactoryReceiverCircuit.QuarryGate] :
                 scene.InteractivesById.TryGetValue(changed, out var actor)
                 ? actor.EntityDataIdKey switch
                 {
-                    SwitchTemplate or AttackedAutoSwitchTemplate => ReachableDoors(scene, actor),
+                    SwitchTemplate or AttackedAutoSwitchTemplate or OneShotSwitchTemplate => ReachableDoors(scene, actor),
                     BatterySwitchTemplate => BatteryDoors(scene, actor, player),
                     _ => [changed]
                 } : [changed]
@@ -43,7 +47,8 @@ internal static class DoorStateSync
                 !QuarryBindings.Any(b => b.Source == sw);
             // Camp gates, the live warehouse switch, and direct experbase levers use is_opened as a guard before animating OnElectricSignal.
             // Seed it on spawn/reconnect, so live switch presses can animate natively without racing.
-            if (!campDoor && !liveWarehouseSwitch && !liveExperbaseSwitch && (changedState || correctClient) && player.IsEntityVisible(id))
+            if (!campDoor && !liveWarehouseSwitch && !liveExperbaseSwitch &&
+                (changedState || correctClient) && player.IsEntityVisible(id))
                 await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
                     { SceneName = scene.SceneId, Id = id, Properties = delta ?? DoorProperties(open), ClientOperate = false });
             if (changedState || (changedEntity == null && open && campDoor))
@@ -67,6 +72,9 @@ internal static class DoorStateSync
             scene.InteractivesById.GetValueOrDefault(id) is not { } door || !IsDoor(door.EntityDataIdKey) ||
             player.IsEntityDead(id) || player.IsRetiredStoryEntity(door)) return null;
 
+        if (door.EntityDataIdKey == DoorTemplate && BatteryArrivalCircuits(scene)
+            .FirstOrDefault(circuit => circuit.Door.LevelLogicId == id) is { } circuit)
+            return IsBatteryCircuitPowered(scene, circuit, player);
         if (IsCampDoor(door.EntityDataIdKey))
         {
             var sources = scene.Interactives.Where(candidate => candidate.EntityDataIdKey == BatterySwitchTemplate &&
@@ -78,6 +86,9 @@ internal static class DoorStateSync
 
         if (id == WarehouseGate && WarehouseTutorialCircuit.GateOpen(ctx, scene) is bool tutorialOpen)
             return tutorialOpen;
+
+        if (id == FactoryReceiverCircuit.QuarryGate && FactoryReceiverCircuit.MatchesQuarry(scene))
+            return player.TryGetInteractiveBool(FactoryReceiverCircuit.QuarrySwitch, "is_on", out bool quarryOpen) && quarryOpen;
 
         if (scene.SceneId == RemainingSideMissions.Hub && id == WarehouseGate &&
             door.BelongLevelScriptId == 70008 &&
@@ -146,23 +157,83 @@ internal static class DoorStateSync
     private static readonly (ulong Door, ulong Source, ulong Terminal, int Script)[] QuarryBindings =
         [(1239, 1269, 1403, 10009), (1240, 1270, 1423, 10011)];
 
+    internal static IEnumerable<(LvInteractive Door, ulong Source, ulong[] Actors)> SwitchArrivalCircuits(SceneData scene)
+    {
+        if (scene.SceneId == RemainingSideMissions.Hub &&
+            scene.InteractivesById.GetValueOrDefault(WarehouseGate) is
+                { EntityDataIdKey: DoorTemplate, BelongLevelScriptId: 70008 } warehouse &&
+            scene.InteractivesById.GetValueOrDefault(WarehouseSwitch) is
+                { EntityDataIdKey: "int_eswitch_experbase_2", BelongLevelScriptId: 70008 } control &&
+            control.Properties.Any(p => p.Key == "target" &&
+                p.Value is { Type: 13, ValueArray: [{ ValueBit64: (long)WarehouseGate }] }) &&
+            Connections(control).Where(id => scene.InteractivesById.GetValueOrDefault(id)?.EntityDataIdKey == WireTemplate)
+                .ToArray() is [var wire])
+            yield return (warehouse, WarehouseSwitch, [WarehouseGate, WarehouseSwitch, wire]);
+
+        foreach (var door in scene.Interactives.Where(actor => actor.EntityDataIdKey == DoorTemplate))
+            if (DirectDoorSource(scene, door.LevelLogicId) is { EntityDataIdKey: OneShotSwitchTemplate } source)
+                foreach (ulong id in Connections(source))
+                    if (scene.InteractivesById.GetValueOrDefault(id) is
+                        { EntityDataIdKey: CampInputTemplate or ExperbaseInputTemplate } input &&
+                        Connections(input).Contains(door.LevelLogicId))
+                        yield return (door, source.LevelLogicId, [door.LevelLogicId, source.LevelLogicId, id]);
+    }
+
+    internal sealed record BatteryCircuit(LvInteractive Door, ulong[] Sources, ulong[] Actors);
+
+    internal static IEnumerable<BatteryCircuit> BatteryArrivalCircuits(SceneData scene)
+    {
+        var paths = from source in scene.Interactives
+                    where source.EntityDataIdKey == BatterySwitchTemplate
+                    from path in BatteryGatePaths(scene, source)
+                    where scene.InteractivesById[path.Door].EntityDataIdKey == DoorTemplate
+                    select (Source: source.LevelLogicId, path.Wire, path.Input, path.Door);
+        foreach (var group in paths.GroupBy(path => path.Door))
+            if (group.Any(path => path.Input != 0))
+                yield return new(scene.InteractivesById[group.Key], group.Select(path => path.Source).Distinct().ToArray(),
+                    group.SelectMany(path => new[] { path.Source, path.Wire, path.Input, path.Door })
+                        .Where(id => id != 0).Distinct().ToArray());
+    }
+
+    internal static bool IsBatteryCircuitPowered(SceneData scene, BatteryCircuit circuit, SceneInterestManager player) =>
+        IsBatteryCircuitPowered(scene, circuit, player.IsEntityDead, player.TryGetInteractiveBool);
+
+    internal delegate bool ReadBool(ulong id, string key, out bool value);
+
+    internal static bool IsBatteryCircuitPowered(SceneData scene, BatteryCircuit circuit,
+        Func<ulong, bool> isDead, ReadBool readBool)
+    {
+        var threshold = ElectricProperty(circuit.Door, "power_signal_threshold_list")?.ValueArray
+            .FirstOrDefault()?.ValueBit64 ?? 1;
+        return circuit.Sources.Where(id => !isDead(id) &&
+                readBool(id, "is_locked", out bool locked) && !locked &&
+                readBool(id, "is_on", out bool powered) && powered &&
+                BatteryGatePaths(scene, scene.InteractivesById[id]).Any(path =>
+                    path.Door == circuit.Door.LevelLogicId && !isDead(path.Wire) &&
+                    (path.Input == 0 || !isDead(path.Input))))
+            .Sum(id => ElectricProperty(scene.InteractivesById[id], "power_generated")!.ValueArray[0].ValueBit64) >= threshold;
+    }
+
     // The camp batteries feed a wire and a door input before reaching the door.
     private static IEnumerable<ulong> BatteryDoors(SceneData scene, LvInteractive source, SceneInterestManager player) =>
         BatteryGatePaths(scene, source)
-            .Where(path => !player.IsEntityDead(path.Wire) && !player.IsEntityDead(path.Input))
+            .Where(path => !player.IsEntityDead(path.Wire) && (path.Input == 0 || !player.IsEntityDead(path.Input)))
             .Select(path => path.Door);
 
     internal static IEnumerable<ulong> ElectricDoorStreamingDependencies(SceneData scene)
     {
         foreach (var circuit in QuarryArrivalCircuits(scene))
             yield return circuit.Terminal;
+        foreach (var circuit in SwitchArrivalCircuits(scene))
+        foreach (ulong actor in circuit.Actors)
+            yield return actor;
         var doors = new HashSet<ulong>();
         foreach (var source in scene.Interactives.Where(actor => actor.EntityDataIdKey == BatterySwitchTemplate))
         foreach (var (wire, input, door) in BatteryGatePaths(scene, source))
         {
             yield return source.LevelLogicId;
             yield return wire;
-            yield return input;
+            if (input != 0) yield return input;
             doors.Add(door);
         }
         foreach (ulong door in doors)
@@ -181,7 +252,7 @@ internal static class DoorStateSync
     private static LvInteractive? DirectDoorSource(SceneData scene, ulong door)
     {
         var sources = scene.Interactives
-            .Where(candidate => candidate.EntityDataIdKey is SwitchTemplate or AttackedAutoSwitchTemplate &&
+            .Where(candidate => candidate.EntityDataIdKey is SwitchTemplate or AttackedAutoSwitchTemplate or OneShotSwitchTemplate &&
                 ReachableDoors(scene, candidate).Contains(door))
             .Take(2)
             .ToArray();
@@ -189,6 +260,8 @@ internal static class DoorStateSync
             return null;
         var power = source.ComponentProperties.GetValueOrDefault("ElectricNode")?
             .FirstOrDefault(p => p.Key == "power_generated")?.Value;
+        if (source.EntityDataIdKey == OneShotSwitchTemplate)
+            return power is { Type: 3, ValueArray: [{ ValueBit64: > 0 }] } ? source : null;
         return power is { Type: 3, ValueArray: [{ ValueBit64: <= 0 }] } ? null : source;
     }
 
@@ -198,7 +271,16 @@ internal static class DoorStateSync
         {
             if (scene.InteractivesById.GetValueOrDefault(id) is not { } target) continue;
             if (IsDoor(target.EntityDataIdKey))
-                yield return id;
+            {
+                if (source.EntityDataIdKey != OneShotSwitchTemplate) yield return id;
+            }
+            else if (source.EntityDataIdKey == OneShotSwitchTemplate)
+            {
+                if (target.EntityDataIdKey is CampInputTemplate or ExperbaseInputTemplate)
+                    foreach (ulong door in Connections(target))
+                        if (scene.InteractivesById.GetValueOrDefault(door)?.EntityDataIdKey == DoorTemplate)
+                            yield return door;
+            }
             else if (target.EntityDataIdKey == WireTemplate)
                 foreach (ulong wireTargetId in Connections(target))
                     if (scene.InteractivesById.GetValueOrDefault(wireTargetId) is { } wireTarget &&
@@ -209,21 +291,30 @@ internal static class DoorStateSync
 
     private static IEnumerable<(ulong Wire, ulong Input, ulong Door)> BatteryGatePaths(SceneData scene, LvInteractive source)
     {
-        if (source.ComponentProperties.GetValueOrDefault("ElectricNode")?
-                .FirstOrDefault(p => p.Key == "power_generated")?.Value is not { Type: 3, ValueArray: [{ ValueBit64: > 0 }] })
+        if (ElectricProperty(source, "power_generated") is not { Type: 3, ValueArray: [{ ValueBit64: > 0 }] })
             yield break;
         foreach (ulong wireId in Connections(source))
         {
             if (scene.InteractivesById.GetValueOrDefault(wireId) is not { EntityDataIdKey: WireTemplate } wire) continue;
             foreach (ulong inputId in Connections(wire))
             {
-                if (scene.InteractivesById.GetValueOrDefault(inputId) is not { EntityDataIdKey: CampInputTemplate } input) continue;
+                if (!scene.InteractivesById.TryGetValue(inputId, out var input)) continue;
+                if (input.EntityDataIdKey == DoorTemplate)
+                {
+                    yield return (wireId, 0, inputId);
+                    continue;
+                }
+                if (input.EntityDataIdKey is not (CampInputTemplate or ExperbaseInputTemplate)) continue;
                 foreach (ulong target in Connections(input))
-                    if (IsCampDoor(scene.InteractivesById.GetValueOrDefault(target)?.EntityDataIdKey))
+                    if (scene.InteractivesById.GetValueOrDefault(target)?.EntityDataIdKey is { } template &&
+                        (input.EntityDataIdKey == CampInputTemplate ? IsCampDoor(template) : template == DoorTemplate))
                         yield return (wireId, inputId, target);
             }
         }
     }
+
+    private static LvPropertyValue? ElectricProperty(LvInteractive actor, string key) =>
+        actor.ComponentProperties.GetValueOrDefault("ElectricNode")?.FirstOrDefault(p => p.Key == key)?.Value;
 
     private static IEnumerable<ulong> Connections(LvInteractive source) =>
         source.ComponentProperties.GetValueOrDefault("ElectricNode")?.FirstOrDefault(p => p.Key == "connected_node_list")?.Value is { Type: 14 } links

@@ -4,15 +4,15 @@ using Alicia.Server.Diagnostics;
 
 namespace Alicia.Inspect;
 
-internal static class NpcLifecycleQuery
+internal static partial class NpcLifecycleQuery
 {
     public static int Run(string[] args)
     {
         string scene = args[1];
-        string output = Option("--output") ?? Path.Combine("docs", "audits", "npc-lifecycle");
-        string? near = Option("--near");
+        string output = Option(args, "--output") ?? Path.Combine("docs", "audits", "npc-lifecycle");
+        string? near = Option(args, "--near");
         if (near != null)
-            return PrintNearby(scene, near, Option("--radius") ?? "40");
+            return PrintNearby(scene, near, Option(args, "--radius") ?? "40");
 
         var report = NpcLifecycleAnalyzer.Analyze(InspectQueries.ResolveAssetsRoot(), scene);
 
@@ -25,12 +25,12 @@ internal static class NpcLifecycleQuery
 
         PrintConsoleSummary(report, output);
         return 0;
+    }
 
-        string? Option(string key)
-        {
-            int i = Array.IndexOf(args, key);
-            return i < 0 ? null : i + 1 < args.Length ? args[i + 1] : throw new ArgumentException("Missing " + key + " value.");
-        }
+    private static string? Option(string[] args, string key)
+    {
+        int i = Array.IndexOf(args, key);
+        return i < 0 ? null : i + 1 < args.Length ? args[i + 1] : throw new ArgumentException("Missing " + key + " value.");
     }
 
     private static int PrintNearby(string scene, string point, string range)

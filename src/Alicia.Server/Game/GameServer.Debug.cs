@@ -80,6 +80,8 @@ public sealed partial class GameServer
             scripts = scriptSnapshots,
             scriptGraphTrace = interest.LevelScripts.RecentExecutionTrace,
             nearbyEntities = nearby,
+            npcSceneLoading = interest.AwaitingInitialSceneLoad,
+            npcPlacements = BuildNpcPlacementSnapshots(interest, sceneData),
             npcVisibilityDecisions = interest.NpcVisibilityDecisions,
             entityVisibilityDecisions = interest.EntityVisibilityDecisions,
             dungeons = interest.Dungeons,
@@ -203,6 +205,26 @@ public sealed partial class GameServer
             AddIfNear(n, "Npc", null);
 
         return list.OrderBy(x => x.DistSq).Take(40).Select(x => x.Item).ToList();
+    }
+
+    private static List<object> BuildNpcPlacementSnapshots(SceneInterestManager interest, SceneData? sceneData)
+    {
+        if (sceneData == null) return [];
+        var observer = interest.Position;
+        return sceneData.Npcs.Select(npc =>
+        {
+            var (position, withinEnterRange) = interest.Visibility.GetNpcStreamingLocation(npc, observer);
+            return (object)new
+            {
+                id = npc.LevelLogicId,
+                template = npc.EntityDataIdKey,
+                position = new { x = position.X, y = position.Y, z = position.Z },
+                withinEnterRange,
+                eligible = interest.Visibility.IsEligibleForStreaming(npc),
+                streamed = interest.IsEntityVisible(npc.LevelLogicId),
+                reason = interest.GetEntityVisibilityReason(npc)
+            };
+        }).ToList();
     }
 
     private static Dictionary<string, object> FormatDynamicMap(IReadOnlyDictionary<string, DynamicParameter> map)

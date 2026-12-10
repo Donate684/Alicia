@@ -133,6 +133,12 @@ public sealed class DiagnosticCheckpoint
     public Dictionary<string, SceneMapMark> MapMarks { get; set; } = [];
     public string TrackPoint { get; set; } = "";
     public ulong NextDynamicId { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<ulong, ulong>? TemporaryInteractives { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<ulong>? RemovedTemporaryInteractives { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<ulong>? QueuedTemporaryInteractives { get; set; }
     public Vector LastSweep { get; set; } = new();
     public bool HasSwept { get; set; }
     public bool PendingTeleport { get; set; }

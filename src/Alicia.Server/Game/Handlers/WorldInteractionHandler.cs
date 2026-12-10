@@ -482,6 +482,13 @@ public sealed class WorldInteractionHandler(
                 { ValueType: 1, ValueBoolList: [true] })
                 req.Properties.Remove("is_on");
         }
+        bool staleQuarryPower = false;
+        if (req.Id == FactoryReceiverCircuit.QuarrySwitch &&
+            FactoryReceiverCircuit.QuarryPower(ctx, sceneData) is bool quarrySupplied)
+        {
+            staleQuarryPower = req.Properties.Remove("is_enabled");
+            if (!quarrySupplied) staleQuarryPower |= req.Properties.Remove("is_on");
+        }
 
         bool staleDoorState = req.Properties.TryGetValue("is_opened", out var reportedDoor) &&
             DoorStateSync.DesiredState(ctx, sceneData, req.Id) is bool open &&
@@ -539,6 +546,8 @@ public sealed class WorldInteractionHandler(
             await WarehouseTutorialCircuit.SyncAsync(ctx, sceneData, _events, correctClient: true);
         if (staleLogisticsPower)
             await FactoryReceiverCircuit.SyncLogisticsAsync(ctx, sceneData, correctClient: true);
+        if (staleQuarryPower)
+            await FactoryReceiverCircuit.SyncQuarryAsync(ctx, sceneData, correctClient: true);
         if (staleDoorState)
             await DoorStateSync.SyncAsync(ctx, sceneData, _events, req.Id, correctClient: true);
         await _events.ProcessInteractivePropertyChangedAsync(ctx, scene, req.Id, changed);

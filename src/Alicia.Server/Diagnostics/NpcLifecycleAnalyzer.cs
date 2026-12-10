@@ -34,6 +34,11 @@ public static class NpcLifecycleAnalyzer
                 continue;
 
             var (activeReconstructed, skippedReconstructed) = AnalyzeReconstructed(scene, tables, allActiveMissions);
+            foreach (var quest in tables.Missions.All.SelectMany(m => m.Quests))
+                foreach (var objective in quest.Objectives)
+                    if (DestinationNpcPlacement.Resolve(scene, objective.Condition) is { } actor)
+                        NpcLifecycleIndex.AddLink(activeReconstructed, actor.LevelLogicId,
+                            $"reconstructed-destination:{quest.QuestId}/{objective.Condition!.AreaId}");
             var missionAreas = CollectMissionAreas(scene, index);
             var sceneCategories = NpcLifecycleCategory.Ordered.ToDictionary(c => c, _ => 0, StringComparer.Ordinal);
             var displayNamesById = scene.Npcs.ToDictionary(

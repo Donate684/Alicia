@@ -315,6 +315,8 @@ public sealed partial class GameServer
         var (changed, endEffects) = interest.LevelScripts.EndClientActiveScript(req.SceneName, req.ScriptId, sceneData);
         if (changed || interest.LevelScripts.GetScriptState(req.SceneName, req.ScriptId) == LevelScriptState.Disabled)
         {
+            if (req.SceneName == DexascoScene && req.ScriptId == DexascoScript)
+                await ClearDexascoWallsAsync(CreateContext(stream, interest, ct));
             var notify = interest.LevelScripts.BuildStateNotify(req.SceneName, req.ScriptId);
             if (notify != null)
                 await SendPacketAsync(stream, CmdId.ScSceneLevelScriptStateNotify, Interlocked.Increment(ref _serverNotifySeqId), notify, ct);

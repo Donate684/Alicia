@@ -129,6 +129,7 @@ public sealed partial class SceneInterestManager
         Missions.CaptureDiagnosticRuntime(checkpoint);
         LevelScripts.CaptureDiagnosticRuntime(checkpoint);
         Visibility.CaptureEnemyDropView(checkpoint);
+        Visibility.CaptureTemporaryInteractives(checkpoint);
         checkpoint.GroundLootViews = GroundLoot.ExportViews();
         return checkpoint;
     }

@@ -6,8 +6,12 @@ namespace Alicia.Server.Data;
 internal static class HubStoryPlacements
 {
     internal const string RebuildMission = "mission_mai_e1m8";
+    internal const string EarlyPopulationMission = "mission_mai_e1m2";
     private const string EarlyPlacementFile = "map01_lv001_lv_data_sub_mission_e1m2.json";
     private const string ClearanceGraphHash = "7E28C42D3601884E43683F09598EF033C90B3B685A5F473F4072784FFAE9FA1B";
+
+    internal static bool IsEarlyPopulation(string scene, LvEntityBase entity) =>
+        scene == "map01_lv001" && entity is LvNpc { SourceFile: EarlyPlacementFile };
 
     internal static void MarkRetiredPlacements(SceneData scene)
     {

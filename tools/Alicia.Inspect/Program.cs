@@ -45,6 +45,8 @@ internal static class Program
         }
 
         string target = args[1];
+        if (cmd == "npc-lifecycle" && target == "live")
+            return await NpcLifecycleQuery.PrintLiveAsync(args);
         if (new[] { "replay", "recording", "index", "explain", "reference", "scenario", "resources" }.Contains(cmd, StringComparer.Ordinal))
             return await DiagnosticQueries.RunAsync(args);
 
@@ -111,6 +113,7 @@ internal static class Program
         Console.WriteLine("  npc-audit <scene|all> [--recording zip] [--output dir]  NPC script paths and recorded wire transitions");
         Console.WriteLine("  npc-lifecycle <scene|all> [--output dir]                  Full NPC visibility & lifecycle dossier across scenes");
         Console.WriteLine("  npc-lifecycle <scene> --near x,y,z [--radius meters]      Audit NPC placements around a point");
+        Console.WriteLine("  npc-lifecycle live [--snapshot file] [--uid id] [--radius meters]  Compare source placements with server streaming");
         Console.WriteLine("  replay <bundle.zip> [--output dir]          Isolated deterministic replay");
         Console.WriteLine("  recording inspect|report <bundle.zip>      Validate/export an episode report");
         Console.WriteLine("  index <output_dir>                         Resource links and capability registry");

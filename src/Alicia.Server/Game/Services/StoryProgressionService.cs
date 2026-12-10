@@ -250,6 +250,8 @@ public sealed class StoryProgressionService(
             {
                 ctx.Log("INFO", "LevelScript", $"Notify state scene={sceneName}, script={id}, state={(LevelScriptState)notify.State}");
                 await ctx.NotifyAsync(CmdId.ScSceneLevelScriptStateNotify, notify);
+                if (sceneName == GameServer.DexascoScene && id == GameServer.DexascoScript && notify.State != (int)LevelScriptState.Active)
+                    await GameServer.ClearDexascoWallsAsync(ctx);
             }
         }
     }
@@ -262,12 +264,19 @@ public sealed class StoryProgressionService(
         var scene = _transport.LevelData.GetScene(interest.CurrentScene);
         interest.LevelScripts.ForceSetState(interest.CurrentScene, StoryScenePhases.StealthController, LevelScriptState.Disabled, scene);
         await NotifyActivatedScriptsAsync(ctx, interest.CurrentScene, [StoryScenePhases.StealthController]);
+        await SyncStoryVisibilityAsync(ctx);
+        PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+    }
+
+    internal async Task SyncStoryVisibilityAsync(SessionContext ctx)
+    {
+        var interest = ctx.Interest;
+        var scene = _transport.LevelData.GetScene(interest.CurrentScene);
         var update = interest.UpdatePosition(scene, interest.Position, interest.Rotation);
         if (update.LeaveView != null)
             await ctx.NotifyAsync(CmdId.ScObjectLeaveView, update.LeaveView);
         if (update.EnterView != null)
             await _events.SendEntityEnterAsync(ctx, update.EnterView, ctx.NextSeqId());
-        PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
     }
 
     // Original map01_lv001 script 5: OnQuestStateChanged(e1m4 q#13, Succeeded)

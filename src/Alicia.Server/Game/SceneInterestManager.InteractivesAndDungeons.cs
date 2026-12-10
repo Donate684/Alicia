@@ -132,6 +132,8 @@ public sealed partial class SceneInterestManager
     }
 
     public bool IsRetiredStoryEntity(LvEntityBase entity) =>
+        HubStoryPlacements.IsEarlyPopulation(CurrentScene, entity) &&
+        Missions.GetScriptMissionState(HubStoryPlacements.EarlyPopulationMission) == 3 ||
         entity.RetireAfterHubRebuild && CurrentScene == "map01_lv001" &&
         Missions.GetScriptMissionState(HubStoryPlacements.RebuildMission) == 3 ||
         StoryScenePhases.IsRetiredStealth(CurrentScene, entity.BelongLevelScriptId,

@@ -154,6 +154,10 @@ public static partial class LevelScriptGraphExecutor
 
         switch (type)
         {
+            case "SpawnTempEntity" when ctx.SceneName == GameServer.DexascoScene && scriptId == GameServer.DexascoScript &&
+                ctx.Header == "OnScriptStart" && actionId is >= 3 and <= 6 && GameServer.IsDexascoWall(LiteralEntityId(a, "_entity")):
+                Record(ctx, actionId, type, "deferred", "The client requests the temporary arena wall through CsSceneSpawnInteractive.");
+                break;
             case "SetBool" when ctx.SceneName == "map01_lv005" && scriptId == 100028 &&
                 ctx.Header == "OnScriptStart" && actionId == 2:
                 // The native OnScriptStart reads and sets isDone before playing the timeline.

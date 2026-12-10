@@ -43,6 +43,8 @@ public sealed partial class GameServer
                 interest.RefreshPopulation(populationScene, _tables.Population, _tables.Missions, stream: false);
                 interest.Visibility.DiscardLegacyQuestAreaReveals(populationScene);
                 interest.RefreshQuestDemands(populationScene, _questSync.CollectQuestDemands(interest.CurrentScene, populationScene, interest), stream: false);
+                if (interest.Visibility.HasSwept)
+                    interest.Visibility.RestoreStreamingDependencies(populationScene);
             }
             JsonNode? expectedState = JsonSerializer.SerializeToNode(recording.Segments[0].Initial, DiagnosticJson.Options);
             foreach (var expected in recording.Segments.SelectMany(s => s.Steps))
