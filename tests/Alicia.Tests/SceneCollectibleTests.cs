@@ -278,15 +278,15 @@ public sealed class SceneCollectibleTests
         // Pick up ground loot from one chest so it becomes hidden, while leaving others pending.
         var lootedPos = lows[0].Position;
         session.LoadNear(lows[0], fromSave: true);
-        await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = Hub });
-        await session.Dispatch(CmdId.CsMoveObjectMove, new CsMoveObjectMove
-        {
-            MoveInfo = [new()
-            {
-                ObjId = session.Player.LeaderObjId,
-                MotionInfo = new() { Position = new(lootedPos.X + 0.5f, lootedPos.Y, lootedPos.Z) }
-            }]
-        });
+        var nearby = await session.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = Hub });
+        var chestLoot = nearby.Where(frame => frame.Id == CmdId.ScObjectEnterView)
+            .SelectMany(frame => Read<ScObjectEnterView>(frame.Body).Detail!.InteractiveList)
+            .Where(actor => actor.Properties.ContainsKey("item_id") &&
+                actor.CommonInfo!.TemplateId.StartsWith("int_drop_", StringComparison.Ordinal) &&
+                actor.CommonInfo.Position is { } pos && pos.X == lootedPos.X && pos.Y == lootedPos.Y && pos.Z == lootedPos.Z);
+        foreach (var reward in chestLoot)
+            await session.Dispatch(CmdId.CsSceneInteractiveEventTrigger, new CsSceneInteractiveEventTrigger
+                { SceneName = Hub, Id = reward.CommonInfo!.Id, EventName = "pick_normal" });
         Assert.False(session.Player.IsEntityVisible(lows[0].LevelLogicId));
 
         // Reload in another scene and verify ScSceneCollectionSync includes all Hub chests across variants.

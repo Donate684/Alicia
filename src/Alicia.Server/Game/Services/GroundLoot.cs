@@ -134,56 +134,58 @@ internal sealed class GroundLoot
                 await PublishAsync(ctx, drop);
     }
 
-    internal async Task<bool> PickUpNearbyAsync(SessionContext ctx)
+    internal bool TryGetVisibleDrop(ulong objectId, out SavedGroundLoot drop)
     {
-        var player = ctx.Interest;
-        if (_views.Count == 0 || player.PendingTeleportOnSceneLoad ||
-            player.CharStates.TryGetValue(player.LeaderObjId, out var leader) && leader.IsDead) return false;
-
-        bool pickedUp = false;
-        foreach (var drop in _views.Keys.Where(drop => drop.Scene == player.CurrentScene &&
-                     DistanceSquared(drop, player.Position) <= PickupDistanceSquared).ToArray())
-            pickedUp |= await PickUpAsync(ctx, drop);
-        return pickedUp;
+        foreach (var (pendingDrop, views) in _views)
+        {
+            if (!views.Contains(objectId)) continue;
+            drop = pendingDrop;
+            return true;
+        }
+        drop = null!;
+        return false;
     }
 
-    private async Task<bool> PickUpAsync(SessionContext ctx, SavedGroundLoot drop)
+    internal async Task<bool> TryPickUpAsync(SessionContext ctx, CsHead head, SavedGroundLoot drop, ulong objectId)
     {
         var player = ctx.Interest;
+        if (!player.IsAuthenticated || !_views.TryGetValue(drop, out var ids) ||
+            player.PendingTeleportOnSceneLoad || drop.Scene != player.CurrentScene ||
+            DistanceSquared(drop, player.Position) > PickupDistanceSquared ||
+            player.CharStates.TryGetValue(player.LeaderObjId, out var leader) && leader.IsDead)
+            return false;
+
+        int itemIndex = ids.IndexOf(objectId);
+        if (itemIndex < 0 || itemIndex >= drop.Items.Count) return false;
+        var item = drop.Items[itemIndex];
         var inventory = player.Inventory;
         var tables = ctx.Tables;
-        foreach (var group in drop.Items.GroupBy(item => item.ItemId, StringComparer.OrdinalIgnoreCase))
-        {
-            long remaining = long.MaxValue - inventory.GetTotalCount(group.Key);
-            foreach (var item in group)
-            {
-                if (item.Count <= 0 || item.Count > remaining) return false;
-                remaining -= item.Count;
-                if (item.GemTerms != null && inventory.NextGemInstId == ulong.MaxValue) return false;
-            }
-        }
+        if (item.Count <= 0 || item.Count > long.MaxValue - inventory.GetTotalCount(item.ItemId) ||
+            item.GemTerms != null && inventory.NextGemInstId == ulong.MaxValue) return false;
 
         var before = DiagnosticJson.Clone(player.ExportInventorySave());
         var stacks = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var instances = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var bag = new List<ScdItemGrid>();
-        foreach (var item in drop.Items)
+        if (item.GemTerms is { } terms)
         {
-            if (item.GemTerms is { } terms)
-            {
-                var gem = inventory.AddGem(tables.ResolveGemItemTemplate(item.ItemId), (int)CraftShowingType.WeaponGemNormal,
-                    DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds());
-                instances.Add((ItemDepotType.WeaponGem, InventoryManager.SetGemTerms(gem, terms, tables)));
-            }
-            else
-                inventory.GrantToBagOrDepot(item.ItemId, item.Count, tables, stacks, instances, bag);
+            var gem = inventory.AddGem(tables.ResolveGemItemTemplate(item.ItemId), (int)CraftShowingType.WeaponGemNormal,
+                DiagnosticExecution.UtcNow.ToUnixTimeMilliseconds());
+            instances.Add((ItemDepotType.WeaponGem, InventoryManager.SetGemTerms(gem, terms, tables)));
         }
+        else
+            inventory.GrantToBagOrDepot(item.ItemId, item.Count, tables, stacks, instances, bag);
 
         int index = _pending.IndexOf(drop);
-        _pending.RemoveAt(index);
+        var remainingItems = new List<SavedGroundLootItem>(drop.Items);
+        remainingItems.RemoveAt(itemIndex);
+        var remainder = drop with { Items = remainingItems };
+        bool emptied = remainingItems.Count == 0;
+        if (emptied) _pending.RemoveAt(index);
+        else _pending[index] = remainder;
         var world = player.ExportWorldSave();
         ulong chestId = 0;
-        if (drop.SourceType == Chest && ctx.LevelData.GetScene(drop.Scene) is { } scene)
+        if (emptied && drop.SourceType == Chest && ctx.LevelData.GetScene(drop.Scene) is { } scene)
         {
             var source = scene.Interactives.Where(actor => IsFromChest(drop, scene.SceneId, actor)).Take(2).ToList();
             if (source is [var chest] && IsEmptyChest(player, tables, chest))
@@ -199,15 +201,25 @@ internal sealed class GroundLoot
         if (!PlayerSaveManager.TrySaveBatch(player.Uid, new()
             { World = world, Inventory = player.ExportInventorySave() }))
         {
-            _pending.Insert(index, drop);
+            if (emptied) _pending.Insert(index, drop);
+            else _pending[index] = drop;
             inventory.LoadFromSave(before, tables);
             return false;
         }
 
+        ids.RemoveAt(itemIndex);
+        _views.Remove(drop);
+        if (!emptied) _views.Add(remainder, ids);
         var chestLeave = chestId == 0 ? null : player.HideEntities([chestId]);
+        await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
             inventory.BuildSyncModifyPacket(stackables: stacks, addedInsts: instances, isNew: true, bagGrids: bag));
-        await RemoveViewAsync(ctx, drop);
+        await ctx.NotifyAsync(CmdId.ScSceneUpdateInteractiveProperty, new ScSceneUpdateInteractiveProperty
+        {
+            SceneName = drop.Scene, Id = objectId,
+            Properties = new() { ["is_collected"] = new() { ValueType = 1, RealType = 1, ValueBoolList = [true] } }
+        });
+        await SendLeaveAsync(ctx, drop.Scene, [objectId]);
         if (chestLeave != null)
             await ctx.NotifyAsync(CmdId.ScObjectLeaveView, chestLeave);
         return true;
@@ -219,16 +231,23 @@ internal sealed class GroundLoot
         var scene = ctx.LevelData.GetScene(drop.Scene);
         var visuals = new List<SceneInteractive>();
         var ids = new List<ulong>();
-        foreach (string model in drop.Items.Select(item => item.Model).Distinct(StringComparer.Ordinal))
+        foreach (var item in drop.Items)
         {
+            string itemId = item.GemTerms != null ? ctx.Tables.ResolveGemItemTemplate(item.ItemId) : item.ItemId;
             ulong id;
             do { id = player.Visibility.AllocateDynamicEntityId(0); }
             while (scene != null && player.FindSceneEntity(scene, id) != null);
             ids.Add(id);
             visuals.Add(new()
             {
-                CommonInfo = new() { Id = id, Type = 8, TemplateId = model,
-                    Position = new(drop.X, drop.Y, drop.Z), Rotation = new() }
+                CommonInfo = new() { Id = id, Type = 8, TemplateId = item.Model,
+                    Position = new(drop.X, drop.Y, drop.Z), Rotation = new() },
+                // The inherited Alpha graph uses these for the pickup option and rarity effect.
+                Properties = new()
+                {
+                    ["item_id"] = new() { ValueType = 7, RealType = 7, ValueStringList = [itemId] },
+                    ["count"] = new() { ValueType = 3, RealType = 3, ValueIntList = [item.Count] }
+                }
             });
         }
 
@@ -246,12 +265,15 @@ internal sealed class GroundLoot
     private async Task RemoveViewAsync(SessionContext ctx, SavedGroundLoot drop)
     {
         if (!_views.Remove(drop, out var ids) || drop.Scene != ctx.Interest.CurrentScene) return;
-        await ctx.NotifyAsync(CmdId.ScObjectLeaveView, new ScObjectLeaveView
+        await SendLeaveAsync(ctx, drop.Scene, ids);
+    }
+
+    private static Task SendLeaveAsync(SessionContext ctx, string scene, List<ulong> ids) =>
+        ctx.NotifyAsync(CmdId.ScObjectLeaveView, new ScObjectLeaveView
         {
-            SceneName = drop.Scene, SceneId = ctx.Interest.CurrentSceneId,
+            SceneName = scene, SceneId = ctx.Interest.CurrentSceneId,
             ObjList = ids.Select(id => new LeaveObjectInfo { ObjId = id, ObjType = 8 }).ToList()
         });
-    }
 
     private static float DistanceSquared(SavedGroundLoot drop, Vector pos)
     {

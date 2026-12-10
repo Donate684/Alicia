@@ -35,6 +35,16 @@ public sealed class WorldInteractionHandler(
             return;
         }
 
+        if (interest.GroundLoot.TryGetVisibleDrop(req.Id, out var drop))
+        {
+            if (req.EventName is "pick_normal" or "pick_inst" &&
+                await interest.GroundLoot.TryPickUpAsync(ctx, head, drop, req.Id))
+                await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
+            else
+                await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+            return;
+        }
+
         var sceneData = _transport.LevelData.GetScene(scene);
         LvInteractive? inter = null;
         sceneData?.InteractivesById.TryGetValue(req.Id, out inter);
@@ -629,6 +639,7 @@ public sealed class WorldInteractionHandler(
     {
         var interest = ctx.Interest;
         var req = Serializer.Deserialize<CsSceneInteractSpInteractive>(new MemoryStream(bodyBuf));
+
         string scene = interest.CurrentScene;
         var sceneData = _transport.LevelData.GetScene(scene);
 

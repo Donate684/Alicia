@@ -131,9 +131,6 @@ public sealed partial class GameServer
                     await ctx.NotifyAsync(CmdId.ScObjectLeaveView, leaveView);
 
                 await interest.GroundLoot.SyncViewsAsync(ctx);
-                float dx = pos.X - previous.X, dy = pos.Y - previous.Y, dz = pos.Z - previous.Z;
-                if (dx * dx + dy * dy + dz * dz >= 0.0001f && await interest.GroundLoot.PickUpNearbyAsync(ctx))
-                    await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
 
                 await _dungeons.UpdateCrisisAsync(ctx, allowStart: true);
                 await _dungeons.UpdateDangerAsync(ctx, allowStart: true);
