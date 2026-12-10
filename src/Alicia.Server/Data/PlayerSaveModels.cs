@@ -416,6 +416,8 @@ public sealed class MailSaveState
 {
     public ulong NextMailId { get; set; } = 1;
     public List<SavedMail> Mails { get; set; } = [];
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ExchangeWelcomeSent { get; set; }
 }
 
 public sealed class SavedMail

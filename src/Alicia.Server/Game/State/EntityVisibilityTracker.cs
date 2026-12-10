@@ -19,6 +19,7 @@ internal interface ISceneVisibilityHost
     bool TryGetInteractiveBool(ulong entityId, string key, out bool value);
     IEnumerable<LvInteractive> EnumerateSceneInteractives(SceneData scene);
     IEnumerable<ulong> EnumerateTrackedMissionAreas(SceneData scene);
+    IEnumerable<ulong> EnumerateTravelPoleActors(SceneData scene);
     void PrepareInteractiveProperties(LvInteractive item);
     Dictionary<string, DynamicParameter> BuildInteractiveProperties(LvInteractive item);
 }
@@ -563,6 +564,9 @@ public sealed class EntityVisibilityTracker
         dependencies.UnionWith(_host.EnumerateTrackedMissionAreas(scene));
         // Native electric links need their original actors even when the AOI cuts across a gate circuit.
         dependencies.UnionWith(DoorStateSync.ElectricDoorStreamingDependencies(scene));
+        // TravelPoleBrain builds its next destinations from the scene's live
+        // pole wrappers on arrival, even while leader movement packets pause.
+        dependencies.UnionWith(_host.EnumerateTravelPoleActors(scene));
         return dependencies;
     }
 

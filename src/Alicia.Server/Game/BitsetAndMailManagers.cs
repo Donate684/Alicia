@@ -73,11 +73,13 @@ public sealed class MailManager
 {
     private readonly List<SavedMail> _mails = [];
     private ulong _nextMailId = 1;
+    private bool _exchangeWelcomeSent;
 
     public void LoadFromSave(MailSaveState save)
     {
         _mails.Clear();
         _nextMailId = Math.Max(1, save.NextMailId);
+        _exchangeWelcomeSent = save.ExchangeWelcomeSent;
         foreach (var m in save.Mails)
         {
             _mails.Add(m);
@@ -88,8 +90,40 @@ public sealed class MailManager
     public MailSaveState ExportSave() => new()
     {
         NextMailId = _nextMailId,
-        Mails = [.. _mails]
+        Mails = [.. _mails],
+        ExchangeWelcomeSent = _exchangeWelcomeSent
     };
+
+    internal (MailSaveState Save, ulong Id)? PrepareExchangeWelcome()
+    {
+        if (_exchangeWelcomeSent) return null;
+        var save = ExportSave();
+        ulong id = save.NextMailId++;
+        save.ExchangeWelcomeSent = true;
+        save.Mails.Add(new SavedMail
+        {
+            MailId = id,
+            Title = "300 ороберила для пункта обмена",
+            Content = "Заберите 300 ороберила из вложения. Чтобы потратить их, нажмите ESC и откройте «Временный пункт обмена техтеста». Там можно купить оружие и операторов.",
+            SendTime = Alicia.Server.Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeSeconds(),
+            Items = [new() { Id = RewardWallet.Diamond, Count = 300 }]
+        });
+        return (save, id);
+    }
+
+    internal const string ExchangeWelcomeScene = "map01_lv001";
+    internal static bool IsExchangeWelcomeCamp(ulong id) => id is 61 or 246;
+
+    internal static void RecoverExchangeWelcome(SceneInterestManager player)
+    {
+        if (!(IsActive(61) || IsActive(246)) || player.Mail.PrepareExchangeWelcome() is not { } mail)
+            return;
+        if (PlayerSaveManager.TrySaveMail(player.Uid, mail.Save))
+            player.Mail.LoadFromSave(mail.Save);
+
+        bool IsActive(ulong id) =>
+            player.TryGetInteractiveBool(ExchangeWelcomeScene, id, "is_enabled", out bool enabled) && enabled;
+    }
 
     public ulong AddMail(SavedMail mail)
     {
@@ -180,7 +214,8 @@ public sealed class MailManager
             TemplateId = m.TemplateId,
             Title = m.Title,
             Content = m.Content,
-            SenderName = m.SenderName,
+            // With no template, Alpha resolves SenderName as a key in mailSenderTable.
+            SenderName = string.IsNullOrEmpty(m.TemplateId) && m.SenderName is "Endfield" or "" ? "system" : m.SenderName,
             SenderIcon = m.SenderIcon
         },
         ItemList = [.. m.Items.Select(i => new RewardItem { Id = i.Id, Count = i.Count })]

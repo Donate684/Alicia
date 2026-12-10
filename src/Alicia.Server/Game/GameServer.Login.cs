@@ -79,6 +79,7 @@ public sealed partial class GameServer
         invDirty |= interest.Inventory.ReconcileStorageRewards(_tables);
         invDirty |= interest.Inventory.ReconcileGemItemTemplates(_tables);
         RewardWallet.Settle(interest);
+        MailManager.RecoverExchangeWelcome(interest);
         if (interest.Inventory.ReconcileEquipmentSlots(_tables))
             invDirty = true;
         invDirty |= interest.Inventory.ReconcileEquipmentBagLocations();

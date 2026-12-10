@@ -155,6 +155,7 @@ public sealed class WorldInteractionHandler(
             mergedProps["is_enabled"] = new DynamicParameter { ValueType = 1, RealType = 1, ValueBoolList = [true] };
         }
 
+        ulong welcomeMailId = 0;
         if (mergedProps.Count > 0 || (isCampfire && inter != null))
         {
             var beforeProps = interest.SnapshotInteractiveProperties(req.Id);
@@ -174,8 +175,14 @@ public sealed class WorldInteractionHandler(
                 interest.RevivalMode = 2; // CheckPoint
             }
 
+            var welcomeMail = isCampfire && string.Equals(scene, MailManager.ExchangeWelcomeScene, StringComparison.OrdinalIgnoreCase) &&
+                MailManager.IsExchangeWelcomeCamp(req.Id) ? interest.Mail.PrepareExchangeWelcome() : null;
             if ((narrativeCollected || activateRift || (isCampfire && inter != null)) &&
-                !PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
+                !PlayerSaveManager.TrySaveBatch(interest.Uid, new()
+                {
+                    World = interest.ExportWorldSave(),
+                    Mail = welcomeMail?.Save
+                }))
             {
                 interest.RestoreInteractiveProperties(req.Id, beforeProps);
                 interest.LastCampId = prevCampId;
@@ -184,6 +191,11 @@ public sealed class WorldInteractionHandler(
                 interest.RevivalMode = prevRevivalMode;
                 await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
                 return;
+            }
+            if (welcomeMail is { } mail)
+            {
+                interest.Mail.LoadFromSave(mail.Save);
+                welcomeMailId = mail.Id;
             }
         }
 
@@ -207,6 +219,8 @@ public sealed class WorldInteractionHandler(
             });
 
         await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+        if (welcomeMailId != 0)
+            await ctx.NotifyAsync(CmdId.ScNewMailNotify, new ScNewMailNotify { MailIdList = [welcomeMailId] });
 
         if (narrativeCollected) await _progression.SyncPrtsAsync(ctx);
 

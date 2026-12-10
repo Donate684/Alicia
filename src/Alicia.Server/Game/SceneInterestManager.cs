@@ -223,6 +223,12 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
         Visibility.RecordNpcVisibilityDecision(scene, ids, show, source, enter, leave);
 
     IEnumerable<LvInteractive> ISceneVisibilityHost.EnumerateSceneInteractives(SceneData scene) => EnumerateSceneInteractives(scene);
+    IEnumerable<ulong> ISceneVisibilityHost.EnumerateTravelPoleActors(SceneData scene) =>
+        Inventory.FactoryNodes.Where(node =>
+                string.Equals(node.SceneName, scene.SceneId, StringComparison.OrdinalIgnoreCase) &&
+                node.InteractiveTemplateId is ("int_fac_travel_pole_1" or "int_fac_travel_pole_2") &&
+                node.InteractiveObjectId != 0 && node.WorldPosition != null)
+            .Select(node => node.InteractiveObjectId);
     bool ISceneVisibilityHost.IsCollectedSceneObject(ulong id) => Collectibles.Contains(CurrentScene, id);
     IEnumerable<ulong> ISceneVisibilityHost.EnumerateTrackedMissionAreas(SceneData scene) =>
         _activeMissionCatalog == null ? [] :

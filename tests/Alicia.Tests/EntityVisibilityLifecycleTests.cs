@@ -10,6 +10,35 @@ namespace Alicia.Tests;
 
 public sealed class EntityVisibilityLifecycleTests
 {
+    [Fact]
+    public void TravelPoleActors_AreAvailableAcrossTheCurrentSceneBeforeAnyMovement()
+    {
+        const string map = "map01_lv001";
+        var scene = new SceneData { SceneId = map };
+        var player = new SceneInterestManager();
+        var start = new Vector(155.12f, 113.89f, 313.52f);
+        player.Inventory.FactoryNodes.AddRange([
+            Node(301, map, "int_fac_travel_pole_1", 155.12f, 313.52f),
+            Node(299, map, "int_fac_travel_pole_1", 321.12f, 390.52f),
+            Node(302, map, "int_fac_travel_pole_2", 351.12f, 390.52f),
+            Node(303, map, "int_fac_powerpole_large", 321.12f, 390.52f),
+            Node(304, "map01_lv003", "int_fac_travel_pole_1", 155.12f, 313.52f)
+        ]);
+
+        var initial = player.InitializeScene(scene, map, 21, start, new());
+        Assert.Equal(new ulong[] { 1000299, 1000301, 1000302 },
+            initial.Interactives.Select(actor => actor.OriginId).Order());
+        var update = player.UpdatePosition(scene, new Vector(321.12f, 115.21f, 390.52f), null);
+        Assert.DoesNotContain(update.LeaveView?.ObjList ?? [], actor => actor.ObjId is 1000299 or 1000301 or 1000302);
+        Assert.Equal(1000303UL, Assert.Single(update.EnterView!.Detail!.InteractiveList).OriginId);
+
+        static SavedFactoryNode Node(uint id, string map, string template, float x, float z) => new()
+        {
+            NodeId = id, SceneName = map, InteractiveObjectId = 1_000_000UL + id,
+            InteractiveTemplateId = template, WorldPosition = new() { X = x, Y = 115, Z = z }
+        };
+    }
+
     [Theory]
     [InlineData("ShowEntityList")]
     [InlineData("HideEntityList")]

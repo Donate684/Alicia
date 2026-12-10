@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
 using Alicia.Server.Data;
+using Alicia.Server.Diagnostics;
 using ProtoBuf;
 
 namespace Alicia.Server.Game;
@@ -66,9 +67,10 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsGetMailAttachment>(ms);
-        var items = interest.Mail.ClaimAttachment(req.MailId);
+        var stagedMail = StageMail(interest);
+        var items = stagedMail.ClaimAttachment(req.MailId);
 
-        if (items == null)
+        if (items == null || !await CommitMailAttachmentsAsync(stream, interest, stagedMail, items, ct))
         {
             await SendPacketAsync(stream, CmdId.ScGetMailAttachment, head.UpSeqId, new ScGetMailAttachment
             {
@@ -76,9 +78,6 @@ public sealed partial class GameServer
             }, ct);
             return;
         }
-
-        await GrantMailItemsAsync(stream, interest, items, ct);
-        PlayerSaveManager.SaveMail(interest.Uid, interest.Mail.ExportSave());
 
         await SendPacketAsync(stream, CmdId.ScGetMailAttachment, head.UpSeqId, new ScGetMailAttachment
         {
@@ -90,12 +89,14 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsGetAllMailAttachment>(ms);
-        var (success, failed, items) = interest.Mail.ClaimAllAttachments(req.MailTypeList);
+        var stagedMail = StageMail(interest);
+        var (success, failed, items) = stagedMail.ClaimAllAttachments(req.MailTypeList);
 
-        if (items.Count > 0)
-            await GrantMailItemsAsync(stream, interest, items, ct);
-        if (success.Count > 0)
-            PlayerSaveManager.SaveMail(interest.Uid, interest.Mail.ExportSave());
+        if (success.Count > 0 && !await CommitMailAttachmentsAsync(stream, interest, stagedMail, items, ct))
+        {
+            failed.AddRange(success);
+            success.Clear();
+        }
 
         await SendPacketAsync(stream, CmdId.ScGetMailAttachment, head.UpSeqId, new ScGetMailAttachment
         {
@@ -104,19 +105,73 @@ public sealed partial class GameServer
         }, ct);
     }
 
-    private async Task GrantMailItemsAsync(Stream stream, SceneInterestManager interest, List<SavedMailItem> items, CancellationToken ct)
+    private static MailManager StageMail(SceneInterestManager interest)
+    {
+        var staged = new MailManager();
+        staged.LoadFromSave(DiagnosticJson.Clone(interest.Mail.ExportSave()));
+        return staged;
+    }
+
+    private async Task<bool> CommitMailAttachmentsAsync(Stream stream, SceneInterestManager interest,
+        MailManager stagedMail, List<SavedMailItem> items, CancellationToken ct)
     {
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
+        var wallet = DiagnosticJson.Clone(interest.Wallet);
+        var stagedInventory = new InventoryManager();
+        stagedInventory.LoadFromSave(interest.ExportInventorySave(), _tables);
+        try
+        {
+            foreach (var item in items)
+            {
+                switch (item.Id.ToLowerInvariant())
+                {
+                    case RewardWallet.Gold: wallet.Gold = checked(wallet.Gold + item.Count); break;
+                    case RewardWallet.Diamond: wallet.Diamond = checked(wallet.Diamond + item.Count); break;
+                    case RewardWallet.FactionToken: wallet.FactionTokens = checked(wallet.FactionTokens + item.Count); break;
+                    default: stagedInventory.GrantItem(item.Id, item.Count, _tables, modStackables, addedInsts); break;
+                }
+            }
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
 
-        foreach (var item in items)
-            interest.Inventory.GrantItem(item.Id, item.Count, _tables, modStackables, addedInsts);
+        bool inventoryChanged = modStackables.Count > 0 || addedInsts.Count > 0;
+        bool walletChanged = wallet.Gold != interest.Wallet.Gold || wallet.Diamond != interest.Wallet.Diamond ||
+            wallet.FactionTokens != interest.Wallet.FactionTokens;
+        var mail = stagedMail.ExportSave();
+        if (!PlayerSaveManager.TrySaveBatch(interest.Uid, new()
+        {
+            Mail = mail,
+            Inventory = inventoryChanged ? stagedInventory.ExportSave() : null,
+            Wallet = walletChanged ? wallet : null
+        }))
+            return false;
 
-        if (modStackables.Count > 0 || addedInsts.Count > 0)
+        interest.Mail.LoadFromSave(mail);
+        if (inventoryChanged)
+        {
+            foreach (var item in items.Where(item => !RewardWallet.IsCurrency(item.Id)))
+                interest.Inventory.GrantItem(item.Id, item.Count, _tables, [], []);
+        }
+        if (walletChanged)
+        {
+            interest.Wallet.Gold = wallet.Gold;
+            interest.Wallet.Diamond = wallet.Diamond;
+            interest.Wallet.FactionTokens = wallet.FactionTokens;
+        }
+        if (inventoryChanged)
         {
             await SendPacketAsync(stream, CmdId.ScItemBagSyncModify, Interlocked.Increment(ref _serverNotifySeqId),
                 interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true), ct);
-            PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         }
+        if (walletChanged)
+        {
+            await SendPacketAsync(stream, CmdId.ScSyncWallet, Interlocked.Increment(ref _serverNotifySeqId),
+                RewardWallet.BuildSync(interest.Wallet), ct);
+        }
+        return true;
     }
 }
