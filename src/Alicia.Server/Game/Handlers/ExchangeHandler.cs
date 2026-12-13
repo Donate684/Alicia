@@ -12,7 +12,8 @@ public sealed class ExchangeHandler(CharacterProgressionHandler characters)
 {
     private static readonly ConditionalWeakTable<SceneInterestManager, Dictionary<ulong, CsBlocShopBuy>> FactionPurchaseReplies = new();
 
-    public static ScSyncAllBloc BuildShopSync(TableAssetsLoader tables, WalletSaveState wallet, long manualWorldDays = 0)
+    public static ScSyncAllBloc BuildShopSync(TableAssetsLoader tables, WalletSaveState wallet, long manualWorldDays = 0,
+        MissionManager? missions = null)
     {
         var stock = CurrentFactionStock(tables, wallet, manualWorldDays);
         var sync = new ScSyncAllBloc
@@ -20,12 +21,17 @@ public sealed class ExchangeHandler(CharacterProgressionHandler characters)
             Blocs = tables.BlocLevels.Keys.Select(id => GetBlocInfo(tables, wallet, id)).ToList()
         };
         if (tables.ExchangeOffers.Count != 0)
-            sync.Shops.Add(new ShopInfo
+        {
+            var exchange = new ShopInfo
             {
                 ShopId = TableAssetsLoader.TechnicalTestExchangeId,
                 AlreadySellCount = wallet.ExchangePurchases?.Where(pair => tables.ExchangeOffers.ContainsKey(pair.Key) && pair.Value > 0)
                     .ToDictionary() ?? []
-            });
+            };
+            if (missions != null && SurveyMap.CanBuy(missions))
+                exchange.AlreadySellCount[SurveyMap.OfferId] = SurveyMap.Purchased(wallet) ? 1 : 0;
+            sync.Shops.Add(exchange);
+        }
         sync.Shops.AddRange(tables.FactionShops.Select(shop => new ShopInfo
         {
             ShopId = shop.Key,
@@ -59,7 +65,7 @@ public sealed class ExchangeHandler(CharacterProgressionHandler characters)
             previous.Day >= FactionShopDay(ctx.Tables, player.ManualWorldDays))
             return;
 
-        await ctx.NotifyAsync(CmdId.ScSyncAllBloc, BuildShopSync(ctx.Tables, player.Wallet, player.ManualWorldDays));
+        await ctx.NotifyAsync(CmdId.ScSyncAllBloc, BuildShopSync(ctx.Tables, player.Wallet, player.ManualWorldDays, player.Missions));
         player.Wallet.FactionShops = null;
     }
 
@@ -155,6 +161,11 @@ public sealed class ExchangeHandler(CharacterProgressionHandler characters)
             await BuyFactionAsync(ctx, request, head, factionShop);
             return;
         }
+        if (request.ShopId == TableAssetsLoader.TechnicalTestExchangeId && request.PosId == SurveyMap.OfferId)
+        {
+            await BuySurveyAsync(ctx, request, head);
+            return;
+        }
         if (request.ShopId != TableAssetsLoader.TechnicalTestExchangeId || !tables.ExchangeOffers.TryGetValue(request.PosId, out var offer))
         {
             await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "Unknown Exchange offer or invalid purchase quantity");
@@ -233,6 +244,46 @@ public sealed class ExchangeHandler(CharacterProgressionHandler characters)
             MoneyList = [new MoneyInfo { Id = TableAssetsLoader.ExchangeCurrency, Amount = player.Wallet.Diamond }]
         });
         await ReplyPurchaseAsync(ctx, request, head);
+    }
+
+    private static async Task BuySurveyAsync(SessionContext ctx, CsBlocShopBuy request, CsHead head)
+    {
+        var player = ctx.Interest;
+        var wallet = player.Wallet;
+        if (request.Count != 1 || !SurveyMap.CanBuy(player.Missions))
+        {
+            await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "Survey map requires the completed main story");
+            return;
+        }
+        if (SurveyMap.Purchased(wallet))
+        {
+            await ctx.SendErrorAsync(ErrCode.ErrBlocShopGoodSellOut, "Survey map is sold out");
+            return;
+        }
+        if (wallet.Diamond < SurveyMap.Price)
+        {
+            await ctx.SendErrorAsync(ErrCode.ErrCommonParamInvalid, "Insufficient Oroberyls");
+            return;
+        }
+
+        var priorPurchases = wallet.ExchangePurchases;
+        wallet.ExchangePurchases = priorPurchases == null ? [] : new(priorPurchases);
+        wallet.ExchangePurchases[SurveyMap.OfferId] = 1;
+        wallet.Diamond -= SurveyMap.Price;
+        if (!PlayerSaveManager.TrySaveWallet(player.Uid, wallet))
+        {
+            wallet.ExchangePurchases = priorPurchases;
+            wallet.Diamond += SurveyMap.Price;
+            await ctx.SendErrorAsync(ErrCode.ErrUnknown, "Could not save survey map purchase");
+            return;
+        }
+
+        await ctx.NotifyAsync(CmdId.ScSyncWallet, new ScSyncWallet
+        {
+            MoneyList = [new() { Id = TableAssetsLoader.ExchangeCurrency, Amount = wallet.Diamond }]
+        });
+        await ReplyPurchaseAsync(ctx, request, head);
+        await SurveyMap.SyncAsync(ctx);
     }
 
     private static Task ReplyPurchaseAsync(SessionContext ctx, CsBlocShopBuy request, CsHead head) =>

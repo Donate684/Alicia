@@ -184,6 +184,8 @@ public sealed partial class GameServer
                 break;
             case CmdId.CsBlocShopBuy:
                 await _exchange.BuyAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head);
+                if (interest.Missions.IsQuestProcessing("mission_gpl_e2m4_q#0"))
+                    await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
                 break;
 
             case CmdId.CsItemBagTidyInBag:
@@ -271,6 +273,18 @@ public sealed partial class GameServer
             case CmdId.CsFactoryTradeDeleteOrder:
                 await FactoryTrading.HandleDeleteOrderAsync(CreateContext(stream, interest, ct, endpoint), _factorySync,
                     Serializer.Deserialize<CsFactoryTradeDeleteOrder>(new MemoryStream(bodyBuf)));
+                break;
+
+            case CmdId.CsFactorySoilPlant:
+                await FactorySoil.PlantAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head, this);
+                break;
+
+            case CmdId.CsFactorySoilCancel:
+                await FactorySoil.CancelAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head, this);
+                break;
+
+            case CmdId.CsFactorySoilHarvest:
+                await FactorySoil.HarvestAsync(CreateContext(stream, interest, ct, endpoint), bodyBuf, head, this);
                 break;
 
             case CmdId.CsFactoryManuallyWorkCancel:
@@ -561,5 +575,9 @@ public sealed partial class GameServer
         }
         if (interest.IsAuthenticated && (CmdId)cmdId is not (CmdId.CsLogin or CmdId.CsMergeMsg))
             await RewardWallet.SettleAsync(CreateContext(stream, interest, ct, endpoint));
+        if (interest.IsAuthenticated && (CmdId)cmdId is CmdId.CsSceneInteractiveEventTrigger or
+            CmdId.CsSceneUpdateInteractiveProperty or CmdId.CsSceneInteractSpInteractive or
+            CmdId.CsFactoryOp or CmdId.CsSceneLoadFinish)
+            await SurveyMap.SyncAsync(CreateContext(stream, interest, ct, endpoint));
     }
 }

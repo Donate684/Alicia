@@ -74,7 +74,7 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         if parts[0] == "@enemy-state" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
-                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, &[]) {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, &[], false) {
                     writeln!(log, " ENEMY STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID ENEMY STATE TARGET {line}")?; }
@@ -82,7 +82,7 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         if parts[0] == "@power-links" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
-                if let Err(error) = world_entity_state(module.0 as usize, &mut log, true, &[]) {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, true, &[], false) {
                     writeln!(log, " POWER LINK STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID POWER LINK TARGET {line}")?; }
@@ -90,7 +90,7 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         }
         if parts[0] == "@warehouse-state" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
-                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, &[70692, 70693, 70737]) {
+                if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, &[70692, 70693, 70737, 950002], true) {
                     writeln!(log, " WAREHOUSE STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID WAREHOUSE STATE TARGET {line}")?; }
@@ -99,10 +99,25 @@ unsafe fn capture(text: &str, root: &std::path::Path) -> Result<(), Box<dyn std:
         if parts[0] == "@camp-gate-state" {
             if parts[1] == "TAlpha" && parts[2] == "summary" {
                 if let Err(error) = world_entity_state(module.0 as usize, &mut log, false,
-                    &[72, 81, 359, 369, 1025, 1058, 1061, 1086, 1098]) {
+                    &[72, 81, 359, 369, 1025, 1058, 1061, 1086, 1098], true) {
                     writeln!(log, " CAMP GATE STATE UNAVAILABLE: {error}")?;
                 }
             } else { writeln!(log, "INVALID CAMP GATE STATE TARGET {line}")?; }
+            continue;
+        }
+        if parts[0] == "@gate-state" {
+            let targets = parts[2].split(',').take(13)
+                .map(|id| id.trim().parse::<u64>())
+                .collect::<Result<Vec<_>, _>>();
+            if let Ok(ids) = targets {
+                if parts[1] == "TAlpha" && (1..=12).contains(&ids.len()) && ids.iter().all(|&id| id > 0) {
+                    if let Err(error) = world_entity_state(module.0 as usize, &mut log, false, &ids, true) {
+                        writeln!(log, " GATE STATE UNAVAILABLE: {error}")?;
+                    }
+                    continue;
+                }
+            }
+            writeln!(log, "INVALID GATE STATE TARGET {line}")?;
             continue;
         }
         if parts[0] == "@factory-state" {
@@ -250,7 +265,7 @@ unsafe fn read_string_slot_bounded(slot: usize, max_chars: i32) -> Option<String
 
 // TAlpha entity snapshot: fixed GameInstance chain, bounded ObjectContainer
 // dictionaries and component lists. Reads only; no managed/gameplay invocation.
-unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: bool, targets: &[u64]) -> Result<(), Box<dyn std::error::Error>> {
+unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: bool, targets: &[u64], dump_graphs: bool) -> Result<(), Box<dyn std::error::Error>> {
     let module = GetModuleHandleA(s!("GameAssembly.dll"))?;
     macro_rules! api {
         ($name:literal, $ty:ty) => {{
@@ -393,7 +408,7 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
                     if kind == "InteractiveRootComponent" {
                         writeln!(log, "   template={:?} config={:?}", ptr(component + 0x120).and_then(&label),
                             ptr(component + 0x128).and_then(&label))?;
-                        if targets.contains(&81) {
+                        if dump_graphs {
                             if let Some(config) = ptr(component + 0x128)
                                 .filter(|address| label(*address).as_deref() == Some("InteractiveConfig")) {
                                 if let Some(action_map) = read_string_slot_bounded(config + 0x30, 65_536) {
@@ -426,7 +441,12 @@ unsafe fn world_entity_state(base: usize, log: &mut std::fs::File, power_links: 
                                 }
                             }
                         }
-                        writeln!(log, "   node={component:X} channel={channel:?} phase={phase:?} dirty={dirty:?} connected={linked:?}")?;
+                        let read = |name, size| field(name).and_then(|off| integer(component + off, size));
+                        let online = read("<isOnline>k__BackingField", 1);
+                        let generated = read("<powerGenerated>k__BackingField", 4);
+                        let net = read("<netPower>k__BackingField", 4);
+                        let total = read("<totalPower>k__BackingField", 4);
+                        writeln!(log, "   node={component:X} channel={channel:?} phase={phase:?} dirty={dirty:?} online={online:?} generated={generated:?} net={net:?} total={total:?} connected={linked:?}")?;
                     }
                     if kind.contains("Model") {
                         let Some(ck) = ptr(component) else { continue; };

@@ -1,15 +1,49 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using Alicia.Core.Network;
 using Alicia.Core.Network.Packets;
 using Alicia.Core.Server;
 using Alicia.Server.Data;
+using Alicia.Server.Game;
 using Xunit;
 
 namespace Alicia.Tests;
 
 public sealed partial class TcpProtocolIntegrationTests
 {
+    [Fact]
+    public async Task GmTeleport_RejectsUnregisteredSceneWithoutChangingPlayerState()
+    {
+        const string home = "map01_lv001";
+        const string unregistered = "map01_fc001";
+        IServerTransport transport = _server;
+        transport.Tables.LoadFromAssets();
+        transport.LevelData.LoadFromAssets();
+        var player = new SceneInterestManager();
+        player.LoadSaves(_testUid, new() { SceneName = home, PosX = 564.48f, PosY = 106.03f, PosZ = 88.87f },
+            new(), new(), new(), transport.Tables);
+        var before = player.Position;
+        ulong beforeId = player.CurrentSceneId;
+        using var output = new MemoryStream();
+        var command = typeof(GameServer).GetMethod("ExecuteSessionGmCoreAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        string result = await (Task<string>)command.Invoke(_server,
+            [output, player, "teleport-test", $"tp {unregistered} 19.86 -0.06 60.84", CancellationToken.None])!;
+
+        Assert.Contains("no registered client scene ID", result);
+        Assert.Equal(home, player.CurrentScene);
+        Assert.Equal(beforeId, player.CurrentSceneId);
+        Assert.Equal((before.X, before.Y, before.Z), (player.Position.X, player.Position.Y, player.Position.Z));
+        Assert.Equal(0, output.Length);
+
+        string next = await (Task<string>)command.Invoke(_server,
+            [output, player, "teleport-test", "tp map01_lv002 264 26 3", CancellationToken.None])!;
+        Assert.StartsWith("Teleported player", next);
+        Assert.Equal("map01_lv002", player.CurrentScene);
+        Assert.Equal(transport.Tables.GetSceneId("map01_lv002"), player.CurrentSceneId);
+        Assert.True(output.Length > 0);
+    }
+
     [Fact]
     public async Task WesternExit_UsesSceneHandshake_ThenAdvancesMapQuest_AndCanReturn()
     {

@@ -146,6 +146,15 @@ public sealed class WorldInteractionHandler(
             return;
         }
 
+        if (IsOreCluster(inter))
+        {
+            await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
+            if (req.EventName == "spawn_breakable" &&
+                req.Properties.GetValueOrDefault("value") is { ValueType: 3, ValueIntList: [0] })
+                await BreakOreClusterAsync(ctx, scene, inter!);
+            return;
+        }
+
         string? doodadId = ResolveDoodadId(inter, req.Properties);
         if (!string.IsNullOrEmpty(doodadId) &&
             (tplLower.Contains("doodad") || string.Equals(req.EventName, "pick", StringComparison.OrdinalIgnoreCase) || string.Equals(req.EventName, "break", StringComparison.OrdinalIgnoreCase)))
@@ -254,7 +263,11 @@ public sealed class WorldInteractionHandler(
                 await SendChestCollectionAsync(ctx, scene, inter);
             await ctx.SendAsync(CmdId.ScSceneInteractiveEventTrigger, head.UpSeqId, new ScSceneInteractiveEventTrigger());
             if (collected != null)
+            {
                 await _events.ProcessInteractivePropertyChangedAsync(ctx, interest.CurrentScene, req.Id, collected);
+                if (interest.Missions.IsQuestProcessing("mission_gpl_e2m3_q#0"))
+                    await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
+            }
             return;
         }
 
@@ -654,6 +667,13 @@ public sealed class WorldInteractionHandler(
             return;
         }
 
+        if (IsOreCluster(inter))
+        {
+            if (req.OpType == (int)SpInteractiveOpType.DoodadCommonBreak && req.DoodadCommonBreak is { NewHpRatio: 0 })
+                await BreakOreClusterAsync(ctx, scene, inter!);
+            return;
+        }
+
         ctx.Log("INFO", "Interactive",
             $"SpInteractive objId={req.ObjId}, opType={req.OpType}, doodad='{doodadId ?? "<none>"}' in '{scene}'.");
 
@@ -676,15 +696,27 @@ public sealed class WorldInteractionHandler(
     public async Task HandleInteractTreeAsync(SessionContext ctx, byte[] bodyBuf)
     {
         var req = Serializer.Deserialize<CsSceneInteractTree>(new MemoryStream(bodyBuf));
-        ctx.Log("INFO", "Interactive", $"InteractTree type='{req.TreeTypeId}', isBreaked={req.IsBreaked} in '{ctx.Interest.CurrentScene}'.");
+        var interest = ctx.Interest;
+        string scene = interest.CurrentScene;
+        ctx.Log("INFO", "Interactive", $"InteractTree type='{req.TreeTypeId}', isBreaked={req.IsBreaked} in '{scene}'.");
+        if (!req.IsBreaked || !interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad ||
+            !req.TreeTypeId.StartsWith("picks_tundra_tree_", StringComparison.Ordinal) ||
+            req.Position is not { } position ||
+            !float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z) ||
+            interest.GroundLoot.HasTreeDrop(scene, req.TreeTypeId, position))
+            return;
 
-        if (req.IsBreaked && !string.IsNullOrEmpty(req.TreeTypeId))
+        var bundles = _transport.Tables.ResolveDoodadBundles(req.TreeTypeId);
+        if (bundles.Count == 0) return;
+        var drop = CreateDoodadDrop(scene, GroundLoot.Tree, req.TreeTypeId, position, bundles);
+        interest.GroundLoot.Add(drop);
+        if (!PlayerSaveManager.TrySaveWorld(interest.Uid, interest.ExportWorldSave()))
         {
-            var bundles = _transport.Tables.ResolveDoodadBundles(req.TreeTypeId);
-            if (bundles.Count == 0 && _transport.Tables.Rewards.TryGetValue($"reward_{req.TreeTypeId}", out var r))
-                bundles = r.ItemBundles;
-            await GrantWorldDropsAsync(ctx, req.TreeTypeId, bundles);
+            interest.GroundLoot.Remove(drop);
+            return;
         }
+
+        await interest.GroundLoot.SyncViewsAsync(ctx);
     }
 
     public async Task HandleSubmitItemAsync(SessionContext ctx, byte[] bodyBuf, CsHead head)
@@ -847,13 +879,35 @@ public sealed class WorldInteractionHandler(
         return authored.All(req => totals.GetValueOrDefault(req.ItemId) >= req.Count);
     }
 
+    private static bool IsOreCluster(LvInteractive? actor) =>
+        actor?.EntityDataIdKey.StartsWith("int_doodad_ore_cluster_", StringComparison.Ordinal) == true;
+
+    private Task BreakOreClusterAsync(SessionContext ctx, string scene, LvInteractive actor)
+    {
+        var interest = ctx.Interest;
+        ulong id = actor.LevelLogicId;
+        if (!interest.IsAuthenticated || interest.PendingTeleportOnSceneLoad ||
+            !interest.IsEntityVisible(id) || interest.IsEntityDead(id) ||
+            ResolveDoodadId(actor, null) is not { } doodadId)
+            return Task.CompletedTask;
+
+        var position = actor.Position;
+        return CollectDoodadNodeAsync(ctx, scene, id, doodadId, isBreak: true,
+            groundPosition: new Vector(position.X, position.Y, position.Z));
+    }
+
+    private SavedGroundLoot CreateDoodadDrop(string scene, int sourceType, string doodadId, Vector position, List<RewardBundle> bundles) =>
+        GroundLoot.Create(scene, sourceType, doodadId, position,
+            bundles.Select(item => GroundLoot.Item(_transport.Tables, item.Id, item.Count)).ToList());
+
     private async Task CollectDoodadNodeAsync(
         SessionContext ctx,
         string scene,
         ulong objId,
         string doodadId,
         bool isBreak,
-        bool rareGatherable = false)
+        bool rareGatherable = false,
+        Vector? groundPosition = null)
     {
         var interest = ctx.Interest;
         if (RareGatherables.IsDoodad(doodadId) && (!rareGatherable || interest.PendingTeleportOnSceneLoad ||
@@ -861,10 +915,16 @@ public sealed class WorldInteractionHandler(
 
         var bundles = _transport.Tables.ResolveDoodadBundles(doodadId);
         if (rareGatherable && bundles.Count == 0) return;
+        if (!isBreak && !interest.IsEntityDead(objId) && interest.IsEntityVisible(objId) &&
+            ResolveDoodadId(_transport.LevelData.GetScene(scene)?.InteractivesById.GetValueOrDefault(objId), null) == doodadId &&
+            FactorySoil.RollWildSeed(_transport.Tables, doodadId) is { } seed)
+            bundles = [.. bundles, new RewardBundle { Id = seed, Count = 1 }];
         var before = interest.CaptureDiagnosticCheckpoint();
         long? prevFactoryFrame = interest.FactoryFrame;
 
-        var (modStackables, addedInsts, modBagGrids) = GrantDropsInMemory(interest, bundles);
+        var (modStackables, addedInsts, modBagGrids) = GrantDropsInMemory(interest, groundPosition == null ? bundles : []);
+        if (groundPosition != null && bundles.Count > 0)
+            interest.GroundLoot.Add(CreateDoodadDrop(scene, GroundLoot.Interactive, doodadId, groundPosition, bundles));
         bool invChanged = modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0;
         interest.MarkEntityKilled(objId);
         var collected = FieldCultivationMission.IsPlotPlant(scene,
@@ -886,7 +946,7 @@ public sealed class WorldInteractionHandler(
             return;
         }
 
-        if (bundles.Count > 0)
+        if (groundPosition == null && bundles.Count > 0)
             await PublishWorldDropsAsync(ctx, doodadId, modStackables, addedInsts, modBagGrids);
 
         await ctx.NotifyAsync(CmdId.ScSceneDestroyEntity, new ScSceneDestroyEntity
@@ -897,27 +957,8 @@ public sealed class WorldInteractionHandler(
         });
         if (collected != null)
             await _events.ProcessInteractivePropertyChangedAsync(ctx, scene, objId, collected);
-    }
-
-    private async Task GrantWorldDropsAsync(
-        SessionContext ctx,
-        string sourceTemplateId,
-        List<RewardBundle> bundles)
-    {
-        if (bundles.Count == 0)
-            return;
-
-        var interest = ctx.Interest;
-        var beforeInv = Diagnostics.DiagnosticJson.Clone(interest.ExportInventorySave());
-        var (modStackables, addedInsts, modBagGrids) = GrantDropsInMemory(interest, bundles);
-        bool invChanged = modStackables.Count > 0 || addedInsts.Count > 0 || modBagGrids.Count > 0;
-        if (invChanged && !PlayerSaveManager.TrySaveInventory(interest.Uid, interest.ExportInventorySave()))
-        {
-            interest.Inventory.LoadFromSave(beforeInv, _transport.Tables);
-            return;
-        }
-
-        await PublishWorldDropsAsync(ctx, sourceTemplateId, modStackables, addedInsts, modBagGrids);
+        if (groundPosition != null)
+            await interest.GroundLoot.SyncViewsAsync(ctx);
     }
 
     private (Dictionary<ItemDepotType, Dictionary<string, long>> Stackables,

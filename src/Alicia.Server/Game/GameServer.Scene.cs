@@ -168,6 +168,10 @@ public sealed partial class GameServer
         await _dungeons.UpdateDangerAsync(ctx, allowStart: true, restore: true);
         await _factoryCraftAndTech.AdvanceRepairQuestsAsync(ctx);
         await FactoryTrading.PublishAllAsync(ctx);
+        await FactorySoil.SyncNewPlotsAsync(ctx);
+
+        if (await WaveCoreStartupStateService.RecoverFinishedDialogAsync(ctx) is { } anchorUpdate)
+            await _questSync.DispatchMissionUpdateNotificationsAsync(ctx, anchorUpdate, sendReplyAsNotify: true);
 
         var mapUpdate = interest.Missions.EvaluateMapEnteredConditions(sceneName, _tables.Missions, SessionContext.BuildRoleBaseInfo(interest));
         if (mapUpdate.HasAnyChange)
@@ -184,6 +188,7 @@ public sealed partial class GameServer
         await ChipTreasureMission.TryAcceptAsync(ctx, sceneData, this);
         await _questSync.SyncActiveQuestRequirementsAsync(ctx, sceneName);
         await EvaluateAndNotifyItemConditionsAsync(stream, interest, ct);
+        await SideMissionMapMarks.SyncAsync(ctx);
         await _dialogAndGuide.AcceptRequiredGuideGroupsAsync(ctx);
 
         if (sceneId > 0 && !interest.Bitsets.Contains((int)BitsetType.LevelHaveBeen, (uint)sceneId))
@@ -491,6 +496,11 @@ public sealed partial class GameServer
             if (idx >= 0) list[idx] = dyn; else list.Add(dyn);
         }
 
+        interest.PublishedSideMissionMapMarks = SideMissionMapMarks.Build(interest.Missions, _tables.Missions, _levelData);
+        list.AddRange(interest.PublishedSideMissionMapMarks.Values);
+        interest.PublishedSurveyMapMarks = SurveyMap.Build(interest, _tables, _levelData);
+        list.AddRange(interest.PublishedSurveyMapMarks.Values);
+
         return new ScSceneMapMarkSync
         {
             SceneMapMarkList = list,
@@ -509,6 +519,17 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneMapMarkUpdateState>(ms);
+
+        if (SideMissionMapMarks.Owns(req.MarkInstId) || SurveyMap.OwnsMark(req.MarkInstId))
+        {
+            var published = interest.PublishedSideMissionMapMarks?.GetValueOrDefault(req.MarkInstId) ??
+                interest.PublishedSurveyMapMarks.GetValueOrDefault(req.MarkInstId);
+            var update = published is { } questMark
+                ? new ScSceneMapMarkModify { ChangedList = [questMark] }
+                : new ScSceneMapMarkModify { DeletedInstIdList = [req.MarkInstId] };
+            await SendPacketAsync(stream, CmdId.ScSceneMapMarkModify, head.UpSeqId, update, ct);
+            return;
+        }
 
         if (_tables.MapMarks.TryGetValue(req.MarkInstId, out var entrance) && _worldMechanics.TryGetRiftEntrance(entrance, out var rift))
         {
@@ -603,7 +624,9 @@ public sealed partial class GameServer
     {
         using var ms = new MemoryStream(bodyBuf);
         var req = Serializer.Deserialize<CsSceneSetTrackPoint>(ms);
-        interest.TrackPointMarkInstId = req.TrackPoint?.MarkInstId ?? string.Empty;
+        string requestedId = req.TrackPoint?.MarkInstId ?? string.Empty;
+        if (!SideMissionMapMarks.Owns(requestedId) && !SurveyMap.OwnsMark(requestedId))
+            interest.TrackPointMarkInstId = requestedId;
 
         await SendPacketAsync(stream, CmdId.ScSceneSetTrackPoint, head.UpSeqId, new ScSceneSetTrackPoint
         {

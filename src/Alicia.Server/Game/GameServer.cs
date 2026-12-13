@@ -549,7 +549,7 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                 await SendPacketAsync(stream, CmdId.ScSyncWallet, Interlocked.Increment(ref _serverNotifySeqId),
                     RewardWallet.BuildSync(interest.Wallet), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllBloc, Interlocked.Increment(ref _serverNotifySeqId),
-                    ExchangeHandler.BuildShopSync(_tables, interest.Wallet, interest.ManualWorldDays), ct);
+                    ExchangeHandler.BuildShopSync(_tables, interest.Wallet, interest.ManualWorldDays, interest.Missions), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllBitset, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Bitsets.BuildSyncPacket(), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncWikiPin, Interlocked.Increment(ref _serverNotifySeqId),
@@ -562,8 +562,11 @@ public sealed partial class GameServer : IDisposable, IServerTransport, ISession
                     BuildMapMarkSyncPacket(interest), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncFullDungeonStatus, Interlocked.Increment(ref _serverNotifySeqId),
                     _dungeons.BuildDungeonStatus(interest), ct);
+                var (factoryContext, regionNodes) = _factorySync.BuildFactorySyncPackets(interest);
                 await SendPacketAsync(stream, CmdId.ScFactorySyncContext, Interlocked.Increment(ref _serverNotifySeqId),
-                    _factorySync.BuildClientBootstrapContext(interest), ct);
+                    factoryContext, ct);
+                foreach (var nodes in regionNodes)
+                    await SendPacketAsync(stream, CmdId.ScFactorySyncRegionNodes, Interlocked.Increment(ref _serverNotifySeqId), nodes, ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllGuide, Interlocked.Increment(ref _serverNotifySeqId),
                     interest.Missions.BuildSyncGuidePacket(), ct);
                 await SendPacketAsync(stream, CmdId.ScSyncAllMission, Interlocked.Increment(ref _serverNotifySeqId),

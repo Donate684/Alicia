@@ -13,6 +13,8 @@ public static class StoryScenePhases
     internal const string CampMission = "mission_mai_e1m6";
     internal const string ParkTerminalMission = "mission_sid_e2m1";
     internal static readonly int[] ParkTerminalControllers = [50000, 50008];
+    internal const string ResearchBossMission = "mission_mai_e2m3";
+    internal const int ResearchBossController = 40007;
 
     public static bool IsRetiredStealth(string scene, int script, int missionState) =>
         scene == StealthScene && script == StealthController && missionState == 3;
@@ -24,4 +26,12 @@ public static class StoryScenePhases
 
     internal static bool IsRetiredParkTerminal(string scene, int script, int missionState) =>
         scene == RemainingSideMissions.Park && ParkTerminalControllers.Contains(script) && missionState == 3;
+
+    internal static bool IsRetiredResearchBoss(string scene, int script, int missionState) =>
+        scene == RemainingSideMissions.Park && script == ResearchBossController && missionState == 3;
+
+    internal static bool IsResearchBossArenaActor(LvEntityBase entity) =>
+        entity.BelongLevelScriptId == ResearchBossController &&
+        entity is LvEnemy { LevelLogicId: 40281, EntityDataIdKey: "eny_0020_lbtough3" } or
+            LvInteractive { LevelLogicId: 40321 or 40322 or 40323, EntityDataIdKey: "int_barrierwall_battle" };
 }

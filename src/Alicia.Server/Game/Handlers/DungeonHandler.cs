@@ -251,7 +251,7 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
         await CompleteDungeonAsync(ctx, run);
     }
 
-    private static async Task CompleteDungeonAsync(SessionContext ctx, DungeonRunState run)
+    private async Task CompleteDungeonAsync(SessionContext ctx, DungeonRunState run)
     {
         var interest = ctx.Interest;
         run.Completed = true;
@@ -264,6 +264,9 @@ public sealed partial class DungeonHandler(IServerTransport transport, ISessionE
         }
         await ctx.NotifyAsync(CmdId.ScSyncDungeonPassStatus, new ScSyncDungeonPassStatus { DungeonId = run.DungeonId, IsPass = true });
         await ctx.NotifyAsync(CmdId.ScSyncDungeonChallengeStatus, new ScSyncDungeonChallengeStatus { DungeonId = run.DungeonId, IsPass = true });
+        if (added && interest.Missions.IsQuestProcessing("mission_gpl_e2m2_q#0") &&
+            run.DungeonId is "dung01_challenge01" or "dung01_challenge02" or "dung01_challenge03")
+            await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 
     private static bool IsAtPuzzleExit(DungeonDefinition definition, SceneData? scene, SceneInterestManager interest)

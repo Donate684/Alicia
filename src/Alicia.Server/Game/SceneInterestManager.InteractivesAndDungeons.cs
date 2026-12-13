@@ -140,6 +140,9 @@ public sealed partial class SceneInterestManager
             Missions.GetScriptMissionState(StoryScenePhases.StealthMission)) ||
         StoryScenePhases.IsRetiredCampBarrier(CurrentScene, entity,
             Missions.GetScriptMissionState(StoryScenePhases.CampMission)) ||
+        StoryScenePhases.IsRetiredResearchBoss(CurrentScene, entity.BelongLevelScriptId,
+            Missions.GetScriptMissionState(StoryScenePhases.ResearchBossMission)) &&
+        StoryScenePhases.IsResearchBossArenaActor(entity) ||
         CurrentScene == "map01_lv003" && _activeMissionCatalog is { } catalog &&
         entity is LvNpc and ({ LevelLogicId: 10021, EntityDataIdKey: "npc_0043_scout_g01_i001" } or
             { LevelLogicId: 10022, EntityDataIdKey: "npc_0008_kholec_g01_i001" }) &&

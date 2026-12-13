@@ -23,6 +23,4 @@ dotnet run --project src/Alicia.App/Alicia.App.csproj
 - [Current gameplay baseline](docs/CONTINUE_STORY.md) for continuing play and investigating new bug reports.
 - [Repository instructions](AGENTS.md) and [gameplay contracts](docs/CURRENT_GAMEPLAY_STATE.md).
 - [Diagnostics runbook](docs/RESTORATION_TOOLS.md) and [validation checks](docs/audits/VALIDATION.md).
-- [Roadmap and profile persistence](ROADMAP.md).
 - [Localization](docs/LOCALIZATION_RULES.md) for the separate Alicia.RuTrans project.
-- [Historical snapshots](docs/archive/README.md) for investigation history.

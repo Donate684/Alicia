@@ -188,7 +188,7 @@ public sealed partial class GameServer
 
         // 5. ScSyncAllUnlock (CmdId: 160)
         await SendPacketAsync(stream, CmdId.ScSyncAllBloc, ++serverSeqId,
-            ExchangeHandler.BuildShopSync(_tables, interest.Wallet, interest.ManualWorldDays), ct);
+            ExchangeHandler.BuildShopSync(_tables, interest.Wallet, interest.ManualWorldDays, interest.Missions), ct);
         await SendPacketAsync(stream, CmdId.ScSyncAllUnlock, ++serverSeqId, ProgressionArchiveService.BuildClientUnlocks(interest.Inventory, _tables), ct);
 
         // 6. ScSyncAllGuide (CmdId: 140)
@@ -218,6 +218,7 @@ public sealed partial class GameServer
         }
 
         // 9. ScFactorySync (CmdId: 200) & ScFactorySyncContext (CmdId: 201)
+        FactorySoil.SaveParkPlots(interest, _tables, _levelData);
         var (factoryContext, regionNodes) = _factorySync.BuildFactorySyncPackets(interest);
         await SendPacketAsync(stream, CmdId.ScFactorySync, ++serverSeqId, interest.Inventory.BuildFactorySyncPacket(_tables, interest), ct);
         await SendPacketAsync(stream, CmdId.ScFactorySyncContext, ++serverSeqId, factoryContext, ct);

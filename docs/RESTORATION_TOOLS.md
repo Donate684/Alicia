@@ -60,7 +60,7 @@ Use the recovered behavior to fix Alicia when the server diverges from the clien
 
 Client code can establish how the client interprets a response. Rules that only ran on the original server need separate evidence and remain unknown until it is available.
 
-The camp gates are the reference example. The original `OnElectricSignal` graph already animated the gate. Alicia was writing `is_opened` early enough to skip that animation. The fix leaves the animation to the original graph and synchronizes server state separately. The temporary live comparison hook was removed after verification. The [offline IntCompare experiment](../../Alicia.ClientPatch/experiments/intcompare/README.md) remains reproducible from the captured routine.
+The camp gates are the reference example. The original `OnElectricSignal` graph already animated the gate. Alicia was writing `is_opened` early enough to skip that animation. The fix leaves the animation to the original graph and synchronizes server state separately. The temporary live comparison hook was removed after verification. The [offline IntCompare experiment](../subprojects/Alicia.ClientPatch/experiments/intcompare/README.md) remains reproducible from the captured routine.
 
 ## Scenarios and reference traces
 
@@ -83,7 +83,12 @@ Neutral reference format v1 requires Provenance, Scope and Packets of Direction 
 
 Resource inventory v1 requires Provenance, BuildId and Resources containing Id, ExportPath, Sha256 and Dependencies. Verification checks declared files/hashes/dependency IDs/duplicates and prevents paths outside the chosen root. From-index inventories the exports available here; it cannot prove that the original client extraction is complete. Importing a trustworthy original inventory or reference capture remains external work.
 
-[Previous investigations and specialized audit commands](archive/RESTORATION_TOOLS-20261203.md)
+## Source audits
+
+- Run `node tools/Alicia.Inspect/Audit-EntityOwnership.cjs assets docs/audits/entity-ownership` to rebuild the all-map ownership audit. Review [barrier ownership](audits/BARRIER_OWNERSHIP.md) before changing visibility.
+- The [mission entry](audits/MISSION_ENTRY_OWNERSHIP.md) and [automatic acceptance](audits/SIDE_MISSION_ACCEPTANCE.md) audits document regeneration and evidence requirements for restoring quest routes.
+- Run `inspect npc-audit <scene|all> [--recording episode.zip] [--output directory]` to compare NPC graph ownership, recorded visits and outgoing packets. See [NPC script analysis](audits/NPC_SCRIPT_ANALYSIS.md) and [population fallback rules](audits/RECONSTRUCTED_POPULATION.md).
+- Run `inspect index docs/audits/restoration` to regenerate the restoration inventory, capability data and Markdown report. The inventory includes payloads, dependency links and source hashes.
 
 ## Проверка населения в точке карты
 

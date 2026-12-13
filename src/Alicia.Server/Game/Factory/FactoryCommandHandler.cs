@@ -188,6 +188,12 @@ public sealed class FactoryCommandHandler(
             return;
         }
 
+        if (tables.FactorySoils.ContainsKey(p.TemplateId))
+        {
+            await FactorySyncAndSimulationService.RejectFactoryOpAsync(ctx, head, req, "Soil plots are fixed field installations.");
+            return;
+        }
+
         bool isLogisticUnit = definition.Kind is FactoryNodeKind.BoxBridge or FactoryNodeKind.BoxRouterM1;
         if (!isLogisticUnit && !interest.Inventory.ValidateAcrossBagAndDepots([(itemId, 1)]))
         {

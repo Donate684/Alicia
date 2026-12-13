@@ -166,6 +166,8 @@ public sealed record SavedFactoryReceipt(string Key, uint NodeId, ulong Connecti
 public sealed class SavedFactoryNode
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedFactoryCrop? Crop { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SavedManufactureBatch? Manufacture { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SavedTradeState? Trade { get; set; }
@@ -208,6 +210,8 @@ public sealed class SavedFactoryNode
     [System.Text.Json.Serialization.JsonIgnore]
     public int RouterCursor { get; set; }
 }
+
+public sealed record SavedFactoryCrop(string SeedItemId, long PlantedAt);
 
 public sealed record SavedFactoryRecycler(
     Dictionary<string, int> Materials, Dictionary<string, int> Products, int Remainder,

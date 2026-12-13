@@ -46,12 +46,16 @@ public sealed class ScriptGraphAuditTests
         Assert.True(report.Graphs.Count >= 250);
         Assert.Contains(report.Graphs, g => g.Scene == "map01_lv001" && g.ScriptId == 5);
         Assert.Contains(report.Graphs.SelectMany(g => g.Nodes), n => n.Type == "CompareQuestState" && n.Support == "implemented-partial-parameters");
-        // Detect catalogue drift in the action switch. Client boundaries and timer special cases
-        // are intentionally separate from implemented action handlers.
+        // The switch contains server handlers and explicit client-owned continuations.
         string source = File.ReadAllText(Path.Combine(root, "src", "Alicia.Server", "Game", "LevelScriptGraphExecutor.Actions.cs"));
         var cases = System.Text.RegularExpressions.Regex.Matches(source, "case \"([^\"]+)\":")
             .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
-        Assert.True(cases.SetEquals(ScriptGraphCapabilities.Actions));
+        Assert.Empty(ScriptGraphCapabilities.Actions.Except(cases));
+        Assert.DoesNotContain(cases, type => ScriptGraphCapabilities.Describe("action", type) == "unsupported-legacy-pass-through");
+        Assert.DoesNotContain("RefreshSkillCooldown", ScriptGraphCapabilities.Actions);
+        Assert.Equal("client-combat", ScriptGraphCapabilities.Describe("action", "RefreshSkillCooldown"));
+        Assert.Equal("client-presentation", ScriptGraphCapabilities.Describe("action", "TeleportToTarget"));
+        Assert.Equal("client-owned", ScriptGraphCapabilities.Describe("action", "SetCheckpoint"));
     }
 
     [Fact]

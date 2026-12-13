@@ -134,6 +134,10 @@ public sealed class DiagnosticCheckpoint
     public Dictionary<ulong, ReplayCharState> CharStates { get; set; } = [];
     public HashSet<string> AcceptedGuides { get; set; } = [];
     public Dictionary<string, SceneMapMark> MapMarks { get; set; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, SceneMapMark>? PublishedSideMissionMapMarks { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, SceneMapMark>? PublishedSurveyMapMarks { get; set; }
     public string TrackPoint { get; set; } = "";
     public ulong NextDynamicId { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

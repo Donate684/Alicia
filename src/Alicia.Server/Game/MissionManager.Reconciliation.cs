@@ -5,6 +5,19 @@ namespace Alicia.Server.Game;
 
 public sealed partial class MissionManager
 {
+    internal MissionUpdateResult ReconcileEndgameEntry(MissionConfigLoader catalog, RoleBaseInfo role)
+    {
+        const string id = "mission_gpl_e2m1";
+        var result = new MissionUpdateResult();
+        if (!_missions.ContainsKey(id) && catalog.Get(id) is { } mission && CanAcceptSourceSideMission(mission, catalog, null))
+        {
+            string tracked = TrackMissionId;
+            AcceptMissionInternal(id, catalog, role, result, setTrack: false);
+            TrackMissionId = tracked;
+        }
+        return result;
+    }
+
     public MissionUpdateResult ReconcileAutomaticSideMissions(MissionConfigLoader catalog, RoleBaseInfo? role,
         InventoryManager? inventory = null)
     {
@@ -76,6 +89,7 @@ public sealed partial class MissionManager
         {
             var update = EvaluateMatchingConditions(catalog, role, condition =>
             {
+                if (IsEndgameFinalCondition(condition)) return null;
                 int? actual = condition.Type switch
                 {
                     "CheckMissionState" when !string.IsNullOrEmpty(condition.TargetMissionId) => GetScriptMissionState(condition.TargetMissionId),

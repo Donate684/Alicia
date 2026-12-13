@@ -12,6 +12,7 @@ public sealed partial class MissionManager
     {
         return EvaluateMatchingConditions(catalog, roleInfo, cond =>
         {
+            if (EndgameDungeon(cond) != null) return null;
             bool scriptMatches = cond.ScriptId == scriptId ||
                 (string.Equals(sceneName, "map01_dg003", StringComparison.OrdinalIgnoreCase) &&
                  cond.ScriptId == 10001 && scriptId == 20006 && cond.PropertyKey == "is_FMV02_End");
@@ -412,6 +413,7 @@ public sealed partial class MissionManager
 
     private static int RequiredConditionCount(ConditionDefinition condition)
     {
+        if (EndgameObjectiveTarget(condition) is int target) return target;
         if (condition.FactoryConnection is { } connection) return connection.Count;
         if (condition is { Type: "CombineCondition", SubConditions.Count: > 0 })
             return IsOrCombine(condition) ? 1 : condition.SubConditions.Count;

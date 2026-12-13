@@ -6,9 +6,12 @@ use crate::il2cpp::{self, Il2CppString, MethodInfo};
 use super::{HgContext, HgModule};
 
 mod authority;
+mod electric_door;
 mod formula_pin;
 mod hub_panel;
 mod quick_rift;
+mod side_mission_icons;
+mod survey_map;
 
 pub struct RiftTravel;
 
@@ -153,6 +156,15 @@ fn mark_completed_one_time_rift_rewards(source: &str) -> Option<String> {
 
 impl HgModule for HgContext<RiftTravel> {
     unsafe fn init(&mut self) -> Result<()> {
+        if electric_door::install(&mut self.interceptor).is_none() {
+            println!("[ElectricDoor] State-to-animation handler unavailable.");
+        }
+        if side_mission_icons::install(&mut self.interceptor).is_none() {
+            println!("[SideMissionIcons] Map icon scaling unavailable.");
+        }
+        if side_mission_icons::install_minimap_filter(&mut self.interceptor).is_none() {
+            println!("[SurveyMap] Minimap filter unavailable.");
+        }
         let domain = il2cpp::domain_get();
         if domain.is_null() {
             return Ok(());
@@ -274,7 +286,11 @@ unsafe extern "win64" fn rewrite_ui_source(
         return source as usize;
     }
     if file.eq_ignore_ascii_case("ShopCtrl") || file.eq_ignore_ascii_case("ShopCtrl.lua") {
-        if let Some(edited) = update_exchange_offers(&(*source).to_string()) {
+        let original = (*source).to_string();
+        let offers = update_exchange_offers(&original);
+        let russian = super::i18n::configured_translation_mode().unwrap_or(false);
+        let survey = survey_map::shop(offers.as_deref().unwrap_or(&original), russian);
+        if let Some(edited) = survey.or(offers) {
             let replacement = il2cpp::string_from_str(&edited);
             if !replacement.is_null() {
                 println!("[Exchange] Operator offers updated.");
@@ -282,6 +298,19 @@ unsafe extern "win64" fn rewrite_ui_source(
             }
         }
         return source as usize;
+    }
+    let edit: Option<fn(&str) -> Option<String>> = if file.eq_ignore_ascii_case("ShopItem") || file.eq_ignore_ascii_case("ShopItem.lua") {
+        Some(survey_map::item)
+    } else if file.eq_ignore_ascii_case("ShopItemPopUpCtrl") || file.eq_ignore_ascii_case("ShopItemPopUpCtrl.lua") {
+        Some(survey_map::popup)
+    } else {
+        None
+    };
+    if let Some(edit) = edit {
+        return edit(&(*source).to_string())
+            .map(|value| il2cpp::string_from_str(&value))
+            .filter(|value| !value.is_null())
+            .unwrap_or(source) as usize;
     }
     if file.eq_ignore_ascii_case("UIDPanelCtrl") || file.eq_ignore_ascii_case("UIDPanelCtrl.lua") {
         if let Some(edited) = hide_test_banner(&(*source).to_string()) {
@@ -303,7 +332,10 @@ unsafe extern "win64" fn rewrite_ui_source(
     } else {
         None
     };
-    let Some(edited) = travel.or(status) else {
+    let rifts = travel.or(status);
+    let russian = super::i18n::configured_translation_mode().unwrap_or(false);
+    let survey = survey_map::map(rifts.as_deref().unwrap_or(&original_source), russian);
+    let Some(edited) = survey.or(rifts) else {
         return source as usize;
     };
     let replacement = il2cpp::string_from_str(&edited);

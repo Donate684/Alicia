@@ -23,6 +23,14 @@ internal static class SideMissionScriptAcceptance
     internal static bool IsAcceptanceEvent(string eventName) => Sources.Any(source => source.Event == eventName);
     internal static bool RequiresScriptAcceptance(string missionId) => Sources.Any(source => source.Mission == missionId);
 
+    internal static IEnumerable<LvInteractive> GetAvailableMapEntries(SceneData? scene, MissionManager missions,
+        MissionConfigLoader catalog)
+    {
+        foreach (var source in Sources)
+            if (HasAvailableEntry(scene, missions, catalog, source))
+                yield return scene!.InteractivesById[source.Trigger];
+    }
+
     internal static async Task AcceptAsync(SessionContext ctx, SceneData? scene,
         CsSceneLevelScriptEventTrigger request, QuestSyncService questSync)
     {
@@ -31,9 +39,8 @@ internal static class SideMissionScriptAcceptance
         var source = Sources.FirstOrDefault(source => source.Event == request.EventName);
         if (source == null || !player.IsAuthenticated || player.PendingTeleportOnSceneLoad ||
             player.CurrentScene != Scene || request.SceneName != Scene || request.ScriptId != source.Owner ||
-            !HasSource(scene, source) || player.LevelScripts.GetScriptState(Scene, source.Owner) != LevelScriptState.Active ||
-            catalog.Get(source.Mission) is not { SceneId: Scene, MissionType: 1, AcceptMode: 1, RequirePrev: false } mission ||
-            !HasFirstQuest(mission) || player.Missions.HasMission(source.Mission)) return;
+            player.LevelScripts.GetScriptState(Scene, source.Owner) != LevelScriptState.Active ||
+            !HasAvailableEntry(scene, player.Missions, catalog, source)) return;
 
         var before = player.CaptureDiagnosticCheckpoint();
         var update = player.Missions.AcceptScriptSideMission(source.Mission, catalog, SessionContext.BuildRoleBaseInfo(player));
@@ -84,6 +91,11 @@ internal static class SideMissionScriptAcceptance
         { QuestId: FungusSideMission.Setup, AutoSucceed: true, NextHiddenQuestNum: 4, Objectives.Count: 0 } => true,
         _ => false
     };
+
+    private static bool HasAvailableEntry(SceneData? scene, MissionManager missions, MissionConfigLoader catalog, Source source) =>
+        !missions.HasMission(source.Mission) &&
+        catalog.Get(source.Mission) is { SceneId: Scene, MissionType: 1, AcceptMode: 1, RequirePrev: false } mission &&
+        HasFirstQuest(mission) && HasSource(scene, source);
 
     private static bool HasSource(SceneData? scene, Source source) =>
         scene?.SceneId == Scene &&

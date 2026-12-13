@@ -217,7 +217,7 @@ internal static class BlocBoardService
         update.AbsorbChild(progress);
         await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, player.Inventory.BuildSyncModifyPacket(stacks, added, bagGrids: grids));
         await ctx.NotifyAsync(CmdId.ScSyncWallet, RewardWallet.BuildSync(wallet));
-        await ctx.NotifyAsync(CmdId.ScSyncAllBloc, ExchangeHandler.BuildShopSync(tables, wallet, player.ManualWorldDays));
+        await ctx.NotifyAsync(CmdId.ScSyncAllBloc, ExchangeHandler.BuildShopSync(tables, wallet, player.ManualWorldDays, player.Missions));
         foreach (string id in next.Offers.Values.Except(board.Offers.Values, StringComparer.Ordinal))
             await ctx.NotifyAsync(CmdId.ScMissionStateUpdate, new ScMissionStateUpdate { MissionId = id, MissionState = 1 });
         await ctx.NotifyAsync(CmdId.ScSyncBlocMissionInfo, Project(next, tables));

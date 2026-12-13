@@ -245,25 +245,10 @@ public sealed partial class MissionManager
             MissionState = kv.Value.MissionState,
             SucceedId = kv.Value.SucceedId
         });
-        // Ryan's pre-acceptance script checks for MsAvailable. Publish that
-        // availability without creating a saved mission or accepting its first quest.
-        if (catalog != null && PreventionSideMission.HasAuthoredEntry(catalog))
-            missions.TryAdd(PreventionSideMission.Mission,
-                new Mission { MissionId = PreventionSideMission.Mission, MissionState = 1 });
-        if (catalog != null && FieldCultivationMission.HasRestoredEntry(catalog))
-            missions.TryAdd(FieldCultivationMission.Mission,
-                new Mission { MissionId = FieldCultivationMission.Mission, MissionState = 1 });
-        if (catalog != null && TerrellMission.IsAvailable(catalog))
-            missions.TryAdd(TerrellMission.Mission, new Mission { MissionId = TerrellMission.Mission, MissionState = 1 });
-        if (catalog != null && ReadingSideMission.HasAuthoredEntry(catalog) && GetScriptMissionState(ReadingSideMission.StoryGate) == 3)
-            missions.TryAdd(ReadingSideMission.Mission, new Mission { MissionId = ReadingSideMission.Mission, MissionState = 1 });
-        if (catalog != null && ScottSideMission.IsAvailable(catalog) && GetScriptMissionState(ScottSideMission.StoryGate) == 3)
-            missions.TryAdd(ScottSideMission.Mission, new Mission { MissionId = ScottSideMission.Mission, MissionState = 1 });
-        if (catalog?.Get(RemainingSideMissions.Duty)?.Route != null)
-            missions.TryAdd(RemainingSideMissions.Duty, new() { MissionId = RemainingSideMissions.Duty, MissionState = 1 });
-        if (catalog?.Get(RemainingSideMissions.Warehouse)?.Route != null &&
-            GetScriptQuestState(RemainingSideMissions.WarehousePrerequisite, catalog) == 3)
-            missions.TryAdd(RemainingSideMissions.Warehouse, new() { MissionId = RemainingSideMissions.Warehouse, MissionState = 1 });
+        // Pre-acceptance scripts can read MsAvailable without a saved mission.
+        if (catalog != null)
+            foreach (string id in GetAvailableSideMissionIds(catalog))
+                missions.TryAdd(id, new() { MissionId = id, MissionState = 1 });
         foreach (string id in BlocBoard?.Offers.Values ?? Enumerable.Empty<string>())
             missions.TryAdd(id, new() { MissionId = id, MissionState = 1 });
 
@@ -273,6 +258,29 @@ public sealed partial class MissionManager
             Missions = missions,
             CurQuests = BuildClientQuestSnapshot(catalog)
         };
+    }
+
+    internal IEnumerable<string> GetAvailableSideMissionIds(MissionConfigLoader catalog)
+    {
+        bool CanOffer(string id) => GetScriptMissionState(id) is 0 or 1;
+
+        if (CanOffer(PreventionSideMission.Mission) && PreventionSideMission.HasAuthoredEntry(catalog))
+            yield return PreventionSideMission.Mission;
+        if (CanOffer(FieldCultivationMission.Mission) && FieldCultivationMission.HasRestoredEntry(catalog))
+            yield return FieldCultivationMission.Mission;
+        if (CanOffer(TerrellMission.Mission) && TerrellMission.IsAvailable(catalog))
+            yield return TerrellMission.Mission;
+        if (CanOffer(ReadingSideMission.Mission) && ReadingSideMission.HasAuthoredEntry(catalog) &&
+            GetScriptMissionState(ReadingSideMission.StoryGate) == 3)
+            yield return ReadingSideMission.Mission;
+        if (CanOffer(ScottSideMission.Mission) && ScottSideMission.IsAvailable(catalog) &&
+            GetScriptMissionState(ScottSideMission.StoryGate) == 3)
+            yield return ScottSideMission.Mission;
+        if (CanOffer(RemainingSideMissions.Duty) && catalog.Get(RemainingSideMissions.Duty)?.Route != null)
+            yield return RemainingSideMissions.Duty;
+        if (CanOffer(RemainingSideMissions.Warehouse) && catalog.Get(RemainingSideMissions.Warehouse)?.Route != null &&
+            GetScriptQuestState(RemainingSideMissions.WarehousePrerequisite, catalog) == 3)
+            yield return RemainingSideMissions.Warehouse;
     }
 
     public ScSyncAllGuide BuildSyncGuidePacket() => new()

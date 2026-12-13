@@ -295,6 +295,8 @@ public sealed partial class LevelScriptManager
     private bool IsRetiredStoryScript(string sceneName, int scriptId) =>
         StoryScenePhases.IsRetiredStealth(sceneName, scriptId,
             StateContext?.MissionState?.Invoke(StoryScenePhases.StealthMission) ?? 0) ||
+        StoryScenePhases.IsRetiredResearchBoss(sceneName, scriptId,
+            StateContext?.MissionState?.Invoke(StoryScenePhases.ResearchBossMission) ?? 0) ||
         sceneName == RemainingSideMissions.Park && StoryScenePhases.ParkTerminalControllers.Contains(scriptId) &&
         StoryScenePhases.IsRetiredParkTerminal(sceneName, scriptId,
             StateContext?.MissionState?.Invoke(StoryScenePhases.ParkTerminalMission) ?? 0);

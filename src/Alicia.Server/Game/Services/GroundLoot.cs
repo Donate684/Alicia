@@ -7,8 +7,9 @@ namespace Alicia.Server.Game;
 
 internal sealed class GroundLoot
 {
-    internal const int Chest = 1;
+    internal const int Interactive = 1;
     internal const int Monster = 2;
+    internal const int Tree = 9;
     private const float PickupDistanceSquared = 9;
     private const float EnterDistanceSquared = 40 * 40;
     private const float LeaveDistanceSquared = 50 * 50;
@@ -37,6 +38,9 @@ internal sealed class GroundLoot
     internal void Add(SavedGroundLoot drop) => _pending.Add(drop);
     internal void Remove(SavedGroundLoot drop) => _pending.Remove(drop);
     internal bool HasItem(string itemId) => _pending.Any(drop => drop.Items.Any(item => item.ItemId == itemId));
+    internal bool HasTreeDrop(string scene, string treeId, Vector position) =>
+        _pending.Any(drop => drop.SourceType == Tree && drop.Scene == scene && drop.SourceTemplate == treeId &&
+            DistanceSquared(drop, position) == 0);
 
     internal static SavedGroundLoot Create(string scene, int sourceType, string sourceTemplate, Vector position,
         List<SavedGroundLootItem> items, ulong sourceEntityId = 0) =>
@@ -81,7 +85,7 @@ internal sealed class GroundLoot
             return null;
 
         var position = actor.Position;
-        var drop = Create(player.CurrentScene, Chest, actor.EntityDataIdKey, new(position.X, position.Y, position.Z),
+        var drop = Create(player.CurrentScene, Interactive, actor.EntityDataIdKey, new(position.X, position.Y, position.Z),
             reward.ItemBundles.Select(item => Item(ctx.Tables, item.Id, item.Count)).ToList(), id);
         var before = player.SnapshotInteractiveProperties(id);
         var props = new Dictionary<string, DynamicParameter>
@@ -116,7 +120,8 @@ internal sealed class GroundLoot
         !_pending.Any(drop => IsFromChest(drop, player.CurrentScene, actor));
 
     private static bool IsFromChest(SavedGroundLoot drop, string scene, LvInteractive actor) =>
-        drop.SourceType == Chest && drop.Scene == scene && drop.SourceTemplate == actor.EntityDataIdKey &&
+        drop.SourceType == Interactive && SceneCollectibles.IsChest(actor.EntityDataIdKey) &&
+        drop.Scene == scene && drop.SourceTemplate == actor.EntityDataIdKey &&
         (drop.SourceEntityId != 0 ? drop.SourceEntityId == actor.LevelLogicId :
             drop.X == actor.Position.X && drop.Y == actor.Position.Y && drop.Z == actor.Position.Z);
 
@@ -185,7 +190,7 @@ internal sealed class GroundLoot
         else _pending[index] = remainder;
         var world = player.ExportWorldSave();
         ulong chestId = 0;
-        if (emptied && drop.SourceType == Chest && ctx.LevelData.GetScene(drop.Scene) is { } scene)
+        if (emptied && drop.SourceType == Interactive && ctx.LevelData.GetScene(drop.Scene) is { } scene)
         {
             var source = scene.Interactives.Where(actor => IsFromChest(drop, scene.SceneId, actor)).Take(2).ToList();
             if (source is [var chest] && IsEmptyChest(player, tables, chest))

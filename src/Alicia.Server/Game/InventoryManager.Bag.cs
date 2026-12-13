@@ -59,6 +59,7 @@ public sealed partial class InventoryManager
         var visible = tables.ManualCrafts.Keys.Concat(tables.WorkshopCrafts.Keys).Concat(tables.FactoryRecipes.Keys)
             .Concat(tables.FactoryManufactFormulaIds)
             .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(id => id, StringComparer.Ordinal).ToList();
+        long soilNow = Diagnostics.DiagnosticExecution.UtcNow.ToUnixTimeSeconds();
         return new ScFactorySync
         {
             Stt = FactoryTechnology.Project(this, tables),
@@ -94,7 +95,11 @@ public sealed partial class InventoryManager
                 .Select(n => FactoryProcessor.Project(n, tables.ProcessorConst)).ToList(),
                 NewUnlockedFormula = tables.ProcessorCrafts.Keys.Where(id => _unlockedFormulas.Contains(id) && !ReadProcessorFormulas.Contains(id))
                     .Order(StringComparer.Ordinal).ToList() },
-            Soil = new ScdFactorySoil()
+            Soil = new ScdFactorySoil
+            {
+                Machines = FactoryNodes.Where(n => tables.FactorySoils.ContainsKey(n.TemplateId))
+                    .Select(n => FactorySoil.Project(n, tables, soilNow)).ToList()
+            }
         };
     }
 

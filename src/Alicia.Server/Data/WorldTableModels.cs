@@ -61,6 +61,9 @@ public enum FactoryNodeKind
     PowerGate = 20
 }
 
+public sealed record FactorySeedDef(string Id, string DoodadId, long GrowTotalProgress);
+public sealed record FactorySoilDef(long GrowSpeed);
+
 public sealed record FactoryNodeDefinition(FactoryBuildingDef Building, FactoryNodeKind Kind, long PowerGeneration)
 {
     public string InteractiveTemplateId { get; init; } = string.Empty;

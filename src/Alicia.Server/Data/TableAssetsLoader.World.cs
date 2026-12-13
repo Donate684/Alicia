@@ -4,6 +4,8 @@ namespace Alicia.Server.Data;
 
 public sealed partial class TableAssetsLoader
 {
+    public Dictionary<string, FactorySeedDef> FactorySeeds { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, FactorySoilDef> FactorySoils { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, FactoryRepairDefinition> FactoryRepairs { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, FactoryMinerDef> FactoryMiners { get; } = new();
     public List<FactoryMineAnchor> FactoryMineAnchors { get; private set; } = [];
@@ -93,6 +95,8 @@ public sealed partial class TableAssetsLoader
                 foreach (var (id, c) in contracts) Contracts[id] = c;
         }
         ReadSection("minerData", FactoryMiners);
+        ReadSection("seedItemData", FactorySeeds);
+        ReadSection("soilData", FactorySoils);
         using (var mineData = typeof(TableAssetsLoader).Assembly.GetManifestResourceStream("Alicia.Server.Data.factory-mine-anchors.json"))
             if (mineData != null) FactoryMineAnchors = JsonSerializer.Deserialize<List<FactoryMineAnchor>>(mineData, options) ?? [];
         ReadSection("machineCraftData", FactoryRecipes);
@@ -114,6 +118,10 @@ public sealed partial class TableAssetsLoader
         // Workshop, Trading Station, Recycler, Manufacture and Processor use SpecialDesc nodes.
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 7 or 9 or 12 or 13 or 20))
             FactoryNodeDefinitions[id] = new(building, FactoryNodeKind.Special, 0);
+        foreach (string id in FactorySoils.Keys)
+            if (FactoryBuildings.TryGetValue(id, out var soil))
+                FactoryNodeDefinitions[id] = new(soil, FactoryNodeKind.Special, 0)
+                    { InteractiveTemplateId = "int_fac_" + id };
         foreach (var (id, building) in FactoryBuildings.Where(p => p.Value.Type is 17 or 18 or 19))
             FactoryNodeDefinitions[id] = new FactoryNodeDefinition(building,
                 building.Type == 17 ? FactoryNodeKind.PowerTerminal : building.Type == 18 ? FactoryNodeKind.PowerPort : FactoryNodeKind.PowerGate, 0);

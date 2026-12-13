@@ -45,8 +45,20 @@ internal sealed class FactoryStatistics
 
         var deposits = tables.FactoryMineAnchors.Where(a => regions.Contains(a.Region))
             .DistinctBy(a => (a.Scene, a.X, a.Y, a.Item)).ToLookup(a => a.Scene);
+        int covered = CountCoveredDeposits(nodes.Values, tables, deposits);
+        int total = deposits.Sum(group => group.Count());
+        if (total > 0) snapshot.Other.InPowerMinerOnMine = (float)covered / total;
+        return snapshot;
+    }
+
+    internal static int CountCoveredDeposits(IEnumerable<SavedFactoryNode> nodes, TableAssetsLoader tables,
+        ILookup<string, FactoryMineAnchor> deposits) => CoveredDeposits(nodes, tables, deposits).Count;
+
+    internal static HashSet<(string Scene, int X, int Y, string Item)> CoveredDeposits(
+        IEnumerable<SavedFactoryNode> nodes, TableAssetsLoader tables, ILookup<string, FactoryMineAnchor> deposits)
+    {
         var covered = new HashSet<(string Scene, int X, int Y, string Item)>();
-        foreach (var node in nodes.Values.Where(n => tables.FactoryMiners.ContainsKey(n.TemplateId)))
+        foreach (var node in nodes.Where(n => tables.FactoryMiners.ContainsKey(n.TemplateId)))
         {
             string item = FactoryMining.ResolveItem(node, tables);
             if (item.Length == 0) continue;
@@ -55,9 +67,7 @@ internal sealed class FactoryStatistics
                          a.X >= area.Left && a.X < area.Right && a.Y >= area.Bottom && a.Y < area.Top))
                 covered.Add((deposit.Scene, deposit.X, deposit.Y, deposit.Item));
         }
-        int total = deposits.Sum(group => group.Count());
-        if (total > 0) snapshot.Other.InPowerMinerOnMine = (float)covered.Count / total;
-        return snapshot;
+        return covered;
     }
 
     internal sealed class Changes

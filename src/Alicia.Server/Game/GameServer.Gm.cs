@@ -124,14 +124,16 @@ public sealed partial class GameServer
             return "Usage: tp <x> <y> <z> OR tp <scene> <x> <y> <z>";
         }
 
+        ulong targetSceneId = _tables.GetSceneId(scene);
+        if (targetSceneId == 0)
+            return $"ERROR: Scene '{scene}' has no registered client scene ID.";
+
         var targetPos = new Vector(x, y, z);
         bool sceneChanged = !string.Equals(scene, interest.CurrentScene, StringComparison.OrdinalIgnoreCase);
         var sceneData = _levelData.GetScene(scene);
 
         if (sceneChanged)
         {
-            ulong resolvedId = _tables.GetSceneId(scene);
-            ulong targetSceneId = resolvedId != 0 ? resolvedId : interest.CurrentSceneId;
             interest.InitializeScene(sceneData, scene, targetSceneId, targetPos, interest.Rotation, resetDead: true);
             await SendPacketAsync(stream, CmdId.ScEnterSceneNotify, Interlocked.Increment(ref _serverNotifySeqId), new ScEnterSceneNotify
             {

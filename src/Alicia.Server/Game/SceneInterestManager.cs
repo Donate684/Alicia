@@ -60,6 +60,8 @@ public sealed partial class SceneInterestManager : ISceneVisibilityHost
     internal (string SceneName, Vector Position, int PointType)? RepatriatePoint { get; set; }
     public HashSet<string> AcceptedGuideGroups { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, SceneMapMark> DynamicMapMarks { get; } = new(StringComparer.Ordinal);
+    internal Dictionary<string, SceneMapMark>? PublishedSideMissionMapMarks { get; set; }
+    internal Dictionary<string, SceneMapMark> PublishedSurveyMapMarks { get; set; } = [];
     public string TrackPointMarkInstId { get; set; } = string.Empty;
 
     // Roster forwarding surface preserved for existing session handlers and tests.

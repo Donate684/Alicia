@@ -40,7 +40,9 @@ public sealed class MissionAcceptanceEvidence
         return new();
     }
 
-    public Entry? Resolve(MissionDefinition mission) => Version == 1 && mission is { MissionType: 1 or 2, AcceptMode: 2, RequirePrev: false }
+    public Entry? Resolve(MissionDefinition mission) => Version == 1 &&
+        mission is { AcceptMode: 2, RequirePrev: false } &&
+        (mission.MissionType is 1 or 2 || mission.MissionType == 4 && mission.EpisodeId == "episode_gpl_2")
         ? Entries.SingleOrDefault(e => e.MissionId == mission.MissionId && e.SceneId == mission.SceneId &&
             e.AcceptMode == 2 && e.SourceJsonSha256.Length == 64 && e.SourceTailSha256.Length == 64 &&
             !string.IsNullOrEmpty(e.Condition.TargetId) &&

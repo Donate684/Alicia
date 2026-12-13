@@ -38,14 +38,19 @@ public sealed partial class GameServer
             await SendPacketAsync(stream, CmdId.ScCharSyncStatus, Interlocked.Increment(ref _serverNotifySeqId),
                 new ScCharSyncStatus { ObjId = id, IsDead = false,
                     BattleInfo = new() { Hp = interest.CharStates[id].Hp, UltimateSp = 1.0f } }, ct);
-        // Status records alone do not revive native squad actors. Use the verified
-        // rest refresh after all records, keeping the current transform and script state.
+        await RefreshRevivedOperatorsAsync(stream, interest, revived, reason: 2, ct);
+        return $"Healed all {interest.OwnedChars.Count} owned operators to full HP and SP; revived {revived.Count}.";
+    }
+
+    private async Task RefreshRevivedOperatorsAsync(Stream stream, SceneInterestManager interest, List<ulong> revived, int reason, CancellationToken ct)
+    {
+        // TAlpha SELF_INFO_REASON_TYPE selects separate native branches for
+        // SlrReviveRest (2) and SlrReviveByItem (4) after the status records.
         await SendPacketAsync(stream, CmdId.ScSelfSceneInfo, Interlocked.Increment(ref _serverNotifySeqId),
             new ScSelfSceneInfo { SceneName = interest.CurrentScene, SceneId = interest.CurrentSceneId,
                 Detail = new() { CharList = SquadAndEquipmentHandler.CreateSceneCharacters(interest) }, ReviveChars = revived,
-                LastCampId = interest.LastCampId, RevivalMode = interest.RevivalMode, SelfInfoReason = 2,
+                LastCampId = interest.LastCampId, RevivalMode = interest.RevivalMode, SelfInfoReason = reason,
                 LevelScripts = interest.LevelScripts.PackedLevelScripts(interest.CurrentScene, _levelData.GetScene(interest.CurrentScene)),
                 UnlockArea = _worldMechanics.CurrentUnlockedAreas(interest), Empty = new() }, ct);
-        return $"Healed all {interest.OwnedChars.Count} owned operators to full HP and SP; revived {revived.Count}.";
     }
 }

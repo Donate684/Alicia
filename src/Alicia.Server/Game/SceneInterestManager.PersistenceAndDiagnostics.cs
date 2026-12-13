@@ -123,6 +123,8 @@ public sealed partial class SceneInterestManager
             Visible = Visibility.ExportVisibleForReplay(),
             CharStates = CharStates.ToDictionary(x => x.Key, x => new ReplayCharState(x.Value.Hp, x.Value.Sp, x.Value.IsDead)),
             AcceptedGuides = [.. AcceptedGuideGroups], MapMarks = new(DynamicMapMarks), TrackPoint = TrackPointMarkInstId,
+            PublishedSideMissionMapMarks = PublishedSideMissionMapMarks,
+            PublishedSurveyMapMarks = PublishedSurveyMapMarks.Count > 0 ? PublishedSurveyMapMarks : null,
             NextDynamicId = Visibility.NextDynamicEntityId, LastSweep = Visibility.LastSweepPos, HasSwept = Visibility.HasSwept,
             PendingTeleport = PendingTeleportOnSceneLoad, AwaitingInitialSceneLoad = AwaitingInitialSceneLoad,
             LeaderId = LeaderObjId, SceneId = CurrentSceneId,
@@ -150,6 +152,8 @@ public sealed partial class SceneInterestManager
         foreach (var (id, v) in c.CharStates) CharStates[id] = (v.Hp, v.Sp, v.IsDead);
         AcceptedGuideGroups.Clear(); AcceptedGuideGroups.UnionWith(c.AcceptedGuides);
         DynamicMapMarks.Clear(); foreach (var (id, mark) in c.MapMarks) DynamicMapMarks[id] = mark;
+        PublishedSideMissionMapMarks = c.PublishedSideMissionMapMarks;
+        PublishedSurveyMapMarks = c.PublishedSurveyMapMarks ?? [];
         TrackPointMarkInstId = c.TrackPoint;
         PendingTeleportOnSceneLoad = c.PendingTeleport; LeaderObjId = c.LeaderId; IsAuthenticated = c.Authenticated;
         AwaitingInitialSceneLoad = c.AwaitingInitialSceneLoad;

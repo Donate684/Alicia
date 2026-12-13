@@ -1,6 +1,6 @@
 # Alicia repository instructions
 
-Start gameplay work with the [current handoff](docs/CONTINUE_STORY.md). Use the [subsystem map](docs/CURRENT_GAMEPLAY_STATE.md) for stable gameplay contracts, the [diagnostics runbook](docs/RESTORATION_TOOLS.md) for recordings and replays, and the [validation matrix](docs/audits/VALIDATION.md) for verification and deployment. The [archive](docs/archive/README.md) preserves historical evidence.
+Start gameplay work with the [current handoff](docs/CONTINUE_STORY.md). Use the [subsystem map](docs/CURRENT_GAMEPLAY_STATE.md) for stable gameplay contracts, the [diagnostics runbook](docs/RESTORATION_TOOLS.md) for recordings and replays, and the [validation matrix](docs/audits/VALIDATION.md) for verification and deployment.
 
 ## Live session
 

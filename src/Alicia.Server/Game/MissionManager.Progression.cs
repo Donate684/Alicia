@@ -13,6 +13,7 @@ public sealed partial class MissionManager
             or TerrellMission.Mission or TerrellMission.PlantMission or ChipTreasureMission.Mission or ReadingSideMission.Mission or ScottSideMission.Mission ||
             RemainingSideMissions.OwnsMission(missionId) || SideMissionScriptAcceptance.RequiresScriptAcceptance(missionId)) return null;
         if (catalog.Get(missionId) is not { MissionType: not 3 }) return null;
+        if (missionId == "mission_gpl_e2m2" && GetScriptMissionState("mission_gpl_e2m1") != 3) return null;
         if (catalog.Get(missionId) is { } definition && catalog.AcceptanceEvidence.Resolve(definition) != null &&
             !CanAcceptSourceSideMission(definition, catalog, inventory)) return null;
 
@@ -216,7 +217,11 @@ public sealed partial class MissionManager
         {
             string? nextMissionId = ResolveNextMissionId(missionId, catalog);
             if (!string.IsNullOrEmpty(nextMissionId))
-                AcceptMissionInternal(nextMissionId, catalog, roleBaseInfo, result, setTrack: TrackMissionId == missionId);
+            {
+                string tracked = TrackMissionId;
+                AcceptMissionInternal(nextMissionId, catalog, roleBaseInfo, result, setTrack: tracked == missionId);
+                if (missionId == "mission_gpl_e2m1" && tracked != missionId) TrackMissionId = tracked;
+            }
         }
     }
 

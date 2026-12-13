@@ -25,6 +25,7 @@ public sealed partial class GameServer
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var update = interest.Missions.ReconcileAutomaticSideMissions(_tables.Missions, roleInfo, interest.Inventory);
         update.AbsorbChild(interest.Missions.EvaluateItemConditions(interest.Inventory, _tables.Missions, roleInfo));
+        update.AbsorbChild(await interest.Missions.SyncEndgameProgressAsync(ctx, roleInfo));
         if (interest.CurrentScene == RemainingSideMissions.Chasm &&
             interest.Inventory.GetTotalCount(RemainingSideMissions.Headpiece) > 0)
             update.AbsorbChild(interest.Missions.AcceptRemainingSideMission(RemainingSideMissions.Memento, _tables.Missions,
@@ -50,7 +51,16 @@ public sealed partial class GameServer
 
         var modBagGrids = new List<ScdItemGrid>();
         var delBagGrids = new List<int>();
-        if (!interest.Inventory.TryConsumeBagGrid(req.GridIndex, count, out string itemId, out var usedGrid, modBagGrids, delBagGrids))
+        bool revive = interest.Inventory.BagGrids.TryGetValue(req.GridIndex, out var slot) &&
+            _tables.ItemUses.TryGetValue(slot.Id, out var definition) && definition.UseType == 4;
+        // The single-target potion must never fall back to healing the whole team.
+        // A scene refresh during a Rift would clear the encounter actors.
+        bool invalidRevive = revive && (req.Count != 1 || req.CharInstIdList.Count != 1 ||
+            interest.PendingTeleportOnSceneLoad || interest.AwaitingInitialSceneLoad ||
+            interest.Dungeons.ActiveRun?.SceneName == interest.CurrentScene ||
+            interest.GetCharProfileByObjId(req.CharInstIdList[0]) == null ||
+            !interest.CharStates.TryGetValue(req.CharInstIdList[0], out var target) || !target.IsDead);
+        if (invalidRevive || !interest.Inventory.TryConsumeBagGrid(req.GridIndex, count, out string itemId, out var usedGrid, modBagGrids, delBagGrids))
         {
             await SendPacketAsync(stream, CmdId.ScItemBagUseItem, head.UpSeqId, new ScItemBagUseItem
             {
@@ -85,7 +95,7 @@ public sealed partial class GameServer
                     charBackups.Add((cid, hadState, cur, prof?.Hp ?? st.Hp, prof?.IsDead ?? st.IsDead));
 
                     bool nextDead = canRevive ? false : st.IsDead;
-                    double baseHp = st.IsDead && canRevive && totalHeal <= 0 ? maxHp * 0.5 : st.Hp;
+                    double baseHp = st.IsDead ? (canRevive && totalHeal <= 0 ? maxHp * 0.5 : 0) : st.Hp;
                     double nextHp = st.IsDead && !canRevive ? 0.0 : Math.Clamp(baseHp + totalHeal, 0.0, maxHp);
 
                     interest.CharStates[cid] = (nextHp, st.Sp, nextDead);
@@ -137,6 +147,9 @@ public sealed partial class GameServer
                 BattleInfo = new BattleInfo { Hp = nextHp, UltimateSp = sp }
             }, ct);
         }
+
+        if (revive)
+            await RefreshRevivedOperatorsAsync(stream, interest, targetIds, reason: 4, ct);
 
         OnLog?.Invoke("INFO", "Inventory", $"UseItem '{itemId}' x{count} (grid={req.GridIndex}, targets=[{string.Join(',', targetIds)}]).");
 

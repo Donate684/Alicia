@@ -73,7 +73,10 @@ public sealed partial class TcpProtocolIntegrationTests
             Assert.True(first.Matches, string.Join("\n", first.Issues));
             Assert.Equal(5, first.ExecutedSteps);
             Assert.Equal(216, first.FinalState!.World.PosX);
-            Assert.Equal(5, first.FinalState!.Inventory.BagGrids.Where(g => g.Id == "item_plant_tundra_wood").Sum(g => g.Count));
+            Assert.DoesNotContain(first.FinalState.Inventory.BagGrids, g => g.Id == "item_plant_tundra_wood");
+            var wood = Assert.Single(Assert.Single(first.FinalState.World.GroundLoot!).Items);
+            Assert.Equal("item_plant_tundra_wood", wood.ItemId);
+            Assert.Equal(5, wood.Count);
             using var replayAgain = new GameServer();
             var second = await replayAgain.ReplayAsync(recording);
             Assert.True(second.Matches, string.Join("\n", second.Issues));
@@ -95,7 +98,7 @@ public sealed partial class TcpProtocolIntegrationTests
                 string fixturePath = Path.Combine(fixtures, "tree-harvest.recording.zip");
                 DiagnosticBundle.Write(fixturePath, recording, "{}");
                 File.WriteAllText(Path.Combine(fixtures, "tree-harvest.scenario.json"), DiagnosticJson.Serialize(
-                    DiagnosticScenario.FromRecording(fixturePath, recording, "Synthetic TCP: movement, merged commands, tree harvest and quest progression")));
+                    DiagnosticScenario.FromRecording(fixturePath, recording, "Synthetic TCP: movement, merged commands and tree loot")));
             }
             foreach (var (name, hash) in before) Assert.Equal(hash, DiagnosticJson.Hash(File.ReadAllBytes(Path.Combine(saveDirectory, name!))));
         }

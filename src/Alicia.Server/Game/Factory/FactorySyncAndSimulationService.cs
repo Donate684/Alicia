@@ -68,18 +68,19 @@ public sealed class FactorySyncAndSimulationService(
         SceneInterestManager interest)
     {
         var context = BuildFactorySyncContext(interest);
-        var physicalHubs = interest.Inventory.FactoryNodes
-            .Where(n => n.RepairId.Length > 0 && _transport.Tables.FactoryHubs.ContainsKey(n.TemplateId))
+        var separateNodes = interest.Inventory.FactoryNodes
+            .Where(n => n.RepairId.Length > 0 && _transport.Tables.FactoryHubs.ContainsKey(n.TemplateId) ||
+                _transport.Tables.FactorySoils.ContainsKey(n.TemplateId))
             .Select(n => n.NodeId).ToHashSet();
         var regionNodes = new List<ScFactorySyncRegionNodes>();
         foreach (var region in context.Regions)
         {
-            var hubs = region.Nodes.Where(n => physicalHubs.Contains(n.NodeId)).ToList();
-            if (hubs.Count == 0) continue;
-            // The client's 219 handler appends the nodes and registers them with
-            // FacSpMachineSystem. The 201 handler only builds the factory world.
-            region.Nodes.RemoveAll(n => physicalHubs.Contains(n.NodeId));
-            regionNodes.Add(new() { Name = region.Name, Nodes = hubs });
+            var additions = region.Nodes.Where(n => separateNodes.Contains(n.NodeId)).ToList();
+            if (additions.Count == 0) continue;
+            // Packet 219 registers physical hubs and soil separately. Soil has no
+            // connections, and keeping it out of 201 leaves room for large factories.
+            region.Nodes.RemoveAll(n => separateNodes.Contains(n.NodeId));
+            regionNodes.Add(new() { Name = region.Name, Nodes = additions });
         }
         return (context, regionNodes);
     }
@@ -967,6 +968,7 @@ public sealed class FactorySyncAndSimulationService(
         aggregate.AbsorbChild(interest.Missions.EvaluateBuildingConditions(interest.Inventory, tables.Missions, _transport.LevelData, roleInfo, tables));
         aggregate.AbsorbChild(interest.Missions.EvaluateItemConditions(interest.Inventory, tables.Missions, roleInfo));
         aggregate.AbsorbChild(interest.Missions.EvaluateRepairConditions(interest.Inventory, tables.Missions, roleInfo));
+        aggregate.AbsorbChild(await interest.Missions.SyncEndgameProgressAsync(ctx, roleInfo));
 
         if (FactoryQuestSupplies.Ensure(interest.Inventory, interest.Missions, tables, _transport.LevelData))
         {

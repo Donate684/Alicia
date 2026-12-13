@@ -74,6 +74,7 @@ public sealed class QuestSyncService(
         await ctx.SendAsync(CmdId.ScTrackMissionChange, head.UpSeqId,
             new ScTrackMissionChange { MissionId = interest.Missions.TrackMissionId });
         SaveTrackedMission(ctx);
+        await SideMissionMapMarks.SyncAsync(ctx);
     }
 
     public static async Task HandleStopTrackingMissionAsync(SessionContext ctx, CsHead head)
@@ -83,6 +84,7 @@ public sealed class QuestSyncService(
         await ctx.SendAsync(CmdId.ScTrackMissionChange, head.UpSeqId,
             new ScTrackMissionChange { MissionId = string.Empty });
         SaveTrackedMission(ctx);
+        await SideMissionMapMarks.SyncAsync(ctx);
     }
 
     private static void SaveTrackedMission(SessionContext ctx)
@@ -120,6 +122,7 @@ public sealed class QuestSyncService(
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         update.AbsorbChild(interest.Missions.ReconcileAutomaticSideMissions(tables.Missions, roleInfo, interest.Inventory));
         update.AbsorbChild(interest.Missions.ReconcileTrustSetup(tables.Missions, roleInfo));
+        update.AbsorbChild(await interest.Missions.SyncEndgameProgressAsync(ctx, roleInfo));
         update.AbsorbChild(interest.Missions.EvaluateStoryStateConditions(tables.Missions, roleInfo));
         update.AbsorbChild(interest.Missions.ReconcileSceneTransition(interest.CurrentScene, tables.Missions, roleInfo));
         update.AbsorbChild(interest.Missions.ReconcileTerminalQuests(tables.Missions, roleInfo));
@@ -169,6 +172,15 @@ public sealed class QuestSyncService(
         // 70004 OnMissionStateChanged branch also releases battle music blocking.
         if (update.MissionUpdates.Any(m => m.MissionId == StoryScenePhases.StealthMission && m.MissionState == 3))
             await _story.SyncRetiredStealthPhaseAsync(ctx);
+        if (interest.CurrentScene == RemainingSideMissions.Park &&
+            update.MissionUpdates.Any(m => m.MissionId == StoryScenePhases.ResearchBossMission && m.MissionState == 3))
+        {
+            interest.LevelScripts.ForceSetState(interest.CurrentScene, StoryScenePhases.ResearchBossController,
+                LevelScriptState.Disabled, sceneData);
+            await StoryProgressionService.NotifyActivatedScriptsAsync(ctx, interest.CurrentScene, [StoryScenePhases.ResearchBossController]);
+            await _story.SyncStoryVisibilityAsync(ctx);
+            PlayerSaveManager.SaveLevelScripts(interest.Uid, interest.LevelScripts.ExportSave());
+        }
         if (interest.CurrentScene == RemainingSideMissions.Hub &&
             update.MissionUpdates.Any(m => m.MissionId == HubStoryPlacements.EarlyPopulationMission && m.MissionState == 3))
             await _story.SyncStoryVisibilityAsync(ctx);
@@ -178,6 +190,15 @@ public sealed class QuestSyncService(
 
         foreach (var obj in update.NotifyObjectiveUpdates)
             await ctx.NotifyAsync(CmdId.ScQuestObjectivesUpdate, obj);
+
+        if (update.StateUpdates.Any(q => q.QuestId == FieldCultivationMission.ClearFarms && q.QuestState == 3))
+            await FactorySoil.SyncNewPlotsAsync(ctx);
+
+        if (update.HasAnyChange)
+            await SideMissionMapMarks.SyncAsync(ctx);
+        if (update.MissionUpdates.Any(m => m.MissionId == SurveyMap.RequiredMission && m.MissionState == 3))
+            await ctx.NotifyAsync(CmdId.ScSyncAllBloc,
+                ExchangeHandler.BuildShopSync(tables, interest.Wallet, interest.ManualWorldDays, interest.Missions));
 
         // These clients need a refresh after both the quest state and objectives arrive.
         bool traderChanged = interest.Missions.TrackMissionId == RemainingSideMissions.Trader &&
@@ -244,10 +265,10 @@ public sealed class QuestSyncService(
             await _events.EvaluateAndNotifyItemConditionsAsync(ctx);
     }
 
-    private async Task GrantQuestRewardsAsync(SessionContext ctx, IReadOnlyList<string> rewardIds)
+    internal static ScItemBagSyncModify? ApplyQuestRewards(SessionContext ctx, IReadOnlyList<string> rewardIds)
     {
         var interest = ctx.Interest;
-        var tables = _transport.Tables;
+        var tables = ctx.Tables;
         var modStackables = new Dictionary<ItemDepotType, Dictionary<string, long>>();
         var addedInsts = new List<(ItemDepotType Depot, ScdItemGrid Grid)>();
         var modBagGrids = new List<ScdItemGrid>();
@@ -259,10 +280,15 @@ public sealed class QuestSyncService(
                 interest.Inventory.GrantToBagOrDepot(bundle.Id, bundle.Count, tables, modStackables, addedInsts, modBagGrids);
         }
 
-        if (modStackables.Count == 0 && addedInsts.Count == 0 && modBagGrids.Count == 0) return;
+        if (modStackables.Count == 0 && addedInsts.Count == 0 && modBagGrids.Count == 0) return null;
+        return interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids);
+    }
 
-        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify,
-            interest.Inventory.BuildSyncModifyPacket(stackables: modStackables, addedInsts: addedInsts, isNew: true, bagGrids: modBagGrids));
+    private static async Task GrantQuestRewardsAsync(SessionContext ctx, IReadOnlyList<string> rewardIds)
+    {
+        var interest = ctx.Interest;
+        if (ApplyQuestRewards(ctx, rewardIds) is not { } delta) return;
+        await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, delta);
         PlayerSaveManager.SaveInventory(interest.Uid, interest.ExportInventorySave());
         ctx.Log("INFO", "Mission", $"Granted quest reward(s) [{string.Join(',', rewardIds)}] to UID '{interest.Uid}'.");
     }
@@ -540,6 +566,9 @@ public sealed class QuestSyncService(
         await AnchorWavePhaseService.SyncAsync(ctx, scene, _story);
         var roleInfo = SessionContext.BuildRoleBaseInfo(interest);
         var update = interest.Missions.EvaluateAreaQuestStarts(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo);
+        if (!interest.PendingTeleportOnSceneLoad &&
+            (interest.Missions.GetScriptMissionState("mission_gpl_e2m1") < 3))
+            update.AbsorbChild(interest.Missions.ReconcileEndgameEntry(tables.Missions, roleInfo));
         update.AbsorbChild(RemainingSideMissionWorld.Evaluate(ctx, scene, roleInfo));
         update.AbsorbChild(interest.Missions.EvaluateCurrentMissionAreas(interest.CurrentScene, interest.Position, scene, tables.Missions, roleInfo));
         update.AbsorbChild(PreventionSideMission.EvaluateTerminalRead(interest, scene, tables, roleInfo));

@@ -545,7 +545,60 @@ public class ScFactoryModifyRecycler
 }
 
 [ProtoContract]
-public class ScdFactorySoil { }
+public class ScdFactorySoil
+{
+    [ProtoMember(1)] public List<ScdFactorySoilMachine> Machines { get; set; } = [];
+}
+
+[ProtoContract]
+public sealed class ScdFactorySoilMachine
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public string MachineId { get; set; } = string.Empty;
+    [ProtoMember(10)] public long UpdateTs { get; set; }
+    [ProtoMember(11)] public string SeedItemId { get; set; } = string.Empty;
+    [ProtoMember(12)] public long CurrentProgress { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScFactoryModifySoil
+{
+    [ProtoMember(1)] public List<ScdFactorySoilMachine> Machines { get; set; } = [];
+    [ProtoMember(2)] public List<ScdFactorySoilMachine> DelList { get; set; } = [];
+}
+
+[ProtoContract]
+public sealed class CsFactorySoilPlant
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public string SeedItemId { get; set; } = string.Empty;
+}
+
+[ProtoContract]
+public sealed class CsFactorySoilCancel
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+}
+
+[ProtoContract]
+public sealed class CsFactorySoilHarvest
+{
+    [ProtoMember(1)] public string Region { get; set; } = string.Empty;
+    [ProtoMember(2)] public uint NodeId { get; set; }
+    [ProtoMember(3)] public int HarvestType { get; set; }
+}
+
+[ProtoContract]
+public sealed class ScFactorySoilPlant { }
+
+[ProtoContract]
+public sealed class ScFactorySoilCancel { }
+
+[ProtoContract]
+public sealed class ScFactorySoilHarvest { }
 
 [ProtoContract]
 public class ScFactorySync

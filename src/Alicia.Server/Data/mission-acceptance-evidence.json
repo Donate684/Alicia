@@ -109,6 +109,24 @@
     },
     {
       "EpisodeId": "episode_gpl_2",
+      "MissionId": "mission_gpl_e2m1",
+      "SceneId": "",
+      "AcceptMode": 2,
+      "Condition": { "Type": "CheckMissionState", "ConditionId": "022810ab", "TargetId": "mission_mai_e2m8", "CompareOp": 0, "TargetState": 3 },
+      "SourceJsonSha256": "a6a75aac427940113558bb361236d7f45ed6f9b75329e02c4c49c5b2e10eb84f",
+      "SourceTailSha256": "5c750b207299e34f21c5563de37f7d439e915bd1dd86665cba2ebdcfb36f4e2e"
+    },
+    {
+      "EpisodeId": "episode_gpl_2",
+      "MissionId": "mission_gpl_e2m5",
+      "SceneId": "",
+      "AcceptMode": 2,
+      "Condition": { "Type": "CheckMissionState", "ConditionId": "ac9c9d8a", "TargetId": "mission_gpl_e2m1", "CompareOp": 0, "TargetState": 3 },
+      "SourceJsonSha256": "a6a75aac427940113558bb361236d7f45ed6f9b75329e02c4c49c5b2e10eb84f",
+      "SourceTailSha256": "5c750b207299e34f21c5563de37f7d439e915bd1dd86665cba2ebdcfb36f4e2e"
+    },
+    {
+      "EpisodeId": "episode_gpl_2",
       "MissionId": "mission_gpl_e2m3",
       "SceneId": "multiple",
       "AcceptMode": 2,

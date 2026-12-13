@@ -14,6 +14,35 @@ public sealed class ResearchBossCompletionTests
     private const string Mission = "mission_mai_e2m3", Next = "mission_mai_e2m4", Map = "map01_lv005";
     private const string Fight = "mission_mai_e2m3_q25", Radio = "mission_mai_e2m3_q26";
 
+    [Fact]
+    public async Task CompletedFightRejectsRecordedResetAndCreateAndRetiresArenaOnLoad()
+    {
+        using var c = new Context();
+        c.Enter(Fight);
+        var before = await c.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = Map });
+        Assert.Contains(before.Where(f => f.Head.MsgId == (int)CmdId.ScObjectEnterView)
+            .SelectMany(f => Read<ScObjectEnterView>(f.Body).Detail!.InteractiveList),
+            actor => actor.CommonInfo?.Id == 40323);
+
+        c.Player.Missions.LoadFromSave(new()
+        {
+            Missions = [new() { MissionId = Mission, MissionState = 3 }]
+        }, c.Tables.Missions);
+        var load = await c.Dispatch(CmdId.CsSceneLoadFinish, new CsSceneLoadFinish { SceneName = Map });
+        var snapshot = Read<ScSelfSceneInfo>(Assert.Single(load, f => f.Head.MsgId == (int)CmdId.ScSelfSceneInfo).Body);
+        Assert.Equal((int)LevelScriptState.Disabled, Assert.Single(snapshot.LevelScripts, s => s.ScriptId == 40007).State);
+        foreach (ulong id in new ulong[] { 40281, 40321, 40322, 40323 })
+            Assert.False(c.Player.IsEntityVisible(id));
+
+        byte[] reset = Convert.FromHexString("0A0B6D617030315F6C763030351203D9BA02");
+        byte[] create = Convert.FromHexString("0A0B6D617030315F6C76303035120418D9BA02");
+        var resetFrames = await c.Dispatch(CmdId.CsSceneResetEntity, Read<CsSceneResetEntity>(reset));
+        var createFrames = await c.Dispatch(CmdId.CsSceneCreateEntity, Read<CsSceneCreateEntity>(create));
+        Assert.DoesNotContain(resetFrames.Concat(createFrames),
+            f => f.Head.MsgId is (int)CmdId.ScSceneResetEntity or (int)CmdId.ScSceneCreateEntity or (int)CmdId.ScObjectEnterView);
+        Assert.False(c.Player.IsEntityVisible(40281));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

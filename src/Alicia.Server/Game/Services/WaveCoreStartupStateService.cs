@@ -15,6 +15,41 @@ public static class WaveCoreStartupStateService
     private const ulong Core = 30164;
     private const string Hash = "303F847803FE336A84EA0E166262C22CFBC48D5ED14452D1833A19E731B1B06C";
 
+    // A restored profile can contain the terminal graph values without the
+    // corresponding mission delta. Replay only the actual objective input.
+    internal static async Task<MissionUpdateResult?> RecoverFinishedDialogAsync(SessionContext ctx)
+    {
+        var player = ctx.Interest;
+        var catalog = ctx.Tables.Missions;
+        if (player.CurrentScene != Map || !player.Missions.IsQuestProcessing(Quest) ||
+            !player.IsEntityDead(Core) || !player.TryGetInteractiveBool(Core, "is_on", out bool on) || on ||
+            !IsFlag(player, "Used", true) || !IsFlag(player, "TimeLineFinished", true) ||
+            !IsFlag(player, "DialogFinished", true) ||
+            catalog.GetQuest(Quest)?.Objectives.SingleOrDefault()?.Condition is not
+                { Type: "CheckLevelScriptPropertyBool", SceneId: Map, ScriptId: Owner,
+                  PropertyKey: "DialogFinished", TargetBool: true }) return null;
+
+        var before = player.Missions.ExportSave();
+        var update = player.Missions.EvaluatePropertyConditions(Map, Owner,
+            new() { ["DialogFinished"] = player.LevelScripts.GetProperty(Map, Owner, "DialogFinished")! },
+            catalog, SessionContext.BuildRoleBaseInfo(player));
+        if (!update.HasAnyChange) return null;
+        var inventory = Diagnostics.DiagnosticJson.Clone(player.ExportInventorySave());
+        var rewards = QuestSyncService.ApplyQuestRewards(ctx, update.CompletedRewardIds);
+        if (PlayerSaveManager.TrySaveBatch(player.Uid, new()
+            { Missions = player.Missions.ExportSave(), Inventory = player.ExportInventorySave() }))
+        {
+            // The dispatcher can add further rewards, but this batch is already committed.
+            update.CompletedRewardIds.Clear();
+            if (rewards != null) await ctx.NotifyAsync(CmdId.ScItemBagSyncModify, rewards);
+            return update;
+        }
+        player.Inventory.LoadFromSave(inventory, ctx.Tables);
+        player.Missions.LoadFromSave(before, catalog);
+        ctx.Log("ERROR", "WaveCore", "Could not save restored anchor dialog progress.");
+        return null;
+    }
+
     public static async Task SyncAsync(SessionContext ctx, SceneData? scene)
     {
         var player = ctx.Interest;

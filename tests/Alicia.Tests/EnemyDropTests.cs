@@ -177,7 +177,7 @@ public sealed class EnemyDropTests
             Assert.DoesNotContain(opened, f => f.Cmd == (int)CmdId.ScItemBagSyncModify);
             Assert.DoesNotContain(await Dispatch(CmdId.CsSceneInteractiveEventTrigger, open), f => f.Cmd is 263 or 101);
             var chestDrop = Assert.Single(PlayerSaveManager.LoadWorld(player.Uid, out _).GroundLoot!);
-            Assert.Equal(GroundLoot.Chest, chestDrop.SourceType);
+            Assert.Equal(GroundLoot.Interactive, chestDrop.SourceType);
             Assert.Equal(chest.LevelLogicId, chestDrop.SourceEntityId);
             var legacyOpen = PlayerSaveManager.LoadWorld(player.Uid, out _);
             legacyOpen.GroundLoot = [chestDrop with { SourceEntityId = 0 }];
